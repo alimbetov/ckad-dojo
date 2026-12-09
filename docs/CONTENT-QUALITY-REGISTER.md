@@ -37,3 +37,6 @@ See [QUALITY-R2 register](QUALITY-R2-REGISTER.md): 370/1000 author-reviewed, 740
 
 ## QUALITY-R3 partial progress
 See [QUALITY-R3 register](QUALITY-R3-REGISTER.md): 580/1000 author-reviewed, 1160 rewritten explanations, 614 preserved executable cases. J03/J04 still open. Independent review and final successor acceptance pending.
+
+## QUALITY-R3.1 completed editorial scope
+See [QUALITY-R3.1 register](QUALITY-R3.1-REGISTER.md): 760/1000 author-reviewed, 1520 EN/RU explanations rewritten, 304 changed distractors, 808 retained scenarios. R4 J01/J02/J12 remains open. Independent acceptance and final exact-SHA CI pending. [Approved fixed-inventory policy](OCP25-FIXED-INVENTORY-POLICY.md) supersedes the earlier expansion proposal; exactly 1000 + 250 independent mock questions.

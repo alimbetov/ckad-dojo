@@ -61,3 +61,6 @@ J12 authored 80/80. Canonical authored target 1000/1000 reached; J10–J12 runti
 
 ## Consolidated evidence — final bank
 J07–J09 expanded exact SHA `386484deabc46b8e205a0a414f4b3f9ebfcf9406`: all 18 GREEN; 865 cases. J10 base [GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48249912957) at f0922ed; J11 base [GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48250146177) at 7891689. 920 historical runtime-verified IDs; 1000 authored. J12 base CI pending. J10–J12 exam hardening: 24 multi-select items, neutral conditional compile/launch display. All successor checks and independent reviews pending. Mock reserve remains 0/250.
+
+## Editorial quality progress (not runtime acceptance)
+760/1000 author-reviewed across J03–J11; 1520 explanations, 808 retained scenarios. See [QUALITY-R3.1](../../docs/QUALITY-R3.1-REGISTER.md). Core inventory fixed at 1000, separate reserve 0/250; [approved policy](../../docs/OCP25-FIXED-INVENTORY-POLICY.md). Current SHA CI, independent review, official objective mapping and R4 remain open.

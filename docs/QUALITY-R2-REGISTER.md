@@ -20,7 +20,9 @@ Bank remains 1000 study items; 370 author-reviewed / 0 independently accepted. A
 
 No final branch-wide acceptance is claimed; later commits need successor checks.
 
-## Expansion policy (proposal, not implemented)
+## Historical expansion proposal (superseded 2026-12-09)
+
+**Not approved; see [fixed-inventory policy](OCP25-FIXED-INVENTORY-POLICY.md) for the binding 1000 + 250 target.**
 
 Keep the core inventory at 1000 during review. First close confirmed objective gaps by replacing low-value items with explicit version/supersession records, not deleting history. Potential supplements after core audit: 200 cross-domain expert items and 100 exam-English items; both are practice-only, separate from a 250-item independent mock reserve. Proposed total 1550 if these supplements are approved and justified by an objective map and learner error evidence. No generated mock reserve or exam readiness admission yet. No unsupported claims about Oracle objective scope.
 

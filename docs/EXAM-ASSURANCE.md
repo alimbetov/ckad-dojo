@@ -5,6 +5,8 @@ EN: Reduce costly retakes by testing transferable understanding, not memorizatio
 RU: Снизить риск дорогостоящей пересдачи за счёт понимания правил и переноса знаний, а не запоминания. Гарантии сдачи нет. Все задания оригинальны и опираются на спецификации; распределение сложности — наш стандарт, а не статистика реального экзамена.
 
 ## Difficulty and inventory
+
+The approved [fixed-inventory policy](OCP25-FIXED-INVENTORY-POLICY.md) caps the study bank at 1000 and separate unseen mock reserve at 250. Advanced tasks and examination-English traps are integrated by revision/replacement, not by adding extra banks.
 | Level | Meaning | OCP25 practice target |
 |---|---|---:|
 | L1 | Foundation: one rule | 100 |
