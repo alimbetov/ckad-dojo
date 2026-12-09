@@ -646,15 +646,13 @@ limit(2) сначала оставляет [3,1] в encounter order; sorted со
 
 **Correct answer: C — [3]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-skip drops first two; limit retains one remaining element.
-
+skip(2) discards 1 and 2, leaving [3,4]. limit(1) retains only 3. A skips an extra element; B ignores limit; D skips one rather than two.
 
 ### Пояснение (Русский)
-skip отбрасывает первые два; limit оставляет один оставшийся элемент.
-
+skip(2) отбрасывает 1 и 2, остаётся [3,4]. limit(1) оставляет 3. A пропускает лишний элемент; B игнорирует limit; D пропускает один вместо двух.
 
 **Verification expectation:** "[3]"; normal completion.
 
@@ -664,15 +662,13 @@ skip отбрасывает первые два; limit оставляет оди
 
 **Correct answer: D — [1, -1, 2, -2]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-flatMap concatenates each mapped substream in encounter order, not a stream of streams.
-
+Each input is mapped to a two-element stream, and flatMap concatenates these streams in encounter order: [1,-1,2,-2]. A interleaves by sign instead; B drops negative values; C rejects a valid mapping to Stream<Integer>.
 
 ### Пояснение (Русский)
-flatMap объединяет вложенные потоки по порядку обхода, а не создаёт поток потоков.
-
+Каждый элемент преобразуется в поток из двух элементов, flatMap объединяет потоки в encounter order: [1,-1,2,-2]. A группирует по знаку; B теряет отрицательные; C отвергает допустимый mapping в Stream<Integer>.
 
 **Verification expectation:** "[1, -1, 2, -2]"; normal completion.
 
@@ -682,15 +678,13 @@ flatMap объединяет вложенные потоки по порядку
 
 **Correct answer: A — [1, 3]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Stream.flatMap treats a null mapped stream as an empty stream by contract.
-
+The flatMap contract treats a null mapped stream as empty. Input 2 contributes no element; 1 and 3 each contribute themselves. A correct; B assumes null mapper results are forbidden; C ignores the conditional; D rejects the valid lambda.
 
 ### Пояснение (Русский)
-Stream.flatMap по контракту трактует null mapped stream как пустой поток.
-
+Контракт flatMap трактует null вместо mapped stream как пустой поток. 2 ничего не добавляет; 1 и 3 добавляют себя. A верно; B предполагает запрет null-результата mapper; C игнорирует условие; D отвергает допустимую lambda.
 
 **Verification expectation:** "[1, 3]"; normal completion.
 
@@ -700,15 +694,13 @@ Stream.flatMap по контракту трактует null mapped stream ка�
 
 **Correct answer: A — [1, 2, -2, 3]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-mapMulti can emit zero or more values for each input; here all inputs and extra -2 are emitted.
-
+mapMulti permits zero or more output elements per input via the supplied Consumer. Each input emits itself, and only even 2 emits -2 as well. A correct; B negates every input; C assumes odd inputs are filtered; D overlooks the valid explicit type argument and void-compatible block.
 
 ### Пояснение (Русский)
-mapMulti может выдавать ноль или больше значений; здесь все входы и дополнительное -2.
-
+mapMulti позволяет выдавать ноль или больше элементов на вход через Consumer. Каждый вход выдаёт себя, только чётное 2 дополнительно выдаёт -2. A верно; B инвертирует все входы; C фильтрует нечётные; D игнорирует допустимый type argument и void-compatible block.
 
 **Verification expectation:** "[1, 2, -2, 3]"; normal completion.
 
@@ -718,15 +710,13 @@ mapMulti может выдавать ноль или больше значени
 
 **Correct answer: B — [1, 3]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The predicate is tested before each emitted value, excluding 5.
-
+The three-argument iterate tests the current value before including it. Seed 1 passes, next 3 passes, next 5 fails. B correct; C includes the failing boundary; D omits the seed and includes the failure; A rejects a supported overload.
 
 ### Пояснение (Русский)
-Предикат проверяется перед выдачей каждого значения, исключая 5.
-
+Трёхаргументный iterate проверяет текущее значение до включения. Seed 1 проходит, 3 проходит, 5 нет. B верно; C включает не прошедшую границу; D пропускает seed и включает границу; A отвергает поддерживаемую перегрузку.
 
 **Verification expectation:** "[1, 3]"; normal completion.
 
@@ -736,15 +726,13 @@ The predicate is tested before each emitted value, excluding 5.
 
 **Correct answer: C — [2, 2, 2]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-generate is potentially infinite, but limit bounds the requested elements.
-
+generate supplies an unbounded stream of 2 values, but limit(3) makes the requested result finite. toList collects three 2s. A ignores the short-circuiting limit; B rejects a valid Supplier; D assumes generate invokes the supplier once only.
 
 ### Пояснение (Русский)
-generate потенциально бесконечен, но limit ограничивает выдачу элементов.
-
+generate создаёт неограниченный поток значений 2, но limit(3) делает результат конечным. toList собирает три двойки. A игнорирует short-circuiting limit; B отвергает Supplier; D предполагает единственный вызов supplier.
 
 **Verification expectation:** "[2, 2, 2]"; normal completion.
 
@@ -754,13 +742,13 @@ generate потенциально бесконечен, но limit ограни�
 
 **Correct answer: B, C, E — The output is [1, 2].; takeWhile uses the longest matching prefix for ordered input.; Replacing takeWhile with filter would retain the last 1.**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The first failing element 3 ends the prefix; later 1 is excluded. filter would test each element independently, including the last 1. A/D confuse prefix and elementwise selection.
+For ordered input takeWhile retains the longest matching prefix. 1 and 2 pass, 3 ends the prefix, so the final 1 is not examined as a candidate for inclusion. B,C,E true. A and D apply filter semantics instead; filter would retain [1,2,1].
 
 ### Пояснение (Русский)
-Первый неподходящий элемент 3 завершает префикс; последняя 1 исключена. filter проверяет каждый элемент независимо, включая последнюю 1. A/D путают префикс и поэлементный отбор.
+Для ordered input takeWhile оставляет самый длинный подходящий префикс. 1 и 2 проходят, 3 завершает префикс, последний 1 не включается. B,C,E верны. A и D применяют filter вместо takeWhile; filter оставил бы [1,2,1].
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -770,15 +758,13 @@ The first failing element 3 ends the prefix; later 1 is excluded. filter would t
 
 **Correct answer: D — [3, 1]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-dropWhile removes only the matching prefix; subsequent 1 remains.
-
+dropWhile discards only the longest matching prefix [1,2], then retains everything starting at the first failure 3. Output [3,1]. A treats it as filter(x>=3); B describes the dropped prefix; C rejects a supported method.
 
 ### Пояснение (Русский)
-dropWhile удаляет только подходящий префикс; последующая 1 остаётся.
-
+dropWhile отбрасывает только самый длинный подходящий префикс [1,2], затем сохраняет всё начиная с первого нарушения 3. Вывод [3,1]. A трактует как filter(x>=3); B описывает отброшенный префикс; C отвергает метод.
 
 **Verification expectation:** "[3, 1]"; normal completion.
 
@@ -788,15 +774,13 @@ dropWhile удаляет только подходящий префикс; по�
 
 **Correct answer: A — true**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Universal quantification over an empty stream is vacuously true; predicate is not evaluated.
-
+allMatch on an empty stream returns true by vacuous truth, regardless of the predicate body; it never needs to evaluate that predicate. B assumes the predicate is called; C confuses matching with retrieving a missing value; D rejects a valid generic invocation.
 
 ### Пояснение (Русский)
-Универсальная квантификация по пустому потоку истинна; предикат не вычисляется.
-
+allMatch пустого stream возвращает true по принципу vacuous truth независимо от тела predicate; вычислять predicate не требуется. B предполагает вызов predicate; C путает matching с извлечением отсутствующего значения; D отвергает generic-вызов.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -806,15 +790,13 @@ Universal quantification over an empty stream is vacuously true; predicate is no
 
 **Correct answer: B — false**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Existential matching requires an element; empty stream has none.
-
+anyMatch asks whether at least one element satisfies the predicate. There is no element, so false; the predicate returning true cannot change that. A rejects valid code; C confuses predicate result with existential match; D assumes an exception for emptiness.
 
 ### Пояснение (Русский)
-Экзистенциальное совпадение требует элемент; пустой поток его не имеет.
-
+anyMatch проверяет существование хотя бы одного подходящего элемента. Элементов нет, значит false; predicate с true не меняет этого. A отвергает код; C путает результат predicate с existential match; D предполагает исключение при пустом потоке.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -824,15 +806,13 @@ Existential matching requires an element; empty stream has none.
 
 **Correct answer: C — true**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-There is no matching element, so noneMatch returns true on empty input.
-
+noneMatch asks whether no element satisfies the predicate. Empty input contains no match, so true, and predicate is not evaluated. A assumes retrieval from an empty Optional; B rejects valid code; D treats noneMatch as anyMatch.
 
 ### Пояснение (Русский)
-Нет совпадающего элемента, поэтому noneMatch на пустом входе true.
-
+noneMatch проверяет отсутствие подходящих элементов. Пустой вход не содержит совпадений, true, predicate не вычисляется. A предполагает извлечение из пустого Optional; B отвергает код; D трактует noneMatch как anyMatch.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -842,13 +822,13 @@ There is no matching element, so noneMatch returns true on empty input.
 
 **Correct answer: A — The final boolean is true; exact predicate side effects are not a portable guarantee.**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-anyMatch is short-circuiting existential matching; the result is true. Behavioral-parameter side effects are not generally guaranteed. Do not use exact predicate traces as portable assertions. The runtime probe checks only the final boolean.
+The predicate is true for 2, so anyMatch returns true. It is a short-circuiting terminal operation; do not infer a portable exact side-effect trace from incidental traversal. A correct; B and D demand evaluation of all elements; C contradicts the existence of a match.
 
 ### Пояснение (Русский)
-anyMatch — сокращённая экзистенциальная проверка; результат true. Побочные эффекты behavioral parameters в общем случае не гарантируются. Точная трасса предиката не переносима. Runtime проверяет итоговый boolean.
+Predicate истинен для 2, anyMatch возвращает true. Это short-circuiting terminal operation; нельзя выводить переносимую точную трассу side effects из конкретного обхода. A верно; B и D требуют вычисления всех элементов; C противоречит существованию совпадения.
 
 **Verification expectation:** true as suffix (other output allowed).
 
@@ -858,13 +838,13 @@ anyMatch — сокращённая экзистенциальная прове�
 
 **Correct answer: B — A stream must not be reused; this implementation detects reuse and throws IllegalStateException.**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The first count consumes the stream. The API forbids reuse and permits detection with IllegalStateException; not every misuse must be detected. The JDK25 probe expects first count 2 followed by IllegalStateException.
+The first count consumes the stream and prints 2. A stream pipeline is single-use; the stated implementation detects the second terminal operation and throws IllegalStateException. B correct; A and D assume reuse; C mistakes a runtime lifecycle rule for static typing. Detection is not promised for every possible reuse pattern.
 
 ### Пояснение (Русский)
-Первый count потребляет поток. API запрещает повторное использование и допускает обнаружение через IllegalStateException; не каждое нарушение обязательно обнаруживается. JDK25 probe ожидает 2 и IllegalStateException.
+Первый count потребляет stream и печатает 2. Pipeline одноразовый; указанная реализация обнаруживает повторную терминальную операцию и выбрасывает IllegalStateException. B верно; A и D предполагают повторное использование; C путает runtime lifecycle с типизацией. Обнаружение не гарантировано для всех вариантов повторного использования.
 
 **Verification expectation:** implementation probe: 2 followed by IllegalStateException.
 
@@ -874,15 +854,13 @@ The first count consumes the stream. The API forbids reuse and permits detection
 
 **Correct answer: A — 3**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-findFirst honors encounter order on an ordered stream even in parallel; it is not min or findAny.
-
+Stream.of has encounter order [3,1,2]. parallel does not remove that order, and findFirst returns its first element 3. B and C describe possible findAny choices rather than findFirst; D assumes an empty Optional.
 
 ### Пояснение (Русский)
-findFirst учитывает порядок обхода ordered stream даже параллельно; это не min и не findAny.
-
+Stream.of имеет encounter order [3,1,2]. parallel его не отменяет, findFirst возвращает первый 3. B и C описывают возможные findAny вместо findFirst; D предполагает пустой Optional.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -892,15 +870,13 @@ findFirst учитывает порядок обхода ordered stream даже
 
 **Correct answer: B — [3, 1, 2]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-forEachOrdered processes elements in encounter order and orders actions by happens-before.
-
+forEachOrdered preserves encounter order and specifies a happens-before relationship between successive element actions, even in a parallel pipeline. The add actions occur in order, giving [3,1,2]. A rejects a void-compatible method reference; C invents sorting; D assumes unordered forEach. This does not make arbitrary concurrent ArrayList access safe.
 
 ### Пояснение (Русский)
-forEachOrdered обрабатывает элементы в порядке обхода и упорядочивает действия happens-before.
-
+forEachOrdered сохраняет encounter order и задаёт happens-before между последовательными действиями над элементами даже при parallel. add выполняются в порядке, [3,1,2]. A отвергает void-compatible reference; C придумывает сортировку; D предполагает unordered forEach. Это не делает произвольный конкурентный доступ к ArrayList безопасным.
 
 **Verification expectation:** "[3, 1, 2]"; normal completion.
 
@@ -910,15 +886,13 @@ forEachOrdered обрабатывает элементы в порядке об�
 
 **Correct answer: B — UnsupportedOperationException**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Stream.toList returns an unmodifiable List; add is prohibited.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+Stream.toList returns an unmodifiable List. The add method is available statically, but invocation throws UnsupportedOperationException. A names a lifecycle exception rather than unsupported mutation; C assumes mutability; D confuses an existing method with a supported operation.
 
 ### Пояснение (Русский)
-Stream.toList возвращает неизменяемый List; add запрещён.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Stream.toList возвращает unmodifiable List. Метод add статически доступен, но вызов выбрасывает UnsupportedOperationException. A называет lifecycle exception вместо запрета изменения; C предполагает изменяемость; D путает наличие метода с поддержкой операции.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -928,15 +902,13 @@ Stream.toList возвращает неизменяемый List; add запре
 
 **Correct answer: C — true**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Stream.toList can contain null elements, unlike List.of and toUnmodifiableList.
-
+Unlike List.of or Collectors.toUnmodifiableList, Stream.toList can retain null elements. Ordered input yields a then null; comparison at index 1 is true. A incorrectly transfers the null ban; B rejects compatible typing; D assumes null is dropped.
 
 ### Пояснение (Русский)
-Stream.toList может содержать null, в отличие от List.of и toUnmodifiableList.
-
+В отличие от List.of или Collectors.toUnmodifiableList, Stream.toList может сохранять null. Ordered input даёт a, затем null; сравнение индекса 1 истинно. A переносит запрет null; B отвергает типизацию; D предполагает удаление null.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -946,15 +918,13 @@ Stream.toList может содержать null, в отличие от List.of
 
 **Correct answer: D — NullPointerException**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-findFirst cannot represent a selected null as Optional; it throws NPE.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+The cast selects the single-element Stream.of overload with a null String. findFirst cannot represent a selected null as a present Optional and specifies NullPointerException. A describes get on an empty Optional; B assumes null is treated as absence; C rejects a legal cast and invocation.
 
 ### Пояснение (Русский)
-findFirst не может представить выбранный null в Optional; выбрасывает NPE.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Cast выбирает одноэлементный Stream.of с null String. findFirst не может представить выбранный null как присутствующий Optional и выбрасывает NullPointerException. A описывает get пустого Optional; B считает null отсутствием; C отвергает допустимый cast и вызов.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -964,15 +934,13 @@ findFirst не может представить выбранный null в Opti
 
 **Correct answer: A — [1, 2, 3]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Concatenation emits first stream then second for ordered inputs.
-
+concat emits every element of the first stream followed by every element of the second. Ordered sources produce [1,2,3]. B reverses sources; C interleaves them; D rejects compatible element types.
 
 ### Пояснение (Русский)
-Конкатенация выдаёт первый поток, затем второй для ordered входов.
-
+concat выдаёт все элементы первого потока, затем второго. Ordered sources дают [1,2,3]. B меняет источники местами; C перемешивает их; D отвергает совместимые типы.
 
 **Verification expectation:** "[1, 2, 3]"; normal completion.
 
@@ -982,13 +950,13 @@ Concatenation emits first stream then second for ordered inputs.
 
 **Correct answer: A, C, D — The final boolean is true.; peek invocation may be elided for a size-preserving pipeline followed by count.; The exact preceding peek output is not guaranteed.**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Known size allows count without traversal when intermediate operations do not affect element count. Final true follows count=3, but peek side effects are not guaranteed. B/E overstate traversal guarantees. The runtime probe checks the boolean suffix, not a particular optimization.
+The source has known size 3 and peek cannot change cardinality. count may obtain size without traversal, eliding peek; boolean comparison is still true. A,C,D true; B and E incorrectly require traversal and exact side effects. A particular JDK output is not the portable contract.
 
 ### Пояснение (Русский)
-Известный размер позволяет count без обхода, если промежуточные операции не меняют количество. Итог true следует из count=3, но побочные эффекты peek не гарантированы. B/E преувеличивают гарантии обхода. Runtime проверяет суффикс boolean, не конкретную оптимизацию.
+Источник имеет известный размер 3, peek не меняет кардинальность. count может получить размер без обхода, пропустив peek; сравнение всё равно true. A,C,D верны; B и E ошибочно требуют обход и точные side effects. Вывод конкретного JDK не равен переносимому контракту.
 
 **Verification expectation:** "true" as suffix (other output allowed).
 
@@ -998,15 +966,13 @@ Known size allows count without traversal when intermediate operations do not af
 
 **Correct answer: B — [a,b]**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-joining inserts the specified delimiter and wraps the result with prefix and suffix.
-
+joining inserts the delimiter only between elements and surrounds the whole result with the given prefix and suffix. Thus [a,b], without an added space. A rejects the valid overload; C invents a space; D omits prefix and suffix.
 
 ### Пояснение (Русский)
-joining вставляет заданный разделитель и обрамляет результат префиксом и суффиксом.
-
+joining вставляет delimiter только между элементами и окружает результат заданными prefix и suffix. Получаем [a,b] без добавленного пробела. A отвергает перегрузку; C придумывает пробел; D пропускает prefix/suffix.
 
 **Verification expectation:** "[a,b]"; normal completion.
 
@@ -1016,15 +982,13 @@ joining вставляет заданный разделитель и обрам
 
 **Correct answer: C — []**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-With no elements, prefix and suffix still form the result; no delimiter is emitted.
-
+No elements means no delimiter, but the prefix [ and suffix ] remain. C [] correct; A adds a delimiter without elements; B assumes empty input is invalid; D ignores the configured framing.
 
 ### Пояснение (Русский)
-При отсутствии элементов префикс и суффикс образуют результат; разделителя нет.
-
+Нет элементов — нет delimiter, но prefix [ и suffix ] остаются. C [] верно; A добавляет delimiter без элементов; B считает пустой вход недопустимым; D игнорирует обрамление.
 
 **Verification expectation:** "[]"; normal completion.
 
@@ -1034,13 +998,13 @@ With no elements, prefix and suffix still form the result; no delimiter is emitt
 
 **Correct answer: C — 10 violates the identity requirement; do not assume a portable reduction result from this use.**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-For addition the required identity is zero. 10 does not satisfy op(identity,t)=t, so the reduction violates its API precondition. The sequential JDK25 probe observes 16, but this is not a valid general reduction; in parallel the value may be incorporated per partition.
+The two-argument reduce requires an identity e such that accumulator(e,t)=t for all t. Addition has identity 0, not 10. C correct; A misidentifies the neutral element; B confuses a semantic precondition with a type error; D claims a guaranteed result across evaluation strategies despite the violated contract. A sequential JDK may print 16, but that probe does not validate the reduction law.
 
 ### Пояснение (Русский)
-Для сложения identity должен быть нулём. 10 не удовлетворяет op(identity,t)=t, значит нарушена предпосылка API. Последовательный JDK25 probe наблюдает 16, но это не корректная общая редукция; в parallel значение может добавляться на каждую часть.
+Двухаргументный reduce требует identity e: accumulator(e,t)=t для всех t. Для сложения identity 0, не 10. C верно; A ошибается в нейтральном элементе; B путает семантическое условие с типизацией; D гарантирует результат разных стратегий вопреки нарушенному контракту. Sequential JDK может вывести 16, но такой probe не подтверждает закон редукции.
 
 **Verification expectation:** implementation probe: 16; not a portable contract guarantee.
 
@@ -1050,15 +1014,13 @@ For addition the required identity is zero. 10 does not satisfy op(identity,t)=t
 
 **Correct answer: D — 0**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The identity overload returns identity when no input is present.
-
+With identity-based reduce, an empty stream yields the identity itself, 0. A assumes null; B applies Optional retrieval semantics; C rejects a legal accumulator.
 
 ### Пояснение (Русский)
-Перегрузка с identity возвращает identity при пустом входе.
-
+Reduce с identity на пустом stream возвращает сам identity, 0. A предполагает null; B применяет семантику извлечения Optional; C отвергает accumulator.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -1068,15 +1030,13 @@ The identity overload returns identity when no input is present.
 
 **Correct answer: A — true**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The identity-free overload returns an empty Optional for an empty stream.
-
+The no-identity overload returns Optional<Integer>. Empty input has no reduced value, so the Optional is empty and isEmpty returns true. B assumes an implicit numeric identity; C confuses isEmpty with get; D rejects the overload.
 
 ### Пояснение (Русский)
-Перегрузка без identity возвращает пустой Optional для пустого потока.
-
+Перегрузка без identity возвращает Optional<Integer>. У пустого входа нет результата редукции, Optional пуст и isEmpty=true. B предполагает неявный числовой identity; C путает isEmpty с get; D отвергает перегрузку.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1086,15 +1046,13 @@ The identity-free overload returns an empty Optional for an empty stream.
 
 **Correct answer: B — 6**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Zero is neutral for addition; accumulator and combiner agree. Sequential result is 6.
-
+The identity 0 is neutral for sum, and accumulator and combiner are both addition, satisfying compatibility. Values reduce to 6. A rejects a legal three-argument overload; C ignores all inputs; D counts elements rather than adding.
 
 ### Пояснение (Русский)
-Ноль нейтрален для сложения; accumulator и combiner согласованы. Результат 6.
-
+Identity 0 нейтрален для суммы, accumulator и combiner — сложение, совместимость соблюдена. Значения дают 6. A отвергает трёхаргументную перегрузку; C игнорирует вход; D считает элементы вместо сложения.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1104,15 +1062,13 @@ Zero is neutral for addition; accumulator and combiner agree. Sequential result 
 
 **Correct answer: C — 3**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Three-argument reduce allows different accumulation type Integer; combiner sums partial lengths.
-
+The three-argument reduce permits an accumulated type different from the element type. U is Integer, accumulator adds each String length (1+2), combiner sums partial counts. C correct; A assumes string concatenation; B assumes U must be String; D counts elements rather than lengths.
 
 ### Пояснение (Русский)
-Трёхаргументный reduce допускает иной тип аккумуляции Integer; combiner складывает частичные длины.
-
+Трёхаргументный reduce допускает тип накопителя, отличный от элемента. U — Integer, accumulator добавляет длины String (1+2), combiner суммирует частичные значения. C верно; A предполагает конкатенацию; B требует U=String; D считает элементы, не длины.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1122,15 +1078,13 @@ Three-argument reduce allows different accumulation type Integer; combiner sums 
 
 **Correct answer: C — 2**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-toSet removes equal duplicates; concrete set type/order is not guaranteed.
-
+toSet accumulates distinct elements by equality: a and b, size 2. C correct; A merges unequal strings; D counts repeated a; B rejects a valid collector. Encounter order and concrete set implementation are not guaranteed.
 
 ### Пояснение (Русский)
-toSet устраняет равные дубликаты; конкретный тип и порядок set не гарантированы.
-
+toSet накапливает различные по равенству элементы a и b, size=2. C верно; A объединяет разные строки; D считает повтор a; B отвергает collector. Encounter order и конкретная реализация Set не гарантируются.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1140,15 +1094,13 @@ toSet устраняет равные дубликаты; конкретный �
 
 **Correct answer: D — [1, 2, 3]**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-toCollection explicitly uses a mutable ArrayList factory; unlike Stream.toList, mutability is established.
-
+toCollection(ArrayList::new) explicitly supplies mutable ArrayList instances. After collecting 1 and 2, add(3) succeeds; D [1,2,3]. A applies Stream.toList immutability; B ignores add; C rejects constructor inference.
 
 ### Пояснение (Русский)
-toCollection явно использует фабрику изменяемого ArrayList; в отличие от Stream.toList изменяемость установлена.
-
+toCollection(ArrayList::new) явно предоставляет изменяемые ArrayList. После сбора 1 и 2 add(3) успешен; D [1,2,3]. A переносит неизменяемость Stream.toList; B игнорирует add; C отвергает вывод конструктора.
 
 **Verification expectation:** "[1, 2, 3]"; normal completion.
 
@@ -1158,15 +1110,13 @@ toCollection явно использует фабрику изменяемого
 
 **Correct answer: A — NullPointerException**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-toUnmodifiableList rejects null elements by contract.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+toUnmodifiableList explicitly disallows null elements. The input includes null, so collection throws NullPointerException. A correct; B incorrectly uses Stream.toList null behavior; C names a different exception; D rejects valid typing.
 
 ### Пояснение (Русский)
-toUnmodifiableList отклоняет null по контракту.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+toUnmodifiableList явно запрещает null. Вход содержит null, сбор выбрасывает NullPointerException. A верно; B переносит поведение Stream.toList с null; C называет другое исключение; D отвергает допустимую типизацию.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1176,15 +1126,13 @@ toUnmodifiableList отклоняет null по контракту.
 
 **Correct answer: B — bb**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Length maps to key; identity supplies original string as value.
-
+Key mapper computes lengths 1 and 2; value mapper identity retains strings a and bb. Lookup key 2 returns bb. A rejects valid mapper inference; C reads key 1; D confuses key with value.
 
 ### Пояснение (Русский)
-Длина становится ключом; identity даёт исходную строку как значение.
-
+Key mapper вычисляет длины 1 и 2; value mapper identity сохраняет a и bb. По ключу 2 возвращается bb. A отвергает вывод mapper; C читает ключ 1; D путает ключ со значением.
 
 **Verification expectation:** "bb"; normal completion.
 
@@ -1194,13 +1142,13 @@ Length maps to key; identity supplies original string as value.
 
 **Correct answer: A, C, D — The code compiles.; The two keys collide.; IllegalStateException is thrown.**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Both strings have length one. The two-argument toMap rejects duplicate keys; no merge function is supplied. B/E invent conflict resolution.
+Both strings have length 1 and therefore generate the same Integer key. The two-argument toMap has no supplied merge function and throws IllegalStateException on duplicate mapped keys. A,C,D true; B and E invent silent first-wins or last-wins policies.
 
 ### Пояснение (Русский)
-Обе строки имеют длину один. Двухаргументный toMap отклоняет дубликаты ключей; merge не передана. B/E придумывают разрешение конфликта.
+Обе строки длины 1, поэтому создают одинаковый Integer key. Двухаргументный toMap не имеет заданной merge function и выбрасывает IllegalStateException при дубле ключа. A,C,D верны; B и E придумывают молчаливые first-wins или last-wins.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -1210,15 +1158,13 @@ Both strings have length one. The two-argument toMap rejects duplicate keys; no 
 
 **Correct answer: C — ab**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Collision invokes merge function on accumulated and incoming values; concatenation yields ab in sequential order.
-
+Both keys equal 1, but this overload supplies a merge function. In the shown sequential ordered collection the existing a and incoming b combine into ab. C correct; A and D assume first/last wins; B ignores the merge overload.
 
 ### Пояснение (Русский)
-Коллизия вызывает merge для накопленного и входящего значений; последовательная конкатенация даёт ab.
-
+Оба ключа равны 1, но эта перегрузка задаёт merge function. В показанном последовательном ordered сборе существующее a и входное b объединяются в ab. C верно; A и D предполагают first/last wins; B игнорирует merge overload.
 
 **Verification expectation:** "ab"; normal completion.
 
@@ -1228,15 +1174,13 @@ Collision invokes merge function on accumulated and incoming values; concatenati
 
 **Correct answer: D — [b, a]**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Explicit LinkedHashMap supplier establishes insertion order in this sequential collection.
-
+Keys are the original strings b and a; values are lengths 1. The four-argument toMap uses LinkedHashMap, preserving insertion order in this sequential collection. D [b,a] correct; A assumes sorting; B lists values rather than keys; C rejects the supplied map factory.
 
 ### Пояснение (Русский)
-Явная фабрика LinkedHashMap устанавливает порядок вставки в этой последовательной сборке.
-
+Ключи — исходные b и a, значения — длины 1. Четырёхаргументный toMap использует LinkedHashMap, сохраняющий порядок вставки при данном последовательном сборе. D [b,a] верно; A предполагает сортировку; B перечисляет значения вместо ключей; C отвергает фабрику map.
 
 **Verification expectation:** "[b, a]"; normal completion.
 
@@ -1246,15 +1190,13 @@ Explicit LinkedHashMap supplier establishes insertion order in this sequential c
 
 **Correct answer: A — [a, c]**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-groupingBy classifies both one-character strings into the same encounter-ordered downstream list.
-
+groupingBy classifies by String.length. Key 1 groups a and c in their encounter order; bb belongs to key 2. A correct; B reverses the group; C ignores classification; D rejects a valid classifier.
 
 ### Пояснение (Русский)
-groupingBy классифицирует обе односимвольные строки в один список по порядку обхода.
-
+groupingBy классифицирует по String.length. Ключ 1 объединяет a и c в encounter order; bb относится к ключу 2. A верно; B обращает группу; C игнорирует классификацию; D отвергает classifier.
 
 **Verification expectation:** "[a, c]"; normal completion.
 
