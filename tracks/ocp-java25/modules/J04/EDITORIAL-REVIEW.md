@@ -1,0 +1,3 @@
+# J04 editorial review
+
+90/90 author-reviewed; baseline f2825f183902001b35e892d2df162477c3b03937. Original keys, stems, source and 93 qualification cases preserved; structural comparison PASS. 20 distractors changed; 8 multi-select. All bilingual explanations rewritten with individual rationale and JLS 25 references. Difficulty {"L3":37,"L2":31,"L4":20,"L1":2}. Cross-package protected access remains a scope-recovery candidate; Q074 is only same-package access. Q086 distinguishes null nested record component from null selector; Q089/Q090 distinguish declaration-based varargs applicability from overriding. Independent review and successor CI pending. No official objective completeness claim.

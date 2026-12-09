@@ -125,7 +125,7 @@ class Test {
 - A. `Compilation fails`
 - B. `3`
 - C. `2`
-- D. `ClassCastException`
+- D. `The method is selected from B at runtime, but only after an implicit cast`
 
 ---
 
@@ -230,7 +230,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The cast succeeds because B and C share superclass A`
 - C. `ClassCastException`
 - D. `NullPointerException`
 
@@ -572,7 +572,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The compiler chooses the first declared overload`
 - C. `NullPointerException`
 - D. `IllegalArgumentException`
 
@@ -615,7 +615,7 @@ class Test {
 - A. `ArithmeticException`
 - B. `Compilation fails`
 - C. `S`
-- D. `No output`
+- D. `The literal is narrowed automatically because its value fits in short`
 
 ---
 
@@ -636,7 +636,7 @@ class Test {
 - A. `IllegalArgumentException`
 - B. `NullPointerException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The compiler prefers the overload with an exact first argument`
 
 ---
 
@@ -720,7 +720,7 @@ class Test {
 
 - A. `2`
 - B. `Compilation fails`
-- C. `No output`
+- C. `The override is valid because int can widen to long`
 - D. `1`
 
 ---
@@ -742,7 +742,7 @@ class Test {
 - A. `IllegalAccessError`
 - B. `NullPointerException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The override is legal because protected permits subclass access`
 
 ---
 
@@ -781,7 +781,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `A final method can be overridden if the overriding method is never called`
 - B. `IllegalAccessError`
 - C. `StackOverflowError`
 - D. `Compilation fails`
@@ -803,7 +803,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The wider throws clause is allowed because the body never throws`
 - C. `Exception`
 - D. `IOException`
 
@@ -846,7 +846,7 @@ class Test {
 
 - A. `IllegalAccessError`
 - B. `Compilation fails`
-- C. `No output`
+- C. `The two methods are legal overloads because one is static`
 - D. `NullPointerException`
 
 ---
@@ -907,7 +907,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The class can be instantiated because f is never called`
 - C. `AbstractMethodError`
 - D. `NullPointerException`
 
@@ -1028,7 +1028,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `0`
+- B. `The field is implicitly initialized to 0 as an ordinary instance field`
 - C. `No output`
 - D. `NullPointerException`
 
@@ -1050,7 +1050,7 @@ class Test {
 
 - A. `AbstractMethodError`
 - B. `Compilation fails`
-- C. `No output`
+- C. `Package access is sufficient because the class and interface share a package`
 - D. `IllegalAccessError`
 
 ---
@@ -1136,7 +1136,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The first interface listed in implements wins`
 - C. `AbstractMethodError`
 - D. `IllegalStateException`
 
@@ -1182,7 +1182,7 @@ class Test {
 - A. `IllegalAccessError`
 - B. `Compilation fails`
 - C. `I`
-- D. `No output`
+- D. `The method is inherited but requires an instance receiver`
 
 ---
 
@@ -1306,7 +1306,7 @@ class Test {
 - A. `IllegalAccessError`
 - B. `InstantiationException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The permits clause alone makes B a valid direct subclass`
 
 ---
 
@@ -1344,7 +1344,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `Any final class may directly extend a sealed class`
 - B. `IllegalAccessError`
 - C. `ClassCastException`
 - D. `Compilation fails`
@@ -1365,7 +1365,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `non-sealed is an optional synonym for an ordinary class`
 - C. `InstantiationException`
 - D. `IllegalAccessError`
 
@@ -1387,7 +1387,7 @@ class Test {
 
 - A. `ClassCastException`
 - B. `Compilation fails`
-- C. `No output`
+- C. `A permitted final subclass can have indirect subclasses`
 - D. `IllegalAccessError`
 
 ---
@@ -1746,7 +1746,7 @@ class Test {
 ```
 
 - A. `1`
-- B. `ClassCastException`
+- B. `The compiler inserts a cast to Integer because B.f returns Integer`
 - C. `Compilation fails`
 - D. `2`
 

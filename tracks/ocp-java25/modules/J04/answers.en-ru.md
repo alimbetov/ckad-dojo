@@ -89,10 +89,10 @@ super.f непосредственно вызывает A.f и возвраща�
 **Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1)
 
 ### Explanation (English)
-Lookup starts at static A, which has no g. B's runtime class cannot expand the compile-time method set. B assumes runtime lookup; C confuses f and g; D invents a cast.
+Lookup starts at static A, which has no g. B's runtime class cannot expand the compile-time method set. B assumes runtime lookup; C confuses f and g; D incorrectly invents an implicit cast to expand the method set.
 
 ### Пояснение (Русский)
-Поиск начинается со статического A, где нет g. Runtime-класс B не расширяет набор методов на этапе компиляции. B предполагает runtime lookup; C путает f и g; D придумывает cast.
+Поиск начинается со статического A, где нет g. Runtime-класс B не расширяет набор методов на этапе компиляции. B предполагает runtime lookup; C путает f и g; D ошибочно придумывает неявный cast для расширения набора методов.
 
 **Verification expectation:** Compilation failure.
 
@@ -169,10 +169,10 @@ Static A may denote C, making instanceof legal. Actual B is not C, so false. A c
 **Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5)
 
 ### Explanation (English)
-Sibling classes B and C are disjoint in this single-inheritance hierarchy; direct cast is rejected. B assumes acceptance; C,D predict runtime errors. A cast through A would change compile-time legality, not the actual object.
+Sibling classes B and C are disjoint in this single-inheritance hierarchy; direct cast is rejected. B mistakes a common superclass for a valid sibling-class cast; C,D predict runtime errors. A cast through A would change compile-time legality, not the actual object.
 
 ### Пояснение (Русский)
-Соседние классы B и C несовместимы в иерархии одиночного наследования; прямой cast отклоняется. B предполагает успех; C,D предсказывают runtime. Cast через A изменил бы допустимость при компиляции, не объект.
+Соседние классы B и C несовместимы в иерархии одиночного наследования; прямой cast отклоняется. B путает общий суперкласс с допустимым cast между соседними классами; C,D предсказывают runtime. Cast через A изменил бы допустимость при компиляции, не объект.
 
 **Verification expectation:** Compilation failure.
 
@@ -425,10 +425,10 @@ Null совместим с обоими ссылочными типами, Strin
 **Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-String and Integer are unrelated reference parameter types, both accept null, neither is more specific. Compile-time ambiguity. B assumes arbitrary selection; C,D predict runtime. Cast null to one type to resolve.
+String and Integer are unrelated reference parameter types, both accept null, neither is more specific. Compile-time ambiguity. B incorrectly uses declaration order to break ambiguity; C,D predict runtime. Cast null to one type to resolve.
 
 ### Пояснение (Русский)
-String и Integer — несвязанные ссылочные параметры, оба принимают null, ни один не специфичнее. Неоднозначность компиляции. B предполагает произвольный выбор; C,D предсказывают runtime. Cast null к одному типу решает проблему.
+String и Integer — несвязанные ссылочные параметры, оба принимают null, ни один не специфичнее. Неоднозначность компиляции. B ошибочно разрешает неоднозначность порядком объявлений; C,D предсказывают runtime. Cast null к одному типу решает проблему.
 
 **Verification expectation:** Compilation failure.
 
@@ -457,10 +457,10 @@ String и Integer — несвязанные ссылочные параметр
 **Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 5.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.3)
 
 ### Explanation (English)
-Invocation conversion does not include implicit narrowing of an int constant to short, unlike certain assignment contexts. f(1) fails. A predicts runtime arithmetic; C assumes assignment conversion; D assumes execution. f((short)1) works.
+Invocation conversion does not include implicit narrowing of an int constant to short, unlike certain assignment contexts. f(1) fails. A predicts runtime arithmetic; C assumes assignment conversion; D applies constant assignment narrowing to invocation. f((short)1) works.
 
 ### Пояснение (Русский)
-Invocation conversion не включает неявное сужение int-константы до short, в отличие от некоторых assignment contexts. f(1) не компилируется. A предсказывает runtime arithmetic; C переносит assignment conversion; D предполагает выполнение. f((short)1) работает.
+Invocation conversion не включает неявное сужение int-константы до short, в отличие от некоторых assignment contexts. f(1) не компилируется. A предсказывает runtime arithmetic; C переносит assignment conversion; D переносит constant assignment narrowing на вызов. f((short)1) работает.
 
 **Verification expectation:** Compilation failure.
 
@@ -537,10 +537,10 @@ Integer — подтип Number, override имеет covariant return. a.f вы�
 **Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-Primitive return types must match for overriding; long is not return-type-substitutable for int. B correct; A,C,D assume the invalid declaration compiles. Primitive widening is not return covariance.
+Primitive return types must match for overriding; long is not return-type-substitutable for int. B correct; A,D assume execution; C confuses primitive widening with return-type substitutability. Primitive widening is not return covariance.
 
 ### Пояснение (Русский)
-Примитивные return types при override должны совпадать; long не return-type-substitutable для int. B верно; A,C,D предполагают компиляцию. Primitive widening не является return covariance.
+Примитивные return types при override должны совпадать; long не return-type-substitutable для int. B верно; A,D предполагают выполнение; C путает primitive widening с return-type substitutability. Primitive widening не является return covariance.
 
 **Verification expectation:** Compilation failure.
 
@@ -553,10 +553,10 @@ Primitive return types must match for overriding; long is not return-type-substi
 **Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-The override cannot reduce public access to protected, even if no call occurs. C correct; A,B postpone the source error to runtime; D assumes unused method is exempt.
+The override cannot reduce public access to protected, even if no call occurs. C correct; A,B postpone the source error to runtime; D confuses subclass accessibility with the no-reduced-access override rule.
 
 ### Пояснение (Русский)
-Override не может сузить public до protected, даже без вызова. C верно; A,B переносят ошибку на runtime; D считает неиспользуемый метод исключением.
+Override не может сузить public до protected, даже без вызова. C верно; A,B переносят ошибку на runtime; D путает доступ подкласса с запретом сужения доступа при override.
 
 **Verification expectation:** Compilation failure.
 
@@ -601,10 +601,10 @@ Final instance method нельзя переопределять. B объявл�
 **Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-B's throws Exception is broader than A's IOException, violating checked-exception substitutability. A correct; B assumes unused declaration is allowed; C,D predict exceptions despite invalid source. Narrower or absent checked exceptions are allowed.
+B's throws Exception is broader than A's IOException, violating checked-exception substitutability. A correct; B wrongly bases override legality on actual thrown values instead of the declaration; C,D predict exceptions despite invalid source. Narrower or absent checked exceptions are allowed.
 
 ### Пояснение (Русский)
-B throws Exception шире A IOException, нарушение checked-exception substitutability. A верно; B считает неиспользуемое объявление допустимым; C,D предсказывают исключения при недопустимом исходнике. Более узкие или отсутствующие checked exceptions допустимы.
+B throws Exception шире A IOException, нарушение checked-exception substitutability. A верно; B ошибочно определяет допустимость override по фактическим исключениям вместо объявления; C,D предсказывают исключения при недопустимом исходнике. Более узкие или отсутствующие checked exceptions допустимы.
 
 **Verification expectation:** Compilation failure.
 
@@ -633,10 +633,10 @@ Override может убрать checked exceptions. Receiver B, его f нич
 **Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1)
 
 ### Explanation (English)
-An instance method cannot override a static method with the same signature. B correct; A,D predict runtime; C assumes they coexist as overloads. Static-to-static hiding would be legal subject to other constraints.
+An instance method cannot override a static method with the same signature. B correct; A,D predict runtime; C wrongly treats static as part of the overload signature. Static-to-static hiding would be legal subject to other constraints.
 
 ### Пояснение (Русский)
-Instance method не может переопределить static method с той же сигнатурой. B верно; A,D предсказывают runtime; C считает их перегрузками. Static-to-static hiding допустим при соблюдении других ограничений.
+Instance method не может переопределить static method с той же сигнатурой. B верно; A,D предсказывают runtime; C ошибочно считает static частью сигнатуры перегрузки. Static-to-static hiding допустим при соблюдении других ограничений.
 
 **Verification expectation:** Compilation failure.
 
@@ -681,10 +681,10 @@ Abstract A может иметь конструкторы для создани�
 **Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 8.1.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1)
 
 ### Explanation (English)
-Concrete B inherits abstract f and does not implement it. B must be abstract or supply an implementation. A compile failure; B assumes inherited abstract method can remain; C,D predict runtime.
+Concrete B inherits abstract f and does not implement it. B must be abstract or supply an implementation. A compile failure; B assumes an uncalled abstract method is allowed in a concrete class; C,D predict runtime.
 
 ### Пояснение (Русский)
-Конкретный B наследует abstract f без реализации. B должен быть abstract или реализовать f. A ошибка компиляции; B допускает abstract method в конкретном классе; C,D предсказывают runtime.
+Конкретный B наследует abstract f без реализации. B должен быть abstract или реализовать f. A ошибка компиляции; B допускает невызываемый abstract method в конкретном классе; C,D предсказывают runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -793,10 +793,10 @@ Every interface field declarator requires an initializer. N has none, so the int
 **Topic:** Abstract Classes & Interfaces · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-I.f is implicitly public abstract. A.f has package access, which is more restrictive and cannot implement that contract. B correct; A,D defer to runtime; C assumes construction is permitted because f is unused. Declare public void f().
+I.f is implicitly public abstract. A.f has package access, which is more restrictive and cannot implement that contract. B correct; A,D defer to runtime; C wrongly substitutes same-package accessibility for the public implementation contract. Declare public void f().
 
 ### Пояснение (Русский)
-I.f неявно public abstract. A.f имеет package access, более узкий, и не может реализовать контракт. B верно; A,D переносят ошибку на runtime; C считает создание допустимым без вызова f. Объявите public void f().
+I.f неявно public abstract. A.f имеет package access, более узкий, и не может реализовать контракт. B верно; A,D переносят ошибку на runtime; C ошибочно заменяет public implementation contract доступом в одном пакете. Объявите public void f().
 
 **Verification expectation:** Compilation failure.
 
@@ -857,10 +857,10 @@ J наследует I и переопределяет I.f более специ
 **Topic:** Abstract Classes & Interfaces · **Difficulty:** L3 · **JLS:** 8.4.8.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4)
 
 ### Explanation (English)
-I and J contribute unrelated override-equivalent defaults; neither overrides the other. A must resolve the conflict explicitly, so compilation fails even without invoking f. B assumes unused methods are exempt; C,D predict runtime.
+I and J contribute unrelated override-equivalent defaults; neither overrides the other. A must resolve the conflict explicitly, so compilation fails even without invoking f. B invents an implements-order priority rule; C,D predict runtime.
 
 ### Пояснение (Русский)
-I и J предоставляют несвязанные override-equivalent default; ни один не переопределяет другой. A обязан явно разрешить конфликт, ошибка компиляции даже без вызова f. B считает неиспользуемый метод исключением; C,D предсказывают runtime.
+I и J предоставляют несвязанные override-equivalent default; ни один не переопределяет другой. A обязан явно разрешить конфликт, ошибка компиляции даже без вызова f. B придумывает приоритет порядка implements; C,D предсказывают runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -889,10 +889,10 @@ A объявляет собственный public override, разрешая к
 **Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 9.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1)
 
 ### Explanation (English)
-Static interface methods are not inherited by implementing classes. A.f cannot resolve I.f, so compilation fails. A,D assume runtime; C treats the method as inherited. I.f() would print I.
+Static interface methods are not inherited by implementing classes. A.f cannot resolve I.f, so compilation fails. A predicts linkage; D falsely treats static interface methods as inherited instance methods; C treats the method as inherited. I.f() would print I.
 
 ### Пояснение (Русский)
-Static methods интерфейса не наследуются implementing class. A.f не разрешается в I.f, ошибка компиляции. A,D предполагают runtime; C считает метод унаследованным. I.f() напечатал бы I.
+Static methods интерфейса не наследуются implementing class. A.f не разрешается в I.f, ошибка компиляции. A предсказывает linkage; D ошибочно считает static interface methods унаследованными instance methods; C считает метод унаследованным. I.f() напечатал бы I.
 
 **Verification expectation:** Compilation failure.
 
@@ -985,10 +985,10 @@ B явно разрешён и final, удовлетворяет огранич�
 **Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 8.1.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2)
 
 ### Explanation (English)
-A direct subclass of a sealed class must declare final, sealed or non-sealed (or meet the applicable implicit modifier rule). Ordinary B has none. C correct; A,B,D assume invalid declaration reaches runtime.
+A direct subclass of a sealed class must declare final, sealed or non-sealed (or meet the applicable implicit modifier rule). Ordinary B has none. C correct; A,B predict runtime; D ignores the required subclass modifier.
 
 ### Пояснение (Русский)
-Прямой подкласс sealed class должен быть final, sealed или non-sealed (либо иметь соответствующий неявный модификатор). У обычного B их нет. C верно; A,B,D предполагают выполнение недопустимого объявления.
+Прямой подкласс sealed class должен быть final, sealed или non-sealed (либо иметь соответствующий неявный модификатор). У обычного B их нет. C верно; A,B предсказывают runtime; D игнорирует обязательный модификатор подкласса.
 
 **Verification expectation:** Compilation failure.
 
