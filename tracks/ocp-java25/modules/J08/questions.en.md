@@ -669,7 +669,7 @@ System.out.print(LocalTime.NOON.plus(Period.ofDays(1)));
 }
 ```
 
-- A. `DateTimeException`
+- A. `ArithmeticException`
 - B. `UnsupportedTemporalTypeException`
 - C. `12:00`
 - D. `Compilation fails`
