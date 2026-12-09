@@ -42,4 +42,7 @@ RU: Gatherers финализированы в Java 24 (JEP 485); это пром
 [JLS 25 §9](https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html), [§15](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html), [Stream](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html), [Collector](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collector.html), [Collectors](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html), [Optional](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html), [Gatherers](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html), [JEP 485](https://openjdk.org/jeps/485).
 Status: AUTHORED; CI and independent review pending.
 
-Expanded bank: 100 single-answer + 10 multiple-answer. 120 executable cases, including four --release 21 compile-failure comparisons for Gatherers. Runtime probes of implementation behavior do not establish portable contracts. Successor CI required.
+Expanded bank: 100 single-answer + 10 multiple-answer. 122 executable cases, including four --release 21 compile-failure comparisons for Gatherers. Runtime probes of implementation behavior do not establish portable contracts. Successor CI required.
+
+## CI regression — target typing and overloaded print
+Historical J06 CI on c5c0416: 108/110; Q082/Q083 failed compilation due to ambiguous print and incompatible inference bounds. Keys corrected to Compilation fails; typed-result variants added to preserve both collector and inference learning objectives. [Run 48247999556](https://github.com/alimbetov/ckad-dojo/actions/runs/48247999556). Successor CI pending.

@@ -36,6 +36,8 @@ Historical exact-SHA base evidence: J03 [48246737718](https://github.com/alimbet
 
 Exact-SHA e1b227bc5165dc4103cdffb8402a8e366efc29d3: all eight J01–J04 runs GREEN; 391 executable cases across 340 question IDs. [J01](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999851), [J02](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999782), [J03](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999870), [J04](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999929). Independent review remains pending. J05 authored 100/100; initial exact-SHA CI GREEN.
 
-J06 authored 110/110; base CI pending. Gatherers objective scope provisional; distinguish JDK observations from API guarantees.
+J06 authored 110/110; initial CI 108/110, two target-typing errors corrected. Gatherers objective scope provisional; distinguish JDK observations from API guarantees.
 
-J05 historical base acceptance: [48247697893](https://github.com/alimbetov/ckad-dojo/actions/runs/48247697893), [48247689061](https://github.com/alimbetov/ckad-dojo/actions/runs/48247689061), both GREEN on 1820ca08687a1da9a788117d622bd23934fab371. J05/J06 expanded 10 multi-select each, manifests 107/120 cases. Expanded CI pending. Independent review not implied by execution.
+J05 historical base acceptance: [48247697893](https://github.com/alimbetov/ckad-dojo/actions/runs/48247697893), [48247689061](https://github.com/alimbetov/ckad-dojo/actions/runs/48247689061), both GREEN on 1820ca08687a1da9a788117d622bd23934fab371. J05/J06 expanded 10 multi-select each, manifests 107/122 cases. Expanded CI pending. Independent review not implied by execution.
+
+J06 historical [48247999556](https://github.com/alimbetov/ckad-dojo/actions/runs/48247999556): 108/110 on c5c0416; Q082/Q083 corrected with explicit typed-result variants. Current J06 122 cases; successor pending.

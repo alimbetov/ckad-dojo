@@ -1442,37 +1442,33 @@ Upstream filtering удаляет все элементы до группиро�
 
 ## OCP25-J06-082
 
-**Correct answer: B — 6:3**
+**Correct answer: A — Compilation fails**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L5 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
 
 ### Explanation (English)
-teeing feeds all elements to both downstream collectors and merges their results.
-
+collect is a generic poly expression. In a direct call to overloaded PrintStream.print, candidate parameter types feed incompatible inference constraints into the nested teeing/collect invocation; javac 25 reports ambiguity and incompatible bounds. A String assignment gives the collector result an explicit target, so the intended summing/counting merge is 6:3. The numeric alternatives assume the original source compiled.
 
 ### Пояснение (Русский)
-teeing передаёт все элементы обоим downstream collectors и объединяет результаты.
+collect — generic poly expression. При непосредственном вызове перегруженного PrintStream.print типы параметров-кандидатов задают несовместимые ограничения вывода типов вложенного teeing/collect; javac 25 сообщает неоднозначность и несовместимые границы. Присваивание String явно задаёт цель результата collector, поэтому суммирование и подсчёт дают 6:3. Числовые варианты предполагают компиляцию исходного кода.
 
-
-**Verification expectation:** "6:3"; normal completion.
+**Verification expectation:** Compilation failure; typed-result variant prints 6:3.
 
 ---
 
 ## OCP25-J06-083
 
-**Correct answer: C — 3**
+**Correct answer: B — Compilation fails**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L5 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
 
 ### Explanation (English)
-collectingAndThen applies the final transformation size to the downstream list.
-
+The generic collect result has target-dependent inference, and collectingAndThen introduces another generic result type. The overloaded print invocation fails to resolve the nested poly expression with javac 25. Binding it first to Integer establishes the target; List::size then gives 3. Neither the list output nor zero is the original result because compilation fails.
 
 ### Пояснение (Русский)
-collectingAndThen применяет финальное преобразование size к downstream списку.
+Результат generic collect зависит от целевого типа, а collectingAndThen добавляет ещё один generic-тип результата. Перегруженный print не разрешает вложенное poly expression в javac 25. Присваивание Integer сначала задаёт цель; List::size возвращает 3. Ни вывод списка, ни ноль не являются результатом исходника, который не компилируется.
 
-
-**Verification expectation:** "3"; normal completion.
+**Verification expectation:** Compilation failure; typed-result variant prints 3.
 
 ---
 
