@@ -2,7 +2,7 @@
 
 Sources: JLS SE 25 and JEP links in README.md. Authored; independent review and JDK 25 qualification pending.
 
-OCP25-J02-001
+## OCP25-J02-001
 
 **Correct answer: D — 5**
 
@@ -18,7 +18,7 @@ Colon groups fall through from 2 to 3; break skips default. 2 assumes arrow beha
 
 ---
 
-OCP25-J02-002
+## OCP25-J02-002
 
 **Correct answer: B — 2**
 
@@ -34,7 +34,7 @@ Arrow rules do not fall through. Only case 2 executes; the other values belong t
 
 ---
 
-OCP25-J02-003
+## OCP25-J02-003
 
 **Correct answer: D — 6**
 
@@ -50,7 +50,7 @@ yield задаёт результат блока 6; 2 игнорирует ум�
 
 ---
 
-OCP25-J02-004
+## OCP25-J02-004
 
 **Correct answer: B — Compilation fails**
 
@@ -66,7 +66,7 @@ A rule block in a switch expression cannot complete normally without a value. Th
 
 ---
 
-OCP25-J02-005
+## OCP25-J02-005
 
 **Correct answer: D — Compilation fails**
 
@@ -82,7 +82,7 @@ Exhaustiveness is required even if n currently equals 1; two int constants do no
 
 ---
 
-OCP25-J02-006
+## OCP25-J02-006
 
 **Correct answer: C — 0**
 
@@ -98,7 +98,7 @@ A traditional int switch statement need not be exhaustive; no label matches, so 
 
 ---
 
-OCP25-J02-007
+## OCP25-J02-007
 
 **Correct answer: D — 6:3**
 
@@ -114,7 +114,7 @@ The colon group increments n to 3 and falls through to yield 6; selector is not 
 
 ---
 
-OCP25-J02-008
+## OCP25-J02-008
 
 **Correct answer: B — Compilation fails**
 
@@ -130,7 +130,7 @@ A switch block cannot mix arrow rules and colon groups. This is a source error, 
 
 ---
 
-OCP25-J02-009
+## OCP25-J02-009
 
 **Correct answer: D — 1**
 
@@ -146,7 +146,7 @@ Both constants share the same rule; B selects 1. Default and an implicit zero ar
 
 ---
 
-OCP25-J02-010
+## OCP25-J02-010
 
 **Correct answer: B — A, followed by NullPointerException**
 
@@ -162,7 +162,7 @@ A is printed first. Ordinary default does not handle null; the selector throws N
 
 ---
 
-OCP25-J02-011
+## OCP25-J02-011
 
 **Correct answer: D — 7**
 
@@ -178,7 +178,7 @@ The special combined null/default label handles null and unmatched non-null valu
 
 ---
 
-OCP25-J02-012
+## OCP25-J02-012
 
 **Correct answer: B — NullPointerException before any output**
 
@@ -194,7 +194,7 @@ A null selector does not match an ordinary constant or default. No print occurs;
 
 ---
 
-OCP25-J02-013
+## OCP25-J02-013
 
 **Correct answer: D — Compilation fails**
 
@@ -210,7 +210,7 @@ The labels have equal constant values 1. Different identifiers do not prevent du
 
 ---
 
-OCP25-J02-014
+## OCP25-J02-014
 
 **Correct answer: B — Compilation fails**
 
@@ -226,7 +226,7 @@ a не константная переменная, даже без перепр
 
 ---
 
-OCP25-J02-015
+## OCP25-J02-015
 
 **Correct answer: D — Compilation fails**
 
@@ -242,7 +242,7 @@ OCP25-J02-015
 
 ---
 
-OCP25-J02-016
+## OCP25-J02-016
 
 **Correct answer: B — Compilation fails**
 
@@ -258,7 +258,7 @@ An arrow rule in a switch statement needs a statement expression, block or throw
 
 ---
 
-OCP25-J02-017
+## OCP25-J02-017
 
 **Correct answer: D — Compilation fails**
 
@@ -274,7 +274,7 @@ break не может выйти из switch expression или задать зн
 
 ---
 
-OCP25-J02-018
+## OCP25-J02-018
 
 **Correct answer: B — IllegalArgumentException before any output**
 
@@ -290,7 +290,7 @@ A throw rule is allowed and completes abruptly; assignment and print never occur
 
 ---
 
-OCP25-J02-019
+## OCP25-J02-019
 
 **Correct answer: D — 2**
 
@@ -306,7 +306,7 @@ All enum constants are covered, so no default is needed. B selects 2; there is n
 
 ---
 
-OCP25-J02-020
+## OCP25-J02-020
 
 **Correct answer: A, C — The expression is not exhaustive.; Adding case B -> 2; makes the expression exhaustive.**
 
@@ -322,7 +322,7 @@ B не покрыта, поэтому компиляция невозможна.
 
 ---
 
-OCP25-J02-021
+## OCP25-J02-021
 
 **Correct answer: D — 3**
 
@@ -338,7 +338,7 @@ Successful matching introduces s in the RHS of && and in the true branch. Length
 
 ---
 
-OCP25-J02-022
+## OCP25-J02-022
 
 **Correct answer: C, D — The original source fails compilation.; Replacing || with && makes the condition compile.**
 
@@ -354,7 +354,7 @@ RHS || выполняется при неудачном шаблоне, s вне
 
 ---
 
-OCP25-J02-023
+## OCP25-J02-023
 
 **Correct answer: D — ABC**
 
@@ -370,7 +370,7 @@ The nonmatching path throws. Reaching print guarantees s matched; the input beco
 
 ---
 
-OCP25-J02-024
+## OCP25-J02-024
 
 **Correct answer: B — Compilation fails**
 
@@ -386,7 +386,7 @@ The nonmatching branch can complete normally, so scope cannot extend to the late
 
 ---
 
-OCP25-J02-025
+## OCP25-J02-025
 
 **Correct answer: D — abc**
 
@@ -402,7 +402,7 @@ RHS || следует за ложным отрицанием шаблона, ч�
 
 ---
 
-OCP25-J02-026
+## OCP25-J02-026
 
 **Correct answer: B — N**
 
@@ -418,7 +418,7 @@ Top-level instanceof type matching fails on null; no cast or dereference occurs.
 
 ---
 
-OCP25-J02-027
+## OCP25-J02-027
 
 **Correct answer: B — x**
 
@@ -434,7 +434,7 @@ Java SE 25 допускает этот применимый String-шаблон:
 
 ---
 
-OCP25-J02-028
+## OCP25-J02-028
 
 **Correct answer: C — ab:a**
 
@@ -450,7 +450,7 @@ Pattern variables are not implicitly final. Reassigning s to a new String does n
 
 ---
 
-OCP25-J02-029
+## OCP25-J02-029
 
 **Correct answer: D — 1**
 
@@ -466,7 +466,7 @@ The first type and its guard match. A nonconstant guard does not dominate the la
 
 ---
 
-OCP25-J02-030
+## OCP25-J02-030
 
 **Correct answer: B — 2**
 
@@ -482,7 +482,7 @@ The first guard fails, so the later unguarded String rule matches. Default is no
 
 ---
 
-OCP25-J02-031
+## OCP25-J02-031
 
 **Correct answer: A, B — The earlier CharSequence case dominates String.; Removing CharSequence makes the source compile and print 2.**
 
@@ -498,7 +498,7 @@ CharSequence покрывает String; dominance — ошибка компил�
 
 ---
 
-OCP25-J02-032
+## OCP25-J02-032
 
 **Correct answer: A — Compilation fails**
 
@@ -514,7 +514,7 @@ The earlier unguarded String dominates its guarded subset. The later guard canno
 
 ---
 
-OCP25-J02-033
+## OCP25-J02-033
 
 **Correct answer: D — Compilation fails**
 
@@ -530,7 +530,7 @@ A constant-true guard is treated like an unguarded pattern for dominance; the se
 
 ---
 
-OCP25-J02-034
+## OCP25-J02-034
 
 **Correct answer: B — Compilation fails**
 
@@ -546,7 +546,7 @@ A constant-false guard is a compile-time error, not just a rule skipped at runti
 
 ---
 
-OCP25-J02-035
+## OCP25-J02-035
 
 **Correct answer: D — Compilation fails**
 
@@ -562,7 +562,7 @@ An unconditional Object pattern and default are two match-all labels; the switch
 
 ---
 
-OCP25-J02-036
+## OCP25-J02-036
 
 **Correct answer: A, E — The expression is exhaustive by type coverage.; The original throws NullPointerException.**
 
@@ -578,7 +578,7 @@ Object покрывает типы, но не null. Без case null возни�
 
 ---
 
-OCP25-J02-037
+## OCP25-J02-037
 
 **Correct answer: D — 0**
 
@@ -594,7 +594,7 @@ case null явно обрабатывает null, Object покрывает ос
 
 ---
 
-OCP25-J02-038
+## OCP25-J02-038
 
 **Correct answer: C — Compilation fails**
 
@@ -610,7 +610,7 @@ An enhanced pattern switch statement must be exhaustive. String does not cover O
 
 ---
 
-OCP25-J02-039
+## OCP25-J02-039
 
 **Correct answer: D — 5**
 
@@ -626,7 +626,7 @@ Record декомпозируется, точные int-шаблоны связ�
 
 ---
 
-OCP25-J02-040
+## OCP25-J02-040
 
 **Correct answer: B — 8**
 
@@ -642,7 +642,7 @@ The nested record pattern recursively deconstructs P, and var infers int. Multip
 
 ---
 
-OCP25-J02-041
+## OCP25-J02-041
 
 **Correct answer: A, C — The outer P record must be non-null for a match.; The output is true.**
 
@@ -658,7 +658,7 @@ The outer record is non-null. Its unconditional nested String pattern binds the 
 
 ---
 
-OCP25-J02-042
+## OCP25-J02-042
 
 **Correct answer: C — N**
 
@@ -674,7 +674,7 @@ String не безусловен для компонента Object. Null не �
 
 ---
 
-OCP25-J02-043
+## OCP25-J02-043
 
 **Correct answer: D — N**
 
@@ -690,7 +690,7 @@ Record pattern не декомпозирует null, в том числе вло
 
 ---
 
-OCP25-J02-044
+## OCP25-J02-044
 
 **Correct answer: C — Compilation fails**
 
@@ -706,7 +706,7 @@ The pattern arity must equal record arity. P has two components, not one; ignori
 
 ---
 
-OCP25-J02-045
+## OCP25-J02-045
 
 **Correct answer: D — Compilation fails**
 
@@ -722,7 +722,7 @@ Component patterns cannot introduce duplicate variables in overlapping scopes. R
 
 ---
 
-OCP25-J02-046
+## OCP25-J02-046
 
 **Correct answer: B — 2**
 
@@ -738,7 +738,7 @@ Record pattern type arguments are inferred from Box<String>; s is String, not ra
 
 ---
 
-OCP25-J02-047
+## OCP25-J02-047
 
 **Correct answer: D — 2**
 
@@ -754,7 +754,7 @@ The first deconstruction succeeds but 1>2 is false. The unguarded P pattern then
 
 ---
 
-OCP25-J02-048
+## OCP25-J02-048
 
 **Correct answer: A — 1**
 
@@ -770,7 +770,7 @@ The nested unconditional String pattern binds null; the guard compares it safely
 
 ---
 
-OCP25-J02-049
+## OCP25-J02-049
 
 **Correct answer: D — MatchException before any output**
 
@@ -786,7 +786,7 @@ Deconstruction invokes the accessor. Its exception is wrapped in MatchException 
 
 ---
 
-OCP25-J02-050
+## OCP25-J02-050
 
 **Correct answer: B — Compilation fails**
 
@@ -802,7 +802,7 @@ Without preview, a primitive component pattern must match its primitive componen
 
 ---
 
-OCP25-J02-051
+## OCP25-J02-051
 
 **Correct answer: D — 2**
 
@@ -818,7 +818,7 @@ if(false) допустим по правилам достижимости; вы�
 
 ---
 
-OCP25-J02-052
+## OCP25-J02-052
 
 **Correct answer: A — Compilation fails**
 
@@ -834,7 +834,7 @@ The while(false) body is unreachable by the JLS rules. The compiler rejects it; 
 
 ---
 
-OCP25-J02-053
+## OCP25-J02-053
 
 **Correct answer: D — Compilation fails**
 
@@ -850,7 +850,7 @@ b — константная переменная false, поэтому тело
 
 ---
 
-OCP25-J02-054
+## OCP25-J02-054
 
 **Correct answer: B — Y**
 
@@ -866,7 +866,7 @@ b не константная переменная; достижимость д�
 
 ---
 
-OCP25-J02-055
+## OCP25-J02-055
 
 **Correct answer: D — 0:1**
 
@@ -882,7 +882,7 @@ do выполняется до проверки; постфикс печатае
 
 ---
 
-OCP25-J02-056
+## OCP25-J02-056
 
 **Correct answer: B, C — The output includes U1.; The final value of i is 3.**
 
@@ -898,7 +898,7 @@ continue переходит к update. B1 пропускается, но U1 вы
 
 ---
 
-OCP25-J02-057
+## OCP25-J02-057
 
 **Correct answer: D — 1**
 
@@ -914,7 +914,7 @@ break выходит до update при i=1. Он не увеличивает д
 
 ---
 
-OCP25-J02-058
+## OCP25-J02-058
 
 **Correct answer: B — 2:2**
 
@@ -930,7 +930,7 @@ continue в do переходит к условию. Первая итераци
 
 ---
 
-OCP25-J02-059
+## OCP25-J02-059
 
 **Correct answer: D — 3**
 
@@ -946,7 +946,7 @@ Only j=0 increments for each outer iteration; j=1 continues the outer loop. Thre
 
 ---
 
-OCP25-J02-060
+## OCP25-J02-060
 
 **Correct answer: A — 2**
 
@@ -962,7 +962,7 @@ At i=0, j=0 and j=1 increment. j=2 triggers the labeled break, exiting both loop
 
 ---
 
-OCP25-J02-061
+## OCP25-J02-061
 
 **Correct answer: D — 2**
 
@@ -978,7 +978,7 @@ A labeled break may target a labeled block. It exits at n=2 and skips the additi
 
 ---
 
-OCP25-J02-062
+## OCP25-J02-062
 
 **Correct answer: B — Compilation fails**
 
@@ -994,7 +994,7 @@ A labeled continue must target an iteration statement, not an arbitrary block. A
 
 ---
 
-OCP25-J02-063
+## OCP25-J02-063
 
 **Correct answer: D — 32**
 
@@ -1010,7 +1010,7 @@ Unlabeled break exits only the switch. n++ occurs twice and n+=10 three times, t
 
 ---
 
-OCP25-J02-064
+## OCP25-J02-064
 
 **Correct answer: B — 22**
 
@@ -1026,7 +1026,7 @@ continue относится к окружающему циклу, пропуск
 
 ---
 
-OCP25-J02-065
+## OCP25-J02-065
 
 **Correct answer: D — ab**
 
@@ -1042,7 +1042,7 @@ The loop variable copies a reference. append mutates the shared object; reassign
 
 ---
 
-OCP25-J02-066
+## OCP25-J02-066
 
 **Correct answer: B — Compilation fails**
 
@@ -1058,7 +1058,7 @@ j видима в инициализаторе, условии, update и тел
 
 ---
 
-OCP25-J02-067
+## OCP25-J02-067
 
 **Correct answer: D — 5**
 
@@ -1074,7 +1074,7 @@ Constant true establishes definite assignment after the if. There is no possible
 
 ---
 
-OCP25-J02-068
+## OCP25-J02-068
 
 **Correct answer: B, E — The original fails definite assignment.; Declaring b final makes it compile and print 5.**
 
@@ -1090,7 +1090,7 @@ Boolean без final не константная переменная; ложн�
 
 ---
 
-OCP25-J02-069
+## OCP25-J02-069
 
 **Correct answer: D — 3**
 
@@ -1106,7 +1106,7 @@ The do body runs before testing, and every normal exit assigns n. This differs f
 
 ---
 
-OCP25-J02-070
+## OCP25-J02-070
 
 **Correct answer: B — Compilation fails**
 
@@ -1122,7 +1122,7 @@ A reachable break exits before n is assigned. DA requires assignment before ever
 
 ---
 
-OCP25-J02-071
+## OCP25-J02-071
 
 **Correct answer: D — 2**
 
@@ -1138,7 +1138,7 @@ A blank final local can be assigned once on mutually exclusive branches. Both pa
 
 ---
 
-OCP25-J02-072
+## OCP25-J02-072
 
 **Correct answer: C — Compilation fails**
 
@@ -1154,7 +1154,7 @@ The loop cannot guarantee that n is definitely unassigned before each write. A l
 
 ---
 
-OCP25-J02-073
+## OCP25-J02-073
 
 **Correct answer: D — 10**
 
@@ -1170,7 +1170,7 @@ Both normal exits assign n, including the break path. DA holds; case 1 selects 1
 
 ---
 
-OCP25-J02-074
+## OCP25-J02-074
 
 **Correct answer: C — Compilation fails**
 
@@ -1186,7 +1186,7 @@ A traditional non-exhaustive switch may match no label and leave n unassigned. T
 
 ---
 
-OCP25-J02-075
+## OCP25-J02-075
 
 **Correct answer: C, D, E — JEP 507 is a preview feature in Java 25.; Using int n=1 and case 1 makes this a legal standard switch.; Standard Java 25 rejects the code without preview.**
 
@@ -1202,7 +1202,7 @@ Both standard versions reject long switch selectors. JEP 507 is third preview, n
 
 ---
 
-OCP25-J02-076
+## OCP25-J02-076
 
 **Correct answer: C — Compilation fails**
 
@@ -1218,7 +1218,7 @@ A top-level primitive pattern is a Java 25 preview feature. In standard mode use
 
 ---
 
-OCP25-J02-077
+## OCP25-J02-077
 
 **Correct answer: D — Compilation fails**
 
@@ -1234,7 +1234,7 @@ Switch по примитивному boolean без preview не поддерж�
 
 ---
 
-OCP25-J02-078
+## OCP25-J02-078
 
 **Correct answer: B — Y**
 
@@ -1250,7 +1250,7 @@ Unnamed pattern variable _ is final since Java 22 and legal in standard Java 25.
 
 ---
 
-OCP25-J02-079
+## OCP25-J02-079
 
 **Correct answer: D — Compilation fails**
 
@@ -1266,7 +1266,7 @@ _ не вводит доступный идентификатор. Объявл�
 
 ---
 
-OCP25-J02-080
+## OCP25-J02-080
 
 **Correct answer: C — 3**
 

@@ -25,3 +25,5 @@ J01 qualification manifest covers 80 question IDs / 106 executable cases; histor
 J02: 80 authored questions, 91 executable cases; independent review and CI pending.
 
 J01 historical evidence: [run 48245004135](https://github.com/alimbetov/ckad-dojo/actions/runs/48245004135), [run 48244995493](https://github.com/alimbetov/ckad-dojo/actions/runs/48244995493), both GREEN. J02 historical 79/80 on d166973; corrected Q027; successor pending.
+
+J02 structure: 80 unique headings, 80 answer keys, 80 EN/RU explanation pairs, 8 multiple-answer items, 91 executable scenarios. Structural validation also enforced by successor CI.

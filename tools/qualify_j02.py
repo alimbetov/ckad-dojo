@@ -14,6 +14,29 @@ if not re.match(r"javac 25(?:[.\s+-]|$)", version):
     sys.exit("Required JDK 25, found " + version)
 print(version)
 cases = json.loads((module / "qualification-cases.json").read_text())
+question_text = (module / "questions.en.md").read_text(encoding="utf-8")
+answer_text = (module / "answers.en-ru.md").read_text(encoding="utf-8")
+qids = re.findall(r"^## (OCP25-J02-\d{3})$", question_text, re.M)
+aids = re.findall(r"^## (OCP25-J02-\d{3})$", answer_text, re.M)
+if len(qids) != 80 or len(set(qids)) != 80 or qids != aids or set(qids) != {c["questionId"] for c in cases}:
+    sys.exit("Question/answer/manifest ID mismatch")
+qblocks = re.split(r"^## OCP25-J02-\d{3}$", question_text, flags=re.M)[1:]
+ablocks = re.split(r"^## OCP25-J02-\d{3}$", answer_text, flags=re.M)[1:]
+multi = 0
+for qid, qb, ab in zip(qids, qblocks, ablocks):
+    options = dict(re.findall(r"^- ([A-F])\. `(.*)`$", qb, re.M))
+    key = re.search(r"\*\*Correct answer: ([A-F](?:, [A-F])*) — (.*?)\*\*", ab)
+    if not key or not all(k in options for k in key.group(1).split(", ")):
+        sys.exit("Missing answer option: " + qid)
+    labels = key.group(1).split(", ")
+    if "; ".join(options[k] for k in labels) != key.group(2):
+        sys.exit("Answer text mismatch: " + qid)
+    if "### Explanation (English)" not in ab or "### Пояснение (Русский)" not in ab:
+        sys.exit("Missing bilingual explanation: " + qid)
+    multi += len(labels) > 1
+if multi != 8:
+    sys.exit("Multi-select inventory mismatch")
+print("Structural bank validation: 80/80, multi-select 8/8")
 results = []
 for case in cases:
     with tempfile.TemporaryDirectory() as d:
