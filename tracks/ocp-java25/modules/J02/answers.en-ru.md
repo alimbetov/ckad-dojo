@@ -646,13 +646,13 @@ R деконструируется в ненулевой P; вложенный P
 
 **Correct answer: A, C — The outer P record must be non-null for a match.; The output is true.**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2
+**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-The outer record is non-null. Its unconditional nested String pattern binds the null component, so the equality test prints true. A null record cannot be deconstructed. Binding null does not dereference it, and records may have null reference components.
+The outer P is nonnull; its declared component type is String. A directly nested type pattern unconditional for that component type is null-matching, so s binds null and the equality prints true. A,C true; B assumes binding dereferences null; D transfers top-level matching rules; E invents a nonnull invariant for records.
 
 ### Пояснение (Русский)
-Внешний record ненулевой. Безусловный вложенный String-шаблон связывает null-компонент, поэтому сравнение выводит true. Null-record нельзя декомпозировать. Связывание null не разыменовывает его; ссылочные компоненты могут быть null.
+Внешний P ненулевой; объявленный тип компонента String. Непосредственно вложенный type pattern, unconditional для типа компонента, допускает null, поэтому s связывается с null, сравнение печатает true. A,C верны; B считает binding разыменованием; D переносит top-level правила; E придумывает nonnull invariant record.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -662,13 +662,13 @@ The outer record is non-null. Its unconditional nested String pattern binds the 
 
 **Correct answer: C — N**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2
+**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-String is not unconditional for an Object component. Null fails this nested type pattern; matching fails normally.
+The component type is Object, so nested String is not unconditional for it. Null does not match that pattern; the overall match fails normally and else prints N. C correct; A incorrectly treats every nested pattern as null-matching; B rejects legal pattern; D assumes a failed match throws.
 
 ### Пояснение (Русский)
-String не безусловен для компонента Object. Null не совпадает с таким вложенным шаблоном; сопоставление нормально не проходит.
+Тип компонента Object, поэтому nested String не unconditional для него. Null не совпадает; весь match завершается неуспехом, else печатает N. C верно; A считает любой nested pattern допускающим null; B отвергает pattern; D считает nonmatch исключением.
 
 **Verification expectation:** "N"; normal completion.
 
@@ -678,13 +678,13 @@ String не безусловен для компонента Object. Null не �
 
 **Correct answer: D — N**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2
+**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-A record pattern cannot deconstruct null, including when nested. The outer record matches but the component record pattern fails.
+Outer R matches, but its p component is null. No record pattern matches null, so the nested P(var s) fails before deconstruction and else prints N. D correct; A rejects legal nesting; B confuses record pattern with unconditional type pattern; C assumes nonmatch is a dereference.
 
 ### Пояснение (Русский)
-Record pattern не декомпозирует null, в том числе вложенный. Внешний record совпадает, но вложенный шаблон не проходит.
+Внешний R совпадает, но p=null. Ни один record pattern не совпадает с null, nested P(var s) неуспешен до деконструкции, else печатает N. D верно; A отвергает вложенность; B путает record pattern с unconditional type pattern; C считает nonmatch разыменованием.
 
 **Verification expectation:** "N"; normal completion.
 
@@ -694,13 +694,13 @@ Record pattern не декомпозирует null, в том числе вло
 
 **Correct answer: C — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.1
+**Difficulty:** L2 · **Topic:** record · **JLS / JEP:** 14.30.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1)
 
 ### Explanation (English)
-The pattern arity must equal record arity. P has two components, not one; ignoring a component still requires a pattern.
+P has two components, but the record pattern contains only one. The arity mismatch is a source error. C correct; A,B,D assume partial positional matching is legal. Use P(int a,_) in standard Java 25 to ignore the second component.
 
 ### Пояснение (Русский)
-Арность шаблона должна совпадать с арностью record. У P два компонента; игнорирование компонента всё равно требует шаблон.
+P имеет два компонента, pattern содержит один. Несовпадение arity — ошибка исходника. C верно; A,B,D считают частичный positional match допустимым. P(int a,_) в standard Java 25 игнорирует второй компонент.
 
 **Verification expectation:** Compilation failure.
 
@@ -710,13 +710,13 @@ The pattern arity must equal record arity. P has two components, not one; ignori
 
 **Correct answer: D — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 6.3,14.30.1
+**Difficulty:** L2 · **Topic:** record · **JLS / JEP:** 6.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4)
 
 ### Explanation (English)
-Component patterns cannot introduce duplicate variables in overlapping scopes. Repeating a does not mean a value equality test.
+Both nested patterns declare variable a in overlapping scope. Duplicate declaration is forbidden; repeating a does not constrain equality of components. D correct; A,B,C assume execution. Rename the second variable and compare explicitly in a guard or condition.
 
 ### Пояснение (Русский)
-Шаблоны компонентов не могут вводить одинаковые переменные в пересекающейся области. Повтор a не означает проверку равенства.
+Оба вложенных pattern объявляют a в пересекающемся scope. Повтор объявления запрещён; повтор a не проверяет равенство компонентов. D верно; A,B,C предполагают выполнение. Переименуйте вторую переменную и сравните явно в guard или условии.
 
 **Verification expectation:** Compilation failure.
 
@@ -726,13 +726,13 @@ Component patterns cannot introduce duplicate variables in overlapping scopes. R
 
 **Correct answer: B — 2**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.1,18.5.5
+**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1)
 
 ### Explanation (English)
-Record pattern type arguments are inferred from Box<String>; s is String, not raw Object. length is 2.
+Record-pattern inference uses the static Box<String> selector type, inferring Box<String> rather than a raw Box. var s has type String, so length() is legal and returns 2. B correct; A assumes nonmatch; C treats s as Object; D invents failed runtime cast.
 
 ### Пояснение (Русский)
-Аргументы типа record pattern выводятся из Box<String>; s имеет тип String, а не raw Object. Длина 2.
+Record-pattern inference использует статический Box<String>, выводя Box<String>, не raw Box. var s имеет String, length() допустим и возвращает 2. B верно; A предполагает nonmatch; C считает s типом Object; D придумывает failed cast.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -742,13 +742,13 @@ Record pattern type arguments are inferred from Box<String>; s is String, not ra
 
 **Correct answer: D — 2**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.11.1.2,14.30
+**Difficulty:** L3 · **Topic:** record · **JLS / JEP:** 14.11.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2)
 
 ### Explanation (English)
-The first deconstruction succeeds but 1>2 is false. The unguarded P pattern then matches.
+First P pattern binds x=1,y=2, but x>y is false. Matching continues to the next unguarded P, yielding 2. D correct; A assumes dominance from nonconstant guard; B jumps to default; C ignores guard.
 
 ### Пояснение (Русский)
-Первая декомпозиция успешна, но 1>2 ложно. Затем совпадает P без guard.
+Первый P связывает x=1,y=2, но x>y false. Поиск продолжается к следующему unguarded P, результат 2. D верно; A предполагает dominance от nonconstant guard; B переходит сразу к default; C игнорирует guard.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -758,13 +758,13 @@ The first deconstruction succeeds but 1>2 is false. The unguarded P pattern then
 
 **Correct answer: A — 1**
 
-**Difficulty:** L5 · **Topic:** record · **JLS / JEP:** 14.30.2,14.11.1.2
+**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-The nested unconditional String pattern binds null; the guard compares it safely. The selector itself is non-null.
+The selector is a nonnull P. The nested String pattern is unconditional for the String component type, hence null-matching. s==null is safe and true, yielding 1. A correct; B assumes first pattern fails; C confuses null component with null selector; D ignores successful P match.
 
 ### Пояснение (Русский)
-Вложенный безусловный String-шаблон связывает null; guard безопасно сравнивает его. Сам селектор ненулевой.
+Selector — ненулевой P. Nested String unconditional для String-компонента, значит null-matching. s==null безопасно и true, результат 1. A верно; B считает первый pattern неуспешным; C путает null-компонент с null-selector; D игнорирует match P.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -774,13 +774,13 @@ The nested unconditional String pattern binds null; the guard compares it safely
 
 **Correct answer: D — MatchException before any output**
 
-**Difficulty:** L5 · **Topic:** record · **JLS / JEP:** 14.30.2
+**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-Deconstruction invokes the accessor. Its exception is wrapped in MatchException with the original cause; no value is printed.
+Record deconstruction invokes accessor x(); it throws IllegalStateException. The matching operation wraps that failure in MatchException with the original cause. D correct; A assumes direct field read; B treats exceptional accessor as normal nonmatch; C ignores the specified wrapper.
 
 ### Пояснение (Русский)
-Декомпозиция вызывает accessor. Его исключение оборачивается в MatchException с исходной причиной; вывода нет.
+Деконструкция record вызывает accessor x(); он выбрасывает IllegalStateException. Matching оборачивает сбой в MatchException с исходным cause. D верно; A предполагает прямое чтение поля; B трактует исключение accessor как обычный nonmatch; C игнорирует wrapper.
 
 **Verification expectation:** "" then MatchException.
 
@@ -790,13 +790,13 @@ Deconstruction invokes the accessor. Its exception is wrapped in MatchException 
 
 **Correct answer: B — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.1, JEP 507
+**Difficulty:** L3 · **Topic:** record · **JLS / JEP:** 14.30.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1)
 
 ### Explanation (English)
-Without preview, a primitive component pattern must match its primitive component type exactly. int-to-long pattern matching is not standard widening here.
+Without preview, the primitive component pattern must be compatible under standard record-pattern rules; long cannot replace this int component type. B correct; A predicts runtime cast; C assumes ordinary widening applies to patterns; D treats an invalid pattern as normal nonmatch. Use int x or var x.
 
 ### Пояснение (Русский)
-Без preview примитивный шаблон компонента должен точно соответствовать типу. Сопоставление int с long здесь не стандартное расширение.
+Без preview primitive component pattern должен соответствовать стандартным правилам record pattern; long не заменяет этот int component type. B верно; A предсказывает runtime cast; C считает обычное widening применимым к pattern; D трактует invalid pattern как nonmatch. Используйте int x или var x.
 
 **Verification expectation:** Compilation failure.
 
@@ -806,13 +806,13 @@ Without preview, a primitive component pattern must match its primitive componen
 
 **Correct answer: D — 2**
 
-**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.9,14.22
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.22 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22)
 
 ### Explanation (English)
-if(false) is legal under reachability rules; else executes. Unlike while(false), the then branch is permitted.
+Reachability deliberately permits the body of if(false) despite the constant condition. Runtime selects else, assigning x=2. D correct; A transfers while(false) rules; B ignores assignment; C selects then.
 
 ### Пояснение (Русский)
-if(false) допустим по правилам достижимости; выполняется else. В отличие от while(false), then разрешён.
+Reachability специально допускает тело if(false) несмотря на constant condition. Runtime выбирает else, x=2. D верно; A переносит правила while(false); B игнорирует запись; C выбирает then.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -822,13 +822,13 @@ if(false) допустим по правилам достижимости; вы�
 
 **Correct answer: A — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.22
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.22 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22)
 
 ### Explanation (English)
-The while(false) body is unreachable by the JLS rules. The compiler rejects it; Y is never executed.
+The constant false while condition makes its body unreachable by JLS reachability rules. Compilation fails before either print. A correct; B describes a nonconstant false condition; C,D assume execution of invalid source.
 
 ### Пояснение (Русский)
-Тело while(false) недостижимо по JLS. Компилятор отклоняет код; Y не выполняется.
+Константное false в while делает тело unreachable по JLS. Ошибка компиляции до обоих print. A верно; B описывает неконстантное false; C,D предполагают выполнение invalid source.
 
 **Verification expectation:** Compilation failure.
 
@@ -838,13 +838,13 @@ The while(false) body is unreachable by the JLS rules. The compiler rejects it; 
 
 **Correct answer: D — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 4.12.4,14.22
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.22 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22)
 
 ### Explanation (English)
-b is a false constant variable, so the basic for body is unreachable. No runtime behavior is possible.
+final boolean b=false is a constant variable, so the for condition is constant false and the loop body is unreachable. D correct; A,B,C predict outputs from invalid source. Removing final changes reachability analysis, even if b remains effectively final.
 
 ### Пояснение (Русский)
-b — константная переменная false, поэтому тело for недостижимо. Выполнение невозможно.
+final boolean b=false — constant variable, for condition constant false, тело unreachable. D верно; A,B,C предсказывают вывод invalid source. Удаление final меняет reachability, даже если b effectively final.
 
 **Verification expectation:** Compilation failure.
 
@@ -854,13 +854,13 @@ b — константная переменная false, поэтому тело
 
 **Correct answer: B — Y**
 
-**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.12,14.22
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.22 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22)
 
 ### Explanation (English)
-b is not a constant variable; reachability permits the body. At runtime the condition is false, so only Y prints.
+Non-final b is not a constant variable, so static reachability permits the while body. Runtime b=false skips it and prints Y. B correct; A treats effectively final as constant; C,D incorrectly execute X.
 
 ### Пояснение (Русский)
-b не константная переменная; достижимость допускает тело. При выполнении условие ложно, выводится только Y.
+Non-final b не constant variable, static reachability допускает while body. Runtime b=false пропускает его, печатает Y. B верно; A считает effectively final константой; C,D ошибочно выполняют X.
 
 **Verification expectation:** "Y"; normal completion.
 
@@ -870,13 +870,13 @@ b не константная переменная; достижимость д�
 
 **Correct answer: D — 0:1**
 
-**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.13
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13)
 
 ### Explanation (English)
-do executes once before testing; postfix prints 0 and increments to 1. The condition fails, followed by :1.
+do executes the body before checking its condition. i++ prints old 0 and sets i=1. 1<0 is false, next print gives :1. D correct; A misses increment; B skips first body; C rejects legal do syntax.
 
 ### Пояснение (Русский)
-do выполняется до проверки; постфикс печатает 0 и увеличивает до 1. Условие ложно, затем :1.
+do выполняет тело до проверки. i++ печатает старое 0, i=1. 1<0 false, следующий print :1. D верно; A пропускает increment; B пропускает первое тело; C отвергает do.
 
 **Verification expectation:** "0:1"; normal completion.
 
@@ -886,13 +886,13 @@ do выполняется до проверки; постфикс печатае
 
 **Correct answer: B, C — The output includes U1.; The final value of i is 3.**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.14.1,14.16
+**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.14.1.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.3)
 
 ### Explanation (English)
-continue transfers to the update expressions. B1 is skipped but U1 is printed; i advances. All three updates run, and the condition fails at i=3.
+Trace: i=0 prints B0 then U0; i=1 continues directly to updates, printing U1 without B1; i=2 prints B2 then U2. All updates increment, ending i=3. B,C true; A confuses continue with break; D includes skipped body; E assumes continue exits loop.
 
 ### Пояснение (Русский)
-continue переходит к update. B1 пропускается, но U1 выводится; i увеличивается. Все три update выполняются, условие ложно при i=3.
+Трасса: i=0 печатает B0 затем U0; i=1 continue прямо к update, U1 без B1; i=2 печатает B2 затем U2. Все update увеличивают, итог i=3. B,C верны; A путает continue с break; D включает пропущенное тело; E считает continue выходом.
 
 **Verification expectation:** "B0U0U1B2U2"; normal completion.
 
@@ -902,13 +902,13 @@ continue переходит к update. B1 пропускается, но U1 вы
 
 **Correct answer: D — 1**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.14.1,14.15
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.14.1.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.3)
 
 ### Explanation (English)
-break exits before the update at i=1. It does not increment to 2 or finish the full loop.
+i=0 completes body and update, giving 1. At i=1 break exits before another update. D=1; A executes the skipped increment; B assumes full loop; C ignores the first update.
 
 ### Пояснение (Русский)
-break выходит до update при i=1. Он не увеличивает до 2 и не завершает все итерации.
+i=0 завершает body и update, получает 1. При i=1 break выходит до следующего update. D=1; A выполняет пропущенный increment; B предполагает полный цикл; C игнорирует первый update.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -918,13 +918,13 @@ break выходит до update при i=1. Он не увеличивает д
 
 **Correct answer: B — 2:2**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.13,14.16
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13)
 
 ### Explanation (English)
-continue in do reaches the condition. First iteration increments to 1 and continues; second increments to 2, prints 2 and exits.
+First i++ yields 0, sets i=1 and continues to the do condition, which is true. Second i++ yields 1, sets i=2, prints 2; condition false, then :2. B correct; A treats continue as break; C prints the old postfix value; D adds an extra increment.
 
 ### Пояснение (Русский)
-continue в do переходит к условию. Первая итерация увеличивает до 1; вторая до 2, печатает 2 и выходит.
+Первый i++ выдаёт 0, ставит i=1, continue к do condition, которая true. Второй i++ выдаёт 1, ставит i=2, печатает 2; condition false, затем :2. B верно; A считает continue выходом; C печатает старое postfix; D добавляет лишний increment.
 
 **Verification expectation:** "2:2"; normal completion.
 
@@ -934,13 +934,13 @@ continue в do переходит к условию. Первая итераци
 
 **Correct answer: D — 3**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.16
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.16 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16)
 
 ### Explanation (English)
-Only j=0 increments for each outer iteration; j=1 continues the outer loop. Three outer iterations yield 3.
+For each outer i, j=0 increments n once. At j=1 continue outer skips the remaining inner iterations and proceeds to the outer update. Three outer iterations contribute 3. D correct; A counts only one outer iteration; B assumes two inner increments; C ignores continue.
 
 ### Пояснение (Русский)
-Только j=0 увеличивает на каждой внешней итерации; j=1 продолжает внешний цикл. Три итерации дают 3.
+Для каждого outer i j=0 один раз увеличивает n. При j=1 continue outer пропускает остаток внутреннего цикла и идёт к outer update. Три outer iteration дают 3. D верно; A считает один outer; B предполагает два inner increment; C игнорирует continue.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -950,13 +950,13 @@ Only j=0 increments for each outer iteration; j=1 continues the outer loop. Thre
 
 **Correct answer: A — 2**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.15
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.15 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15)
 
 ### Explanation (English)
-At i=0, j=0 and j=1 increment. j=2 triggers the labeled break, exiting both loops.
+At i=0,j=0 and j=1, the condition is false and n increments twice. At j=2, i+j==2, break outer exits both loops. A=2; B counts the breaking iteration; C ignores break; D treats it as an inner-only exit.
 
 ### Пояснение (Русский)
-При i=0, j=0 и j=1 увеличивают n. j=2 вызывает именованный break, завершая оба цикла.
+При i=0,j=0 и j=1 условие false, n увеличивается дважды. При j=2 i+j==2, break outer выходит из обоих циклов. A=2; B считает прерывающую итерацию; C игнорирует break; D считает выходом только inner.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -966,13 +966,13 @@ At i=0, j=0 and j=1 increment. j=2 triggers the labeled break, exiting both loop
 
 **Correct answer: D — 2**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.7,14.15
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.15 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15)
 
 ### Explanation (English)
-A labeled break may target a labeled block. It exits at n=2 and skips the addition of 10.
+A labeled break may exit any enclosing statement bearing its label, including a block. n increases to 2 and break skips n+=10. D correct; A ignores break; B ignores first increment; C incorrectly restricts labeled break to loops.
 
 ### Пояснение (Русский)
-Именованный break может завершать помеченный блок. Выход при n=2 пропускает прибавление 10.
+Labeled break может выйти из любого enclosing statement с меткой, включая блок. n увеличивается до 2, break пропускает n+=10. D верно; A игнорирует break; B игнорирует increment; C ограничивает labeled break циклами.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -982,13 +982,13 @@ A labeled break may target a labeled block. It exits at n=2 and skips the additi
 
 **Correct answer: B — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.16
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.16 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16)
 
 ### Explanation (English)
-A labeled continue must target an iteration statement, not an arbitrary block. A labeled break would be legal.
+A labeled continue must target an enclosing iteration statement. The label here belongs to a plain block, so B compile failure. A predicts runtime; C,D assume an executable jump. break block would be legal.
 
 ### Пояснение (Русский)
-Именованный continue обязан ссылаться на цикл, а не произвольный блок. Именованный break был бы допустим.
+Labeled continue должен нацеливаться на enclosing iteration statement. Здесь метка обычного блока, B ошибка компиляции. A предсказывает runtime; C,D предполагают выполняемый переход. break block был бы допустим.
 
 **Verification expectation:** Compilation failure.
 
@@ -998,13 +998,13 @@ A labeled continue must target an iteration statement, not an arbitrary block. A
 
 **Correct answer: D — 32**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.15
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.15 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15)
 
 ### Explanation (English)
-Unlabeled break exits only the switch. n++ occurs twice and n+=10 three times, totaling 32.
+i=0 and 2 select default, contributing 1+10 each. i=1 breaks only the switch, then contributes 10. Total 11+10+11=32. D correct; A applies loop continue; B omits later contributions; C ignores default increments.
 
 ### Пояснение (Русский)
-Неименованный break завершает только switch. n++ выполняется дважды, n+=10 трижды, итого 32.
+i=0 и 2 выбирают default, по 1+10. i=1 break выходит только из switch, затем добавляет 10. Сумма 11+10+11=32. D верно; A применяет loop continue; B пропускает вклады; C игнорирует default increment.
 
 **Verification expectation:** "32"; normal completion.
 
@@ -1014,13 +1014,13 @@ Unlabeled break exits only the switch. n++ occurs twice and n+=10 three times, t
 
 **Correct answer: B — 22**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.16
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.16 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16)
 
 ### Explanation (English)
-continue targets the enclosing loop, skipping n+=10 for i=1. Each of the other iterations contributes 11.
+For i=1, continue bypasses the remainder of the enclosing for body, not merely the switch. i=0 and 2 each contribute 11; total 22. B correct; A wrongly bans continue inside switch; C applies switch break; D omits an iteration's addition.
 
 ### Пояснение (Русский)
-continue относится к окружающему циклу, пропуская n+=10 при i=1. Остальные итерации дают по 11.
+При i=1 continue пропускает остаток enclosing for body, не только switch. i=0 и 2 дают по 11, всего 22. B верно; A запрещает continue внутри switch; C применяет switch break; D теряет вклад итерации.
 
 **Verification expectation:** "22"; normal completion.
 
@@ -1030,13 +1030,13 @@ continue относится к окружающему циклу, пропуск
 
 **Correct answer: D — ab**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 14.14.2
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.14.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2)
 
 ### Explanation (English)
-The loop variable copies a reference. append mutates the shared object; reassigning b does not replace the array slot.
+Enhanced for assigns the array's reference value to local b. append mutates the shared StringBuilder from a to ab; b=new StringBuilder("c") changes only b. D correct; A ignores mutation; B assumes loop variable final; C assumes assignment writes the slot.
 
 ### Пояснение (Русский)
-Переменная цикла копирует ссылку. append меняет общий объект; переназначение b не заменяет ячейку массива.
+Enhanced for присваивает ссылку из массива локальной b. append меняет общий StringBuilder с a на ab; b=new StringBuilder("c") меняет только b. D верно; A игнорирует mutation; B считает loop variable final; C считает assignment записью в массив.
 
 **Verification expectation:** "ab"; normal completion.
 
@@ -1046,13 +1046,13 @@ The loop variable copies a reference. append mutates the shared object; reassign
 
 **Correct answer: B — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 6.3
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 6.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3)
 
 ### Explanation (English)
-j is scoped to the for initializer, condition, update and body; the later print cannot refer to it.
+The local j declared in the for initializer is scoped to that for statement, including condition, update and body, not following statements. B correct; A,C,D predict runtime values of an out-of-scope variable. Declare j before for to keep it accessible.
 
 ### Пояснение (Русский)
-j видима в инициализаторе, условии, update и теле for; следующий print не может к ней обращаться.
+Локальная j в initializer for имеет scope внутри for, включая condition, update и body, не после него. B верно; A,C,D предсказывают runtime значения переменной вне scope. Объявите j до for для последующего доступа.
 
 **Verification expectation:** Compilation failure.
 
@@ -1062,13 +1062,13 @@ j видима в инициализаторе, условии, update и тел
 
 **Correct answer: D — 5**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 16.2.7
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 16.2.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7)
 
 ### Explanation (English)
-Constant true establishes definite assignment after the if. There is no possible false outcome for this constant under DA rules.
+The condition true is a boolean constant expression, so the nonassignment false path is vacuous for definite assignment. n is definitely assigned 5 before print. D correct; A omits output; B applies nonconstant-condition rule; C assumes default zero.
 
 ### Пояснение (Русский)
-Константа true устанавливает definite assignment после if. По правилам DA нет возможного ложного исхода для этой константы.
+true — boolean constant expression, путь false без присваивания невозможен по DA. n definitely assigned 5 до print. D верно; A пропускает вывод; B применяет правило nonconstant condition; C предполагает default 0.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -1078,13 +1078,13 @@ Constant true establishes definite assignment after the if. There is no possible
 
 **Correct answer: B, E — The original fails definite assignment.; Declaring b final makes it compile and print 5.**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 16.2.7
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 16.2.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7)
 
 ### Explanation (English)
-The non-final boolean is not a constant variable; the false path leaves n unassigned under DA. final makes its true initializer a constant expression and establishes assignment. Locals have no automatic zero; rejected source never runs.
+Non-final b is not a constant variable. DA considers the false path, leaving n unassigned before print. B,E true: final boolean b=true would make the condition constant and the read legal. A relies on runtime initializer; C predicts runtime; D transfers field defaults.
 
 ### Пояснение (Русский)
-Boolean без final не константная переменная; ложный путь оставляет n неприсвоенной по DA. final делает true константным и устанавливает присваивание. Локальные не получают ноль автоматически; отклонённый код не запускается.
+Non-final b не constant variable. DA учитывает путь false, n остаётся неназначенной перед print. B,E верны: final boolean b=true делает условие constant и чтение допустимым. A опирается на runtime initializer; C предсказывает runtime; D переносит field defaults.
 
 **Verification expectation:** Compilation failure.
 
@@ -1094,13 +1094,13 @@ Boolean без final не константная переменная; ложн�
 
 **Correct answer: D — 3**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 16.2.11
+**Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 16.2.11 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.11)
 
 ### Explanation (English)
-The do body runs before testing, and every normal exit assigns n. This differs from a while that might not execute.
+A do loop executes its body at least once; n=3 precedes the false condition and every normal exit. D correct; A skips print; B applies a possibly zero-iteration loop rule; C assumes default. Contrast while with a nonconstant condition and no prior assignment.
 
 ### Пояснение (Русский)
-Тело do выполняется до проверки, каждый нормальный выход присваивает n. Это отличается от while, который может не выполниться.
+do выполняет тело хотя бы раз; n=3 предшествует false condition и каждому нормальному выходу. D верно; A пропускает print; B применяет правило цикла с возможными нулём итераций; C предполагает default. Сравните while с nonconstant condition без предыдущей записи.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1110,13 +1110,13 @@ The do body runs before testing, and every normal exit assigns n. This differs f
 
 **Correct answer: B — Compilation fails**
 
-**Difficulty:** L5 · **Topic:** flow · **JLS / JEP:** 16.2.10
+**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 16.2.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.10)
 
 ### Explanation (English)
-A reachable break exits before n is assigned. DA requires assignment before every break that exits the loop.
+Even with while(true), an exiting break may be reached before n=5. Since b is nonconstant, DA must consider that break path, so the final read fails. B correct; A ignores both breaks; C assumes second path always runs; D invents local zero.
 
 ### Пояснение (Русский)
-Достижимый break выходит до присваивания n. DA требует присваивания перед каждым выходящим break.
+Даже в while(true) break может достигаться до n=5. b неконстантна, DA учитывает этот break path, поэтому финальное чтение не компилируется. B верно; A игнорирует break; C считает второй путь обязательным; D придумывает local zero.
 
 **Verification expectation:** Compilation failure.
 
@@ -1126,13 +1126,13 @@ A reachable break exits before n is assigned. DA requires assignment before ever
 
 **Correct answer: D — 2**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 16.2.7
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 16.2.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7)
 
 ### Explanation (English)
-A blank final local can be assigned once on mutually exclusive branches. Both paths assign n; else selects 2.
+The blank final local is definitely unassigned before each mutually exclusive branch and definitely assigned on both normal exits. Runtime b=false selects n=2. D correct; A wrongly counts two source assignments as two path assignments; B selects then; C assumes default.
 
 ### Пояснение (Русский)
-Пустую final-локальную можно присвоить по разу во взаимоисключающих ветвях. Оба пути присваивают n; else выбирает 2.
+Blank final local definitely unassigned до каждой взаимоисключающей ветки и definitely assigned на обоих normal exits. Runtime b=false выбирает n=2. D верно; A считает две записи в исходнике двумя записями на одном пути; B выбирает then; C предполагает default.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1142,13 +1142,13 @@ A blank final local can be assigned once on mutually exclusive branches. Both pa
 
 **Correct answer: C — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 16.2.12
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 16.2.12 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.12)
 
 ### Explanation (English)
-The loop cannot guarantee that n is definitely unassigned before each write. A later iteration could assign final again; compilation fails.
+Assignment to a blank final requires definite unassignment at that point. A repeated loop body cannot establish that property on subsequent iterations. C correct; A,B,D assume runtime despite invalid assignment. Declare final int n=i inside the loop for a fresh variable each iteration.
 
 ### Пояснение (Русский)
-Цикл не гарантирует definite unassignment перед каждой записью. Следующая итерация могла бы повторно присвоить final; ошибка компиляции.
+Запись blank final требует definite unassignment в точке записи. Повторяемое тело цикла не гарантирует это свойство на следующих итерациях. C верно; A,B,D предполагают runtime несмотря на invalid assignment. final int n=i внутри тела создаст новую переменную каждой итерации.
 
 **Verification expectation:** Compilation failure.
 
@@ -1158,13 +1158,13 @@ The loop cannot guarantee that n is definitely unassigned before each write. A l
 
 **Correct answer: D — 10**
 
-**Difficulty:** L5 · **Topic:** flow · **JLS / JEP:** 16.2.9
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 16.2.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.9)
 
 ### Explanation (English)
-Both normal exits assign n, including the break path. DA holds; case 1 selects 10.
+Both possible normal exits assign n: case 1 assigns 10 before break, default assigns 20. DA therefore holds after switch; actual k=1 prints 10. D correct; A overlooks default coverage and assigned break; B assumes zero; C selects default.
 
 ### Пояснение (Русский)
-Оба нормальных выхода присваивают n, включая путь break. DA выполняется; case 1 выбирает 10.
+Оба normal exit присваивают n: case 1 — 10 до break, default — 20. DA после switch соблюдена, k=1 печатает 10. D верно; A игнорирует default coverage и присвоенный break; B предполагает 0; C выбирает default.
 
 **Verification expectation:** "10"; normal completion.
 
@@ -1174,13 +1174,13 @@ Both normal exits assign n, including the break path. DA holds; case 1 selects 1
 
 **Correct answer: C — Compilation fails**
 
-**Difficulty:** L5 · **Topic:** flow · **JLS / JEP:** 16.2.9
+**Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 16.2.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.9)
 
 ### Explanation (English)
-A traditional non-exhaustive switch may match no label and leave n unassigned. The switch itself is legal, but the read fails DA.
+This traditional switch statement is legal without default but may complete normally with no matching label. That path leaves local n unassigned; the following read fails. C correct; A relies on current k; B applies enhanced-switch no-match failure; D invents default local initialization.
 
 ### Пояснение (Русский)
-Традиционный неисчерпывающий switch может не совпасть ни с одной меткой и оставить n неприсвоенной. Сам switch допустим, чтение нарушает DA.
+Traditional switch допустим без default, но может нормально завершиться без совпавшей метки. На этом пути local n неназначена; следующее чтение не компилируется. C верно; A опирается на текущее k; B применяет enhanced-switch no-match failure; D придумывает default initialization local.
 
 **Verification expectation:** Compilation failure.
 
@@ -1190,13 +1190,13 @@ A traditional non-exhaustive switch may match no label and leave n unassigned. T
 
 **Correct answer: C, D, E — JEP 507 is a preview feature in Java 25.; Using int n=1 and case 1 makes this a legal standard switch.; Standard Java 25 rejects the code without preview.**
 
-**Difficulty:** L4 · **Topic:** version · **JLS / JEP:** 14.11, JEP 507
+**Difficulty:** L4 · **Topic:** version · **JLS / JEP:** JEP507 (https://openjdk.org/jeps/507)
 
 ### Explanation (English)
-Both standard versions reject long switch selectors. JEP 507 is third preview, not final. A standard int selector with an int case works. A default cannot fix the unsupported selector type.
+Java 25 standard switch does not accept primitive long selectors; the extension is JEP 507, third preview. Standard Java 21 also rejects it. C,D,E true; A confuses exhaustiveness with selector legality; B claims premature availability; F confuses preview with final. An int selector and compatible int constant make the example standard.
 
 ### Пояснение (Русский)
-Обе стандартные версии отвергают long-селектор. JEP 507 — третий preview, не стабильная возможность. int-селектор и int-case допустимы. Default не исправляет неподдерживаемый тип.
+Standard Java 25 switch не принимает primitive long selector; расширение — JEP 507, third preview. Standard Java 21 также отвергает. C,D,E верны; A путает exhaustiveness с допустимостью selector; B утверждает раннюю доступность; F путает preview с final. int selector и совместимая int-константа делают пример standard.
 
 **Verification expectation:** Compilation failure.
 
@@ -1206,13 +1206,13 @@ Both standard versions reject long switch selectors. JEP 507 is third preview, n
 
 **Correct answer: C — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** version · **JLS / JEP:** 15.20.2, JEP 507
+**Difficulty:** L3 · **Topic:** version · **JLS / JEP:** JEP507 (https://openjdk.org/jeps/507)
 
 ### Explanation (English)
-A top-level primitive pattern is a Java 25 preview feature. In standard mode use an Integer pattern instead.
+In Java 25, generalized primitive top-level instanceof patterns require preview. Standard compilation rejects int n in this context. C correct; A,B,D assume execution. Use o instanceof Integer n in standard Java 25; it would match the boxed Integer 1.
 
 ### Пояснение (Русский)
-Примитивный шаблон верхнего уровня — preview Java 25. В стандартном режиме используйте Integer.
+В Java 25 обобщённые primitive top-level instanceof patterns требуют preview. Standard compilation отклоняет int n в данном контексте. C верно; A,B,D предполагают выполнение. o instanceof Integer n в standard Java 25 совпал бы с boxed Integer 1.
 
 **Verification expectation:** Compilation failure.
 
@@ -1222,13 +1222,13 @@ A top-level primitive pattern is a Java 25 preview feature. In standard mode use
 
 **Correct answer: D — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** version · **JLS / JEP:** 14.11, JEP 507
+**Difficulty:** L3 · **Topic:** version · **JLS / JEP:** JEP507 (https://openjdk.org/jeps/507)
 
 ### Explanation (English)
-Primitive boolean switch is unsupported without preview. Exhaustively listing true and false cannot legalize the selector.
+Primitive boolean switch is part of the generalized preview feature, not standard Java 25. Both true/false cases do not fix the unsupported selector type. D correct; A predicts runtime no-match; B,C assume execution. A normal if/else or ternary is standard.
 
 ### Пояснение (Русский)
-Switch по примитивному boolean без preview не поддерживается. Перечисление true и false не делает селектор допустимым.
+Primitive boolean switch — часть generalized preview, не standard Java 25. Cases true/false не исправляют неподдерживаемый selector. D верно; A предсказывает runtime no-match; B,C предполагают выполнение. Обычные if/else или ternary стандартны.
 
 **Verification expectation:** Compilation failure.
 
@@ -1238,13 +1238,13 @@ Switch по примитивному boolean без preview не поддерж�
 
 **Correct answer: B — Y**
 
-**Difficulty:** L4 · **Topic:** version · **JLS / JEP:** 14.30.1, JEP 456
+**Difficulty:** L2 · **Topic:** version · **JLS / JEP:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-Unnamed pattern variable _ is final since Java 22 and legal in standard Java 25. Standard Java 21 rejects it without its preview.
+Unnamed variable in a type pattern is final since Java 22. Standard Java 25 accepts String _ and matches nonnull a, printing Y. B correct; A assumes dereference; C assumes nonmatch; D applies pre-final Java 21 restrictions. Java 21 needs its corresponding preview.
 
 ### Пояснение (Русский)
-Безымянная переменная шаблона _ финализирована в Java 22 и допустима в стандартной Java 25. Стандартная Java 21 без preview отклоняет её.
+Unnamed variable в type pattern стабилен с Java 22. Standard Java 25 принимает String _, совпадает с ненулевым a, печатает Y. B верно; A предполагает dereference; C предполагает nonmatch; D применяет ограничения до финализации Java 21. Java 21 требует соответствующий preview.
 
 **Verification expectation:** "Y"; normal completion.
 
@@ -1254,13 +1254,13 @@ Unnamed pattern variable _ is final since Java 22 and legal in standard Java 25.
 
 **Correct answer: D — Compilation fails**
 
-**Difficulty:** L4 · **Topic:** version · **JLS / JEP:** 6.1,14.30.1, JEP 456
+**Difficulty:** L2 · **Topic:** version · **JLS / JEP:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-_ introduces no usable identifier. The declaration may be legal in Java 25, but using _ as an expression is not.
+An unnamed pattern variable intentionally introduces no usable name. The pattern can match, but print(_) is illegal because _ cannot be referenced as an expression. D correct; A,B,C assume execution. Use String s and print(s) if the bound value is needed.
 
 ### Пояснение (Русский)
-_ не вводит доступный идентификатор. Объявление допустимо в Java 25, но использование _ как выражения запрещено.
+Unnamed pattern variable намеренно не вводит используемое имя. Pattern может совпасть, но print(_) недопустим, _ нельзя использовать как expression. D верно; A,B,C предполагают выполнение. Используйте String s и print(s), если нужно значение.
 
 **Verification expectation:** Compilation failure.
 
@@ -1270,12 +1270,12 @@ _ не вводит доступный идентификатор. Объявл�
 
 **Correct answer: C — 3**
 
-**Difficulty:** L4 · **Topic:** version · **JLS / JEP:** 14.30.1, JEP 456
+**Difficulty:** L2 · **Topic:** version · **JLS / JEP:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-Unnamed pattern _ ignores the second component; x binds 3. The feature is final since Java 22 and needs preview in Java 21.
+P has two components. int x binds the first 3, and the unnamed pattern _ matches and ignores the second. C correct; A assumes nonmatch; B prints the ignored component; D applies Java 21 non-preview limitations. Java 22 finalized unnamed patterns.
 
 ### Пояснение (Русский)
-Безымянный шаблон _ игнорирует второй компонент; x связывает 3. Возможность финализирована в Java 22, в Java 21 требует preview.
+P имеет два компонента. int x связывает первый 3, unnamed pattern _ совпадает и игнорирует второй. C верно; A предполагает nonmatch; B печатает игнорируемый компонент; D применяет ограничения Java 21 без preview. Java 22 финализировал unnamed patterns.
 
 **Verification expectation:** "3"; normal completion.
