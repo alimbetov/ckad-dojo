@@ -15,4 +15,4 @@ Practice Pods, Deployments, Jobs/CronJobs, multi-container patterns, volumes, He
 ## Starter lab (15 min)
 Create namespace dojo-ckad; deployment web with nginx:1.27, two replicas; ClusterIP service port 80; add CPU/memory requests and a readiness probe; inspect rollout and endpoint slices. See [solution](solution.sh). The script assumes a disposable cluster with network access to the image registry. Delete only the dedicated namespace after verification.
 
-Gate: 3 timed 120-minute original mock exams; score using verified resource state, not command history. Target ≥85% and no domain <80%.
+Gate: 5 distinct unseen timed mock exams using the current official duration and allowed resources; score using verified resource state, not command history. Each ≥90% and each adequately sampled domain ≥85%. See [Exam Assurance Standard](../../docs/EXAM-ASSURANCE.md).
