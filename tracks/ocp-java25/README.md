@@ -9,7 +9,7 @@ Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-profes
 | [J02](modules/J02/README.md) | if, loops, switch expressions and pattern matching | 80 | Authored (80/80); historical successor GREEN |
 | [J03](modules/J03/README.md) | Classes, constructors, initialization, records, enums | 90 | Authored (90/90); CI pending |
 | [J04](modules/J04/README.md) | Inheritance, interfaces, sealed classes, polymorphism | 90 | Authored (90/90); CI pending |
-| J05 | Arrays, generics, collections, comparators | 100 | Planned |
+| [J05](modules/J05/README.md) | Arrays, generics, collections, comparators | 100 | Authored (100/100); CI pending |
 | J06 | Lambdas, functional interfaces, streams, collectors, Optional | 110 | Planned |
 | J07 | Exceptions, try-with-resources, suppression | 70 | Planned |
 | J08 | Date/time, localization, number and message formatting | 70 | Planned |
