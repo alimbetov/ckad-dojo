@@ -1,11 +1,11 @@
 # OCP Java SE 25 — P0
 
-Target: 1Z0-831 (verify the current official objectives in MyLearn). This is a provisional learning map, not an official syllabus. Use JDK 25 without preview features by default; mark preview exercises separately.
+Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-professional-1z0-831/105037/161532/270890). The official exam identity and format are confirmed by [Dev.java](https://dev.java/learn/java-cert-overview/); detailed MyLearn objectives were not retrievable and remain pending. This is a provisional learning map, not an official syllabus. Use JDK 25 without preview features by default; mark preview exercises separately.
 
 ## Curriculum and sequence
 | ID | Topic | Practice target | Status |
 |---|---|---:|---|
-| J01 | Primitives, wrappers, operators, casts, String, text blocks | 30 | Planned |
+| [J01](modules/J01/README.md) | Primitives, wrappers, operators, casts, String, text blocks | 30 | Authored (30/30); execution pending |
 | J02 | if, loops, switch expressions and pattern matching | 30 | Planned |
 | J03 | Classes, constructors, initialization, records, enums | 40 | Planned |
 | J04 | Inheritance, interfaces, sealed classes, polymorphism | 40 | Planned |
@@ -18,7 +18,7 @@ Target: 1Z0-831 (verify the current official objectives in MyLearn). This is a p
 | J11 | Modules, services, packaging; JDBC if in current objectives | 30 | Planned |
 | J12 | Java 21–25 delta and combined mocks | 40 | Planned |
 
-Targets are planned original questions, not existing questions. First reconcile each row against Oracle objectives.
+See [bank index](BANK-INDEX.md) for authored counts; other targets are planned. First reconcile each row against Oracle objectives.
 
 ## Java 21 → 25
 Read JDK release notes and classify features as final/preview/incubator. Practice final features: module import declarations, compact source files and instance main methods, flexible constructor bodies, stream gatherers. Compare with Java 21 records, pattern matching for switch, record patterns, virtual threads, sequenced collections. Do not assume a feature is an exam topic simply because it is in JDK 25.

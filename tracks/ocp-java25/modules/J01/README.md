@@ -2,6 +2,14 @@
 
 **Level:** foundational → advanced. **Target:** Java SE 25, no preview features. **Study time:** 4–6 hours, then 45–60 minutes for the bank. This is a provisional study module, not a verbatim Oracle exam objective. 
 
+## Learning objectives / Цели обучения
+
+EN: predict expression types, compile errors, exact results and exceptions; distinguish numeric promotion, boxing, identity, mutability and text block normalization.
+
+RU: определять тип выражения, ошибки компиляции, точный результат и исключения; различать числовое продвижение, упаковку, идентичность, изменяемость и нормализацию текстовых блоков.
+
+[Glossary / Словарь](glossary.en-ru.md)
+
 ## 1. Primitive types and numeric arithmetic
 **EN:** Java has eight primitive types. Integral types are byte (8-bit signed), short (16-bit signed), int (32-bit signed), long (64-bit signed), char (16-bit unsigned UTF-16 code unit); float/double are IEEE 754 binary32/binary64; boolean has true/false only. An integer literal defaults to int when representable; L denotes long. Integer division truncates toward zero, remainder follows the dividend sign when nonzero. Integer overflow normally wraps modulo 2^n; Math.addExact checks overflow. Promote before multiplication when a long result is required.
 **RU:** В Java восемь примитивных типов. Целочисленные byte, short, int и long имеют 8, 16, 32 и 64 знаковых бита соответственно; char — 16-битная беззнаковая кодовая единица UTF-16. float/double соответствуют IEEE 754 binary32/binary64; boolean принимает только true/false. Целочисленный литерал без суффикса обычно int; L задаёт long. Деление усекает к нулю, ненулевой остаток имеет знак делимого. Обычное целочисленное переполнение происходит по модулю 2^n; Math.addExact проверяет его. Для результата long расширяйте операнд до умножения.
@@ -66,4 +74,4 @@ byte y = n;             // constant expression
 - [String](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html), [StringBuilder](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html), [Math](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html)
 - [Exam overview](https://dev.java/learn/java-cert-overview/)
 
-Status: authored and manually reviewed against language/API semantics; independent JDK 25 runtime qualification pending.
+Status: AUTHORED. Structural check passed: 30 unique matching question/answer IDs, four options each, correct selection cardinality, bilingual explanation sections. Independent technical review and JDK 25 runtime qualification pending.

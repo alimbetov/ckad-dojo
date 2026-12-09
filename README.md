@@ -23,6 +23,10 @@
 
 Java 21 (1Z0-830) — сравнительная учебная база, не обязательная отдельная покупка. Перед оплатой каждого экзамена проверить активный код, язык, сроки, prerequisites, стоимость и официальные objectives. Для PL/SQL проверить требования именно к выдаче credential, не только к регистрации.
 
+## Educational content standard
+
+This repository is a bilingual study library, not an application-development project. Questions and correct answers are in English; theory and detailed rationales are in English and Russian. See [editorial standard](docs/CONTENT-STANDARD.md).
+
 ## Method
 
 - Diagnostic → objective map → theory → original questions → reproducible labs → error journal → timed mocks → readiness gate.
@@ -44,7 +48,7 @@ OCP25 and CKAD diagnostics, Java 21→25 delta, Oracle SQL/PLSQL starter labs, o
 
 ## Start studying
 
-- [OCP Java 25](tracks/ocp-java25/README.md) — [diagnostic](tracks/ocp-java25/diagnostic.md)
+- [OCP Java 25](tracks/ocp-java25/README.md) — [bank index](tracks/ocp-java25/BANK-INDEX.md) · [J01 study guide](tracks/ocp-java25/modules/J01/README.md)
 - [CKAD](tracks/ckad/README.md) — timed starter lab
 - [Oracle SQL / PL/SQL](tracks/oracle-db/README.md) — starter lab
 - [Progress and qualification](progress/README.md)

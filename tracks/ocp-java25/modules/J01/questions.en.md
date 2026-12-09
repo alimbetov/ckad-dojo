@@ -12,10 +12,10 @@ What is the output?
 System.out.println(7 / 2);
 ```
 
-A. `3`
-B. `3.5`
-C. `4`
-D. `Compilation fails`
+- A. `3`
+- B. `3.5`
+- C. `4`
+- D. `Compilation fails`
 
 ---
 
@@ -29,10 +29,10 @@ What is printed?
 System.out.println(-7 % 3);
 ```
 
-A. `2`
-B. `-1`
-C. `1`
-D. `-2`
+- A. `2`
+- B. `-1`
+- C. `1`
+- D. `-2`
 
 ---
 
@@ -48,10 +48,10 @@ byte c = b + 1;
 System.out.println(c);
 ```
 
-A. `101`
-B. `-101`
-C. `Compilation fails`
-D. `ArithmeticException`
+- A. `101`
+- B. `-101`
+- C. `Compilation fails`
+- D. `ArithmeticException`
 
 ---
 
@@ -67,10 +67,10 @@ b += 1;
 System.out.println(b);
 ```
 
-A. `128`
-B. `127`
-C. `Compilation fails`
-D. `-128`
+- A. `128`
+- B. `127`
+- C. `Compilation fails`
+- D. `-128`
 
 ---
 
@@ -80,10 +80,10 @@ D. `-128`
 
 Which two declarations compile? Select two.
 
-A. `byte x = 127;`
-B. `byte y = 128;`
-C. `final int n = 12; byte z = n;`
-D. `int n = 12; byte z = n;`
+- A. `byte x = 127;`
+- B. `byte y = 128;`
+- C. `final int n = 12; byte z = n;`
+- D. `int n = 12; byte z = n;`
 
 ---
 
@@ -98,10 +98,10 @@ long n = 2_000_000_000 * 2;
 System.out.println(n);
 ```
 
-A. `4000000000`
-B. `-294967296`
-C. `Compilation fails`
-D. `ArithmeticException`
+- A. `4000000000`
+- B. `-294967296`
+- C. `Compilation fails`
+- D. `ArithmeticException`
 
 ---
 
@@ -115,10 +115,10 @@ What is printed?
 System.out.println((int) -3.9);
 ```
 
-A. `-4`
-B. `-3`
-C. `3`
-D. `Compilation fails`
+- A. `-4`
+- B. `-3`
+- C. `3`
+- D. `Compilation fails`
 
 ---
 
@@ -134,10 +134,10 @@ int x = i++ + ++i;
 System.out.println(x + ":" + i);
 ```
 
-A. `5:4`
-B. `6:4`
-C. `6:3`
-D. `7:4`
+- A. `5:4`
+- B. `6:4`
+- C. `6:3`
+- D. `7:4`
 
 ---
 
@@ -153,10 +153,10 @@ boolean b = false && (++n > 0);
 System.out.println(b + ":" + n);
 ```
 
-A. `false:0`
-B. `false:1`
-C. `true:1`
-D. `Compilation fails`
+- A. `false:0`
+- B. `false:1`
+- C. `true:1`
+- D. `Compilation fails`
 
 ---
 
@@ -172,10 +172,10 @@ boolean b = true | (++n > 0);
 System.out.println(b + ":" + n);
 ```
 
-A. `true:0`
-B. `false:1`
-C. `true:1`
-D. `Compilation fails`
+- A. `true:0`
+- B. `false:1`
+- C. `true:1`
+- D. `Compilation fails`
 
 ---
 
@@ -189,10 +189,10 @@ What is printed?
 System.out.println(1 << 32);
 ```
 
-A. `0`
-B. `1`
-C. `4294967296`
-D. `Compilation fails`
+- A. `0`
+- B. `1`
+- C. `4294967296`
+- D. `Compilation fails`
 
 ---
 
@@ -206,10 +206,10 @@ What is printed?
 System.out.println(-1 >>> 1);
 ```
 
-A. `-1`
-B. `0`
-C. `2147483647`
-D. `-2147483648`
+- A. `-1`
+- B. `0`
+- C. `2147483647`
+- D. `-2147483648`
 
 ---
 
@@ -225,10 +225,10 @@ int x = n;
 System.out.println(x);
 ```
 
-A. `0`
-B. `null`
-C. `Compilation fails`
-D. `NullPointerException`
+- A. `0`
+- B. `null`
+- C. `Compilation fails`
+- D. `NullPointerException`
 
 ---
 
@@ -244,10 +244,10 @@ Integer b = 42;
 System.out.println(a == b);
 ```
 
-A. `true`
-B. `false`
-C. `Implementation-dependent`
-D. `Compilation fails`
+- A. `true`
+- B. `false`
+- C. `Implementation-dependent`
+- D. `Compilation fails`
 
 ---
 
@@ -262,10 +262,10 @@ Integer a = 1000;
 Integer b = 1000;
 ```
 
-A. `a == b is true`
-B. `a == b is false`
-C. `a.equals(b) is true`
-D. `Both references are null`
+- A. `a == b is true`
+- B. `a == b is false`
+- C. `a.equals(b) is true`
+- D. `Both references are null`
 
 ---
 
@@ -279,10 +279,10 @@ What is printed?
 System.out.println(Integer.valueOf(5).equals(Long.valueOf(5)));
 ```
 
-A. `true`
-B. `false`
-C. `Compilation fails`
-D. `ClassCastException`
+- A. `true`
+- B. `false`
+- C. `Compilation fails`
+- D. `ClassCastException`
 
 ---
 
@@ -292,10 +292,10 @@ D. `ClassCastException`
 
 Which two declarations compile inside a method? Select two.
 
-A. `var x = 10;`
-B. `var y = null;`
-C. `var z;`
-D. `var name = "Java";`
+- A. `var x = 10;`
+- B. `var y = null;`
+- C. `var z;`
+- D. `var name = "Java";`
 
 ---
 
@@ -311,10 +311,10 @@ x = 1.5;
 System.out.println(x);
 ```
 
-A. `1.5`
-B. `1`
-C. `Compilation fails`
-D. `ClassCastException`
+- A. `1.5`
+- B. `1`
+- C. `Compilation fails`
+- D. `ClassCastException`
 
 ---
 
@@ -329,10 +329,10 @@ int x;
 System.out.println(x);
 ```
 
-A. `0`
-B. `null`
-C. `Compilation fails`
-D. `IllegalStateException`
+- A. `0`
+- B. `null`
+- C. `Compilation fails`
+- D. `IllegalStateException`
 
 ---
 
@@ -348,10 +348,10 @@ s.concat("25");
 System.out.println(s);
 ```
 
-A. `Java25`
-B. `Java`
-C. `25`
-D. `Compilation fails`
+- A. `Java25`
+- B. `Java`
+- C. `25`
+- D. `Compilation fails`
 
 ---
 
@@ -365,10 +365,10 @@ What is printed?
 System.out.println(1 + 2 + "3" + 4 + 5);
 ```
 
-A. `12345`
-B. `3345`
-C. `339`
-D. `15`
+- A. `12345`
+- B. `3345`
+- C. `339`
+- D. `15`
 
 ---
 
@@ -384,10 +384,10 @@ String b = "a" + "b";
 String c = new String("ab");
 ```
 
-A. `a == b`
-B. `a == c`
-C. `a.equals(c)`
-D. `b == c`
+- A. `a == b`
+- B. `a == c`
+- C. `a.equals(c)`
+- D. `b == c`
 
 ---
 
@@ -402,10 +402,10 @@ String a = "Java";
 System.out.println(a.substring(1, 3));
 ```
 
-A. `av`
-B. `ava`
-C. `Ja`
-D. `jav`
+- A. `av`
+- B. `ava`
+- C. `Ja`
+- D. `jav`
 
 ---
 
@@ -420,10 +420,10 @@ String s = " Java ";
 System.out.println(s.strip().length() + ":" + s.length());
 ```
 
-A. `4:4`
-B. `6:6`
-C. `4:6`
-D. `6:4`
+- A. `4:4`
+- B. `6:6`
+- C. `4:6`
+- D. `6:4`
 
 ---
 
@@ -438,10 +438,10 @@ String s = "\uD83D\uDE00";
 System.out.println(s.length() + ":" + s.codePointCount(0, s.length()));
 ```
 
-A. `1:1`
-B. `2:1`
-C. `2:2`
-D. `1:2`
+- A. `1:1`
+- B. `2:1`
+- C. `2:2`
+- D. `1:2`
 
 ---
 
@@ -457,10 +457,10 @@ s.append("c").reverse();
 System.out.println(s);
 ```
 
-A. `abc`
-B. `ab`
-C. `cba`
-D. `Compilation fails`
+- A. `abc`
+- B. `ab`
+- C. `cba`
+- D. `Compilation fails`
 
 ---
 
@@ -476,10 +476,10 @@ s.delete(1, 3).insert(1, "X");
 System.out.println(s);
 ```
 
-A. `aXd`
-B. `aX`
-C. `abXd`
-D. `aXcd`
+- A. `aXd`
+- B. `aX`
+- C. `abXd`
+- D. `aXcd`
 
 ---
 
@@ -495,10 +495,10 @@ StringBuilder b = new StringBuilder("x");
 System.out.println(a.equals(b) + ":" + a.toString().equals(b.toString()));
 ```
 
-A. `true:true`
-B. `false:false`
-C. `true:false`
-D. `false:true`
+- A. `true:true`
+- B. `false:false`
+- C. `true:false`
+- D. `false:true`
 
 ---
 
@@ -516,10 +516,10 @@ String s = """
 System.out.println(s.length());
 ```
 
-A. `2`
-B. `3`
-C. `4`
-D. `12`
+- A. `2`
+- B. `3`
+- C. `4`
+- D. `12`
 
 ---
 
@@ -534,7 +534,7 @@ int x = Math.addExact(Integer.MAX_VALUE, 1);
 System.out.println(x);
 ```
 
-A. `-2147483648`
-B. `2147483647`
-C. `Compilation fails`
-D. `ArithmeticException`
+- A. `-2147483648`
+- B. `2147483647`
+- C. `Compilation fails`
+- D. `ArithmeticException`
