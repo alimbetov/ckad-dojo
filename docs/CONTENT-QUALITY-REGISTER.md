@@ -40,3 +40,6 @@ See [QUALITY-R3 register](QUALITY-R3-REGISTER.md): 580/1000 author-reviewed, 116
 
 ## QUALITY-R3.1 completed editorial scope
 See [QUALITY-R3.1 register](QUALITY-R3.1-REGISTER.md): 760/1000 author-reviewed, 1520 EN/RU explanations rewritten, 304 changed distractors, 808 retained scenarios. R4 J01/J02/J12 remains open. Independent acceptance and final exact-SHA CI pending. [Approved fixed-inventory policy](OCP25-FIXED-INVENTORY-POLICY.md) supersedes the earlier expansion proposal; exactly 1000 + 250 independent mock questions.
+
+## QUALITY-R4 author-review completion
+1000/1000 author-reviewed; 2000 EN/RU explanation sections revised or augmented; 329 distractors replaced; 1085 retained cases. See [QUALITY-R4 register](QUALITY-R4-REGISTER.md). QR.13 coverage/difficulty recovery and QR.14 independent and exact-SHA acceptance remain open. Reserve 0/250; readiness NO-GO.

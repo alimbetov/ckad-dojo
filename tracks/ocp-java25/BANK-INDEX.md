@@ -64,3 +64,6 @@ J07–J09 expanded exact SHA `386484deabc46b8e205a0a414f4b3f9ebfcf9406`: all 18 
 
 ## Editorial quality progress (not runtime acceptance)
 760/1000 author-reviewed across J03–J11; 1520 explanations, 808 retained scenarios. See [QUALITY-R3.1](../../docs/QUALITY-R3.1-REGISTER.md). Core inventory fixed at 1000, separate reserve 0/250; [approved policy](../../docs/OCP25-FIXED-INVENTORY-POLICY.md). Current SHA CI, independent review, official objective mapping and R4 remain open.
+
+## R4 completed author-review scope
+1000/1000 author-reviewed in 12 module registers, 2000 EN/RU sections revised or augmented, 329 distractors replaced, 1085 retained manifest entries. See [QUALITY-R4 register](../../docs/QUALITY-R4-REGISTER.md). Independent acceptance 0/1000, detailed official scope and exact-SHA CI pending, reserve 0/250, readiness NO-GO.

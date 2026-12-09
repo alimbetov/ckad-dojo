@@ -25,3 +25,6 @@ Decision: exactly **1000 core study questions + 250 original independent mock qu
 
 Public GitHub cannot guarantee reserve secrecy. Do not commit unseen reserve answer keys or forms to a public branch accessible to the candidate before an attempt; use trusted independent administration or fresh withheld forms. A simulator practice run is not readiness evidence. No pass guarantee, no mock items authored in this revision, no readiness admission.
 
+
+## R4 editorial status
+QR.10–12 completed at author-review level: 1000/1000. [QUALITY-R4 register](QUALITY-R4-REGISTER.md) documents recalibrated counts and QR.13–14 backlog. Fixed inventory and mock secrecy policy remain unchanged.

@@ -16,3 +16,5 @@
 
 J03 review commit f2825f183902001b35e892d2df162477c3b03937; J04 review commit ec8dad0a2bf72585e1a1d0b18222baa8e091f80c. J03/J04 source, stems, correct keys and 194 manifest cases unchanged. J03 20 early-context items (Q071–090) and eight multi-select; J04 eight multi-select, rule-specific dispatch/overload/access/default/sealed reasoning. Java 21 comparison probes are javac25 --release 21, not independent JDK21 runtime verification. J04 cross-package protected scenarios remain absent. Difficulty across nine modules L1=27 L2=313 L3=313 L4=103 L5=4. No new core questions or reserve questions. See [approved fixed-inventory policy](OCP25-FIXED-INVENTORY-POLICY.md). Earlier 1550 proposal superseded.
 
+
+Successor: [QUALITY-R4](QUALITY-R4-REGISTER.md) completes QR.10–12 author review; QR.13–14 remain open.
