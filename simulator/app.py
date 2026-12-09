@@ -8,17 +8,74 @@ import secrets
 import time
 from pathlib import Path
 from bank import load_bank,practice_forms
-from engine import Store,score,review_summary,CONFIDENCE
+from engine import Store,score,review_summary,review_rows,REVIEW_FILTERS,StaleAttempt
 from learning import Learning,CATEGORIES
 from datetime import datetime
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
+CSS+="""
+:root{color-scheme:light;--ink:#172033;--subtle:#56657b;--edge:#d9e0eb;--blue:#245b9e}
+main{max-width:1400px}
+.exam-header{position:sticky;top:0;z-index:3;background:#f4f6fa;border-bottom:1px solid var(--edge);padding:10px 0 13px}
+.exam-header h1{margin:0;font-size:clamp(19px,2.2vw,26px)}
+.exam-clock{font-variant-numeric:tabular-nums}
+.exam-clock.urgent{color:#a22c30}
+.exam-progress{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
+.progress-track{height:6px;border-radius:4px;background:#d9e0eb;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:#28734f}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);gap:18px;align-items:start}
+.workspace section{min-width:0}
+.workspace aside{position:sticky;top:138px;min-width:0}
+.workspace .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.workspace .nav button{min-height:42px;padding:6px;position:relative}
+.workspace .nav button.flagged::after{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#ffcf70}
+.workspace .nav button.current{outline-offset:2px}
+.code-frame{margin:12px 0;border:1px solid #d9e0eb;border-radius:7px;overflow:hidden;background:#f2f4f8}
+.code-label{font:12px ui-monospace,monospace;color:#56657b;padding:7px 12px;border-bottom:1px solid #d9e0eb}
+.code-frame pre{margin:0;white-space:pre;overflow-x:auto;overflow-wrap:normal;border-radius:0;font-size:var(--code-font,14px);line-height:1.55}
+.exam-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:20px}
+.exam-actions .right{display:flex;gap:8px;flex-wrap:wrap}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+label.option:has(input:checked){border-color:#245b9e;background:#edf5ff}
+label.option:focus-within{outline:2px solid #245b9e}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filters a{border:1px solid var(--edge);border-radius:6px;padding:8px 10px;text-decoration:none;background:white;color:var(--ink)}
+.filters a[aria-current=page]{border-color:var(--blue);color:white;background:var(--blue)}
+.table-scroll{overflow-x:auto}
+.table-scroll table{min-width:450px}
+.link-button{background:transparent;color:#245b9e;padding:4px 8px;text-decoration:underline}
+.review-status{font-weight:600}
+.review-status.complete{color:#17603b}
+.review-status.partial{color:#245b9e}
+.review-status.unanswered{color:#56657b}
+.exam-help{font-size:13px;line-height:1.5;color:var(--subtle)}
+@media(max-width:800px){main{padding:0 12px;margin:12px auto}.workspace{grid-template-columns:1fr;gap:0}.workspace aside{position:static}.workspace .nav{grid-template-columns:repeat(10,minmax(0,1fr))}.exam-header{position:static}section{padding:14px}.exam-actions{justify-content:flex-start}}
+@media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+"""
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar"><a href="/">CERT DOJO / OCP25</a><span class="muted">LOCAL PRACTICE</span></div>'+body+'</main></body></html>'
 def prompt_html(text):
-    parts=re.split(r"\x60\x60\x60(?:[A-Za-z0-9_.+-]+)?\n([\s\S]*?)\n\x60\x60\x60",text)
-    return "".join(f'<pre>{h(p)}</pre>' if i%2 else f'<p style="white-space:pre-wrap">{h(p.strip())}</p>' for i,p in enumerate(parts) if p.strip())
+    """Render fenced source verbatim, escaping HTML and labeling file/command blocks."""
+    fence=re.compile(r"^\x60\x60\x60([A-Za-z0-9_.+-]*)[ \t]*\n([\s\S]*?)\n\x60\x60\x60[ \t]*(?=\n|$)",re.M)
+    def prose(s):
+        if not s.strip():return ""
+        parts=[]
+        for paragraph in re.split(r"\n\s*\n",s.strip()):
+            if re.fullmatch(r"\*\*[^\n]+\*\*",paragraph):
+                parts.append(f'<p><strong>{h(paragraph[2:-2])}</strong></p>')
+            else:parts.append(f'<p style="white-space:pre-wrap">{h(paragraph)}</p>')
+        return "".join(parts)
+    out=[];last=0
+    for match in fence.finditer(text):
+        out.append(prose(text[last:match.start()]))
+        lang=match[1] or "code"
+        out.append(f'<div class="code-frame"><div class="code-label">{h(lang)}</div><pre tabindex="0"><code>{h(match[2])}</code></pre></div>')
+        last=match.end()
+    out.append(prose(text[last:]))
+    return "".join(out)
 def hidden(k,v):return f'<input type="hidden" name="{h(k)}" value="{h(v)}">'
 def csrf(token):return hidden("csrf",token)
 def home(store,token,learning=None,items=()):
@@ -43,12 +100,56 @@ def home(store,token,learning=None,items=()):
         else:label=f'{name} — {score(a)["correct"]}/{total} — practice only'
         body+=f'<p><a href="{url}">{h(label)}</a></p>'
     return page("Exam Dojo",body+'</section>')
+EXAM_SCRIPT="""<script>
+(()=>{const clock=document.getElementById("clock");
+if(clock){const end=performance.now()+Number(clock.dataset.seconds)*1000;
+let expired=false;function tick(){const s=Math.max(0,Math.ceil((end-performance.now())/1000));
+clock.textContent=String(Math.floor(s/60)).padStart(3,"0")+":"+String(s%60).padStart(2,"0");
+clock.classList.toggle("urgent",s<=300);if(s===0&&!expired){expired=true;location.reload();}}
+tick();setInterval(tick,250);}
+const full=document.getElementById("fullscreen");if(full&&document.fullscreenEnabled){full.hidden=false;
+full.addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){full.textContent="Fullscreen unavailable";}});
+document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"Exit fullscreen":"Fullscreen";});}
+const font=document.getElementById("code-size");if(font){try{const v=sessionStorage.getItem("dojo-code-font");if(["12","14","16","18"].includes(v))font.value=v;}catch(e){}
+function resize(){document.documentElement.style.setProperty("--code-font",font.value+"px");try{sessionStorage.setItem("dojo-code-font",font.value);}catch(e){}}
+font.addEventListener("change",resize);resize();}
+const form=document.getElementById("exam-form");if(form){let dirty=false,submitting=false;
+form.addEventListener("change",()=>{dirty=true;});form.addEventListener("submit",()=>{submitting=true;});
+window.addEventListener("beforeunload",e=>{if(dirty&&!submitting&&clock&&!clock.classList.contains("expired")){e.preventDefault();e.returnValue="";}});
+const cap=Number(form.dataset.answerCount);const choices=[...form.querySelectorAll('input[name="choice"]')];
+const selected=document.getElementById("selection-count");function update(){const n=choices.filter(x=>x.checked).length;
+if(selected)selected.textContent=n+" / "+cap+" selected";if(cap>1)for(const x of choices)x.disabled=!x.checked&&n>=cap;}
+for(const x of choices)x.addEventListener("change",update);update();
+document.addEventListener("keydown",e=>{if(!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.matches("input,textarea,select,[contenteditable]"))return;
+const id=e.key==="ArrowLeft"?"previous":e.key==="ArrowRight"?"next-question":null;
+const button=id&&document.getElementById(id);if(button){e.preventDefault();button.click();}});}
+})();
+</script>"""
+# Suppress unsaved-change dialog only for an actual timeout reload.
+EXAM_SCRIPT=EXAM_SCRIPT.replace('expired=true;location.reload();','expired=true;clock.classList.add("expired");location.reload();')
+
+def exam_header(a,heading,now):
+    s=review_summary(a);seconds=max(0,a["deadline"]-now)
+    whole=int(seconds+0.999999);timer=f"{whole//60:03}:{whole%60:02}"
+    return (f'<header class="exam-header"><div class="bar"><h1>{h(heading)}</h1><div class="bar">'
+            f'<span class="timer exam-clock" id="clock" data-seconds="{seconds}" aria-label="Time remaining">{timer}</span>'
+            '<button type="button" class="secondary" id="fullscreen" hidden>Fullscreen</button></div></div>'
+            f'<div class="exam-progress"><span>Complete: {s["complete"]}/{s["total"]}</span><span>Partial: {s["partial"]}</span>'
+            f'<span>Unanswered: {s["unanswered"]}</span><span>Flagged: {s["flagged"]}</span></div>'
+            f'<div class="progress-track" role="progressbar" aria-label="Complete questions" aria-valuemin="0" aria-valuemax="{s["total"]}" aria-valuenow="{s["complete"]}">'
+            f'<div class="progress-fill" style="width:{100*s["complete"]/s["total"]:.1f}%"></div></div></header>')
+
+def revision_field(a):
+    return hidden("revision",a["revision"])
+
 def question(a,index,token,now):
-    q=a["questions"][index];selected=a["answers"].get(str(index),[]);seconds=max(0,a["deadline"]-now)
+    q=a["questions"][index];selected=a["answers"].get(str(index),[])
     total=len(a["questions"]);name=f'Form {a["form"]}' if a["form"] else "Adaptive"
     url=f'/attempt/{a["id"]}';count=len(q["correct"])
-    body=f'<div class="bar"><h1>{name} — Question {index+1}/{total}</h1><span class="timer" id="clock" data-seconds="{seconds}"></span></div>'
-    body+=f'<form method="post" action="{url}">{csrf(token)}{hidden("index",index)}<section><div class="muted">Choose {count} answer{"s" if count!=1 else ""}.</div>{prompt_html(q["prompt"])}'
+    body=exam_header(a,f'{name} — Question {index+1}/{total}',now)
+    body+=f'<form id="exam-form" data-answer-count="{count}" method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("index",index)}<div class="workspace"><section aria-label="Current question">'
+    body+='<div class="bar"><strong>Question '+str(index+1)+'</strong><label>Code size <select id="code-size"><option>12</option><option selected>14</option><option>16</option><option>18</option></select></label></div>'
+    body+=f'<p class="muted">Choose {count} answer{"s" if count!=1 else ""}. <span id="selection-count" aria-live="polite">{len(selected)} / {count} selected</span></p>{prompt_html(q["prompt"])}'
     for k,v in q["options"].items():
         typ="radio" if count==1 else "checkbox";checked=" checked" if k in selected else ""
         body+=f'<label class="option"><input type="{typ}" name="choice" value="{h(k)}"{checked}><span>{h(k)}. {h(v)}</span></label>'
@@ -57,34 +158,39 @@ def question(a,index,token,now):
     current=a.get("confidence",{}).get(str(index),"UNSET")
     for value,label in (("UNSET","Not recorded"),("SURE","Sure"),("UNSURE","Unsure"),("GUESS","Guess")):
         body+=f'<option value="{value}"{" selected" if current==value else ""}>{label}</option>'
-    body+='</select></label></p>'
-    body+='<div class="bar">'
-    if index>0:body+=f'<button class="secondary" name="next" value="{index-1}">Previous</button>'
-    body+=f'<button name="next" value="{index}">Save answer</button><button class="secondary" name="clear" value="1">Clear answer</button>'
-    if index<total-1:body+=f'<button name="next" value="{index+1}">Next</button>'
-    body+='</div></section><section><h2>Question navigator</h2><div class="nav">'
+    body+='</select></label></p><div class="exam-actions"><div>'
+    if index>0:body+=f'<button id="previous" class="secondary" name="next" value="{index-1}">Previous</button>'
+    body+=f'</div><div class="right"><button class="secondary" name="clear" value="1">Clear answer</button><button name="next" value="{index}">Save answer</button>'
+    if index<total-1:body+=f'<button id="next-question" name="next" value="{index+1}">Next</button>'
+    else:body+='<button name="review" value="1">Review exam</button>'
+    body+='</div></div></section><aside aria-label="Exam navigation"><section><h2>Question navigator</h2><div class="nav">'
     for row in review_summary(a)["rows"]:
         i=row["index"];state=row["state"]
         cls=("done " if state=="complete" else "partial " if state=="partial" else "")+("current " if i==index else "")+("flagged" if row["flagged"] else "")
-        body+=f'<button name="next" value="{i}" class="{cls.strip()}" aria-label="Question {i+1}, {state}">{i+1}</button>'
-    body+='</div><p class="muted">Green = complete; blue = partial; amber border = flagged. Navigation saves the current selection. Use Save before closing.</p><button name="review" value="1">Review before submission</button></section></form>'
-    body+='<script>const el=document.getElementById("clock");const end=Date.now()+Number(el.dataset.seconds)*1000;function tick(){const s=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=String(Math.floor(s/60)).padStart(3,"0")+":"+String(s%60).padStart(2,"0");if(s===0)location.reload();}tick();setInterval(tick,1000);</script>'
-    return page("Exam in progress",body)
-def review_page(a,token,now):
-    summary=review_summary(a);url=f'/attempt/{a["id"]}'
-    seconds=max(0,a["deadline"]-now)
-    body=f'<div class="bar"><h1>Review before submission</h1><span class="timer" id="clock" data-seconds="{seconds}"></span></div>'
-    body+=f'<section><p>Complete: {summary["complete"]}/{summary["total"]} · Partial: {summary["partial"]} · Unanswered: {summary["unanswered"]} · Flagged: {summary["flagged"]}</p>'
+        label=f'Question {i+1}, {state}'+(", flagged" if row["flagged"] else "")
+        body+=f'<button name="next" value="{i}" class="{cls.strip()}" aria-label="{label}"'+(' aria-current="step"' if i==index else '')+f'>{i+1}</button>'
+    body+='</div><p class="exam-help">Green: complete · blue: partial · gray: unanswered · amber dot: flagged. Alt + Left/Right navigates outside form inputs. Navigation saves the current answer; use Save before leaving.</p><button name="review" value="1">Review before submission</button></section></aside></div></form>'
+    return page("Exam in progress",body+EXAM_SCRIPT)
+
+def review_page(a,token,now,filter_name="all"):
+    summary=review_summary(a);rows=review_rows(summary,filter_name);url=f'/attempt/{a["id"]}'
+    body=exam_header(a,"Review before submission",now)
+    body+='<section><h2>Review questions</h2>'
     if summary["partial"] or summary["unanswered"]:
         body+='<p class="warn">Incomplete selections and unanswered questions score zero. You may return to any question while time remains.</p>'
-    body+='<table><tr><th>Question</th><th>Status</th><th>Review</th><th>Confidence</th></tr>'
-    for row in summary["rows"]:
-        i=row["index"]
-        body+=f'<tr><td><a href="{url}?q={i}">{i+1}</a></td><td>{h(row["state"])}</td><td>{"Flagged" if row["flagged"] else "—"}</td><td>{h(row["confidence"])}</td></tr>'
-    body+=f'</table><p><a class="btn" href="{url}?q={a["position"]}">Return to questions</a></p></section>'
-    body+=f'<section><h2>Final submission</h2><p>Submission is final. Answer keys become visible only after submission or timeout.</p><form method="post" action="{url}">{csrf(token)}{hidden("submit_review","1")}<label><input type="checkbox" name="confirm" value="1" required> I confirm final submission</label> <button>Submit exam</button></form></section>'
-    body+='<script>const el=document.getElementById("clock");const end=Date.now()+Number(el.dataset.seconds)*1000;function tick(){const s=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=String(Math.floor(s/60)).padStart(3,"0")+":"+String(s%60).padStart(2,"0");if(s===0)location.reload();}tick();setInterval(tick,1000);</script>'
-    return page("Review exam",body)
+    body+='<nav class="filters" aria-label="Review filters">'
+    for key,label in (("all","All"),("incomplete","Incomplete"),("unanswered","Unanswered"),("partial","Partial"),("complete","Complete"),("flagged","Flagged"),("uncertain","Unsure / Guess")):
+        n=len(review_rows(summary,key))
+        body+=f'<a href="{url}?review=1&amp;filter={key}"'+(' aria-current="page"' if key==filter_name else '')+f'>{label} ({n})</a>'
+    body+='</nav><div class="table-scroll"><table><tr><th>Question</th><th>Status</th><th>Review</th><th>Confidence</th></tr>'
+    for row in rows:
+        i=row["index"];state=row["state"]
+        body+=f'<tr data-state="{state}"><td><form method="post" action="{url}">{csrf(token)}{revision_field(a)}<button class="link-button" name="review_goto" value="{i}" aria-label="Open question {i+1}">{i+1}</button></form></td><td class="review-status {state}">{h(state)}</td><td>{"Flagged" if row["flagged"] else "—"}</td><td>{h(row["confidence"])}</td></tr>'
+    body+='</table></div>'
+    if not rows:body+='<p class="muted">No questions match this filter.</p>'
+    body+=f'<form method="post" action="{url}">{csrf(token)}{revision_field(a)}<button class="secondary" name="review_goto" value="{a["position"]}">Return to questions</button></form></section>'
+    body+=f'<section><h2>Final submission</h2><p>Submission is final. Answer keys become visible only after submission or timeout.</p><form method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("submit_review","1")}<label><input type="checkbox" name="confirm" value="1" required> I confirm final submission</label> <button>Submit exam</button></form></section>'
+    return page("Review exam",body+EXAM_SCRIPT)
 
 def results(a,learning=None,token=""):
     if learning is not None:learning.sync()
@@ -154,7 +260,7 @@ def make_server(store,forms,port=8765,items=None):
                 if a["finished"] is not None:return self.send_html(results(a,learning,token))
                 query=parse_qs(u.query)
                 if query.get("review")==["1"]:
-                    return self.send_html(review_page(a,token,store.clock()))
+                    return self.send_html(review_page(a,token,store.clock(),query.get("filter",["all"])[0]))
                 i=int(query.get("q",[str(a["position"])])[0])
                 if not 0<=i<len(a["questions"]):raise ValueError("Index")
                 self.send_html(question(a,i,token,store.clock()))
@@ -181,17 +287,25 @@ def make_server(store,forms,port=8765,items=None):
                 if not self.path.startswith("/attempt/"):raise KeyError("Path")
                 id=self.path.split("/")[-1];a=store.get(id)
                 if a["finished"] is not None:return self.redirect("/attempt/"+id)
+                expected=int(f["revision"][0])
+                if expected<0:raise ValueError("Revision")
                 if "submit_review" in f:
                     if f.get("submit_review")!=["1"] or f.get("confirm")!=["1"]:raise ValueError("Confirmation")
-                    store.finish(id)
+                    store.finish(id,expected)
                     return self.redirect("/attempt/"+id)
+                if "review_goto" in f:
+                    nxt=int(f["review_goto"][0])
+                    if not store.navigate(id,nxt,expected):return self.redirect("/attempt/"+id)
+                    return self.redirect(f"/attempt/{id}?q={nxt}")
                 i=int(f["index"][0]);nxt=int(f.get("next",[str(i)])[0])
                 if not 0<=nxt<len(a["questions"]):raise ValueError("Next")
                 if not store.save(id,i,[] if "clear" in f else f.get("choice",[]),"flag" in f,
-                                  f.get("confidence",["UNSET"])[0],nxt):
+                                  f.get("confidence",["UNSET"])[0],nxt,expected):
                     return self.redirect("/attempt/"+id)
                 if "review" in f or "finish" in f:return self.redirect(f"/attempt/{id}?review=1")
                 self.redirect(f"/attempt/{id}?q={nxt}")
+            except StaleAttempt:
+                self.send_html(page("Attempt changed",f'<p class="warn">This page is stale. Your submission was not applied. <a href="{h(self.path)}">Reload the latest saved attempt</a>.</p>'),409)
             except (KeyError,ValueError,UnicodeError):
                 self.send_html(page("Invalid submission",'<p>Invalid request or too many selections. <a href="/">Return home</a> and resume your attempt.</p>'),400)
     return HTTPServer(("127.0.0.1",port),Handler)

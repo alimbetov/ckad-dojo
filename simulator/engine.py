@@ -8,6 +8,9 @@ import secrets
 
 DURATION=120*60
 CONFIDENCE=("UNSET","SURE","UNSURE","GUESS")
+REVIEW_FILTERS=("all","incomplete","unanswered","partial","complete","flagged","uncertain")
+class StaleAttempt(ValueError):
+    """The rendered attempt revision has been superseded."""
 class Store:
     def __init__(self,path,clock=time.time):
         self.db=sqlite3.connect(path)
@@ -23,6 +26,8 @@ class Store:
                 self.db.execute("ALTER TABLE attempt ADD COLUMN position INTEGER NOT NULL DEFAULT 0")
             if "confidence" not in columns:
                 self.db.execute("ALTER TABLE attempt ADD COLUMN confidence TEXT NOT NULL DEFAULT '{}'")
+            if "revision" not in columns:
+                self.db.execute("ALTER TABLE attempt ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
         self.db.commit()
     def start(self,form,questions):
         size=len(questions)
@@ -43,9 +48,11 @@ class Store:
             a["finished"]=a["deadline"]
         for k in ("questions","answers","flags","confidence"):a[k]=json.loads(a[k])
         return a
-    def save(self,id,index,choices,flag=False,confidence=None,position=None):
+    def save(self,id,index,choices,flag=False,confidence=None,position=None,expected_revision=None):
         a=self.get(id)
         if a["finished"] is not None:return False
+        if expected_revision is not None and expected_revision!=a["revision"]:
+            raise StaleAttempt("Attempt changed; reload before saving")
         if not 0<=index<len(a["questions"]):raise ValueError("Question index")
         q=a["questions"][index]
         if len(choices)!=len(set(choices)) or not set(choices)<=q["options"].keys():
@@ -65,13 +72,37 @@ class Store:
         if flag:flags.add(index)
         now=self.clock()
         with self.db:
-            result=self.db.execute("UPDATE attempt SET answers=?,flags=?,confidence=?,position=? WHERE id=? AND finished IS NULL AND deadline>?",
-             (json.dumps(a["answers"]),json.dumps(sorted(flags)),json.dumps(a["confidence"]),position,id,now))
+            result=self.db.execute("UPDATE attempt SET answers=?,flags=?,confidence=?,position=?,revision=revision+1 WHERE id=? AND finished IS NULL AND deadline>? AND revision=?",
+             (json.dumps(a["answers"]),json.dumps(sorted(flags)),json.dumps(a["confidence"]),position,id,now,a["revision"]))
+        if result.rowcount==0:
+            latest=self.get(id)
+            if latest["finished"] is None:raise StaleAttempt("Attempt changed; reload before saving")
         return result.rowcount==1
-    def finish(self,id):
-        self.get(id)
-        with self.db:self.db.execute("UPDATE attempt SET finished=min(?,deadline) WHERE id=? AND finished IS NULL",(self.clock(),id))
-        return self.get(id)
+    def navigate(self,id,position,expected_revision=None):
+        """Persist a review-to-question jump without changing answers or flags."""
+        a=self.get(id)
+        if a["finished"] is not None:return False
+        if expected_revision is not None and expected_revision!=a["revision"]:
+            raise StaleAttempt("Attempt changed; reload before navigating")
+        if not 0<=position<len(a["questions"]):raise ValueError("Position")
+        with self.db:
+            result=self.db.execute("UPDATE attempt SET position=?,revision=revision+1 WHERE id=? AND finished IS NULL AND deadline>? AND revision=?",
+                                   (position,id,self.clock(),a["revision"]))
+        if result.rowcount==0 and self.get(id)["finished"] is None:
+            raise StaleAttempt("Attempt changed; reload before navigating")
+        return result.rowcount==1
+    def finish(self,id,expected_revision=None):
+        a=self.get(id)
+        if a["finished"] is not None:return a
+        if expected_revision is not None and expected_revision!=a["revision"]:
+            raise StaleAttempt("Attempt changed; review again before submission")
+        with self.db:
+            result=self.db.execute("UPDATE attempt SET finished=min(?,deadline),revision=revision+1 WHERE id=? AND finished IS NULL AND revision=?",
+                                   (self.clock(),id,a["revision"]))
+        latest=self.get(id)
+        if result.rowcount==0 and latest["finished"] is None:
+            raise StaleAttempt("Attempt changed; review again before submission")
+        return latest
     def history(self):
         return [self.get(r["id"]) for r in self.db.execute("SELECT id FROM attempt ORDER BY started DESC").fetchall()]
     def close(self): self.db.close()
@@ -89,6 +120,16 @@ def review_summary(a):
                 partial=sum(x["state"]=="partial" for x in rows),
                 unanswered=sum(x["state"]=="unanswered" for x in rows),
                 flagged=sum(x["flagged"] for x in rows))
+
+def review_rows(summary,filter_name="all"):
+    if filter_name not in REVIEW_FILTERS:raise ValueError("Review filter")
+    def matches(row):
+        if filter_name=="all":return True
+        if filter_name=="incomplete":return row["state"]!="complete"
+        if filter_name=="flagged":return row["flagged"]
+        if filter_name=="uncertain":return row["confidence"] in ("UNSURE","GUESS")
+        return row["state"]==filter_name
+    return [row for row in summary["rows"] if matches(row)]
 
 def score(a):
     if a["finished"] is None:raise ValueError("Attempt not finished")

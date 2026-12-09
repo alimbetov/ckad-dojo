@@ -41,6 +41,9 @@ class HttpTests(unittest.TestCase):
         status,h,body=self.request("GET","/")
         self.assertEqual(status,200);self.assertIn("Adaptive 10 questions",body)
         return re.search(r'name="csrf" value="([^"]+)"',body)[1]
+    @staticmethod
+    def revision(body):
+        return int(re.search(r'name="revision" value="(\d+)"',body)[1])
     def test_adaptive_http_flow(self):
         token=self.token()
         status,h,_=self.request("POST","/adaptive",{"csrf":token,"size":10})
@@ -49,16 +52,16 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status,200);self.assertIn("Question 1/10",body)
         self.assertNotIn("Explanation (English)</h3>",body)
         self.assertEqual(h["Cache-Control"],"no-store")
-        status,h,_=self.request("POST",path,{"csrf":token,"index":0,"flag":1,"next":1})
+        status,h,_=self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,"flag":1,"next":1})
         self.assertEqual(status,303);self.assertTrue(h["Location"].endswith("?q=1"))
         status,h,body=self.request("GET",h["Location"])
         self.assertIn("Question 2/10",body)
-        status,h,_=self.request("POST",path,{"csrf":token,"index":1,"review":1})
+        status,h,_=self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":1,"review":1})
         self.assertEqual(status,303);self.assertTrue(h["Location"].endswith("?review=1"))
         status,h,body=self.request("GET",h["Location"])
         self.assertIn("Review before submission",body);self.assertNotIn("Explanation (English)</h3>",body)
-        self.assertEqual(self.request("POST",path,{"csrf":token,"submit_review":1})[0],400)
-        status,h,_=self.request("POST",path,{"csrf":token,"submit_review":1,"confirm":1})
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1})[0],400)
+        status,h,_=self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})
         self.assertEqual(status,303)
         status,h,body=self.request("GET",path)
         self.assertIn("Result — 0/10",body);self.assertIn("Explanation (English)",body)
