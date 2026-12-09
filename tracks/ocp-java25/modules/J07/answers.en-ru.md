@@ -886,15 +886,23 @@ Why the other options are wrong:
 
 **Correct answer: D — TA**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L2 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-The body executes before automatic closing of the resource.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The initializer creates A without printing. The body prints T. On normal exit, close prints A and succeeds. The resource is closed before the statement completes: TA.
+
+Why the other options are wrong:
+- A — Closing is after the body, not before.
+- B — Automatic closing is not skipped on normal completion.
+- C — The declared R.close has no checked throws.
 
 ### Пояснение (Русский)
-Тело выполняется до автоматического закрытия ресурса.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Инициализатор создаёт A без печати. Тело печатает T. При нормальном выходе close печатает A и завершается успешно. Ресурс закрывается до завершения оператора: TA.
+
+Почему остальные варианты неверны:
+- A — Закрытие после тела, не до него.
+- B — Автоматическое закрытие не пропускается при нормальном завершении.
+- C — Объявленный R.close не содержит checked throws.
 
 **Verification expectation:** "TA"; normal completion.
 
@@ -904,15 +912,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: A — TBA**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-Resources close in reverse declaration order.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+A is initialized before B. The body prints T. Close runs in reverse resource order: B then A. Neither close throws, so output is TBA.
+
+Why the other options are wrong:
+- B — Uses initialization order instead of close order.
+- C — Places the body after closing.
+- D — Closing B does not prevent A from closing.
 
 ### Пояснение (Русский)
-Ресурсы закрываются в обратном порядке объявления.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+A создаётся перед B. Тело печатает T. Close выполняется в обратном порядке ресурсов: B, затем A. Ни один close не падает, вывод TBA.
+
+Почему остальные варианты неверны:
+- B — Использует порядок создания вместо закрытия.
+- C — Помещает тело после закрытия.
+- D — Закрытие B не мешает закрытию A.
 
 **Verification expectation:** "TBA"; normal completion.
 
@@ -922,15 +938,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B — TAA**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-The body succeeds; close prints A and its exception becomes the primary caught exception.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The body prints T and succeeds. close prints A and throws IllegalStateException with message A. With no earlier failure, that exception is primary. The outer catch prints its message A, giving TAA.
+
+Why the other options are wrong:
+- A — Omits the catch's message output.
+- C — The catch covers the runtime exception.
+- D — The implicit close still executes after the body.
 
 ### Пояснение (Русский)
-Тело успешно; close печатает A, его исключение становится основным.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Тело печатает T и успешно завершается. Close печатает A и выбрасывает IllegalStateException с сообщением A. Предыдущего сбоя нет, поэтому исключение основное. Внешний catch печатает сообщение A, получается TAA.
+
+Почему остальные варианты неверны:
+- A — Пропущен вывод сообщения в catch.
+- C — Catch покрывает runtime exception.
+- D — Неявный close всё равно выполняется после тела.
 
 **Verification expectation:** "TAA"; normal completion.
 
@@ -940,13 +964,13 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B, D, E — The output is AT:A.; T is the primary exception.; A is suppressed on the primary exception.**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-The body throws T. Closing prints A and throws a separate exception A. T remains primary, A is attached as suppressed, not as cause.
+The body creates T as the primary failure. Close prints A and creates a distinct exception with message A, added to T's suppressed array. The catch reads T then A, so output is AT:A. B, D and E are correct. A is false because T survives; C is false because a later close failure is suppressed rather than replacing T.
 
 ### Пояснение (Русский)
-Тело выбрасывает T. Close печатает A и выбрасывает отдельное A. T остаётся основным, A прикрепляется как suppressed, не cause.
+Тело создаёт T как основной сбой. Close печатает A и создаёт отдельное исключение с сообщением A, добавленное в suppressed-массив T. Catch читает T, затем A; вывод AT:A. B, D и E верны. A неверно: T сохраняется; C неверно: поздний сбой close подавляется, не заменяя T.
 
 **Verification expectation:** "AT:A"; normal completion.
 
@@ -956,13 +980,13 @@ The body throws T. Closing prints A and throws a separate exception A. T remains
 
 **Correct answer: B, C, E — The resources close B then A.; The primary exception is T.; The suppressed list is ordered B then A.**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-Resources initialize left to right and close right to left. The body failure T is primary. B then A are suppressed in that order, so the output is BAT:BA.
+A and B initialize left to right. The body throws T; B closes first and adds failure B to T, then A closes and adds A. Output BAT:BA. B, C and E describe the reverse close order, primary T and suppressed order B,A. A and D incorrectly use declaration order.
 
 ### Пояснение (Русский)
-Ресурсы создаются слева направо и закрываются справа налево. Сбой тела T основной. B, затем A добавляются в suppressed именно в этом порядке; вывод BAT:BA.
+A и B создаются слева направо. Тело выбрасывает T; B закрывается первым и добавляет B к T, затем A закрывается и добавляет A. Вывод BAT:BA. B, C и E описывают обратный порядок закрытия, основной T и suppressed B,A. A и D ошибочно используют порядок объявления.
 
 **Verification expectation:** "BAT:BA"; normal completion.
 
@@ -972,15 +996,23 @@ Resources initialize left to right and close right to left. The body failure T i
 
 **Correct answer: D — BAB:A**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-With no body failure, B is primary and A is suppressed.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The empty body succeeds. B closes first, prints B and throws with message B. A still closes, prints A and throws with message A. B remains primary; A is suppressed. The catch prints B:A, giving BAB:A.
+
+Why the other options are wrong:
+- A — Uses forward closing order and reverses primary/suppressed roles.
+- B — Incorrectly promotes the later close failure A to primary.
+- C — A must still close and the outer catch handles the primary failure.
 
 ### Пояснение (Русский)
-Без сбоя тела B основное, A подавленное.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Пустое тело успешно. B закрывается первым, печатает B и выбрасывает исключение с сообщением B. A всё равно закрывается, печатает A и выбрасывает A. B остаётся основным, A подавлено. Catch печатает B:A, итог BAB:A.
+
+Почему остальные варианты неверны:
+- A — Использует прямой порядок закрытия и меняет роли primary/suppressed.
+- B — Ошибочно делает поздний сбой A основным.
+- C — A всё равно закрывается, внешний catch обрабатывает основной сбой.
 
 **Verification expectation:** "BAB:A"; normal completion.
 
@@ -990,15 +1022,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: A — BAB:0**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-B fails first; A closes normally, adding no suppressed exception.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+B prints B and fails on close; A then prints A and succeeds. The exception from B is primary and has zero suppressed exceptions because A did not fail. The handler prints B:0, yielding BAB:0.
+
+Why the other options are wrong:
+- B — A successful close does not create a suppressed exception.
+- C — Skips closing A after B fails.
+- D — Closes in declaration order instead of reverse order.
 
 ### Пояснение (Русский)
-B падает первым; A закрывается нормально, suppressed нет.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+B печатает B и падает на close; затем A печатает A и успешно закрывается. Исключение B основное, suppressed нет, поскольку A не упало. Обработчик печатает B:0, итог BAB:0.
+
+Почему остальные варианты неверны:
+- B — Успешный close не создаёт suppressed exception.
+- C — Пропускает закрытие A после сбоя B.
+- D — Закрывает в порядке объявления, не обратном.
 
 **Verification expectation:** "BAB:0"; normal completion.
 
@@ -1008,15 +1048,23 @@ B падает первым; A закрывается нормально, suppre
 
 **Correct answer: B — T**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L2 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-A null resource is skipped on closing; the body still executes.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The resource reference is null, but the resource variable may legally hold null. The body prints T. The automatic closing logic checks for null and skips the close invocation.
+
+Why the other options are wrong:
+- A — Implicit close is conditional on a nonnull resource.
+- C — A null initializer is compatible with R.
+- D — A null resource does not skip the try body.
 
 ### Пояснение (Русский)
-Null-ресурс пропускается при закрытии; тело выполняется.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Ссылка ресурса null, но переменная ресурса может законно содержать null. Тело печатает T. Автоматическое закрытие проверяет null и пропускает вызов close.
+
+Почему остальные варианты неверны:
+- A — Неявный close вызывается только для nonnull ресурса.
+- C — Инициализатор null совместим с R.
+- D — Null-ресурс не пропускает тело try.
 
 **Verification expectation:** "T"; normal completion.
 
@@ -1026,15 +1074,23 @@ Null-ресурс пропускается при закрытии; тело в�
 
 **Correct answer: B — TA**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-An already declared effectively final resource may be used directly.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The variable a is initialized once before try and never reassigned, so it is effectively final. It can be used as a resource reference. The body prints T, then the referenced object closes and prints A.
+
+Why the other options are wrong:
+- A — An effectively final variable is also permitted.
+- C — Close follows the body.
+- D — An existing resource reference is automatically closed too.
 
 ### Пояснение (Русский)
-Ранее объявленный effectively final ресурс можно использовать напрямую.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Переменная a инициализирована один раз до try и не переназначается, поэтому effectively final. Её можно использовать как ссылку ресурса. Тело печатает T, затем объект закрывается и печатает A.
+
+Почему остальные варианты неверны:
+- A — Effectively final также допустима.
+- C — Close следует после тела.
+- D — Ранее объявленная ссылка также автоматически закрывается.
 
 **Verification expectation:** "TA"; normal completion.
 
@@ -1044,15 +1100,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-A reused resource variable must be final or effectively final; reassignment breaks the rule.
-Runtime alternatives cannot occur because the source is rejected.
+a is assigned a new reference after its declaration. It is therefore neither final nor effectively final. Using it directly in the resource list is rejected before either resource can be closed.
+
+Why the other options are wrong:
+- A — Assumes reassignment is permitted for a reused resource variable.
+- B — The resource list contains only one reference, not both objects.
+- D — The resource-variable requirement is checked at compile time.
 
 ### Пояснение (Русский)
-Повторно используемая переменная ресурса должна быть final/effectively final; переприсваивание нарушает правило.
-Варианты выполнения невозможны: исходник отклонён.
+После объявления a получает новую ссылку. Поэтому она не final и не effectively final. Прямое использование в списке ресурсов отклоняется до любого закрытия.
+
+Почему остальные варианты неверны:
+- A — Предполагает допустимость переназначения reused resource variable.
+- B — Список содержит одну ссылку, не оба объекта.
+- D — Требование к переменной проверяется при компиляции.
 
 **Verification expectation:** Compilation failure.
 
@@ -1062,15 +1126,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-A resource declared in the resource specification is implicitly final.
-Runtime alternatives cannot occur because the source is rejected.
+A resource variable declared in the try header is implicitly final. The assignment inside the body is illegal; the fact that the replacement also implements AutoCloseable does not matter.
+
+Why the other options are wrong:
+- A — Assumes the illegal reassignment can execute.
+- B — Assumes the automatic close uses the reassigned object.
+- C — There is no legal program that creates and closes both resources as written.
 
 ### Пояснение (Русский)
-Ресурс, объявленный в спецификации ресурсов, неявно final.
-Варианты выполнения невозможны: исходник отклонён.
+Переменная ресурса, объявленная в заголовке try, неявно final. Присваивание в теле запрещено; реализация AutoCloseable у замены ничего не меняет.
+
+Почему остальные варианты неверны:
+- A — Предполагает выполнение запрещённого присваивания.
+- B — Предполагает закрытие переназначенного объекта.
+- C — В данном виде нет корректной программы, создающей и закрывающей оба ресурса.
 
 **Verification expectation:** Compilation failure.
 
@@ -1080,15 +1152,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L2 · **Reference:** JLS 6.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3)
 
 ### Explanation (English)
-The declared resource is scoped to the resource specification and try block, not afterward.
-Runtime alternatives cannot occur because the source is rejected.
+The header declaration introduces a resource variable scoped to the remainder of the resource specification and the try block. After the statement, a is not visible, so the print reference is a compile-time error.
+
+Why the other options are wrong:
+- B — The later reference cannot resolve a.
+- C — Compilation checks the invalid print even if its output is ignored.
+- D — The variable is out of scope, not set to null on close.
 
 ### Пояснение (Русский)
-Объявленный ресурс видим в спецификации и try, не после него.
-Варианты выполнения невозможны: исходник отклонён.
+Объявление в заголовке вводит переменную ресурса, видимую в оставшейся спецификации ресурсов и блоке try. После оператора a вне области видимости; ссылка в print вызывает ошибку компиляции.
+
+Почему остальные варианты неверны:
+- B — Поздняя ссылка не может разрешить a.
+- C — Компиляция проверяет недопустимый print даже при игнорировании вывода.
+- D — Переменная вне scope, а не обнулена при close.
 
 **Verification expectation:** Compilation failure.
 
@@ -1098,15 +1178,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 6.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3)
 
 ### Explanation (English)
-The resource declaration is not visible in catch.
-Runtime alternatives cannot occur because the source is rejected.
+A resource declared in the header is visible in the try body, not in its associated catch or finally. The reference to a in catch is invalid even though close is nonthrowing in this example.
+
+Why the other options are wrong:
+- B — Would be the output if the invalid catch reference were removed.
+- C — The catch cannot access a and need not run on successful close.
+- D — Lexical scope is checked regardless of execution.
 
 ### Пояснение (Русский)
-Объявленный ресурс не видим в catch.
-Варианты выполнения невозможны: исходник отклонён.
+Ресурс из заголовка виден в теле try, не в связанных catch или finally. Ссылка на a в catch недопустима, даже если close в примере не выбрасывает исключение.
+
+Почему остальные варианты неверны:
+- B — Таков был бы вывод без недопустимой ссылки в catch.
+- C — Catch не видит a и не запускается при успешном close.
+- D — Лексический scope проверяется независимо от выполнения.
 
 **Verification expectation:** Compilation failure.
 
@@ -1116,15 +1204,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: B — AF**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2)
 
 ### Explanation (English)
-Implicit close runs before the explicit finally.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+Extended try-with-resources closes A before transferring to the explicit finally. A prints on close; the outer finally then prints F. The output is AF.
+
+Why the other options are wrong:
+- A — Reverses the implicit close and explicit finally.
+- C — The explicit finally still runs.
+- D — Automatic close is not replaced by the explicit finally.
 
 ### Пояснение (Русский)
-Неявный close выполняется до явного finally.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Расширенный try-with-resources закрывает A до перехода в явный finally. При close печатается A, затем внешний finally печатает F. Вывод AF.
+
+Почему остальные варианты неверны:
+- A — Меняет местами неявный close и явный finally.
+- C — Явный finally всё равно выполняется.
+- D — Автоматический close не заменяется явным finally.
 
 **Verification expectation:** "AF"; normal completion.
 
@@ -1134,15 +1230,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: C — ACF**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2)
 
 ### Explanation (English)
-Close occurs first, then catch handles it, then finally runs.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The empty body succeeds. A closes, prints A and throws. The outer catch matches that exception and prints C. Finally executes after the catch and prints F. Output ACF.
+
+Why the other options are wrong:
+- A — The close failure must occur before the handler executes.
+- B — Finally executes after the selected catch, not before it.
+- D — The outer catch covers the close failure.
 
 ### Пояснение (Русский)
-Сначала close, затем catch, затем finally.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Пустое тело успешно. A закрывается, печатает A и выбрасывает исключение. Внешний catch подходит и печатает C. После catch finally печатает F. Вывод ACF.
+
+Почему остальные варианты неверны:
+- A — Сбой close происходит до выполнения обработчика.
+- B — Finally выполняется после выбранного catch, не до него.
+- D — Внешний catch покрывает сбой close.
 
 **Verification expectation:** "ACF"; normal completion.
 
@@ -1152,15 +1256,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: D — AX**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-If later initialization fails, previously initialized resources still close; the failed resource does not.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+A initializes successfully. The initializer of B calls fail and throws X, so B is never established as a resource and the body is skipped. A closes, printing A. The handler prints X from the primary exception. Output AX.
+
+Why the other options are wrong:
+- A — Omits cleanup of already initialized A.
+- B — The catch executes after cleanup, not before.
+- C — B was never successfully initialized and is not closed.
 
 ### Пояснение (Русский)
-Если поздняя инициализация падает, ранее созданные ресурсы закрываются; несозданный ресурс нет.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+A успешно создаётся. Инициализатор B вызывает fail и выбрасывает X; B не становится ресурсом, тело пропущено. A закрывается, печатая A. Обработчик печатает X из основного исключения. Вывод AX.
+
+Почему остальные варианты неверны:
+- A — Пропускает очистку уже созданного A.
+- B — Catch выполняется после очистки, не перед ней.
+- C — B не был успешно инициализирован и не закрывается.
 
 **Verification expectation:** "AX"; normal completion.
 
@@ -1170,13 +1282,13 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B, D, E — A's close failure is suppressed.; The primary failure is X.; Previously initialized A is closed.**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-The second initializer throws X, so B never becomes an established resource and the body is skipped. A closes and its failure is suppressed on X; output AX:A.
+A initializes, then fail throws X while initializing B. The body is never entered and B is not established. A closes, prints A and fails; X retains A as suppressed. Output AX:A. B, D and E are true. A assumes a failed initializer created a resource; C assumes execution continues into the body.
 
 ### Пояснение (Русский)
-Второй инициализатор выбрасывает X, B не создан, тело пропущено. A закрывается, его сбой подавлен на X; вывод AX:A.
+A создаётся, затем fail выбрасывает X при создании B. Тело не выполняется, B не установлен. A закрывается, печатает A и падает; X сохраняет A как suppressed. Вывод AX:A. B, D и E верны. A предполагает, что неуспешный инициализатор создал ресурс; C предполагает переход в тело.
 
 **Verification expectation:** "AX:A"; normal completion.
 
@@ -1186,15 +1298,23 @@ The second initializer throws X, so B never becomes an established resource and 
 
 **Correct answer: A — X**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-First initialization fails, so B is never initialized and no close occurs.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The first initializer calls fail and throws X immediately. Neither A nor B is established as a resource, the body is skipped, and the handler prints X without any close output.
+
+Why the other options are wrong:
+- B — A never becomes an initialized resource.
+- C — B's initializer is not evaluated after A's failure.
+- D — Neither resource is successfully initialized.
 
 ### Пояснение (Русский)
-Первая инициализация падает, B не создаётся, close отсутствует.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Первый инициализатор вызывает fail и сразу выбрасывает X. Ни A, ни B не становятся ресурсами, тело пропущено, обработчик печатает X без вывода close.
+
+Почему остальные варианты неверны:
+- B — A не становится инициализированным ресурсом.
+- C — Инициализатор B не вычисляется после сбоя A.
+- D — Ни один ресурс не создан успешно.
 
 **Verification expectation:** "X"; normal completion.
 
@@ -1204,15 +1324,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 11.2.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2)
 
 ### Explanation (English)
-The statically declared close method throws checked IOException; it must be caught or declared.
-Runtime alternatives cannot occur because the source is rejected.
+The declared resource type S has a close method declaring IOException. Exception analysis includes the implicit close invocation even with an empty try body and empty close body. main must handle or declare IOException.
+
+Why the other options are wrong:
+- A — Ignores the checked exception in the close signature.
+- C — A throws declaration does not cause an actual throw, and the source fails first.
+- D — Narrowing Exception to IOException still leaves a checked exception.
 
 ### Пояснение (Русский)
-Статически объявленный close выбрасывает checked IOException; требуется catch или throws.
-Варианты выполнения невозможны: исходник отклонён.
+Объявленный тип ресурса S имеет close с throws IOException. Анализ исключений включает неявный вызов close даже при пустых телах try и close. main должен обработать или объявить IOException.
+
+Почему остальные варианты неверны:
+- A — Игнорирует checked exception в сигнатуре close.
+- C — Throws не вызывает фактический throw; сначала исходник отклоняется.
+- D — Сужение Exception до IOException всё равно оставляет checked exception.
 
 **Verification expectation:** Compilation failure.
 
@@ -1222,15 +1350,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: C — I**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2)
 
 ### Explanation (English)
-A checked close exception is caught by the surrounding handler.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The empty body succeeds, then S.close throws an IOException with message I. The surrounding catch covers the checked exception from the implicit close call and prints I.
+
+Why the other options are wrong:
+- A — The checked close exception is handled.
+- B — The close method explicitly throws and catch prints its message.
+- D — The handler covers the actual thrown type.
 
 ### Пояснение (Русский)
-Проверяемое исключение close перехватывается окружающим catch.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Пустое тело успешно завершается, затем S.close выбрасывает IOException с сообщением I. Окружающий catch покрывает checked exception неявного close и печатает I.
+
+Почему остальные варианты неверны:
+- A — Checked exception из close обработано.
+- B — Close явно выбрасывает исключение, catch печатает сообщение.
+- D — Обработчик покрывает фактический тип исключения.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -1240,13 +1376,13 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B, E — The declared AutoCloseable.close may throw Exception.; The source fails compilation.**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 11.2.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2)
 
 ### Explanation (English)
-AutoCloseable.close declares Exception. The method neither catches nor declares it, even though S.close has no throws. Checked exception analysis uses the declared resource type.
+Exception checking uses the declared resource type AutoCloseable, whose close signature declares Exception. B and E are correct: main neither catches nor declares that checked type. A incorrectly uses the implementation's narrowed signature; C predicts runtime execution despite compilation failure; D confuses the explicit declared type with runtime type inference. Declaring S s instead would remove the checked close obligation here.
 
 ### Пояснение (Русский)
-AutoCloseable.close объявляет Exception. Метод не ловит и не объявляет его, хотя S.close без throws. Анализ checked exception использует объявленный тип ресурса.
+Проверка исключений использует объявленный тип AutoCloseable, чей close объявляет Exception. B и E верны: main не ловит и не объявляет checked-тип. A ошибочно использует суженную сигнатуру реализации; C предсказывает выполнение при ошибке компиляции; D путает явный объявленный тип с выводом типа по runtime. Объявление S s здесь устранило бы checked-требование.
 
 **Verification expectation:** Compilation failure.
 
@@ -1256,15 +1392,23 @@ AutoCloseable.close объявляет Exception. Метод не ловит и 
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L2 · **Reference:** JLS 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-The resource type must implement AutoCloseable; String does not.
-Runtime alternatives cannot occur because the source is rejected.
+A resource declaration needs a type that is a subtype of AutoCloseable. String is not such a type, so the resource declaration fails even though the body does nothing.
+
+Why the other options are wrong:
+- A — An empty body does not relax the resource-type requirement.
+- B — The compiler rejects the declared type; no automatic cast is inserted.
+- C — Immutability is unrelated to AutoCloseable eligibility.
 
 ### Пояснение (Русский)
-Тип ресурса должен реализовывать AutoCloseable; String не реализует.
-Варианты выполнения невозможны: исходник отклонён.
+Объявлению ресурса нужен тип, наследующий AutoCloseable. String не такой тип, поэтому объявление отклоняется, хотя тело пустое.
+
+Почему остальные варианты неверны:
+- A — Пустое тело не ослабляет требование к типу ресурса.
+- B — Компилятор отклоняет тип; автоматический cast не вставляется.
+- C — Неизменяемость не связана с допустимостью AutoCloseable.
 
 **Verification expectation:** Compilation failure.
 
@@ -1274,15 +1418,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: A — AA**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-Both resource entries designate the same object and each is closed; AutoCloseable does not require idempotent close.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+Both resource entries are legal references to the same effectively final variable. The translated closing logic treats each entry independently, so the same object receives two close calls and prints AA. AutoCloseable alone does not guarantee idempotence.
+
+Why the other options are wrong:
+- B — Assumes duplicate references are deduplicated automatically.
+- C — An existing effectively final resource may appear twice.
+- D — The shown R.close with fail=false has no such guard.
 
 ### Пояснение (Русский)
-Обе записи ресурса обозначают один объект; обе закрываются. AutoCloseable не требует идемпотентности.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Обе записи ресурсов — допустимые ссылки на одну effectively final переменную. Логика закрытия обрабатывает каждую запись отдельно, поэтому один объект получает два вызова close и печатает AA. AutoCloseable сам по себе не гарантирует идемпотентность.
+
+Почему остальные варианты неверны:
+- B — Предполагает автоматическое устранение повторных ссылок.
+- C — Существующий effectively final ресурс может быть указан дважды.
+- D — Показанный R.close с fail=false не содержит такой проверки.
 
 **Verification expectation:** "AA"; normal completion.
 
@@ -1292,15 +1444,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B — A0**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-Null B is skipped; A is the only failure, with no suppressed exceptions.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+B is null, so its close is skipped. A closes, prints A and fails. With no body failure, A is primary; there is no second close failure to suppress. The catch prints 0, yielding A0.
+
+Why the other options are wrong:
+- A — Null resources are skipped rather than producing suppressed NPEs.
+- C — No close invocation occurs on B.
+- D — The catch cannot run before the close failure occurs.
 
 ### Пояснение (Русский)
-Null B пропускается; A единственный сбой без suppressed.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+B равен null, его close пропускается. A закрывается, печатает A и падает. Сбоя тела нет, A основное; второго сбоя для suppression нет. Catch печатает 0, итог A0.
+
+Почему остальные варианты неверны:
+- A — Null-ресурсы пропускаются, а не создают suppressed NPE.
+- C — Вызова close для B нет.
+- D — Catch не может выполняться до сбоя close.
 
 **Verification expectation:** "A0"; normal completion.
 
@@ -1310,15 +1470,23 @@ Null B пропускается; A единственный сбой без supp
 
 **Correct answer: B — A1**
 
-**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
+**Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L3 · **Reference:** JLS 14.20.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1)
 
 ### Explanation (English)
-Resource closing precedes transfer of the saved return value.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+f computes the pending return value 1, but the resource must close before control returns to the caller. A prints on close and succeeds; then the caller's print receives 1. Output A1.
+
+Why the other options are wrong:
+- A — The caller cannot print the return value before f completes cleanup.
+- C — Returning from the body does not bypass closing.
+- D — Successful close preserves the pending return.
 
 ### Пояснение (Русский)
-Закрытие ресурса предшествует передаче сохранённого результата return.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+f вычисляет ожидающее значение return 1, но ресурс закрывается до возврата управления вызывающему. A печатается при успешном close; затем print вызывающего получает 1. Вывод A1.
+
+Почему остальные варианты неверны:
+- A — Вызывающий не может печатать return до завершения очистки f.
+- C — Return из тела не обходит закрытие.
+- D — Успешный close сохраняет ожидающий return.
 
 **Verification expectation:** "A1"; normal completion.
 
@@ -1328,15 +1496,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: C — A2**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L4 · **Reference:** JLS 14.20.3.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2)
 
 ### Explanation (English)
-Close failure interrupts the pending return; catch returns 2 instead.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The body prepares return 1. A closes, prints A and throws IllegalStateException, replacing the pending return. The outer RuntimeException catch handles it and returns 2. The caller prints 2: A2.
+
+Why the other options are wrong:
+- A — A close failure cancels the pending normal return.
+- B — The caller receives 2 only after cleanup and catch.
+- D — The surrounding catch handles that exception.
 
 ### Пояснение (Русский)
-Сбой close прерывает ожидающий return; catch возвращает 2.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Тело готовит return 1. A закрывается, печатает A и выбрасывает IllegalStateException, заменяя ожидающий return. Внешний catch RuntimeException обрабатывает сбой и возвращает 2. Вызывающий печатает 2: A2.
+
+Почему остальные варианты неверны:
+- A — Сбой close отменяет ожидающий нормальный return.
+- B — Вызывающий получает 2 только после очистки и catch.
+- D — Окружающий catch обрабатывает это исключение.
 
 **Verification expectation:** "A2"; normal completion.
 
@@ -1346,15 +1522,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: D — true**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L3 · **Reference:** Java SE 25 Throwable API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html)
 
 ### Explanation (English)
-Suppressed exceptions and cause are independent; adding suppressed does not set cause.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The Exception constructor used here leaves the cause unset. addSuppressed records a separate IOException in the suppressed array, not in the cause chain. getCause still returns null.
+
+Why the other options are wrong:
+- A — Confuses a suppressed exception with the cause.
+- B — Comparing the returned null with null is safe.
+- C — addSuppressed accepts Throwable, including IOException.
 
 ### Пояснение (Русский)
-Suppressed и cause независимы; добавление suppressed не устанавливает cause.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Использованный конструктор Exception оставляет cause неустановленным. AddSuppressed записывает отдельное IOException в массив suppressed, не в цепочку cause. GetCause по-прежнему возвращает null.
+
+Почему остальные варианты неверны:
+- A — Путает suppressed exception с cause.
+- B — Сравнение возвращённого null с null безопасно.
+- C — AddSuppressed принимает Throwable, включая IOException.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1364,15 +1548,23 @@ Suppressed и cause независимы; добавление suppressed не �
 
 **Correct answer: A — IllegalArgumentException**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L3 · **Reference:** Java SE 25 Throwable API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html)
 
 ### Explanation (English)
-Self-suppression is prohibited by Throwable.addSuppressed.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+addSuppressed rejects self-suppression. The supplied argument is the very same object e, so it throws IllegalArgumentException before adding any entry.
+
+Why the other options are wrong:
+- B — Self-suppression is explicitly rejected.
+- C — The supplied argument is not null.
+- D — The contract identifies invalid self-suppression as IllegalArgumentException.
 
 ### Пояснение (Русский)
-Самоподавление запрещено Throwable.addSuppressed.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+AddSuppressed запрещает самоподавление. Переданный аргумент — тот же объект e, поэтому возникает IllegalArgumentException до добавления записи.
+
+Почему остальные варианты неверны:
+- B — Самоподавление явно запрещено.
+- C — Переданный аргумент не null.
+- D — Контракт определяет самоподавление как IllegalArgumentException.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -1382,15 +1574,23 @@ The exception interrupts normal completion; distinguish the actual thrown type f
 
 **Correct answer: A — NullPointerException**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L3 · **Reference:** Java SE 25 Throwable API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html)
 
 ### Explanation (English)
-A suppressed exception must be non-null.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+addSuppressed requires a nonnull argument. Passing null triggers NullPointerException; no suppressed entry is created.
+
+Why the other options are wrong:
+- B — Null is not silently ignored.
+- C — That exception is specified for self-suppression, not null.
+- D — null is assignment-compatible with Throwable.
 
 ### Пояснение (Русский)
-Подавленное исключение должно быть ненулевым.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+AddSuppressed требует ненулевой аргумент. Передача null вызывает NullPointerException; запись suppressed не создаётся.
+
+Почему остальные варианты неверны:
+- B — Null не игнорируется молча.
+- C — Это исключение предусмотрено для самоподавления, не null.
+- D — Null совместим с Throwable по присваиванию.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1400,15 +1600,23 @@ The exception interrupts normal completion; distinguish the actual thrown type f
 
 **Correct answer: B — 0:I**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L3 · **Reference:** Java SE 25 Throwable API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html)
 
 ### Explanation (English)
-A cause is not an automatically suppressed exception.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The constructor sets IOException I as the cause. It does not add that cause to the suppressed array. Thus the array length is 0 and getCause().getMessage() returns I: output 0:I.
+
+Why the other options are wrong:
+- A — Assumes cause is also automatically suppressed.
+- C — The constructor receives an actual cause with message I.
+- D — The cause is explicitly initialized, not null.
 
 ### Пояснение (Русский)
-Cause не является автоматически suppressed-исключением.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Конструктор устанавливает IOException I как cause. Он не добавляет cause в массив suppressed. Поэтому длина массива 0, getCause().getMessage() возвращает I: вывод 0:I.
+
+Почему остальные варианты неверны:
+- A — Предполагает, что cause автоматически становится suppressed.
+- C — Конструктор получает фактический cause с сообщением I.
+- D — Cause явно инициализирован, не null.
 
 **Verification expectation:** "0:I"; normal completion.
 
@@ -1418,15 +1626,23 @@ Cause не является автоматически suppressed-исключе
 
 **Correct answer: C — 0**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L4 · **Reference:** Java SE 25 Throwable API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html)
 
 ### Explanation (English)
-Suppression disabled in the Throwable constructor makes valid addSuppressed calls no-ops.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The four-argument superclass constructor receives enableSuppression=false and writableStackTrace=true. A valid nonnull distinct IOException passed to addSuppressed is ignored; getSuppressed returns an empty array. Output 0.
+
+Why the other options are wrong:
+- A — Ignores the enableSuppression=false argument.
+- B — Disabled suppression makes valid additions no-ops.
+- D — getSuppressed returns an empty array, not null.
 
 ### Пояснение (Русский)
-Отключённое suppression в конструкторе Throwable превращает допустимые addSuppressed в no-op.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Четырёхаргументный конструктор надтипа получает enableSuppression=false и writableStackTrace=true. Допустимое ненулевое отдельное IOException в addSuppressed игнорируется; getSuppressed возвращает пустой массив. Вывод 0.
+
+Почему остальные варианты неверны:
+- A — Игнорирует аргумент enableSuppression=false.
+- B — Отключённое suppression превращает допустимые добавления в no-op.
+- D — GetSuppressed возвращает пустой массив, не null.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -1436,13 +1652,13 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B, E — Precise rethrow permits the IOException declaration here.; The source compiles.**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L4 · **Reference:** JLS 11.2.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2)
 
 ### Explanation (English)
-The catch parameter is effectively final and try can throw IOException. Precise rethrow narrows checked exception analysis to this type; explicit final is unnecessary.
+The catch parameter e is effectively final, and the only checked exception that the try can throw is IOException. Precise rethrow therefore permits f to declare IOException rather than Exception. B and E are true; the outer catch prints I. A incorrectly demands explicit final; C and D ignore precise rethrow. Reassigning e would invalidate this narrower declaration.
 
 ### Пояснение (Русский)
-Параметр catch effectively final, try может выбросить IOException. Precise rethrow сужает анализ checked exceptions до этого типа; явный final не нужен.
+Параметр catch e effectively final; единственное checked exception, возможное из try, — IOException. Precise rethrow разрешает f объявить IOException вместо Exception. B и E верны; внешний catch печатает I. A ошибочно требует явный final; C и D игнорируют precise rethrow. Переназначение e сделало бы узкое объявление недопустимым.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -1452,15 +1668,23 @@ The catch parameter is effectively final and try can throw IOException. Precise 
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L4 · **Reference:** JLS 11.2.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2)
 
 ### Explanation (English)
-Reassigning the catch parameter prevents precise rethrow; thrown static type Exception exceeds declared IOException.
-Runtime alternatives cannot occur because the source is rejected.
+The catch parameter e is reassigned, so it is no longer effectively final. Precise rethrow is unavailable; throw e is checked as Exception. The method declares only IOException, which does not cover general Exception, so f is rejected.
+
+Why the other options are wrong:
+- A — The invalid throws declaration is detected before runtime.
+- B — The caller's IOException catch cannot repair f's declaration.
+- C — Reassignment defeats precise rethrow analysis.
 
 ### Пояснение (Русский)
-Переприсваивание catch-параметра исключает precise rethrow; статический Exception шире объявленного IOException.
-Варианты выполнения невозможны: исходник отклонён.
+Параметр catch e переназначается, поэтому перестаёт быть effectively final. Precise rethrow недоступен; throw e проверяется как Exception. Метод объявляет только IOException, не покрывающее общий Exception; f отклоняется.
+
+Почему остальные варианты неверны:
+- A — Недопустимый throws обнаруживается до выполнения.
+- B — Catch IOException вызывающего не исправляет объявление f.
+- C — Переназначение отключает анализ precise rethrow.
 
 **Verification expectation:** Compilation failure.
 
@@ -1470,15 +1694,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: A — T**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L2 · **Reference:** JLS 11.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.3)
 
 ### Explanation (English)
-Error is not an Exception; Throwable catches both branches.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+AssertionError belongs to the Error branch of Throwable, not Exception. The first handler does not match; the second catches Throwable and prints T. No exception escapes.
+
+Why the other options are wrong:
+- B — Exception does not cover Error.
+- C — Only one matching catch executes.
+- D — The Throwable catch covers Error as well.
 
 ### Пояснение (Русский)
-Error не Exception; Throwable перехватывает обе ветви.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+AssertionError относится к ветви Error класса Throwable, не Exception. Первый обработчик не подходит; второй перехватывает Throwable и печатает T. Исключение наружу не выходит.
+
+Почему остальные варианты неверны:
+- B — Exception не покрывает Error.
+- C — Выполняется только один подходящий catch.
+- D — Catch Throwable покрывает и Error.
 
 **Verification expectation:** "T"; normal completion.
 
@@ -1488,14 +1720,22 @@ Error не Exception; Throwable перехватывает обе ветви.
 
 **Correct answer: B — AF:0**
 
-**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
+**Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 14.20.3.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2)
 
 ### Explanation (English)
-TWR first suppresses A on T, then explicit finally replaces T with F. F has no suppressed exceptions.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The body throws T. The implicit close prints A and throws A; that close failure is suppressed on T. Before T can escape f, the explicit finally throws a different IllegalArgumentException F. Ordinary finally replaces T without transferring T's suppressed array to F. The outer catch prints F:0 after the earlier A: AF:0.
+
+Why the other options are wrong:
+- A — Assumes the original body exception survives the abrupt explicit finally.
+- C — Incorrectly transfers suppressed A from T to F.
+- D — Omits the close output A before explicit finally.
 
 ### Пояснение (Русский)
-TWR сначала подавляет A на T, затем явный finally заменяет T на F. У F нет suppressed.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Тело выбрасывает T. Неявный close печатает A и выбрасывает A; сбой close подавляется на T. До выхода T из f явный finally выбрасывает другое IllegalArgumentException F. Обычный finally заменяет T, не перенося suppressed-массив T в F. Внешний catch печатает F:0 после A: AF:0.
+
+Почему остальные варианты неверны:
+- A — Предполагает сохранение исходного исключения после аварийного явного finally.
+- C — Ошибочно переносит suppressed A с T на F.
+- D — Пропускает вывод close A перед явным finally.
 
 **Verification expectation:** "AF:0"; normal completion.
