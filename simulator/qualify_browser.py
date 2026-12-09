@@ -41,6 +41,29 @@ def main():
                 row.get_by_role("button",name="Start",exact=True).click()
                 expect(page.locator("h1")).to_contain_text("Question 1/50")
                 attempt=page.url.split("?")[0]
+                # Verify the real compact switch snippet, including its original-source toggle.
+                compact="final int a=1,b=1+0;switch(1){case a:break;case b:break;}"
+                compact_idx=next(i for i,q in enumerate(full[fi]) if compact in q["prompt"])
+                page.goto(attempt+f"?q={compact_idx}")
+                frame=page.locator(".code-frame").filter(has=page.locator(".source-original"))
+                expect(frame).to_have_count(1)
+                formatted=frame.locator(".source-formatted")
+                original=frame.locator(".source-original")
+                toggle=frame.get_by_label("Original source")
+                expect(formatted).to_be_visible()
+                expect(original).to_be_hidden()
+                assert formatted.inner_text()=="final int a = 1, b = 1 + 0;\n\nswitch (1) {\n    case a: break;\n    case b: break;\n}"
+                check_width(page)
+                page.screenshot(path=str(ARTIFACT/"desktop-formatted-java.png"),full_page=True)
+                toggle.check()
+                expect(formatted).to_be_hidden()
+                expect(original).to_be_visible()
+                assert original.inner_text()==compact
+                toggle.uncheck()
+                expect(formatted).to_be_visible()
+                page.set_viewport_size({"width":390,"height":844});check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-formatted-java.png"),full_page=True)
+                page.set_viewport_size({"width":1440,"height":900})
                 page.goto(attempt+f"?q={qidx}")
                 expect(page.locator("h1")).to_contain_text(f"Question {qidx+1}/50")
                 expect(page.locator("#clock")).to_have_text(re.compile(r"\d{3}:\d{2}"))
