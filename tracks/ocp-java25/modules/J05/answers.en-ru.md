@@ -58,17 +58,15 @@ The result follows the contract above; alternative outputs require different cod
 
 ## OCP25-J05-004
 
-**Correct answer: D — ArrayStoreException**
+**Correct answer: A, C, D — The assignment to a compiles.; The runtime array type is String[].; ArrayStoreException is thrown.**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L4 · **Reference:** JLS 10, 4.7, 5.1.6
 
 ### Explanation (English)
-Covariance permits the reference assignment; reified String[] rejects an Integer store at runtime.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+Reference-array covariance permits Object[] a=new String[2], and a[0]=42 is statically legal. The runtime component check rejects the boxed Integer with ArrayStoreException, not ClassCastException. B ignores the runtime check; E confuses cast with store.
 
 ### Пояснение (Русский)
-Ковариантность разрешает присваивание ссылки; фактический String[] отклоняет запись Integer при выполнении.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Ковариантность допускает Object[] a=new String[2], запись 42 статически законна. Runtime-проверка компонента отклоняет Integer через ArrayStoreException, не ClassCastException. B игнорирует проверку, E путает cast и запись.
 
 **Verification expectation:** "" then ArrayStoreException.
 
@@ -256,17 +254,15 @@ Arrays.asList даёт список фиксированного размера 
 
 ## OCP25-J05-015
 
-**Correct answer: A — 1:3**
+**Correct answer: A, B, E — The list has one element.; The element has array type int[].; The output is 1:3.**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L4 · **Reference:** JLS 10, 4.7, 5.1.6
 
 ### Explanation (English)
-The primitive array is a single reference argument to the generic varargs method; it is not an Integer[].
-The result follows the contract above; alternative outputs require different code or a different contract.
+The generic varargs invocation receives a single reference of type int[], not three Integer values. The list contains that array and its length is three. C/D incorrectly assume elementwise boxing.
 
 ### Пояснение (Русский)
-Примитивный массив — один ссылочный аргумент generic varargs, а не Integer[].
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Generic varargs получает одну ссылку int[], не три Integer. Список содержит этот массив длины три. C/D ошибочно предполагают поэлементный boxing.
 
 **Verification expectation:** "1:3"; normal completion.
 
@@ -436,17 +432,15 @@ Object нельзя безопасно проверить на non-reifiable Lis
 
 ## OCP25-J05-025
 
-**Correct answer: D — ClassCastException**
+**Correct answer: A, C, D — The raw add call can compile with an unchecked warning.; The raw alias permits heap pollution.; A cast to String on retrieval fails.**
 
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
 
 ### Explanation (English)
-Raw access permits heap pollution with an unchecked warning; the compiler-inserted String cast fails on retrieval.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+Erasure and raw access permit insertion of an Integer; the ArrayList stores references without enforcing String. The compiler-inserted cast on a.get(0) fails. B applies array store checking to a generic list, E incorrectly assumes reification.
 
 ### Пояснение (Русский)
-Raw-доступ допускает heap pollution с предупреждением; вставленный компилятором cast к String падает при чтении.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Erasure и raw-доступ допускают вставку Integer; ArrayList не проверяет String при записи. Вставленный компилятором cast при a.get(0) падает. B применяет проверку массива к generic list, E ошибочно предполагает reification.
 
 **Verification expectation:** "" then ClassCastException.
 
@@ -562,17 +556,15 @@ The result follows the contract above; alternative outputs require different cod
 
 ## OCP25-J05-032
 
-**Correct answer: A — Compilation fails**
+**Correct answer: B, D — The inferred Box type is Box<Integer>.; The assignment of 2.5 fails compilation.**
 
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
 
 ### Explanation (English)
-With var, the constructor argument infers Integer; later Double assignment violates that fixed type.
-Output and runtime exception alternatives cannot occur because compilation fails.
+var provides no target; constructor argument 1 infers Integer. The variable's static parameterization does not change after declaration, so assigning Double is rejected. A/C/E misrepresent inference or runtime checking.
 
 ### Пояснение (Русский)
-С var аргумент конструктора выводит Integer; последующая запись Double нарушает фиксированный тип.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+var не предоставляет цели; аргумент 1 выводит Integer. Статическая параметризация не меняется после объявления, поэтому Double запрещён. A/C/E неверно трактуют inference или runtime-проверки.
 
 **Verification expectation:** Compilation failure.
 
@@ -742,17 +734,15 @@ The result follows the contract above; alternative outputs require different cod
 
 ## OCP25-J05-042
 
-**Correct answer: A — Compilation fails**
+**Correct answer: A, C, D — The original add fails compilation.; Reading as Number is allowed.; Replacing add(1) with add(null) compiles.**
 
 **Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
 
 ### Explanation (English)
-The captured type could be a different Number subtype; a non-null Integer cannot be safely inserted.
-Output and runtime exception alternatives cannot occur because compilation fails.
+Capture is an unknown subtype of Number. It can be read as Number, but an Integer may not fit the capture. Null fits any reference capture; ArrayList permits it. B uses initializer rather than declared type, E confuses wildcard with mutability.
 
 ### Пояснение (Русский)
-Захваченный тип может быть другим подтипом Number; ненулевой Integer нельзя безопасно вставить.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Capture — неизвестный подтип Number. Чтение Number допустимо, но Integer может не соответствовать capture. Null подходит любой ссылочной capture; ArrayList его разрешает. B опирается на инициализатор вместо объявленного типа, E путает wildcard и изменяемость.
 
 **Verification expectation:** Compilation failure.
 
@@ -922,17 +912,15 @@ remove по индексу работает без записи элемента
 
 ## OCP25-J05-052
 
-**Correct answer: D — Compilation fails**
+**Correct answer: B, C, E — The original code fails compilation.; A generic helper can capture the unknown type once.; The wildcard does not make the ArrayList immutable.**
 
 **Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
 
 ### Explanation (English)
-The two accesses undergo capture conversion independently; the retrieved value is not proven to match the set parameter capture.
-Output and runtime exception alternatives cannot occur because compilation fails.
+Separate uses of the wildcard are not proven to share a capture for this set/get expression. A helper <T> void fix(List<T> x){x.set(0,x.get(0));} establishes one T. A/D ignore the compile-time error; E is true because the backing list is mutable.
 
 ### Пояснение (Русский)
-Два обращения подвергаются capture conversion независимо; не доказано совпадение полученного значения с capture параметра set.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Отдельные использования wildcard не доказывают общий capture для set/get. Helper <T> void fix(List<T> x){x.set(0,x.get(0));} устанавливает один T. A/D игнорируют ошибку компиляции; E верно: исходный список изменяем.
 
 **Verification expectation:** Compilation failure.
 
@@ -1048,17 +1036,15 @@ Collections.copy заменяет существующие элементы; г�
 
 ## OCP25-J05-059
 
-**Correct answer: B — IndexOutOfBoundsException**
+**Correct answer: A, D — The call compiles.; IndexOutOfBoundsException is thrown.**
 
 **Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
 
 ### Explanation (English)
-copy requires destination size at least source size; spare capacity is not size and copy does not append.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+The source and destination types satisfy copy's variance contract. Destination size must already be sufficient; copy replaces elements, not appends. B/C assume growth, E incorrectly rejects compatible types.
 
 ### Пояснение (Русский)
-copy требует размер назначения не меньше источника; capacity не размер, copy не добавляет элементы.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Типы источника и назначения удовлетворяют variance-контракту copy. Размер назначения должен быть достаточным заранее; copy заменяет, не добавляет. B/C предполагают рост, E ошибочно отвергает совместимые типы.
 
 **Verification expectation:** "" then IndexOutOfBoundsException.
 
@@ -1174,17 +1160,15 @@ subList — представление диапазона; очистка инд
 
 ## OCP25-J05-066
 
-**Correct answer: C — [1, 2]**
+**Correct answer: B, C, D — The output is [1, 2].; A mutation through a is visible through b.; Calling b.add(3) throws UnsupportedOperationException.**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L4 · **Reference:** Java 25 API java.util
 
 ### Explanation (English)
-The unmodifiable wrapper is a live view, not a snapshot; mutations via the backing list are visible.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Unmodifiable wrapper delegates reads to the original list and blocks writes through itself. The source remains mutable; A/E confuse view with snapshot or freeze.
 
 ### Пояснение (Русский)
-Unmodifiable-обёртка — живое представление, не снимок; изменения исходного списка видимы.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Unmodifiable-обёртка делегирует чтение исходному списку и блокирует запись через себя. Источник остаётся изменяемым; A/E путают view со снимком или заморозкой.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -1588,17 +1572,15 @@ The result follows the contract above; alternative outputs require different cod
 
 ## OCP25-J05-089
 
-**Correct answer: D — 1**
+**Correct answer: A, C, D — The set has size 1.; The comparator considers the two strings equal in ordering.; The ordering is inconsistent with String.equals.**
 
 **Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
 
 ### Explanation (English)
-TreeSet treats comparator-zero values as the same set position even when equals is false.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Length comparator returns zero for both one-character strings; TreeSet treats them as one position. equals distinguishes a and b, hence inconsistency. B uses equals rather than compare, E invents an exception.
 
 ### Пояснение (Русский)
-TreeSet считает значения с compare=0 одной позицией множества, даже если equals false.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Компаратор длины возвращает ноль для односимвольных строк; TreeSet считает их одной позицией. equals различает a и b, поэтому есть несогласованность. B использует equals вместо compare, E придумывает исключение.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -1786,16 +1768,14 @@ The result follows the contract above; alternative outputs require different cod
 
 ## OCP25-J05-100
 
-**Correct answer: D — UnsupportedOperationException**
+**Correct answer: A, C — The code compiles.; setValue throws UnsupportedOperationException.**
 
 **Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
 
 ### Explanation (English)
-SequencedMap.firstEntry returns an unmodifiable snapshot entry, unlike a mutable iterator entry.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+firstEntry returns a snapshot entry that cannot be mutated. setValue is declared but unsupported; B/D assume iterator-entry semantics, E contradicts nonempty map behavior.
 
 ### Пояснение (Русский)
-SequencedMap.firstEntry возвращает неизменяемый снимок записи, в отличие от изменяемой записи итератора.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+firstEntry возвращает неизменяемый снимок записи. setValue объявлен, но не поддерживается; B/D предполагают семантику записи итератора, E противоречит непустой map.
 
 **Verification expectation:** "" then UnsupportedOperationException.

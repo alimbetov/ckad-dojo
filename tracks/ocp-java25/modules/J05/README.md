@@ -42,3 +42,5 @@ Attempt [questions](questions.en.md) in blocks of 20–25, then [answers EN/RU](
 ## References
 [JLS 25 §4](https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html), [§5](https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html), [§10](https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html), [§18](https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html), [java.util](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/package-summary.html), [SequencedCollection](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/SequencedCollection.html), [JEP 431](https://openjdk.org/jeps/431).
 Status: AUTHORED; CI and independent review pending.
+
+Expanded bank: 90 single-answer + 10 multiple-answer. 107 executable cases. Runtime probes of implementation behavior do not establish portable contracts. Successor CI required.

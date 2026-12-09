@@ -34,9 +34,9 @@ for qid, qb, ab in zip(qids, qblocks, ablocks):
     if "### Explanation (English)" not in ab or "### Пояснение (Русский)" not in ab:
         sys.exit("Missing bilingual explanation: " + qid)
     multi += len(labels) > 1
-if multi != 0:
+if multi != 10:
     sys.exit("Multi-select inventory mismatch")
-print("Structural bank validation: 100/100, multi-select 0/0")
+print("Structural bank validation: 100/100, multi-select 10/10")
 results = []
 for case in cases:
     with tempfile.TemporaryDirectory() as d:

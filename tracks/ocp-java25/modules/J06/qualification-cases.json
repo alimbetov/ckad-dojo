@@ -84,6 +84,13 @@
     "exception": null
   },
   {
+    "id": "OCP25-J06-012-V1",
+    "questionId": "OCP25-J06-012",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        int n=2;Supplier<Integer> s=()->n+1;System.out.print(s.get());\n    }\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
     "id": "OCP25-J06-013",
     "questionId": "OCP25-J06-013",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] n={2};Supplier<Integer> s=()->++n[0];System.out.print(s.get()+\":\"+s.get());\n    }\n}",
@@ -159,6 +166,13 @@
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        String s=null;Supplier<Integer> f=s::length;System.out.print(\"D\");\n    }\n}",
     "stdout": "",
     "exception": "NullPointerException"
+  },
+  {
+    "id": "OCP25-J06-023-V1",
+    "questionId": "OCP25-J06-023",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        String s=null;Supplier<Integer> f=()->s.length();System.out.print(\"D\");\n    }\n}",
+    "stdout": "D",
+    "exception": null
   },
   {
     "id": "OCP25-J06-024",
@@ -329,6 +343,13 @@
     "exception": null
   },
   {
+    "id": "OCP25-J06-047-V1",
+    "questionId": "OCP25-J06-047",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,1).filter(x->x<3).toList());\n    }\n}",
+    "stdout": "[1, 2, 1]",
+    "exception": null
+  },
+  {
     "id": "OCP25-J06-048",
     "questionId": "OCP25-J06-048",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,1).dropWhile(x->x<3).toList());\n    }\n}",
@@ -360,8 +381,9 @@
     "id": "OCP25-J06-052",
     "questionId": "OCP25-J06-052",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3).anyMatch(x->{System.out.print(x);return x==2;}));\n    }\n}",
-    "stdout": "12true",
-    "exception": null
+    "stdout": "true",
+    "exception": null,
+    "stdoutMode": "suffix"
   },
   {
     "id": "OCP25-J06-053",
@@ -505,6 +527,13 @@
     "exception": "IllegalStateException"
   },
   {
+    "id": "OCP25-J06-072-V1",
+    "questionId": "OCP25-J06-072",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(x,y)->x+y));\n    }\n}",
+    "stdout": "",
+    "exception": null
+  },
+  {
     "id": "OCP25-J06-073",
     "questionId": "OCP25-J06-073",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(a,b)->a+b));System.out.print(m.get(1));\n    }\n}",
@@ -624,6 +653,13 @@
     "exception": null
   },
   {
+    "id": "OCP25-J06-089-V1",
+    "questionId": "OCP25-J06-089",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    static String fallback(){System.out.print(\"F\");return \"B\";}\n    public static void main(String[] args) {\n        System.out.print(Optional.of(\"A\").orElseGet(Test::fallback));\n    }\n}",
+    "stdout": "A",
+    "exception": null
+  },
+  {
     "id": "OCP25-J06-090",
     "questionId": "OCP25-J06-090",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    static String fallback(){System.out.print(\"F\");return \"B\";}\n    public static void main(String[] args) {\n        System.out.print(Optional.of(\"A\").orElseGet(Test::fallback));\n    }\n}",
@@ -708,6 +744,21 @@
     "exception": null
   },
   {
+    "id": "OCP25-J06-101-R21",
+    "questionId": "OCP25-J06-101",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList());\n    }\n}",
+    "stdout": null,
+    "exception": null,
+    "release": 21
+  },
+  {
+    "id": "OCP25-J06-101-V1",
+    "questionId": "OCP25-J06-101",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,4,5).gather(Gatherers.windowSliding(2)).toList());\n    }\n}",
+    "stdout": "[[1, 2], [2, 3], [3, 4], [4, 5]]",
+    "exception": null
+  },
+  {
     "id": "OCP25-J06-102",
     "questionId": "OCP25-J06-102",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(2)).toList());\n    }\n}",
@@ -750,6 +801,14 @@
     "exception": null
   },
   {
+    "id": "OCP25-J06-107-R21",
+    "questionId": "OCP25-J06-107",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3).gather(Gatherers.scan(()->0,Integer::sum)).toList());\n    }\n}",
+    "stdout": null,
+    "exception": null,
+    "release": 21
+  },
+  {
     "id": "OCP25-J06-108",
     "questionId": "OCP25-J06-108",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3).gather(Gatherers.fold(()->0,Integer::sum)).toList());\n    }\n}",
@@ -764,10 +823,26 @@
     "exception": null
   },
   {
+    "id": "OCP25-J06-109-R21",
+    "questionId": "OCP25-J06-109",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(3,1,2).gather(Gatherers.mapConcurrent(2,x->x*2)).toList());\n    }\n}",
+    "stdout": null,
+    "exception": null,
+    "release": 21
+  },
+  {
     "id": "OCP25-J06-110",
     "questionId": "OCP25-J06-110",
     "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowFixed(2)).mapToInt(List::size).sum());\n    }\n}",
     "stdout": "4",
     "exception": null
+  },
+  {
+    "id": "OCP25-J06-110-R21",
+    "questionId": "OCP25-J06-110",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowFixed(2)).mapToInt(List::size).sum());\n    }\n}",
+    "stdout": null,
+    "exception": null,
+    "release": 21
   }
 ]

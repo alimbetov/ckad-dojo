@@ -1,6 +1,6 @@
 # J05 — English question bank
 
-100 independent complete classes, Java SE 25 without preview. Select one answer; exceptions are uncaught unless stated. Output means stdout.
+100 independent complete classes, Java SE 25 without preview. 90 single-answer and 10 multi-select questions; follow each selection instruction; exceptions are uncaught unless stated. Output means stdout.
 
 ## OCP25-J05-001
 
@@ -64,7 +64,7 @@ class Test {
 
 ## OCP25-J05-004
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -75,10 +75,11 @@ class Test {
 }
 ```
 
-- A. `No output`
-- B. `ClassCastException`
-- C. `Compilation fails`
-- D. `ArrayStoreException`
+- A. `The assignment to a compiles.`
+- B. `The array store succeeds.`
+- C. `The runtime array type is String[].`
+- D. `ArrayStoreException is thrown.`
+- E. `ClassCastException is thrown.`
 
 ---
 
@@ -284,7 +285,7 @@ class Test {
 
 ## OCP25-J05-015
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -295,10 +296,11 @@ class Test {
 }
 ```
 
-- A. `1:3`
-- B. `3:1`
-- C. `3:3`
-- D. `Compilation fails`
+- A. `The list has one element.`
+- B. `The element has array type int[].`
+- C. `The list has three Integer elements.`
+- D. `Arrays.asList boxes every primitive array element.`
+- E. `The output is 1:3.`
 
 ---
 
@@ -484,7 +486,7 @@ class Test {
 
 ## OCP25-J05-025
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -495,10 +497,11 @@ class Test {
 }
 ```
 
-- A. `1`
-- B. `Compilation fails`
-- C. `NullPointerException`
-- D. `ClassCastException`
+- A. `The raw add call can compile with an unchecked warning.`
+- B. `The raw add must throw ArrayStoreException.`
+- C. `The raw alias permits heap pollution.`
+- D. `A cast to String on retrieval fails.`
+- E. `List<String> is reified at runtime.`
 
 ---
 
@@ -630,7 +633,7 @@ class Test {
 
 ## OCP25-J05-032
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code and the Java SE 25 contract? (Choose two.)
 
 ```java
 import java.util.*;
@@ -642,10 +645,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `No output`
-- C. `ClassCastException`
-- D. `ArrayStoreException`
+- A. `The inferred Box type is Box<Number>.`
+- B. `The inferred Box type is Box<Integer>.`
+- C. `The later assignment changes T to Double.`
+- D. `The assignment of 2.5 fails compilation.`
+- E. `A runtime cast fixes the assignment automatically.`
 
 ---
 
@@ -839,7 +843,7 @@ class Test {
 
 ## OCP25-J05-042
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -850,10 +854,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `No output`
-- C. `ClassCastException`
-- D. `UnsupportedOperationException`
+- A. `The original add fails compilation.`
+- B. `The actual ArrayList<Integer> initializer makes add(1) legal.`
+- C. `Reading as Number is allowed.`
+- D. `Replacing add(1) with add(null) compiles.`
+- E. `The wildcard guarantees an immutable collection.`
 
 ---
 
@@ -1039,7 +1044,7 @@ class Test {
 
 ## OCP25-J05-052
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1050,10 +1055,11 @@ class Test {
 }
 ```
 
-- A. `No output`
-- B. `ClassCastException`
-- C. `UnsupportedOperationException`
-- D. `Compilation fails`
+- A. `The original set compiles because the same list is used.`
+- B. `The original code fails compilation.`
+- C. `A generic helper can capture the unknown type once.`
+- D. `The failure must be a ClassCastException.`
+- E. `The wildcard does not make the ArrayList immutable.`
 
 ---
 
@@ -1182,7 +1188,7 @@ class Test {
 
 ## OCP25-J05-059
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code and the Java SE 25 contract? (Choose two.)
 
 ```java
 import java.util.*;
@@ -1193,10 +1199,11 @@ class Test {
 }
 ```
 
-- A. `UnsupportedOperationException`
-- B. `IndexOutOfBoundsException`
-- C. `No output`
-- D. `Compilation fails`
+- A. `The call compiles.`
+- B. `The copy appends the source element.`
+- C. `The destination is automatically resized.`
+- D. `IndexOutOfBoundsException is thrown.`
+- E. `The generic bounds forbid Integer into Number.`
 
 ---
 
@@ -1322,7 +1329,7 @@ class Test {
 
 ## OCP25-J05-066
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1333,10 +1340,11 @@ class Test {
 }
 ```
 
-- A. `UnsupportedOperationException`
-- B. `Compilation fails`
-- C. `[1, 2]`
-- D. `[1]`
+- A. `The wrapper is a detached snapshot.`
+- B. `The output is [1, 2].`
+- C. `A mutation through a is visible through b.`
+- D. `Calling b.add(3) throws UnsupportedOperationException.`
+- E. `The source a becomes immutable.`
 
 ---
 
@@ -1782,7 +1790,7 @@ class Test {
 
 ## OCP25-J05-089
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1793,10 +1801,11 @@ class Test {
 }
 ```
 
-- A. `2`
-- B. `0`
-- C. `IllegalArgumentException`
-- D. `1`
+- A. `The set has size 1.`
+- B. `The set has size 2 because a.equals(b) is false.`
+- C. `The comparator considers the two strings equal in ordering.`
+- D. `The ordering is inconsistent with String.equals.`
+- E. `TreeSet must throw when compare returns zero for unequal strings.`
 
 ---
 
@@ -2002,7 +2011,7 @@ class Test {
 
 ## OCP25-J05-100
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code and the Java SE 25 contract? (Choose two.)
 
 ```java
 import java.util.*;
@@ -2013,7 +2022,8 @@ class Test {
 }
 ```
 
-- A. `No output`
-- B. `IllegalStateException`
-- C. `Compilation fails`
-- D. `UnsupportedOperationException`
+- A. `The code compiles.`
+- B. `firstEntry returns a write-through entry.`
+- C. `setValue throws UnsupportedOperationException.`
+- D. `The map value becomes 2.`
+- E. `firstEntry must return null for a nonempty map.`

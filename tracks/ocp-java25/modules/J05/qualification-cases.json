@@ -28,6 +28,13 @@
     "exception": "ArrayStoreException"
   },
   {
+    "id": "OCP25-J05-004-V1",
+    "questionId": "OCP25-J05-004",
+    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new String[2];a[0]=\"x\";System.out.print(a[0]);\n    }\n}",
+    "stdout": "x",
+    "exception": null
+  },
+  {
     "id": "OCP25-J05-005",
     "questionId": "OCP25-J05-005",
     "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object o=new int[]{1};System.out.print(o instanceof Object[]);\n    }\n}",
@@ -224,6 +231,13 @@
     "exception": null
   },
   {
+    "id": "OCP25-J05-032-V1",
+    "questionId": "OCP25-J05-032",
+    "code": "import java.util.*;\nclass Test {\n    static class Box<T>{T x;Box(T x){this.x=x;}}\n    public static void main(String[] args) {\n        Box<Number> b=new Box<>(1);b.x=2.5;\n    }\n}",
+    "stdout": "",
+    "exception": null
+  },
+  {
     "id": "OCP25-J05-033",
     "questionId": "OCP25-J05-033",
     "code": "import java.util.*;\nclass Test {\n    static <T> void f(){T x=new T();}\n    public static void main(String[] args) {\n        f();\n    }\n}",
@@ -291,6 +305,13 @@
     "questionId": "OCP25-J05-042",
     "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(1);\n    }\n}",
     "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J05-042-V1",
+    "questionId": "OCP25-J05-042",
+    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(null);System.out.print(a.size());\n    }\n}",
+    "stdout": "1",
     "exception": null
   },
   {
@@ -364,6 +385,13 @@
     "exception": null
   },
   {
+    "id": "OCP25-J05-052-V1",
+    "questionId": "OCP25-J05-052",
+    "code": "import java.util.*;\nclass Test { static <T> void fix(List<T> x){x.set(0,x.get(0));}\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));fix(a);System.out.print(a);\n    }\n}",
+    "stdout": "[1]",
+    "exception": null
+  },
+  {
     "id": "OCP25-J05-053",
     "questionId": "OCP25-J05-053",
     "code": "import java.util.*;\nclass Test {\n    static <T> void fix(List<T> a){a.set(0,a.get(0));}\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));fix(a);System.out.print(a);\n    }\n}",
@@ -413,6 +441,13 @@
     "exception": "IndexOutOfBoundsException"
   },
   {
+    "id": "OCP25-J05-059-V1",
+    "questionId": "OCP25-J05-059",
+    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var dst=new ArrayList<Number>(List.of(0));Collections.copy(dst,List.of(1));\n    }\n}",
+    "stdout": "",
+    "exception": null
+  },
+  {
     "id": "OCP25-J05-060",
     "questionId": "OCP25-J05-060",
     "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=List.of(1);a.add(null);\n    }\n}",
@@ -460,6 +495,13 @@
     "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1));var b=Collections.unmodifiableList(a);a.add(2);System.out.print(b);\n    }\n}",
     "stdout": "[1, 2]",
     "exception": null
+  },
+  {
+    "id": "OCP25-J05-066-V1",
+    "questionId": "OCP25-J05-066",
+    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1));var b=Collections.unmodifiableList(a);a.add(2);b.add(3);\n    }\n}",
+    "stdout": "",
+    "exception": "UnsupportedOperationException"
   },
   {
     "id": "OCP25-J05-067",
@@ -620,6 +662,13 @@
     "questionId": "OCP25-J05-089",
     "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeSet<String>(Comparator.comparingInt(String::length));a.add(\"a\");a.add(\"b\");System.out.print(a.size());\n    }\n}",
     "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J05-089-V1",
+    "questionId": "OCP25-J05-089",
+    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeSet<String>(Comparator.naturalOrder());a.add(\"a\");a.add(\"b\");System.out.print(a.size());\n    }\n}",
+    "stdout": "2",
     "exception": null
   },
   {

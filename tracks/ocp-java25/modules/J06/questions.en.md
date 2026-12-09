@@ -1,6 +1,6 @@
 # J06 — English question bank
 
-110 independent complete classes, Java SE 25 without preview. Select one answer; exceptions are uncaught unless stated. Output means stdout. Distinguish guaranteed behavior from implementation observation.
+110 independent complete classes, Java SE 25 without preview. 100 single-answer and 10 multi-select questions; follow each selection instruction; exceptions are uncaught unless stated. Output means stdout. Distinguish guaranteed behavior from implementation observation.
 
 ## OCP25-J06-001
 
@@ -48,7 +48,7 @@ class Test {
 
 ## OCP25-J06-003
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code and the Java SE 25 contract? (Choose two.)
 
 ```java
 import java.util.*;
@@ -61,10 +61,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `NullPointerException`
-- C. `D`
-- D. `3D`
+- A. `The lambda is valid for Consumer<String>.`
+- B. `Consumer.accept returns the string length.`
+- C. `The length result is discarded.`
+- D. `A Consumer lambda can never contain a value-returning method invocation.`
+- E. `The output is 3D.`
 
 ---
 
@@ -246,7 +247,7 @@ class Test {
 
 ## OCP25-J06-012
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -259,10 +260,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `3`
-- C. `4`
-- D. `NullPointerException`
+- A. `The code prints 3.`
+- B. `The source fails compilation.`
+- C. `The later increment makes n non-effectively-final.`
+- D. `The lambda captures a mutable local by reference.`
+- E. `Removing n++ makes the code compile.`
 
 ---
 
@@ -491,7 +493,7 @@ class Test {
 
 ## OCP25-J06-023
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -504,10 +506,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `NullPointerException`
-- C. `D`
-- D. `No output; normal completion`
+- A. `The source compiles.`
+- B. `The output is D.`
+- C. `The bound reference creation throws NullPointerException.`
+- D. `Replacing s::length with ()->s.length() defers dereference.`
+- E. `A bound reference always delays receiver evaluation until get().`
 
 ---
 
@@ -1021,7 +1024,7 @@ class Test {
 
 ## OCP25-J06-047
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1034,10 +1037,11 @@ class Test {
 }
 ```
 
-- A. `[1, 2, 1]`
-- B. `[3, 1]`
-- C. `Compilation fails`
-- D. `[1, 2]`
+- A. `The output includes the last 1.`
+- B. `The output is [1, 2].`
+- C. `takeWhile uses the longest matching prefix for ordered input.`
+- D. `takeWhile is equivalent to filter for any ordered stream.`
+- E. `Replacing takeWhile with filter would retain the last 1.`
 
 ---
 
@@ -1131,7 +1135,7 @@ class Test {
 
 ## OCP25-J06-052
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which statement is guaranteed by the API contract? (Select one.)
 
 ```java
 import java.util.*;
@@ -1144,16 +1148,16 @@ class Test {
 }
 ```
 
-- A. `2true`
-- B. `12false`
-- C. `12true`
-- D. `123true`
+- A. `The final boolean is true; exact predicate side effects are not a portable guarantee.`
+- B. `Every implementation must print 123true.`
+- C. `The final boolean is false.`
+- D. `The stream must evaluate the predicate on all elements.`
 
 ---
 
 ## OCP25-J06-053
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which statement correctly describes the stream reuse contract? (Select one.)
 
 ```java
 import java.util.*;
@@ -1166,10 +1170,10 @@ class Test {
 }
 ```
 
-- A. `2`
-- B. `22`
-- C. `Compilation fails`
-- D. `2 followed by IllegalStateException`
+- A. `The second count is always legal.`
+- B. `A stream must not be reused; this implementation detects reuse and throws IllegalStateException.`
+- C. `The code must fail compilation.`
+- D. `The second count is guaranteed to return zero.`
 
 ---
 
@@ -1307,7 +1311,7 @@ class Test {
 
 ## OCP25-J06-060
 
-Which statement is guaranteed by the Java SE 25 API contract? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1316,10 +1320,11 @@ import java.util.stream.*;
 class Test { public static void main(String[] args) { System.out.print(Stream.of(1,2,3).peek(x->System.out.print(x)).count()==3); } }
 ```
 
-- A. `The exact output must be 123true.`
-- B. `The exact output must be true on every implementation.`
-- C. `Compilation fails`
-- D. `The final boolean is true; preceding peek output is not guaranteed.`
+- A. `The final boolean is true.`
+- B. `Every compliant implementation must print 123true.`
+- C. `peek invocation may be elided for a size-preserving pipeline followed by count.`
+- D. `The exact preceding peek output is not guaranteed.`
+- E. `count must traverse every element even when the size is known.`
 
 ---
 
@@ -1369,7 +1374,7 @@ class Test {
 
 ## OCP25-J06-063
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which statement correctly describes the reduction contract? (Select one.)
 
 ```java
 import java.util.*;
@@ -1382,10 +1387,10 @@ class Test {
 }
 ```
 
-- A. `6`
-- B. `10`
-- C. `Compilation fails`
-- D. `16`
+- A. `10 is a valid identity for addition.`
+- B. `The source fails compilation.`
+- C. `10 violates the identity requirement; do not assume a portable reduction result from this use.`
+- D. `Parallel and sequential evaluation must both return 16 for this invalid identity.`
 
 ---
 
@@ -1567,7 +1572,7 @@ class Test {
 
 ## OCP25-J06-072
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1580,10 +1585,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `No output; normal completion`
-- D. `IllegalArgumentException`
+- A. `The code compiles.`
+- B. `The collector silently keeps the first value.`
+- C. `The two keys collide.`
+- D. `IllegalStateException is thrown.`
+- E. `The collector always overwrites duplicates without a merge function.`
 
 ---
 
@@ -1743,7 +1749,7 @@ class Test {
 
 ## OCP25-J06-080
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1756,10 +1762,11 @@ class Test {
 }
 ```
 
-- A. `null`
-- B. `[1, 2]`
-- C. `Compilation fails`
-- D. `[]`
+- A. `The map has no key 0.`
+- B. `The downstream result is an empty list.`
+- C. `The downstream filter removes the entire group.`
+- D. `Grouping occurs before downstream filtering.`
+- E. `Moving the filter upstream would eliminate the group.`
 
 ---
 
@@ -1831,7 +1838,7 @@ class Test {
 
 ## OCP25-J06-084
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1840,10 +1847,11 @@ import java.util.stream.*;
 class Test { public static void main(String[] args) { var c=Collectors.toList();System.out.print(Stream.of(1,2).parallel().collect(c).size()); } }
 ```
 
-- A. `0`
-- B. `IllegalStateException`
-- C. `Compilation fails`
-- D. `2`
+- A. `The resulting list has size 2.`
+- B. `Parallel collection requires the CONCURRENT characteristic.`
+- C. `Parallel reduction can use separate accumulation containers.`
+- D. `The API does not promise that Collectors.toList returns ArrayList.`
+- E. `The returned list is guaranteed thread-safe.`
 
 ---
 
@@ -1937,7 +1945,7 @@ class Test {
 
 ## OCP25-J06-089
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -1951,10 +1959,11 @@ class Test {
 }
 ```
 
-- A. `FB`
-- B. `Compilation fails`
-- C. `FA`
-- D. `A`
+- A. `The output is FA.`
+- B. `The present Optional prevents evaluation of fallback().`
+- C. `The argument to orElse is evaluated eagerly.`
+- D. `The Optional becomes empty after fallback evaluation.`
+- E. `Replacing orElse(fallback()) with orElseGet(Test::fallback) would print only A.`
 
 ---
 
@@ -2203,7 +2212,7 @@ class Test {
 
 ## OCP25-J06-101
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)
 
 ```java
 import java.util.*;
@@ -2216,10 +2225,11 @@ class Test {
 }
 ```
 
-- A. `[[1, 2], [3, 4]]`
-- B. `[[1, 2], [2, 3], [3, 4], [4, 5]]`
-- C. `Compilation fails`
-- D. `[[1, 2], [3, 4], [5]]`
+- A. `The output is [[1, 2], [3, 4], [5]].`
+- B. `The final partial window is retained.`
+- C. `The windows overlap by one element.`
+- D. `Each emitted window is unmodifiable.`
+- E. `Standard Java 21 supports this API.`
 
 ---
 

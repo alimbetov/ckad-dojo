@@ -40,17 +40,15 @@ Function преобразует Integer в String; конкатенация да
 
 ## OCP25-J06-003
 
-**Correct answer: C — D**
+**Correct answer: A, C — The lambda is valid for Consumer<String>.; The length result is discarded.**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L4 · **Reference:** JLS 9.8,15.27; java.util.function
 
 ### Explanation (English)
-A method invocation is a statement expression and can form a void-compatible expression lambda; its return is discarded.
-
+s.length() is a statement expression and therefore void-compatible. accept returns void; the int result is discarded and D alone prints. B/D/E confuse expression evaluation with the functional return type.
 
 ### Пояснение (Русский)
-Вызов метода — statement expression, допустимое тело void-совместимой lambda; результат отбрасывается.
-
+s.length() — statement expression и потому void-совместим. accept возвращает void; int отбрасывается, печатается только D. B/D/E путают вычисление выражения с типом результата интерфейса.
 
 **Verification expectation:** "D"; normal completion.
 
@@ -202,17 +200,15 @@ n effectively final и допускается захват; вычисление
 
 ## OCP25-J06-012
 
-**Correct answer: A — Compilation fails**
+**Correct answer: B, C, E — The source fails compilation.; The later increment makes n non-effectively-final.; Removing n++ makes the code compile.**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L4 · **Reference:** JLS 9.8,15.27; java.util.function
 
 ### Explanation (English)
-The later reassignment makes n non-effectively-final for the whole scope, even after lambda creation.
-The other runtime alternatives cannot occur: compilation fails.
+Effective finality is checked across the variable's scope, not just at lambda creation. Removing reassignment restores capture eligibility. A/D wrongly assume local mutation/capture works.
 
 ### Пояснение (Русский)
-Последующее изменение делает n не effectively final во всей области, даже после создания lambda.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+Effectively final проверяется во всей области переменной, не только при создании lambda. Удаление изменения восстанавливает захват. A/D ошибочно предполагают допустимость изменения или захвата локальной по ссылке.
 
 **Verification expectation:** Compilation failure.
 
@@ -400,17 +396,15 @@ Bound receiver is captured when the reference is created, so no argument is need
 
 ## OCP25-J06-023
 
-**Correct answer: B — NullPointerException**
+**Correct answer: A, C, D — The source compiles.; The bound reference creation throws NullPointerException.; Replacing s::length with ()->s.length() defers dereference.**
 
 **Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
 
 ### Explanation (English)
-A bound receiver is evaluated and null-checked at reference creation, not when get is called.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+A bound method reference evaluates and checks its receiver at creation, so D is not reached. Lambda body evaluation is delayed, so replacing the reference permits D without invoking get. B/E confuse bound creation and invocation.
 
 ### Пояснение (Русский)
-Связанный receiver вычисляется и проверяется на null при создании ссылки, не при get.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Bound method reference вычисляет и проверяет receiver при создании, D недостижим. Тело lambda отложено, замена позволяет вывести D без get. B/E путают создание и вызов.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -832,17 +826,15 @@ generate потенциально бесконечен, но limit ограни�
 
 ## OCP25-J06-047
 
-**Correct answer: D — [1, 2]**
+**Correct answer: B, C, E — The output is [1, 2].; takeWhile uses the longest matching prefix for ordered input.; Replacing takeWhile with filter would retain the last 1.**
 
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
 
 ### Explanation (English)
-Ordered takeWhile retains the longest matching prefix, not every matching element.
-
+The first failing element 3 ends the prefix; later 1 is excluded. filter would test each element independently, including the last 1. A/D confuse prefix and elementwise selection.
 
 ### Пояснение (Русский)
-Ordered takeWhile сохраняет самый длинный подходящий префикс, не все подходящие элементы.
-
+Первый неподходящий элемент 3 завершает префикс; последняя 1 исключена. filter проверяет каждый элемент независимо, включая последнюю 1. A/D путают префикс и поэлементный отбор.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -922,37 +914,33 @@ There is no matching element, so noneMatch returns true on empty input.
 
 ## OCP25-J06-052
 
-**Correct answer: C — 12true**
+**Correct answer: A — The final boolean is true; exact predicate side effects are not a portable guarantee.**
 
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
 
 ### Explanation (English)
-Sequential anyMatch short-circuits once 2 satisfies the predicate; print occurs during evaluated tests.
-
+anyMatch is short-circuiting existential matching; the result is true. Behavioral-parameter side effects are not generally guaranteed. Do not use exact predicate traces as portable assertions. The runtime probe checks only the final boolean.
 
 ### Пояснение (Русский)
-Последовательный anyMatch сокращается при совпадении 2; вывод происходит при вычисленных проверках.
+anyMatch — сокращённая экзистенциальная проверка; результат true. Побочные эффекты behavioral parameters в общем случае не гарантируются. Точная трасса предиката не переносима. Runtime проверяет итоговый boolean.
 
-
-**Verification expectation:** "12true"; normal completion.
+**Verification expectation:** true as suffix (other output allowed).
 
 ---
 
 ## OCP25-J06-053
 
-**Correct answer: D — 2 followed by IllegalStateException**
+**Correct answer: B — A stream must not be reused; this implementation detects reuse and throws IllegalStateException.**
 
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
 
 ### Explanation (English)
-A stream is consumed by a terminal operation; the second count attempts prohibited reuse.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+The first count consumes the stream. The API forbids reuse and permits detection with IllegalStateException; not every misuse must be detected. The JDK25 probe expects first count 2 followed by IllegalStateException.
 
 ### Пояснение (Русский)
-Поток потреблён терминальной операцией; второй count пытается использовать его повторно.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Первый count потребляет поток. API запрещает повторное использование и допускает обнаружение через IllegalStateException; не каждое нарушение обязательно обнаруживается. JDK25 probe ожидает 2 и IllegalStateException.
 
-**Verification expectation:** "2" then IllegalStateException.
+**Verification expectation:** implementation probe: 2 followed by IllegalStateException.
 
 ---
 
@@ -1066,17 +1054,15 @@ Concatenation emits first stream then second for ordered inputs.
 
 ## OCP25-J06-060
 
-**Correct answer: D — The final boolean is true; preceding peek output is not guaranteed.**
+**Correct answer: A, C, D — The final boolean is true.; peek invocation may be elided for a size-preserving pipeline followed by count.; The exact preceding peek output is not guaranteed.**
 
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
 
 ### Explanation (English)
-The size is known and count may elide peek. Only the count-derived true is guaranteed; neither presence nor absence of peek output is portable. The runtime case asserts the final boolean and allows other preceding characters.
-
+Known size allows count without traversal when intermediate operations do not affect element count. Final true follows count=3, but peek side effects are not guaranteed. B/E overstate traversal guarantees. The runtime probe checks the boolean suffix, not a particular optimization.
 
 ### Пояснение (Русский)
-Размер известен и count может исключить peek. Гарантируется только true от count; наличие или отсутствие вывода peek не переносимо. Runtime-проверка подтверждает конечное boolean и допускает предшествующие символы.
-
+Известный размер позволяет count без обхода, если промежуточные операции не меняют количество. Итог true следует из count=3, но побочные эффекты peek не гарантированы. B/E преувеличивают гарантии обхода. Runtime проверяет суффикс boolean, не конкретную оптимизацию.
 
 **Verification expectation:** "true" as suffix (other output allowed).
 
@@ -1120,19 +1106,17 @@ With no elements, prefix and suffix still form the result; no delimiter is emitt
 
 ## OCP25-J06-063
 
-**Correct answer: D — 16**
+**Correct answer: C — 10 violates the identity requirement; do not assume a portable reduction result from this use.**
 
 **Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
 
 ### Explanation (English)
-Sequential reduction starts from identity argument 10 and adds 1,2,3. 10 is not a valid additive identity for general parallel reduction.
-
+For addition the required identity is zero. 10 does not satisfy op(identity,t)=t, so the reduction violates its API precondition. The sequential JDK25 probe observes 16, but this is not a valid general reduction; in parallel the value may be incorporated per partition.
 
 ### Пояснение (Русский)
-Последовательный reduce начинает с аргумента 10 и добавляет 1,2,3. 10 не корректная нейтраль для общего parallel reduce.
+Для сложения identity должен быть нулём. 10 не удовлетворяет op(identity,t)=t, значит нарушена предпосылка API. Последовательный JDK25 probe наблюдает 16, но это не корректная общая редукция; в parallel значение может добавляться на каждую часть.
 
-
-**Verification expectation:** "16"; normal completion.
+**Verification expectation:** implementation probe: 16; not a portable contract guarantee.
 
 ---
 
@@ -1282,17 +1266,15 @@ Length maps to key; identity supplies original string as value.
 
 ## OCP25-J06-072
 
-**Correct answer: B — IllegalStateException**
+**Correct answer: A, C, D — The code compiles.; The two keys collide.; IllegalStateException is thrown.**
 
 **Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
 
 ### Explanation (English)
-Duplicate key 1 without a merge function triggers IllegalStateException.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+Both strings have length one. The two-argument toMap rejects duplicate keys; no merge function is supplied. B/E invent conflict resolution.
 
 ### Пояснение (Русский)
-Дубликат ключа 1 без merge-функции вызывает IllegalStateException.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Обе строки имеют длину один. Двухаргументный toMap отклоняет дубликаты ключей; merge не передана. B/E придумывают разрешение конфликта.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -1426,17 +1408,15 @@ groupingBy создаёт группы только для встретивши�
 
 ## OCP25-J06-080
 
-**Correct answer: D — []**
+**Correct answer: B, D, E — The downstream result is an empty list.; Grouping occurs before downstream filtering.; Moving the filter upstream would eliminate the group.**
 
 **Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
 
 ### Explanation (English)
-Downstream filtering leaves the upstream-created group present with an empty list.
-
+Input classification creates key 0; the downstream filter excludes both elements, leaving an empty group. An upstream filter would remove them before classification. A/C mistake an empty downstream for a missing key.
 
 ### Пояснение (Русский)
-Downstream filtering оставляет созданную upstream группу с пустым списком.
-
+Классификация создаёт ключ 0; downstream filter исключает оба элемента, оставляя пустую группу. Upstream filter удалил бы их до классификации. A/C путают пустой downstream с отсутствующим ключом.
 
 **Verification expectation:** "[]"; normal completion.
 
@@ -1498,17 +1478,15 @@ collectingAndThen применяет финальное преобразован
 
 ## OCP25-J06-084
 
-**Correct answer: D — 2**
+**Correct answer: A, C, D — The resulting list has size 2.; Parallel reduction can use separate accumulation containers.; The API does not promise that Collectors.toList returns ArrayList.**
 
 **Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
 
 ### Explanation (English)
-Parallel collect can combine independent mutable containers. A collector need not advertise CONCURRENT for parallel reduction; toList guarantees collection of both elements, not a specific list implementation or thread safety.
-
+Ordinary parallel mutable reduction combines independent containers. CONCURRENT is not required; toList specifies neither a concrete list class nor thread safety. B/E confuse parallel execution and shared concurrent storage.
 
 ### Пояснение (Русский)
-Parallel collect может объединять независимые изменяемые контейнеры. Для параллельной редукции не требуется характеристика CONCURRENT; toList гарантирует сбор обоих элементов, не конкретный тип списка или thread safety.
-
+Обычная параллельная mutable reduction объединяет отдельные контейнеры. CONCURRENT не обязателен; toList не гарантирует конкретный класс или thread safety. B/E путают parallel и общее конкурентное хранилище.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1588,17 +1566,15 @@ get требует присутствующее значение и выбрас
 
 ## OCP25-J06-089
 
-**Correct answer: C — FA**
+**Correct answer: A, C, E — The output is FA.; The argument to orElse is evaluated eagerly.; Replacing orElse(fallback()) with orElseGet(Test::fallback) would print only A.**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L4 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
 
 ### Explanation (English)
-Arguments are eagerly evaluated before orElse; fallback prints F even when the present A is returned.
-
+Method arguments evaluate before invocation, so fallback prints F even with present A. Optional stays present and returns A; a lazy supplier is not called. B/D confuse eager argument evaluation and Optional state.
 
 ### Пояснение (Русский)
-Аргументы вычисляются до orElse; fallback печатает F даже при возврате присутствующего A.
-
+Аргументы вычисляются до вызова, fallback печатает F даже при A. Optional остаётся present и возвращает A; ленивый supplier не вызывается. B/D путают вычисление аргумента и состояние Optional.
 
 **Verification expectation:** "FA"; normal completion.
 
@@ -1804,17 +1780,15 @@ Widening elements before summation performs the addition in long and preserves t
 
 ## OCP25-J06-101
 
-**Correct answer: D — [[1, 2], [3, 4], [5]]**
+**Correct answer: A, B, D — The output is [[1, 2], [3, 4], [5]].; The final partial window is retained.; Each emitted window is unmodifiable.**
 
 **Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
 
 ### Explanation (English)
-Fixed windows are nonoverlapping; a trailing partial window is emitted. Gatherers are standard since Java 24.
-
+windowFixed emits disjoint groups and keeps a short final group; each group is unmodifiable. C describes windowSliding, E is false because Gatherers became standard in 24.
 
 ### Пояснение (Русский)
-Фиксированные окна не перекрываются; неполное последнее окно выдаётся. Gatherers стабильны с Java 24.
-
+windowFixed выдаёт неперекрывающиеся группы, сохраняя короткую последнюю; каждая неизменяема. C описывает windowSliding, E неверно: Gatherers стабильны с 24.
 
 **Verification expectation:** "[[1, 2], [3, 4], [5]]"; normal completion.
 
