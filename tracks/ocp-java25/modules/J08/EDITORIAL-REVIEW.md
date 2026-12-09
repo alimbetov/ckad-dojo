@@ -1,0 +1,3 @@
+# J08 editorial review
+
+70/70 author-reviewed at 9a24279c881b2df8fde5a15616e5e4471d04f109; baseline 146fd41364b6fc764cb8247047969c9daa1588bc. All correct keys, Java source and 74 executable cases unchanged. Structural comparison PASS. 2 overlapping exception distractors replaced (Q028/Q043). Every item now has bilingual case-specific reasoning and all alternative rationales, with Java SE 25 API references. 8 multi-select items. Difficulty {"L2":37,"L3":21,"L1":3,"L4":9}. Independent review and successor CI pending. Q009 is a low-value calendar recall item and a candidate for replacement in the scope recovery phase. MessageFormat, real bundle candidate selection and locale categories remain coverage gaps; do not claim objective completeness.
