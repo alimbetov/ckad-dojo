@@ -78,3 +78,6 @@ Status: AUTHORED. Structural check passed: 30 unique matching question/answer ID
 
 ## Advanced trap extension
 [12 exam-style advanced questions](advanced-questions.en.md) · [Bilingual explanations](advanced-answers.en-ru.md). Attempt separately without hints. J01 has 42 authored items; expanded target 80. Cross-topic items must be aligned with objectives before mock use. JDK 25 qualification pending.
+
+## Exam-style extension (043–080)
+[38 questions](exam-questions.en.md) · [Detailed EN/RU answers](exam-answers.en-ru.md) · [Executable expectations](qualification-cases.json). Total authored: 80/80. Study in three blocks of 30, 12 and 38; do not count them as unseen mocks after reading. The executable manifest covers only 043–080; 001–042 still need separate evidence. Runtime status pending.

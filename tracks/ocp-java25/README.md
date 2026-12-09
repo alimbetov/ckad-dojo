@@ -5,7 +5,7 @@ Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-profes
 ## Curriculum and sequence
 | ID | Topic | Practice target | Status |
 |---|---|---:|---|
-| [J01](modules/J01/README.md) | Primitives, wrappers, operators, casts, String, text blocks | 80 | Authored (42/80); execution pending |
+| [J01](modules/J01/README.md) | Primitives, wrappers, operators, casts, String, text blocks | 80 | Authored (80/80); execution pending |
 | J02 | if, loops, switch expressions and pattern matching | 80 | Planned |
 | J03 | Classes, constructors, initialization, records, enums | 90 | Planned |
 | J04 | Inheritance, interfaces, sealed classes, polymorphism | 90 | Planned |
@@ -34,4 +34,4 @@ Run from this track directory. Expected output is documented in diagnostic answe
 [Questions](diagnostic.md) · [Answers](answers.md) · [Java SE 25 docs](https://docs.oracle.com/en/java/javase/25/) · [MyLearn](https://mylearn.oracle.com/)
 
 ## Exam assurance
-[Standard v2.0](../../docs/EXAM-ASSURANCE.md): 1000 study items + 250 distinct unseen mock items. Legacy J01 items need reclassification; advanced J01 extension is authored, not runtime verified.
+[Standard v2.0](../../docs/EXAM-ASSURANCE.md): 1000 study items + 250 distinct unseen mock items. Legacy J01 items need reclassification; J01 is fully authored (80/80); JDK 25 qualification and independent review pending.
