@@ -89,64 +89,61 @@ class Test {
 
 ## OCP25-J04-005
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int f(){return 1;}}
-    static class B extends A{int f(){return super.f()+1;}}
-    public static void main(String[] args) {
-        System.out.print(new B().f());
-    }
+static class A{String f(Object x){return "AO";}String f(String x){return "AS";}}static class B extends A{String f(Object x){return "BO";}String f(String x){return "BS";}String f(Integer x){return "BI";}}
+public static void main(String[] args){
+A a=new B();Object x="x";System.out.print(a.f(x)+":"+a.f("x")+":"+((B)a).f(1));
+}
 }
 ```
 
-- A. `1`
-- B. `StackOverflowError`
-- C. `Compilation fails`
-- D. `2`
+- A. `AO:AS:BI`
+- B. `BS:BS:BI`
+- C. `BO:BS:BI`
+- D. `BO:BS:BO`
 
 ---
 
 ## OCP25-J04-006
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int f(){return 1;}}
-    static class B extends A{int f(){return 2;}int g(){return 3;}}
-    public static void main(String[] args) {
-        A a=new B();System.out.print(a.g());
-    }
+static String f(long n){return "L";}static String f(Integer n){return "I";}static String f(int... n){return "V";}
+public static void main(String[] args){
+System.out.print(f(1)+":"+f(Integer.valueOf(1))+":"+f(new int[]{1}));
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `3`
-- C. `2`
-- D. `The method is selected from B at runtime, but only after an implicit cast`
+- A. `I:I:V`
+- B. `V:I:V`
+- C. `L:L:V`
+- D. `L:I:V`
 
 ---
 
 ## OCP25-J04-007
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{}
-    static class B extends A{int g(){return 3;}}
-    public static void main(String[] args) {
-        A a=new B();System.out.print(((B)a).g());
-    }
+static class A{int n=1;A f(){return this;}}static class B extends A{int n=2;B f(){return this;}}
+public static void main(String[] args){
+A a=new B();System.out.print(a.f().n+":"+((B)a).f().n+":"+(a.f()==a));
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `3`
-- C. `0`
-- D. `ClassCastException`
+- A. `1:2:true`
+- B. `2:2:true`
+- C. `1:1:true`
+- D. `1:2:false`
 
 ---
 
@@ -173,44 +170,41 @@ class Test {
 
 ## OCP25-J04-009
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{}
-    static class B extends A{}
-    public static void main(String[] args) {
-        A a=null;B b=(B)a;System.out.print(b==null);
-    }
+static String f(Object o){return "O";}static String f(CharSequence c){return "C";}static String f(String s){return "S";}
+public static void main(String[] args){
+Object o=null;System.out.print(f(o)+":"+f(null)+":"+f((CharSequence)null));
+}
 }
 ```
 
-- A. `ClassCastException`
-- B. `NullPointerException`
-- C. `true`
-- D. `false`
+- A. `S:S:S`
+- B. `O:S:C`
+- C. `O:C:C`
+- D. `O:S:O`
 
 ---
 
 ## OCP25-J04-010
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{}
-    static class B extends A{}
-    static class C extends A{}
-    public static void main(String[] args) {
-        A a=new B();System.out.print(a instanceof C);
-    }
+static class A{}static class B extends A{}static class C extends A{}
+public static void main(String[] args){
+A[] a=new B[2];a[0]=new B();try{a[1]=new C();}catch(ArrayStoreException e){System.out.print("X:");}System.out.print((a[0] instanceof B)+":"+(a[1]==null));
+}
 }
 ```
 
-- A. `true`
-- B. `ClassCastException`
-- C. `Compilation fails`
-- D. `false`
+- A. `true:false`
+- B. `X:true:false`
+- C. `X:true:true`
+- D. `ClassCastException`
 
 ---
 
@@ -260,22 +254,21 @@ class Test {
 
 ## OCP25-J04-013
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{String f(){return "A";}}
-    static class B extends A{String f(){return "B";}}
-    public static void main(String[] args) {
-        A[] a={new A(),new B()};for(A x:a)System.out.print(x.f());
-    }
+static class A{private String f(){return "A";}String g(){return f();}}static class B extends A{String f(){return "B";}}
+public static void main(String[] args){
+B b=new B();A a=b;System.out.print(a.g()+":"+b.f()+":"+b.g());
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `AB`
-- C. `AA`
-- D. `BB`
+- A. `B:B:B`
+- B. `A:A:A`
+- C. `A:B:B`
+- D. `A:B:A`
 
 ---
 
@@ -303,22 +296,21 @@ class Test {
 
 ## OCP25-J04-015
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{}
-    static class B extends A{}
-    public static void main(String[] args) {
-        A[] a=new B[1];a[0]=null;System.out.print(a[0]==null);
-    }
+static class A{static String s(){return "A";}String f(){return "a";}}static class B extends A{static String s(){return "B";}String f(){return "b";}}
+public static void main(String[] args){
+A a=new B();System.out.print(a.s()+a.f()+":"+((B)a).s()+((B)a).f());
+}
 }
 ```
 
-- A. `false`
-- B. `ArrayStoreException`
-- C. `Compilation fails`
-- D. `true`
+- A. `Ab:Bb`
+- B. `Bb:Bb`
+- C. `Aa:Bb`
+- D. `Ab:Ba`
 
 ---
 
@@ -366,23 +358,21 @@ class Test {
 
 ## OCP25-J04-018
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{void f(){System.out.print("A");}}
-    static class B extends A{void f(){System.out.print("B");}}
-    static class C extends B{}
-    public static void main(String[] args) {
-        A a=new C();a.f();
-    }
+interface A{default String f(){return "A";}}interface B extends A{default String f(){return "B";}}static class C implements B{public String f(){return B.super.f()+"C";}}
+public static void main(String[] args){
+A a=new C();System.out.print(a.f()+":"+((B)a).f());
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `B`
-- C. `A`
-- D. `C`
+- A. `AC:BC`
+- B. `BC:BC`
+- C. `B:B`
+- D. `A:B`
 
 ---
 
@@ -409,22 +399,21 @@ class Test {
 
 ## OCP25-J04-020
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int f(){return 1;}}
-    static class B extends A{int f(){return 2;}}
-    public static void main(String[] args) {
-        A a=new B();a=new A();System.out.print(a.f());
-    }
+interface I{default String f(){return "I";}}static class A{public String f(){return "A";}}static class B extends A implements I{}
+public static void main(String[] args){
+I i=new B();A a=(A)i;System.out.print(i.f()+":"+a.f());
+}
 }
 ```
 
-- A. `0`
-- B. `Compilation fails`
-- C. `1`
-- D. `2`
+- A. `I:A`
+- B. `I:I`
+- C. `A:A`
+- D. `Compilation fails`
 
 ---
 
@@ -538,22 +527,21 @@ class Test {
 
 ## OCP25-J04-026
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static void f(String s){System.out.print("S");}
-    static void f(Object o){System.out.print("O");}
-    public static void main(String[] args) {
-        f(null);
-    }
+static <T> String f(T t){return "G";}static String f(Number n){return "N";}static String f(Integer n){return "I";}
+public static void main(String[] args){
+Number n=1;Object o=n;System.out.print(f(n)+":"+f(o)+":"+f(1));
+}
 }
 ```
 
-- A. `O`
-- B. `NullPointerException`
-- C. `Compilation fails`
-- D. `S`
+- A. `I:I:I`
+- B. `N:N:I`
+- C. `G:G:G`
+- D. `N:G:I`
 
 ---
 
@@ -580,22 +568,21 @@ class Test {
 
 ## OCP25-J04-028
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static void f(String s){System.out.print("S");}
-    static void f(Integer n){System.out.print("I");}
-    public static void main(String[] args) {
-        f((String)null);
-    }
+static String f(Object o){return "O";}static String f(String... s){return s==null?"N":"V"+s.length;}
+public static void main(String[] args){
+System.out.print(f((String[])null)+":"+f((Object)null)+":"+f("x"));
+}
 }
 ```
 
-- A. `S`
-- B. `I`
-- C. `Compilation fails`
-- D. `NullPointerException`
+- A. `N:O:O`
+- B. `V1:O:V1`
+- C. `N:O:V1`
+- D. `N:N:O`
 
 ---
 
@@ -748,22 +735,21 @@ class Test {
 
 ## OCP25-J04-036
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{protected void f(){System.out.print("A");}}
-    static class B extends A{public void f(){System.out.print("B");}}
-    public static void main(String[] args) {
-        new B().f();
-    }
+static class A{Number f()throws java.io.IOException{return 1;}}static class B extends A{Integer f(){return 2;}}
+public static void main(String[] args){
+B b=new B();A a=b;try{System.out.print(a.f().intValue()+":"+b.f());}catch(java.io.IOException e){System.out.print("X");}
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `No output`
-- C. `B`
-- D. `A`
+- A. `1:2`
+- B. `2:2`
+- C. `2:X`
+- D. `Compilation fails`
 
 ---
 
@@ -1271,21 +1257,21 @@ class Test {
 
 ## OCP25-J04-061
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    sealed static class A permits B{}final static class B extends A{}
-    public static void main(String[] args) {
-        System.out.print(new B() instanceof A);
-    }
+sealed interface S permits A,B{}record A(int n)implements S{}non-sealed static class B implements S{}static class C extends B{}static int f(S s){return switch(s){case A(int n)->n;case B b->2;};}
+public static void main(String[] args){
+System.out.print(f(new A(5))+":"+f(new C()));
+}
 }
 ```
 
-- A. `ClassCastException`
-- B. `true`
-- C. `false`
-- D. `Compilation fails`
+- A. `5:0`
+- B. `Compilation fails`
+- C. `5:2`
+- D. `MatchException`
 
 ---
 
@@ -1333,41 +1319,41 @@ class Test {
 
 ## OCP25-J04-064
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    sealed static class A permits B{}final static class B extends A{}final static class C extends A{}
-    public static void main(String[] args) {
-        new C();
-    }
+sealed interface S permits R,T{}record R(int n)implements S{}record T()implements S{}static String f(S s){return switch(s){case R(int n) when n>0->"P";case R(int n)->"R"+n;case T t->"T";};}
+public static void main(String[] args){
+System.out.print(f(new R(2))+":"+f(new R(-1))+":"+f(new T()));
+}
 }
 ```
 
-- A. `Any final class may directly extend a sealed class`
-- B. `IllegalAccessError`
-- C. `ClassCastException`
-- D. `Compilation fails`
+- A. `P:P:T`
+- B. `R2:R-1:T`
+- C. `Compilation fails`
+- D. `P:R-1:T`
 
 ---
 
 ## OCP25-J04-065
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{}non-sealed static class B extends A{}
-    public static void main(String[] args) {
-        new B();
-    }
+sealed interface I permits A,B{default String f(){return "I";}}final static class A implements I{public String f(){return "A";}}non-sealed static class B implements I{}static class C extends B{public String f(){return "C";}}static String g(I i){return switch(i){case A a->a.f();case B b->b.f();};}
+public static void main(String[] args){
+System.out.print(g(new A())+":"+g(new B())+":"+g(new C()));
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `non-sealed is an optional synonym for an ordinary class`
-- C. `InstantiationException`
-- D. `IllegalAccessError`
+- A. `A:I:C`
+- B. `A:I:I`
+- C. `A:B:C`
+- D. `Compilation fails`
 
 ---
 

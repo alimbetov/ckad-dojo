@@ -84,49 +84,61 @@ Private A.f не наследуется и не переопределяется
 
 ## OCP25-J04-005
 
-**Correct answer: D — 2**
+**Correct answer: C — BO:BS:BI**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
+**Topic:** Overload selection versus virtual dispatch · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-super.f invokes A.f directly and returns 1; B adds 1. A omits addition; B assumes recursion; C rejects a legal super call.
+Overload resolution uses static receiver and argument types; overriding then dispatches to B. The cast exposes B's Integer overload.
+
+Distractors in order (A = `AO:AS:BI`; B = `BS:BS:BI`; D = `BO:BS:BO`): Uses superclass bodies; uses runtime argument type for overload; ignores cast.
 
 ### Пояснение (Русский)
-super.f непосредственно вызывает A.f и возвращает 1; B добавляет 1. A пропускает сложение; B предполагает рекурсию; C отвергает super.
+Сначала компилятор выбирает перегрузку по статическим типам: Object, String и Integer после cast. Затем виртуальный вызов выбирает реализацию B.
 
-**Verification expectation:** "2"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `AO:AS:BI`; B = `BS:BS:BI`; D = `BO:BS:BO`): Вызывает тела A; выбирает перегрузку по runtime-типу аргумента; игнорирует cast.
+
+**Verification expectation:** "BO:BS:BI"; normal completion.
 
 ---
 
 ## OCP25-J04-006
 
-**Correct answer: A — Compilation fails**
+**Correct answer: D — L:I:V**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1)
+**Topic:** Widening, boxing, varargs precedence · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Lookup starts at static A, which has no g. B's runtime class cannot expand the compile-time method set. B assumes runtime lookup; C confuses f and g; D incorrectly invents an implicit cast to expand the method set.
+Primitive widening is available in strict invocation before boxing or varargs. Integer is exact for the second call; the int array fits the varargs parameter in fixed-arity mode.
+
+Distractors in order (A = `I:I:V`; B = `V:I:V`; C = `L:L:V`): Prefers boxing; prefers variable arity; unboxes despite exact reference match.
 
 ### Пояснение (Русский)
-Поиск начинается со статического A, где нет g. Runtime-класс B не расширяет набор методов на этапе компиляции. B предполагает runtime lookup; C путает f и g; D ошибочно придумывает неявный cast для расширения набора методов.
+Расширение int→long применимо на первой фазе, до boxing и varargs. Integer точно подходит второму вызову; int[] подходит параметру varargs как обычный массив.
 
-**Verification expectation:** Compilation failure.
+Правильный ответ — D. Неверные варианты по порядку (A = `I:I:V`; B = `V:I:V`; C = `L:L:V`): Предпочитает boxing; предпочитает varargs; распаковывает при точном совпадении.
+
+**Verification expectation:** "L:I:V"; normal completion.
 
 ---
 
 ## OCP25-J04-007
 
-**Correct answer: B — 3**
+**Correct answer: A — 1:2:true**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5)
+**Topic:** Covariant return and field hiding · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-The A-to-B cast is legal and succeeds for the actual B object. The resulting static type exposes g=3. A rejects the cast; C invents default; D assumes the runtime object is not B.
+The static result type of A.f is A despite virtual dispatch to B.f. Field selection is static. A cast exposes B.f's covariant result; both return this.
+
+Distractors in order (B = `2:2:true`; C = `1:1:true`; D = `1:2:false`): Dispatches fields dynamically; ignores covariant return; invents new object.
 
 ### Пояснение (Русский)
-Cast A→B допустим и успешен для фактического B. Новый статический тип открывает g=3. A отвергает cast; C придумывает default; D считает объект не B.
+Статический тип результата A.f — A, хотя исполняется B.f. Поля выбираются статически. После cast доступен ковариантный результат B; оба метода возвращают this.
 
-**Verification expectation:** "3"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `2:2:true`; C = `1:1:true`; D = `1:2:false`): Выбирает поля динамически; игнорирует ковариантность; придумывает новый объект.
+
+**Verification expectation:** "1:2:true"; normal completion.
 
 ---
 
@@ -148,33 +160,41 @@ Narrowing A→B статически возможен, но new A() не B. Clas
 
 ## OCP25-J04-009
 
-**Correct answer: C — true**
+**Correct answer: B — O:S:C**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 5.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6)
+**Topic:** Null, overload specificity and cast · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-A reference cast preserves null; no incompatible object exists. b==null is true. A treats null as a wrong type; B invents dereference; D assumes a cast creates an instance.
+The variable o has static type Object; bare null selects the most specific String; cast null has static type CharSequence.
+
+Distractors in order (A = `S:S:S`; C = `O:C:C`; D = `O:S:O`): Treats all nulls as untyped; ignores String specificity; ignores explicit cast.
 
 ### Пояснение (Русский)
-Cast ссылочного типа сохраняет null; несовместимого объекта нет. b==null true. A считает null неверным типом; B придумывает разыменование; D считает cast созданием экземпляра.
+У o статический тип Object. Литерал null подходит всем, выбирается наиболее специфичный String. Cast задаёт тип CharSequence.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `S:S:S`; C = `O:C:C`; D = `O:S:O`): Считает все null нетипизированными; игнорирует специфичность String; игнорирует cast.
+
+**Verification expectation:** "O:S:C"; normal completion.
 
 ---
 
 ## OCP25-J04-010
 
-**Correct answer: D — false**
+**Correct answer: C — X:true:true**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
+**Topic:** Array covariance and caught store failure · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Static A may denote C, making instanceof legal. Actual B is not C, so false. A confuses common superclass with membership; B treats instanceof as a throwing cast; C uses initializer rather than static type.
+Covariance permits the assignment to A[] but runtime array component type B rejects C. The failed store leaves index 1 null.
+
+Distractors in order (A = `true:false`; B = `X:true:false`; D = `ClassCastException`): Skips runtime check; assumes failed write mutates array; confuses cast and store.
 
 ### Пояснение (Русский)
-Статический A может обозначать C, поэтому instanceof допустим. Фактический B не C, false. A путает общий суперкласс с принадлежностью; B считает instanceof выбрасывающим cast; C опирается на инициализатор вместо статического типа.
+Ковариантность позволяет ссылку A[] на B[]. Фактический тип элементов B проверяется при записи C. ArrayStoreException перехвачено; второй элемент остаётся null.
 
-**Verification expectation:** "false"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `true:false`; B = `X:true:false`; D = `ClassCastException`): Пропускает runtime-проверку; считает запись выполненной; путает cast и запись.
+
+**Verification expectation:** "X:true:true"; normal completion.
 
 ---
 
@@ -212,17 +232,21 @@ The inner B-to-A cast widens; the outer A-to-C cast is a legal narrowing convers
 
 ## OCP25-J04-013
 
-**Correct answer: B — AB**
+**Correct answer: D — A:B:A**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
+**Topic:** Private methods versus overriding · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-A[] holds an A and a B in order. Each f dispatches by actual object, printing A then B. A rejects valid subtype elements; C uses static binding; D assumes all elements are B.
+A's private f is not inherited or overridden. Both g calls execute A.g and its private f; direct B.f is separate.
+
+Distractors in order (A = `B:B:B`; B = `A:A:A`; C = `A:B:B`): Treats private as virtual override; hides B.f; assumes receiver changes private binding.
 
 ### Пояснение (Русский)
-A[] содержит A и B по порядку. Каждый f диспетчеризуется по объекту, вывод AB. A запрещает subtype elements; C использует static binding; D считает все элементы B.
+private f класса A не наследуется и не переопределяется. Оба g выполняют A.g и вызывают A.f; B.f — отдельный метод.
 
-**Verification expectation:** "AB"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `B:B:B`; B = `A:A:A`; C = `A:B:B`): Считает private виртуальным override; скрывает B.f; считает привязку private зависимой от receiver.
+
+**Verification expectation:** "A:B:A"; normal completion.
 
 ---
 
@@ -244,17 +268,21 @@ A[] может ссылаться на B[] по ковариантности. З
 
 ## OCP25-J04-015
 
-**Correct answer: D — true**
+**Correct answer: A — Ab:Bb**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 10.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5)
+**Topic:** Static hiding and virtual override · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Null is compatible with any reference array component, including B. The store succeeds and comparison is true. A denies the stored null; B applies a mismatch check to null; C rejects valid covariance.
+Static method hiding is resolved by reference type, but instance f dispatches to B in both calls.
+
+Distractors in order (B = `Bb:Bb`; C = `Aa:Bb`; D = `Ab:Ba`): Dispatches static dynamically; dispatches instance statically; changes runtime object on cast.
 
 ### Пояснение (Русский)
-Null совместим с любым ссылочным компонентом, включая B. Запись успешна, сравнение true. A отрицает null; B применяет проверку несовместимости к null; C отвергает ковариантность.
+static s скрывается и выбирается по статическому типу ссылки. f — виртуальный метод, в обоих случаях исполняется B.f.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `Bb:Bb`; C = `Aa:Bb`; D = `Ab:Ba`): Динамически выбирает static; статически выбирает f; считает, что cast меняет объект.
+
+**Verification expectation:** "Ab:Bb"; normal completion.
 
 ---
 
@@ -292,17 +320,21 @@ g наследуется из A, но внутренний виртуальны�
 
 ## OCP25-J04-018
 
-**Correct answer: B — B**
+**Correct answer: B — BC:BC**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
+**Topic:** Interface default specificity and super call · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-C inherits B.f, the most specific implementation in its class hierarchy. Printing B does not require C to redeclare f. A rejects inheritance; C selects A.f; D invents a C implementation.
+C overrides f and explicitly calls the direct superinterface B default. Static interface references do not change virtual dispatch.
+
+Distractors in order (A = `AC:BC`; C = `B:B`; D = `A:B`): Chooses default by reference type; skips override epilogue; skips concrete implementation.
 
 ### Пояснение (Русский)
-C наследует B.f, наиболее специфичную реализацию в иерархии. Для вывода B не требуется повторное объявление. A отвергает наследование; C выбирает A.f; D придумывает C.f.
+C переопределяет f и явно вызывает default непосредственного интерфейса B через B.super. Тип ссылки A или B не меняет виртуальный вызов C.f.
 
-**Verification expectation:** "B"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `AC:BC`; C = `B:B`; D = `A:B`): Выбирает default по типу ссылки; пропускает эпилог override; игнорирует реализацию C.
+
+**Verification expectation:** "BC:BC"; normal completion.
 
 ---
 
@@ -324,17 +356,21 @@ Upcast B→A меняет статический тип, не dynamic dispatch. 
 
 ## OCP25-J04-020
 
-**Correct answer: C — 1**
+**Correct answer: C — A:A**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
+**Topic:** Class method wins over interface default · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-a is reassigned to a new A object before the invocation. Runtime dispatch uses that object, so 1. D uses the old B reference; A invents default; B rejects assignment.
+An inherited public concrete class method takes precedence over a matching default. Both calls resolve to A.f.
+
+Distractors in order (A = `I:A`; B = `I:I`; D = `Compilation fails`): Chooses by interface reference; gives defaults priority; invents a conflict.
 
 ### Пояснение (Русский)
-a переназначается на новый A до вызова. Dispatch использует этот объект, результат 1. D использует старую B-ссылку; A придумывает default; B отвергает присваивание.
+Унаследованный публичный конкретный метод класса имеет приоритет над default с совпадающей сигнатурой. Оба вызова выполняют A.f.
 
-**Verification expectation:** "1"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `I:A`; B = `I:I`; D = `Compilation fails`): Выбирает по типу интерфейса; отдаёт приоритет default; придумывает конфликт.
+
+**Verification expectation:** "A:A"; normal completion.
 
 ---
 
@@ -420,17 +456,21 @@ f() требует variable arity V; f(1) совпадает с fixed int I на
 
 ## OCP25-J04-026
 
-**Correct answer: D — S**
+**Correct answer: D — N:G:I**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L2 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
+**Topic:** Generic overload and erasure-sensitive selection · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Null is compatible with both reference types, and String is more specific than Object. f(String) prints S without dereferencing it. A selects less specific; B invents dereference; C assumes ambiguity.
+Number is most specific for n. Only generic f accepts Object. For int, boxing admits Integer and it is most specific.
+
+Distractors in order (A = `I:I:I`; B = `N:N:I`; C = `G:G:G`): Uses runtime types; narrows Object implicitly; assumes generic always wins.
 
 ### Пояснение (Русский)
-Null совместим с обоими ссылочными типами, String специфичнее Object. f(String) печатает S без разыменования. A выбирает менее специфичный; B придумывает dereference; C предполагает неоднозначность.
+Для n наиболее специфичен Number. Для Object подходит только generic f. Для int применяется boxing; Integer наиболее специфичен среди подходящих.
 
-**Verification expectation:** "S"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `I:I:I`; B = `N:N:I`; C = `G:G:G`): Использует runtime-типы; неявно сужает Object; всегда выбирает generic.
+
+**Verification expectation:** "N:G:I"; normal completion.
 
 ---
 
@@ -452,17 +492,21 @@ String и Integer — несвязанные ссылочные параметр
 
 ## OCP25-J04-028
 
-**Correct answer: A — S**
+**Correct answer: A — N:O:O**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L2 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
+**Topic:** Varargs fixed-arity null and explicit casts · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-(String)null has static type String; only f(String) is applicable. The body prints S and does not dereference null. B selects incompatible Integer; C ignores cast; D invents dereference.
+The first call passes a null String[] in fixed-arity mode. Object null matches Object. For a String argument, Object is applicable before variable-arity invocation.
+
+Distractors in order (B = `V1:O:V1`; C = `N:O:V1`; D = `N:N:O`): Treats null array as one element; prefers varargs phase over fixed arity; ignores cast to Object.
 
 ### Пояснение (Русский)
-(String)null имеет статический String; применим только f(String). Тело печатает S без разыменования. B выбирает несовместимый Integer; C игнорирует cast; D придумывает dereference.
+Первый вызов передаёт null как String[] в fixed-arity. Второй имеет тип Object. Для String метод f(Object) применим раньше varargs-фазы.
 
-**Verification expectation:** "S"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `V1:O:V1`; C = `N:O:V1`; D = `N:N:O`): Считает null-массив одним элементом; предпочитает varargs; игнорирует cast к Object.
+
+**Verification expectation:** "N:O:O"; normal completion.
 
 ---
 
@@ -580,17 +624,21 @@ Override не может сузить public до protected, даже без в�
 
 ## OCP25-J04-036
 
-**Correct answer: C — B**
+**Correct answer: B — 2:2**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L2 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
+**Topic:** Covariant override and narrowed checked exceptions · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Changing protected to public widens access, which is legal. B.f prints B. A wrongly forbids visibility changes; B ignores output; D uses the superclass implementation.
+B may narrow return type and remove the checked exception. The call through A still requires handling IOException, and both dispatch to B.
+
+Distractors in order (A = `1:2`; C = `2:X`; D = `Compilation fails`): Uses A body; invents an exception; rejects valid covariance.
 
 ### Пояснение (Русский)
-Protected→public расширяет доступ, допустимо. B.f печатает B. A запрещает смену видимости; B игнорирует вывод; D использует реализацию суперкласса.
+B вправе сузить возвращаемый тип и убрать checked exception. Вызов через A всё равно требует обработки IOException на этапе компиляции. Оба вызова исполняют B.f.
 
-**Verification expectation:** "B"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `1:2`; C = `2:X`; D = `Compilation fails`): Вызывает A; придумывает исключение; отвергает допустимую ковариантность.
+
+**Verification expectation:** "2:2"; normal completion.
 
 ---
 
@@ -980,17 +1028,21 @@ I.f объявлен интерфейсом и публично реализов
 
 ## OCP25-J04-061
 
-**Correct answer: B — true**
+**Correct answer: C — 5:2**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 8.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6)
+**Topic:** Sealed hierarchy and exhaustive switch · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-B is explicitly permitted and final, satisfying the direct-subclass restriction. Its instance is also an A, so true. A treats instanceof as a cast; C denies inheritance; D rejects a valid sealed hierarchy.
+A record pattern covers A. B type pattern covers B and all its subclasses, including C. Exhaustiveness follows the permitted direct subtypes.
+
+Distractors in order (A = `5:0`; B = `Compilation fails`; D = `MatchException`): Misses subclass match; demands default despite exhaustiveness; assumes C unmatched.
 
 ### Пояснение (Русский)
-B явно разрешён и final, удовлетворяет ограничению direct subclass. Его экземпляр является A, true. A трактует instanceof как cast; C отрицает наследование; D отвергает корректную sealed hierarchy.
+Record pattern покрывает A. Type pattern B покрывает B и его потомков, включая C. Полнота switch определяется разрешёнными непосредственными подтипами.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `5:0`; B = `Compilation fails`; D = `MatchException`): Не учитывает совпадение потомка; требует default; считает C непокрытым.
+
+**Verification expectation:** "5:2"; normal completion.
 
 ---
 
@@ -1028,33 +1080,41 @@ A разрешает прямой B, который non-sealed и допуска
 
 ## OCP25-J04-064
 
-**Correct answer: D — Compilation fails**
+**Correct answer: D — P:R-1:T**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 8.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6)
+**Topic:** Record pattern guard and fallback · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-C is a direct subclass of sealed A but is absent from permits B. Being final does not grant permission. D correct; A assumes final is sufficient; B,C postpone the source error to runtime.
+The guarded pattern handles positive values, the unguarded R pattern covers remaining R, and T covers the other permitted type.
+
+Distractors in order (A = `P:P:T`; B = `R2:R-1:T`; C = `Compilation fails`): Ignores guard; ignores first matching guarded case; treats guarded and unguarded as invalid duplicate.
 
 ### Пояснение (Русский)
-C — прямой подкласс sealed A, но отсутствует в permits B. Final не предоставляет разрешение. D верно; A считает final достаточным; B,C переносят ошибку исходника на runtime.
+Guard проверяется после совпадения record pattern. Положительное n даёт P; отрицательное попадает в следующий R. T покрывает второй разрешённый тип.
 
-**Verification expectation:** Compilation failure.
+Правильный ответ — D. Неверные варианты по порядку (A = `P:P:T`; B = `R2:R-1:T`; C = `Compilation fails`): Игнорирует guard; пропускает первый подходящий case; считает допустимые case дубликатами.
+
+**Verification expectation:** "P:R-1:T"; normal completion.
 
 ---
 
 ## OCP25-J04-065
 
-**Correct answer: A — Compilation fails**
+**Correct answer: A — A:I:C**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 8.1.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2)
+**Topic:** Sealed interface with nonsealed extension and inherited default · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-non-sealed is legal only with a sealed direct superclass or superinterface. B has neither; its ordinary superclass A is not sealed. A correct; B assumes non-sealed means a freely usable modifier; C,D predict runtime.
+B's pattern covers C, but f dispatches dynamically. A and C override; B inherits the default.
+
+Distractors in order (B = `A:I:I`; C = `A:B:C`; D = `Compilation fails`): Dispatches by pattern variable type; invents a B override; rejects legal hierarchy.
 
 ### Пояснение (Русский)
-non-sealed допустим только при sealed direct superclass или superinterface. У B их нет; обычный A не sealed. A верно; B считает non-sealed свободно применимым модификатором; C,D предсказывают runtime.
+Pattern B покрывает C, но f вызывается виртуально. A и C переопределяют f, B наследует default I.
 
-**Verification expectation:** Compilation failure.
+Правильный ответ — A. Неверные варианты по порядку (B = `A:I:I`; C = `A:B:C`; D = `Compilation fails`): Выбирает метод по типу pattern-переменной; придумывает override B; отвергает допустимую иерархию.
+
+**Verification expectation:** "A:I:C"; normal completion.
 
 ---
 
