@@ -17,7 +17,7 @@ from mastery import mastery_report,STATES,CONFIDENCES
 from knowledge import load_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
 from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
-from code_display import format_java
+from code_display import FENCE,block_html,inline_html
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
 CSS+="""
@@ -47,6 +47,16 @@ main{max-width:1400px}
 .code-frame .source-original{display:none}
 .code-frame:has(.code-original-toggle input:checked) .source-formatted{display:none}
 .code-frame:has(.code-original-toggle input:checked) .source-original{display:block}
+.code-frame{background:#fff;border-color:#d2d8e2}
+.code-label{background:#f3f5f8;color:#4b5563}
+.code-frame pre{background:#fff;color:#1f2937;padding:12px 14px 12px 0;tab-size:4}
+.code-frame code{font:inherit}
+.code-line::before{content:attr(data-line);display:inline-block;width:3.2em;margin-right:1em;text-align:right;padding-right:.65em;border-right:1px solid #e3e6eb;color:#748094;user-select:none}
+.tok-kw{color:#0033a0;font-weight:600}.tok-string{color:#06733a}.tok-number{color:#174bad}.tok-comment{color:#626f7e;font-style:italic}.tok-attr{color:#75420c}
+.inline-code{font:0.94em Consolas,"Liberation Mono",monospace;background:#edf1f7;color:#24344e;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.explanation{line-height:1.65;overflow-wrap:anywhere}
+.explanation p{margin:8px 0 13px}
+.explanation h4{margin:18px 0 8px;color:#334155}
 .exam-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:20px}
 .exam-actions .right{display:flex;gap:8px;flex-wrap:wrap}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
@@ -72,25 +82,21 @@ def h(x):return escape(str(x),quote=True)
 def page(title,body):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar"><a href="/">CERT DOJO / OCP25</a><span class="muted">LOCAL PRACTICE</span></div>'+body+'</main></body></html>'
 def prompt_html(text):
-    """Render Java presentation whitespace only; always preserve escaped original source."""
-    fence=re.compile(r"^\x60\x60\x60([A-Za-z0-9_.+-]*)[ \t]*\n([\s\S]*?)\n\x60\x60\x60[ \t]*(?=\n|$)",re.M)
+    """Safe shared rendering for prompt and both post-submit explanation fields."""
     def prose(s):
         if not s.strip():return ""
         parts=[]
         for paragraph in re.split(r"\n\s*\n",s.strip()):
             if re.fullmatch(r"\*\*[^\n]+\*\*",paragraph):
-                parts.append(f'<p><strong>{h(paragraph[2:-2])}</strong></p>')
-            else:parts.append(f'<p style="white-space:pre-wrap">{h(paragraph)}</p>')
+                parts.append(f'<p><strong>{inline_html(paragraph[2:-2])}</strong></p>')
+            elif re.fullmatch(r"#{3,4} [^\n]+",paragraph):
+                parts.append(f'<h4>{inline_html(paragraph.split(" ",1)[1])}</h4>')
+            else:parts.append(f'<p style="white-space:pre-wrap">{inline_html(paragraph)}</p>')
         return "".join(parts)
     out=[];last=0
-    for match in fence.finditer(text):
+    for match in FENCE.finditer(text):
         out.append(prose(text[last:match.start()]))
-        lang=match[1] or "code"
-        original=match[2];formatted=format_java(original) if lang.lower()=="java" else original
-        if formatted!=original:
-            out.append(f'<div class="code-frame"><div class="code-label"><span>{h(lang)} · formatted view</span><label class="code-original-toggle"><input type="checkbox"> Original source</label></div><pre class="source-formatted" tabindex="0"><code>{h(formatted)}</code></pre><pre class="source-original" tabindex="0"><code>{h(original)}</code></pre></div>')
-        else:
-            out.append(f'<div class="code-frame"><div class="code-label">{h(lang)}</div><pre tabindex="0"><code>{h(original)}</code></pre></div>')
+        out.append(block_html(match[2],match[1] or "code",text))
         last=match.end()
     out.append(prose(text[last:]))
     return "".join(out)
@@ -274,7 +280,7 @@ def results(a,learning=None,token=""):
         q=x["question"];body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>{prompt_html(q["prompt"])}'
         for k,v in q["options"].items():body+=f'<p>{h(k)}. {h(v)}</p>'
         timing_text=f'{x["observed_seconds"]:.1f}s' if x["observed_seconds"] is not None else "Not recorded"
-        body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))} · Confidence: {h(x["confidence"])} · Observed time: {timing_text}</p><h3>Explanation (English)</h3><pre>{h(q["en"])}</pre><h3>Пояснение (Русский)</h3><pre>{h(q["ru"])}</pre>'
+        body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))} · Confidence: {h(x["confidence"])} · Observed time: {timing_text}</p><h3>Explanation (English)</h3><div class="explanation" lang="en">{prompt_html(q["en"])}</div><h3>Пояснение (Русский)</h3><div class="explanation" lang="ru">{prompt_html(q["ru"])}</div>'
         if learning is not None and a["form"]!=TRANSFER_FORM and not x["correct"]:
             category=learning.category(a["id"],q["id"])
             body+=f'<form method="post" action="/classify">{csrf(token)}{hidden("attempt",a["id"])}{hidden("qid",q["id"])}<label>Error category <select name="category">'

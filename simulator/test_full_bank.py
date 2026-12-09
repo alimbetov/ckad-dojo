@@ -65,6 +65,7 @@ class FullBankTests(unittest.TestCase):
         text="**src/Test.java**\n\n\x60\x60\x60java\nList<String> a; // <script>alert(1)</script>\n\x60\x60\x60"
         html=prompt_html(text)
         self.assertIn("<strong>src/Test.java</strong>",html)
-        self.assertIn("List&lt;String&gt;",html)
+        from test_code_display import code_texts
+        self.assertEqual(code_texts(html),["List<String> a; // <script>alert(1)</script>"])
         self.assertNotIn("<script>",html)
         self.assertIn("code-frame",html)

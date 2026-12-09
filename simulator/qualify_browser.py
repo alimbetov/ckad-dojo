@@ -52,13 +52,15 @@ def main():
                 toggle=frame.get_by_label("Original source")
                 expect(formatted).to_be_visible()
                 expect(original).to_be_hidden()
-                assert formatted.inner_text()=="final int a = 1, b = 1 + 0;\n\nswitch (1) {\n    case a: break;\n    case b: break;\n}"
+                assert formatted.locator("code").text_content()=="final int a = 1, b = 1 + 0;\n\nswitch (1) {\n    case a: break;\n    case b: break;\n}"
                 check_width(page)
                 page.screenshot(path=str(ARTIFACT/"desktop-formatted-java.png"),full_page=True)
                 toggle.check()
                 expect(formatted).to_be_hidden()
                 expect(original).to_be_visible()
-                assert original.inner_text()==compact
+                assert original.locator("code").text_content()==compact
+                expect(formatted.locator(".code-line")).to_have_count(6)
+                expect(formatted.locator(".tok-kw").first).to_have_text("final")
                 toggle.uncheck()
                 expect(formatted).to_be_visible()
                 page.set_viewport_size({"width":390,"height":844});check_width(page)
