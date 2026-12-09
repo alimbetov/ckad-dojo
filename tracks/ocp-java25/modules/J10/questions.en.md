@@ -141,7 +141,7 @@ var s=new ByteArrayOutputStream();s.write(257);System.out.print(s.toByteArray()[
 }
 ```
 
-- A. `IOException`
+- A. `0`
 - B. `1`
 - C. `257`
 - D. `-1`
@@ -166,7 +166,7 @@ var s=new ByteArrayOutputStream();s.write(65);byte[] b=s.toByteArray();b[0]=66;S
 ```
 
 - A. `65`
-- B. `Compilation fails`
+- B. `AB`
 - C. `A`
 - D. `B`
 
@@ -360,7 +360,7 @@ var s=new ByteArrayInputStream("é".getBytes(UTF_8));try(var r=new InputStreamRe
 - A. `233:-1`
 - B. `195:169`
 - C. `233:0`
-- D. `Compilation fails`
+- D. `-1:233`
 
 ---
 
@@ -575,7 +575,7 @@ var w=new StringWriter();try(var b=new BufferedWriter(w)){b.write("A");b.newLine
 }
 ```
 
-- A. `Compilation fails`
+- A. `The result depends on the platform line separator`
 - B. `IOException`
 - C. `true`
 - D. `false`
@@ -747,7 +747,7 @@ var p=Path.of("a","b","c.txt");System.out.print(p.getNameCount()+":"+p.getFileNa
 - A. `3:c.txt`
 - B. `2:c.txt`
 - C. `3:b`
-- D. `Compilation fails`
+- D. `3:a`
 
 ---
 
@@ -792,7 +792,7 @@ System.out.print(Path.of("a","b","c").subpath(0,2).equals(Path.of("a","b")));
 }
 ```
 
-- A. `Compilation fails`
+- A. `The result depends on whether a/b exists`
 - B. `true`
 - C. `false`
 - D. `IllegalArgumentException`
@@ -843,7 +843,7 @@ System.out.print(Path.of("a").resolve("b").equals(Path.of("a","b")));
 
 - A. `false`
 - B. `IOException`
-- C. `Compilation fails`
+- C. `The result depends on whether b exists`
 - D. `true`
 
 ---
@@ -892,7 +892,7 @@ System.out.print(Path.of("a","b").resolveSibling("c").equals(Path.of("a","c")));
 - A. `true`
 - B. `false`
 - C. `IOException`
-- D. `Compilation fails`
+- D. `The result depends on whether a/c exists`
 
 ---
 
@@ -961,7 +961,7 @@ System.out.print(Path.of("abc").startsWith("a"));
 }
 ```
 
-- A. `Compilation fails`
+- A. `The result depends on whether abc is a directory`
 - B. `IOException`
 - C. `false`
 - D. `true`
@@ -986,7 +986,7 @@ System.out.print(Path.of("a","b").endsWith("b"));
 ```
 
 - A. `false`
-- B. `Compilation fails`
+- B. `The result depends on whether b exists`
 - C. `IOException`
 - D. `true`
 
@@ -1012,7 +1012,7 @@ var p=Path.of("a",".","b");System.out.print(p.equals(p.normalize()));
 - A. `false`
 - B. `true`
 - C. `IOException`
-- D. `Compilation fails`
+- D. `The result depends on whether a/b exists`
 
 ---
 
@@ -1033,7 +1033,7 @@ var p=Path.of("missing");System.out.print(Files.exists(p));
 }
 ```
 
-- A. `Compilation fails`
+- A. `NullPointerException`
 - B. `false`
 - C. `true`
 - D. `NoSuchFileException`
@@ -1157,7 +1157,7 @@ var p=Path.of("a","b");Files.createDirectories(p);Files.createDirectories(p);Sys
 - A. `true`
 - B. `false`
 - C. `FileAlreadyExistsException`
-- D. `Compilation fails`
+- D. `DirectoryNotEmptyException`
 
 ---
 
@@ -1277,7 +1277,7 @@ System.out.print(Files.deleteIfExists(Path.of("missing")));
 - A. `false`
 - B. `true`
 - C. `NoSuchFileException`
-- D. `Compilation fails`
+- D. `NullPointerException`
 
 ---
 
@@ -1564,7 +1564,7 @@ var p=Path.of("f");Files.writeString(p,"x");System.out.print(Files.isSameFile(p,
 }
 ```
 
-- A. `Compilation fails`
+- A. `The result is true only if both Path objects are the same reference`
 - B. `true`
 - C. `false`
 - D. `NoSuchFileException`
@@ -1614,7 +1614,7 @@ var p=Path.of("f");try(var w=Files.newBufferedWriter(p,UTF_8)){w.write("A");}Sys
 
 - A. `No output`
 - B. `NoSuchFileException`
-- C. `Compilation fails`
+- C. `FileAlreadyExistsException`
 - D. `A`
 
 ---
@@ -1663,7 +1663,7 @@ var p=Path.of("f");Files.writeString(p,"A");try(var s=Files.lines(p)){s.count();
 - A. `IllegalStateException`
 - B. `No output`
 - C. `IOException`
-- D. `Compilation fails`
+- D. `The second count returns zero`
 
 ---
 

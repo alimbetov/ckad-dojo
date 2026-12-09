@@ -87,10 +87,10 @@ close у ByteArrayInputStream — no-op; данные и позиция дост
 **Topic:** Byte and character streams · **Difficulty:** L2 · **Reference:** Java SE 25 ByteArrayOutputStream API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayOutputStream.html)
 
 ### Explanation (English)
-write(int) writes only the low eight bits: 257 is 0x101, so byte 0x01 is stored and prints 1. C retains all int bits; D confuses the value with 0xFF; A assumes a memory-backed write fails.
+write(int) writes only the low eight bits: 257 is 0x101, so byte 0x01 is stored and prints 1. C retains all int bits; D confuses the value with 0xFF; A incorrectly discards the low byte along with the high bits.
 
 ### Пояснение (Русский)
-write(int) пишет только младшие восемь бит: 257 = 0x101, сохраняется 0x01 и печатается 1. C сохраняет все биты int; D путает значение с 0xFF; A предполагает сбой записи в память.
+write(int) пишет только младшие восемь бит: 257 = 0x101, сохраняется 0x01 и печатается 1. C сохраняет все биты int; D путает значение с 0xFF; A ошибочно отбрасывает младший байт вместе со старшими.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -103,10 +103,10 @@ write(int) пишет только младшие восемь бит: 257 = 0x1
 **Topic:** Byte and character streams · **Difficulty:** L3 · **Reference:** Java SE 25 ByteArrayOutputStream API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayOutputStream.html)
 
 ### Explanation (English)
-toByteArray returns a separate copy. Changing b[0] to 66 cannot modify the internal byte 65. UTF-8 decoding yields A. A prints a numeric representation; B rejects valid calls; D assumes the returned array aliases the internal buffer.
+toByteArray returns a separate copy. Changing b[0] to 66 cannot modify the internal byte 65. UTF-8 decoding yields A. A prints a numeric representation; B treats the copied array mutation as an additional append; D assumes the returned array aliases the internal buffer.
 
 ### Пояснение (Русский)
-toByteArray возвращает отдельную копию. Изменение b[0] на 66 не меняет внутренний байт 65. UTF-8 декодирует A. A печатает число; B отклоняет допустимые вызовы; D предполагает общую ссылку на внутренний буфер.
+toByteArray возвращает отдельную копию. Изменение b[0] на 66 не меняет внутренний байт 65. UTF-8 декодирует A. A печатает число; B трактует изменение копии как добавление в буфер; D предполагает общую ссылку на внутренний буфер.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -231,10 +231,10 @@ Cast выбирает append(CharSequence); null-аргумент предста
 **Topic:** Byte and character streams · **Difficulty:** L3 · **Reference:** Java SE 25 InputStreamReader API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStreamReader.html)
 
 ### Explanation (English)
-UTF-8 encodes é as bytes C3 A9. InputStreamReader decodes those two bytes into one UTF-16 unit U+00E9=233. The second read is EOF. B reads raw bytes instead; C uses zero as EOF; D ignores the charset constructor.
+UTF-8 encodes é as bytes C3 A9. InputStreamReader decodes those two bytes into one UTF-16 unit U+00E9=233. The second read is EOF. B reads raw bytes instead; C uses zero as EOF; D reverses the data read and EOF order.
 
 ### Пояснение (Русский)
-UTF-8 кодирует é байтами C3 A9. InputStreamReader декодирует два байта в одну единицу U+00E9=233. Второе чтение — EOF. B читает сырые байты; C использует ноль как EOF; D игнорирует конструктор с charset.
+UTF-8 кодирует é байтами C3 A9. InputStreamReader декодирует два байта в одну единицу U+00E9=233. Второе чтение — EOF. B читает сырые байты; C использует ноль как EOF; D меняет местами чтение данных и EOF.
 
 **Verification expectation:** "233:-1"; normal completion.
 
@@ -375,10 +375,10 @@ UTF-16BE кодирует A как 00 41 без BOM. После close разме
 **Topic:** Buffered streams, readers and writers · **Difficulty:** L2 · **Reference:** Java SE 25 BufferedWriter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedWriter.html)
 
 ### Explanation (English)
-newLine writes the platform line separator, and close flushes to StringWriter. The comparison uses that same separator, so it is true even if the separator is not LF. A rejects valid code; B predicts a nonexistent I/O error; D assumes a different terminator.
+newLine writes the platform line separator, and close flushes to StringWriter. The comparison uses that same separator, so it is true even if the separator is not LF. A ignores that both sides use the same separator; B predicts a nonexistent I/O error; D assumes a different terminator.
 
 ### Пояснение (Русский)
-newLine пишет платформенный разделитель строк, close сбрасывает в StringWriter. Сравнение использует тот же разделитель, поэтому true даже если разделитель не LF. A отклоняет код; B предсказывает отсутствующий I/O-сбой; D предполагает другой разделитель.
+newLine пишет платформенный разделитель строк, close сбрасывает в StringWriter. Сравнение использует тот же разделитель, поэтому true даже если разделитель не LF. A игнорирует, что обе стороны используют один разделитель; B предсказывает отсутствующий I/O-сбой; D предполагает другой разделитель.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -487,10 +487,10 @@ readInt требует четыре байта, доступны только д
 **Topic:** Path and Files · **Difficulty:** L1 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-The relative path has three name elements a,b,c.txt. getFileName returns the last element. B drops one component; C selects the parent component; D rejects legal Path methods.
+The relative path has three name elements a,b,c.txt. getFileName returns the last element. B drops one component; C selects the parent component; D selects the first element instead of the last.
 
 ### Пояснение (Русский)
-Относительный путь имеет три компонента a,b,c.txt. getFileName возвращает последний. B теряет компонент; C выбирает родительский компонент; D отклоняет методы Path.
+Относительный путь имеет три компонента a,b,c.txt. getFileName возвращает последний. B теряет компонент; C выбирает родительский компонент; D выбирает первый компонент вместо последнего.
 
 **Verification expectation:** "3:c.txt"; normal completion.
 
@@ -519,10 +519,10 @@ getName использует индексы от нуля: a=0,b=1,c=2. B выб
 **Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-subpath includes begin index 0 and excludes end index 2, yielding a/b. The constructed comparison path is identical on the specified provider. A rejects the API; C assumes an inclusive end; D assumes a valid range is invalid.
+subpath includes begin index 0 and excludes end index 2, yielding a/b. The constructed comparison path is identical on the specified provider. A wrongly requires the paths to exist; C assumes an inclusive end; D assumes a valid range is invalid.
 
 ### Пояснение (Русский)
-subpath включает индекс 0, исключает конечный 2, получаем a/b. Путь сравнения идентичен у заданного provider. A отклоняет API; C включает конечный индекс; D считает допустимый диапазон недопустимым.
+subpath включает индекс 0, исключает конечный 2, получаем a/b. Путь сравнения идентичен у заданного provider. A ошибочно требует существования путей; C включает конечный индекс; D считает допустимый диапазон недопустимым.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -551,10 +551,10 @@ normalize удаляет лексическую пару a/.., оставляя 
 **Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-resolve(String) converts b into a relative path and appends it to a, yielding a/b. D true; A assumes replacement instead of joining; B assumes filesystem access; C overlooks the String overload.
+resolve(String) converts b into a relative path and appends it to a, yielding a/b. D true; A assumes replacement instead of joining; B assumes filesystem access; C incorrectly makes lexical resolution depend on existence.
 
 ### Пояснение (Русский)
-resolve(String) превращает b в относительный путь и добавляет к a, получаем a/b. D верно; A предполагает замену вместо объединения; B предполагает файловый доступ; C игнорирует перегрузку String.
+resolve(String) превращает b в относительный путь и добавляет к a, получаем a/b. D верно; A предполагает замену вместо объединения; B предполагает файловый доступ; C ошибочно связывает лексическое разрешение с существованием файла.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -583,10 +583,10 @@ Both paths become absolute. resolve(q) returns q directly when q is absolute, ra
 **Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-resolveSibling uses the parent of a/b, namely a, then resolves c against it. The result is a/c. B assumes a/b/c; C assumes the paths must exist; D overlooks the String overload.
+resolveSibling uses the parent of a/b, namely a, then resolves c against it. The result is a/c. B assumes a/b/c; C assumes the paths must exist; D wrongly requires an existing sibling.
 
 ### Пояснение (Русский)
-resolveSibling использует родителя a/b — a, затем разрешает c относительно него. Результат a/c. B предполагает a/b/c; C требует существования путей; D игнорирует перегрузку String.
+resolveSibling использует родителя a/b — a, затем разрешает c относительно него. Результат a/c. B предполагает a/b/c; C требует существования путей; D ошибочно требует существующего sibling.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -631,10 +631,10 @@ Receiver относительный, аргумент абсолютный. Ст
 **Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-Path.startsWith compares path components, not character prefixes. The one-component path abc does not start with a component a. A rejects the valid String overload; B assumes disk access; D applies String.startsWith semantics.
+Path.startsWith compares path components, not character prefixes. The one-component path abc does not start with a component a. A incorrectly depends on file attributes; B assumes disk access; D applies String.startsWith semantics.
 
 ### Пояснение (Русский)
-Path.startsWith сравнивает компоненты пути, а не префиксы символов. Однокомпонентный путь abc не начинается компонентом a. A отклоняет перегрузку String; B предполагает обращение к диску; D применяет семантику String.startsWith.
+Path.startsWith сравнивает компоненты пути, а не префиксы символов. Однокомпонентный путь abc не начинается компонентом a. A ошибочно зависит от атрибутов файла; B предполагает обращение к диску; D применяет семантику String.startsWith.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -647,10 +647,10 @@ Path.startsWith сравнивает компоненты пути, а не пр
 **Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-The final name component of a/b is b, so endsWith on the relative path b succeeds. A incorrectly requires whole-path equality; B rejects the overload; C assumes filesystem access.
+The final name component of a/b is b, so endsWith on the relative path b succeeds. A incorrectly requires whole-path equality; B incorrectly requires existence; C assumes filesystem access.
 
 ### Пояснение (Русский)
-Последний компонент a/b — b, поэтому endsWith для относительного b успешен. A ошибочно требует равенства полных путей; B отклоняет перегрузку; C предполагает файловый доступ.
+Последний компонент a/b — b, поэтому endsWith для относительного b успешен. A ошибочно требует равенства полных путей; B ошибочно требует существования; C предполагает файловый доступ.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -663,10 +663,10 @@ The final name component of a/b is b, so endsWith on the relative path b succeed
 **Topic:** Path and Files · **Difficulty:** L3 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-The original default Linux path retains the explicit dot component. normalize removes it, giving a/b; Path.equals compares the path representation, not file identity. B confuses equals with normalized equality or isSameFile; C assumes I/O; D rejects legal methods.
+The original default Linux path retains the explicit dot component. normalize removes it, giving a/b; Path.equals compares the path representation, not file identity. B confuses equals with normalized equality or isSameFile; C assumes I/O; D wrongly makes lexical equality depend on file existence.
 
 ### Пояснение (Русский)
-Исходный путь стандартного Linux сохраняет явный компонент точки. normalize удаляет его, давая a/b; Path.equals сравнивает представление пути, не идентичность файла. B путает equals с равенством нормализованных путей или isSameFile; C предполагает I/O; D отклоняет методы.
+Исходный путь стандартного Linux сохраняет явный компонент точки. normalize удаляет его, давая a/b; Path.equals сравнивает представление пути, не идентичность файла. B путает equals с равенством нормализованных путей или isSameFile; C предполагает I/O; D ошибочно связывает лексическое равенство с существованием файла.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -679,10 +679,10 @@ The original default Linux path retains the explicit dot component. normalize re
 **Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-In the specified fresh directory the entry missing does not exist. Files.exists returns false, rather than throwing for an absent path. A rejects a valid API; C assumes Path.of creates a file; D confuses exists with an operation such as readAttributes. A false result in general does not prove absence if existence cannot be determined.
+In the specified fresh directory the entry missing does not exist. Files.exists returns false, rather than throwing for an absent path. A confuses a missing entry with a null Path; C assumes Path.of creates a file; D confuses exists with an operation such as readAttributes. A false result in general does not prove absence if existence cannot be determined.
 
 ### Пояснение (Русский)
-В заданной новой директории запись missing отсутствует. Files.exists возвращает false, а не исключение для отсутствующего пути. A отклоняет API; C считает Path.of созданием файла; D путает exists с операцией вроде readAttributes. В общем случае false также возможен, если существование невозможно определить.
+В заданной новой директории запись missing отсутствует. Files.exists возвращает false, а не исключение для отсутствующего пути. A путает отсутствующую запись с null Path; C считает Path.of созданием файла; D путает exists с операцией вроде readAttributes. В общем случае false также возможен, если существование невозможно определить.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -759,10 +759,10 @@ The first createFile atomically creates a new empty file. The second attempts ex
 **Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-createDirectories creates both a and b as needed, and permits a target that already exists as a directory. Repeating succeeds; isDirectory returns true. B denies the successful creation; C confuses createDirectories with createDirectory; D rejects legal calls.
+createDirectories creates both a and b as needed, and permits a target that already exists as a directory. Repeating succeeds; isDirectory returns true. B denies the successful creation; C confuses createDirectories with createDirectory; D confuses repeated creation with deleting a nonempty directory.
 
 ### Пояснение (Русский)
-createDirectories создаёт a и b при необходимости и допускает уже существующий каталог назначения. Повтор успешен; isDirectory возвращает true. B отрицает создание; C путает createDirectories с createDirectory; D отклоняет вызовы.
+createDirectories создаёт a и b при необходимости и допускает уже существующий каталог назначения. Повтор успешен; isDirectory возвращает true. B отрицает создание; C путает createDirectories с createDirectory; D путает повторное создание с удалением непустого каталога.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -839,10 +839,10 @@ move внутри одной файловой системы в примере �
 **Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-deleteIfExists returns false when the target is absent. B would mean a deletion occurred; C describes delete rather than deleteIfExists in this fixture; D ignores the valid signature and throws clause.
+deleteIfExists returns false when the target is absent. B would mean a deletion occurred; C describes delete rather than deleteIfExists in this fixture; D confuses a missing entry with a null path.
 
 ### Пояснение (Русский)
-deleteIfExists возвращает false при отсутствии цели. B означало бы удаление; C описывает delete, а не deleteIfExists в данном примере; D игнорирует сигнатуру и throws.
+deleteIfExists возвращает false при отсутствии цели. B означало бы удаление; C описывает delete, а не deleteIfExists в данном примере; D путает отсутствующую запись с null-путём.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1031,10 +1031,10 @@ Copying a directory creates a new empty directory entry; Files.copy is not a rec
 **Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Files.isSameFile tests whether paths locate the same file; f and ./f do so in this fixture. It may use filesystem access, unlike Path.equals. A rejects legal code; C confuses lexical inequality with file identity; D ignores the existing file.
+Files.isSameFile tests whether paths locate the same file; f and ./f do so in this fixture. It may use filesystem access, unlike Path.equals. A confuses file identity with Java reference identity; C confuses lexical inequality with file identity; D ignores the existing file.
 
 ### Пояснение (Русский)
-Files.isSameFile проверяет, обозначают ли пути один файл; в примере f и ./f обозначают его. Возможен файловый доступ, в отличие от Path.equals. A отклоняет код; C путает лексическое неравенство с идентичностью файла; D игнорирует существующий файл.
+Files.isSameFile проверяет, обозначают ли пути один файл; в примере f и ./f обозначают его. Возможен файловый доступ, в отличие от Path.equals. A путает идентичность файла с идентичностью Java-ссылки; C путает лексическое неравенство с идентичностью файла; D игнорирует существующий файл.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1063,10 +1063,10 @@ UTF-8 байт x равен 120. read возвращает int; cast к char п�
 **Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-newBufferedWriter with no open options creates or truncates the target and uses the supplied UTF-8 charset. write stores A; close flushes it before readString. A ignores close-time flush; B ignores CREATE; C rejects the charset overload.
+newBufferedWriter with no open options creates or truncates the target and uses the supplied UTF-8 charset. write stores A; close flushes it before readString. A ignores close-time flush; B ignores CREATE; C confuses default CREATE with CREATE_NEW.
 
 ### Пояснение (Русский)
-newBufferedWriter без опций создаёт или усекает цель и использует указанный UTF-8. write сохраняет A; close сбрасывает буфер до readString. A игнорирует flush при close; B игнорирует CREATE; C отклоняет перегрузку с charset.
+newBufferedWriter без опций создаёт или усекает цель и использует указанный UTF-8. write сохраняет A; close сбрасывает буфер до readString. A игнорирует flush при close; B игнорирует CREATE; C путает CREATE по умолчанию с CREATE_NEW.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1095,10 +1095,10 @@ f уже содержит A. Writer открывается с APPEND, добав
 **Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Stream API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The first count is a terminal operation consuming the stream. The second attempts to reuse it; the stated JDK detects reuse and throws IllegalStateException. B assumes streams are repeatable; C confuses stream lifecycle with an I/O error; D treats a runtime lifecycle restriction as compile-time. The API forbids reuse even when detection is not guaranteed in every implementation.
+The first count is a terminal operation consuming the stream. The second attempts to reuse it; the stated JDK detects reuse and throws IllegalStateException. B assumes streams are repeatable; C confuses stream lifecycle with an I/O error; D assumes an exhausted stream can be consumed again. The API forbids reuse even when detection is not guaranteed in every implementation.
 
 ### Пояснение (Русский)
-Первый count — терминальная операция, потребляющая поток. Второй пытается использовать его повторно; заданный JDK обнаруживает повтор и выбрасывает IllegalStateException. B считает stream повторно используемым; C путает жизненный цикл с I/O-сбоем; D считает runtime-ограничение ошибкой компиляции. API запрещает повтор, даже когда обнаружение не гарантируется любой реализацией.
+Первый count — терминальная операция, потребляющая поток. Второй пытается использовать его повторно; заданный JDK обнаруживает повтор и выбрасывает IllegalStateException. B считает stream повторно используемым; C путает жизненный цикл с I/O-сбоем; D предполагает возможность повторного потребления исчерпанного stream. API запрещает повтор, даже когда обнаружение не гарантируется любой реализацией.
 
 **Verification expectation:** "" then IllegalStateException.
 
