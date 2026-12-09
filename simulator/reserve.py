@@ -98,10 +98,15 @@ def documents(items,track=TRACK):
     return sorted(docs,key=lambda d:d["id"])
 
 def validate_package(package):
+    # The release/preflight contract remains full-reserve only.
+    return _validate_inventory(package,FORM_IDS)
+
+def _validate_inventory(package,form_ids):
     require(package.get("schema")==1 and package.get("policy")==POLICY and package.get("classification")==CLASSIFICATION,"Reserve schema or policy")
     require(nonempty(package.get("package_id")),"Package identity")
     items=package["items"];forms=package["forms"]
-    require(isinstance(items,list) and len(items)==250,"Reserve requires exactly 250 items")
+    expected_count=50*len(form_ids)
+    require(isinstance(items,list) and len(items)==expected_count,f"Reserve requires exactly {expected_count} items")
     byid={}
     for q in items:
         i=q["id"];m=q["module"]
@@ -118,14 +123,14 @@ def validate_package(package):
         require(isinstance(p.get("references"),list) and p["references"] and all(official_reference(u) for u in p["references"]),i+": Java 25 references")
         require(isinstance(q.get("case_ids"),list) and q["case_ids"] and len(set(q["case_ids"]))==len(q["case_ids"]) and all(nonempty(x) for x in q["case_ids"]),i+": case mapping")
         byid[i]=q
-    require(isinstance(forms,dict) and set(forms)==set(FORM_IDS),"Five required forms U01-U05")
+    require(isinstance(forms,dict) and set(forms)==set(form_ids),"Required form inventory mismatch")
     seen=[]
-    for f in FORM_IDS:
+    for f in form_ids:
         ids=forms[f]
         require(isinstance(ids,list) and len(ids)==50 and len(set(ids))==50 and set(ids)<=byid.keys(),f+": inventory")
         require(Counter(byid[i]["module"] for i in ids)==Counter(QUOTAS),f+": internal module quotas")
         seen.extend(ids)
-    require(len(set(seen))==250,"Forms must be disjoint and exhaustive")
+    require(len(set(seen))==expected_count,"Forms must be disjoint and exhaustive")
     return byid
 
 def _profile(d):
@@ -155,7 +160,9 @@ def _compare(a,b):
     return (["NEAR_"+kind.upper()],round(best,6)) if kind and best>=NEAR_THRESHOLD else ([],0.0)
 
 def screen(package,study_docs):
-    byid=validate_package(package)
+    return _screen_validated(package,study_docs,validate_package(package))
+
+def _screen_validated(package,study_docs,byid):
     profiles=[_profile(d) for d in study_docs]
     require(len({d["id"] for d in profiles})==len(profiles),"Comparison IDs")
     require(not (set(byid)&{d["id"] for d in profiles}),"Reserve/study identity collision")
