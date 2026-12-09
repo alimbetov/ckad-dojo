@@ -45,7 +45,8 @@ def main():
                 expect(page.locator("h1")).to_contain_text(f"Question {qidx+1}/50")
                 expect(page.locator("#clock")).to_have_text(re.compile(r"\d{3}:\d{2}"))
                 first=page.locator("#clock").inner_text()
-                page.wait_for_function("(initial)=>document.getElementById('clock').textContent!==initial",arg=first,timeout=5000)
+                # Locator polling does not require unsafe-eval under the application's CSP.
+                expect(page.locator("#clock")).not_to_have_text(first,timeout=5000)
                 expect(page.locator(".nav button")).to_have_count(50)
                 expect(page.locator(".nav [aria-current=step]")).to_have_count(1)
                 expect(page.get_by_text("Explanation (English)",exact=True)).to_have_count(0)
