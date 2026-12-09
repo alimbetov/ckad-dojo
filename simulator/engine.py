@@ -10,8 +10,10 @@ DURATION=120*60
 LEGACY_FORM_COUNT=5
 FULL_BANK_FORM_COUNT=20
 MAX_FORM=LEGACY_FORM_COUNT+FULL_BANK_FORM_COUNT
+GENERATED_LABELS={26:"Module Exam",27:"Expert Exam",28:"Random Balanced Exam",29:"Mistakes & Guesses Exam"}
 
 def form_label(form):
+    if form in GENERATED_LABELS:return GENERATED_LABELS[form]
     if form==0:return "Adaptive"
     if form<=LEGACY_FORM_COUNT:return f"Form {form}"
     return f"Full bank {form-LEGACY_FORM_COUNT:02d}"
@@ -36,25 +38,30 @@ class Store:
                 self.db.execute("ALTER TABLE attempt ADD COLUMN confidence TEXT NOT NULL DEFAULT '{}'")
             if "revision" not in columns:
                 self.db.execute("ALTER TABLE attempt ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
+            if "generation" not in columns:
+                self.db.execute("ALTER TABLE attempt ADD COLUMN generation TEXT NOT NULL DEFAULT '{}'")
         self.db.commit()
     @staticmethod
     def validate_form(form,questions):
         size=len(questions)
-        if (form not in range(MAX_FORM+1) or (form==0 and not 1<=size<=20) or (form!=0 and size!=50)
-                or len({x["id"] for x in questions})!=size):
+        valid=(form==0 and 1<=size<=20) or (1<=form<=MAX_FORM and size==50) or (
+            form in GENERATED_LABELS and (size in (10,20,50) or form==29 and 1<=size<=50))
+        if not valid or len({x["id"] for x in questions})!=size:
             raise ValueError("Invalid practice/adaptive form")
-    def _insert(self,form,questions,t):
+    def _insert(self,form,questions,t,generation=None):
         aid=secrets.token_urlsafe(18)
-        self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions) VALUES(?,?,?,?,?)",
-            (aid,form,t,t+(DURATION if form else len(questions)*180),json.dumps(questions,ensure_ascii=False)))
+        duration=DURATION if 1<=form<=MAX_FORM else len(questions)*(144 if form in GENERATED_LABELS else 180)
+        self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions,generation) VALUES(?,?,?,?,?,?)",
+            (aid,form,t,t+duration,json.dumps(questions,ensure_ascii=False),json.dumps(generation or {},sort_keys=True)))
         return aid
     def start(self,form,questions):
         self.validate_form(form,questions)
+        if form in GENERATED_LABELS:raise ValueError("Generated configuration required")
         with self.db:return self._insert(form,questions,self.clock())
     def start_fixed(self,form,questions):
         """A repeated Start click resumes a live fixed form, not a second timer."""
         self.validate_form(form,questions)
-        if form==0:raise ValueError("Fixed form required")
+        if not 1<=form<=MAX_FORM:raise ValueError("Fixed form required")
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             now=self.clock()
@@ -62,6 +69,28 @@ class Store:
             row=self.db.execute("SELECT id FROM attempt WHERE form=? AND finished IS NULL ORDER BY started DESC,id LIMIT 1",(form,)).fetchone()
             if row:return row["id"]
             return self._insert(form,questions,now)
+    def active_generated(self,form,config):
+        if form not in GENERATED_LABELS:raise ValueError("Generated form required")
+        encoded=json.dumps(config,sort_keys=True)
+        now=self.clock()
+        with self.db:
+            self.db.execute("UPDATE attempt SET finished=deadline WHERE form=? AND finished IS NULL AND deadline<=?",(form,now))
+            row=self.db.execute("SELECT id FROM attempt WHERE form=? AND generation=? AND finished IS NULL ORDER BY started DESC,id LIMIT 1",(form,encoded)).fetchone()
+        return row["id"] if row else None
+    def start_generated(self,form,questions,config):
+        self.validate_form(form,questions)
+        expected={"module":26,"expert":27,"balanced":28,"mistakes":29}
+        if expected.get(config.get("mode"))!=form or config.get("size") not in (10,20,50):
+            raise ValueError("Generated configuration required")
+        if len(questions)>config["size"] or (form!=29 and len(questions)!=config["size"]):
+            raise ValueError("Generated size mismatch")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            now=self.clock();encoded=json.dumps(config,sort_keys=True)
+            self.db.execute("UPDATE attempt SET finished=deadline WHERE form=? AND finished IS NULL AND deadline<=?",(form,now))
+            row=self.db.execute("SELECT id FROM attempt WHERE form=? AND generation=? AND finished IS NULL ORDER BY started DESC,id LIMIT 1",(form,encoded)).fetchone()
+            if row:return row["id"]
+            return self._insert(form,questions,now,config)
     def get(self,id):
         row=self.db.execute("SELECT * FROM attempt WHERE id=?",(id,)).fetchone()
         if not row: raise KeyError(id)
@@ -69,7 +98,7 @@ class Store:
         if a["finished"] is None and self.clock()>=a["deadline"]:
             with self.db: self.db.execute("UPDATE attempt SET finished=deadline WHERE id=? AND finished IS NULL",(id,))
             a["finished"]=a["deadline"]
-        for k in ("questions","answers","flags","confidence"):a[k]=json.loads(a[k])
+        for k in ("questions","answers","flags","confidence","generation"):a[k]=json.loads(a[k])
         return a
     def save(self,id,index,choices,flag=False,confidence=None,position=None,expected_revision=None):
         a=self.get(id)
@@ -169,5 +198,5 @@ def score(a):
         unsure_correct=sum(x["correct"] and x["confidence"]=="UNSURE" for x in details),
         confidence_recorded=sum(x["confidence"]!="UNSET" for x in details),
         threshold=(dict(pass_reference=n>=34,internal_target=n>=45,stretch_target=n>=48)
-                   if a["form"]!=0 and total==50 else None),
+                   if (1<=a["form"]<=MAX_FORM or a["form"]==28) and total==50 else None),
         completion="TIME_EXPIRED" if a["finished"]>=a["deadline"] else "SUBMITTED")

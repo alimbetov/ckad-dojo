@@ -11,6 +11,7 @@ from bank import load_bank,practice_forms,full_bank_forms,TARGETS
 from engine import Store,score,review_summary,review_rows,REVIEW_FILTERS,StaleAttempt,form_label,LEGACY_FORM_COUNT
 from learning import Learning,CATEGORIES,revision
 from coverage_stats import bank_coverage
+from generation import MODES,SIZES,EXPERT_LEVELS,configuration,generate,latest_outcomes
 from datetime import datetime
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
@@ -86,6 +87,22 @@ def coverage_html(c):
         body+=f'<tr><td>{h(m)}</td><td>{g["assigned"]}/{g["total"]}</td><td>{g["answered"]}/{g["total"]}</td><td>{g["correct"]}/{g["total"]}</td><td>{g["confident"]}/{g["total"]}</td></tr>'
     return body+'</table></div></section>'
 
+def generation_html(items,history,token):
+    expert=sum(q.get("level") in EXPERT_LEVELS for q in items)
+    latest=latest_outcomes(items,history)
+    mistakes=sum(not ok or conf in ("GUESS","UNSURE") for ok,conf,_ in latest.values())
+    body='<section><h2>Intelligent exam generation</h2><p>Study-bank practice only. Generated forms can overlap previous attempts. Random and expert forms prefer unassigned current revisions within module quotas.</p>'
+    for mode,label,description in (("module","Module Exam","Choose one or more modules."),("expert","Expert Exam",f"{expert} available L4–L5 questions."),("balanced","Random Balanced Exam","Proportional module quotas from the current bank."),("mistakes","Mistakes &amp; Guesses Exam",f"{mistakes} eligible current questions; latest wrong or uncertain outcome.")):
+        body+=f'<form method="post" action="/generate" class="generated-form">{csrf(token)}{hidden("mode",mode)}<h3>{label}</h3><p>{description}</p>'
+        if mode=="module":
+            body+='<fieldset><legend>Modules</legend>'
+            for module in sorted({q["module"] for q in items}):
+                body+=f'<label style="display:inline-block;margin:5px"><input type="checkbox" name="modules" value="{h(module)}"> {h(module)}</label>'
+            body+='</fieldset>'
+        body+='<label>Questions <select name="size"><option>10</option><option>20</option><option selected>50</option></select></label> '
+        body+=f'<button>{"Start / Resume "+label}</button></form>'
+    return body+'<p class="muted">2m 24s per question (50 = 120 min). Mistakes mode may contain fewer than requested questions; no unrelated filler. No paid-exam readiness claim.</p></section>'
+
 def home(store,token,learning=None,items=(),full_forms=()):
     history=store.history()
     body='<h1>OCP Java 25 — Exam Simulator</h1><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
@@ -109,6 +126,7 @@ def home(store,token,learning=None,items=(),full_forms=()):
             body+=f'<tr><td>{h(form_label(j))}</td><td>{h(status)}</td><td>{action}</td></tr>'
         body+='</table></div></section>'
     if items:
+        body+=generation_html(items,history,token)
         body+=coverage_html(bank_coverage(items,history))
     if learning is not None:
         d=learning.dashboard(items)
@@ -172,6 +190,7 @@ def revision_field(a):
 def question(a,index,token,now):
     q=a["questions"][index];selected=a["answers"].get(str(index),[])
     total=len(a["questions"]);name=form_label(a["form"])
+    if a.get("generation",{}).get("modules"):name+=" — "+", ".join(a["generation"]["modules"])
     url=f'/attempt/{a["id"]}';count=len(q["correct"])
     body=exam_header(a,f'{name} — Question {index+1}/{total}',now)
     body+=f'<form id="exam-form" data-answer-count="{count}" method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("index",index)}<div class="workspace"><section aria-label="Current question">'
@@ -302,6 +321,13 @@ def make_server(store,forms,port=8765,items=None):
                 f=parse_qs(self.rfile.read(n).decode("utf-8"))
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
+                if self.path=="/generate":
+                    config=configuration(f["mode"][0],int(f["size"][0]),f.get("modules",[]),items)
+                    mode=MODES[config["mode"]]
+                    active=store.active_generated(mode,config)
+                    if active:return self.redirect("/attempt/"+active)
+                    qs=generate(items,store.history(),config)
+                    return self.redirect("/attempt/"+store.start_generated(mode,qs,config))
                 if self.path=="/adaptive":
                     qs=learning.select(items,int(f["size"][0]))
                     return self.redirect("/attempt/"+store.start(0,qs))
