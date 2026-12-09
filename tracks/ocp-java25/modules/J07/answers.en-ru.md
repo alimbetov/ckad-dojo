@@ -6,15 +6,23 @@ Authored; verification pending.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 11.2.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3)
 
 ### Explanation (English)
-IOException is checked and main neither catches nor declares it.
-Runtime alternatives cannot occur because the source is rejected.
+Creating IOException is legal; the throw statement can complete abruptly with a checked exception. main has neither a catch nor a compatible throws clause, so javac rejects the method before execution.
+
+Why the other options are wrong:
+- A — Assumes checked exceptions may escape undeclared.
+- C — No conversion to an unchecked exception occurs.
+- D — Entry points obey ordinary exception checking.
 
 ### Пояснение (Русский)
-IOException проверяемое; main не перехватывает и не объявляет его.
-Варианты выполнения невозможны: исходник отклонён.
+Создание IOException допустимо; именно throw приводит к аварийному завершению с checked exception. У main нет ни catch, ни подходящего throws, поэтому javac отклоняет метод до запуска.
+
+Почему остальные варианты неверны:
+- A — Предполагает, что checked exception может выйти без объявления.
+- C — Преобразования в unchecked exception нет.
+- D — Точка входа подчиняется обычной проверке исключений.
 
 **Verification expectation:** Compilation failure.
 
@@ -24,15 +32,23 @@ IOException проверяемое; main не перехватывает и не
 
 **Correct answer: C — IllegalArgumentException**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 11.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1)
 
 ### Explanation (English)
-RuntimeException subtypes need no throws declaration.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+IllegalArgumentException extends RuntimeException, so no throws clause is necessary. Construction succeeds and throw transfers control out of main with that actual exception.
+
+Why the other options are wrong:
+- A — Checked-exception rules do not apply to RuntimeException subtypes.
+- B — A superclass does not replace the actual exception object.
+- D — throw interrupts execution.
 
 ### Пояснение (Русский)
-Подтипы RuntimeException не требуют throws.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+IllegalArgumentException наследует RuntimeException, поэтому throws не нужен. Объект создаётся, throw выводит управление из main с этим фактическим исключением.
+
+Почему остальные варианты неверны:
+- A — Правила checked не применяются к подтипам RuntimeException.
+- B — Надтип не заменяет фактический объект исключения.
+- D — throw прерывает выполнение.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -42,15 +58,23 @@ The exception interrupts normal completion; distinguish the actual thrown type f
 
 **Correct answer: D — AssertionError**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 11.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1)
 
 ### Explanation (English)
-Error is unchecked, distinct from Exception.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+AssertionError extends Error, another unchecked branch of Throwable. Explicit throw executes regardless of whether assertion checking is enabled; it is not an assert statement.
+
+Why the other options are wrong:
+- A — Error subtypes need no checked declaration.
+- B — The code explicitly constructs and throws the object.
+- C — Error is not a RuntimeException.
 
 ### Пояснение (Русский)
-Error непроверяемое и не является Exception.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+AssertionError наследует Error, другую unchecked ветвь Throwable. Явный throw выполняется независимо от включения assertions: это не оператор assert.
+
+Почему остальные варианты неверны:
+- A — Подтипы Error не требуют объявления.
+- B — Код явно создаёт и выбрасывает объект.
+- C — Error не является RuntimeException.
 
 **Verification expectation:** "" then AssertionError.
 
@@ -60,15 +84,23 @@ Error непроверяемое и не является Exception.
 
 **Correct answer: D — true**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L1 · **Reference:** JLS 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
 
 ### Explanation (English)
-IOException derives from Exception.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The expression constructs an IOException but never throws it. instanceof checks whether that object is an Exception, which is true because IOException extends Exception.
+
+Why the other options are wrong:
+- A — IOException is an Exception even though it is checked.
+- B — Construction alone does not require handling this exception.
+- C — No throw statement exists.
 
 ### Пояснение (Русский)
-IOException наследуется от Exception.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Выражение создаёт IOException, но не выбрасывает его. instanceof проверяет принадлежность объекта к Exception: результат true, поскольку IOException наследует Exception.
+
+Почему остальные варианты неверны:
+- A — IOException является Exception, хотя оно checked.
+- B — Само создание не требует обработки этого исключения.
+- C — Оператора throw нет.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -78,15 +110,23 @@ IOException наследуется от Exception.
 
 **Correct answer: A — true**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L1 · **Reference:** JLS 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
 
 ### Explanation (English)
-ArithmeticException is unchecked because it extends RuntimeException.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+ArithmeticException directly extends RuntimeException. instanceof evaluates to true; creating an exception object does not itself trigger exception handling.
+
+Why the other options are wrong:
+- B — ArithmeticException is in the unchecked RuntimeException branch.
+- C — The object is created, not thrown.
+- D — The tested types are compatible.
 
 ### Пояснение (Русский)
-ArithmeticException непроверяемое, поскольку наследует RuntimeException.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+ArithmeticException непосредственно наследует RuntimeException. instanceof возвращает true; создание объекта исключения само по себе не запускает обработку.
+
+Почему остальные варианты неверны:
+- B — ArithmeticException находится в unchecked ветви RuntimeException.
+- C — Объект создан, не выброшен.
+- D — Проверяемые типы совместимы.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -96,15 +136,23 @@ ArithmeticException непроверяемое, поскольку наслед�
 
 **Correct answer: B — false**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
 
 ### Explanation (English)
-Error and Exception are different branches under Throwable.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The variable type Throwable permits the instanceof test, but its runtime object is Error. Error and Exception are sibling branches, so the test returns false.
+
+Why the other options are wrong:
+- A — Not every Throwable is an Exception.
+- C — The operand static type is Throwable, not Error.
+- D — instanceof tests compatibility without a failing cast.
 
 ### Пояснение (Русский)
-Error и Exception — разные ветви Throwable.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Тип переменной Throwable допускает instanceof, но фактический объект — Error. Error и Exception находятся в разных ветвях, поэтому результат false.
+
+Почему остальные варианты неверны:
+- A — Не каждый Throwable является Exception.
+- C — Статический тип операнда Throwable, не Error.
+- D — instanceof проверяет совместимость без ошибочного cast.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -114,15 +162,23 @@ Error и Exception — разные ветви Throwable.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 11.2.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2)
 
 ### Explanation (English)
-The thrown expression has checked static type Exception; no handler is present.
-Runtime alternatives cannot occur because the source is rejected.
+The reference e is declared as Exception and holds IOException. The ordinary throw of e is checked against its static type; this is not a precise-rethrow catch parameter. main neither catches nor declares Exception.
+
+Why the other options are wrong:
+- A — The runtime object would matter only after compilation succeeds.
+- B — The declaration does not change the runtime class, and compilation already fails.
+- D — throw transfers control; references do not bypass exception checking.
 
 ### Пояснение (Русский)
-Выбрасываемое выражение имеет проверяемый статический тип Exception; обработчика нет.
-Варианты выполнения невозможны: исходник отклонён.
+Ссылка e объявлена как Exception и хранит IOException. Обычный throw e проверяется по статическому типу; это не catch-параметр precise rethrow. main не ловит и не объявляет Exception.
+
+Почему остальные варианты неверны:
+- A — Фактический объект имел бы значение только после компиляции.
+- B — Объявление не меняет класс объекта, а компиляция уже не проходит.
+- D — throw передаёт управление; ссылка не отменяет проверку.
 
 **Verification expectation:** Compilation failure.
 
@@ -132,15 +188,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: C — IllegalStateException**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 11.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.3)
 
 ### Explanation (English)
-The actual exception class is IllegalStateException even through a RuntimeException reference.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+The declared type RuntimeException is unchecked. The object was constructed as IllegalStateException; throw propagates that exact object, not a new instance of the declared superclass.
+
+Why the other options are wrong:
+- A — No checked exception is declared by the thrown expression.
+- B — Static reference type does not change actual class.
+- D — No handler absorbs the exception.
 
 ### Пояснение (Русский)
-Фактический класс исключения IllegalStateException даже через ссылку RuntimeException.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+Объявленный тип RuntimeException непроверяемый. Объект создан как IllegalStateException; throw распространяет именно его, а не новый экземпляр надтипа.
+
+Почему остальные варианты неверны:
+- A — Выражение throw не требует checked-обработки.
+- B — Тип ссылки не меняет фактический класс.
+- D — Обработчика исключения нет.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -150,15 +214,23 @@ The exception interrupts normal completion; distinguish the actual thrown type f
 
 **Correct answer: D — NullPointerException**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 14.18 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.18)
 
 ### Explanation (English)
-Throwing null produces a NullPointerException instead of throwing a null object.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+null is permitted as the throw expression. At runtime there is no Throwable instance to propagate, so Java produces a NullPointerException. The code does not throw a null object.
+
+Why the other options are wrong:
+- A — The null type is allowed in this throw expression.
+- B — No Throwable instance is supplied by the expression.
+- C — throw null is not a no-op.
 
 ### Пояснение (Русский)
-throw null приводит к NullPointerException, а не к выбросу null-объекта.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+null допустим в выражении throw. При выполнении отсутствует экземпляр Throwable для распространения, поэтому Java создаёт NullPointerException. Null-объект не выбрасывается.
+
+Почему остальные варианты неверны:
+- A — Null type допустим в данном throw.
+- B — Выражение не предоставляет экземпляр Throwable.
+- C — throw null не является no-op.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -168,15 +240,23 @@ throw null приводит к NullPointerException, а не к выбросу n
 
 **Correct answer: A — ArithmeticException**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 15.17.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2)
 
 ### Explanation (English)
-Integer division by zero throws ArithmeticException.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+Both operands are int. The divisor is zero, so integer division fails before print receives an argument. ArithmeticException is unchecked and therefore does not require a throws clause.
+
+Why the other options are wrong:
+- B — Infinity is a floating-point result, not integer division.
+- C — Integer division by zero has no numeric result.
+- D — The division is legal source; n is evaluated at runtime.
 
 ### Пояснение (Русский)
-Целочисленное деление на ноль вызывает ArithmeticException.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+Оба операнда int. Делитель нулевой, поэтому деление падает до передачи аргумента в print. ArithmeticException непроверяемое и не требует throws.
+
+Почему остальные варианты неверны:
+- B — Infinity относится к вещественному, не целочисленному делению.
+- C — Целочисленное деление на ноль не даёт числа.
+- D — Выражение синтаксически допустимо; n вычисляется при запуске.
 
 **Verification expectation:** "" then ArithmeticException.
 
@@ -186,15 +266,23 @@ The exception interrupts normal completion; distinguish the actual thrown type f
 
 **Correct answer: B — Infinity**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 15.17.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2)
 
 ### Explanation (English)
-Floating point division by zero produces infinity here, not ArithmeticException.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The literals are double, so IEEE 754 floating-point division applies. Positive nonzero divided by positive zero yields positive infinity. print(double) renders Infinity; no exception is thrown.
+
+Why the other options are wrong:
+- A — Integer division by zero is the relevant contrasting rule.
+- C — NaN would result from zero divided by zero, not positive nonzero over zero.
+- D — Both operands have positive signs.
 
 ### Пояснение (Русский)
-Вещественное деление на ноль здесь даёт бесконечность, не ArithmeticException.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Литералы имеют тип double, поэтому действует вещественное деление IEEE 754. Положительное ненулевое число, делённое на положительный ноль, даёт +∞. print(double) выводит Infinity без исключения.
+
+Почему остальные варианты неверны:
+- A — Это правило целочисленного деления на ноль.
+- C — NaN получился бы при нуле, делённом на ноль, а не ненулевом числе.
+- D — Оба операнда положительного знака.
 
 **Verification expectation:** "Infinity"; normal completion.
 
@@ -204,15 +292,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: B — NullPointerException**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 15.12.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4)
 
 ### Explanation (English)
-Dereferencing null throws before print executes.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+The compiler resolves String.length successfully. At runtime s is null, and the instance method invocation fails before its int result can be passed to print.
+
+Why the other options are wrong:
+- A — null is not an empty String.
+- C — The static type String has an accessible length method.
+- D — The argument is s.length(), not s itself.
 
 ### Пояснение (Русский)
-Разыменование null вызывает исключение до print.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+Компилятор успешно разрешает String.length. При выполнении s равно null; вызов instance method падает до передачи int-результата в print.
+
+Почему остальные варианты неверны:
+- A — null не является пустой строкой.
+- C — Статический тип String имеет доступный length.
+- D — Аргумент — s.length(), а не s.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -222,15 +318,23 @@ The exception interrupts normal completion; distinguish the actual thrown type f
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.2.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.1)
 
 ### Explanation (English)
-Checked exception analysis uses the declared throws clause, even if the method body is empty.
-Runtime alternatives cannot occur because the source is rejected.
+The method declaration advertises checked IOException. Call-site analysis uses that signature, not a proof that the current empty body cannot throw. main must catch or declare it.
+
+Why the other options are wrong:
+- A — An empty method body does not remove the declared checked obligation.
+- B — A throws clause does not itself throw an exception.
+- D — Static methods obey the same exception checking rules.
 
 ### Пояснение (Русский)
-Анализ checked exceptions использует объявленный throws, даже если тело пустое.
-Варианты выполнения невозможны: исходник отклонён.
+Объявление метода содержит checked IOException. Анализ места вызова использует сигнатуру, а не доказательство безопасности пустого тела. main обязан перехватить или объявить исключение.
+
+Почему остальные варианты неверны:
+- A — Пустое тело не устраняет объявленное checked-требование.
+- B — Throws сам по себе ничего не выбрасывает.
+- D — Статические методы подчиняются тем же правилам.
 
 **Verification expectation:** Compilation failure.
 
@@ -240,15 +344,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: D — D**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 11.2.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3)
 
 ### Explanation (English)
-Declaring an unchecked exception does not require the caller to handle it; the method returns normally.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The throws clause names an unchecked type; callers are not required to catch it. f has an empty body and returns normally, so print executes once with D.
+
+Why the other options are wrong:
+- A — Unchecked declarations impose no handling obligation.
+- B — A throws clause is a declaration, not a throw statement.
+- C — After f returns, print runs.
 
 ### Пояснение (Русский)
-Объявление unchecked exception не требует обработки вызывающим кодом; метод завершается нормально.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Throws именует unchecked-тип; вызывающий не обязан его перехватывать. Пустое тело f нормально завершается, поэтому print один раз выводит D.
+
+Почему остальные варианты неверны:
+- A — Unchecked-объявление не требует обработки.
+- B — Throws — объявление, не оператор throw.
+- C — После возврата f выполняется print.
 
 **Verification expectation:** "D"; normal completion.
 
@@ -258,15 +370,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L3 · **Reference:** JLS 11.1,11.2
+**Topic:** Hierarchy, checked and unchecked · **Difficulty:** L2 · **Reference:** JLS 8.4.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.6)
 
 ### Explanation (English)
-A throws type must be a subtype of Throwable; String is not.
-Runtime alternatives cannot occur because the source is rejected.
+A throws clause may name exception types derived from Throwable (or appropriately bounded type variables). String is not such a type; the declaration is invalid regardless of the empty body or whether f is called.
+
+Why the other options are wrong:
+- B — An empty body cannot repair an invalid declaration.
+- C — String cannot be thrown as a Throwable.
+- D — Declarations are checked even if unused.
 
 ### Пояснение (Русский)
-Тип throws должен наследовать Throwable; String не наследует.
-Варианты выполнения невозможны: исходник отклонён.
+Throws допускает типы исключений, наследующие Throwable (или подходяще ограниченные type variables). String не такой тип; объявление некорректно независимо от пустого тела и вызова f.
+
+Почему остальные варианты неверны:
+- B — Пустое тело не исправляет неправильное объявление.
+- C — String нельзя выбросить как Throwable.
+- D — Объявления проверяются даже без использования.
 
 **Verification expectation:** Compilation failure.
 
@@ -276,15 +396,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: A — R**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L2 · **Reference:** JLS 14.20.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.1)
 
 ### Explanation (English)
-The superclass catch matches the thrown subtype.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The unchecked exception is thrown from try. RuntimeException is a superclass of IllegalArgumentException and its catch matches; R prints, the handler completes normally, and no exception escapes.
+
+Why the other options are wrong:
+- B — The superclass catch matches the actual subtype.
+- C — Catching a superclass is legal.
+- D — The handler explicitly prints R.
 
 ### Пояснение (Русский)
-Catch надтипа сопоставляется с выброшенным подтипом.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Из try выбрасывается unchecked exception. RuntimeException — надтип IllegalArgumentException, catch подходит; печатается R, обработчик нормально завершается, исключение наружу не выходит.
+
+Почему остальные варианты неверны:
+- B — Catch надтипа подходит фактическому подтипу.
+- C — Перехват надтипа допустим.
+- D — Обработчик явно печатает R.
 
 **Verification expectation:** "R"; normal completion.
 
@@ -294,13 +422,13 @@ Catch надтипа сопоставляется с выброшенным по
 
 **Correct answer: A, D — The first catch covers RuntimeException.; The source fails compilation.**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 11.2.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3)
 
 ### Explanation (English)
-Exception covers RuntimeException; the later handler is unreachable. No runtime outcome is possible. Subtype catches must precede supertype catches.
+A is true: Exception is a supertype of RuntimeException. D is true: the second catch is already covered and is rejected. B and E wrongly assume catch fall-through or reverse selection; C wrongly predicts a runtime outcome for invalid source.
 
 ### Пояснение (Русский)
-Exception покрывает RuntimeException; следующий обработчик недостижим. Runtime-результата нет. Catch подтипа должен предшествовать catch надтипа.
+A верно: Exception — надтип RuntimeException. D верно: второй catch уже покрыт и отклоняется. B и E ошибочно предполагают переход между catch или обратный порядок; C предсказывает runtime-результат для некомпилируемого исходника.
 
 **Verification expectation:** Compilation failure.
 
@@ -310,15 +438,23 @@ Exception покрывает RuntimeException; следующий обработ
 
 **Correct answer: C — I**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.1)
 
 ### Explanation (English)
-The first matching catch handles the exception; later catches do not run.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+IOException is checked, but the first catch handles it. Catching Exception afterward is legal because it can cover other exceptions; only the first matching handler executes, printing I.
+
+Why the other options are wrong:
+- A — Catch handlers do not fall through like colon switch labels.
+- B — The more specific first catch already matches.
+- D — Subtype-before-supertype ordering is legal.
 
 ### Пояснение (Русский)
-Первый подходящий catch обрабатывает исключение; следующие не выполняются.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+IOException checked, но первый catch его обрабатывает. Следующий catch Exception допустим: он может обрабатывать другие исключения. Выполняется только первый подходящий обработчик, печатается I.
+
+Почему остальные варианты неверны:
+- A — Catch не проваливается в следующий обработчик как colon switch.
+- B — Первый более конкретный catch уже подходит.
+- D — Порядок подтип перед надтипом допустим.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -328,15 +464,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 11.2.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3)
 
 ### Explanation (English)
-The try cannot throw a checked IOException; this specific checked catch is rejected.
-Runtime alternatives cannot occur because the source is rejected.
+PrintStream.print does not declare IOException. The try body has no operation that can throw that specific checked exception for compile-time analysis, so its IOException catch is rejected. The same reasoning does not prohibit a RuntimeException or Exception catch.
+
+Why the other options are wrong:
+- A — This would occur if the invalid checked catch were removed.
+- B — No handler runs merely because try completes.
+- C — PrintStream does not expose checked IOException through this signature.
 
 ### Пояснение (Русский)
-Try не может выбросить проверяемое IOException; такой catch запрещён.
-Варианты выполнения невозможны: исходник отклонён.
+PrintStream.print не объявляет IOException. В try нет операции, которая для статического анализа может выбросить именно это checked exception, поэтому catch IOException отклоняется. Это правило не запрещает catch RuntimeException или Exception.
+
+Почему остальные варианты неверны:
+- A — Так было бы после удаления недопустимого checked catch.
+- B — Обработчик не запускается при обычном завершении try.
+- C — PrintStream не объявляет checked IOException в этой сигнатуре.
 
 **Verification expectation:** Compilation failure.
 
@@ -346,15 +490,23 @@ Try не может выбросить проверяемое IOException; та�
 
 **Correct answer: D — T**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L2 · **Reference:** JLS 11.2.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3)
 
 ### Explanation (English)
-Unchecked catches may be present even if no unchecked exception occurs.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The unchecked catch is allowed even if the try has no explicit throw. print completes normally, so catch is skipped; T is the entire output.
+
+Why the other options are wrong:
+- A — Catch does not run after normal completion.
+- B — No RuntimeException is thrown here.
+- C — The unreachable-checked-exception restriction does not apply to this catch.
 
 ### Пояснение (Русский)
-Unchecked catch допустим даже без фактического исключения.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Unchecked catch разрешён даже без явного throw в try. Print нормально завершается, catch пропускается; весь вывод — T.
+
+Почему остальные варианты неверны:
+- A — Catch не выполняется после нормального завершения.
+- B — Здесь RuntimeException не выбрасывается.
+- C — Ограничение на checked catch здесь не применяется.
 
 **Verification expectation:** "T"; normal completion.
 
@@ -364,15 +516,23 @@ Unchecked catch допустим даже без фактического иск
 
 **Correct answer: A — T**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 11.2.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3)
 
 ### Explanation (English)
-A catch for Exception is permitted even when no checked exception is thrown.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+A catch for Exception (or its superclass Throwable) is permitted even when the try does not declare a checked exception. Here print succeeds and catch is skipped.
+
+Why the other options are wrong:
+- B — The specification makes this broad catch permissible.
+- C — Normal completion does not execute catch.
+- D — The try prints T and does not throw.
 
 ### Пояснение (Русский)
-Catch Exception допустим даже без checked exception.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Catch Exception (или надтипа Throwable) разрешён даже без объявленного checked exception в try. Здесь print успешен и catch пропущен.
+
+Почему остальные варианты неверны:
+- B — Спецификация допускает такой широкий catch.
+- C — Нормальное завершение не вызывает catch.
+- D — Try печатает T и не выбрасывает исключение.
 
 **Verification expectation:** "T"; normal completion.
 
@@ -382,15 +542,23 @@ Catch Exception допустим даже без checked exception.
 
 **Correct answer: B — M**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20)
 
 ### Explanation (English)
-Unrelated alternatives can share one multi-catch handler.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+IOException and RuntimeException are unrelated by subtyping, so the union catch is legal. The thrown IOException matches the first alternative; the shared handler prints M once.
+
+Why the other options are wrong:
+- A — Checked and unchecked unrelated alternatives may coexist.
+- C — One matching handler runs once, not once per alternative.
+- D — IOException is explicitly covered.
 
 ### Пояснение (Русский)
-Несвязанные альтернативы могут использовать общий multi-catch.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+IOException и RuntimeException не являются подтипами друг друга, union catch допустим. IOException совпадает с первой альтернативой; общий обработчик печатает M один раз.
+
+Почему остальные варианты неверны:
+- A — Несвязанные checked и unchecked альтернативы могут сосуществовать.
+- C — Один подходящий обработчик выполняется один раз, не для каждой альтернативы.
+- D — IOException явно покрыто.
 
 **Verification expectation:** "M"; normal completion.
 
@@ -400,13 +568,13 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: A, C — IOException is a subtype of Exception.; The source fails compilation.**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20)
 
 ### Explanation (English)
-Multi-catch alternatives cannot be related by subtyping. IOException is covered by Exception; unrelated checked and unchecked alternatives can coexist. This is a compile-time error.
+A is true because IOException extends Exception; C follows because a union catch cannot contain related alternatives. B and D assume a runtime resolution that cannot occur. E is false: unrelated checked and unchecked types can share a catch.
 
 ### Пояснение (Русский)
-Альтернативы multi-catch не могут быть подтипами друг друга. IOException покрыто Exception; несвязанные checked и unchecked альтернативы допустимы. Это ошибка компиляции.
+A верно: IOException наследует Exception; C следует из запрета связанных альтернатив union catch. B и D предполагают runtime-разрешение, которого не будет. E неверно: несвязанные checked и unchecked типы могут иметь общий catch.
 
 **Verification expectation:** Compilation failure.
 
@@ -416,15 +584,23 @@ Multi-catch alternatives cannot be related by subtyping. IOException is covered 
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20)
 
 ### Explanation (English)
-A multi-catch parameter is implicitly final.
-Runtime alternatives cannot occur because the source is rejected.
+The alternatives themselves are legal, but the multi-catch parameter e is implicitly final. Assigning a new IOException to it is rejected even though that type belongs to the union.
+
+Why the other options are wrong:
+- A — This assumes the illegal assignment is allowed.
+- B — The catch would match, but the program cannot compile.
+- D — Type compatibility does not override finality.
 
 ### Пояснение (Русский)
-Параметр multi-catch неявно final.
-Варианты выполнения невозможны: исходник отклонён.
+Альтернативы допустимы, но параметр multi-catch e неявно final. Присваивание нового IOException запрещено, даже если тип входит в union.
+
+Почему остальные варианты неверны:
+- A — Предполагается допустимость запрещённого присваивания.
+- B — Catch подошёл бы, но программа не компилируется.
+- D — Совместимость типа не отменяет finality.
 
 **Verification expectation:** Compilation failure.
 
@@ -434,15 +610,23 @@ Runtime alternatives cannot occur because the source is rejected.
 
 **Correct answer: D — B**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20)
 
 ### Explanation (English)
-A single-catch parameter is not implicitly final and can be reassigned.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+A single-catch parameter is an ordinary local parameter unless explicitly final. It initially refers to the caught IOException, then is reassigned to a new IOException with message B. getMessage reads the new object.
+
+Why the other options are wrong:
+- A — Implicit finality applies to multi-catch, not ordinary single-catch.
+- B — The original exception has no message, but e was reassigned.
+- C — Constructing a replacement does not throw it.
 
 ### Пояснение (Русский)
-Параметр одиночного catch не неявно final; его можно переназначить.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Параметр одиночного catch — обычный локальный параметр, если явно не final. Сначала он ссылается на пойманное IOException, затем получает новый объект с сообщением B. getMessage читает новый объект.
+
+Почему остальные варианты неверны:
+- A — Неявный final действует для multi-catch, не обычного catch.
+- B — Исходное исключение без сообщения, но e переназначен.
+- C — Создание замены не выбрасывает её.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -452,15 +636,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: A — TF**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L2 · **Reference:** JLS 14.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2)
 
 ### Explanation (English)
-Finally executes after normal completion of try.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+try prints T and completes normally. finally then prints F. Since finally also completes normally, the entire statement finishes normally with TF.
+
+Why the other options are wrong:
+- B — finally executes even on normal try completion.
+- C — finally runs after try, not before.
+- D — try-finally without catch is valid.
 
 ### Пояснение (Русский)
-Finally выполняется после нормального завершения try.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Try печатает T и нормально завершается. Затем finally печатает F. Поскольку finally тоже завершается нормально, весь оператор заканчивается с выводом TF.
+
+Почему остальные варианты неверны:
+- B — Finally выполняется и при нормальном завершении try.
+- C — Finally выполняется после try, не до него.
+- D — Try-finally без catch допустим.
 
 **Verification expectation:** "TF"; normal completion.
 
@@ -470,15 +662,23 @@ Finally выполняется после нормального заверше�
 
 **Correct answer: B — F followed by IllegalStateException**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2)
 
 ### Explanation (English)
-Finally prints F, then the original abrupt completion propagates.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+The try throws IllegalStateException and has no catch. Before propagation exits the statement, finally prints F. Because finally completes normally, the original pending exception continues outward.
+
+Why the other options are wrong:
+- A — The pending exception does not skip finally.
+- C — Normal finally does not swallow an earlier exception.
+- D — try-finally is valid and the exception is unchecked.
 
 ### Пояснение (Русский)
-Finally печатает F, затем распространяется исходное исключение.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+Try выбрасывает IllegalStateException без catch. До выхода из оператора finally печатает F. Поскольку finally завершается нормально, исходное ожидающее исключение продолжает распространяться.
+
+Почему остальные варианты неверны:
+- A — Ожидающее исключение не пропускает finally.
+- C — Нормальный finally не поглощает предыдущее исключение.
+- D — Try-finally допустим, исключение unchecked.
 
 **Verification expectation:** "F" then IllegalStateException.
 
@@ -488,15 +688,23 @@ Finally печатает F, затем распространяется исхо
 
 **Correct answer: B — CF**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2)
 
 ### Explanation (English)
-Catch handles the exception before finally executes.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The try throws IllegalStateException, which matches RuntimeException. The handler prints C and completes normally. Finally prints F afterward, yielding CF and no uncaught exception.
+
+Why the other options are wrong:
+- A — The selected catch runs before finally.
+- C — The exception is handled by the catch.
+- D — Finally is not skipped after a successful catch.
 
 ### Пояснение (Русский)
-Catch обрабатывает исключение до finally.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Try выбрасывает IllegalStateException, подходящее catch RuntimeException. Обработчик печатает C и нормально завершается. Затем finally печатает F; результат CF без необработанного исключения.
+
+Почему остальные варианты неверны:
+- A — Подходящий catch выполняется перед finally.
+- C — Исключение обработано catch.
+- D — Finally не пропускается после успешного catch.
 
 **Verification expectation:** "CF"; normal completion.
 
@@ -506,13 +714,13 @@ Catch обрабатывает исключение до finally.
 
 **Correct answer: C, D — The method returns 2.; Abrupt completion of finally replaces the earlier return.**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2)
 
 ### Explanation (English)
-The try evaluates return 1; finally completes abruptly with return 2, replacing it. A return in finally is legal but bad practice.
+C and D are true: the try computes 1, then finally returns 2, replacing the pending return. A is false because a call returns one value; B ignores the override; E mistakes a discouraged construct for illegal syntax.
 
 ### Пояснение (Русский)
-Try вычисляет return 1; finally аварийно завершается return 2, заменяя его. Return в finally допустим, но является плохой практикой.
+C и D верны: try вычисляет 1, затем finally возвращает 2, заменяя ожидающий return. A неверно: вызов возвращает одно значение; B игнорирует замену; E путает нежелательную конструкцию с запрещённой.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -522,15 +730,23 @@ Try вычисляет return 1; finally аварийно завершается
 
 **Correct answer: D — 1**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.17 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17)
 
 ### Explanation (English)
-The return expression is evaluated before finally; changing a primitive local later cannot change that value.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+return n evaluates the primitive value 1 before transferring control. finally changes local n to 2 and completes normally; it does not re-evaluate the saved return value. f returns 1.
+
+Why the other options are wrong:
+- A — This assumes the return expression is evaluated after finally.
+- B — The method is invoked once and print receives one int.
+- C — Assigning a local in finally is legal.
 
 ### Пояснение (Русский)
-Выражение return вычисляется до finally; изменение примитивной локальной не меняет результат.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Return n вычисляет примитивное значение 1 до передачи управления. Finally меняет локальную n на 2 и нормально завершается; сохранённое значение return заново не вычисляется. f возвращает 1.
+
+Почему остальные варианты неверны:
+- A — Предполагается вычисление return после finally.
+- B — Метод вызван один раз, print получает один int.
+- C — Присваивание локальной переменной в finally допустимо.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -540,15 +756,23 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 **Correct answer: A — AB**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.17 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17)
 
 ### Explanation (English)
-Return saves the reference; finally mutates the same object before it is observed.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The return expression saves the reference to the StringBuilder containing A. Finally appends B to that same object; it does not replace the saved reference. print observes its current contents AB.
+
+Why the other options are wrong:
+- B — The saved reference is not a snapshot of mutable contents.
+- C — append adds to A, it does not replace A.
+- D — Mutating the object through a local reference is allowed.
 
 ### Пояснение (Русский)
-Return сохраняет ссылку; finally меняет тот же объект до наблюдения.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Return сохраняет ссылку на StringBuilder с A. Finally дописывает B к тому же объекту, не заменяя сохранённую ссылку. Print наблюдает текущее содержимое AB.
+
+Почему остальные варианты неверны:
+- B — Сохранённая ссылка не является снимком изменяемого содержимого.
+- C — Append добавляет к A, не заменяет A.
+- D — Изменение объекта через локальную ссылку допустимо.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -558,15 +782,23 @@ Return сохраняет ссылку; finally меняет тот же объ�
 
 **Correct answer: A — IllegalArgumentException**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2)
 
 ### Explanation (English)
-Abrupt finally replaces the try exception; ordinary finally does not automatically suppress it.
-The exception interrupts normal completion; distinguish the actual thrown type from the declared type.
+The pending IllegalStateException T is replaced when finally throws IllegalArgumentException F. Ordinary finally does not automatically attach T as a cause or suppressed exception. Only F propagates.
+
+Why the other options are wrong:
+- B — The abrupt finally replaces the pending throw.
+- C — Suppression is not automatic in ordinary finally.
+- D — An abruptly completing finally is legal.
 
 ### Пояснение (Русский)
-Аварийный finally заменяет исключение try; обычный finally не добавляет его автоматически в suppressed.
-Исключение прерывает нормальное завершение; различайте фактический и объявленный тип.
+Ожидающее IllegalStateException T заменяется, когда finally выбрасывает IllegalArgumentException F. Обычный finally не прикрепляет T автоматически как cause или suppressed. Распространяется только F.
+
+Почему остальные варианты неверны:
+- B — Аварийный finally заменяет ожидающий throw.
+- C — В обычном finally suppression не автоматический.
+- D — Аварийно завершающийся finally допустим.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -576,15 +808,23 @@ The exception interrupts normal completion; distinguish the actual thrown type f
 
 **Correct answer: B — 3**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2)
 
 ### Explanation (English)
-Finally return discards the pending exception; dangerous but legal.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The try throws RuntimeException, but finally completes abruptly by returning 3. That return replaces the pending exception. The caller receives 3 and print executes; this legal pattern can hide failures in real code.
+
+Why the other options are wrong:
+- A — The later abrupt finally overrides the earlier throw.
+- C — A return in finally is legal despite being poor practice.
+- D — The caller prints the returned value.
 
 ### Пояснение (Русский)
-Return в finally отбрасывает ожидающее исключение; опасно, но допустимо.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Try выбрасывает RuntimeException, но finally аварийно завершается через return 3. Return заменяет ожидающее исключение. Вызывающий получает 3 и print выполняется; такой допустимый код способен скрывать сбои.
+
+Почему остальные варианты неверны:
+- A — Поздний аварийный finally переопределяет предыдущий throw.
+- C — Return в finally допустим, хотя это плохая практика.
+- D — Вызывающий печатает возвращённое значение.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -594,15 +834,23 @@ Return в finally отбрасывает ожидающее исключение
 
 **Correct answer: C — 01**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L3 · **Reference:** JLS 14.16 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16)
 
 ### Explanation (English)
-Finally runs before each continue transfers control to the loop update.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+For i=0, continue first transfers control through finally, which prints 0, then the loop update increments i. The same happens for i=1. At i=2 the condition is false. Output is 01.
+
+Why the other options are wrong:
+- A — continue does not bypass finally.
+- B — The update runs after finally, not before printing.
+- D — continue is inside the enclosing loop and is legal here.
 
 ### Пояснение (Русский)
-Finally выполняется перед каждым continue к update цикла.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+При i=0 continue сначала проходит через finally, который печатает 0, затем update увеличивает i. То же для i=1. При i=2 условие ложно. Вывод 01.
+
+Почему остальные варианты неверны:
+- A — Continue не обходит finally.
+- B — Update выполняется после finally, не перед печатью.
+- D — Continue находится внутри цикла и допустим.
 
 **Verification expectation:** "01"; normal completion.
 
@@ -612,15 +860,23 @@ Finally выполняется перед каждым continue к update цик
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
+**Topic:** Try, catch, finally, multi-catch · **Difficulty:** L2 · **Reference:** JLS 6.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3)
 
 ### Explanation (English)
-A variable declared inside try is not in scope in its catch block.
-Runtime alternatives cannot occur because the source is rejected.
+The local x is declared inside the try block. Its scope ends at that block's closing brace, so the catch cannot resolve x. Whether the catch actually runs is irrelevant to compilation.
+
+Why the other options are wrong:
+- A — The invalid reference is checked even on an unexecuted path.
+- B — Try-local scope does not extend into catch.
+- C — Local variables do not get a default value in catch.
 
 ### Пояснение (Русский)
-Переменная внутри try вне области видимости catch.
-Варианты выполнения невозможны: исходник отклонён.
+Локальная x объявлена в блоке try. Её область видимости заканчивается на закрывающей скобке; catch не может разрешить x. Фактическое выполнение catch для компиляции неважно.
+
+Почему остальные варианты неверны:
+- A — Недопустимая ссылка проверяется даже на невыполняемом пути.
+- B — Область try-local не продолжается в catch.
+- C — Локальная переменная не получает значение по умолчанию в catch.
 
 **Verification expectation:** Compilation failure.
 

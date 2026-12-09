@@ -15,10 +15,10 @@ throw new IOException();
 }
 ```
 
-- A. `NullPointerException`
+- A. `Uncaught IOException`
 - B. `Compilation fails`
-- C. `No output; normal completion`
-- D. `IllegalStateException`
+- C. `Uncaught RuntimeException`
+- D. `Compiles because main is a JVM entry point`
 
 ---
 
@@ -35,10 +35,10 @@ throw new IllegalArgumentException();
 }
 ```
 
-- A. `No output; normal completion`
-- B. `IOException`
+- A. `Compilation fails`
+- B. `Uncaught RuntimeException instead of IllegalArgumentException`
 - C. `IllegalArgumentException`
-- D. `Compilation fails`
+- D. `Normal completion`
 
 ---
 
@@ -56,8 +56,8 @@ throw new AssertionError();
 ```
 
 - A. `Compilation fails`
-- B. `No output; normal completion`
-- C. `IOException`
+- B. `No exception unless -ea is supplied`
+- C. `Uncaught RuntimeException`
 - D. `AssertionError`
 
 ---
@@ -75,9 +75,9 @@ System.out.print(new IOException() instanceof Exception);
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `false`
+- A. `false`
+- B. `Compilation fails because IOException is checked`
+- C. `Uncaught IOException`
 - D. `true`
 
 ---
@@ -96,9 +96,9 @@ System.out.print(new ArithmeticException() instanceof RuntimeException);
 ```
 
 - A. `true`
-- B. `Compilation fails`
-- C. `IllegalStateException`
-- D. `false`
+- B. `false`
+- C. `Uncaught ArithmeticException`
+- D. `Compilation fails`
 
 ---
 
@@ -117,8 +117,8 @@ Throwable t=new Error();System.out.print(t instanceof Exception);
 
 - A. `true`
 - B. `false`
-- C. `Compilation fails`
-- D. `IllegalStateException`
+- C. `Compilation fails because Error and Exception are unrelated`
+- D. `ClassCastException`
 
 ---
 
@@ -135,10 +135,10 @@ Exception e=new IOException();throw e;
 }
 ```
 
-- A. `IllegalStateException`
-- B. `NullPointerException`
+- A. `Uncaught IOException`
+- B. `Uncaught Exception`
 - C. `Compilation fails`
-- D. `No output; normal completion`
+- D. `Normal completion because e is only a reference`
 
 ---
 
@@ -155,10 +155,10 @@ RuntimeException e=new IllegalStateException();throw e;
 }
 ```
 
-- A. `No output; normal completion`
-- B. `IOException`
+- A. `Compilation fails`
+- B. `Uncaught RuntimeException rather than IllegalStateException`
 - C. `IllegalStateException`
-- D. `Compilation fails`
+- D. `Normal completion`
 
 ---
 
@@ -176,8 +176,8 @@ throw null;
 ```
 
 - A. `Compilation fails`
-- B. `No output; normal completion`
-- C. `IOException`
+- B. `Uncaught Throwable with a null message`
+- C. `Normal completion`
 - D. `NullPointerException`
 
 ---
@@ -196,9 +196,9 @@ int n=0;System.out.print(1/n);
 ```
 
 - A. `ArithmeticException`
-- B. `Compilation fails`
-- C. `No output; normal completion`
-- D. `IOException`
+- B. `Infinity`
+- C. `0`
+- D. `Compilation fails`
 
 ---
 
@@ -215,10 +215,10 @@ System.out.print(1.0/0.0);
 }
 ```
 
-- A. `ytinifnI`
+- A. `ArithmeticException`
 - B. `Infinity`
-- C. `Compilation fails`
-- D. `IllegalStateException`
+- C. `NaN`
+- D. `-Infinity`
 
 ---
 
@@ -235,10 +235,10 @@ String s=null;System.out.print(s.length());
 }
 ```
 
-- A. `IOException`
+- A. `0`
 - B. `NullPointerException`
 - C. `Compilation fails`
-- D. `No output; normal completion`
+- D. `The text null is printed`
 
 ---
 
@@ -256,10 +256,10 @@ f();
 }
 ```
 
-- A. `IllegalStateException`
-- B. `NullPointerException`
+- A. `Normal completion`
+- B. `Uncaught IOException`
 - C. `Compilation fails`
-- D. `No output; normal completion`
+- D. `Compiles because f is static`
 
 ---
 
@@ -278,8 +278,8 @@ f();System.out.print("D");
 ```
 
 - A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `DF`
+- B. `Uncaught RuntimeException`
+- C. `No output; normal completion`
 - D. `D`
 
 ---
@@ -299,9 +299,9 @@ f();
 ```
 
 - A. `Compilation fails`
-- B. `No output; normal completion`
-- C. `IllegalStateException`
-- D. `NullPointerException`
+- B. `Normal completion`
+- C. `Uncaught String`
+- D. `Compiles if f is never called`
 
 ---
 
@@ -320,9 +320,9 @@ try{throw new IllegalArgumentException();}catch(RuntimeException e){System.out.p
 ```
 
 - A. `R`
-- B. `Compilation fails`
-- C. `IllegalStateException`
-- D. `RF`
+- B. `Uncaught IllegalArgumentException`
+- C. `Compilation fails`
+- D. `No output; normal completion`
 
 ---
 
@@ -361,8 +361,8 @@ try{throw new IOException();}catch(IOException e){System.out.print("I");}catch(E
 }
 ```
 
-- A. `IllegalStateException`
-- B. `IF`
+- A. `IE`
+- B. `E`
 - C. `I`
 - D. `Compilation fails`
 
@@ -381,9 +381,9 @@ try{System.out.print("T");}catch(IOException e){System.out.print("I");}
 }
 ```
 
-- A. `No output; normal completion`
-- B. `IllegalStateException`
-- C. `NullPointerException`
+- A. `T`
+- B. `TI`
+- C. `Compiles because print might have an I/O problem`
 - D. `Compilation fails`
 
 ---
@@ -402,9 +402,9 @@ try{System.out.print("T");}catch(RuntimeException e){System.out.print("R");}
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `TF`
+- A. `TR`
+- B. `R`
+- C. `Compilation fails`
 - D. `T`
 
 ---
@@ -423,9 +423,9 @@ try{System.out.print("T");}catch(Exception e){System.out.print("E");}
 ```
 
 - A. `T`
-- B. `Compilation fails`
-- C. `IllegalStateException`
-- D. `TF`
+- B. `Compilation fails because Exception is checked`
+- C. `TE`
+- D. `E`
 
 ---
 
@@ -442,10 +442,10 @@ try{throw new IOException();}catch(IOException|RuntimeException e){System.out.pr
 }
 ```
 
-- A. `MF`
+- A. `Compilation fails because one alternative is unchecked`
 - B. `M`
-- C. `Compilation fails`
-- D. `IllegalStateException`
+- C. `MM`
+- D. `Uncaught IOException`
 
 ---
 
@@ -483,10 +483,10 @@ try{throw new IOException();}catch(IOException|RuntimeException e){e=new IOExcep
 }
 ```
 
-- A. `IllegalStateException`
-- B. `NullPointerException`
+- A. `No output; normal completion`
+- B. `Uncaught IOException`
 - C. `Compilation fails`
-- D. `No output; normal completion`
+- D. `Compiles because e is assigned a listed alternative`
 
 ---
 
@@ -503,9 +503,9 @@ try{throw new IOException();}catch(IOException e){e=new IOException("B");System.
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `BF`
+- A. `Compilation fails because all catch parameters are final`
+- B. `null`
+- C. `Uncaught IOException`
 - D. `B`
 
 ---
@@ -524,9 +524,9 @@ try{System.out.print("T");}finally{System.out.print("F");}
 ```
 
 - A. `TF`
-- B. `Compilation fails`
-- C. `IllegalStateException`
-- D. `FT`
+- B. `T`
+- C. `FT`
+- D. `Compilation fails because catch is missing`
 
 ---
 
@@ -543,10 +543,10 @@ try{throw new IllegalStateException();}finally{System.out.print("F");}
 }
 ```
 
-- A. `IOException`
+- A. `IllegalStateException with no output`
 - B. `F followed by IllegalStateException`
-- C. `Compilation fails`
-- D. `No output; normal completion`
+- C. `F; normal completion`
+- D. `Compilation fails because catch is missing`
 
 ---
 
@@ -565,8 +565,8 @@ try{throw new IllegalStateException();}catch(RuntimeException e){System.out.prin
 
 - A. `FC`
 - B. `CF`
-- C. `Compilation fails`
-- D. `IllegalStateException`
+- C. `F followed by IllegalStateException`
+- D. `C`
 
 ---
 
@@ -606,9 +606,9 @@ System.out.print(f());
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `1F`
+- A. `2`
+- B. `12`
+- C. `Compilation fails`
 - D. `1`
 
 ---
@@ -628,9 +628,9 @@ System.out.print(f());
 ```
 
 - A. `AB`
-- B. `Compilation fails`
-- C. `IllegalStateException`
-- D. `BA`
+- B. `A`
+- C. `B`
+- D. `Compilation fails`
 
 ---
 
@@ -648,9 +648,9 @@ try{throw new IllegalStateException("T");}finally{throw new IllegalArgumentExcep
 ```
 
 - A. `IllegalArgumentException`
-- B. `Compilation fails`
-- C. `No output; normal completion`
-- D. `IOException`
+- B. `IllegalStateException`
+- C. `IllegalArgumentException with T automatically suppressed`
+- D. `Compilation fails because finally always throws`
 
 ---
 
@@ -668,10 +668,10 @@ System.out.print(f());
 }
 ```
 
-- A. `3F`
+- A. `Uncaught RuntimeException`
 - B. `3`
-- C. `Compilation fails`
-- D. `IllegalStateException`
+- C. `Compilation fails because finally returns`
+- D. `No output; normal completion`
 
 ---
 
@@ -688,8 +688,8 @@ for(int i=0;i<2;i++){try{continue;}finally{System.out.print(i);}}
 }
 ```
 
-- A. `IllegalStateException`
-- B. `10`
+- A. `No output`
+- B. `12`
 - C. `01`
 - D. `Compilation fails`
 
@@ -709,8 +709,8 @@ try{int x=1;}catch(Exception e){System.out.print(x);}
 ```
 
 - A. `No output; normal completion`
-- B. `IllegalStateException`
-- C. `NullPointerException`
+- B. `1`
+- C. `0`
 - D. `Compilation fails`
 
 ---
