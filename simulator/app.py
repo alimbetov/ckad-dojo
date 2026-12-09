@@ -243,11 +243,11 @@ def results(a,learning=None,token=""):
     return page("Exam results",body+'</section>')
 def learning_page(learning,items):
     d=learning.dashboard(items)
-    body=f'<h1>Learning analytics</h1><section><h2>Review queue</h2><p>Due now: {d["due"]} · Scheduled: {d["scheduled"]} · Completed cycles: {d["mastered"]}</p><p class="muted">1 → 3 → 7 → 14 days between successful due reviews. A wrong answer resets the cycle. Completion is not certification readiness.</p></section><section><h2>Module accuracy</h2><table><tr><th>Module</th><th>First attempt</th><th>All attempts</th></tr>'
+    body=f'<h1>Learning analytics</h1><section><h2>Review queue</h2><p>Due now: {d["due"]} · Scheduled: {d["scheduled"]} · Completed cycles: {d["mastered"]}</p><p class="muted">1 → 3 → 7 → 14 days between successful due reviews. A wrong answer resets the cycle. Wrong, guessed and unsure answers are scheduled for review; a guessed correct answer still scores as correct. Completion is not certification readiness.</p></section><section><h2>Module accuracy — current revisions</h2><table><tr><th>Module</th><th>First attempt</th><th>All attempts</th></tr>'
     for m in sorted(d["stats"]):
         n,t=d["stats"][m];n1,t1=d["first"][m]
         body+=f'<tr><td>{h(m)}</td><td>{n1}/{t1} ({100*n1/t1:.0f}%)</td><td>{n}/{t} ({100*n/t:.0f}%)</td></tr>'
-    body+='</table></section><section><h2>Topic accuracy (first attempts)</h2><table><tr><th>Module</th><th>Topic</th><th>Correct</th></tr>'
+    body+='</table></section><section><h2>Topic accuracy (first attempts, current revisions)</h2><table><tr><th>Module</th><th>Topic</th><th>Correct</th></tr>'
     for (m,t),(n,total) in sorted(d["topics"].items(),key=lambda x:(x[1][0]/x[1][1],x[0])):
         body+=f'<tr><td>{h(m)}</td><td>{h(t)}</td><td>{n}/{total} ({100*n/total:.0f}%)</td></tr>'
     body+='</table><p class="muted">Legacy items without topic metadata are grouped by module; sample sizes are shown.</p></section><section><h2>Error categories (self-reported)</h2>'
@@ -256,7 +256,7 @@ def learning_page(learning,items):
     for c in sorted(d["cards"],key=lambda x:(x["due"] is None,x["due"] or 0))[:100]:
         due=datetime.fromtimestamp(c["due"]).astimezone().strftime("%Y-%m-%d %H:%M %Z") if c["due"] is not None else "Cycle completed"
         body+=f'<tr><td>{h(c["qid"])}</td><td>{c["stage"]}/4</td><td>{h(due)}</td><td>{c["mistakes"]}</td></tr>'
-    body+='</table><p class="muted">Showing up to 100 current review cards.</p></section><section><h2>Error journal (last 100)</h2>'
+    body+='</table><p class="muted">Showing up to 100 current review cards.</p></section><section><h2>Error journal (last 100, including historical revisions)</h2>'
     for x in d["errors"][:100]:
         body+=f'<p><a href="/attempt/{h(x["attempt"])}">{h(x["qid"])}</a> · {h(x["topic"])} · {h(x["category"])} · {"Answered" if x["answered"] else "Unanswered"}<br>Rule: {h(x.get("rule") or "Unmapped — review required")}</p>'
     return page("Learning analytics",body+'</section>')

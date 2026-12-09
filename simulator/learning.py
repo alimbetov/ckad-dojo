@@ -36,13 +36,15 @@ class Learning:
                 for x in score(a)["details"]:
                     q=x["question"];rev=revision(q);qid=q["id"];now=a["finished"]
                     ok=int(x["correct"]);answered=int(bool(x["chosen"]))
+                    uncertain=x["confidence"] in ("GUESS","UNSURE")
+                    category="GUESS" if not ok and x["confidence"]=="GUESS" else "TIME" if not answered and now>=a["deadline"] else "UNCLASSIFIED"
                     self.db.execute("INSERT INTO learning_event(attempt,qid,revision,module,topic,finished,correct,answered,category,rule) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                        (a["id"],qid,rev,q["module"],q.get("topic",q["module"]),now,ok,answered,"UNCLASSIFIED" if answered else "TIME" if now>=a["deadline"] else "UNCLASSIFIED",q.get("rule","")))
+                        (a["id"],qid,rev,q["module"],q.get("topic",q["module"]),now,ok,answered,category,q.get("rule","")))
                     card=self.db.execute("SELECT * FROM review_card WHERE qid=? AND revision=?",(qid,rev)).fetchone()
-                    if not ok:
-                        self.db.execute("""INSERT INTO review_card VALUES(?,?,?,?,?,1)
-                          ON CONFLICT(qid,revision) DO UPDATE SET stage=0,due=excluded.due,mistakes=mistakes+1""",
-                          (qid,rev,q["module"],0,now+DAY))
+                    if not ok or uncertain:
+                        self.db.execute("""INSERT INTO review_card VALUES(?,?,?,?,?,?)
+                          ON CONFLICT(qid,revision) DO UPDATE SET stage=0,due=excluded.due,mistakes=review_card.mistakes+excluded.mistakes""",
+                          (qid,rev,q["module"],0,now+DAY,int(not ok)))
                     elif card and card["due"] is not None and a["started"]>=card["due"]:
                         stage=card["stage"]+1
                         due=now+INTERVALS[stage]*DAY if stage<len(INTERVALS) else None
@@ -62,10 +64,11 @@ class Learning:
         rows=[dict(r) for r in self.db.execute("SELECT * FROM learning_event ORDER BY finished DESC,attempt,qid")]
         cards=[dict(r) for r in self.db.execute("SELECT * FROM review_card") if (r["qid"],r["revision"]) in current]
         stats=defaultdict(lambda:[0,0]);first=defaultdict(lambda:[0,0]);topics=defaultdict(lambda:[0,0]);seen=set()
-        # All-attempt scores and first-attempt scores deliberately separate.
-        for r in rows:
+        # Only current revisions inform mastery and adaptive selection. The journal retains history.
+        active_rows=[r for r in rows if (r["qid"],r["revision"]) in current]
+        for r in active_rows:
             stats[r["module"]][0]+=r["correct"];stats[r["module"]][1]+=1
-        for r in reversed(rows):
+        for r in reversed(active_rows):
             key=(r["qid"],r["revision"])
             if key not in seen:
                 seen.add(key);first[r["module"]][0]+=r["correct"];first[r["module"]][1]+=1
@@ -78,6 +81,7 @@ class Learning:
         if size not in (10,20):raise ValueError("Adaptive size")
         d=self.dashboard(items);now=self.store.clock()
         by_key={(q["id"],revision(q)):q for q in items}
+        keys={q["id"]:key for key,q in by_key.items()}
         due=sorted((c for c in d["cards"] if c["due"] is not None and c["due"]<=now),key=lambda c:(c["due"],-c["mistakes"],c["qid"]))
         chosen=[by_key[c["qid"],c["revision"]] for c in due[:size]]
         used={q["id"] for q in chosen};blocked={c["qid"] for c in d["cards"] if c["due"] is not None and c["due"]>now}
@@ -92,7 +96,7 @@ class Learning:
         for fresh in (True,False):
             while len(chosen)<size:
                 pool=[q for q in items if q["id"] not in used and q["id"] not in blocked
-                      and ((q["id"],revision(q)) not in d["seen"])==fresh]
+                      and (keys[q["id"]] not in d["seen"])==fresh]
                 if not pool:break
                 q=min(pool,key=rank);chosen.append(q);used.add(q["id"]);counts[topic(q)]+=1
         if not chosen:raise ValueError("No eligible questions; return when a review is due")

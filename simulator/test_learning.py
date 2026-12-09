@@ -51,6 +51,29 @@ class LearningTests(unittest.TestCase):
     def test_revision_isolated(self):
         self.attempt(False);q={**self.q,"prompt":self.q["prompt"]+" revised"}
         self.assertEqual(self.l.dashboard([q])["scheduled"],0)
+    def test_correct_guess_and_unsure_schedule_without_false_mistakes(self):
+        for confidence in ("GUESS","UNSURE"):
+            aid=self.store.start(0,[self.q])
+            self.store.save(aid,0,self.q["correct"],confidence=confidence)
+            self.store.finish(aid);self.l.sync()
+            self.assertEqual(score(self.store.get(aid))["correct"],1)
+            self.assertEqual(self.card()["mistakes"],0)
+            self.assertEqual(self.card()["stage"],0)
+            self.assertEqual(self.card()["due"],self.now+DAY)
+            self.now+=DAY
+        self.assertEqual(self.l.select(self.items,10)[0]["id"],self.q["id"])
+        self.attempt(True)
+        self.assertEqual(self.card()["stage"],1)
+    def test_current_revision_accuracy_excludes_old_items(self):
+        self.attempt(False)
+        q={**self.q,"prompt":self.q["prompt"]+" revised"}
+        d=self.l.dashboard([q])
+        self.assertEqual(d["stats"],{})
+        self.assertEqual(d["first"],{})
+        self.assertEqual(len(d["errors"]),1)
+        self.attempt(True,q)
+        d=self.l.dashboard([q])
+        self.assertEqual(d["first"][q["module"]],[1,1])
     def test_classify_only_error(self):
         id=self.attempt(True)
         with self.assertRaises(ValueError):self.l.classify(id,self.q["id"],"RULE")

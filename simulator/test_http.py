@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlencode
 from app import make_server
-from bank import load_bank,practice_forms
+from bank import load_bank,practice_forms,full_bank_forms
 from engine import Store
 
 class HttpTests(unittest.TestCase):
@@ -16,17 +16,23 @@ class HttpTests(unittest.TestCase):
     def setUpClass(cls):
         cls.items,_=load_bank();cls.forms=practice_forms(cls.items)
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory();ready=queue.Queue()
+        self.tmp=tempfile.TemporaryDirectory();self.now=1000
+        self.start_server()
+    def start_server(self):
+        ready=queue.Queue()
         def run():
-            s=Store(Path(self.tmp.name)/"db.sqlite")
+            s=Store(Path(self.tmp.name)/"db.sqlite",lambda:self.now)
             server=make_server(s,self.forms,0,self.items)
             ready.put(server)
             try:server.serve_forever(poll_interval=.05)
             finally:server.server_close();s.close()
         self.thread=threading.Thread(target=run,daemon=True);self.thread.start()
         self.server=ready.get(timeout=10);self.port=self.server.server_port
+    def stop_server(self):
+        self.server.shutdown();self.thread.join(timeout=5)
+        self.assertFalse(self.thread.is_alive())
     def tearDown(self):
-        self.server.shutdown();self.thread.join(timeout=5);self.tmp.cleanup()
+        self.stop_server();self.tmp.cleanup()
     def request(self,method,path,data=None,host=None):
         conn=http.client.HTTPConnection("127.0.0.1",self.port,timeout=10)
         headers={}
@@ -70,6 +76,67 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status,303)
         status,_,body=self.request("GET","/learning")
         self.assertIn("LANGUAGE: 1",body);self.assertIn("Topic accuracy",body)
+    def test_full_exam_journey(self):
+        token=self.token()
+        forms=full_bank_forms(self.items)
+        fi=next(i for i,f in enumerate(forms) if any(len(q["correct"])>1 for q in f))
+        form=forms[fi];start={"csrf":token,"form":fi+6}
+        status,h,_=self.request("POST","/start",start)
+        self.assertEqual(status,303);path=h["Location"]
+        self.assertEqual(self.request("POST","/start",start)[1]["Location"],path)
+        multi=next(i for i,q in enumerate(form) if len(q["correct"])>1)
+        status,h,body=self.request("GET",path+"?q="+str(multi))
+        self.assertEqual(status,200);rev=self.revision(body)
+        self.assertIn("Question "+str(multi+1)+"/50",body)
+        self.assertNotIn("Correct:",body)
+        partial={"csrf":token,"revision":rev,"index":multi,"choice":form[multi]["correct"][:-1],"flag":1,"confidence":"UNSURE","review":1}
+        status,h,_=self.request("POST",path,partial)
+        self.assertEqual(status,303)
+        self.assertEqual(self.request("POST",path,partial)[0],409)
+        review_url=h["Location"]
+        status,_,body=self.request("GET",review_url+"&filter=partial")
+        self.assertEqual(status,200);self.assertEqual(body.count('data-state="partial"'),1)
+        self.assertNotIn("Correct:",body);self.assertNotIn("Explanation (English)</h3>",body)
+        old_rev=self.revision(body)
+        status,h,_=self.request("POST",path,{"csrf":token,"revision":old_rev,"review_goto":multi})
+        self.assertEqual(status,303)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":old_rev,"submit_review":1,"confirm":1})[0],409)
+        self.stop_server();self.start_server();token=self.token()
+        status,_,body=self.request("GET",path)
+        self.assertEqual(status,200);self.assertIn("Question "+str(multi+1)+"/50",body)
+        self.assertIn('name="flag" value="1" checked',body)
+        self.assertEqual(self.request("GET",path+"?review=1&filter=invalid")[0],400)
+        wrong={multi,*[i for i in range(50) if i!=multi][:4]}
+        for i,q in enumerate(form):
+            status,_,body=self.request("GET",path+"?q="+str(i))
+            self.assertEqual(status,200);self.assertIn("Question "+str(i+1)+"/50",body)
+            self.assertNotIn("Explanation (English)</h3>",body)
+            payload={"csrf":token,"revision":self.revision(body),"index":i,"choice":q["correct"] if i not in wrong else [],"confidence":"SURE"}
+            if i==49:payload["review"]=1
+            else:payload["next"]=i+1
+            status,h,_=self.request("POST",path,payload)
+            self.assertEqual(status,303)
+        status,_,body=self.request("GET",h["Location"])
+        self.assertIn("Complete: 45/50",body);self.assertIn("Unanswered: 5",body)
+        rev=self.revision(body)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":rev,"submit_review":1})[0],400)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":rev,"submit_review":1,"confirm":1})[0],303)
+        status,_,body=self.request("GET",path)
+        self.assertEqual(status,200);self.assertIn("Result — 45/50 (90%)",body)
+        self.assertIn("Explanation (English)",body);self.assertIn("Пояснение (Русский)",body)
+        self.assertIn("NOT eligible",body)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":rev,"index":0,"clear":1})[0],303)
+        self.assertIn("Result — 45/50 (90%)",self.request("GET",path)[2])
+        home=self.request("GET","/")[2]
+        self.assertIn("Answered: 45/1000",home);self.assertIn("Correct at least once: 45/1000",home)
+    def test_timeout_http_and_expired_write(self):
+        token=self.token()
+        _,h,_=self.request("POST","/start",{"csrf":token,"form":6});path=h["Location"]
+        _,_,body=self.request("GET",path);rev=self.revision(body)
+        self.now+=7200
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":rev,"index":0,"choice":["A"]})[0],303)
+        status,_,body=self.request("GET",path)
+        self.assertEqual(status,200);self.assertIn("Result — 0/50",body);self.assertIn("TIME_EXPIRED",body)
     def test_host_and_csrf(self):
         self.assertEqual(self.request("GET","/",host="example.com")[0],403)
         self.assertEqual(self.request("POST","/adaptive",{"csrf":"wrong","size":10})[0],403)
