@@ -61,3 +61,7 @@ Module Exam (choose one or more modules), Expert Exam (current L4/L5 pool, not a
 ## SIM-R4.5 — observed question time
 
 A server-issued signed view stamp binds attempt, question index, revision and timestamp. Each accepted save records the interval from that render to the save, with revision fencing against replay and a cap at the elapsed attempt budget. Multiple accepted visits accumulate. Existing attempts and missing stamps have unknown timing, not zero. Results show per-question time, measured sample count, total and mean; learning analytics shows means by module for current finalized question revisions. This includes idle time, excludes unsaved views and review-screen time, and is not active thinking time. No client clock is trusted; this local practice app is not tamper-proof or proctored.
+
+## SIM-R4.6 — browser qualification
+
+A separate Playwright Chromium CI job runs the real local HTTP app against the canonical bank, checks the desktop and 390px mobile viewport, timer movement, 50-question navigator, multi-select client limit, persisted flags/selection and code size, filtered review, final submission, observed timing, bilingual answer review and generated Expert Exam. Screenshots are uploaded as CI evidence. This qualification is separate from the dependency-free unittest suite. To run locally: `python -m pip install playwright==1.51.0`, `python -m playwright install chromium`, `python simulator/qualify_browser.py`. Playwright is a test-only dependency; ordinary use requires only Python 3.12+.

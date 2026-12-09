@@ -1,0 +1,101 @@
+"""Real Chromium qualification, separate from the dependency-free unittest suite."""
+import queue
+import threading
+import tempfile
+import re
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+from bank import load_bank,practice_forms,full_bank_forms
+from engine import Store
+from app import make_server
+
+ARTIFACT=Path("simulator-browser-evidence")
+
+def check_width(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "Document overflows viewport"
+
+def main():
+    items,_=load_bank();forms=practice_forms(items);full=full_bank_forms(items)
+    fi=next(i for i,f in enumerate(full) if any(len(q["correct"])>1 for q in f))
+    qidx=next(i for i,q in enumerate(full[fi]) if len(q["correct"])>1)
+    ready=queue.Queue()
+    ARTIFACT.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as d:
+        def run():
+            store=Store(Path(d)/"browser.db")
+            server=make_server(store,forms,0,items);ready.put(server)
+            try:server.serve_forever(poll_interval=.05)
+            finally:server.server_close();store.close()
+        thread=threading.Thread(target=run,daemon=True);thread.start()
+        server=ready.get(timeout=15)
+        base=f"http://127.0.0.1:{server.server_port}"
+        try:
+            with sync_playwright() as pw:
+                browser=pw.chromium.launch(headless=True)
+                page=browser.new_page(viewport={"width":1440,"height":900})
+                errors=[];page.on("pageerror",lambda exc:errors.append(str(exc)))
+                page.goto(base);expect(page.get_by_role("heading",name="Intelligent exam generation")).to_be_visible()
+                expect(page.get_by_role("heading",name="Current bank coverage")).to_be_visible()
+                check_width(page)
+                row=page.get_by_role("row").filter(has_text=f"Full bank {fi+1:02d}")
+                row.get_by_role("button",name="Start",exact=True).click()
+                expect(page.locator("h1")).to_contain_text("Question 1/50")
+                attempt=page.url.split("?")[0]
+                page.goto(attempt+f"?q={qidx}")
+                expect(page.locator("h1")).to_contain_text(f"Question {qidx+1}/50")
+                expect(page.locator("#clock")).to_have_text(re.compile(r"\d{3}:\d{2}"))
+                first=page.locator("#clock").inner_text()
+                page.wait_for_function("(initial)=>document.getElementById('clock').textContent!==initial",arg=first,timeout=5000)
+                expect(page.locator(".nav button")).to_have_count(50)
+                expect(page.locator(".nav [aria-current=step]")).to_have_count(1)
+                expect(page.get_by_text("Explanation (English)",exact=True)).to_have_count(0)
+                check_width(page)
+                page.locator("#code-size").select_option("18")
+                assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--code-font').trim()")=="18px"
+                required=len(full[fi][qidx]["correct"])
+                choices=page.locator('input[name="choice"]')
+                for i in range(required):choices.nth(i).check()
+                expect(page.locator("#selection-count")).to_have_text(f"{required} / {required} selected")
+                assert choices.nth(required).is_disabled()
+                choices.nth(required-1).uncheck()
+                expect(choices.nth(required)).to_be_enabled()
+                page.get_by_label("Mark for review").check()
+                page.get_by_label("Confidence").select_option("UNSURE")
+                page.screenshot(path=str(ARTIFACT/"desktop-question.png"),full_page=True)
+                page.get_by_role("button",name="Review before submission").click()
+                expect(page.locator("h1")).to_have_text("Review before submission")
+                page.get_by_role("link",name="Partial (1)",exact=True).click()
+                expect(page.locator('tr[data-state="partial"]')).to_have_count(1)
+                expect(page.locator('tr[data-state="complete"]')).to_have_count(0)
+                page.get_by_role("button",name=f"Open question {qidx+1}",exact=True).click()
+                expect(page.locator("h1")).to_contain_text(f"Question {qidx+1}/50")
+                expect(page.get_by_label("Mark for review")).to_be_checked()
+                expect(page.locator("#code-size")).to_have_value("18")
+                page.set_viewport_size({"width":390,"height":844});check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-question.png"),full_page=True)
+                page.get_by_role("button",name="Review before submission").click()
+                check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-review.png"),full_page=True)
+                page.get_by_label("I confirm final submission").check()
+                page.get_by_role("button",name="Submit exam",exact=True).click()
+                expect(page.locator("h1")).to_contain_text("Result — 0/50")
+                expect(page.get_by_text("Observed question time:",exact=False).first).to_be_visible()
+                expect(page.get_by_text("Practice only — NOT eligible",exact=False)).to_be_visible()
+                page.locator("details").nth(qidx).locator("summary").click()
+                expect(page.locator("details").nth(qidx).get_by_role("heading",name="Пояснение (Русский)")).to_be_visible()
+                check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-results.png"),full_page=True)
+                page.goto(base);check_width(page)
+                expert=page.locator('form.generated-form').filter(has=page.get_by_role("heading",name="Expert Exam",exact=True))
+                expert.locator('select[name="size"]').select_option("10")
+                expert.get_by_role("button",name="Start / Resume Expert Exam").click()
+                expect(page.locator("h1")).to_have_text("Expert Exam — Question 1/10")
+                expect(page.locator(".nav button")).to_have_count(10)
+                check_width(page)
+                assert not errors,errors
+                browser.close()
+        finally:
+            server.shutdown();thread.join(timeout=10)
+    print("Chromium desktop/mobile exam journey PASS")
+
+if __name__=="__main__":main()

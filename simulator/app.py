@@ -19,6 +19,8 @@ CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033
 CSS+="""
 :root{color-scheme:light;--ink:#172033;--subtle:#56657b;--edge:#d9e0eb;--blue:#245b9e}
 main{max-width:1400px}
+[hidden]{display:none!important}
+.generated-form{border-top:1px solid var(--edge);padding:12px 0}.generated-form fieldset{min-width:0;max-width:100%}.generated-form button{max-width:100%;white-space:normal}
 .exam-header{position:sticky;top:0;z-index:3;background:#f4f6fa;border-bottom:1px solid var(--edge);padding:10px 0 13px}
 .exam-header h1{margin:0;font-size:clamp(19px,2.2vw,26px)}
 .exam-clock{font-variant-numeric:tabular-nums}
