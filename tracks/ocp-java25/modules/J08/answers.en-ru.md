@@ -566,13 +566,13 @@ Start November 2 noon at -04:00 = 16:00Z. Period adds a local day to noon at -05
 
 **Correct answer: D — 23**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L3 · **Reference:** Java SE 25 ZonedDateTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html)
 
 ### Explanation (English)
-The spring-forward day spans 23 elapsed hours between these local noon times.
+March 9 noon is 17:00 UTC; March 10 noon is 16:00 UTC on the next day. The elapsed interval is 23 hours. A assumes every calendar day is 24 hours; B applies the autumn overlap; C incorrectly rejects the valid dates.
 
 ### Пояснение (Русский)
-День весеннего перехода охватывает 23 прошедших часа между локальными полуднями.
+Полдень 9 марта — 17:00 UTC; полдень 10 марта — 16:00 UTC следующего дня. Прошло 23 часа. A считает каждый календарный день равным 24 часам; B применяет осенний overlap; C ошибочно отклоняет допустимые даты.
 
 **Verification expectation:** "23"; normal completion.
 
@@ -582,13 +582,13 @@ The spring-forward day spans 23 elapsed hours between these local noon times.
 
 **Correct answer: A — 25**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L3 · **Reference:** Java SE 25 ZonedDateTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html)
 
 ### Explanation (English)
-The fall-back day spans 25 elapsed hours between local noon times.
+November 2 noon at -04:00 is 16:00Z; November 3 noon at -05:00 is 17:00Z next day. Elapsed duration is 25 hours. B assumes a fixed day; C uses spring-forward arithmetic; D treats a valid overlap transition as an error.
 
 ### Пояснение (Русский)
-День осеннего перехода охватывает 25 прошедших часов между локальными полуднями.
+Полдень 2 ноября -04:00 — 16:00Z; полдень 3 ноября -05:00 — 17:00Z следующего дня. Длительность 25 часов. B предполагает фиксированный день; C применяет весеннюю арифметику; D считает допустимый переход ошибкой.
 
 **Verification expectation:** "25"; normal completion.
 
@@ -598,13 +598,13 @@ The fall-back day spans 25 elapsed hours between local noon times.
 
 **Correct answer: B — 15:00**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L3 · **Reference:** Java SE 25 ZonedDateTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html)
 
 ### Explanation (English)
-Same instant changes local representation to UTC+03:00 without changing timeline position.
+12:00 UTC denotes the same instant as 15:00 at +03:00. withZoneSameInstant keeps timeline position and changes wall-clock representation. A rejects valid offsets; C preserves the local clock instead; D subtracts the offset when it should add it.
 
 ### Пояснение (Русский)
-Same instant меняет локальное представление на UTC+03:00 без изменения точки шкалы.
+12:00 UTC обозначает тот же instant, что 15:00 при +03:00. withZoneSameInstant сохраняет точку шкалы, меняя показания часов. A отклоняет допустимый offset; C сохраняет локальные часы; D вычитает offset вместо прибавления.
 
 **Verification expectation:** "15:00"; normal completion.
 
@@ -614,13 +614,13 @@ Same instant меняет локальное представление на UTC
 
 **Correct answer: C — 2024-01-01T09:00:00Z**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L3 · **Reference:** Java SE 25 ZonedDateTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html)
 
 ### Explanation (English)
-Same local keeps 12:00 in the new offset, which represents 09:00 UTC.
+withZoneSameLocal preserves 12:00 as the local clock reading at +03:00, so UTC=12:00-03:00=09:00. A applies the opposite sign; D preserves the instant rather than local time; B assumes conversion fails.
 
 ### Пояснение (Русский)
-Same local сохраняет 12:00 в новом offset, что соответствует 09:00 UTC.
+withZoneSameLocal сохраняет локальные 12:00 при +03:00, поэтому UTC=12:00-03:00=09:00. A применяет обратный знак; D сохраняет instant вместо локального времени; B предполагает ошибку преобразования.
 
 **Verification expectation:** "2024-01-01T09:00:00Z"; normal completion.
 
@@ -630,13 +630,13 @@ Same local сохраняет 12:00 в новом offset, что соответ�
 
 **Correct answer: A, C — isEqual returns true.; Both values denote the same instant.**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** Java SE 25 OffsetDateTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/OffsetDateTime.html)
 
 ### Explanation (English)
-12:00+02:00 and 10:00Z denote the same instant. isEqual compares that instant; equals also considers local date-time and offset, which differ.
+a=12:00+02:00 and b=10:00Z both correspond to 10:00 UTC. isEqual compares instants, so A,C are true. equals compares both local date-time and offset; B,E are false. D is false because +02:00 differs from Z.
 
 ### Пояснение (Русский)
-12:00+02:00 и 10:00Z обозначают один instant. isEqual сравнивает instant; equals также учитывает локальные дату-время и offset, которые различаются.
+a=12:00+02:00 и b=10:00Z соответствуют 10:00 UTC. isEqual сравнивает instant, поэтому A,C верны. equals учитывает локальные дату-время и offset; B,E неверны. D неверно: +02:00 отличается от Z.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -646,13 +646,13 @@ Same local сохраняет 12:00 в новом offset, что соответ�
 
 **Correct answer: D — 12:00**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L2 · **Reference:** Java SE 25 Instant API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html)
 
 ### Explanation (English)
-An instant at +02:00 is represented two hours ahead of UTC.
+10:00 UTC represented at +02:00 is local 12:00. A ignores the offset; B subtracts it; C assumes that an explicit valid offset cannot be applied to an Instant.
 
 ### Пояснение (Русский)
-Instant при +02:00 представляется на два часа вперёд от UTC.
+10:00 UTC при +02:00 представляется локальными 12:00. A игнорирует offset; B вычитает его; C предполагает, что допустимый явный offset нельзя применить к Instant.
 
 **Verification expectation:** "12:00"; normal completion.
 
@@ -662,13 +662,13 @@ Instant при +02:00 представляется на два часа впер
 
 **Correct answer: A — true**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L2 · **Reference:** Java SE 25 ZoneId API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html)
 
 ### Explanation (English)
-A literal offset zone has fixed rules; it is not a region with seasonal changes.
+A literal offset ID +05:00 represents fixed rules, so isFixedOffset returns true. B confuses an offset with a geographical zone that may change; C rejects a valid offset; D overlooks the ZoneRules API.
 
 ### Пояснение (Русский)
-Литеральная offset-зона имеет фиксированные правила, не регион с сезонными изменениями.
+Литеральный ID +05:00 представляет фиксированные правила, isFixedOffset возвращает true. B путает offset с географической зоной, где возможны переходы; C отклоняет допустимый offset; D игнорирует ZoneRules API.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -678,13 +678,13 @@ A literal offset zone has fixed rules; it is not a region with seasonal changes.
 
 **Correct answer: B — ZoneRulesException**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L2 · **Reference:** Java SE 25 ZoneId API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html)
 
 ### Explanation (English)
-An unknown syntactically valid region ID is rejected by the zone rules provider.
+The string has a syntactically acceptable region-style ID, but the standard zone-rules provider has no such region. ZoneId.of therefore throws the exact type ZoneRulesException, a DateTimeException subtype. A mistakes argument validation for compilation; C assumes lookup can silently succeed; D names IllegalArgumentException rather than the specified zone-rules failure.
 
 ### Пояснение (Русский)
-Неизвестный синтаксически допустимый ID региона отклоняется поставщиком правил зоны.
+Строка синтаксически похожа на допустимый region ID, но стандартный поставщик правил не знает такой зоны. ZoneId.of выбрасывает точный тип ZoneRulesException, подтип DateTimeException. A путает проверку аргумента с компиляцией; C предполагает молчаливый успех; D называет IllegalArgumentException вместо сбоя поиска правил зоны.
 
 **Verification expectation:** "" then ZoneRulesException.
 
@@ -694,13 +694,13 @@ An unknown syntactically valid region ID is rejected by the zone rules provider.
 
 **Correct answer: B — 0**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L3 · **Reference:** Java SE 25 ZoneRules API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/zone/ZoneRules.html)
 
 ### Explanation (English)
-A local time in a DST gap has no valid offsets.
+At the spring transition the clock skips from 01:59:59 to 03:00. Local 02:30 has no corresponding instant in that zone, so getValidOffsets returns an empty list. A confuses querying rules with strict construction; C describes ordinary time; D describes an overlap.
 
 ### Пояснение (Русский)
-Локальное время в DST-пропуске не имеет допустимых offset.
+При весеннем переходе часы пропускают время с 02:00 до 03:00. Локальные 02:30 не имеют соответствующего instant в зоне, getValidOffsets возвращает пустой список. A путает запрос правил со строгим созданием; C описывает обычное время; D — overlap.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -710,13 +710,13 @@ A local time in a DST gap has no valid offsets.
 
 **Correct answer: C — 2**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
+**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L3 · **Reference:** Java SE 25 ZoneRules API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/zone/ZoneRules.html)
 
 ### Explanation (English)
-A local time in an overlap has two valid offsets.
+At the autumn overlap local 01:30 occurs first with -04:00 and again with -05:00. The list has two entries. A assumes a normal time; B assumes ambiguity throws; D describes a gap.
 
 ### Пояснение (Русский)
-Локальное время в перекрытии имеет два допустимых offset.
+При осеннем overlap локальные 01:30 наступают сначала с -04:00, затем с -05:00. В списке две записи. A предполагает обычное время; B считает неоднозначность ошибкой; D описывает gap.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -726,13 +726,13 @@ A local time in an overlap has two valid offsets.
 
 **Correct answer: D — 2024/02/03**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 DateTimeFormatter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
 
 ### Explanation (English)
-Pattern field widths pad month and day to two digits.
+uuuu represents the proleptic year, MM two-digit month, and dd two-digit day. Formatting February 3 gives 2024/02/03. A uses unpadded fields; B swaps field order; C wrongly assumes a valid pattern cannot format LocalDate.
 
 ### Пояснение (Русский)
-Ширина полей шаблона дополняет месяц и день до двух цифр.
+uuuu представляет пролептический год, MM — двузначный месяц, dd — двузначный день. 3 февраля форматируется как 2024/02/03. A использует поля без дополнения нулём; B меняет порядок; C ошибочно считает допустимый шаблон неприменимым к LocalDate.
 
 **Verification expectation:** "2024/02/03"; normal completion.
 
@@ -742,13 +742,13 @@ Pattern field widths pad month and day to two digits.
 
 **Correct answer: A — 2024-02-03**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 DateTimeFormatter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
 
 ### Explanation (English)
-The supplied pattern reads day first, then month and year; toString is ISO.
+The pattern is day-month-year, so 03 means day and 02 means month. parse returns a LocalDate; print uses its ISO representation, 2024-02-03. B interprets the pattern month-first; C prints the input string instead of the resulting date; D rejects a matching valid date.
 
 ### Пояснение (Русский)
-Заданный шаблон читает день, месяц, год; toString — ISO.
+Шаблон день-месяц-год: 03 — день, 02 — месяц. parse возвращает LocalDate; print использует ISO-представление 2024-02-03. B читает месяц первым; C печатает входную строку вместо полученной даты; D отклоняет подходящую допустимую дату.
 
 **Verification expectation:** "2024-02-03"; normal completion.
 
@@ -758,13 +758,13 @@ The supplied pattern reads day first, then month and year; toString is ISO.
 
 **Correct answer: A — 2023-02-28**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** Java SE 25 ResolverStyle API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html)
 
 ### Explanation (English)
-ofPattern defaults to SMART resolution; invalid February day 29 adjusts to last valid day.
+ofPattern uses SMART resolution by default. February 29 is a plausible day-of-month but exceeds the length of February 2023, so SMART resolves it to February 28. B describes LENIENT rollover; C describes STRICT rejection; D retains an impossible LocalDate. Factory of(2023,2,29) would reject it.
 
 ### Пояснение (Русский)
-ofPattern по умолчанию SMART; недопустимое 29 февраля корректируется до последнего дня.
+ofPattern по умолчанию использует SMART. 29 — допустимый номер дня месяца в общем диапазоне, но больше длины февраля 2023, поэтому SMART корректирует до 28. B описывает LENIENT-перенос; C — STRICT-отказ; D сохраняет невозможный LocalDate. Фабрика of(2023,2,29) отклонила бы дату.
 
 **Verification expectation:** "2023-02-28"; normal completion.
 
@@ -774,13 +774,13 @@ ofPattern по умолчанию SMART; недопустимое 29 февра�
 
 **Correct answer: B — DateTimeParseException**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** Java SE 25 ResolverStyle API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html)
 
 ### Explanation (English)
-STRICT rejects the invalid calendar date; uuuu supplies the proleptic year.
+The uuuu pattern supplies a proleptic year, and STRICT rejects February 29 of a non-leap year. The method call is syntactically legal, so A is false; C is SMART-style correction; D would describe a successful unused return, but parsing fails first.
 
 ### Пояснение (Русский)
-STRICT отклоняет недопустимую календарную дату; uuuu задаёт пролептический год.
+Шаблон uuuu задаёт пролептический год, STRICT отклоняет 29 февраля невисокосного года. Вызов синтаксически допустим, A неверно; C — SMART-коррекция; D описывал бы успешный вызов с игнорированием результата, но разбор падает раньше.
 
 **Verification expectation:** "" then DateTimeParseException.
 
@@ -790,13 +790,13 @@ STRICT отклоняет недопустимую календарную дат
 
 **Correct answer: B, C — DateTimeParseException is thrown.; yyyy represents year-of-era.**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** Java SE 25 IsoChronology API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/IsoChronology.html)
 
 ### Explanation (English)
-yyyy supplies a year-of-era but no era. STRICT cannot resolve this to LocalDate here. uuuu supplies the proleptic year and resolves the valid leap date.
+yyyy parses YEAR_OF_ERA rather than YEAR. The pattern supplies no era and STRICT does not infer one here, leaving the fields insufficient to construct LocalDate. B,C are true; A overlooks the unresolved era; D assumes SMART-like inference; E conflates distinct fields. Using uuuu with STRICT would parse this valid leap date.
 
 ### Пояснение (Русский)
-yyyy задаёт год эры без эры. STRICT здесь не разрешает LocalDate. uuuu задаёт пролептический год и разрешает допустимую високосную дату.
+yyyy разбирает YEAR_OF_ERA, а не YEAR. Шаблон не задаёт эру, STRICT здесь её не выводит, поэтому полей недостаточно для LocalDate. B,C верны; A игнорирует неразрешённую эру; D предполагает SMART-подобный вывод; E смешивает разные поля. uuuu с STRICT разобрал бы допустимую високосную дату.
 
 **Verification expectation:** "" then DateTimeParseException.
 
@@ -806,13 +806,13 @@ yyyy задаёт год эры без эры. STRICT здесь не разре
 
 **Correct answer: D — 02:05 PM**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 DateTimeFormatter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
 
 ### Explanation (English)
-hh is 12-hour clock; a supplies AM/PM in the chosen locale.
+hh is the 12-hour clock, mm pads minutes, and a provides the US AM/PM marker. 14:05 becomes 02:05 PM. A uses a 24-hour field; B chooses the wrong half-day; C incorrectly rejects supported fields.
 
 ### Пояснение (Русский)
-hh — 12-часовой формат; a даёт AM/PM в заданной локали.
+hh — 12-часовой формат, mm дополняет минуты нулём, a даёт US-маркер AM/PM. 14:05 превращается в 02:05 PM. A использует 24-часовое поле; B выбирает неверную половину суток; C ошибочно отклоняет поддерживаемые поля.
 
 **Verification expectation:** "02:05 PM"; normal completion.
 
@@ -822,13 +822,13 @@ hh — 12-часовой формат; a даёт AM/PM в заданной ло
 
 **Correct answer: D — 14:05**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 DateTimeFormatter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
 
 ### Explanation (English)
-HH is 24-hour hour; mm is zero-padded minute.
+HH denotes hour-of-day in 24-hour form; mm denotes two-digit minute. The output is 14:05. A uses hh instead; B uses single m; C assumes missing fields despite the LocalTime supplying both.
 
 ### Пояснение (Русский)
-HH — 24-часовой час; mm — минуты с нулём.
+HH — час суток в 24-часовом формате; mm — двузначная минута. Вывод 14:05. A использует hh; B — одиночное m; C предполагает отсутствие полей, хотя LocalTime содержит оба.
 
 **Verification expectation:** "14:05"; normal completion.
 
@@ -838,13 +838,13 @@ HH — 24-часовой час; mm — минуты с нулём.
 
 **Correct answer: A — March**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 DateTimeFormatter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
 
 ### Explanation (English)
-Four M letters request the full localized month name.
+MMMM formats a full month name in the explicit US locale; March 4 is in March. B corresponds to an abbreviated MMM; C confuses the day with the month; D wrongly rejects a supported month field.
 
 ### Пояснение (Русский)
-Четыре M запрашивают полное локализованное название месяца.
+MMMM форматирует полное название месяца в явно заданной US-локали; 4 марта относится к March. B соответствует сокращённому MMM; C путает день с месяцем; D ошибочно отклоняет поддерживаемое поле месяца.
 
 **Verification expectation:** "March"; normal completion.
 
@@ -854,13 +854,13 @@ Four M letters request the full localized month name.
 
 **Correct answer: B — UnsupportedTemporalTypeException**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** Java SE 25 DateTimeFormatter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
 
 ### Explanation (English)
-A date has no hour/minute fields; formatting fails on unsupported field access.
+LocalDate has date fields but no hour-of-day or minute-of-hour. The format call compiles; reading the first required time field fails with UnsupportedTemporalTypeException. A mistakes field support for method lookup; C assumes a default midnight; D assumes the call succeeds despite the ignored return.
 
 ### Пояснение (Русский)
-Дата не содержит часа/минуты; форматирование падает на неподдерживаемом поле.
+LocalDate имеет поля даты, но не час и минуту. Вызов format компилируется; чтение первого нужного временного поля приводит к UnsupportedTemporalTypeException. A путает поддержку поля с поиском метода; C предполагает полночь по умолчанию; D предполагает успех вызова при игнорировании результата.
 
 **Verification expectation:** "" then UnsupportedTemporalTypeException.
 
@@ -870,13 +870,13 @@ A date has no hour/minute fields; formatting fails on unsupported field access.
 
 **Correct answer: C — 1,234.5**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 NumberFormat API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html)
 
 ### Explanation (English)
-US numeric formatting uses comma grouping and decimal point.
+The standard US number format groups thousands with comma, uses decimal point, and does not force two fractional digits for this value. A uses decimal comma without grouping; B assumes fixed two-decimal ungrouped formatting; D applies German separators. The explicit locale removes dependence on default locale.
 
 ### Пояснение (Русский)
-US-формат использует запятую группировки и десятичную точку.
+Стандартный US number format группирует тысячи запятой, использует десятичную точку и не требует двух дробных знаков для этого числа. A использует десятичную запятую без группировки; B предполагает фиксированные два знака без группировки; D применяет немецкие разделители. Явная локаль исключает зависимость от default locale.
 
 **Verification expectation:** "1,234.5"; normal completion.
 
@@ -886,13 +886,13 @@ US-формат использует запятую группировки и д
 
 **Correct answer: C — 1.234,5**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 NumberFormat API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html)
 
 ### Explanation (English)
-German numeric formatting uses dot grouping and decimal comma.
+German grouping is a dot and the decimal separator is comma, yielding 1.234,5 in the standard JDK locale provider. A omits grouping and uses the wrong decimal separator; B uses dots for both separators; D applies US conventions.
 
 ### Пояснение (Русский)
-Немецкий формат использует точку группировки и десятичную запятую.
+Немецкая группировка — точка, десятичный разделитель — запятая, результат стандартного JDK locale provider 1.234,5. A игнорирует группировку и использует неверный десятичный разделитель; B использует точки для обеих функций; D применяет US-правила.
 
 **Verification expectation:** "1.234,5"; normal completion.
 
@@ -902,13 +902,13 @@ German numeric formatting uses dot grouping and decimal comma.
 
 **Correct answer: D — 25%**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 NumberFormat API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html)
 
 ### Explanation (English)
-Percent formatting multiplies by 100 and appends localized percent sign.
+Percent format represents a fraction as a percentage: 0.25*100=25, then adds the US percent suffix. A forgets scaling; B scales incorrectly; C omits the percent sign.
 
 ### Пояснение (Русский)
-Процентное форматирование умножает на 100 и добавляет знак процента.
+Percent format представляет долю в процентах: 0.25*100=25, затем добавляет US-суффикс процента. A забывает масштабирование; B неверно масштабирует; C теряет знак процента.
 
 **Verification expectation:** "25%"; normal completion.
 
@@ -918,13 +918,13 @@ Percent formatting multiplies by 100 and appends localized percent sign.
 
 **Correct answer: A — $12.50**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 NumberFormat API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html)
 
 ### Explanation (English)
-US currency uses dollar sign and two fraction digits by default.
+The standard US currency format uses the dollar symbol and two fraction digits for USD. 12.5 becomes $12.50. B omits the required trailing zero; C uses different locale conventions; D uses plain numeric output without currency.
 
 ### Пояснение (Русский)
-US-валюта использует доллар и два дробных знака по умолчанию.
+Стандартный US currency format использует знак доллара и два дробных знака для USD. 12.5 превращается в $12.50. B теряет завершающий ноль; C использует другую локаль; D печатает число без валюты.
 
 **Verification expectation:** "$12.50"; normal completion.
 
@@ -934,13 +934,13 @@ US-валюта использует доллар и два дробных зн�
 
 **Correct answer: B — 007.50**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** Java SE 25 DecimalFormat API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/DecimalFormat.html)
 
 ### Explanation (English)
-Zero pattern digits force minimum integer/fraction widths.
+The zero placeholders require at least three integer digits and two fractional digits. 7.5 is padded to 007.50 with explicit US decimal symbols. A omits all padding; C omits integer padding; D omits fractional padding. Unlike #, 0 requires a digit in these positions.
 
 ### Пояснение (Русский)
-Нули шаблона задают минимальную ширину целой и дробной частей.
+Нулевые placeholders требуют минимум три целых и два дробных знака. 7.5 дополняется до 007.50 с явными US-символами. A игнорирует дополнение; C не дополняет целую часть; D не дополняет дробную. В отличие от #, 0 требует цифру в этих позициях.
 
 **Verification expectation:** "007.50"; normal completion.
 
@@ -950,13 +950,13 @@ Zero pattern digits force minimum integer/fraction widths.
 
 **Correct answer: A, C — The output is 12.; A valid numeric prefix can be parsed.**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** Java SE 25 NumberFormat API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html)
 
 ### Explanation (English)
-NumberFormat.parse(String) may stop after a valid prefix. main declares Exception, so checked parsing failures are covered. Use ParsePosition to verify full input consumption.
+parse(String) can consume a numeric prefix without requiring the entire input. It consumes 12, leaves abc and returns a Number; intValue yields 12. A,C true; B,D incorrectly require full consumption; E ignores main's throws Exception declaration. To enforce full parsing, use ParsePosition and compare its index with the input length.
 
 ### Пояснение (Русский)
-NumberFormat.parse(String) может остановиться после допустимого префикса. main объявляет Exception и покрывает checked ошибки. Для полного потребления проверяйте ParsePosition.
+parse(String) может разобрать числовой префикс без требования потребить всю строку. Он читает 12, оставляет abc и возвращает Number; intValue даёт 12. A,C верны; B,D ошибочно требуют полного потребления; E игнорирует throws Exception у main. Для строгого полного разбора используйте ParsePosition и сравнение index с длиной входа.
 
 **Verification expectation:** "12"; normal completion.
 
@@ -966,13 +966,13 @@ NumberFormat.parse(String) может остановиться после доп
 
 **Correct answer: C — en:US**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 Locale API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html)
 
 ### Explanation (English)
-Language is normalized lowercase; region uppercase.
+The BCP 47 tag en-US has separate language en and region US. The methods return each component, concatenated with colon. A treats the full tag as language; B reverses components; D uses the wrong canonical casing.
 
 ### Пояснение (Русский)
-Язык нормализуется в нижний регистр; регион — верхний.
+Тег BCP 47 en-US содержит отдельные язык en и регион US. Методы возвращают компоненты, соединённые двоеточием. A считает весь тег языком; B меняет компоненты местами; D использует неверный канонический регистр.
 
 **Verification expectation:** "en:US"; normal completion.
 
@@ -982,13 +982,13 @@ Language is normalized lowercase; region uppercase.
 
 **Correct answer: D — Hant**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 Locale API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html)
 
 ### Explanation (English)
-The language tag includes script Hant, distinct from language and region.
+zh is the language, Hant is the script, TW is the region. getScript returns Hant in title case. A is the language, B the region, C incorrectly uppercases the entire script code.
 
 ### Пояснение (Русский)
-Языковой тег содержит письменность Hant, отличную от языка и региона.
+zh — язык, Hant — письменность, TW — регион. getScript возвращает Hant с заглавной первой буквой. A — язык, B — регион, C ошибочно переводит весь код письменности в верхний регистр.
 
 **Verification expectation:** "Hant"; normal completion.
 
@@ -998,13 +998,13 @@ The language tag includes script Hant, distinct from language and region.
 
 **Correct answer: A — en-US**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 Locale.Builder API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.Builder.html)
 
 ### Explanation (English)
-Builder normalizes a valid language and region, and toLanguageTag uses hyphens.
+EN and us satisfy the syntax requirements and are normalized to language en and region US. toLanguageTag joins them with a hyphen. B retains the wrong casing; C uses the Locale.toString-style underscore; D mistakes capitalization for invalid syntax.
 
 ### Пояснение (Русский)
-Builder нормализует допустимый язык и регион, toLanguageTag использует дефисы.
+EN и us соответствуют синтаксису и нормализуются в язык en и регион US. toLanguageTag соединяет дефисом. B сохраняет неправильный регистр; C использует подчёркивание в стиле Locale.toString; D путает регистр с недопустимым синтаксисом.
 
 **Verification expectation:** "en-US"; normal completion.
 
@@ -1014,13 +1014,13 @@ Builder нормализует допустимый язык и регион, to
 
 **Correct answer: A — IllformedLocaleException**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 Locale.Builder API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.Builder.html)
 
 ### Explanation (English)
-Builder validates well-formed language subtags; digits alone are invalid.
+setLanguage validates the language subtag immediately; a digits-only string does not satisfy the alphabetic language syntax. The exact exception is IllformedLocaleException. B assumes validation is delayed or skipped; C names the wrong exception; D confuses runtime validation with compilation.
 
 ### Пояснение (Русский)
-Builder проверяет корректность языкового под-тега; одни цифры недопустимы.
+setLanguage сразу проверяет под-тег языка; строка только из цифр не соответствует буквенной форме. Точный тип — IllformedLocaleException. B предполагает отложенную или отсутствующую проверку; C называет другой тип; D путает runtime-проверку с компиляцией.
 
 **Verification expectation:** "" then IllformedLocaleException.
 
@@ -1030,13 +1030,13 @@ Builder проверяет корректность языкового под-т
 
 **Correct answer: B — true**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L1 · **Reference:** Java SE 25 Locale API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html)
 
 ### Explanation (English)
-ROOT is language-neutral with empty language, country and variant.
+ROOT is a locale with empty language, region and variant. getLanguage returns the empty String and isEmpty returns true. A ignores the valid API; C assumes a named language; D assumes a null language rather than an empty string.
 
 ### Пояснение (Русский)
-ROOT нейтрален к языку, имеет пустые language, country и variant.
+ROOT — локаль с пустыми языком, регионом и вариантом. getLanguage возвращает пустой String, isEmpty — true. A игнорирует API; C предполагает заданный язык; D предполагает null вместо пустой строки.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1046,13 +1046,13 @@ ROOT нейтрален к языку, имеет пустые language, country
 
 **Correct answer: C — English**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 Locale API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html)
 
 ### Explanation (English)
-getDisplayLanguage returns a localized display name, not the language code.
+getDisplayLanguage returns the human-readable language name in the supplied display locale, US English. The result is English. A names the region code; B the country display name; D the raw language code from getLanguage.
 
 ### Пояснение (Русский)
-getDisplayLanguage возвращает локализованное название языка, не код.
+getDisplayLanguage возвращает человекочитаемое название языка в указанной display-локали, US English. Результат English. A — код региона; B — отображаемое имя страны; D — код языка из getLanguage.
 
 **Verification expectation:** "English"; normal completion.
 
@@ -1062,13 +1062,13 @@ getDisplayLanguage возвращает локализованное назва�
 
 **Correct answer: D — value**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 ResourceBundle API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html)
 
 ### Explanation (English)
-getString resolves the key and returns its String value.
+ListResourceBundle supplies an object table with key mapped to value. getString looks up key and casts its value to String, then print outputs value. A repeats the key instead of value; B assumes absence; C predicts a missing-resource failure despite the existing key.
 
 ### Пояснение (Русский)
-getString разрешает ключ и возвращает строковое значение.
+ListResourceBundle предоставляет таблицу объектов: key отображается в value. getString ищет key и приводит значение к String, print выводит value. A повторяет ключ вместо значения; B предполагает отсутствие; C предсказывает ошибку отсутствующего ресурса при существующем ключе.
 
 **Verification expectation:** "value"; normal completion.
 
@@ -1078,13 +1078,13 @@ getString разрешает ключ и возвращает строковое
 
 **Correct answer: D — MissingResourceException**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 ResourceBundle API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html)
 
 ### Explanation (English)
-Missing keys are searched through parents; if absent, getString throws.
+getString delegates to resource lookup, which searches the current bundle and any parent chain. The requested missing key exists nowhere in this fixture, so MissingResourceException is thrown. A assumes null return; B assumes silent success; C incorrectly treats an unchecked exception as a required declaration.
 
 ### Пояснение (Русский)
-Отсутствующие ключи ищутся у родителей; при отсутствии getString выбрасывает исключение.
+getString использует поиск ресурса в текущем bundle и цепочке родителей. Ключ missing нигде не существует в примере, возникает MissingResourceException. A предполагает null; B — молчаливый успех; C ошибочно требует объявления unchecked exception.
 
 **Verification expectation:** "" then MissingResourceException.
 
@@ -1094,13 +1094,13 @@ Missing keys are searched through parents; if absent, getString throws.
 
 **Correct answer: A — ClassCastException**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** Java SE 25 ResourceBundle API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html)
 
 ### Explanation (English)
-getString casts the stored object to String; an Integer value causes ClassCastException.
+getObject would retrieve the boxed Integer 7. getString instead casts the retrieved object to String, so ClassCastException occurs. B assumes automatic conversion to text; C assumes absence; D mistakes the runtime cast for a compile error.
 
 ### Пояснение (Русский)
-getString приводит сохранённый объект к String; Integer вызывает ClassCastException.
+getObject получил бы boxed Integer 7. getString приводит полученный объект к String, поэтому возникает ClassCastException. B предполагает автоматическое преобразование в текст; C предполагает отсутствие; D путает runtime cast с ошибкой компиляции.
 
 **Verification expectation:** "" then ClassCastException.
 
@@ -1110,12 +1110,12 @@ getString приводит сохранённый объект к String; Intege
 
 **Correct answer: B, D — The output is CP.; The parent can supply a key absent from the child.**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L4 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** Java SE 25 ResourceBundle API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html)
 
 ### Explanation (English)
-The child resolves child=C locally; base is absent locally and resolves to P via the parent. MissingResourceException occurs only if the key is absent throughout the lookup chain.
+The child contains child=C and has parent p with base=P. The first lookup resolves locally; the second searches the parent because base is absent locally. Concatenation yields CP. B,D true; A ignores parent lookup; C assumes immediate failure; E denies the specified inheritance of resource values.
 
 ### Пояснение (Русский)
-Дочерний bundle разрешает child=C локально; base отсутствует локально и берётся из родителя как P. MissingResourceException возникает, только если ключ отсутствует во всей цепочке.
+Дочерний bundle содержит child=C и имеет родителя p с base=P. Первый поиск локальный; второй обращается к родителю, поскольку base отсутствует локально. Конкатенация даёт CP. B,D верны; A игнорирует родителя; C предполагает немедленную ошибку; E отрицает предусмотренное наследование значений.
 
 **Verification expectation:** "CP"; normal completion.

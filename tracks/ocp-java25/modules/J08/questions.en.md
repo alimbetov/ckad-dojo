@@ -1035,7 +1035,7 @@ ZoneId.of("Not/A_Real_Zone");
 - A. `Compilation fails`
 - B. `ZoneRulesException`
 - C. `No output`
-- D. `DateTimeException only`
+- D. `IllegalArgumentException`
 
 ---
 
