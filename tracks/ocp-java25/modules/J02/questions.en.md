@@ -55,7 +55,7 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=switch(1){case 1->{int a=2;}default->0;};System.out.print(x);
 ```
 
-- A. `IllegalStateException`
+- A. `The block implicitly supplies its final local variable as the result`
 - B. `Compilation fails`
 - C. `2`
 - D. `0`
@@ -70,7 +70,7 @@ What is the result of compiling and executing the following code? (Select one.)
 int n=1;int x=switch(n){case 1:yield 10;case 2:yield 20;};System.out.print(x);
 ```
 
-- A. `0`
+- A. `The switch expression compiles because n has the known value 1`
 - B. `20`
 - C. `10`
 - D. `Compilation fails`
@@ -115,7 +115,7 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=switch(1){case 1->2;default:yield 3;};System.out.print(x);
 ```
 
-- A. `0`
+- A. `Mixing rule styles is legal when each branch supplies a result`
 - B. `Compilation fails`
 - C. `2`
 - D. `3`
@@ -192,7 +192,7 @@ final int a=1,b=1+0;switch(1){case a:break;case b:break;}
 
 - A. `ArithmeticException`
 - B. `MatchException`
-- C. `No output`
+- C. `Distinct constant variable names make the labels valid`
 - D. `Compilation fails`
 
 ---
@@ -208,7 +208,7 @@ int a=1;switch(1){case a:System.out.print("A");break;default:break;}
 - A. `MatchException`
 - B. `Compilation fails`
 - C. `A`
-- D. `No output`
+- D. `a is a valid constant because it is effectively final`
 
 ---
 
@@ -222,7 +222,7 @@ byte b=1;switch(b){case 128:break;default:System.out.print("D");}
 
 - A. `D`
 - B. `No output`
-- C. `ArithmeticException`
+- C. `The case is accepted because an unreachable label need not be type-compatible`
 - D. `Compilation fails`
 
 ---
@@ -235,7 +235,7 @@ What is the result of compiling and executing the following code? (Select one.)
 switch(1){case 1->2+3;default->System.out.print("D");}
 ```
 
-- A. `No output`
+- A. `The statement compiles and discards the arithmetic result`
 - B. `Compilation fails`
 - C. `5`
 - D. `D`
@@ -252,7 +252,7 @@ int x=switch(1){case 1->{break;}default->2;};System.out.print(x);
 
 - A. `0`
 - B. `2`
-- C. `No output`
+- C. `break exits the expression without requiring a result`
 - D. `Compilation fails`
 
 ---
@@ -357,7 +357,7 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="abc";if(!(o instanceof String s))System.out.print("N");System.out.print(s);
 ```
 
-- A. `NullPointerException`
+- A. `The variable s is in scope because the compiler knows o contains a String`
 - B. `Compilation fails`
 - C. `abc`
 - D. `Nabc`
@@ -510,7 +510,7 @@ Object o="a";int x=switch(o){case String s when false->1;case String s->2;defaul
 
 - A. `1`
 - B. `Compilation fails`
-- C. `3`
+- C. `A constant-false guard is legal if the next case covers its type`
 - D. `2`
 
 ---
@@ -660,7 +660,7 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x,int y){}Object o=new P(1,2);if(o instanceof P(int a))System.out.print(a);
 ```
 
-- A. `No output`
+- A. `Missing component patterns are implicitly ignored`
 - B. `1`
 - C. `Compilation fails`
 - D. `2`
@@ -676,7 +676,7 @@ record P(int x,int y){}Object o=new P(1,2);if(o instanceof P(int a,int a))System
 ```
 
 - A. `1`
-- B. `3`
+- B. `The repeated variable name requires both component values to be equal`
 - C. `2`
 - D. `Compilation fails`
 
@@ -782,7 +782,7 @@ while(false){System.out.print("X");}System.out.print("Y");
 
 - A. `Compilation fails`
 - B. `Y`
-- C. `No output`
+- C. `The compiler removes the unreachable loop and accepts the source`
 - D. `XY`
 
 ---
@@ -934,7 +934,7 @@ block:{continue block;}
 - A. `IllegalStateException`
 - B. `Compilation fails`
 - C. `No output`
-- D. `Infinite loop`
+- D. `A labeled continue may target any enclosing labeled statement`
 
 ---
 
@@ -1055,7 +1055,7 @@ int n;boolean b=true;while(true){if(b)break;n=5;break;}System.out.print(n);
 - A. `Infinite loop`
 - B. `Compilation fails`
 - C. `5`
-- D. `0`
+- D. `The final read is legal because while(true) executes at least once`
 
 ---
 
@@ -1082,7 +1082,7 @@ What is the result of compiling and executing the following code? (Select one.)
 final int n;for(int i=0;i<2;i++){n=i;System.out.print(n);}
 ```
 
-- A. `1`
+- A. `The assignment is valid because n is assigned only once per iteration`
 - B. `01`
 - C. `Compilation fails`
 - D. `0`
@@ -1160,7 +1160,7 @@ boolean b=true;int x=switch(b){case true->1;case false->0;};System.out.print(x);
 ```
 
 - A. `MatchException`
-- B. `0`
+- B. `Listing true and false makes a boolean switch legal without preview`
 - C. `1`
 - D. `Compilation fails`
 

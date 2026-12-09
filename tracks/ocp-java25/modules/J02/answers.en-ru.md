@@ -57,10 +57,10 @@ The case 1 block declares local a=2; yield a*3 supplies the switch expression va
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 15.28.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1)
 
 ### Explanation (English)
-A switch-expression rule block cannot complete normally without a value. Local declaration int a=2 is not yield and leaves a normal exit. B correct; A predicts runtime; C assumes implicit last-expression result; D treats default as repairing a different invalid rule. Add yield a.
+A switch-expression rule block cannot complete normally without a value. Local declaration int a=2 is not yield and leaves a normal exit. B correct; A invents an implicit block result; C assumes implicit last-expression result; D treats default as repairing a different invalid rule. Add yield a.
 
 ### Пояснение (Русский)
-Блок switch expression не может нормально завершиться без значения. int a=2 — не yield и оставляет нормальный выход. B верно; A предсказывает runtime; C предполагает неявный результат последнего выражения; D считает default исправлением другого правила. Добавьте yield a.
+Блок switch expression не может нормально завершиться без значения. int a=2 — не yield и оставляет нормальный выход. B верно; A придумывает неявный результат блока; C предполагает неявный результат последнего выражения; D считает default исправлением другого правила. Добавьте yield a.
 
 **Verification expectation:** Compilation failure.
 
@@ -73,10 +73,10 @@ A switch-expression rule block cannot complete normally without a value. Local d
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 14.11.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1)
 
 ### Explanation (English)
-Switch expressions require exhaustive coverage. Cases 1 and 2 cannot cover int; the initializer n=1 does not relax that rule. D correct; A invents default zero; B,C assume execution before source checking. Add default->0 or the equivalent colon group.
+Switch expressions require exhaustive coverage. Cases 1 and 2 cannot cover int; the initializer n=1 does not relax that rule. D correct; A incorrectly uses the initializer to establish exhaustiveness; B,C assume execution before source checking. Add default->0 or the equivalent colon group.
 
 ### Пояснение (Русский)
-Switch expression требует exhaustiveness. Cases 1 и 2 не покрывают int; инициализатор n=1 не ослабляет правило. D верно; A придумывает default 0; B,C предполагают выполнение до проверки исходника. Добавьте default->0 либо эквивалентную colon group.
+Switch expression требует exhaustiveness. Cases 1 и 2 не покрывают int; инициализатор n=1 не ослабляет правило. D верно; A ошибочно использует инициализатор для exhaustiveness; B,C предполагают выполнение до проверки исходника. Добавьте default->0 либо эквивалентную colon group.
 
 **Verification expectation:** Compilation failure.
 
@@ -121,10 +121,10 @@ Selector вычисляется один раз как 2. Case 2 увеличи�
 **Difficulty:** L2 · **Topic:** switch · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-A switch block uses either rules or labeled statement groups, not a mixture. The case uses ->, while default uses colon, so B. A,C,D predict outputs from invalid syntax. Change default to default->3.
+A switch block uses either rules or labeled statement groups, not a mixture. The case uses ->, while default uses colon, so B. A ignores the uniform block grammar; C,D predict outputs from invalid syntax. Change default to default->3.
 
 ### Пояснение (Русский)
-Switch block использует либо rules, либо labeled statement groups, не смесь. Case со стрелкой, default с двоеточием, поэтому B. A,C,D предсказывают вывод недопустимого синтаксиса. Замените default на default->3.
+Switch block использует либо rules, либо labeled statement groups, не смесь. Case со стрелкой, default с двоеточием, поэтому B. A игнорирует единую грамматику блока; C,D предсказывают вывод недопустимого синтаксиса. Замените default на default->3.
 
 **Verification expectation:** Compilation failure.
 
@@ -201,10 +201,10 @@ Integer — допустимый традиционный selector, но null б
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-Both final int constant expressions evaluate to 1. Duplicate case values are forbidden regardless of distinct names. D correct; A,B predict runtime exceptions; C assumes duplicate labels accepted. Changing b to 2 removes the collision.
+Both final int constant expressions evaluate to 1. Duplicate case values are forbidden regardless of distinct names. D correct; A,B predict runtime exceptions; C confuses different names with different constant values. Changing b to 2 removes the collision.
 
 ### Пояснение (Русский)
-Обе final int константы равны 1. Повтор case value запрещён независимо от разных имён. D верно; A,B предсказывают runtime; C считает дубли допустимыми. Замена b на 2 устраняет конфликт.
+Обе final int константы равны 1. Повтор case value запрещён независимо от разных имён. D верно; A,B предсказывают runtime; C путает разные имена и разные значения констант. Замена b на 2 устраняет конфликт.
 
 **Verification expectation:** Compilation failure.
 
@@ -217,10 +217,10 @@ Both final int constant expressions evaluate to 1. Duplicate case values are for
 **Difficulty:** L2 · **Topic:** switch · **JLS / JEP:** 15.29 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29)
 
 ### Explanation (English)
-a is non-final and therefore not a constant variable, even if effectively final. A numeric case label requires a compatible constant expression. B correct; A,C,D assume execution. Declare final int a=1 to make it constant.
+a is non-final and therefore not a constant variable, even if effectively final. A numeric case label requires a compatible constant expression. B correct; A,C assume execution; D confuses effectively final with a constant variable. Declare final int a=1 to make it constant.
 
 ### Пояснение (Русский)
-a не final, значит не constant variable, даже если effectively final. Числовой case требует совместимое constant expression. B верно; A,C,D предполагают выполнение. final int a=1 делает её константой.
+a не final, значит не constant variable, даже если effectively final. Числовой case требует совместимое constant expression. B верно; A,C предполагают выполнение; D путает effectively final с constant variable. final int a=1 делает её константой.
 
 **Verification expectation:** Compilation failure.
 
@@ -233,10 +233,10 @@ a не final, значит не constant variable, даже если effectively
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-The constant 128 cannot be assigned to byte using constant narrowing. The case label must be compatible with the selector type, so D. A,B assume unreachable label accepted; C predicts arithmetic failure. Widen the selector to int or change the constant.
+The constant 128 cannot be assigned to byte using constant narrowing. The case label must be compatible with the selector type, so D. A,B assume unreachable label accepted; C wrongly exempts unreachable case constants from compatibility checks. Widen the selector to int or change the constant.
 
 ### Пояснение (Русский)
-Константа 128 не представима в byte при constant narrowing. Case label должна быть совместима с selector, D. A,B предполагают принятие недостижимой метки; C предсказывает arithmetic failure. Расширьте selector до int или измените константу.
+Константа 128 не представима в byte при constant narrowing. Case label должна быть совместима с selector, D. A,B предполагают принятие недостижимой метки; C ошибочно исключает недостижимые case constants из проверки совместимости. Расширьте selector до int или измените константу.
 
 **Verification expectation:** Compilation failure.
 
@@ -377,10 +377,10 @@ If the negated match is true, throw prevents normal completion of that path. Rea
 **Difficulty:** L3 · **Topic:** pattern · **JLS / JEP:** 6.3.2.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2)
 
 ### Explanation (English)
-The nonmatching path prints N and can complete normally, so reaching later print does not establish a match. s is out of scope there; B. A predicts null dereference; C relies on the actual initializer; D assumes both prints run. Replacing the first print with throw establishes scope.
+The nonmatching path prints N and can complete normally, so reaching later print does not establish a match. s is out of scope there; B. A incorrectly uses the initializer's runtime type to establish scope; C relies on the actual initializer; D assumes both prints run. Replacing the first print with throw establishes scope.
 
 ### Пояснение (Русский)
-Путь без match печатает N и может завершиться нормально, поэтому достижение следующего print не гарантирует match. s вне scope, B. A предсказывает dereference; C опирается на инициализатор; D считает оба print выполняемыми. Замена первого print на throw устанавливает scope.
+Путь без match печатает N и может завершиться нормально, поэтому достижение следующего print не гарантирует match. s вне scope, B. A ошибочно использует runtime type инициализатора для scope; C опирается на инициализатор; D считает оба print выполняемыми. Замена первого print на throw устанавливает scope.
 
 **Verification expectation:** Compilation failure.
 
@@ -537,10 +537,10 @@ Guard с constant expression true рассматривается как unguarde
 **Difficulty:** L3 · **Topic:** pattern · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-A guard with constant expression false is specifically forbidden. The compiler does not simply skip it. B correct; A assumes first guard succeeds; C,D assume runtime selection after invalid declaration. A nonconstant false-at-runtime guard is different.
+A guard with constant expression false is specifically forbidden. The compiler does not simply skip it. B correct; A assumes first guard succeeds; C invents an exception for a following total type case; D assumes runtime selection. A nonconstant false-at-runtime guard is different.
 
 ### Пояснение (Русский)
-Guard с constant expression false прямо запрещён. Компилятор не просто пропускает его. B верно; A считает первый guard истинным; C,D предполагают runtime selection после invalid declaration. Неконстантный guard, ложный при выполнении, отличается.
+Guard с constant expression false прямо запрещён. Компилятор не просто пропускает его. B верно; A считает первый guard истинным; C придумывает исключение при следующем total type case; D предполагает runtime selection. Неконстантный guard, ложный при выполнении, отличается.
 
 **Verification expectation:** Compilation failure.
 
@@ -697,10 +697,10 @@ Outer R matches, but its p component is null. No record pattern matches null, so
 **Difficulty:** L2 · **Topic:** record · **JLS / JEP:** 14.30.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1)
 
 ### Explanation (English)
-P has two components, but the record pattern contains only one. The arity mismatch is a source error. C correct; A,B,D assume partial positional matching is legal. Use P(int a,_) in standard Java 25 to ignore the second component.
+P has two components, but the record pattern contains only one. The arity mismatch is a source error. C correct; A invents implicit ignored patterns; B,D assume partial positional matching is legal. Use P(int a,_) in standard Java 25 to ignore the second component.
 
 ### Пояснение (Русский)
-P имеет два компонента, pattern содержит один. Несовпадение arity — ошибка исходника. C верно; A,B,D считают частичный positional match допустимым. P(int a,_) в standard Java 25 игнорирует второй компонент.
+P имеет два компонента, pattern содержит один. Несовпадение arity — ошибка исходника. C верно; A придумывает неявные ignored patterns; B,D считают частичный positional match допустимым. P(int a,_) в standard Java 25 игнорирует второй компонент.
 
 **Verification expectation:** Compilation failure.
 
@@ -713,10 +713,10 @@ P имеет два компонента, pattern содержит один. Н�
 **Difficulty:** L2 · **Topic:** record · **JLS / JEP:** 6.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4)
 
 ### Explanation (English)
-Both nested patterns declare variable a in overlapping scope. Duplicate declaration is forbidden; repeating a does not constrain equality of components. D correct; A,B,C assume execution. Rename the second variable and compare explicitly in a guard or condition.
+Both nested patterns declare variable a in overlapping scope. Duplicate declaration is forbidden; repeating a does not constrain equality of components. D correct; A,C assume execution; B confuses a variable declaration with an equality constraint. Rename the second variable and compare explicitly in a guard or condition.
 
 ### Пояснение (Русский)
-Оба вложенных pattern объявляют a в пересекающемся scope. Повтор объявления запрещён; повтор a не проверяет равенство компонентов. D верно; A,B,C предполагают выполнение. Переименуйте вторую переменную и сравните явно в guard или условии.
+Оба вложенных pattern объявляют a в пересекающемся scope. Повтор объявления запрещён; повтор a не проверяет равенство компонентов. D верно; A,C предполагают выполнение; B путает объявление переменной с ограничением равенства. Переименуйте вторую переменную и сравните явно в guard или условии.
 
 **Verification expectation:** Compilation failure.
 
@@ -825,10 +825,10 @@ Reachability специально допускает тело if(false) несм
 **Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.22 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22)
 
 ### Explanation (English)
-The constant false while condition makes its body unreachable by JLS reachability rules. Compilation fails before either print. A correct; B describes a nonconstant false condition; C,D assume execution of invalid source.
+The constant false while condition makes its body unreachable by JLS reachability rules. Compilation fails before either print. A correct; B describes a nonconstant false condition; C assumes dead-code elimination precedes source validity checking; D assumes execution.
 
 ### Пояснение (Русский)
-Константное false в while делает тело unreachable по JLS. Ошибка компиляции до обоих print. A верно; B описывает неконстантное false; C,D предполагают выполнение invalid source.
+Константное false в while делает тело unreachable по JLS. Ошибка компиляции до обоих print. A верно; B описывает неконстантное false; C считает dead-code elimination предшествующим проверке исходника; D предполагает выполнение.
 
 **Verification expectation:** Compilation failure.
 
@@ -985,10 +985,10 @@ Labeled break может выйти из любого enclosing statement с м�
 **Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.16 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16)
 
 ### Explanation (English)
-A labeled continue must target an enclosing iteration statement. The label here belongs to a plain block, so B compile failure. A predicts runtime; C,D assume an executable jump. break block would be legal.
+A labeled continue must target an enclosing iteration statement. The label here belongs to a plain block, so B compile failure. A predicts runtime; C assumes execution; D confuses labeled continue with labeled break. break block would be legal.
 
 ### Пояснение (Русский)
-Labeled continue должен нацеливаться на enclosing iteration statement. Здесь метка обычного блока, B ошибка компиляции. A предсказывает runtime; C,D предполагают выполняемый переход. break block был бы допустим.
+Labeled continue должен нацеливаться на enclosing iteration statement. Здесь метка обычного блока, B ошибка компиляции. A предсказывает runtime; C предполагает выполнение; D путает labeled continue с labeled break. break block был бы допустим.
 
 **Verification expectation:** Compilation failure.
 
@@ -1113,10 +1113,10 @@ do выполняет тело хотя бы раз; n=3 предшествуе�
 **Difficulty:** L4 · **Topic:** flow · **JLS / JEP:** 16.2.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.10)
 
 ### Explanation (English)
-Even with while(true), an exiting break may be reached before n=5. Since b is nonconstant, DA must consider that break path, so the final read fails. B correct; A ignores both breaks; C assumes second path always runs; D invents local zero.
+Even with while(true), an exiting break may be reached before n=5. Since b is nonconstant, DA must consider that break path, so the final read fails. B correct; A ignores both breaks; C assumes second path always runs; D overlooks the unassigned break path despite guaranteed loop entry.
 
 ### Пояснение (Русский)
-Даже в while(true) break может достигаться до n=5. b неконстантна, DA учитывает этот break path, поэтому финальное чтение не компилируется. B верно; A игнорирует break; C считает второй путь обязательным; D придумывает local zero.
+Даже в while(true) break может достигаться до n=5. b неконстантна, DA учитывает этот break path, поэтому финальное чтение не компилируется. B верно; A игнорирует break; C считает второй путь обязательным; D игнорирует break path без присваивания несмотря на гарантированный вход в цикл.
 
 **Verification expectation:** Compilation failure.
 
@@ -1145,10 +1145,10 @@ Blank final local definitely unassigned до каждой взаимоисклю
 **Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 16.2.12 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.12)
 
 ### Explanation (English)
-Assignment to a blank final requires definite unassignment at that point. A repeated loop body cannot establish that property on subsequent iterations. C correct; A,B,D assume runtime despite invalid assignment. Declare final int n=i inside the loop for a fresh variable each iteration.
+Assignment to a blank final requires definite unassignment at that point. A repeated loop body cannot establish that property on subsequent iterations. C correct; A ignores that the same blank final is shared across iterations; B,D assume runtime. Declare final int n=i inside the loop for a fresh variable each iteration.
 
 ### Пояснение (Русский)
-Запись blank final требует definite unassignment в точке записи. Повторяемое тело цикла не гарантирует это свойство на следующих итерациях. C верно; A,B,D предполагают runtime несмотря на invalid assignment. final int n=i внутри тела создаст новую переменную каждой итерации.
+Запись blank final требует definite unassignment в точке записи. Повторяемое тело цикла не гарантирует это свойство на следующих итерациях. C верно; A игнорирует, что один blank final используется между итерациями; B,D предполагают runtime. final int n=i внутри тела создаст новую переменную каждой итерации.
 
 **Verification expectation:** Compilation failure.
 
@@ -1225,10 +1225,10 @@ In Java 25, generalized primitive top-level instanceof patterns require preview.
 **Difficulty:** L3 · **Topic:** version · **JLS / JEP:** JEP507 (https://openjdk.org/jeps/507)
 
 ### Explanation (English)
-Primitive boolean switch is part of the generalized preview feature, not standard Java 25. Both true/false cases do not fix the unsupported selector type. D correct; A predicts runtime no-match; B,C assume execution. A normal if/else or ternary is standard.
+Primitive boolean switch is part of the generalized preview feature, not standard Java 25. Both true/false cases do not fix the unsupported selector type. D correct; A predicts runtime no-match; B confuses exhaustive coverage with allowed selector types; C assumes execution. A normal if/else or ternary is standard.
 
 ### Пояснение (Русский)
-Primitive boolean switch — часть generalized preview, не standard Java 25. Cases true/false не исправляют неподдерживаемый selector. D верно; A предсказывает runtime no-match; B,C предполагают выполнение. Обычные if/else или ternary стандартны.
+Primitive boolean switch — часть generalized preview, не standard Java 25. Cases true/false не исправляют неподдерживаемый selector. D верно; A предсказывает runtime no-match; B путает exhaustive coverage с допустимыми selector types; C предполагает выполнение. Обычные if/else или ternary стандартны.
 
 **Verification expectation:** Compilation failure.
 
