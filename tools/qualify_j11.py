@@ -16,6 +16,7 @@ for i in range(1,len(qb),2):
     opts=dict(re.findall(r"^- ([A-F])\. `(.*)`$",qb[i+1],re.M))
     key=re.search(r"\*\*Correct answer: ([A-F](?:, [A-F])*) — (.*?)\*\*",ab[i+1])
     if not key or "; ".join(opts[k] for k in key[1].split(", "))!=key[2] or "### Explanation (English)" not in ab[i+1] or "### Пояснение (Русский)" not in ab[i+1]: sys.exit("Key mismatch "+qb[i])
+if sum(len(re.search(r'\*\*Correct answer: ([A-F](?:, [A-F])*) —',ab[i+1]).group(1).split(', '))>1 for i in range(1,len(ab),2))!=8: sys.exit('Multi-select inventory mismatch')
 results=[]
 for c in cases:
     with tempfile.TemporaryDirectory() as d:

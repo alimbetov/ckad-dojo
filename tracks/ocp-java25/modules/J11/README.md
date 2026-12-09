@@ -25,3 +25,5 @@ RU: Connection, Statement и ResultSet — AutoCloseable. PreparedStatement на
 [Questions](questions.en.md) · [Answers](answers.en-ru.md) · [JLS 7](https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html) · [ServiceLoader](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html) · [Tools](https://docs.oracle.com/en/java/javase/25/docs/specs/man/index.html) · [java.sql](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/module-summary.html)
 
 Status: AUTHORED; JDK25 CI and independent review pending.
+
+Exam hardening: 8 multiple-answer items per module; question commands do not disclose expected compile/launch success. Successor CI and independent content review pending.

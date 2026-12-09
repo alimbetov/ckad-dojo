@@ -1,6 +1,6 @@
 # J12 — 80 English questions
 
-Fresh isolated JDK25 workspace. Standard mode, no preview. Commands are part of each question; for version comparisons evaluate both compilation commands independently. Select one answer.
+Fresh isolated JDK25 workspace. Standard mode, no preview. Commands are part of each question; for version comparisons evaluate both compilation commands independently. 72 single-answer and 8 multi-select; follow the individual instructions.
 
 ## OCP25-J12-001
 
@@ -23,9 +23,8 @@ int _=1;System.out.print("D");
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 25 compiles.`
@@ -56,9 +55,8 @@ try{throw new RuntimeException();}catch(RuntimeException _){System.out.print("C"
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Neither standard release compiles.`
@@ -89,9 +87,8 @@ BiFunction<Integer,Integer,Integer> f=(_,b)->b+1;System.out.print(f.apply(3,4));
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 21 compiles.`
@@ -123,9 +120,8 @@ Object o=new P(1,2);if(o instanceof P(int x,_))System.out.print(x);
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Both releases compile.`
@@ -137,7 +133,7 @@ java -cp out Test
 
 ## OCP25-J12-005
 
-Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)
+Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.
 
 ```java
 import java.util.*;
@@ -156,14 +152,15 @@ int _=1;System.out.print(_);
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
-- A. `Both releases compile.`
-- B. `Only release 21 compiles.`
-- C. `Only release 25 compiles.`
-- D. `Neither standard release compiles.`
+- A. `Neither standard release compiles.`
+- B. `Java 25 allows reading _ as an ordinary local.`
+- C. `Java 25 allows declaring an unnamed local but not referencing it.`
+- D. `Java 21 without preview accepts the unnamed declaration.`
+- E. `The code must print 1 on Java 25.`
 
 ---
 
@@ -189,9 +186,8 @@ Object o=new P(1,2);if(o instanceof P(int a,int b))System.out.print(a+b);
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Both releases compile.`
@@ -222,9 +218,8 @@ Object o="x";System.out.print(switch(o){case String s when s.length()==1->1;defa
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Neither standard release compiles.`
@@ -255,9 +250,8 @@ var a=new ArrayList<>(List.of(1,2));a.addFirst(0);System.out.print(a);
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 25 compiles.`
@@ -288,9 +282,8 @@ var t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual());
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 25 compiles.`
@@ -321,9 +314,8 @@ System.out.print(Stream.of(2,3).gather(Gatherers.scan(()->1,(a,b)->a*b)).toList(
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Both releases compile.`
@@ -354,9 +346,8 @@ System.out.print(Stream.of(2,3,4).gather(Gatherers.windowFixed(2)).count());
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 25 compiles.`
@@ -368,7 +359,7 @@ java -cp out Test
 
 ## OCP25-J12-012
 
-Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)
+Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.
 
 ```java
 import java.util.*;
@@ -388,15 +379,15 @@ ScopedValue.where(K,3).run(()->System.out.print(K.get()*2));
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
-- A. `Neither standard release compiles.`
-- B. `Only release 25 compiles.`
-- C. `Both releases compile.`
-- D. `Only release 21 compiles.`
+- A. `The binding is shared globally forever.`
+- B. `The output under Java 25 is 6.`
+- C. `The code requires preview in Java 25.`
+- D. `Only release 25 compiles.`
+- E. `ScopedValue is final in standard Java 21.`
 
 ---
 
@@ -422,9 +413,8 @@ new B();
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Neither standard release compiles.`
@@ -456,9 +446,8 @@ System.out.print(new B().n);
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 21 compiles.`
@@ -470,7 +459,7 @@ java -cp out Test
 
 ## OCP25-J12-015
 
-Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)
+Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.
 
 ```java
 import java.util.*;
@@ -490,14 +479,15 @@ new B();
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
-- A. `Both releases compile.`
-- B. `Only release 21 compiles.`
-- C. `Only release 25 compiles.`
-- D. `Neither standard release compiles.`
+- A. `Neither standard release compiles.`
+- B. `Any own field can be assigned before super in Java 25.`
+- C. `A declaration initializer makes this early assignment illegal.`
+- D. `Java 21 allows the constructor prologue.`
+- E. `The code prints 2.`
 
 ---
 
@@ -522,8 +512,8 @@ long x=2;System.out.print(switch(x){case 2L->1;default->0;});
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Neither standard release compiles.`
@@ -554,8 +544,8 @@ int x=3;if(x instanceof int n)System.out.print(n);
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Neither standard release compiles.`
@@ -586,8 +576,8 @@ String s="A";System.out.print(STR."Value: \{s}");
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 25 compiles.`
@@ -607,9 +597,8 @@ class Test {public static void main(String[] a){System.out.print(List.of(4).getF
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Only release 21 compiles.`
@@ -628,9 +617,8 @@ void main(){System.out.print("OK");}
 ```
 
 ```sh
-javac --release 21 -encoding UTF-8 -d out Test.java
-javac --release 25 -encoding UTF-8 -d out Test.java
-java -cp out Test
+javac --release 21 -encoding UTF-8 -d out21 Test.java
+javac --release 25 -encoding UTF-8 -d out25 Test.java
 ```
 
 - A. `Both releases compile.`
@@ -642,7 +630,7 @@ java -cp out Test
 
 ## OCP25-J12-021
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 void main(){System.out.print(List.of(1,2).size());}
@@ -662,7 +650,7 @@ java -cp out Test
 
 ## OCP25-J12-022
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 int n=3; void main(){System.out.print(n+1);}
@@ -682,7 +670,7 @@ java -cp out Test
 
 ## OCP25-J12-023
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 int twice(int x){return x*2;} void main(){System.out.print(twice(3));}
@@ -702,7 +690,7 @@ java -cp out Test
 
 ## OCP25-J12-024
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 void main(){IO.println("A");}
@@ -722,7 +710,7 @@ java -cp out Test
 
 ## OCP25-J12-025
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 private void main(){System.out.print("A");}
@@ -730,6 +718,7 @@ private void main(){System.out.print("A");}
 
 ```sh
 javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
 - A. `Compilation succeeds; launch fails`
@@ -741,7 +730,7 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 
 ## OCP25-J12-026
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 void f(){}
@@ -749,6 +738,7 @@ void f(){}
 
 ```sh
 javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
 - A. `Compilation succeeds; launch fails`
@@ -760,7 +750,7 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 
 ## OCP25-J12-027
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {private void main(){System.out.print("A");}}
@@ -780,7 +770,7 @@ java -cp out Test
 
 ## OCP25-J12-028
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {protected static void main(){System.out.print("A");}}
@@ -800,7 +790,7 @@ java -cp out Test
 
 ## OCP25-J12-029
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {void main(String[] args){System.out.print(args.length);}}
@@ -820,7 +810,7 @@ java -cp out Test
 
 ## OCP25-J12-030
 
-What happens with the shown commands on JDK 25? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 ```java
 class Test {void main(){System.out.print("N");} static void main(String... args){System.out.print("A");}}
@@ -831,16 +821,17 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Compilation fails`
-- B. `Compilation succeeds; launch fails`
-- C. `Output: A`
-- D. `Output: N`
+- A. `The output is A.`
+- B. `A no-argument instance main always wins.`
+- C. `A String[] candidate has priority over a no-argument candidate.`
+- D. `Varargs is not eligible as a main signature.`
+- E. `The code fails compilation.`
 
 ---
 
 ## OCP25-J12-031
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {Test(int x){} void main(){System.out.print("A");}}
@@ -860,7 +851,7 @@ java -cp out Test
 
 ## OCP25-J12-032
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {private Test(){} static void main(){System.out.print("S");}}
@@ -880,7 +871,7 @@ java -cp out Test
 
 ## OCP25-J12-033
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {private Test(){} void main(){System.out.print("I");}}
@@ -900,7 +891,7 @@ java -cp out Test
 
 ## OCP25-J12-034
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {int main(){return 1;}}
@@ -920,7 +911,7 @@ java -cp out Test
 
 ## OCP25-J12-035
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import module java.base;
@@ -941,7 +932,7 @@ java -cp out Test
 
 ## OCP25-J12-036
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import module java.sql;
@@ -962,7 +953,7 @@ java -cp out Test
 
 ## OCP25-J12-037
 
-What happens with the shown commands on JDK 25? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 ```java
 import module java.base; import module java.sql;
@@ -971,18 +962,20 @@ class Test {static void main(){Date d=null;}}
 
 ```sh
 javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
-- A. `Compilation succeeds; launch fails`
-- B. `Output: null`
-- C. `Output: 0`
-- D. `Compilation fails`
+- A. `Both imported modules make a public Date type available.`
+- B. `The compiler automatically chooses java.util.Date.`
+- C. `An ambiguous type name is resolved at runtime.`
+- D. `Compilation fails.`
+- E. `The compiler selects the most recently imported module.`
 
 ---
 
 ## OCP25-J12-038
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import module java.base; import module java.sql; import java.sql.Date;
@@ -1003,7 +996,7 @@ java -cp out Test
 
 ## OCP25-J12-039
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import module java.base; import module java.sql;
@@ -1024,7 +1017,7 @@ java -cp out Test
 
 ## OCP25-J12-040
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 class Test {static void main(){System.out.print(List.of(1));}}
@@ -1032,6 +1025,7 @@ class Test {static void main(){System.out.print(List.of(1));}}
 
 ```sh
 javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
 - A. `Compilation succeeds; launch fails`
@@ -1043,7 +1037,7 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 
 ## OCP25-J12-041
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1075,7 +1069,7 @@ java -cp out Test
 
 ## OCP25-J12-042
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1107,7 +1101,7 @@ java -cp out Test
 
 ## OCP25-J12-043
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1139,7 +1133,7 @@ java -cp out Test
 
 ## OCP25-J12-044
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1172,7 +1166,7 @@ java -cp out Test
 
 ## OCP25-J12-045
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1205,7 +1199,7 @@ java -cp out Test
 
 ## OCP25-J12-046
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1238,7 +1232,7 @@ java -cp out Test
 
 ## OCP25-J12-047
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1271,7 +1265,7 @@ java -cp out Test
 
 ## OCP25-J12-048
 
-What happens with the shown commands on JDK 25? (Select one.)
+Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.
 
 ```java
 import java.util.*;
@@ -1295,16 +1289,17 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: 2`
-- B. `Output: 1`
-- C. `Output: 3`
-- D. `Compilation fails`
+- A. `Runtime overriding selects B.f(Object).`
+- B. `Method references disable overriding.`
+- C. `The output is 2.`
+- D. `The target method is B.f(String).`
+- E. `The declared receiver type controls overload selection.`
 
 ---
 
 ## OCP25-J12-049
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1337,7 +1332,7 @@ java -cp out Test
 
 ## OCP25-J12-050
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1370,7 +1365,7 @@ java -cp out Test
 
 ## OCP25-J12-051
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1391,6 +1386,7 @@ var x=id(1);x=2.5;
 
 ```sh
 javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
 - A. `Throws ClassCastException`
@@ -1402,7 +1398,7 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 
 ## OCP25-J12-052
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1434,7 +1430,7 @@ java -cp out Test
 
 ## OCP25-J12-053
 
-What happens with the shown commands on JDK 25? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 ```java
 import java.util.*;
@@ -1454,18 +1450,20 @@ List<? super Integer> a=new ArrayList<Number>();a.add(1);System.out.print(a.stre
 
 ```sh
 javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
-- A. `Output: 1`
-- B. `Throws ClassCastException`
-- C. `Output: 0`
-- D. `Compilation fails`
+- A. `The program returns 1.`
+- B. `The wildcard disappears after calling stream.`
+- C. `Compilation fails.`
+- D. `The stream guarantees elements statically typed Number.`
+- E. `Reading a lower-bounded wildcard does not expose Number.intValue.`
 
 ---
 
 ## OCP25-J12-054
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1497,7 +1495,7 @@ java -cp out Test
 
 ## OCP25-J12-055
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1529,7 +1527,7 @@ java -cp out Test
 
 ## OCP25-J12-056
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1561,7 +1559,7 @@ java -cp out Test
 
 ## OCP25-J12-057
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1593,7 +1591,7 @@ java -cp out Test
 
 ## OCP25-J12-058
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1625,7 +1623,7 @@ java -cp out Test
 
 ## OCP25-J12-059
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1657,7 +1655,7 @@ java -cp out Test
 
 ## OCP25-J12-060
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1689,7 +1687,7 @@ java -cp out Test
 
 ## OCP25-J12-061
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1721,7 +1719,7 @@ java -cp out Test
 
 ## OCP25-J12-062
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1753,7 +1751,7 @@ java -cp out Test
 
 ## OCP25-J12-063
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1785,7 +1783,7 @@ java -cp out Test
 
 ## OCP25-J12-064
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1817,7 +1815,7 @@ java -cp out Test
 
 ## OCP25-J12-065
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1849,7 +1847,7 @@ java -cp out Test
 
 ## OCP25-J12-066
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1881,7 +1879,7 @@ java -cp out Test
 
 ## OCP25-J12-067
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1913,7 +1911,7 @@ java -cp out Test
 
 ## OCP25-J12-068
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1945,7 +1943,7 @@ java -cp out Test
 
 ## OCP25-J12-069
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -1978,7 +1976,7 @@ java -cp out Test
 
 ## OCP25-J12-070
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2011,7 +2009,7 @@ java -cp out Test
 
 ## OCP25-J12-071
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2043,7 +2041,7 @@ java -cp out Test
 
 ## OCP25-J12-072
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2075,7 +2073,7 @@ java -cp out Test
 
 ## OCP25-J12-073
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2107,7 +2105,7 @@ java -cp out Test
 
 ## OCP25-J12-074
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2139,7 +2137,7 @@ java -cp out Test
 
 ## OCP25-J12-075
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2171,7 +2169,7 @@ java -cp out Test
 
 ## OCP25-J12-076
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2203,7 +2201,7 @@ java -cp out Test
 
 ## OCP25-J12-077
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2235,7 +2233,7 @@ java -cp out Test
 
 ## OCP25-J12-078
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2267,7 +2265,7 @@ java -cp out Test
 
 ## OCP25-J12-079
 
-What happens with the shown commands on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
 
 ```java
 import java.util.*;
@@ -2299,7 +2297,7 @@ java -cp out Test
 
 ## OCP25-J12-080
 
-What happens with the shown commands on JDK 25? (Select one.)
+Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.
 
 ```java
 import java.util.*;
@@ -2323,7 +2321,8 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: BA`
-- B. `Output: AA`
-- C. `Output: BB`
-- D. `Throws NoSuchElementException`
+- A. `The output is BA.`
+- B. `The method reference permanently captures the value A.`
+- C. `The reference captures the ScopedValue key.`
+- D. `The outer binding is restored after the inner scope exits.`
+- E. `The inner binding remains B after the inner scope exits.`

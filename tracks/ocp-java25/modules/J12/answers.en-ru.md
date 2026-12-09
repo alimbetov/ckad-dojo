@@ -66,15 +66,15 @@ Unnamed record patterns стабильны с Java 22; именованные re
 
 ## OCP25-J12-005
 
-**Correct answer: D — Neither standard release compiles.**
+**Correct answer: A, C — Neither standard release compiles.; Java 25 allows declaring an unnamed local but not referencing it.**
 
 **Topic:** Java 21–25 evolution · **Difficulty:** L4
 
 ### Explanation (English)
-Java 21 rejects unnamed local syntax without preview; Java 25 permits the declaration but not using _ as an expression.
+Java 21 standard mode rejects unnamed variables; Java 25 allows declaration but not use of the unnamed variable as an expression.
 
 ### Пояснение (Русский)
-Java 21 отклоняет unnamed local без preview; Java 25 разрешает объявление, но не чтение _.
+Стандартный режим Java 21 отклоняет unnamed variables; Java 25 разрешает объявление, но не использование unnamed variable как выражения.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -178,15 +178,15 @@ API Gatherers отсутствует под release 21, а под 25 созда�
 
 ## OCP25-J12-012
 
-**Correct answer: B — Only release 25 compiles.**
+**Correct answer: B, D — The output under Java 25 is 6.; Only release 25 compiles.**
 
 **Topic:** Java 21–25 evolution · **Difficulty:** L4
 
 ### Explanation (English)
-ScopedValue is final in Java 25, while Java 21 exposed it as preview only.
+ScopedValue is final in Java 25; release 21 without preview rejects it. Within the dynamic binding, K.get() returns 3 and multiplication produces 6.
 
 ### Пояснение (Русский)
-ScopedValue стабилен в Java 25, а в Java 21 только preview.
+ScopedValue стабилен в Java 25; release 21 без preview отклоняет его. В динамической привязке K.get() возвращает 3, умножение даёт 6.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "6".
 
@@ -226,15 +226,15 @@ Java 25 разрешает простое присваивание допуст�
 
 ## OCP25-J12-015
 
-**Correct answer: D — Neither standard release compiles.**
+**Correct answer: A, C — Neither standard release compiles.; A declaration initializer makes this early assignment illegal.**
 
 **Topic:** Java 21–25 evolution · **Difficulty:** L4
 
 ### Explanation (English)
-Java 21 rejects the prologue; Java 25 still forbids early assignment to an own field with a declaration initializer.
+Standard Java 21 rejects the prologue. Java 25 permits early simple assignment only to eligible own fields without declaration initializers; n has an initializer.
 
 ### Пояснение (Русский)
-Java 21 отклоняет пролог; Java 25 всё ещё запрещает раннюю запись в собственное поле с инициализатором.
+Стандартная Java 21 отклоняет пролог. Java 25 допускает раннее присваивание только подходящим собственным полям без инициализаторов; n имеет инициализатор.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -466,15 +466,15 @@ Instance main с String[] — кандидат; без аргументов ко
 
 ## OCP25-J12-030
 
-**Correct answer: C — Output: A**
+**Correct answer: A, C — The output is A.; A String[] candidate has priority over a no-argument candidate.**
 
 **Topic:** Module imports, compact sources and main · **Difficulty:** L4
 
 ### Explanation (English)
-A String[]/varargs candidate takes precedence over a no-argument candidate under Java 25 launch rules.
+Java 25 prefers the candidate accepting String[]; String... is the array parameter form. The selected static method prints A.
 
 ### Пояснение (Русский)
-Кандидат String[]/varargs приоритетнее кандидата без аргументов по правилам Java 25.
+Java 25 предпочитает candidate с String[]; String... — массивная форма параметра. Выбранный static метод печатает A.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "A".
 
@@ -578,15 +578,15 @@ java.sql требует java.logging транзитивно; module import та�
 
 ## OCP25-J12-037
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A, D — Both imported modules make a public Date type available.; Compilation fails.**
 
 **Topic:** Module imports, compact sources and main · **Difficulty:** L4
 
 ### Explanation (English)
-Both modules export a public Date type (java.util.Date and java.sql.Date); simple name is ambiguous.
+java.base and java.sql both expose a public Date type. The simple name is ambiguous; a single-type import or qualification is needed.
 
 ### Пояснение (Русский)
-Оба модуля экспортируют public Date (java.util.Date и java.sql.Date); простое имя неоднозначно.
+java.base и java.sql открывают public-типы Date. Простое имя неоднозначно; нужен single-type import или квалификация.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -754,15 +754,15 @@ Coverage of the sealed hierarchy is exhaustive, but null selector requires expli
 
 ## OCP25-J12-048
 
-**Correct answer: A — Output: 2**
+**Correct answer: A, C, E — Runtime overriding selects B.f(Object).; The output is 2.; The declared receiver type controls overload selection.**
 
 **Topic:** Cross-domain combined problems · **Difficulty:** L5
 
 ### Explanation (English)
-Target typing and declared receiver A select f(Object); virtual dispatch calls B.f(Object).
+The declared A receiver makes only f(Object) applicable in lookup; target Function accepts a String passed as Object. Dynamic dispatch invokes the B override of that signature.
 
 ### Пояснение (Русский)
-Target typing и объявленный receiver A выбирают f(Object); виртуальная диспетчеризация вызывает B.f(Object).
+Объявленный receiver A делает доступной при поиске только f(Object); Function принимает String как Object. Dynamic dispatch вызывает override B этой сигнатуры.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "2".
 
@@ -834,15 +834,15 @@ Null совместим со ссылочным capture и ArrayList допус�
 
 ## OCP25-J12-053
 
-**Correct answer: D — Compilation fails**
+**Correct answer: C, E — Compilation fails.; Reading a lower-bounded wildcard does not expose Number.intValue.**
 
 **Topic:** Cross-domain combined problems · **Difficulty:** L5
 
 ### Explanation (English)
-A lower-bounded wildcard reads as Object; stream element capture cannot expose Number.intValue without conversion.
+The wildcard capture has Object as its upper bound. The stream retains that static element type, so intValue is not available without conversion.
 
 ### Пояснение (Русский)
-Wildcard с нижней границей читается как Object; capture stream-элемента не предоставляет Number.intValue без преобразования.
+Верхняя граница wildcard capture — Object. Stream сохраняет статический тип элемента, поэтому intValue недоступен без преобразования.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -1266,14 +1266,14 @@ thenApply преобразует список в сумму primitive stream, jo
 
 ## OCP25-J12-080
 
-**Correct answer: A — Output: BA**
+**Correct answer: A, C, D — The output is BA.; The reference captures the ScopedValue key.; The outer binding is restored after the inner scope exits.**
 
 **Topic:** Cross-domain combined problems · **Difficulty:** L5
 
 ### Explanation (English)
-The method reference captures the key, not a binding value. get observes the current dynamic scope: B, then restored A.
+The method reference captures K, not K.get()'s result. get observes B inside the nested scope, then A after that scope exits.
 
 ### Пояснение (Русский)
-Method reference захватывает ключ, не значение привязки. get наблюдает текущую динамическую область: B, затем восстановленную A.
+Method reference захватывает K, не результат K.get(). Get наблюдает B внутри вложенной области, затем A после выхода.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "BA".

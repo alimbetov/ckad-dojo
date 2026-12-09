@@ -18,15 +18,15 @@ requires устанавливает readability, exports разрешает до
 
 ## OCP25-J11-002
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A, D — Readability and package exports are separate.; Compilation fails.**
 
 **Topic:** JPMS fundamentals · **Difficulty:** L4
 
 ### Explanation (English)
-Readability alone does not export package p.
+App reads lib but p is not exported. Public access alone cannot cross the unexported module boundary. The compiler rejects the reference.
 
 ### Пояснение (Русский)
-Одного readability недостаточно: p не экспортирован.
+App читает lib, но p не экспортирован. Одного public недостаточно для доступа через границу неэкспортированного пакета. Компилятор отклоняет ссылку.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -50,15 +50,15 @@ Export не добавляет read edge для app. Нужен requires lib.
 
 ## OCP25-J11-004
 
-**Correct answer: B — Output: java.base**
+**Correct answer: B, E — The output is java.base.; Named modules implicitly require java.base.**
 
 **Topic:** JPMS fundamentals · **Difficulty:** L4
 
 ### Explanation (English)
-Every named module implicitly requires java.base; String is available.
+java.base is implicitly required, and java.lang.String is implicitly imported. Its defining module is java.base.
 
 ### Пояснение (Русский)
-Каждый named module неявно requires java.base; String доступен.
+java.base требуется неявно, java.lang.String неявно импортирован. Определяющий модуль — java.base.
 
 **Verification expectation:** javac: zero exit; java: stdout "java.base".
 
@@ -322,15 +322,15 @@ Descriptor именует определяющий модуль, не пакет
 
 ## OCP25-J11-021
 
-**Correct answer: A — Output: 7**
+**Correct answer: B, E — The export is specifically granted to app.; The output is 7.**
 
 **Topic:** Exports, opens, transitive and static · **Difficulty:** L4
 
 ### Explanation (English)
-A qualified export grants access specifically to app.
+Qualified exports p to app authorizes app, and app has requires lib. It does not grant arbitrary modules the same access.
 
 ### Пояснение (Русский)
-Qualified export разрешает доступ именно app.
+Qualified exports p to app разрешает app доступ, а app имеет requires lib. Произвольные модули того же доступа не получают.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -402,15 +402,15 @@ Open module не может содержать явные opens directives.
 
 ## OCP25-J11-026
 
-**Correct answer: D — Output: false**
+**Correct answer: B, C, E — trySetAccessible can report failure without throwing for this access restriction.; Deep reflection would require an appropriate opens directive or runtime override.; The output is false.**
 
 **Topic:** Exports, opens, transitive and static · **Difficulty:** L4
 
 ### Explanation (English)
-Export enables public access but not deep reflection on private members.
+The export gives public API access but not deep reflective access to the private field. trySetAccessible returns false because p is not open to app.
 
 ### Пояснение (Русский)
-Export разрешает public-доступ, не deep reflection private-членов.
+Export даёт доступ к public API, но не deep reflection private-поля. trySetAccessible возвращает false, поскольку p не открыт app.
 
 **Verification expectation:** javac: zero exit; java: stdout "false".
 
@@ -498,15 +498,15 @@ Ordinary requires does not propagate readability to modules that require mid.
 
 ## OCP25-J11-032
 
-**Correct answer: B — Output: 7**
+**Correct answer: A, D — requires transitive lib propagates readability through mid.; The output is 7.**
 
 **Topic:** Exports, opens, transitive and static · **Difficulty:** L4
 
 ### Explanation (English)
-requires transitive propagates readability of lib to app.
+app requires mid, which requires transitive lib. App therefore reads lib and can access its exported p package.
 
 ### Пояснение (Русский)
-Requires transitive передаёт readability lib модулю app.
+App требует mid, который требует transitive lib. Поэтому app читает lib и может обращаться к экспортированному p.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -562,15 +562,15 @@ Static dependency сама по себе не разрешается при за
 
 ## OCP25-J11-036
 
-**Correct answer: B — Output: 7**
+**Correct answer: B, C, E — The consumer declares uses api.S.; The provider declares provides api.S with impl.Provider.; The output is 7.**
 
 **Topic:** Services and ServiceLoader · **Difficulty:** L4
 
 ### Explanation (English)
-uses and provides enable service binding; provider package need not be exported.
+Service binding discovers the declared provider through the service contract. The implementation package need not be exported, and app need not directly require provider.
 
 ### Пояснение (Русский)
-Uses и provides разрешают service binding; пакет provider не обязан быть экспортирован.
+Service binding обнаруживает объявленный provider через контракт сервиса. Пакет реализации не обязан экспортироваться, app не обязан прямо требовать provider.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -658,15 +658,15 @@ Named explicit module может использовать public static provider
 
 ## OCP25-J11-042
 
-**Correct answer: D — Compilation fails**
+**Correct answer: B, D — The provider method return type must be assignable to api.S.; Compilation fails.**
 
 **Topic:** Services and ServiceLoader · **Difficulty:** L4
 
 ### Explanation (English)
-The provider method return type must be assignable to the service type.
+The static provider method must return a type assignable to the service interface. String is unrelated, so the provides declaration is rejected.
 
 ### Пояснение (Русский)
-Результат provider method должен быть совместим с типом сервиса.
+Static provider method должен возвращать тип, совместимый с интерфейсом сервиса. String не связан с ним, поэтому provides отклоняется.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -882,15 +882,15 @@ Modular JAR содержит module-info.class; describe-module сообщает
 
 ## OCP25-J11-056
 
-**Correct answer: B — Without a descriptor it can be an automatic module on the module path.**
+**Correct answer: B, E — The same JAR on the classpath belongs to an unnamed module.; The JAR can be an automatic module on the module path.**
 
 **Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
 
 ### Explanation (English)
-A nonmodular JAR on the module path can be treated as an automatic module; on classpath it belongs to an unnamed module.
+A nonmodular JAR may become an automatic module on the module path. On the classpath its classes belong to the unnamed module; no entry-point manifest is required for automatic module status.
 
 ### Пояснение (Русский)
-Nonmodular JAR на module path может быть automatic module; на classpath принадлежит unnamed module.
+Nonmodular JAR может стать automatic module на module path. На classpath классы принадлежат unnamed module; manifest entry point для automatic module не требуется.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; jar: contains "automatic".
 

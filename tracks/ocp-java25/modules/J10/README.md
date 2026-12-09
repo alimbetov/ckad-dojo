@@ -21,3 +21,5 @@ RU: list возвращает непосредственных детей, walk 
 [Questions](questions.en.md) · [Answers EN/RU](answers.en-ru.md) · [java.io](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/package-summary.html) · [Files](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html) · [Path](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 Status: AUTHORED; runtime and independent review pending. Serialization and provider-specific edge cases require objective reconciliation.
+
+Exam hardening: 8 multiple-answer items per module; question commands do not disclose expected compile/launch success. Successor CI and independent content review pending.

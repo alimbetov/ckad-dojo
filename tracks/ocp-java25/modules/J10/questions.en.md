@@ -1,10 +1,10 @@
 # J10 — 70 English questions
 
-Independent complete classes. Each runs in a fresh temporary directory. Select one answer.
+Independent complete classes. Each runs in a fresh temporary directory. 62 single-answer and 8 multi-select; follow the individual instructions.
 
 ## OCP25-J10-001
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -19,10 +19,11 @@ var s=new ByteArrayInputStream(new byte[]{-1,0,127});System.out.print(s.read()+"
 }
 ```
 
-- A. `Compilation fails`
-- B. `255:0:127:-1`
-- C. `-1:0:127:-1`
-- D. `255:0:127:0`
+- A. `A byte with value -1 is always EOF.`
+- B. `The last read returns -1.`
+- C. `read() represents unsigned bytes as int.`
+- D. `read() returns byte.`
+- E. `The first read returns 255.`
 
 ---
 
@@ -100,7 +101,7 @@ var s=new ByteArrayInputStream(new byte[]{1,2});s.read();s.mark(1);s.read();s.re
 
 ## OCP25-J10-005
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -115,10 +116,11 @@ var s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.rea
 }
 ```
 
-- A. `1`
-- B. `-1`
-- C. `IOException`
-- D. `IllegalStateException`
+- A. `The output is 1.`
+- B. `close necessarily invalidates every InputStream.`
+- C. `ByteArrayInputStream.close has no effect.`
+- D. `The next read must return EOF.`
+- E. `The source fails compilation.`
 
 ---
 
@@ -364,7 +366,7 @@ var s=new ByteArrayInputStream("é".getBytes(UTF_8));try(var r=new InputStreamRe
 
 ## OCP25-J10-016
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -379,10 +381,11 @@ try(var r=new BufferedReader(new StringReader("a\r\nb\nc\r"))){System.out.print(
 }
 ```
 
-- A. `abc:null`
-- B. `abc:-1`
-- C. `a\r\nb\nc\r:null`
-- D. `Compilation fails`
+- A. `The output is abc:null.`
+- B. `CR, LF and CRLF are recognized line separators.`
+- C. `EOF with no remaining characters returns null.`
+- D. `EOF is represented by an empty string.`
+- E. `readLine preserves CRLF in each returned line.`
 
 ---
 
@@ -460,7 +463,7 @@ try(var r=new BufferedReader(new StringReader("abc"))){r.mark(4);r.read();r.rese
 
 ## OCP25-J10-020
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -475,10 +478,11 @@ var b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.wri
 }
 ```
 
-- A. `1:1`
-- B. `0:0`
-- C. `IOException`
-- D. `0:1`
+- A. `The output is 0:1.`
+- B. `write(65) always bypasses buffering.`
+- C. `flush transfers the pending byte to the underlying stream.`
+- D. `flush closes the underlying stream.`
+- E. `The underlying size must remain zero after flush.`
 
 ---
 
@@ -797,7 +801,7 @@ System.out.print(Path.of("a","b","c").subpath(0,2).equals(Path.of("a","b")));
 
 ## OCP25-J10-034
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -812,10 +816,11 @@ System.out.print(Path.of("a","..","b").normalize());
 }
 ```
 
-- A. `../b`
-- B. `IOException`
-- C. `b`
-- D. `a/b`
+- A. `normalize returns an absolute path.`
+- B. `The result is b.`
+- C. `normalize verifies that a exists.`
+- D. `normalize resolves symbolic links.`
+- E. `normalize performs lexical simplification.`
 
 ---
 
@@ -1085,7 +1090,7 @@ var p=Path.of("f");Files.writeString(p,"A");Files.writeString(p,"B",StandardOpen
 
 ## OCP25-J10-046
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -1100,10 +1105,11 @@ var p=Path.of("f");Files.writeString(p,"é",UTF_8);System.out.print(Files.size(p
 }
 ```
 
-- A. `1:1`
-- B. `2:2`
-- C. `IOException`
-- D. `2:1`
+- A. `Files.size counts Unicode characters.`
+- B. `UTF-8 encoding of é occupies two bytes.`
+- C. `String.length reports two for this character.`
+- D. `The file has zero bytes until another flush.`
+- E. `The output is 2:1.`
 
 ---
 
@@ -1373,7 +1379,7 @@ Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","b","f"))
 
 ## OCP25-J10-058
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -1388,10 +1394,11 @@ Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","b","f"))
 }
 ```
 
-- A. `2`
-- B. `1`
-- C. `3`
-- D. `IOException`
+- A. `maxDepth 1 includes direct children.`
+- B. `The starting path is excluded.`
+- C. `The output is 2.`
+- D. `The deepest file is included.`
+- E. `Depth zero denotes the starting path.`
 
 ---
 
@@ -1517,7 +1524,7 @@ var p=Path.of("f");Files.createFile(p);System.out.print(Files.isDirectory(p)+":"
 
 ## OCP25-J10-064
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.
 
 ```java
 import java.io.*;
@@ -1532,10 +1539,11 @@ Files.createDirectories(Path.of("a","b"));Files.copy(Path.of("a"),Path.of("c"));
 }
 ```
 
-- A. `true:false`
-- B. `true:true`
-- C. `false:false`
-- D. `IOException`
+- A. `The target c is a regular file.`
+- B. `The output is true:false.`
+- C. `copy recursively copies all descendants.`
+- D. `A copied directory is initially empty in this example.`
+- E. `copy must fail for every directory.`
 
 ---
 

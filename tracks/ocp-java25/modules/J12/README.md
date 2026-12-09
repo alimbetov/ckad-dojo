@@ -17,3 +17,5 @@ RU: Анализируйте по порядку: синтаксис и объя
 [Questions](questions.en.md) · [Answers EN/RU](answers.en-ru.md) · [Java language changes](https://docs.oracle.com/en/java/javase/25/language/java-language-changes-summary.html) · [JLS 7](https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html) · [JLS 12](https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html) · [JLS 17](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html)
 
 Status: AUTHORED; CI and independent review pending. Not part of the independent mock reserve.
+
+Exam hardening: 8 multiple-answer items per module; question commands do not disclose expected compile/launch success. Successor CI and independent content review pending.

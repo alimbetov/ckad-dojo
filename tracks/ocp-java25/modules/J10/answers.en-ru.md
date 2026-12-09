@@ -2,15 +2,15 @@
 
 ## OCP25-J10-001
 
-**Correct answer: B — 255:0:127:-1**
+**Correct answer: B, C, E — The last read returns -1.; read() represents unsigned bytes as int.; The first read returns 255.**
 
-**Topic:** Byte and character streams · **Difficulty:** L3
+**Topic:** Byte and character streams · **Difficulty:** L4
 
 ### Explanation (English)
-read returns unsigned byte values 0–255, reserving -1 for EOF.
+InputStream.read returns an int, with 0–255 for data and -1 for EOF. The signed stored byte -1 becomes 255 when read. This distinguishes data from the EOF sentinel.
 
 ### Пояснение (Русский)
-read возвращает беззнаковые значения 0–255, резервируя -1 для EOF.
+InputStream.read возвращает int: 0–255 для данных, -1 для EOF. Хранимый signed byte -1 читается как 255. Поэтому данные отличимы от маркера конца.
 
 **Verification expectation:** "255:0:127:-1"; normal completion.
 
@@ -66,15 +66,15 @@ reset восстанавливает отмеченную позицию, не �
 
 ## OCP25-J10-005
 
-**Correct answer: A — 1**
+**Correct answer: A, C — The output is 1.; ByteArrayInputStream.close has no effect.**
 
-**Topic:** Byte and character streams · **Difficulty:** L3
+**Topic:** Byte and character streams · **Difficulty:** L4
 
 ### Explanation (English)
-ByteArrayInputStream.close has no effect, unlike many file streams.
+ByteArrayInputStream documents a no-op close. Its first unread byte remains 1. Other stream implementations may release resources on close.
 
 ### Пояснение (Русский)
-ByteArrayInputStream.close не действует, в отличие от многих файловых потоков.
+ByteArrayInputStream документирует no-op close. Первый непрочитанный байт остаётся 1. Другие реализации могут освобождать ресурсы при close.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -242,15 +242,15 @@ InputStreamReader декодирует два байта UTF-8 в одну UTF-1
 
 ## OCP25-J10-016
 
-**Correct answer: A — abc:null**
+**Correct answer: A, B, C — The output is abc:null.; CR, LF and CRLF are recognized line separators.; EOF with no remaining characters returns null.**
 
-**Topic:** Buffered streams, readers and writers · **Difficulty:** L3
+**Topic:** Buffered streams, readers and writers · **Difficulty:** L4
 
 ### Explanation (English)
-readLine strips CR, LF or CRLF; EOF without characters returns null.
+readLine removes the terminating separators and returns a, b, c, then null. An empty line is an empty string; EOF is different.
 
 ### Пояснение (Русский)
-readLine удаляет CR, LF или CRLF; EOF без символов возвращает null.
+readLine удаляет разделители и возвращает a, b, c, затем null. Пустая строка — пустой String, EOF — другое состояние.
 
 **Verification expectation:** "abc:null"; normal completion.
 
@@ -306,15 +306,15 @@ Mark в пределах read-ahead limit допускает reset.
 
 ## OCP25-J10-020
 
-**Correct answer: D — 0:1**
+**Correct answer: A, C — The output is 0:1.; flush transfers the pending byte to the underlying stream.**
 
-**Topic:** Buffered streams, readers and writers · **Difficulty:** L3
+**Topic:** Buffered streams, readers and writers · **Difficulty:** L4
 
 ### Explanation (English)
-A small write remains buffered until flush sends it to the underlying stream.
+With an eight-byte buffer, this one-byte write stays buffered until flush. flush transfers it but does not close the stream.
 
 ### Пояснение (Русский)
-Малая запись остаётся в буфере до flush в нижележащий поток.
+При восьмибайтовом буфере запись одного байта остаётся в буфере до flush. Flush переносит байт, но не закрывает поток.
 
 **Verification expectation:** "0:1"; normal completion.
 
@@ -530,15 +530,15 @@ subpath end index is exclusive.
 
 ## OCP25-J10-034
 
-**Correct answer: C — b**
+**Correct answer: B, E — The result is b.; normalize performs lexical simplification.**
 
 **Topic:** Path and Files · **Difficulty:** L4
 
 ### Explanation (English)
-normalize removes redundant lexical name pairs; it does not touch the file system.
+The redundant a/.. pair is removed lexically. No existence or symlink check occurs, and a relative path remains relative.
 
 ### Пояснение (Русский)
-normalize удаляет избыточные лексические пары; к файловой системе не обращается.
+Избыточная пара a/.. удаляется лексически. Проверок существования и symlink нет, относительный путь остаётся относительным.
 
 **Verification expectation:** "b"; normal completion.
 
@@ -722,15 +722,15 @@ APPEND добавляет байты в конец существующего ф
 
 ## OCP25-J10-046
 
-**Correct answer: D — 2:1**
+**Correct answer: B, E — UTF-8 encoding of é occupies two bytes.; The output is 2:1.**
 
 **Topic:** Path and Files · **Difficulty:** L4
 
 ### Explanation (English)
-File size counts bytes; String.length counts UTF-16 units.
+The character U+00E9 is two bytes in UTF-8 but one UTF-16 code unit. writeString completes its write before returning.
 
 ### Пояснение (Русский)
-Размер файла считает байты; String.length — единицы UTF-16.
+Символ U+00E9 занимает два байта UTF-8, но одну единицу UTF-16. writeString завершает запись до возврата.
 
 **Verification expectation:** "2:1"; normal completion.
 
@@ -914,15 +914,15 @@ walk включает исходный путь и всех потомков.
 
 ## OCP25-J10-058
 
-**Correct answer: A — 2**
+**Correct answer: A, C, E — maxDepth 1 includes direct children.; The output is 2.; Depth zero denotes the starting path.**
 
 **Topic:** File traversal, attributes and resource management · **Difficulty:** L4
 
 ### Explanation (English)
-Depth zero is the root; maxDepth 1 includes only root and direct children.
+The root a is at depth 0 and b at depth 1. The nested file f is depth 2 and excluded. Counting gives 2.
 
 ### Пояснение (Русский)
-Глубина ноль — root; maxDepth 1 включает root и непосредственных детей.
+Корень a на глубине 0, b на глубине 1. Вложенный f на глубине 2 исключается. Количество — 2.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1010,15 +1010,15 @@ A newly created ordinary file is regular, not a directory.
 
 ## OCP25-J10-064
 
-**Correct answer: A — true:false**
+**Correct answer: B, D — The output is true:false.; A copied directory is initially empty in this example.**
 
 **Topic:** File traversal, attributes and resource management · **Difficulty:** L4
 
 ### Explanation (English)
-Copying a directory creates an empty target directory; it does not recursively copy children.
+Files.copy on a directory creates the target directory, not a recursive tree. Child b is absent from c.
 
 ### Пояснение (Русский)
-Копирование каталога создаёт пустой целевой каталог, не рекурсивно переносит детей.
+Files.copy каталога создаёт целевой каталог, не рекурсивное дерево. Дочерний b отсутствует в c.
 
 **Verification expectation:** "true:false"; normal completion.
 

@@ -1,10 +1,10 @@
 # J11 — 70 English questions
 
-Fresh isolated JDK25 workspace for each question. Read the source files and exact commands. Select one answer.
+Fresh isolated JDK25 workspace for each question. Read the source files and exact commands. 62 single-answer and 8 multi-select; follow the individual instructions.
 
 ## OCP25-J11-001
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -46,7 +46,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-002
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 **src/lib/module-info.java**
 
@@ -76,18 +76,20 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
-- A. `Compilation succeeds`
-- B. `The code throws at runtime`
-- C. `The module descriptor is ignored`
-- D. `Compilation fails`
+- A. `Readability and package exports are separate.`
+- B. `The JVM grants ordinary access because Api is public.`
+- C. `The descriptor is ignored.`
+- D. `Compilation fails.`
+- E. `requires lib automatically exports p.`
 
 ---
 
 ## OCP25-J11-003
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -117,6 +119,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `The code throws at runtime`
@@ -128,7 +131,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-004
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 **src/lib/module-info.java**
 
@@ -161,16 +164,17 @@ javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Output: 0`
-- B. `Output: java.base`
-- C. `Compilation fails`
-- D. `Module resolution fails`
+- A. `The code cannot use String without an import.`
+- B. `The output is java.base.`
+- C. `String belongs to module app.`
+- D. `Every named module must explicitly declare requires java.base.`
+- E. `Named modules implicitly require java.base.`
 
 ---
 
 ## OCP25-J11-005
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -212,7 +216,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-006
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -242,6 +246,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation succeeds`
@@ -253,7 +258,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-007
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -283,6 +288,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `The code throws at runtime`
@@ -294,7 +300,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-008
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -324,6 +330,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `The module descriptor is ignored`
@@ -335,7 +342,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-009
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -365,6 +372,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
@@ -376,7 +384,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-010
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -406,6 +414,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation succeeds`
@@ -417,7 +426,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-011
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -447,6 +456,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `The code throws at runtime`
@@ -458,7 +468,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-012
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -500,7 +510,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-013
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -542,7 +552,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-014
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -584,7 +594,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-015
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -626,7 +636,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-016
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -656,6 +666,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `The module descriptor is ignored`
@@ -667,7 +678,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-017
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -697,6 +708,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
@@ -708,7 +720,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-018
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -744,6 +756,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation succeeds`
@@ -755,7 +768,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-019
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -803,7 +816,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-020
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -845,7 +858,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-021
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 **src/lib/module-info.java**
 
@@ -878,16 +891,17 @@ javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Output: 7`
-- B. `Compilation fails`
-- C. `Module resolution fails`
-- D. `Output: 0`
+- A. `A qualified export exposes p to every named module.`
+- B. `The export is specifically granted to app.`
+- C. `The app module need not read lib.`
+- D. `The class Api must become package-private.`
+- E. `The output is 7.`
 
 ---
 
 ## OCP25-J11-022
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -917,6 +931,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation succeeds`
@@ -928,7 +943,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-023
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -958,6 +973,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `The code throws at runtime`
@@ -969,7 +985,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-024
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -999,6 +1015,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `The module descriptor is ignored`
@@ -1010,7 +1027,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-025
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1040,6 +1057,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
@@ -1051,7 +1069,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 
 ## OCP25-J11-026
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.
 
 **src/lib/module-info.java**
 
@@ -1084,16 +1102,17 @@ javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Compilation fails`
-- B. `Module resolution fails`
-- C. `Output: 0`
-- D. `Output: false`
+- A. `exports p authorizes every private reflective access.`
+- B. `trySetAccessible can report failure without throwing for this access restriction.`
+- C. `Deep reflection would require an appropriate opens directive or runtime override.`
+- D. `Public Api automatically exposes its private field.`
+- E. `The output is false.`
 
 ---
 
 ## OCP25-J11-027
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1135,7 +1154,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-028
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1177,7 +1196,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-029
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1219,7 +1238,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-030
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1261,7 +1280,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-031
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1303,6 +1322,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,mid,lib
+java --module-path out -m app/a.Main
 ```
 
 - A. `Output: 7`
@@ -1314,7 +1334,7 @@ javac --release 25 --module-source-path src -d out -m app,mid,lib
 
 ## OCP25-J11-032
 
-Which statement is correct? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 **src/lib/module-info.java**
 
@@ -1359,16 +1379,17 @@ javac --release 25 --module-source-path src -d out -m app,mid,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Module resolution fails`
-- B. `Output: 7`
-- C. `Compilation fails`
-- D. `Output: 0`
+- A. `requires transitive lib propagates readability through mid.`
+- B. `exports q alone is sufficient to expose lib.`
+- C. `The code only succeeds on the classpath.`
+- D. `The output is 7.`
+- E. `app must explicitly require lib in all cases.`
 
 ---
 
 ## OCP25-J11-033
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1422,7 +1443,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-034
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1464,7 +1485,7 @@ java --module-path out --add-modules lib -m app/a.Main
 
 ## OCP25-J11-035
 
-Compile the two named modules with the shown javac command. If compilation succeeds, run app/a.Main when a launch command is shown. What happens? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -1506,7 +1527,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-036
 
-Which statement is correct? (Select one.)
+Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.
 
 **src/api/module-info.java**
 
@@ -1551,16 +1572,17 @@ javac --release 25 --module-source-path src -d out -m app,api,provider
 java --module-path out -m app/a.Main
 ```
 
-- A. `Provider package must be exported`
-- B. `Output: 7`
-- C. `Compilation fails`
-- D. `Output: 0`
+- A. `Provider package impl must be exported.`
+- B. `The consumer declares uses api.S.`
+- C. `The provider declares provides api.S with impl.Provider.`
+- D. `App must directly require provider.`
+- E. `The output is 7.`
 
 ---
 
 ## OCP25-J11-037
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -1614,7 +1636,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-038
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -1668,7 +1690,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-039
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -1710,6 +1732,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,api,provider
+java --module-path out -m app/a.Main
 ```
 
 - A. `ServiceLoader always repairs the descriptor`
@@ -1721,7 +1744,7 @@ javac --release 25 --module-source-path src -d out -m app,api,provider
 
 ## OCP25-J11-040
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -1763,6 +1786,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,api,provider
+java --module-path out -m app/a.Main
 ```
 
 - A. `Only a runtime error is possible`
@@ -1774,7 +1798,7 @@ javac --release 25 --module-source-path src -d out -m app,api,provider
 
 ## OCP25-J11-041
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -1828,7 +1852,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-042
 
-Which statement is correct? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 **src/api/module-info.java**
 
@@ -1870,18 +1894,20 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,api,provider
+java --module-path out -m app/a.Main
 ```
 
-- A. `Compilation succeeds`
-- B. `ServiceLoader always repairs the descriptor`
-- C. `Only a runtime error is possible`
-- D. `Compilation fails`
+- A. `ServiceLoader automatically converts String to api.S.`
+- B. `The provider method return type must be assignable to api.S.`
+- C. `The invalid provider is silently accepted at compilation.`
+- D. `Compilation fails.`
+- E. `The provider method may return any unrelated type.`
 
 ---
 
 ## OCP25-J11-043
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -1941,7 +1967,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-044
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -1995,7 +2021,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-045
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -2049,7 +2075,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-046
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -2103,7 +2129,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-047
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -2145,6 +2171,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,api,provider
+java --module-path out -m app/a.Main
 ```
 
 - A. `ServiceLoader always repairs the descriptor`
@@ -2156,7 +2183,7 @@ javac --release 25 --module-source-path src -d out -m app,api,provider
 
 ## OCP25-J11-048
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -2198,6 +2225,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,api,provider
+java --module-path out -m app/a.Main
 ```
 
 - A. `Only a runtime error is possible`
@@ -2209,7 +2237,7 @@ javac --release 25 --module-source-path src -d out -m app,api,provider
 
 ## OCP25-J11-049
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -2251,6 +2279,7 @@ Commands (fresh Linux JDK 25 workspace):
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,api,provider
+java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
@@ -2262,7 +2291,7 @@ javac --release 25 --module-source-path src -d out -m app,api,provider
 
 ## OCP25-J11-050
 
-Which statement is correct? (Select one.)
+Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
 
 **src/api/module-info.java**
 
@@ -2459,7 +2488,7 @@ jar --describe-module --file lib.jar
 
 ## OCP25-J11-056
 
-Given the files and commands shown, which statement is correct? (Select one.)
+Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.
 
 **p/A.java**
 
@@ -2475,10 +2504,11 @@ jar --create --file sample-lib-1.0.jar -C out .
 jar --describe-module --file sample-lib-1.0.jar
 ```
 
-- A. `Automatic modules cannot contain classes.`
-- B. `Without a descriptor it can be an automatic module on the module path.`
-- C. `Every JAR is an explicit module.`
-- D. `A manifest Main-Class is required for an automatic module.`
+- A. `Every JAR automatically becomes an explicit named module.`
+- B. `The same JAR on the classpath belongs to an unnamed module.`
+- C. `A Main-Class attribute is necessary for an automatic module.`
+- D. `jar --describe-module executes its classes.`
+- E. `The JAR can be an automatic module on the module path.`
 
 ---
 
