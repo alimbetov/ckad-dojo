@@ -1,6 +1,6 @@
 # J03 — 90 original English questions
 
-Java SE 25, no preview; complete classes. Select one answer. Output is stdout. Answer key is separate.
+Java SE 25, no preview; complete classes. 82 single-answer and 8 multi-select questions; follow the selection instruction. Output is stdout. Answer key is separate.
 
 ## OCP25-J03-001
 
@@ -104,7 +104,7 @@ class Test {
 
 ## OCP25-J03-006
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 class Test {
@@ -115,10 +115,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `7`
-- C. `NullPointerException`
-- D. `0`
+- A. `The output is 7.`
+- B. `The call throws NullPointerException.`
+- C. `Static lookup uses declared type A.`
+- D. `A non-null receiver is required.`
+- E. `A variable cannot qualify a static call.`
 
 ---
 
@@ -224,7 +225,7 @@ class Test {
 
 ## OCP25-J03-012
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 class Test {
@@ -235,10 +236,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `AB`
-- C. `A`
-- D. `C`
+- A. `The output is AB.`
+- B. `Reassigning b replaces the caller reference.`
+- C. `Java passes the reference value by value.`
+- D. `append changes only a private object copy.`
+- E. `The output is C.`
 
 ---
 
@@ -408,7 +410,7 @@ class Test {
 
 ## OCP25-J03-021
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -420,10 +422,11 @@ class Test {
 }
 ```
 
-- A. `4`
-- B. `A4`
-- C. `0`
-- D. `Compilation fails`
+- A. `The output is 4.`
+- B. `A's static initializer runs before print.`
+- C. `N is a constant variable.`
+- D. `Changing N to static final Integer can trigger class initialization.`
+- E. `Mentioning any field always initializes its class.`
 
 ---
 
@@ -591,7 +594,7 @@ class Test {
 
 ## OCP25-J03-030
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -602,10 +605,11 @@ class Test {
 }
 ```
 
-- A. `4`
-- B. `2`
-- C. `Compilation fails`
-- D. `3`
+- A. `The output is 3.`
+- B. `The instance initializer runs twice.`
+- C. `this(1) delegates to the int constructor.`
+- D. `The no-argument epilogue runs first.`
+- E. `The instance initializer runs once for the object.`
 
 ---
 
@@ -954,7 +958,7 @@ class Test {
 
 ## OCP25-J03-048
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -965,10 +969,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `3`
-- C. `4`
-- D. `IllegalStateException`
+- A. `The source fails compilation.`
+- B. `The int constructor assigns x.`
+- C. `Different constructors may each assign the final field on the same path.`
+- D. `The path attempts two assignments to x.`
+- E. `The source reaches a runtime IllegalStateException.`
 
 ---
 
@@ -1094,7 +1099,7 @@ class Test {
 
 ## OCP25-J03-055
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 class Test {
@@ -1105,10 +1110,11 @@ class Test {
 }
 ```
 
-- A. `0`
-- B. `Compilation fails`
-- C. `3`
-- D. `-3`
+- A. `The output is 3.`
+- B. `The implicit parameter x is normalized before field assignment.`
+- C. `A compact constructor must explicitly write this.x.`
+- D. `The component field is mutable after construction.`
+- E. `The output is -3.`
 
 ---
 
@@ -1498,7 +1504,7 @@ class Test {
 
 ## OCP25-J03-075
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 class Test {
@@ -1510,10 +1516,11 @@ class Test {
 }
 ```
 
-- A. `NullPointerException`
-- B. `7`
-- C. `0`
-- D. `Compilation fails`
+- A. `The source compiles in standard Java 25.`
+- B. `The superclass virtual call prints 7.`
+- C. `The early assignment is legal in standard Java 21.`
+- D. `A declaration initializer resets x to zero.`
+- E. `Inherited instance fields are also eligible for early assignment.`
 
 ---
 
@@ -1687,7 +1694,7 @@ class Test {
 
 ## OCP25-J03-084
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -1699,10 +1706,11 @@ class Test {
 }
 ```
 
-- A. `3`
-- B. `No output`
-- C. `NullPointerException`
-- D. `Compilation fails`
+- A. `The source fails compilation.`
+- B. `The super(x) argument is in early construction context.`
+- C. `Earlier assignment makes reading x legal.`
+- D. `Replacing super(x) with super(3) removes the forbidden read.`
+- E. `A runtime exception occurs in A's constructor.`
 
 ---
 

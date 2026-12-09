@@ -38,3 +38,5 @@ RU: Порядок: компиляция и доступ → выбранная 
 [JLS 25 §6](https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html), [§8](https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html), [§9](https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html), [§10](https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html), [§12](https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html), [§15](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html), [JEP 409](https://openjdk.org/jeps/409), [JEP 513](https://openjdk.org/jeps/513).
 
 Status: AUTHORED, JDK25 and independent content review pending.
+
+Bank format: 82 single-answer + 8 multi-select. 93 executable cases. Historical base-case CI GREEN; expanded successor qualification pending.

@@ -4,17 +4,15 @@ Authored; runtime and independent review pending. See module guide for sources.
 
 ## OCP25-J04-001
 
-**Correct answer: A — 1:2**
+**Correct answer: A, B, E — The output is 1:2.; The first field read resolves through A.; Field hiding is not virtual overriding.**
 
 **Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
 
 ### Explanation (English)
-Fields are selected by compile-time reference type, not runtime class. Cast changes the selected field.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Field lookup uses compile-time type. Casting changes the type for lookup, not the object. C applies virtual dispatch to fields; D assumes a new object.
 
 ### Пояснение (Русский)
-Поля выбираются по типу ссылки при компиляции, не по runtime-классу. Cast меняет выбранное поле.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Поиск поля использует тип компиляции. Cast меняет тип поиска, не объект. C применяет виртуальный вызов к полям, D предполагает новый объект.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -238,17 +236,15 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 ## OCP25-J04-014
 
-**Correct answer: C — ArrayStoreException before any output**
+**Correct answer: A, B, D — The assignment compiles.; The runtime array type is B[].; ArrayStoreException is thrown.**
 
 **Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
 
 ### Explanation (English)
-Arrays are covariant and reified. The runtime B[] rejects storage of an A object.
-Normal completion alternatives are invalid; the uncaught exception interrupts execution.
+Array covariance permits the declaration and assignment statically; the reified B[] rejects new A at runtime. C is unreachable, E confuses reference type and actual array.
 
 ### Пояснение (Русский)
-Массивы ковариантны и reified. Runtime B[] запрещает запись объекта A.
-Варианты нормального завершения неверны; неперехваченное исключение прерывает исполнение.
+Ковариантность допускает объявление и запись статически; reified B[] отклоняет new A при выполнении. C недостижим, E путает тип ссылки и массив.
 
 **Verification expectation:** "" then ArrayStoreException.
 
@@ -400,17 +396,15 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 ## OCP25-J04-023
 
-**Correct answer: B — O**
+**Correct answer: A, C — The output is O.; Reference widening is applicable in strict invocation.**
 
 **Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
 
 ### Explanation (English)
-Reference widening to Object works in strict phase; unboxing to int is loose phase.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Object is applicable in the first phase, before loose unboxing. B/D reverse the phases; E confuses runtime value and static applicability.
 
 ### Пояснение (Русский)
-Расширение ссылки до Object доступно строго; распаковка до int относится к loose-фазе.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Object применим на первой фазе до loose-распаковки. B/D меняют фазы, E путает runtime-значение и статическую применимость.
 
 **Verification expectation:** "O"; normal completion.
 
@@ -562,17 +556,15 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 ## OCP25-J04-032
 
-**Correct answer: D — BOBS**
+**Correct answer: A, B, C — The output is BOBS.; The first signature is A.f(Object).; The first call dispatches to B.f(Object).**
 
 **Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
 
 ### Explanation (English)
-First overload chosen is A.f(Object), dispatched to B.f(Object); the B-typed cast enables f(String) for the second call.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Declared A selects Object; B overrides it. Casting to B exposes String overload. D is unnecessary for override dispatch, E confuses overload and override.
 
 ### Пояснение (Русский)
-Первая перегрузка A.f(Object) диспетчеризуется в B.f(Object); cast к B открывает f(String) во втором вызове.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Объявленный A выбирает Object; B переопределяет его. Cast к B открывает String. D не нужен для override, E путает overload и override.
 
 **Verification expectation:** "BOBS"; normal completion.
 
@@ -976,17 +968,15 @@ All runtime alternatives are invalid because compilation fails.
 
 ## OCP25-J04-055
 
-**Correct answer: B — IJ**
+**Correct answer: A, B, C — The code compiles.; The output is IJ.; A.f resolves the unrelated default conflict.**
 
 **Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
 
 ### Explanation (English)
-The override resolves the conflict and calls each direct superinterface's default explicitly.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A.f resolves the conflict and explicitly invokes both defaults. D invents a limit; E would wrongly imply recursion.
 
 ### Пояснение (Русский)
-Override разрешает конфликт и явно вызывает default каждого непосредственного суперинтерфейса.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A.f разрешает конфликт и явно вызывает оба default. D придумывает ограничение; E ошибочно предполагает рекурсию.
 
 **Verification expectation:** "IJ"; normal completion.
 
@@ -1246,17 +1236,15 @@ Non-sealed J разрешает дальнейшие реализации; A т�
 
 ## OCP25-J04-070
 
-**Correct answer: A — 6**
+**Correct answer: A, B, C — The output is 6.; The switch is exhaustive.; Removing the B case breaks exhaustiveness.**
 
 **Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
 
 ### Explanation (English)
-All permitted final implementations are covered; exhaustive switch needs no default. B yields 6.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Both permitted implementations are covered; B yields 6. Removing B leaves a coverage gap. D/E confuse type analysis with default or current value.
 
 ### Пояснение (Русский)
-Покрыты все разрешённые final-реализации; исчерпывающий switch не требует default. B даёт 6.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Обе разрешённые реализации покрыты; B даёт 6. Удаление B оставляет пробел. D/E путают анализ типов с default или текущим значением.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1462,17 +1450,15 @@ A переобъявляет default абстрактным, B обязан ре
 
 ## OCP25-J04-082
 
-**Correct answer: B — Compilation fails**
+**Correct answer: A, B, C — The source fails compilation.; B.f declares no IOException.; The declared A type controls checked-exception analysis.**
 
 **Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
 
 ### Explanation (English)
-Checked-exception analysis uses the compile-time selected declaration A.f. Its IOException must be handled even though B.f throws none.
-All runtime alternatives are invalid because compilation fails.
+The compiler checks the selected A.f declaration and its IOException. B may remove it, but the A-typed call still needs handling. D/E bypass compilation.
 
 ### Пояснение (Русский)
-Анализ checked exceptions использует объявление A.f при компиляции. IOException требует обработки, хотя B.f его не объявляет.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Компилятор проверяет выбранное A.f и IOException. B может убрать исключение, но вызов через A требует обработки. D/E обходят компиляцию.
 
 **Verification expectation:** Compilation failure.
 
@@ -1606,16 +1592,14 @@ Varargs и массив имеют одинаковую сигнатуру. Вы
 
 ## OCP25-J04-090
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A, B, C — The source fails compilation.; Changing the declared B type to A makes the call legal.; B.f is fixed arity with an int[] parameter.**
 
 **Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
 
 ### Explanation (English)
-B's override is fixed arity (not varargs). Lookup through B does not allow two int arguments; via A reference the previous form works.
-All runtime alternatives are invalid because compilation fails.
+Array and varargs signatures override each other, but applicability uses the selected declaration. B's fixed arity rejects two ints; A's varargs accepts them. D/E confuse signatures and invocation behavior.
 
 ### Пояснение (Русский)
-Override B фиксированной арности (не varargs). Поиск через B не допускает два int; через ссылку A предыдущая форма работает.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Массив и varargs переопределяют одинаковую сигнатуру, но применимость определяется объявлением. Fixed arity B не принимает два int; varargs A принимает. D/E путают сигнатуры и вызов.
 
 **Verification expectation:** Compilation failure.

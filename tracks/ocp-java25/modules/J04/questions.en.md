@@ -1,10 +1,10 @@
 # J04 — 90 original English questions
 
-Java SE 25, no preview; complete classes. Select one answer. Output is stdout. Answer key is separate.
+Java SE 25, no preview; complete classes. 82 single-answer and 8 multi-select questions; follow the selection instruction. Output is stdout. Answer key is separate.
 
 ## OCP25-J04-001
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -16,10 +16,11 @@ class Test {
 }
 ```
 
-- A. `1:2`
-- B. `2:2`
-- C. `1:1`
-- D. `Compilation fails`
+- A. `The output is 1:2.`
+- B. `The first field read resolves through A.`
+- C. `Both fields resolve through B because the object is B.`
+- D. `The cast changes the object's runtime class.`
+- E. `Field hiding is not virtual overriding.`
 
 ---
 
@@ -280,7 +281,7 @@ class Test {
 
 ## OCP25-J04-014
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -292,10 +293,11 @@ class Test {
 }
 ```
 
-- A. `ClassCastException`
-- B. `Compilation fails`
-- C. `ArrayStoreException before any output`
-- D. `D`
+- A. `The assignment compiles.`
+- B. `The runtime array type is B[].`
+- C. `The program prints D.`
+- D. `ArrayStoreException is thrown.`
+- E. `The declared A[] changes the runtime array class.`
 
 ---
 
@@ -472,7 +474,7 @@ class Test {
 
 ## OCP25-J04-023
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 class Test {
@@ -484,10 +486,11 @@ class Test {
 }
 ```
 
-- A. `NullPointerException`
-- B. `O`
-- C. `P`
-- D. `Compilation fails`
+- A. `The output is O.`
+- B. `The output is P.`
+- C. `Reference widening is applicable in strict invocation.`
+- D. `Unboxing must be preferred.`
+- E. `Selection depends on the numeric value.`
 
 ---
 
@@ -660,7 +663,7 @@ class Test {
 
 ## OCP25-J04-032
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -672,10 +675,11 @@ class Test {
 }
 ```
 
-- A. `AOBS`
-- B. `BSBS`
-- C. `BOBO`
-- D. `BOBS`
+- A. `The output is BOBS.`
+- B. `The first signature is A.f(Object).`
+- C. `The first call dispatches to B.f(Object).`
+- D. `A downcast is required for dynamic dispatch to B.f(Object).`
+- E. `The first call selects B.f(String).`
 
 ---
 
@@ -1140,7 +1144,7 @@ class Test {
 
 ## OCP25-J04-055
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -1153,10 +1157,11 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
-- B. `IJ`
-- C. `JI`
-- D. `I`
+- A. `The code compiles.`
+- B. `The output is IJ.`
+- C. `A.f resolves the unrelated default conflict.`
+- D. `Only one default may be invoked in an override.`
+- E. `I.super.f() redispatches to A.f.`
 
 ---
 
@@ -1451,7 +1456,7 @@ class Test {
 
 ## OCP25-J04-070
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -1464,10 +1469,11 @@ class Test {
 }
 ```
 
-- A. `6`
-- B. `3`
-- C. `0`
-- D. `Compilation fails`
+- A. `The output is 6.`
+- B. `The switch is exhaustive.`
+- C. `Removing the B case breaks exhaustiveness.`
+- D. `A default is mandatory even with all permitted final types covered.`
+- E. `The actual initializer alone establishes exhaustiveness.`
 
 ---
 
@@ -1705,7 +1711,7 @@ class Test {
 
 ## OCP25-J04-082
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -1717,10 +1723,11 @@ class Test {
 }
 ```
 
-- A. `AbstractMethodError`
-- B. `Compilation fails`
-- C. `No output`
-- D. `IOException`
+- A. `The source fails compilation.`
+- B. `B.f declares no IOException.`
+- C. `The declared A type controls checked-exception analysis.`
+- D. `The compiler ignores A.f's throws clause because B is allocated.`
+- E. `The source reaches normal execution of B.f.`
 
 ---
 
@@ -1875,7 +1882,7 @@ class Test {
 
 ## OCP25-J04-090
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 class Test {
@@ -1887,7 +1894,8 @@ class Test {
 }
 ```
 
-- A. `No output`
-- B. `ArrayIndexOutOfBoundsException`
-- C. `NullPointerException`
-- D. `Compilation fails`
+- A. `The source fails compilation.`
+- B. `Changing the declared B type to A makes the call legal.`
+- C. `B.f is fixed arity with an int[] parameter.`
+- D. `int[] cannot override int....`
+- E. `Variable-arity invocation behavior is always inherited.`

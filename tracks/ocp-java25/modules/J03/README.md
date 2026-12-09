@@ -36,3 +36,5 @@ RU: Java 25 финализирует инструкции до явных super/
 [JLS 25 §8](https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html) · [§12](https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html) · [§15](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html) · [§16](https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html) · [JEP 513](https://openjdk.org/jeps/513) · [Oracle flexible constructor bodies](https://docs.oracle.com/en/java/javase/25/language/flexible-constructor-bodies.html).
 
 Status: AUTHORED. CI and independent review pending.
+
+Bank format: 82 single-answer + 8 multi-select. 101 executable cases, including 9 checks compiled with JDK25 --release 21. Historical base-case CI GREEN; expanded successor qualification pending.

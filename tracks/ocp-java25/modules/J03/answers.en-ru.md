@@ -94,17 +94,15 @@ All runtime outcomes are invalid because compilation fails.
 
 ## OCP25-J03-006
 
-**Correct answer: B — 7**
+**Correct answer: A, C — The output is 7.; Static lookup uses declared type A.**
 
 **Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
 
 ### Explanation (English)
-Static method selection uses the compile-time type. A null qualifying reference is not dereferenced for static invocation.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+A.f is selected statically. The qualifier is evaluated but null is not dereferenced; B/D apply instance rules incorrectly, E invents a restriction.
 
 ### Пояснение (Русский)
-Static-метод выбирается по типу компиляции. Null-ссылка при статическом вызове не разыменовывается.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+A.f выбирается статически. Квалификатор вычисляется, но null не разыменовывается; B/D ошибочно применяют instance-правила, E придумывает ограничение.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -202,17 +200,15 @@ Java передаёт значения; изменение примитивно�
 
 ## OCP25-J03-012
 
-**Correct answer: B — AB**
+**Correct answer: A, C — The output is AB.; Java passes the reference value by value.**
 
 **Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
 
 ### Explanation (English)
-The copied reference permits mutating the shared object; rebinding the parameter cannot rebind the caller variable.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+append mutates the shared builder; assignment changes only the parameter. B/E assume pass-by-reference, D assumes cloning.
 
 ### Пояснение (Русский)
-Копия ссылки позволяет менять общий объект; переназначение параметра не меняет ссылку вызывающего кода.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+append меняет общий builder; присваивание меняет только параметр. B/E предполагают передачу по ссылке, D — клонирование.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -364,17 +360,15 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 ## OCP25-J03-021
 
-**Correct answer: A — 4**
+**Correct answer: A, C, D — The output is 4.; N is a constant variable.; Changing N to static final Integer can trigger class initialization.**
 
 **Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
 
 ### Explanation (English)
-N is a compile-time constant; its use does not trigger class initialization.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Reading a constant variable need not initialize its class; Integer is not a constant-variable type. B/E confuse a field mention with active use.
 
 ### Пояснение (Русский)
-N — константа времени компиляции; использование не запускает инициализацию класса.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Чтение константной переменной не требует инициализации класса; Integer не тип константной переменной. B/E путают упоминание поля с активным использованием.
 
 **Verification expectation:** "4"; normal completion.
 
@@ -526,17 +520,15 @@ n=1, блок удваивает до 2, конструктор прибавля
 
 ## OCP25-J03-030
 
-**Correct answer: D — 3**
+**Correct answer: A, C, E — The output is 3.; this(1) delegates to the int constructor.; The instance initializer runs once for the object.**
 
 **Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
 
 ### Explanation (English)
-Delegation invokes instance initializers once: +1, target constructor +1, delegator epilogue +1.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Initializer +1, delegated constructor +1, delegating epilogue +1. B and D duplicate or reverse the sequence.
 
 ### Пояснение (Русский)
-Делегирование запускает инициализаторы один раз: +1, целевой конструктор +1, эпилог делегирующего +1.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Инициализатор +1, делегированный конструктор +1, эпилог +1. B и D дублируют или меняют порядок.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -850,17 +842,15 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 ## OCP25-J03-048
 
-**Correct answer: A — Compilation fails**
+**Correct answer: A, B, D — The source fails compilation.; The int constructor assigns x.; The path attempts two assignments to x.**
 
 **Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
 
 ### Explanation (English)
-The delegated constructor has already definitely assigned x; a second assignment to final is forbidden.
-All runtime outcomes are invalid because compilation fails.
+The delegated constructor assigns blank final x; a second write is forbidden. C treats final as per-constructor; E confuses compile-time with runtime.
 
 ### Пояснение (Русский)
-Делегированный конструктор уже определённо присвоил x; повторное присваивание final запрещено.
-Все варианты результата выполнения неверны: код не компилируется.
+Делегированный конструктор присваивает blank final x; вторая запись запрещена. C трактует final отдельно для каждого конструктора; E путает compile-time и runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -976,17 +966,15 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 ## OCP25-J03-055
 
-**Correct answer: C — 3**
+**Correct answer: A, B — The output is 3.; The implicit parameter x is normalized before field assignment.**
 
 **Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
 
 ### Explanation (English)
-Compact constructor can normalize its implicit parameter; component field assignment occurs after the body.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Compact constructors can modify parameters, followed by implicit final component assignment. C is forbidden, D contradicts final, E ignores normalization.
 
 ### Пояснение (Русский)
-Компактный конструктор может нормализовать неявный параметр; присваивание полю происходит после тела.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Компактный конструктор может изменить параметр, затем выполняется неявное присваивание final-компонента. C запрещено, D противоречит final, E игнорирует нормализацию.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1336,17 +1324,15 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 ## OCP25-J03-075
 
-**Correct answer: B — 7**
+**Correct answer: A, B — The source compiles in standard Java 25.; The superclass virtual call prints 7.**
 
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
 
 ### Explanation (English)
-Java 25 permits simple early assignment to a field declared in B with no initializer; virtual dispatch in A sees 7.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Own-field simple assignment without a declaration initializer is legal before super in Java 25; virtual call sees 7. Java 21 rejects it, no initializer resets it, and inherited fields are ineligible.
 
 ### Пояснение (Русский)
-Java 25 допускает раннее простое присваивание полю B без инициализатора; динамический вызов в A видит 7.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Простое присваивание собственному полю без инициализатора допустимо до super в Java 25; виртуальный вызов видит 7. Java 21 отклоняет, сбрасывающего инициализатора нет, унаследованные поля недопустимы.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -1498,17 +1484,15 @@ Static helper допустим в аргументах явного вызова
 
 ## OCP25-J03-084
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A, B, D — The source fails compilation.; The super(x) argument is in early construction context.; Replacing super(x) with super(3) removes the forbidden read.**
 
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
 
 ### Explanation (English)
-The explicit invocation arguments are also early construction context; reading x is illegal even after assigning it.
-All runtime outcomes are invalid because compilation fails.
+Invocation arguments are early construction context. Prior assignment does not permit reading x. The literal removes the forbidden read. C confuses writing and reading; E assumes invalid source executes.
 
 ### Пояснение (Русский)
-Аргументы явного вызова также early construction context; чтение x запрещено даже после присваивания.
-Все варианты результата выполнения неверны: код не компилируется.
+Аргументы вызова — early construction context. Предыдущее присваивание не разрешает чтение x. Литерал устраняет запрещённое чтение. C путает запись и чтение; E предполагает выполнение некорректного кода.
 
 **Verification expectation:** Compilation failure.
 

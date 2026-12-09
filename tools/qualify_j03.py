@@ -34,9 +34,9 @@ for qid, qb, ab in zip(qids, qblocks, ablocks):
     if "### Explanation (English)" not in ab or "### Пояснение (Русский)" not in ab:
         sys.exit("Missing bilingual explanation: " + qid)
     multi += len(labels) > 1
-if multi != 0:
+if multi != 8:
     sys.exit("Multi-select inventory mismatch")
-print("Structural bank validation: 90/90, multi-select 0/0")
+print("Structural bank validation: 90/90, multi-select 8/8")
 results = []
 for case in cases:
     with tempfile.TemporaryDirectory() as d:
@@ -45,11 +45,11 @@ for case in cases:
         if not code.startswith("class Test"):
             code = "class Test { public static void main(String[] args) {\n" + code + "\n} }"
         src.write_text(code, encoding="utf-8")
-        comp = subprocess.run(["javac", "--release", "25", "-encoding", "UTF-8", str(src)], capture_output=True, text=True, timeout=30)
+        comp = subprocess.run(["javac", "--release", str(case.get("release", 25)), "-encoding", "UTF-8", str(src)], capture_output=True, text=True, timeout=30)
         expected = case["stdout"]
         if expected is None:
             ok = comp.returncode != 0
-            details = comp.stderr if not ok else "expected compile failure observed"
+            details = ("unexpected compilation success" if not ok else "expected compile failure observed")
         elif comp.returncode != 0:
             ok = False
             details = comp.stderr
