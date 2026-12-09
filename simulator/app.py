@@ -12,6 +12,7 @@ from engine import Store,score,review_summary,review_rows,REVIEW_FILTERS,StaleAt
 from learning import Learning,CATEGORIES,revision
 from coverage_stats import bank_coverage
 from generation import MODES,SIZES,EXPERT_LEVELS,configuration,generate,latest_outcomes
+from timing import view_stamp,verify_view,timing_stats
 from datetime import datetime
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
@@ -193,7 +194,7 @@ def question(a,index,token,now):
     if a.get("generation",{}).get("modules"):name+=" — "+", ".join(a["generation"]["modules"])
     url=f'/attempt/{a["id"]}';count=len(q["correct"])
     body=exam_header(a,f'{name} — Question {index+1}/{total}',now)
-    body+=f'<form id="exam-form" data-answer-count="{count}" method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("index",index)}<div class="workspace"><section aria-label="Current question">'
+    body+=f'<form id="exam-form" data-answer-count="{count}" method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("index",index)}{hidden("view_stamp",view_stamp(a,index,now,token))}<div class="workspace"><section aria-label="Current question">'
     body+='<div class="bar"><strong>Question '+str(index+1)+'</strong><label>Code size <select id="code-size"><option>12</option><option selected>14</option><option>16</option><option>18</option></select></label></div>'
     body+=f'<p class="muted">Choose {count} answer{"s" if count!=1 else ""}. <span id="selection-count" aria-live="polite">{len(selected)} / {count} selected</span></p>{prompt_html(q["prompt"])}'
     for k,v in q["options"].items():
@@ -244,6 +245,10 @@ def results(a,learning=None,token=""):
     for m,(n,t) in sorted(s["domains"].items()):body+=f'<tr><td>{h(m)}</td><td>{n}/{t} ({100*n/t:.0f}%)</td></tr>'
     body+='</table></section>'
     body+=f'<section><h2>Attempt analysis</h2><p>Completion: {h(s["completion"])} · Confidence recorded: {s["confidence_recorded"]}/{s["total"]} · Correct guesses: {s["guessed_correct"]} · Correct but unsure: {s["unsure_correct"]}</p>'
+    if s["timed_count"]:
+        body+=f'<p>Observed question time: {s["observed_total"]:.1f}s across {s["timed_count"]}/{s["total"]} questions · mean {s["observed_average"]:.1f}s</p>'
+    else:body+='<p>Observed question time: not recorded.</p>'
+    body+='<p class="muted">Observed time covers server-rendered page to accepted save, includes idle time, excludes unsaved visits and is not precise thinking time.</p>'
     if s["threshold"] is not None:
         for k,label in (("pass_reference","68% reference (34/50)"),("internal_target","90% internal target (45/50)"),("stretch_target","96% stretch target (48/50)")):
             body+=f'<p>{label}: <strong>{"Reached" if s["threshold"][k] else "Not reached"}</strong></p>'
@@ -252,7 +257,8 @@ def results(a,learning=None,token=""):
     for i,x in enumerate(s["details"],1):
         q=x["question"];body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>{prompt_html(q["prompt"])}'
         for k,v in q["options"].items():body+=f'<p>{h(k)}. {h(v)}</p>'
-        body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))} · Confidence: {h(x["confidence"])}</p><h3>Explanation (English)</h3><pre>{h(q["en"])}</pre><h3>Пояснение (Русский)</h3><pre>{h(q["ru"])}</pre>'
+        timing_text=f'{x["observed_seconds"]:.1f}s' if x["observed_seconds"] is not None else "Not recorded"
+        body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))} · Confidence: {h(x["confidence"])} · Observed time: {timing_text}</p><h3>Explanation (English)</h3><pre>{h(q["en"])}</pre><h3>Пояснение (Русский)</h3><pre>{h(q["ru"])}</pre>'
         if learning is not None and not x["correct"]:
             category=learning.category(a["id"],q["id"])
             body+=f'<form method="post" action="/classify">{csrf(token)}{hidden("attempt",a["id"])}{hidden("qid",q["id"])}<label>Error category <select name="category">'
@@ -271,7 +277,10 @@ def learning_page(learning,items):
         body+=f'<tr><td>{h(m)}</td><td>{h(t)}</td><td>{n}/{total} ({100*n/total:.0f}%)</td></tr>'
     body+='</table><p class="muted">Legacy items without topic metadata are grouped by module; sample sizes are shown.</p></section><section><h2>Error categories (self-reported)</h2>'
     for c,n in sorted(d["categories"].items()):body+=f'<p>{h(c)}: {n}</p>'
-    body+='</section><section><h2>Review schedule</h2><table><tr><th>Question</th><th>Stage</th><th>Due (local)</th><th>Mistakes</th></tr>'
+    body+='</section><section><h2>Observed time by module — current revisions</h2><p class="muted">Finalized attempts only; repeated attempts are separate samples. Missing values are excluded.</p><table><tr><th>Module</th><th>Timed samples</th><th>Mean seconds</th></tr>'
+    for m,(n,seconds) in sorted(timing_stats(items,learning.store.history()).items()):
+        body+=f'<tr><td>{h(m)}</td><td>{n}</td><td>{seconds/n:.1f}</td></tr>'
+    body+='</table></section><section><h2>Review schedule</h2><table><tr><th>Question</th><th>Stage</th><th>Due (local)</th><th>Mistakes</th></tr>'
     for c in sorted(d["cards"],key=lambda x:(x["due"] is None,x["due"] or 0))[:100]:
         due=datetime.fromtimestamp(c["due"]).astimezone().strftime("%Y-%m-%d %H:%M %Z") if c["due"] is not None else "Cycle completed"
         body+=f'<tr><td>{h(c["qid"])}</td><td>{c["stage"]}/4</td><td>{h(due)}</td><td>{c["mistakes"]}</td></tr>'
@@ -354,8 +363,9 @@ def make_server(store,forms,port=8765,items=None):
                     return self.redirect(f"/attempt/{id}?q={nxt}")
                 i=int(f["index"][0]);nxt=int(f.get("next",[str(i)])[0])
                 if not 0<=nxt<len(a["questions"]):raise ValueError("Next")
+                observed=verify_view(a,i,expected,f["view_stamp"][0],token) if "view_stamp" in f else None
                 if not store.save(id,i,[] if "clear" in f else f.get("choice",[]),"flag" in f,
-                                  f.get("confidence",["UNSET"])[0],nxt,expected):
+                                  f.get("confidence",["UNSET"])[0],nxt,expected,observed):
                     return self.redirect("/attempt/"+id)
                 if "review" in f or "finish" in f:return self.redirect(f"/attempt/{id}?review=1")
                 self.redirect(f"/attempt/{id}?q={nxt}")

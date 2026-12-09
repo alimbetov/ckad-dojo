@@ -5,6 +5,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 import secrets
+import math
 
 DURATION=120*60
 LEGACY_FORM_COUNT=5
@@ -40,6 +41,8 @@ class Store:
                 self.db.execute("ALTER TABLE attempt ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
             if "generation" not in columns:
                 self.db.execute("ALTER TABLE attempt ADD COLUMN generation TEXT NOT NULL DEFAULT '{}'")
+            if "observed_seconds" not in columns:
+                self.db.execute("ALTER TABLE attempt ADD COLUMN observed_seconds TEXT NOT NULL DEFAULT '{}'")
         self.db.commit()
     @staticmethod
     def validate_form(form,questions):
@@ -98,9 +101,9 @@ class Store:
         if a["finished"] is None and self.clock()>=a["deadline"]:
             with self.db: self.db.execute("UPDATE attempt SET finished=deadline WHERE id=? AND finished IS NULL",(id,))
             a["finished"]=a["deadline"]
-        for k in ("questions","answers","flags","confidence","generation"):a[k]=json.loads(a[k])
+        for k in ("questions","answers","flags","confidence","generation","observed_seconds"):a[k]=json.loads(a[k])
         return a
-    def save(self,id,index,choices,flag=False,confidence=None,position=None,expected_revision=None):
+    def save(self,id,index,choices,flag=False,confidence=None,position=None,expected_revision=None,view_started=None):
         a=self.get(id)
         if a["finished"] is not None:return False
         if expected_revision is not None and expected_revision!=a["revision"]:
@@ -123,9 +126,16 @@ class Store:
         flags=set(a["flags"]);flags.discard(index)
         if flag:flags.add(index)
         now=self.clock()
+        if view_started is not None:
+            if not math.isfinite(view_started) or not a["started"]<=view_started<=now:
+                raise ValueError("Invalid view time")
+            # Accepted saves only. Revision fencing prevents the same interval being replayed.
+            budget=max(0,min(now,a["deadline"])-a["started"]-sum(a["observed_seconds"].values()))
+            delta=max(0,min(now,a["deadline"])-view_started)
+            a["observed_seconds"][str(index)]=a["observed_seconds"].get(str(index),0)+min(delta,budget)
         with self.db:
-            result=self.db.execute("UPDATE attempt SET answers=?,flags=?,confidence=?,position=?,revision=revision+1 WHERE id=? AND finished IS NULL AND deadline>? AND revision=?",
-             (json.dumps(a["answers"]),json.dumps(sorted(flags)),json.dumps(a["confidence"]),position,id,now,a["revision"]))
+            result=self.db.execute("UPDATE attempt SET answers=?,flags=?,confidence=?,position=?,observed_seconds=?,revision=revision+1 WHERE id=? AND finished IS NULL AND deadline>? AND revision=?",
+             (json.dumps(a["answers"]),json.dumps(sorted(flags)),json.dumps(a["confidence"]),position,json.dumps(a["observed_seconds"]),id,now,a["revision"]))
         if result.rowcount==0:
             latest=self.get(id)
             if latest["finished"] is None:raise StaleAttempt("Attempt changed; reload before saving")
@@ -190,9 +200,12 @@ def score(a):
         chosen=a["answers"].get(str(i),[])
         ok=set(chosen)==set(q["correct"])
         domains[q["module"]][0]+=int(ok);domains[q["module"]][1]+=1
-        details.append(dict(question=q,chosen=chosen,correct=ok,confidence=a.get("confidence",{}).get(str(i),"UNSET")))
+        details.append(dict(question=q,chosen=chosen,correct=ok,confidence=a.get("confidence",{}).get(str(i),"UNSET"),
+                            observed_seconds=a.get("observed_seconds",{}).get(str(i))))
     n=sum(x["correct"] for x in details);total=len(details)
+    timed=[x["observed_seconds"] for x in details if x["observed_seconds"] is not None]
     return dict(correct=n,total=total,percent=100*n/total,domains=dict(domains),details=details,
+        timed_count=len(timed),observed_total=sum(timed),observed_average=sum(timed)/len(timed) if timed else None,
         elapsed=max(0,a["finished"]-a["started"]),readiness="NOT_ELIGIBLE_STUDY_BANK",
         guessed_correct=sum(x["correct"] and x["confidence"]=="GUESS" for x in details),
         unsure_correct=sum(x["correct"] and x["confidence"]=="UNSURE" for x in details),

@@ -137,6 +137,28 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("POST",path,{"csrf":token,"revision":rev,"index":0,"choice":["A"]})[0],303)
         status,_,body=self.request("GET",path)
         self.assertEqual(status,200);self.assertIn("Result — 0/50",body);self.assertIn("TIME_EXPIRED",body)
+    def test_generated_http_and_signed_timing(self):
+        token=self.token()
+        self.assertEqual(self.request("POST","/generate",{"csrf":token,"mode":"module","size":10})[0],400)
+        data={"csrf":token,"mode":"module","size":10,"modules":["J05"]}
+        status,h,_=self.request("POST","/generate",data)
+        self.assertEqual(status,303);path=h["Location"]
+        self.assertEqual(self.request("POST","/generate",data)[1]["Location"],path)
+        status,_,body=self.request("GET",path)
+        self.assertIn("Module Exam",body);self.assertIn("J05",body)
+        stamp=re.search(r'name="view_stamp" value="([^"]+)"',body)[1]
+        rev=self.revision(body);self.now+=12
+        payload={"csrf":token,"revision":rev,"index":0,"view_stamp":stamp,"review":1}
+        self.assertEqual(self.request("POST",path,{**payload,"view_stamp":stamp+"x"})[0],400)
+        status,h,_=self.request("POST",path,payload)
+        self.assertEqual(status,303)
+        _,_,body=self.request("GET",h["Location"])
+        self.assertNotIn("Explanation (English)</h3>",body)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
+        _,_,body=self.request("GET",path)
+        self.assertIn("Observed question time: 12.0s across 1/10",body)
+        self.assertNotIn("68% reference",body)
+        self.assertIn("Observed time by module",self.request("GET","/learning")[2])
     def test_host_and_csrf(self):
         self.assertEqual(self.request("GET","/",host="example.com")[0],403)
         self.assertEqual(self.request("POST","/adaptive",{"csrf":"wrong","size":10})[0],403)
