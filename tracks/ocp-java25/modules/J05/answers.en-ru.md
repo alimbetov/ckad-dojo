@@ -806,15 +806,13 @@ Wildcard restrictions apply to operations requiring an element of the captured t
 
 **Correct answer: D — 1**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-Index-based remove works without inserting an element; its return can be used as Object.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The int literal 0 selects remove(int), not remove(Object). It removes and returns the first element 1; the wildcard allows this method because it accepts an index, not an element of capture type. A describes the boolean overload; B wrongly forbids removal; C assumes an unmodifiable list.
 
 ### Пояснение (Русский)
-remove по индексу работает без записи элемента; результат допустим как Object.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Литерал int 0 выбирает remove(int), не remove(Object). Удаляется и возвращается первый элемент 1; wildcard допустим, поскольку аргумент — индекс, не элемент capture type. A описывает boolean-перегрузку; B запрещает допустимое удаление; C предполагает неизменяемый список.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -824,13 +822,13 @@ remove по индексу работает без записи элемента
 
 **Correct answer: B, C, E — The original code fails compilation.; A generic helper can capture the unknown type once.; The wildcard does not make the ArrayList immutable.**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-Separate uses of the wildcard are not proven to share a capture for this set/get expression. A helper <T> void fix(List<T> x){x.set(0,x.get(0));} establishes one T. A/D ignore the compile-time error; E is true because the backing list is mutable.
+The receiver and argument expressions undergo separate capture conversions: javac cannot prove the retrieved unknown element fits the capture required by set. B,C,E true. A incorrectly equates the captures; D predicts runtime instead of compilation failure. A helper <T> void fix(List<T> x) captures T once.
 
 ### Пояснение (Русский)
-Отдельные использования wildcard не доказывают общий capture для set/get. Helper <T> void fix(List<T> x){x.set(0,x.get(0));} устанавливает один T. A/D игнорируют ошибку компиляции; E верно: исходный список изменяем.
+Receiver и аргумент проходят отдельные capture conversions: javac не доказывает совместимость прочитанного неизвестного элемента с capture для set. B,C,E верны. A отождествляет captures; D предсказывает runtime вместо ошибки компиляции. Helper <T> void fix(List<T> x) фиксирует T один раз.
 
 **Verification expectation:** Compilation failure.
 
@@ -840,15 +838,13 @@ Separate uses of the wildcard are not proven to share a capture for this set/get
 
 **Correct answer: A — [1]**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-The helper captures the unknown element type once as T, making get and set compatible.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Invocation infers T as the captured element type. Inside fix, both get and set refer to the same T, so replacement with the existing element type-checks. The mutable list remains [1]. B assumes removal; C misses capture inference; D confuses ArrayList with List.of.
 
 ### Пояснение (Русский)
-Helper один раз захватывает неизвестный тип как T, делая get и set совместимыми.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Вызов выводит T как захваченный тип элемента. В fix get и set используют один T, замена существующим элементом типобезопасна. Изменяемый список остаётся [1]. B предполагает удаление; C игнорирует capture inference; D путает ArrayList с List.of.
 
 **Verification expectation:** "[1]"; normal completion.
 
@@ -858,15 +854,13 @@ Helper один раз захватывает неизвестный тип ка
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 4.5.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1)
 
 ### Explanation (English)
-The upper-bounded reference could denote List<Double>; it does not establish the Integer lower-bound guarantee.
-Output and runtime exception alternatives cannot occur because compilation fails.
+? extends Number could designate List<Double>, which cannot accept Integer. It is therefore not assignable to List<? super Integer>. B correct; A,D postpone static incompatibility to runtime; C assumes the initializer's Integer type survives widening.
 
 ### Пояснение (Русский)
-Ссылка с верхней границей могла бы обозначать List<Double>; гарантия нижней границы Integer не установлена.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+? extends Number может обозначать List<Double>, который не принимает Integer. Поэтому присваивание List<? super Integer> недопустимо. B верно; A,D переносят статическую несовместимость на runtime; C предполагает сохранение Integer из инициализатора.
 
 **Verification expectation:** Compilation failure.
 
@@ -876,15 +870,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: C — 2**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L2 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-Both boxed values are Number subtypes and can be consumed by the lower-bounded list.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The lower bound Number guarantees acceptance of Number and its subtypes. 1 and 2.5 box to Integer and Double; both are Numbers. Size is 2. A incorrectly restricts insertion to exact Number; B invents a cast; D drops one insertion.
 
 ### Пояснение (Русский)
-Оба упакованных значения — подтипы Number и допустимы в списке с нижней границей.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Lower bound Number гарантирует приём Number и подтипов. 1 и 2.5 упаковываются в Integer и Double, оба Number. Size=2. A ограничивает вставку точным Number; B придумывает cast; D теряет вставку.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -894,15 +886,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — [3]**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-The source produces Number and destination consumes Number; the PECS bounds support safe transfer.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The source produces a Number; the destination accepts Number, including the actual Integer 3. The ArrayList<Object> is a valid consumer. C [3] correct; A confuses invariance with wildcard compatibility; B invents a cast; D ignores add.
 
 ### Пояснение (Русский)
-Источник производит Number, назначение потребляет Number; границы PECS обеспечивают безопасную передачу.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Источник производит Number; назначение принимает Number, включая фактический Integer 3. ArrayList<Object> — допустимый consumer. C [3] верно; A путает инвариантность с wildcard-совместимостью; B придумывает cast; D игнорирует add.
 
 **Verification expectation:** "[3]"; normal completion.
 
@@ -912,15 +902,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 4.5.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1)
 
 ### Explanation (English)
-List<Integer> is not a consumer of arbitrary Number, so it cannot satisfy ? super Number.
-Output and runtime exception alternatives cannot occur because compilation fails.
+The method contract allows reading any Number subtype and adding it to dst. List<Integer> cannot accept every Number (e.g. Double), so it is not a List<? super Number>. D correct; A assumes the specific source narrows the declared contract; B,C predict runtime for invalid source.
 
 ### Пояснение (Русский)
-List<Integer> не потребитель произвольного Number, поэтому не удовлетворяет ? super Number.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Контракт метода разрешает читать любой подтип Number и добавлять в dst. List<Integer> не принимает любой Number (например Double), значит не является List<? super Number>. D верно; A предполагает сужение контракта конкретным источником; B,C предсказывают runtime для недопустимого исходника.
 
 **Verification expectation:** Compilation failure.
 
@@ -930,15 +918,13 @@ List<Integer> не потребитель произвольного Number, п�
 
 **Correct answer: A — [1, 2]**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** Java SE 25 Collections (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html)
 
 ### Explanation (English)
-Collections.copy replaces existing elements; its source/destination bounds allow Integer into Number.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Collections.copy replaces destination elements by index; it neither appends nor grows the list. Two existing slots accept Integer values via Number. A correct; B assumes addAll; C rejects valid PECS bounds; D assumes the destination is too short.
 
 ### Пояснение (Русский)
-Collections.copy заменяет существующие элементы; границы источника и назначения допускают Integer в Number.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Collections.copy заменяет элементы назначения по индексам, не добавляет и не расширяет список. Две существующие позиции принимают Integer через Number. A верно; B предполагает addAll; C отвергает PECS; D считает назначение слишком коротким.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -948,13 +934,13 @@ Collections.copy заменяет существующие элементы; г�
 
 **Correct answer: A, D — The call compiles.; IndexOutOfBoundsException is thrown.**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** Java SE 25 Collections (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html)
 
 ### Explanation (English)
-The source and destination types satisfy copy's variance contract. Destination size must already be sufficient; copy replaces elements, not appends. B/C assume growth, E incorrectly rejects compatible types.
+The generic bounds allow copying Integer into Number, so the call compiles. Destination size 0 is less than source size 1, causing IndexOutOfBoundsException. A,D true; B,C incorrectly assume append or resizing; E misunderstands the producer/consumer bounds. Capacity alone would not help.
 
 ### Пояснение (Русский)
-Типы источника и назначения удовлетворяют variance-контракту copy. Размер назначения должен быть достаточным заранее; copy заменяет, не добавляет. B/C предполагают рост, E ошибочно отвергает совместимые типы.
+Generic bounds позволяют копировать Integer в Number, вызов компилируется. Size назначения 0 меньше size источника 1, возникает IndexOutOfBoundsException. A,D верны; B,C предполагают append или расширение; E неверно понимает producer/consumer bounds. Одной capacity недостаточно.
 
 **Verification expectation:** "" then IndexOutOfBoundsException.
 
@@ -964,15 +950,13 @@ The source and destination types satisfy copy's variance contract. Destination s
 
 **Correct answer: B — UnsupportedOperationException**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-Null insertion passes the type check, but List.of is unmodifiable. A wildcard does not determine mutability.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+add(null) is legal with an extends wildcard at compile time. However, List.of is unmodifiable; add throws UnsupportedOperationException. A predicts a cast; C assumes mutation succeeds; D confuses type checking with implementation behavior.
 
 ### Пояснение (Русский)
-Вставка null проходит проверку типов, но List.of неизменяемый. Wildcard не определяет изменяемость.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+add(null) типобезопасен для extends wildcard. Однако List.of — unmodifiable, add выбрасывает UnsupportedOperationException. A предполагает cast; C — успешную мутацию; D путает типизацию с поведением реализации.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -982,15 +966,13 @@ The operation is statically valid but fails at runtime; normal completion and co
 
 **Correct answer: C — [1, 1]**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 ArrayList (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html)
 
 ### Explanation (English)
-int argument selects remove(int index), removing the second element.
-The result follows the contract above; alternative outputs require different code or a different contract.
+remove(1) selects remove(int index) by strict invocation before considering boxing. It removes the element 2 at index 1, leaving [1,1]. A removes the last 1; D removes the first occurrence by value; B rejects valid overload resolution.
 
 ### Пояснение (Русский)
-Аргумент int выбирает remove(int index), удаляя второй элемент.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+remove(1) выбирает remove(int index) на фазе strict invocation до boxing. Удаляется 2 по индексу 1, остаётся [1,1]. A удаляет последнюю 1; D удаляет первое совпадение по значению; B отклоняет допустимую перегрузку.
 
 **Verification expectation:** "[1, 1]"; normal completion.
 
@@ -1000,15 +982,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: D — [2, 1]**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 ArrayList (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html)
 
 ### Explanation (English)
-Integer selects remove(Object) in strict reference invocation; first equal element is removed.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Integer.valueOf(1) is an Integer reference; remove(Object) is applicable by reference widening in the first phase, before unboxing for remove(int). First matching 1 is removed, leaving [2,1]. A uses index; B removes last occurrence; C wrongly treats the overload as ambiguous.
 
 ### Пояснение (Русский)
-Integer выбирает remove(Object) на строгой ссылочной фазе; удаляется первый равный элемент.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Integer.valueOf(1) — ссылка Integer; remove(Object) применим через widening на первой фазе, до unboxing для remove(int). Удаляется первое совпадение 1, остаётся [2,1]. A использует индекс; B удаляет последнее совпадение; C считает перегрузку неоднозначной.
 
 **Verification expectation:** "[2, 1]"; normal completion.
 
@@ -1018,15 +998,13 @@ Integer выбирает remove(Object) на строгой ссылочной �
 
 **Correct answer: A — UnsupportedOperationException**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-List.of is unmodifiable; even replacement via set is prohibited.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+List.of returns an unmodifiable list. Its set method exists and type-checks, but replacement is unsupported at runtime. A correct; B assumes mutability; C confuses an unsupported operation with a missing method; D names the wrong exception.
 
 ### Пояснение (Русский)
-List.of неизменяемый; даже замена через set запрещена.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+List.of возвращает unmodifiable list. set существует и проходит типизацию, но замена не поддерживается при выполнении. A верно; B предполагает изменяемость; C путает unsupported operation с отсутствующим методом; D называет другое исключение.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1036,15 +1014,13 @@ List.of неизменяемый; даже замена через set запр�
 
 **Correct answer: A — UnsupportedOperationException**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 Arrays (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html)
 
 ### Explanation (English)
-Arrays.asList is fixed-size; unlike set, structural add is unsupported.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+Arrays.asList returns a fixed-size view backed by the array. set is supported, but add changes the size and throws UnsupportedOperationException. B assumes resizing; C incorrectly rejects the declared method; D names a wrong exception.
 
 ### Пояснение (Русский)
-Arrays.asList фиксированного размера; в отличие от set структурный add не поддерживается.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Arrays.asList возвращает fixed-size view поверх массива. set поддерживается, add меняет размер и выбрасывает UnsupportedOperationException. B предполагает расширение; C отвергает объявленный метод; D называет другое исключение.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1054,15 +1030,13 @@ Arrays.asList фиксированного размера; в отличие о�
 
 **Correct answer: B — [1]**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-subList is a backed range view; clearing indices 1 and 2 removes them from the parent.
-The result follows the contract above; alternative outputs require different code or a different contract.
+subList(1,3) is a backed view of indices 1 and 2. Clearing it removes 2 and 3 from the original, leaving [1]. A assumes unsupported mutation; C treats the view as a detached copy; D clears the entire original rather than the range.
 
 ### Пояснение (Русский)
-subList — представление диапазона; очистка индексов 1 и 2 удаляет их из исходного списка.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+subList(1,3) — backed view индексов 1 и 2. clear удаляет 2 и 3 из исходного списка, остаётся [1]. A предполагает запрет мутации; C считает view отдельной копией; D очищает весь список вместо диапазона.
 
 **Verification expectation:** "[1]"; normal completion.
 
@@ -1072,13 +1046,13 @@ subList — представление диапазона; очистка инд
 
 **Correct answer: B, C, D — The output is [1, 2].; A mutation through a is visible through b.; Calling b.add(3) throws UnsupportedOperationException.**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L4 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L4 · **Reference:** Java SE 25 Collections (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html)
 
 ### Explanation (English)
-Unmodifiable wrapper delegates reads to the original list and blocks writes through itself. The source remains mutable; A/E confuse view with snapshot or freeze.
+unmodifiableList creates a read-through wrapper, not a snapshot. Adding 2 through a changes what b observes; b.add is prohibited. B,C,D true; A assumes copy semantics; E incorrectly freezes the mutable source.
 
 ### Пояснение (Русский)
-Unmodifiable-обёртка делегирует чтение исходному списку и блокирует запись через себя. Источник остаётся изменяемым; A/E путают view со снимком или заморозкой.
+unmodifiableList создаёт read-through wrapper, не snapshot. Добавление 2 через a меняет наблюдаемое b; b.add запрещён. B,C,D верны; A предполагает копию; E ошибочно замораживает изменяемый источник.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -1088,15 +1062,13 @@ Unmodifiable-обёртка делегирует чтение исходному
 
 **Correct answer: D — [1]**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-copyOf produces an unmodifiable list whose contents do not track later source modifications.
-The result follows the contract above; alternative outputs require different code or a different contract.
+List.copyOf snapshots the source elements into an unmodifiable list; subsequent structural changes to mutable a are not reflected in b. D [1] correct; A assumes a live view; B applies immutability to a; C rejects valid inference. Element objects themselves are not deep-cloned.
 
 ### Пояснение (Русский)
-copyOf создаёт неизменяемый список, содержимое которого не отслеживает дальнейшие изменения источника.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+List.copyOf фиксирует элементы источника в unmodifiable list; последующие структурные изменения mutable a не отражаются в b. D [1] верно; A предполагает live view; B распространяет запрет на a; C отклоняет вывод типа. Сами объекты элементов не deep-clone.
 
 **Verification expectation:** "[1]"; normal completion.
 
@@ -1106,15 +1078,13 @@ copyOf создаёт неизменяемый список, содержимо�
 
 **Correct answer: D — NullPointerException**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-List.of rejects null elements at creation; type inference is not the problem.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+List.of rejects null elements during factory execution. The null reference is type-compatible with String, so compilation succeeds but NullPointerException occurs. A assumes null support; B confuses the exception with duplicate checks of Set.of; C treats runtime validation as static typing.
 
 ### Пояснение (Русский)
-List.of отклоняет null при создании; проблема не в выводе типа.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+List.of запрещает null при выполнении фабрики. Null совместим со String, компиляция успешна, но возникает NullPointerException. A предполагает поддержку null; B путает с проверкой дублей Set.of; C считает runtime-проверку статической типизацией.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1124,15 +1094,13 @@ List.of отклоняет null при создании; проблема не �
 
 **Correct answer: A — IllegalArgumentException**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 Set (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html)
 
 ### Explanation (English)
-Set.of rejects duplicate elements instead of silently collapsing them.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+Set.of rejects duplicate elements rather than silently deduplicating them. Equal Integer values 1 and 1 trigger IllegalArgumentException. B assumes HashSet construction behavior; C describes a null element; D wrongly rejects valid varargs invocation.
 
 ### Пояснение (Русский)
-Set.of отклоняет дубликаты, а не молча объединяет их.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Set.of отклоняет дубли вместо молчаливого удаления повторов. Равные Integer 1 и 1 вызывают IllegalArgumentException. B предполагает поведение конструктора HashSet; C описывает null; D отвергает допустимый вызов.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -1142,15 +1110,13 @@ Set.of отклоняет дубликаты, а не молча объедин�
 
 **Correct answer: B — 2**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L1 · **Reference:** Java SE 25 HashSet (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html)
 
 ### Explanation (English)
-HashSet collapses equal elements; the two occurrences of 1 form one member.
-The result follows the contract above; alternative outputs require different code or a different contract.
+HashSet construction adds elements according to set equality. Repeated Integer 1 contributes one element, while 2 contributes another. Size is 2. A rejects a valid constructor; C counts the duplicate; D incorrectly merges distinct integers.
 
 ### Пояснение (Русский)
-HashSet объединяет равные элементы; два вхождения 1 образуют один элемент.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Конструктор HashSet добавляет элементы по равенству множества. Повтор Integer 1 даёт один элемент, 2 — другой. Size=2. A отклоняет конструктор; C считает дубль; D объединяет разные числа.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1160,15 +1126,13 @@ HashSet объединяет равные элементы; два вхожде�
 
 **Correct answer: C — [3, 1, 2]**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 LinkedHashSet (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html)
 
 ### Explanation (English)
-LinkedHashSet keeps insertion encounter order and suppresses duplicate 3.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The encounter order is insertion order: 3,1, then duplicate 3 (no change), then 2. C correct; A retains a duplicate; B rejects a valid collection constructor; D assumes sorted TreeSet semantics.
 
 ### Пояснение (Русский)
-LinkedHashSet сохраняет порядок вставки и устраняет повтор 3.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Encounter order — порядок вставки: 3,1, затем дубль 3 (без изменения), затем 2. C верно; A сохраняет дубль; B отвергает конструктор; D предполагает сортировку TreeSet.
 
 **Verification expectation:** "[3, 1, 2]"; normal completion.
 
@@ -1178,15 +1142,13 @@ LinkedHashSet сохраняет порядок вставки и устраня
 
 **Correct answer: C — [1, 2, 3]**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 TreeSet (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html)
 
 ### Explanation (English)
-TreeSet uses natural ordering by default, not insertion order.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Without a comparator, TreeSet uses natural ordering. Integers 3,1,2 iterate as 1,2,3. A assumes descending order; B rejects a valid constructor; D uses insertion order instead.
 
 ### Пояснение (Русский)
-TreeSet по умолчанию использует естественный порядок, а не порядок вставки.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Без comparator TreeSet использует natural ordering. Integer 3,1,2 обходятся как 1,2,3. A предполагает убывание; B отвергает конструктор; D использует порядок вставки.
 
 **Verification expectation:** "[1, 2, 3]"; normal completion.
 
@@ -1196,15 +1158,13 @@ TreeSet по умолчанию использует естественный п
 
 **Correct answer: D — 1:2**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-put returns the previous mapping and replaces it with the new value.
-The result follows the contract above; alternative outputs require different code or a different contract.
+First put stores x=1; second put replaces it with 2 and returns the previous value 1. get reads 2. A returns the new rather than old value; B assumes no previous entry; C rejects valid calls.
 
 ### Пояснение (Русский)
-put возвращает предыдущее отображение и заменяет его новым значением.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Первый put хранит x=1; второй заменяет на 2 и возвращает прежнее 1. get читает 2. A возвращает новое вместо старого; B предполагает отсутствие записи; C отклоняет вызовы.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -1214,15 +1174,13 @@ put возвращает предыдущее отображение и заме
 
 **Correct answer: A — null**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-getOrDefault returns the mapped null for an existing key; the default is only for absence.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The key x exists with a null value. getOrDefault uses the default only when no mapping exists, so returns null; print(Object) renders null without unboxing. B treats null as absence; C assumes primitive zero; D assumes unboxing.
 
 ### Пояснение (Русский)
-getOrDefault возвращает отображённый null для существующего ключа; default только для отсутствия.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Ключ x существует со значением null. getOrDefault использует default только при отсутствии отображения, возвращает null; print(Object) печатает null без unboxing. B считает null отсутствием; C предполагает primitive zero; D предполагает распаковку.
 
 **Verification expectation:** "null"; normal completion.
 
@@ -1232,15 +1190,13 @@ getOrDefault возвращает отображённый null для суще�
 
 **Correct answer: B — 3**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-putIfAbsent treats a null mapping like absence and associates the supplied value.
-The result follows the contract above; alternative outputs require different code or a different contract.
+putIfAbsent treats an absent mapping or one currently mapped to null as eligible for replacement. It stores 3; get returns 3. A assumes null values are forbidden in HashMap; C treats a null mapping as protected; D assumes a primitive default.
 
 ### Пояснение (Русский)
-putIfAbsent трактует null-отображение как отсутствие и записывает переданное значение.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+putIfAbsent заменяет отсутствующее отображение или отображение с null. Сохраняется 3; get=3. A предполагает запрет null в HashMap; C считает null-отображение защищённым; D предполагает primitive default.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1250,15 +1206,13 @@ putIfAbsent трактует null-отображение как отсутств
 
 **Correct answer: B — false**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-A null remapping result removes the entry; it is not stored as a null value.
-The result follows the contract above; alternative outputs require different code or a different contract.
+x maps to a nonnull 1, so computeIfPresent invokes the remapping function. Returning null removes the mapping. containsKey is false. A rejects valid lambda; C assumes a null mapping remains; D confuses removal sentinel with forbidden null.
 
 ### Пояснение (Русский)
-Null-результат remapping удаляет запись, а не сохраняет null как значение.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+x отображён в ненулевое 1, computeIfPresent вызывает remapping function. Возврат null удаляет отображение. containsKey=false. A отвергает lambda; C предполагает сохранение null-отображения; D путает маркер удаления с запрещённым null.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1268,15 +1222,13 @@ Null-результат remapping удаляет запись, а не сохр�
 
 **Correct answer: C — 5**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-First merge inserts 2; second remaps existing 2 and supplied 3 to 5.
-The result follows the contract above; alternative outputs require different code or a different contract.
+First merge sees absence and stores 2 without calling Integer::sum. Second merge combines old 2 and incoming 3, storing 5. A ignores the second merge; B assumes absence causes null arithmetic; D treats merge as put.
 
 ### Пояснение (Русский)
-Первый merge вставляет 2; второй объединяет существующее 2 и переданное 3 в 5.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Первый merge видит отсутствие и сохраняет 2 без Integer::sum. Второй объединяет прежнее 2 и входное 3, сохраняя 5. A игнорирует второй merge; B предполагает арифметику с null; D трактует merge как put.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -1286,15 +1238,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: D — IllegalArgumentException**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-Map.of requires distinct keys and rejects duplicates at creation.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+Map.of rejects duplicate keys, even if their values differ. The second a causes IllegalArgumentException at factory execution. A assumes last-write-wins; B describes a null key/value; C incorrectly rejects the valid signature.
 
 ### Пояснение (Русский)
-Map.of требует различные ключи и отклоняет дубликаты при создании.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Map.of запрещает повтор ключа даже при разных значениях. Второй a вызывает IllegalArgumentException при выполнении фабрики. A предполагает last-write-wins; B описывает null key/value; C отвергает допустимую сигнатуру.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -1304,15 +1254,13 @@ Map.of требует различные ключи и отклоняет дуб
 
 **Correct answer: A — 1**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-keySet is a backed view; removing a key removes its map entry.
-The result follows the contract above; alternative outputs require different code or a different contract.
+keySet is a view backed by the HashMap. Removing a deletes its mapping, leaving only b. A correct; B assumes detached keys; C removes every mapping; D confuses a mutable HashMap copy with its Map.of source.
 
 ### Пояснение (Русский)
-keySet — представление на основе map; удаление ключа удаляет запись.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+keySet — view поверх HashMap. Удаление a удаляет его отображение, остаётся b. A верно; B предполагает отдельные ключи; C удаляет все записи; D путает mutable HashMap copy с источником Map.of.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -1322,15 +1270,13 @@ keySet — представление на основе map; удаление к
 
 **Correct answer: A — null**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 ArrayDeque (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html)
 
 ### Explanation (English)
-poll returns null when the queue is empty; remove would throw.
-The result follows the contract above; alternative outputs require different code or a different contract.
+poll retrieves and removes the head or returns null when empty. The empty deque returns null, rendered by print(Object). B assumes primitive zero; C describes remove(); D rejects the API.
 
 ### Пояснение (Русский)
-poll возвращает null при пустой очереди; remove выбросил бы исключение.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+poll извлекает и удаляет голову или возвращает null для пустой очереди. Пустой deque возвращает null, print(Object) выводит его. B предполагает primitive zero; C описывает remove(); D отвергает API.
 
 **Verification expectation:** "null"; normal completion.
 
@@ -1340,15 +1286,13 @@ poll возвращает null при пустой очереди; remove выб
 
 **Correct answer: B — NoSuchElementException**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 ArrayDeque (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html)
 
 ### Explanation (English)
-The no-argument remove throws when the queue is empty, unlike poll.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+remove() is the throwing head-removal variant; an empty deque has no element and throws NoSuchElementException. A rejects legal code; C applies poll semantics; D confuses absence with a null reference.
 
 ### Пояснение (Русский)
-remove без аргументов выбрасывает исключение при пустой очереди, в отличие от poll.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+remove() — выбрасывающий вариант удаления головы; пустой deque не имеет элемента и выбрасывает NoSuchElementException. A отклоняет код; C применяет poll; D путает отсутствие с null-ссылкой.
 
 **Verification expectation:** "" then NoSuchElementException.
 
@@ -1358,15 +1302,13 @@ remove без аргументов выбрасывает исключение �
 
 **Correct answer: C — BA**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 Deque (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html)
 
 ### Explanation (English)
-push and pop operate at the front; removeLast removes A from the rear.
-The result follows the contract above; alternative outputs require different code or a different contract.
+addLast A creates [A]; push B inserts at the front, [B,A]. pop removes B from front; removeLast removes A from tail. Concatenation BA. A repeats A; B assumes empty before second removal; D treats push as append.
 
 ### Пояснение (Русский)
-push и pop работают с началом; removeLast удаляет A с конца.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+addLast A создаёт [A]; push B вставляет в начало, [B,A]. pop удаляет B с начала; removeLast удаляет A с конца. Конкатенация BA. A повторяет A; B предполагает пустую очередь до второго удаления; D трактует push как append.
 
 **Verification expectation:** "BA"; normal completion.
 
@@ -1376,15 +1318,13 @@ push и pop работают с началом; removeLast удаляет A с �
 
 **Correct answer: D — NullPointerException**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 ArrayDeque (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html)
 
 ### Explanation (English)
-ArrayDeque prohibits null elements, including via offer.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+ArrayDeque prohibits null elements. The argument is statically compatible with String but offer throws NullPointerException at runtime. A assumes acceptance or silent failure; B names the wrong exception; C treats null validation as compilation.
 
 ### Пояснение (Русский)
-ArrayDeque запрещает null-элементы, в том числе через offer.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+ArrayDeque запрещает null-элементы. Аргумент статически совместим со String, но offer выбрасывает NullPointerException. A предполагает принятие или молчаливый отказ; B называет другое исключение; C считает null-проверку компиляцией.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1394,15 +1334,13 @@ ArrayDeque запрещает null-элементы, в том числе чер
 
 **Correct answer: D — 1:2**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 PriorityQueue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/PriorityQueue.html)
 
 ### Explanation (English)
-Natural-order priority queue removes the least element first; iteration order is a separate contract.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The default priority queue uses natural ordering, and poll removes the least element each time. First 1, then 2. A assumes insertion order; B skips 2; C reverses the first two minima. Iterator order would not be guaranteed sorted.
 
 ### Пояснение (Русский)
-PriorityQueue с естественным порядком удаляет минимум первым; порядок итерации — отдельный контракт.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+PriorityQueue по умолчанию использует natural ordering, poll каждый раз удаляет наименьший элемент. Сначала 1, затем 2. A предполагает порядок вставки; B пропускает 2; C меняет минимумы местами. Порядок iterator не гарантированно отсортирован.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -1412,15 +1350,13 @@ PriorityQueue с естественным порядком удаляет мин
 
 **Correct answer: A — [2]**
 
-**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java 25 API java.util
+**Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 Iterator (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html)
 
 ### Explanation (English)
-Iterator.remove after a successful next removes the last returned element once.
-The result follows the contract above; alternative outputs require different code or a different contract.
+next returns the first element 1 and enables one remove for that element. ArrayList iterator supports removal; list becomes [2]. B removes the second element; C ignores the backed iterator; D would fit remove before next or a second remove without next.
 
 ### Пояснение (Русский)
-Iterator.remove после успешного next удаляет последний возвращённый элемент один раз.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+next возвращает первый элемент 1 и разрешает одно remove для него. Iterator ArrayList поддерживает удаление; список [2]. B удаляет второй элемент; C игнорирует backed iterator; D подходит для remove до next или второго remove без next.
 
 **Verification expectation:** "[2]"; normal completion.
 
@@ -1430,15 +1366,13 @@ Iterator.remove после успешного next удаляет последн
 
 **Correct answer: B — [b, c, aa]**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L3 · **Reference:** Java SE 25 Comparator (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html)
 
 ### Explanation (English)
-Length is the primary key; natural string order breaks the tie between b and c.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Primary comparison is ascending length; b and c have length 1, aa length 2. Natural-order tie-break puts b before c. B correct; C sorts lexically first; D reverses the tie-break; A rejects valid method-reference inference.
 
 ### Пояснение (Русский)
-Длина — первичный ключ; естественный порядок строк разрешает равенство b и c.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Первичное сравнение — длина по возрастанию; b и c длины 1, aa длины 2. Natural-order tie-break ставит b перед c. B верно; C сначала сортирует лексически; D обращает tie-break; A отвергает вывод method reference.
 
 **Verification expectation:** "[b, c, aa]"; normal completion.
 
@@ -1448,15 +1382,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — [aa, b, c]**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java SE 25 Comparator (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html)
 
 ### Explanation (English)
-Only the length comparator is reversed before the ascending tie-breaker is appended.
-The result follows the contract above; alternative outputs require different code or a different contract.
+reversed is applied to the length comparator before thenComparing adds a new ascending lexical tie-break. aa first (length 2), then b,c (length 1). C correct; A ignores reversal; D reverses the later tie-break too; B rejects valid chaining.
 
 ### Пояснение (Русский)
-Только компаратор длины разворачивается до добавления возрастающего tie-breaker.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+reversed применяется к comparator длины до thenComparing, добавляющего новый возрастающий лексический tie-break. aa сначала (длина 2), затем b,c (длина 1). C верно; A игнорирует reverse; D обращает и последующий tie-break; B отклоняет chaining.
 
 **Verification expectation:** "[aa, b, c]"; normal completion.
 
@@ -1466,15 +1398,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — [aa, c, b]**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java SE 25 Comparator (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html)
 
 ### Explanation (English)
-Reversing after composition reverses both primary and secondary comparisons.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Here reversed is called after the composite comparator has been built; it reverses both primary length and secondary natural order. Result [aa,c,b]. A ignores reversal; D reverses only length; B wrongly rejects valid chaining.
 
 ### Пояснение (Русский)
-Разворот после композиции разворачивает и первичное, и вторичное сравнение.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Здесь reversed вызван после построения составного comparator; обращаются и длина, и secondary natural order. Результат [aa,c,b]. A игнорирует reverse; D обращает только длину; B отклоняет допустимый chaining.
 
 **Verification expectation:** "[aa, c, b]"; normal completion.
 
@@ -1484,13 +1414,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: A, C, D — The set has size 1.; The comparator considers the two strings equal in ordering.; The ordering is inconsistent with String.equals.**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java SE 25 TreeSet (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html)
 
 ### Explanation (English)
-Length comparator returns zero for both one-character strings; TreeSet treats them as one position. equals distinguishes a and b, hence inconsistency. B uses equals rather than compare, E invents an exception.
+Both strings have length 1, so compare returns zero although String.equals is false. TreeSet treats comparator-equivalent elements as the same set position, size 1. A,C,D true; B applies equals rather than comparator; E invents automatic enforcement of consistency with equals.
 
 ### Пояснение (Русский)
-Компаратор длины возвращает ноль для односимвольных строк; TreeSet считает их одной позицией. equals различает a и b, поэтому есть несогласованность. B использует equals вместо compare, E придумывает исключение.
+Обе строки длины 1, compare возвращает ноль при String.equals=false. TreeSet считает эквивалентные по comparator элементы одной позицией, size=1. A,C,D верны; B использует equals вместо comparator; E придумывает автоматическую проверку согласованности с equals.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -1500,15 +1430,13 @@ Length comparator returns zero for both one-character strings; TreeSet treats th
 
 **Correct answer: A — 1:2**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L3 · **Reference:** Java SE 25 TreeMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html)
 
 ### Explanation (English)
-The comparator treats a and A as equal keys; the second put replaces the value.
-The result follows the contract above; alternative outputs require different code or a different contract.
+CASE_INSENSITIVE_ORDER compares a and A as zero, so the second put updates the existing mapping, not a distinct key. Size=1 and get(a)=2. B,C count both keys; D assumes duplicate insertion is ignored rather than replacing the value.
 
 ### Пояснение (Русский)
-Компаратор считает a и A равными ключами; второй put заменяет значение.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+CASE_INSENSITIVE_ORDER сравнивает a и A как ноль, второй put обновляет существующее отображение, не новый ключ. Size=1, get(a)=2. B,C считают оба ключа; D предполагает игнорирование повтора вместо замены значения.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -1518,15 +1446,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: B — [null, a, b]**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L3 · **Reference:** Java SE 25 Comparator (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html)
 
 ### Explanation (English)
-nullsFirst handles null before applying natural order to non-null strings.
-The result follows the contract above; alternative outputs require different code or a different contract.
+nullsFirst handles null before delegating nonnull comparisons to naturalOrder. Null comes first, then a,b in ascending order. B correct; A omits the wrapper's null handling; C uses nullsLast; D preserves the original nonnull order instead of sorting.
 
 ### Пояснение (Русский)
-nullsFirst обрабатывает null перед естественным порядком ненулевых строк.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+nullsFirst обрабатывает null до передачи ненулевых сравнений naturalOrder. Null первый, затем a,b по возрастанию. B верно; A игнорирует обработку null; C использует nullsLast; D сохраняет исходный порядок ненулевых вместо сортировки.
 
 **Verification expectation:** "[null, a, b]"; normal completion.
 
@@ -1536,15 +1462,13 @@ nullsFirst обрабатывает null перед естественным п�
 
 **Correct answer: B — [1, 2, 9]**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-The reverse view's first index maps to the backing list's last index; set writes through.
-The result follows the contract above; alternative outputs require different code or a different contract.
+reversed returns a reverse-order view, initially [3,2,1]. set(0,9) changes the last element of the backing ArrayList. Original becomes [1,2,9]. A assumes unsupported set; C uses original indices; D treats the view as a snapshot.
 
 ### Пояснение (Русский)
-Первый индекс reverse-view соответствует последнему индексу исходного списка; set меняет его.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+reversed возвращает reverse-order view, изначально [3,2,1]. set(0,9) меняет последний элемент исходного ArrayList. Исходный [1,2,9]. A предполагает unsupported set; C использует исходные индексы; D считает view снимком.
 
 **Verification expectation:** "[1, 2, 9]"; normal completion.
 
@@ -1554,15 +1478,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — [1, 2, 3]**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L3 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-The reverse view swaps first and last, so addFirst there appends to the backing list.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The reversed view's first end corresponds to the original list's last end. addFirst(3) appends 3 to a. C correct; A ignores write-through; B assumes the view is unmodifiable; D adds at the original first end.
 
 ### Пояснение (Русский)
-Reverse-view меняет начало и конец местами; addFirst там добавляет в конец исходного списка.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Начало reversed view соответствует концу исходного списка. addFirst(3) добавляет 3 в конец a. C верно; A игнорирует write-through; B считает view неизменяемым; D добавляет в начало оригинала.
 
 **Verification expectation:** "[1, 2, 3]"; normal completion.
 
@@ -1572,15 +1494,13 @@ Reverse-view меняет начало и конец местами; addFirst т
 
 **Correct answer: D — 1:3**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L1 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-Sequenced list operations expose the first and last elements, not their indices.
-The result follows the contract above; alternative outputs require different code or a different contract.
+getFirst and getLast return the elements at the encounter-order ends, 1 and 3, not their indices. D correct; A reverses ends; B returns indices; C uses an outdated pre-Java-21 API assumption.
 
 ### Пояснение (Русский)
-Sequenced-операции списка возвращают первый и последний элементы, не индексы.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+getFirst/getLast возвращают элементы на концах encounter order, 1 и 3, не индексы. D верно; A меняет концы; B возвращает индексы; C опирается на API до Java 21.
 
 **Verification expectation:** "1:3"; normal completion.
 
@@ -1590,15 +1510,13 @@ Sequenced-операции списка возвращают первый и п�
 
 **Correct answer: A — NoSuchElementException**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L2 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-getFirst on an empty List throws NoSuchElementException by the sequenced API contract.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+getFirst on an empty list throws NoSuchElementException by its sequenced contract. B assumes a null/no-op; C uses get(0) exception semantics; D assumes the API is absent in Java 25.
 
 ### Пояснение (Русский)
-getFirst пустого List выбрасывает NoSuchElementException по контракту sequenced API.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+getFirst пустого списка выбрасывает NoSuchElementException по sequenced-контракту. B предполагает null/no-op; C использует исключение get(0); D считает API отсутствующим в Java 25.
 
 **Verification expectation:** "" then NoSuchElementException.
 
@@ -1608,15 +1526,13 @@ getFirst пустого List выбрасывает NoSuchElementException по 
 
 **Correct answer: A — [3, 1, 2]**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L3 · **Reference:** Java SE 25 LinkedHashSet (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html)
 
 ### Explanation (English)
-LinkedHashSet.addFirst repositions an existing member without duplicating it.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Unlike ordinary add of an existing element, addFirst explicitly repositions the existing 3 to the front. Size remains 3; order [3,1,2]. B ignores repositioning; C creates an impossible duplicate; D assumes explicit positioning unsupported.
 
 ### Пояснение (Русский)
-LinkedHashSet.addFirst перемещает существующий элемент, не дублируя его.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+В отличие от обычного add существующего элемента, addFirst явно перемещает 3 в начало. Size остаётся 3, порядок [3,1,2]. B игнорирует перемещение; C создаёт невозможный дубль; D считает явное позиционирование неподдерживаемым.
 
 **Verification expectation:** "[3, 1, 2]"; normal completion.
 
@@ -1626,15 +1542,13 @@ LinkedHashSet.addFirst перемещает существующий элеме�
 
 **Correct answer: B — UnsupportedOperationException**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L3 · **Reference:** Java SE 25 TreeSet (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html)
 
 ### Explanation (English)
-Sorted sets determine positions by comparison; explicit positional insertion is unsupported.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+TreeSet encounter order is determined by its comparator/natural order, not caller-selected positions. addFirst is present but always unsupported. B correct; A mistakes unsupported operation for missing method; C assumes successful insertion; D names the wrong exception.
 
 ### Пояснение (Русский)
-Sorted set определяет позиции сравнением; явная позиционная вставка не поддерживается.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Encounter order TreeSet определяется comparator/natural order, не выбранными пользователем позициями. addFirst существует, но всегда unsupported. B верно; A путает unsupported с отсутствием метода; C предполагает успех; D называет другое исключение.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1644,15 +1558,13 @@ Sorted set определяет позиции сравнением; явная 
 
 **Correct answer: C — b:a**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L3 · **Reference:** Java SE 25 LinkedHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashMap.html)
 
 ### Explanation (English)
-putFirst repositions existing b and updates its value; a becomes last.
-The result follows the contract above; alternative outputs require different code or a different contract.
+putFirst(b,3) updates b and relocates its mapping to the front. Order b,a; firstEntry key b and lastEntry key a. A duplicates the first key; B assumes unsupported positioning; D applies ordinary put behavior without relocation.
 
 ### Пояснение (Русский)
-putFirst перемещает существующий b и обновляет значение; a становится последним.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+putFirst(b,3) обновляет b и перемещает отображение в начало. Порядок b,a; firstEntry key b, lastEntry key a. A повторяет первый ключ; B предполагает unsupported positioning; D применяет обычный put без перемещения.
 
 **Verification expectation:** "b:a"; normal completion.
 
@@ -1662,15 +1574,13 @@ putFirst перемещает существующий b и обновляет �
 
 **Correct answer: D — b**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L2 · **Reference:** Java SE 25 LinkedHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashMap.html)
 
 ### Explanation (English)
-A reversed sequenced map view has the original last entry first.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The original encounter order is a,b. reversed exposes b,a, so its firstEntry key is b. A reads the original first entry; B assumes empty map; C rejects a supported view operation.
 
 ### Пояснение (Русский)
-В reverse-view sequenced map первой становится последняя исходная запись.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Исходный encounter order a,b. reversed представляет b,a, firstEntry key b. A читает исходный первый entry; B предполагает пустую map; C отклоняет поддерживаемую операцию.
 
 **Verification expectation:** "b"; normal completion.
 
@@ -1680,12 +1590,12 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: A, C — The code compiles.; setValue throws UnsupportedOperationException.**
 
-**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java 25 API Comparator, Comparable, SequencedCollection, SequencedMap
+**Topic:** Comparable, Comparator, Sequenced Collections · **Difficulty:** L4 · **Reference:** Java SE 25 SequencedMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/SequencedMap.html)
 
 ### Explanation (English)
-firstEntry returns a snapshot entry that cannot be mutated. setValue is declared but unsupported; B/D assume iterator-entry semantics, E contradicts nonempty map behavior.
+firstEntry returns an entry snapshot of the first mapping; the returned entry does not support setValue. The method call type-checks, but throws UnsupportedOperationException. A,C true; B,D assume a write-through entry such as an eligible entrySet iterator entry; E confuses nonempty and empty maps.
 
 ### Пояснение (Русский)
-firstEntry возвращает неизменяемый снимок записи. setValue объявлен, но не поддерживается; B/D предполагают семантику записи итератора, E противоречит непустой map.
+firstEntry возвращает snapshot первого отображения; entry не поддерживает setValue. Вызов типизируется, но выбрасывает UnsupportedOperationException. A,C верны; B,D предполагают write-through entry как у подходящего entrySet iterator; E путает непустую и пустую map.
 
 **Verification expectation:** "" then UnsupportedOperationException.
