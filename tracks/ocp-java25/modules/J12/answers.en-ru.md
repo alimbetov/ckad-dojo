@@ -909,10 +909,10 @@ Java 25 допускает раннее присваивание B.n без decl
 **Reference:** 18.5.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5.2)
 
 ### Explanation (English)
-The invocation id(1) infers Integer using boxing; var fixes x to Integer. Assignment of double 2.5 cannot convert to Integer. C correct; A predicts a runtime cast although compilation fails; B,D assume execution (and the source has no print).
+The invocation id(1) infers Integer using boxing; var fixes x to Integer. Assignment of double 2.5 cannot convert to Integer. C correct; A predicts a runtime cast although compilation fails; B assumes var can change its inferred type; D assumes execution (and the source has no print).
 
 ### Пояснение (Русский)
-Вызов id(1) выводит Integer с boxing; var фиксирует тип x как Integer. double 2.5 нельзя присвоить Integer. C верно; A предсказывает runtime cast при ошибке компиляции, B,D предполагают выполнение (в исходнике нет print).
+Вызов id(1) выводит Integer с boxing; var фиксирует тип x как Integer. double 2.5 нельзя присвоить Integer. C верно; A предсказывает runtime cast при ошибке компиляции, B предполагает изменение выведенного типа var; D предполагает выполнение (в исходнике нет print).
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -963,10 +963,10 @@ For ? super Integer the capture upper bound is Object. Stream preserves the capt
 **Reference:** 4.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2)
 
 ### Explanation (English)
-The raw alias permits add(1) with an unchecked warning, polluting a List<String>. At the terminal operation the map adapter must pass a String to length; the actual Integer fails the cast. A correct; B treats a warning as an error; C assumes numeric conversion to String; D confuses generic lists with reified arrays.
+The raw alias permits add(1) with an unchecked warning, polluting a List<String>. At the terminal operation the map adapter must pass a String to length; the actual Integer fails the cast. A correct; B incorrectly applies the generic restriction to a raw alias; C assumes numeric conversion to String; D confuses generic lists with reified arrays.
 
 ### Пояснение (Русский)
-Raw alias позволяет add(1) с unchecked warning, загрязняя List<String>. При terminal operation адаптер map должен передать String в length; фактический Integer не проходит cast. A верно; B считает warning ошибкой, C предполагает числовое преобразование к String, D смешивает generic list и reified array.
+Raw alias позволяет add(1) с unchecked warning, загрязняя List<String>. При terminal operation адаптер map должен передать String в length; фактический Integer не проходит cast. A верно; B ошибочно применяет generic restriction к raw alias, C предполагает числовое преобразование к String, D смешивает generic list и reified array.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -1107,10 +1107,10 @@ Creating the lambda does not execute s.length(). s is effectively final and can 
 **Reference:** 15.13.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.3)
 
 ### Explanation (English)
-A bound method reference s::length evaluates the receiver at creation and throws NPE if it is null. The assignment to f fails before the Optional expression. C correct; A confuses runtime checking with syntax, B invents zero, D assumes lazy receiver checking as for the lambda in Q061.
+A bound method reference s::length evaluates the receiver at creation and throws NPE if it is null. The assignment to f fails before the Optional expression. C correct; A confuses runtime checking with syntax, B postpones receiver checking until invocation, D assumes lazy receiver checking as for the lambda in Q061.
 
 ### Пояснение (Русский)
-Bound method reference s::length вычисляет receiver при создании и бросает NPE при null. Присваивание f не завершается, до Optional код не доходит. C верно; A смешивает runtime checking с синтаксисом, B придумывает 0, D предполагает ленивую проверку как в lambda Q061.
+Bound method reference s::length вычисляет receiver при создании и бросает NPE при null. Присваивание f не завершается, до Optional код не доходит. C верно; A смешивает runtime checking с синтаксисом, B откладывает проверку receiver до вызова, D предполагает ленивую проверку как в lambda Q061.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -1179,10 +1179,10 @@ Stream.toList возвращает unmodifiable list и здесь не отве
 **Reference:** util/stream/Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Collectors.toUnmodifiableList explicitly rejects null elements, so collection throws NPE. B correct; A assumes a normal result or silent null handling, C rejects legal source, D confuses null rejection with an attempted mutation of an already built list.
+Collectors.toUnmodifiableList explicitly rejects null elements, so collection throws NPE. B correct; A assumes silent null removal, C rejects legal source, D confuses null rejection with an attempted mutation of an already built list.
 
 ### Пояснение (Русский)
-Collectors.toUnmodifiableList явно запрещает null elements, поэтому сборка бросает NPE. B верно; A предполагает обычное завершение или молчаливую обработку null, C отвергает допустимый код, D смешивает запрет null с попыткой изменить готовый список.
+Collectors.toUnmodifiableList явно запрещает null elements, поэтому сборка бросает NPE. B верно; A предполагает молчаливое удаление null, C отвергает допустимый код, D смешивает запрет null с попыткой изменить готовый список.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -1395,10 +1395,10 @@ The first merge installs 1 for absent x; each subsequent merge atomically combin
 **Reference:** util/concurrent/Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-The callable throws NoSuchElementException in the task. Future.get reports exceptional completion via ExecutionException, whose cause is the original exception. The catch prints the cause's simple name. C correct; A assumes direct propagation, B rejects valid callable and catch, D prints the wrapper rather than its cause.
+The callable throws NoSuchElementException in the task. Future.get reports exceptional completion via ExecutionException, whose cause is the original exception. The catch prints the cause's simple name. C correct; A assumes direct propagation, B confuses the task exception with the caller's Future.get wrapper, D prints the wrapper rather than its cause.
 
 ### Пояснение (Русский)
-Callable бросает NoSuchElementException в задаче. Future.get сообщает exceptional completion через ExecutionException, cause — исходное исключение. Catch печатает simple name причины. C верно; A предполагает прямое распространение, B отвергает допустимые callable и catch, D печатает wrapper вместо cause.
+Callable бросает NoSuchElementException в задаче. Future.get сообщает exceptional completion через ExecutionException, cause — исходное исключение. Catch печатает simple name причины. C верно; A предполагает прямое распространение, B смешивает исключение задачи с wrapper Future.get у вызывающего, D печатает wrapper вместо cause.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "NoSuchElementException".
 

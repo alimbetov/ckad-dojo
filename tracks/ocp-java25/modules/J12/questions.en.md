@@ -1390,7 +1390,7 @@ java -cp out Test
 ```
 
 - A. `Throws ClassCastException`
-- B. `Output: 1`
+- B. `The inferred type widens to Number on reassignment.`
 - C. `Compilation fails`
 - D. `Output: 2.5`
 
@@ -1487,7 +1487,7 @@ java -cp out Test
 ```
 
 - A. `Throws ClassCastException`
-- B. `Compilation fails`
+- B. `The raw add is rejected because a was declared List<String>.`
 - C. `Output: [1]`
 - D. `Throws ArrayStoreException`
 
@@ -1583,7 +1583,7 @@ java -cp out Test
 ```
 
 - A. `Output: 4`
-- B. `Throws UnsupportedOperationException`
+- B. `copyOf also freezes the mutable source list.`
 - C. `Output: 5`
 - D. `Output: 6`
 
@@ -1616,7 +1616,7 @@ java -cp out Test
 
 - A. `Output: 9`
 - B. `Output: null`
-- C. `Throws NullPointerException`
+- C. `ofNullable rejects the mapped null value.`
 - D. `Output: 3`
 
 ---
@@ -1743,7 +1743,7 @@ java -cp out Test
 ```
 
 - A. `Compilation fails`
-- B. `Output: 0`
+- B. `The receiver is checked only when Supplier.get executes.`
 - C. `Throws NullPointerException`
 - D. `Output: 4`
 
@@ -1841,7 +1841,7 @@ java -cp out Test
 - A. `Output: z`
 - B. `Throws NullPointerException`
 - C. `Output: null`
-- D. `Throws UnsupportedOperationException`
+- D. `Reading index 1 is unsupported because toList is unmodifiable.`
 
 ---
 
@@ -1870,7 +1870,7 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: null`
+- A. `The collector silently drops the null element.`
 - B. `Throws NullPointerException`
 - C. `Compilation fails`
 - D. `Throws UnsupportedOperationException`
@@ -2257,7 +2257,7 @@ java -cp out Test
 ```
 
 - A. `Throws NoSuchElementException`
-- B. `Compilation fails`
+- B. `The submitted lambda must catch ExecutionException itself.`
 - C. `Output: NoSuchElementException`
 - D. `Output: ExecutionException`
 

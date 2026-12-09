@@ -1,0 +1,3 @@
+# J12 editorial review
+
+80/80 author-reviewed; baseline c7fd86b8ec16011cd5eaa6a73af1685e9f027ee5. All stems, code blocks, answer keys and 80 scenario entries preserved. Structural comparison PASS. 8 distractors replaced; 8 multi-select. All 160 bilingual explanation sections expanded, with rule-specific references and calibrated difficulty {"L2":28,"L3":38,"L4":14}. Release comparisons are javac 25 --release 21 and --release 25 without preview, not independently installed Java 21 runtimes. JEP 507 remains preview; final feature chronology is explicit. Combined questions distinguish overload selection, overriding, nested null patterns, constructor prologues, stream operations, exception suppression and concurrent guarantees. Independent review and successor CI pending.
