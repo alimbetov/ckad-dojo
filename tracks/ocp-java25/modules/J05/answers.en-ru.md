@@ -89,10 +89,10 @@ int[] является Object, но не Object[]: компонент прими
 **Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** JLS 4.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3)
 
 ### Explanation (English)
-int[] cannot widen to Object[]; primitive components do not participate in reference-array covariance. Compilation fails. A,D predict runtime failures before a valid program exists; C assumes a legal widening. Object a=new int[2] would compile.
+int[] cannot widen to Object[]; primitive components do not participate in reference-array covariance. Compilation fails. A,D predict runtime failures before a valid program exists; C confuses Object with Object[]. Object a=new int[2] would compile.
 
 ### Пояснение (Русский)
-int[] не расширяется до Object[]; примитивные компоненты не участвуют в ковариантности ссылочных массивов. Ошибка компиляции. A,D предсказывают runtime до получения корректной программы; C предполагает допустимое расширение. Object a=new int[2] компилируется.
+int[] не расширяется до Object[]; примитивные компоненты не участвуют в ковариантности ссылочных массивов. Ошибка компиляции. A,D предсказывают runtime до получения корректной программы; C путает Object и Object[]. Object a=new int[2] компилируется.
 
 **Verification expectation:** Compilation failure.
 
@@ -249,10 +249,10 @@ Generic varargs не выводит примитивный int как T. int[] �
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 4.10.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.2)
 
 ### Explanation (English)
-Generics are invariant: Integer extends Number does not imply List<Integer> extends List<Number>. Otherwise a caller could insert Double through the Number reference. A correct; B assumes covariance; C,D predict runtime rather than the compile-time rejection.
+Generics are invariant: Integer extends Number does not imply List<Integer> extends List<Number>. Otherwise a caller could insert Double through the Number reference. A correct; B incorrectly transfers array covariance to generic lists; C,D predict runtime rather than the compile-time rejection.
 
 ### Пояснение (Русский)
-Generics инвариантны: Integer extends Number не означает List<Integer> extends List<Number>. Иначе через ссылку Number можно было бы вставить Double. A верно; B предполагает ковариантность; C,D предсказывают runtime вместо ошибки компиляции.
+Generics инвариантны: Integer extends Number не означает List<Integer> extends List<Number>. Иначе через ссылку Number можно было бы вставить Double. A верно; B ошибочно переносит ковариантность массивов на generic lists; C,D предсказывают runtime вместо ошибки компиляции.
 
 **Verification expectation:** Compilation failure.
 
@@ -329,10 +329,10 @@ Both lists are instances of the same erased ArrayList class. getClass returns th
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.10.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1)
 
 ### Explanation (English)
-List<String> is non-reifiable; new List<String>[2] cannot support the required runtime component checks and is forbidden. A correct; B assumes creation is legal; C,D defer the rejection to runtime. A declaration of List<String>[] alone is not the same as creation.
+List<String> is non-reifiable; new List<String>[2] cannot support the required runtime component checks and is forbidden. A correct; B confuses declaration of an array variable with array creation; C,D defer the rejection to runtime. A declaration of List<String>[] alone is not the same as creation.
 
 ### Пояснение (Русский)
-List<String> non-reifiable; new List<String>[2] не может обеспечить требуемую runtime-проверку компонента и запрещён. A верно; B считает создание допустимым; C,D откладывают отказ до runtime. Само объявление List<String>[] отличается от создания.
+List<String> non-reifiable; new List<String>[2] не может обеспечить требуемую runtime-проверку компонента и запрещён. A верно; B путает объявление переменной массива с созданием массива; C,D откладывают отказ до runtime. Само объявление List<String>[] отличается от создания.
 
 **Verification expectation:** Compilation failure.
 
@@ -441,10 +441,10 @@ The argument and assignment target constrain T to String. id returns its argumen
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 18.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5)
 
 ### Explanation (English)
-String cannot satisfy T extends Number. Java does not parse numeric strings during generic inference. B correct; A assumes parsing; C assumes legal invocation; D defers an unsatisfied bound to runtime.
+String cannot satisfy T extends Number. Java does not parse numeric strings during generic inference. B correct; A assumes an implicit numeric conversion from String; C assumes legal invocation; D defers an unsatisfied bound to runtime.
 
 ### Пояснение (Русский)
-String не удовлетворяет T extends Number. Java не разбирает числовые строки при generic inference. B верно; A предполагает parsing; C предполагает допустимый вызов; D переносит нарушение bound на runtime.
+String не удовлетворяет T extends Number. Java не разбирает числовые строки при generic inference. B верно; A предполагает неявное преобразование String в число; C предполагает допустимый вызов; D переносит нарушение bound на runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -457,10 +457,10 @@ String не удовлетворяет T extends Number. Java не разбир�
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 8.3.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1)
 
 ### Explanation (English)
-T belongs to a generic class instance type, but static field x belongs to the class independent of its type arguments. Using T there is forbidden. C correct; A,D assume the illegal declaration is ignored because unused; B predicts runtime.
+T belongs to a generic class instance type, but static field x belongs to the class independent of its type arguments. Using T there is forbidden. C correct; A incorrectly gives a static field a per-instance type; D assumes the invalid declaration is ignored; B predicts runtime.
 
 ### Пояснение (Русский)
-T принадлежит параметризации экземпляра класса, static field x — классу независимо от аргументов типа. Использование T запрещено. C верно; A,D считают неиспользуемое объявление игнорируемым; B предсказывает runtime.
+T принадлежит параметризации экземпляра класса, static field x — классу независимо от аргументов типа. Использование T запрещено. C верно; A ошибочно задаёт static field отдельный тип экземпляра; D считает недопустимое объявление игнорируемым; B предсказывает runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -521,10 +521,10 @@ Without a target type, constructor argument 1 constrains diamond to Integer, so 
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9)
 
 ### Explanation (English)
-A class instance creation expression must name an instantiable class, not type variable T. Erasure does not supply a constructor for the unknown runtime type. B correct; A,D predict runtime; C assumes the unused local makes invalid source legal. A factory or Supplier<T> can provide instances.
+A class instance creation expression must name an instantiable class, not type variable T. Erasure does not supply a constructor for the unknown runtime type. B correct; A,D predict runtime; C incorrectly treats erasure as permission to instantiate T. A factory or Supplier<T> can provide instances.
 
 ### Пояснение (Русский)
-Создание экземпляра должно именовать создаваемый класс, не переменную типа T. Erasure не предоставляет конструктор неизвестного типа. B верно; A,D предсказывают runtime; C считает неиспользуемую переменную оправданием. Экземпляр может предоставить фабрика или Supplier<T>.
+Создание экземпляра должно именовать создаваемый класс, не переменную типа T. Erasure не предоставляет конструктор неизвестного типа. B верно; A,D предсказывают runtime; C ошибочно считает erasure разрешением создавать T. Экземпляр может предоставить фабрика или Supplier<T>.
 
 **Verification expectation:** Compilation failure.
 
@@ -537,10 +537,10 @@ A class instance creation expression must name an instantiable class, not type v
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.10.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1)
 
 ### Explanation (English)
-T is non-reifiable; array creation requires a reifiable component type. new T[2] is rejected. A,B predict runtime failures; D assumes no use makes it legal. Passing an array factory avoids the generic creation restriction.
+T is non-reifiable; array creation requires a reifiable component type. new T[2] is rejected. A,B predict runtime failures; D assumes erasure authorizes a generic array creation. Passing an array factory avoids the generic creation restriction.
 
 ### Пояснение (Русский)
-T non-reifiable; создание массива требует reifiable-компонент. new T[2] отклоняется. A,B предсказывают runtime; D считает отсутствие использования оправданием. Передача фабрики массива обходит ограничение создания.
+T non-reifiable; создание массива требует reifiable-компонент. new T[2] отклоняется. A,B предсказывают runtime; D считает erasure разрешением создавать generic array. Передача фабрики массива обходит ограничение создания.
 
 **Verification expectation:** Compilation failure.
 
@@ -553,10 +553,10 @@ T non-reifiable; создание массива требует reifiable-ком
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 8.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2)
 
 ### Explanation (English)
-Both f declarations erase to f(List), so their signatures clash in the same class. javac rejects the declarations before selecting an overload at the call. A assumes successful execution; B predicts runtime cast; C assumes runtime overload selection.
+Both f declarations erase to f(List), so their signatures clash in the same class. javac rejects the declarations before selecting an overload at the call. A assumes successful execution; B predicts runtime cast; C overlooks the erased signature clash.
 
 ### Пояснение (Русский)
-Оба объявления f стираются до f(List), сигнатуры конфликтуют в одном классе. javac отклоняет объявления до выбора перегрузки. A предполагает успех; B предсказывает runtime cast; C предполагает выбор перегрузки при выполнении.
+Оба объявления f стираются до f(List), сигнатуры конфликтуют в одном классе. javac отклоняет объявления до выбора перегрузки. A предполагает успех; B предсказывает runtime cast; C игнорирует конфликт стёртых сигнатур.
 
 **Verification expectation:** Compilation failure.
 
@@ -601,10 +601,10 @@ Integer удовлетворяет Number и Comparable<Integer>. compareTo(2) �
 **Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4)
 
 ### Explanation (English)
-If an intersection bound contains a class, it must be the first bound; subsequent bounds must be interfaces. Comparable<T> & Number violates this grammar/constraint. B correct; A,D predict runtime; C assumes the declaration is legal. Number & Comparable<T> is the valid order.
+If an intersection bound contains a class, it must be the first bound; subsequent bounds must be interfaces. Comparable<T> & Number violates this grammar/constraint. B correct; A,D predict runtime; C ignores the class-first requirement. Number & Comparable<T> is the valid order.
 
 ### Пояснение (Русский)
-Если intersection bound содержит класс, он должен стоять первым; последующие границы — интерфейсы. Comparable<T> & Number нарушает правило. B верно; A,D предсказывают runtime; C считает объявление допустимым. Number & Comparable<T> — допустимый порядок.
+Если intersection bound содержит класс, он должен стоять первым; последующие границы — интерфейсы. Comparable<T> & Number нарушает правило. B верно; A,D предсказывают runtime; C игнорирует правило class-first. Number & Comparable<T> — допустимый порядок.
 
 **Verification expectation:** Compilation failure.
 
@@ -761,10 +761,10 @@ Lower-bound capture принимает Integer; upper bound Object допуск�
 **Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-List<?> has unknown captured element type. String cannot be proven compatible, regardless of the initializer. A correct; B assumes assignment through declared wildcard is legal; C,D predict runtime. A wildcard is not a raw List.
+List<?> has unknown captured element type. String cannot be proven compatible, regardless of the initializer. A correct; B conflates an unknown captured type with a raw type; C,D predict runtime. A wildcard is not a raw List.
 
 ### Пояснение (Русский)
-List<?> имеет неизвестный capture элемента. Совместимость String не доказана независимо от инициализатора. A верно; B считает запись через wildcard допустимой; C,D предсказывают runtime. Wildcard — не raw List.
+List<?> имеет неизвестный capture элемента. Совместимость String не доказана независимо от инициализатора. A верно; B смешивает неизвестный captured type с raw type; C,D предсказывают runtime. Wildcard — не raw List.
 
 **Verification expectation:** Compilation failure.
 
@@ -1001,10 +1001,10 @@ Integer.valueOf(1) — ссылка Integer; remove(Object) применим ч�
 **Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-List.of returns an unmodifiable list. Its set method exists and type-checks, but replacement is unsupported at runtime. A correct; B assumes mutability; C confuses an unsupported operation with a missing method; D names the wrong exception.
+List.of returns an unmodifiable list. Its set method exists and type-checks, but replacement is unsupported at runtime. A correct; B assumes mutability; C confuses List.of with a fixed-size mutable view; D names the wrong exception.
 
 ### Пояснение (Русский)
-List.of возвращает unmodifiable list. set существует и проходит типизацию, но замена не поддерживается при выполнении. A верно; B предполагает изменяемость; C путает unsupported operation с отсутствующим методом; D называет другое исключение.
+List.of возвращает unmodifiable list. set существует и проходит типизацию, но замена не поддерживается при выполнении. A верно; B предполагает изменяемость; C путает List.of с изменяемым fixed-size view; D называет другое исключение.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1017,10 +1017,10 @@ List.of возвращает unmodifiable list. set существует и пр
 **Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L2 · **Reference:** Java SE 25 Arrays (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html)
 
 ### Explanation (English)
-Arrays.asList returns a fixed-size view backed by the array. set is supported, but add changes the size and throws UnsupportedOperationException. B assumes resizing; C incorrectly rejects the declared method; D names a wrong exception.
+Arrays.asList returns a fixed-size view backed by the array. set is supported, but add changes the size and throws UnsupportedOperationException. B assumes resizing; C assumes the fixed-size backing array can resize; D names a wrong exception.
 
 ### Пояснение (Русский)
-Arrays.asList возвращает fixed-size view поверх массива. set поддерживается, add меняет размер и выбрасывает UnsupportedOperationException. B предполагает расширение; C отвергает объявленный метод; D называет другое исключение.
+Arrays.asList возвращает fixed-size view поверх массива. set поддерживается, add меняет размер и выбрасывает UnsupportedOperationException. B предполагает расширение; C предполагает изменение размера backing array; D называет другое исключение.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1257,10 +1257,10 @@ Map.of запрещает повтор ключа даже при разных �
 **Topic:** List, Set, Map, Queue, Deque · **Difficulty:** L3 · **Reference:** Java SE 25 Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-keySet is a view backed by the HashMap. Removing a deletes its mapping, leaving only b. A correct; B assumes detached keys; C removes every mapping; D confuses a mutable HashMap copy with its Map.of source.
+keySet is a view backed by the HashMap. Removing a deletes its mapping, leaving only b. A correct; B assumes detached keys; C removes every mapping; D incorrectly treats the key view of this mutable map as read-only.
 
 ### Пояснение (Русский)
-keySet — view поверх HashMap. Удаление a удаляет его отображение, остаётся b. A верно; B предполагает отдельные ключи; C удаляет все записи; D путает mutable HashMap copy с источником Map.of.
+keySet — view поверх HashMap. Удаление a удаляет его отображение, остаётся b. A верно; B предполагает отдельные ключи; C удаляет все записи; D ошибочно считает key view изменяемой map доступным только для чтения.
 
 **Verification expectation:** "1"; normal completion.
 

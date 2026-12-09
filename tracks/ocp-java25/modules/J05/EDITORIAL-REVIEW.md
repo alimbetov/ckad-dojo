@@ -1,0 +1,3 @@
+# J05 editorial review
+
+100/100 author-reviewed; baseline 2044ecd423d7b12c6d4cd43f1faef7743dd6e87b. Correct keys, question stems, source code and 107 qualification cases unchanged. Structural comparison PASS. 18 distractors replaced, 10 multi-select questions evaluated. All EN/RU explanations rewritten with rule links and individual alternative analysis. Difficulty {"L2":32,"L3":47,"L4":17,"L1":4}. Independent review and successor CI pending. Further higher-order generic inference, wildcard capture, heap pollution and comparator/collection combinations are expert-bank candidates; no expansion in this revision.

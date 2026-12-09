@@ -118,7 +118,7 @@ class Test {
 
 - A. `ArrayStoreException`
 - B. `Compilation fails`
-- C. `No output`
+- C. `The assignment succeeds because every array is an Object`
 - D. `ClassCastException`
 
 ---
@@ -318,7 +318,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The assignment succeeds because Integer extends Number`
 - C. `ClassCastException`
 - D. `ArrayStoreException`
 
@@ -377,7 +377,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The compiler automatically converts List<int> to List<Integer>`
 - B. `NullPointerException`
 - C. `ClassCastException`
 - D. `Compilation fails`
@@ -418,7 +418,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The creation succeeds because List<String>[] is a legal variable type`
 - C. `ArrayStoreException`
 - D. `ClassCastException`
 
@@ -561,7 +561,7 @@ class Test {
 }
 ```
 
-- A. `NumberFormatException`
+- A. `The compiler converts the String argument to a Number`
 - B. `Compilation fails`
 - C. `No output`
 - D. `ClassCastException`
@@ -582,7 +582,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The field type is inferred separately for each Box instance`
 - B. `NullPointerException`
 - C. `Compilation fails`
 - D. `D`
@@ -669,7 +669,7 @@ class Test {
 
 - A. `NullPointerException`
 - B. `Compilation fails`
-- C. `No output`
+- C. `The compiler substitutes Object and calls its constructor`
 - D. `InstantiationException`
 
 ---
@@ -691,7 +691,7 @@ class Test {
 - A. `ArrayStoreException`
 - B. `ClassCastException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The compiler creates Object[] and safely treats it as T[]`
 
 ---
 
@@ -711,7 +711,7 @@ class Test {
 
 - A. `No output`
 - B. `ClassCastException`
-- C. `Ambiguous runtime dispatch`
+- C. `Both declarations compile; the List<Integer> overload is selected`
 - D. `Compilation fails`
 
 ---
@@ -774,7 +774,7 @@ class Test {
 
 - A. `IllegalArgumentException`
 - B. `Compilation fails`
-- C. `No output`
+- C. `Intersection bounds may be written in either order`
 - D. `ClassCastException`
 
 ---
@@ -918,7 +918,7 @@ class Test {
 - A. `ClassCastException`
 - B. `UnsupportedOperationException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The insertion succeeds because the backing list stores Number`
 
 ---
 
@@ -935,7 +935,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The compiler knows the element just inserted is an Integer`
 - B. `ClassCastException`
 - C. `NullPointerException`
 - D. `Compilation fails`
@@ -976,7 +976,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `List<?> is equivalent to raw List, so the insertion compiles`
 - C. `ClassCastException`
 - D. `UnsupportedOperationException`
 
@@ -1099,7 +1099,7 @@ class Test {
 
 - A. `ArrayStoreException`
 - B. `Compilation fails`
-- C. `No output`
+- C. `The assignment succeeds because the initializer is ArrayList<Integer>`
 - D. `ClassCastException`
 
 ---
@@ -1159,7 +1159,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The call succeeds because the source contains only Integer`
 - B. `ClassCastException`
 - C. `UnsupportedOperationException`
 - D. `Compilation fails`
@@ -1282,7 +1282,7 @@ class Test {
 
 - A. `UnsupportedOperationException`
 - B. `No output`
-- C. `Compilation fails`
+- C. `set is permitted because it preserves the list size`
 - D. `IllegalArgumentException`
 
 ---
@@ -1302,7 +1302,7 @@ class Test {
 
 - A. `UnsupportedOperationException`
 - B. `No output`
-- C. `Compilation fails`
+- C. `The original array automatically expands`
 - D. `IllegalArgumentException`
 
 ---
@@ -1604,7 +1604,7 @@ class Test {
 - A. `1`
 - B. `2`
 - C. `0`
-- D. `UnsupportedOperationException`
+- D. `The keySet can be read but never modified`
 
 ---
 
