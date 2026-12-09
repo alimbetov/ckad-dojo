@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
-"""Isolated multi-file JPMS/tool/JDBC qualification on JDK 25."""
+"""Standard release matrix and explicitly isolated preview probes on JDK 25."""
 import json, pathlib, re, subprocess, tempfile, sys
 root=pathlib.Path(__file__).resolve().parents[1]
 module=root/"tracks/ocp-java25/modules/J12"
 version=subprocess.check_output(["javac","-version"],text=True,stderr=subprocess.STDOUT).strip()
 if not re.match(r"javac 25(?:[.\s+-]|$)",version): sys.exit(version)
 cases=json.loads((module/"qualification-cases.json").read_text(encoding="utf-8"))
+
+# Preview experiments are explicitly isolated; never enable preview in a standard case.
+preview_ids={"OCP25-J12-016-R46-PREVIEW","OCP25-J12-017-R46-PREVIEW"}
+if len({c["id"] for c in cases})!=len(cases): sys.exit("Duplicate case ID")
+if {c["id"] for c in cases if c.get("mode")=="preview-isolation"}!=preview_ids: sys.exit("Preview isolation inventory mismatch")
+for c in cases:
+    enabled=[s for s in c["steps"] if "--enable-preview" in s["argv"]]
+    if c["id"] in preview_ids:
+        if len(enabled)!=2 or enabled[0]["argv"][0]!="javac" or "--release" not in enabled[0]["argv"] or enabled[0]["argv"][enabled[0]["argv"].index("--release")+1]!="25" or enabled[1]["argv"][0]!="java": sys.exit("Invalid preview experiment "+c["id"])
+    elif enabled: sys.exit("Preview enabled in standard case "+c["id"])
 q=(module/"questions.en.md").read_text(encoding="utf-8")
 a=(module/"answers.en-ru.md").read_text(encoding="utf-8")
 pat=r"^## (OCP25-J12-\d{3})$"
@@ -38,9 +48,13 @@ for c in cases:
                 if not passed: ok=False;break
             except subprocess.TimeoutExpired:
                 ok=False;details.append({"timeout":s["argv"]});break
-        results.append({"id":c["id"],"questionId":c["questionId"],"pass":ok,"details":details})
+        results.append({"id":c["id"],"questionId":c["questionId"],"mode":c.get("mode","standard"),"pass":ok,"details":details})
         print(c["id"],"PASS" if ok else "FAIL",json.dumps(details,ensure_ascii=False)[-1200:] if not ok else "",flush=True)
 report={"jdk":version,"total":len(results),"passed":sum(x["pass"] for x in results),"cases":results}
+report["standard_total"]=sum(x["mode"]=="standard" for x in results)
+report["standard_passed"]=sum(x["mode"]=="standard" and x["pass"] for x in results)
+report["preview_total"]=sum(x["mode"]=="preview-isolation" for x in results)
+report["preview_passed"]=sum(x["mode"]=="preview-isolation" and x["pass"] for x in results)
 (root/"j12-qualification-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print(f'{report["passed"]}/{report["total"]} passed')
 sys.exit(0 if report["passed"]==report["total"] else 1)

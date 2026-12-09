@@ -15,12 +15,17 @@ Try changing `System.out.print("D");` to `System.out.print(_);`. Predict the res
 
 On release 25, the declaration is legal but an unnamed variable cannot be read by writing _. On standard release 21, the declaration itself is already invalid. Both compilation attempts fail, for different reasons.
 
+### Release transfer (R4.6)
+Replace `int _=1;System.out.print("D");` with `int value=1;System.out.print(value);`. Compile on 17 / 21 / 25: PASS / PASS / PASS. A named local variable is readable in all three releases.
+
 ### Пояснение (Русский)
 Здесь _ означает, что у переменной нет имени для последующих обращений. В стандартном режиме Java 25 объявление допустимо, а print печатает D. В режиме Java 21 без preview объявление отклоняется. Ответ A. Варианты B и C ошибочно допускают режим 21, а D отклоняет работающий режим 25. Возможность стала стандартной в Java 22.
 
 Замени `System.out.print("D");` на `System.out.print(_);` и предскажи результат.
 
 В режиме 25 объявлять безымянную переменную можно, но прочитать её через _ нельзя. В стандартном режиме 21 ошибка возникает уже в объявлении. Обе компиляции завершаются ошибкой по разным причинам.
+
+Сравнение релизов R4.6: Замени `int _=1;System.out.print("D");` на `int value=1;System.out.print(value);`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Именованная локальная переменная читается во всех трёх релизах.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "D".
 
@@ -81,8 +86,13 @@ BiFunction всё ещё принимает два аргумента; unnamed �
 ### Explanation (English)
 Record patterns are final in 21, but the unnamed component pattern _ is final only from 22. Under release 25 P binds x=1 and ignores y, printing 1. D correct; A,B accept 21 incorrectly; C denies 25. Replacing _ with int y makes the pattern standard 21.
 
+### Release transfer (R4.6)
+Replace `P(int x,_)` with `P(int x,int y)`. Compile on 17 / 21 / 25: FAIL / PASS / PASS. Naming both record components removes the Java 22 requirement, but record patterns still require 21.
+
 ### Пояснение (Русский)
 Record patterns стабильны в 21, но unnamed component pattern _ — с 22. В release 25 P связывает x=1, игнорирует y, вывод 1. D верно; A,B ошибочно принимают 21; C отвергает 25. Замена _ на int y делает pattern стандартным в 21.
+
+Сравнение релизов R4.6: Замени `P(int x,_)` на `P(int x,int y)`. Компиляция 17 / 21 / 25: FAIL / PASS / PASS. Именование обоих компонентов убирает требование Java 22, но record patterns требуют 21.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "1".
 
@@ -99,8 +109,13 @@ Record patterns стабильны в 21, но unnamed component pattern _ — �
 ### Explanation (English)
 In 21 standard mode int _=1 is invalid. In 25 the declaration is legal but the identifier is intentionally unavailable, so print(_) fails. A,C true; B,E confuse an unnamed declaration with a readable local; D assumes preview is unnecessary in 21.
 
+### Release transfer (R4.6)
+Replace `int _=1;System.out.print(_);` with `int n=1;System.out.print(n);`. Compile on 17 / 21 / 25: PASS / PASS / PASS. The unnamed variable cannot be read even in Java 25; a named local can.
+
 ### Пояснение (Русский)
 В standard 21 int _=1 недопустимо. В 25 объявление допустимо, но имя намеренно недоступно, поэтому print(_) не компилируется. A,C верны; B,E путают unnamed declaration с читаемой local; D считает preview ненужным в 21.
+
+Сравнение релизов R4.6: Замени `int _=1;System.out.print(_);` на `int n=1;System.out.print(n);`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Безымянную переменную нельзя читать даже в Java 25; именованную можно.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -117,8 +132,13 @@ In 21 standard mode int _=1 is invalid. In 25 the declaration is legal but the i
 ### Explanation (English)
 Named record patterns became final in Java 21. Both releases accept P(int a,int b) and deconstruct 1,2, printing 3. A correct; B assumes removal in 25; C assumes the feature first became standard after 21; D rejects both incorrectly.
 
+### Release transfer (R4.6)
+Same source; compare standard releases. Compile on 17 / 21 / 25: FAIL / PASS / PASS. Record deconstruction is final in Java 21 (JEP 440); it is not standard in 17.
+
 ### Пояснение (Русский)
 Named record patterns стабильны с Java 21. Оба release принимают P(int a,int b), деконструируют 1,2, вывод 3. A верно; B предполагает удаление в 25; C считает финализацию после 21; D отвергает оба.
+
+Сравнение релизов R4.6: Тот же исходник; сравни стандартные релизы. Компиляция 17 / 21 / 25: FAIL / PASS / PASS. Декомпозиция record финализирована в Java 21 (JEP 440); в 17 она не стандартна.
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "3".
 
@@ -135,8 +155,13 @@ Named record patterns стабильны с Java 21. Оба release приним
 ### Explanation (English)
 Pattern matching for switch with when guards is final from Java 21. The String x matches, length==1 is true and the result is 1 in both releases. B correct; A rejects both; C assumes removal in 25; D assumes 21 lacks standard guards.
 
+### Release transfer (R4.6)
+Same source; compare standard releases. Compile on 17 / 21 / 25: FAIL / PASS / PASS. Guarded pattern switch is standard in 21 (JEP 441).
+
 ### Пояснение (Русский)
 Pattern matching for switch с when guards стабилен с Java 21. String x совпадает, length==1 true, результат 1 в обоих release. B верно; A отвергает оба; C предполагает удаление в 25; D считает standard guards отсутствующими в 21.
+
+Сравнение релизов R4.6: Тот же исходник; сравни стандартные релизы. Компиляция 17 / 21 / 25: FAIL / PASS / PASS. Pattern switch с guard стандартен с 21 (JEP 441).
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "1".
 
@@ -153,8 +178,13 @@ Pattern matching for switch с when guards стабилен с Java 21. String x
 ### Explanation (English)
 Sequenced collections became standard in Java 21. ArrayList implements the sequenced List contract; addFirst(0) inserts before 1, yielding [0,1,2] in both. C correct; A wrongly delays introduction; B denies support; D assumes removal in 25.
 
+### Release transfer (R4.6)
+Same source; compare standard releases. Compile on 17 / 21 / 25: FAIL / PASS / PASS. Sequenced collection methods require Java 21 APIs (JEP 431).
+
 ### Пояснение (Русский)
 Sequenced collections стандартны с Java 21. ArrayList реализует sequenced List; addFirst(0) вставляет перед 1, [0,1,2] в обоих. C верно; A откладывает появление; B отрицает поддержку; D предполагает удаление в 25.
+
+Сравнение релизов R4.6: Тот же исходник; сравни стандартные релизы. Компиляция 17 / 21 / 25: FAIL / PASS / PASS. Методы sequenced collections требуют API Java 21 (JEP 431).
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "[0, 1, 2]".
 
@@ -171,8 +201,13 @@ Sequenced collections стандартны с Java 21. ArrayList реализу�
 ### Explanation (English)
 Virtual threads are final in Java 21. ofVirtual().unstarted creates a virtual thread without starting it; isVirtual is true in both releases. C correct; A wrongly attributes finalization to later Java; B denies support; D assumes removal. Thread kind does not depend on start state.
 
+### Release transfer (R4.6)
+Same source; compare standard releases. Compile on 17 / 21 / 25: FAIL / PASS / PASS. Virtual threads are final in 21 (JEP 444).
+
 ### Пояснение (Русский)
 Virtual threads стабильны с Java 21. ofVirtual().unstarted создаёт virtual thread без запуска; isVirtual=true в обоих. C верно; A относит финализацию к поздней Java; B отрицает поддержку; D предполагает удаление. Тип потока не зависит от start state.
+
+Сравнение релизов R4.6: Тот же исходник; сравни стандартные релизы. Компиляция 17 / 21 / 25: FAIL / PASS / PASS. Виртуальные потоки финализированы в 21 (JEP 444).
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "true".
 
@@ -189,8 +224,13 @@ Virtual threads стабильны с Java 21. ofVirtual().unstarted созда�
 ### Explanation (English)
 Gatherers were finalized in Java 24; release 21 lacks Stream.gather and Gatherers. In 25 scan starts at 1, emits 1*2=2 and 2*3=6, so [2,6]. D correct; A,B accept the missing API in 21; C wrongly rejects 25.
 
+### Release transfer (R4.6)
+Same source; compare standard releases. Compile on 17 / 21 / 25: FAIL / FAIL / PASS. Gatherers became final in Java 24 (JEP 485).
+
 ### Пояснение (Русский)
 Gatherers финализированы в Java 24; release 21 не имеет Stream.gather и Gatherers. В 25 scan начинает с 1, выдаёт 1*2=2 и 2*3=6, [2,6]. D верно; A,B принимают отсутствующий API в 21; C отвергает 25.
+
+Сравнение релизов R4.6: Тот же исходник; сравни стандартные релизы. Компиляция 17 / 21 / 25: FAIL / FAIL / PASS. Gatherers финализированы в Java 24 (JEP 485).
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "[2, 6]".
 
@@ -225,8 +265,13 @@ API отсутствует в release 21, доступен в 25. windowFixed(2)
 ### Explanation (English)
 ScopedValue is final in Java 25, preview in 21 and unavailable under standard release 21. where binds K to 3 for the dynamic extent of run; K.get()*2 prints 6. B,D true; A incorrectly makes a dynamic binding permanent; C treats final API as preview; E treats Java 21 preview as final.
 
+### Release transfer (R4.6)
+Same source; compare standard releases. Compile on 17 / 21 / 25: FAIL / FAIL / PASS. ScopedValue is final in 25 (JEP 506); standard 21 does not expose the preview API.
+
 ### Пояснение (Русский)
 ScopedValue стабилен в Java 25, preview в 21, недоступен в standard release 21. where связывает K с 3 на dynamic extent run; K.get()*2 печатает 6. B,D верны; A делает dynamic binding постоянной; C считает final API preview; E считает preview 21 стабильным.
+
+Сравнение релизов R4.6: Тот же исходник; сравни стандартные релизы. Компиляция 17 / 21 / 25: FAIL / FAIL / PASS. ScopedValue финализирован в 25 (JEP 506); стандартный 21 не предоставляет preview API.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "6".
 
@@ -243,8 +288,13 @@ ScopedValue стабилен в Java 25, preview в 21, недоступен в 
 ### Explanation (English)
 The local n is initialized before the explicit super invocation, legal in Java 25's flexible constructor body. A receives n+1=3 and prints it. B correct; A applies old grammar to 25; C,D accept the pre-super local declaration under standard 21.
 
+### Release transfer (R4.6)
+Replace `int n=2;super(n+1);` with `super(3);`. Compile on 17 / 21 / 25: PASS / PASS / PASS. Putting the explicit invocation first makes this constructor portable to 17 and 21.
+
 ### Пояснение (Русский)
 Локальная n инициализируется до explicit super, допустимо в flexible constructor body Java 25. A получает n+1=3 и печатает. B верно; A применяет старую грамматику к 25; C,D принимают pre-super local в standard 21.
+
+Сравнение релизов R4.6: Замени `int n=2;super(n+1);` на `super(3);`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Вызов super первой инструкцией делает конструктор совместимым с 17 и 21.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "3".
 
@@ -261,8 +311,13 @@ The local n is initialized before the explicit super invocation, legal in Java 2
 ### Explanation (English)
 B.n is an own field without a declaration initializer. Java 25 permits simple early assignment this.n=3; the subsequent superclass constructor does not overwrite it, so prints 3 after construction. C correct; A,D accept old 21 grammar; B wrongly bans all early instance field writes.
 
+### Release transfer (R4.6)
+Replace `this.n=3;super();` with `this.n+=3;super();`. Compile on 17 / 21 / 25: FAIL / FAIL / FAIL. A compound assignment reads the receiver's field; early construction permits only eligible simple writes, not this read.
+
 ### Пояснение (Русский)
 B.n — собственное поле без declaration initializer. Java 25 допускает простую раннюю запись this.n=3; superclass constructor его не перезаписывает, после создания вывод 3. C верно; A,D принимают старую грамматику 21; B запрещает все ранние записи instance field.
+
+Сравнение релизов R4.6: Замени `this.n=3;super();` на `this.n+=3;super();`. Компиляция 17 / 21 / 25: FAIL / FAIL / FAIL. Составное присваивание читает поле создаваемого объекта; ранняя конструкция допускает только подходящие простые записи, не это чтение.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "3".
 
@@ -279,8 +334,13 @@ B.n — собственное поле без declaration initializer. Java 25 
 ### Explanation (English)
 Java 21 rejects the pre-super statement. Java 25 still forbids early assignment to own fields with declaration initializers; n=1 makes n ineligible. A,C true; B overgeneralizes the exception; D accepts invalid 21 grammar; E predicts output from rejected source. Remove =1 to allow this write in 25.
 
+### Release transfer (R4.6)
+Replace `int n=1;B(){n=2;super();}` with `int n;B(){n=2;super();}`. Compile on 17 / 21 / 25: FAIL / FAIL / PASS. Removing the declaration initializer permits the early simple write in 25; no print is present.
+
 ### Пояснение (Русский)
 Java 21 отклоняет pre-super statement. Java 25 всё ещё запрещает раннюю запись в own fields с declaration initializer; n=1 делает n недопустимым. A,C верны; B обобщает исключение; D принимает invalid grammar 21; E предсказывает вывод отклонённого исходника. Удалите =1 для допустимой записи в 25.
+
+Сравнение релизов R4.6: Замени `int n=1;B(){n=2;super();}` на `int n;B(){n=2;super();}`. Компиляция 17 / 21 / 25: FAIL / FAIL / PASS. Удаление инициализатора объявления разрешает раннюю простую запись в 25; вывода нет.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -297,8 +357,13 @@ Java 21 отклоняет pre-super statement. Java 25 всё ещё запре
 ### Explanation (English)
 A primitive long selector is not supported in standard Java 21 or 25. Java 25 extends primitive selectors only in the third preview (JEP 507). A correct; B,C,D incorrectly claim at least one standard release accepts this code. A default label does not change selector compatibility.
 
+### Release transfer (R4.6)
+Supplementary preview-only experiment (not standard exam mode): The long switch is rejected without preview and accepted with JEP 507 enabled. Compile using --release 25 --enable-preview; running without --enable-preview must fail; with it output is 1.
+
 ### Пояснение (Русский)
 Primitive long selector не поддерживается standard Java 21 или 25. Java 25 расширяет primitive selectors только в third preview (JEP 507). A верно; B,C,D ошибочно принимают хотя бы один standard release. Default label не меняет совместимость selector.
+
+Сравнение релизов R4.6: Отдельный preview-эксперимент вне standard mode: switch по long отклоняется без preview и допускается с JEP 507. Компиляция --release 25 --enable-preview; запуск без --enable-preview должен завершиться ошибкой, с ним вывод 1.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -315,8 +380,13 @@ Primitive long selector не поддерживается standard Java 21 ил�
 ### Explanation (English)
 The generalized top-level int pattern with primitive operand requires Java 25 preview. Neither standard target accepts it. A correct; B,C,D claim unsupported standard availability. Ordinary primitive comparisons do not imply primitive pattern support.
 
+### Release transfer (R4.6)
+Supplementary preview-only experiment (not standard exam mode): The primitive top-level pattern requires JEP 507 preview. Compile using --release 25 --enable-preview; running without --enable-preview must fail; with it output is 3.
+
 ### Пояснение (Русский)
 Generalized top-level int pattern с primitive operand требует Java 25 preview. Ни один standard target не принимает. A верно; B,C,D утверждают неподдерживаемую standard availability. Обычные сравнения примитивов не означают поддержку primitive pattern.
+
+Сравнение релизов R4.6: Отдельный preview-эксперимент вне standard mode: Примитивный pattern верхнего уровня требует preview JEP 507. Компиляция --release 25 --enable-preview; запуск без --enable-preview должен завершиться ошибкой, с ним вывод 3.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -333,8 +403,13 @@ Generalized top-level int pattern с primitive operand требует Java 25 pr
 ### Explanation (English)
 String templates were previewed in Java 21 and 22; they did not become standard in 25. The STR template is rejected under both standard release targets. B correct; A,C,D assume at least one standard target accepts preview syntax. Use ordinary concatenation or formatting for stable code.
 
+### Release transfer (R4.6)
+Replace `STR."Value: \{s}"` with `"Value: "+s`. Compile on 17 / 21 / 25: PASS / PASS / PASS. Concatenation is standard in all three; templates are not a Java 25 feature.
+
 ### Пояснение (Русский)
 String templates preview в Java 21 и 22; не стали standard в 25. STR template отклоняется обоими standard release targets. B верно; A,C,D считают хотя бы один standard target принимающим preview syntax. Для стабильного кода используйте конкатенацию или форматирование.
+
+Сравнение релизов R4.6: Замени `STR."Value: \{s}"` на `"Value: "+s`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Конкатенация стандартна во всех трёх; шаблоны строк не являются возможностью Java 25.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -369,8 +444,13 @@ Single-module import declarations стабильны в Java 25 (JEP 511), не 
 ### Explanation (English)
 Java 25 finalizes compact source files and instance main methods (JEP 512). The compiler supplies an implicit class with a candidate main; the launcher invokes it and prints OK. D correct; A,B accept standard 21 preview syntax; C denies final 25.
 
+### Release transfer (R4.6)
+Replace `void main(){System.out.print("OK");}` with `class Test {public static void main(String[] args){System.out.print("OK");}}`. Compile on 17 / 21 / 25: PASS / PASS / PASS. An explicit traditional entry point avoids compact-source syntax.
+
 ### Пояснение (Русский)
 Java 25 финализирует compact source files и instance main methods (JEP 512). Компилятор создаёт implicit class с candidate main; launcher вызывает и печатает OK. D верно; A,B принимают preview syntax в standard 21; C отвергает final 25.
+
+Сравнение релизов R4.6: Замени `void main(){System.out.print("OK");}` на `class Test {public static void main(String[] args){System.out.print("OK");}}`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Явная традиционная точка входа не требует compact source.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "OK".
 
@@ -459,8 +539,13 @@ java.lang.IO — API Java 25, public types java.lang импортируются 
 ### Explanation (English)
 An implicitly declared class of a compact unit must itself declare a candidate main. Private void main is not a candidate, so the source fails compilation, not merely launch. C correct; A transfers ordinary-class rules; B,D assume execution.
 
+### Release transfer (R4.6)
+Replace `private void main()` with `void main()`. Compile on 17 / 21 / 25: FAIL / FAIL / PASS. The compact source must declare a candidate main; removing private supplies one in 25.
+
 ### Пояснение (Русский)
 Implicitly declared class compact unit обязан объявить candidate main. Private void main не candidate, поэтому ошибка компиляции, не только запуска. C верно; A переносит правила обычного класса; B,D предполагают выполнение.
+
+Сравнение релизов R4.6: Замени `private void main()` на `void main()`. Компиляция 17 / 21 / 25: FAIL / FAIL / PASS. Compact source обязан объявить candidate main; удаление private обеспечивает его в 25.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -495,8 +580,13 @@ Helper f не называется main, implicitly declared class не имее
 ### Explanation (English)
 An ordinary explicitly declared class need not declare a launchable main, so private void main compiles as an ordinary method. The launcher has no candidate and fails. A correct; B transfers compact-unit restriction; C,D assume execution.
 
+### Release transfer (R4.6)
+Replace `private void main()` with `public static void main(String[] args)`. Compile on 17 / 21 / 25: PASS / PASS / PASS. An ordinary class with a private main can compile but is not launchable; the traditional public static signature works in every target.
+
 ### Пояснение (Русский)
 Обычный явно объявленный класс не обязан иметь launchable main, поэтому private void main компилируется как обычный метод. Launcher не находит candidate и падает. A верно; B переносит ограничение compact unit; C,D предполагают выполнение.
+
+Сравнение релизов R4.6: Замени `private void main()` на `public static void main(String[] args)`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Обычный класс с private main может компилироваться, но не запускаться; традиционная public static сигнатура работает во всех релизах.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -603,8 +693,13 @@ Static no-arg void main — candidate, вызывается без создан�
 ### Explanation (English)
 Instance main is a candidate, but launcher construction requires a nonprivate zero-arg constructor. Test() is private, so launch fails after successful compilation. A correct; B confuses ordinary class validity and launch; C,D assume construction succeeds.
 
+### Release transfer (R4.6)
+Replace `private Test(){} void main()` with `private Test(){} public static void main(String[] args)`. Compile on 17 / 21 / 25: PASS / PASS / PASS. Static launch does not instantiate Test, so the private constructor does not matter.
+
 ### Пояснение (Русский)
 Instance main — candidate, но launcher требует nonprivate zero-arg constructor. Test() private, запуск падает после компиляции. A верно; B путает допустимость класса и запуск; C,D предполагают успех создания.
+
+Сравнение релизов R4.6: Замени `private Test(){} void main()` на `private Test(){} public static void main(String[] args)`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Статический запуск не создаёт Test, поэтому private конструктор не мешает.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -675,8 +770,13 @@ Module import также импортирует public types из exported packa
 ### Explanation (English)
 java.base exposes java.util.Date and java.sql exposes java.sql.Date, both under simple name Date. No single-type import or qualification disambiguates it. A,D true; B,E invent priority rules; C postpones name resolution to runtime.
 
+### Release transfer (R4.6)
+Replace `import module java.sql;` with `import module java.sql; import java.sql.Date;`. Compile on 17 / 21 / 25: FAIL / FAIL / PASS. The explicit single-type import resolves ambiguity; the original main prints nothing.
+
 ### Пояснение (Русский)
 java.base открывает java.util.Date, java.sql — java.sql.Date, оба simple name Date. Нет single-type import или qualification. A,D верны; B,E придумывают правила приоритета; C переносит name resolution на runtime.
+
+Сравнение релизов R4.6: Замени `import module java.sql;` на `import module java.sql; import java.sql.Date;`. Компиляция 17 / 21 / 25: FAIL / FAIL / PASS. Явный импорт типа разрешает неоднозначность; исходный main ничего не выводит.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -693,8 +793,13 @@ java.base открывает java.util.Date, java.sql — java.sql.Date, оба 
 ### Explanation (English)
 The explicit single-type import java.sql.Date resolves the simple name despite both module imports. Date.class is defined by java.sql, so A correct. B assumes ambiguity remains; C chooses the other Date; D invents launch failure.
 
+### Release transfer (R4.6)
+Replace `import java.sql.Date;` with `import java.util.Date;`. Compile on 17 / 21 / 25: FAIL / FAIL / PASS. A single-type import selects java.util.Date instead of java.sql.Date.
+
 ### Пояснение (Русский)
 Явный single-type import java.sql.Date разрешает simple name несмотря на оба module imports. Date.class определён java.sql, A верно. B считает неоднозначность сохранённой; C выбирает другой Date; D придумывает сбой запуска.
+
+Сравнение релизов R4.6: Замени `import java.sql.Date;` на `import java.util.Date;`. Компиляция 17 / 21 / 25: FAIL / FAIL / PASS. Явный импорт выбирает java.util.Date вместо java.sql.Date.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "java.sql".
 
@@ -909,8 +1014,13 @@ Field selection a.n uses compile-time type A, producing 1. The instance call a.f
 ### Explanation (English)
 Java 25 permits the early assignment to B.n, declared without an initializer. Before super executes, n=4. A invokes overridden B.f, printing 4; the epilogue increments n to 5. B correct; A applies the obsolete first-statement restriction, C misses early assignment, D executes the epilogue too soon.
 
+### Release transfer (R4.6)
+Replace `n=4;super();n++;` with `super();n=4;n++;`. Compile on 17 / 21 / 25: PASS / PASS / PASS. The superclass callback now observes the default value 0, before the subclass assignment; the final value is 5.
+
 ### Пояснение (Русский)
 Java 25 допускает раннее присваивание B.n без declaration initializer. До super n=4. A вызывает переопределённый B.f и печатает 4; epilogue увеличивает n до 5. B верно; A применяет старое ограничение first statement, C пропускает раннее присваивание, D преждевременно выполняет epilogue.
+
+Сравнение релизов R4.6: Замени `n=4;super();n++;` на `super();n=4;n++;`. Компиляция 17 / 21 / 25: PASS / PASS / PASS. Вызов метода из конструктора предка теперь видит значение по умолчанию 0 до записи потомка; итог 5.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "4:5".
 
