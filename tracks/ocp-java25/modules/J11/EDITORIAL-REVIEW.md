@@ -1,0 +1,3 @@
+# J11 editorial review
+
+70/70 author-reviewed at 490cec4c1e08f78b65ef86735dba80975319a378; baseline 0fd0a93440b06938ca436f327330123a32ee66d3. Correct keys, source files and commands unchanged; 70 qualification cases unchanged. Structural comparison PASS. 23 distractors replaced; every item contains bilingual case-specific reasoning and alternative analysis with version-pinned reference. Eight multi-select items. Difficulty {"L2":29,"L3":27,"L4":11,"L1":3}. Independent review and successor CI pending. JDBC API-only items remain supplementary until detailed Oracle objective reconciliation; module migration, classpath/module mixed deployments and richer service fixtures remain recovery candidates. No claim of complete exam scope.
