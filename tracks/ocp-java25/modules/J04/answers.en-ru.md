@@ -726,15 +726,13 @@ abstract требует будущей реализации, final запрещ�
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 8.4.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1)
 
 ### Explanation (English)
-An abstract method must be implementable by a subclass; private abstract is illegal.
-All runtime alternatives are invalid because compilation fails.
+Private methods cannot be overridden, whereas an abstract method requires an implementation by a subclass. private abstract is prohibited. C correct; A,D assume the unused declaration is accepted; B postpones the source error to linkage.
 
 ### Пояснение (Русский)
-Абстрактный метод должен допускать реализацию подклассом; private abstract запрещён.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Private methods не переопределяются, а abstract method требует реализации подклассом. private abstract запрещено. C верно; A,D предполагают допустимость неиспользуемого объявления; B переносит ошибку исходника на linkage.
 
 **Verification expectation:** Compilation failure.
 
@@ -744,15 +742,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: D — 3**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L1 · **JLS:** 9.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3)
 
 ### Explanation (English)
-Interface fields are implicitly public static final; initialized constant N can be read via I.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Every interface field is implicitly public static final. N=3 is a constant variable; print reads 3. A assumes a default; B incorrectly requires explicit modifiers; C invents a receiver dereference.
 
 ### Пояснение (Русский)
-Поля интерфейса неявно public static final; константа N читается через I.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Каждое поле интерфейса неявно public static final. N=3 — constant variable; print читает 3. A предполагает default; B ошибочно требует явные модификаторы; C придумывает разыменование receiver.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -762,15 +758,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 9.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3)
 
 ### Explanation (English)
-Interface fields are final, so increment attempts illegal reassignment.
-All runtime alternatives are invalid because compilation fails.
+N is implicitly final. N++ reads N and attempts a second assignment, forbidden at compile time. D correct; A,B assume execution; C predicts linkage instead of source rejection.
 
 ### Пояснение (Русский)
-Поля интерфейса final, инкремент пытается незаконно переприсвоить.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+N неявно final. N++ читает N и пытается присвоить новое значение, что запрещено при компиляции. D верно; A,B предполагают выполнение; C предсказывает linkage вместо отказа исходника.
 
 **Verification expectation:** Compilation failure.
 
@@ -780,15 +774,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 9.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3.1)
 
 ### Explanation (English)
-Interface fields require initializers; a blank interface final field is not allowed.
-All runtime alternatives are invalid because compilation fails.
+Every interface field declarator requires an initializer. N has none, so the interface itself fails compilation. A correct; B assumes ordinary instance defaults; C,D predict runtime for invalid source.
 
 ### Пояснение (Русский)
-Поля интерфейса требуют инициализаторы; пустое final-поле интерфейса запрещено.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Каждое объявление поля интерфейса требует initializer. У N его нет, поэтому интерфейс не компилируется. A верно; B предполагает обычные defaults экземпляра; C,D предсказывают runtime для недопустимого исходника.
 
 **Verification expectation:** Compilation failure.
 
@@ -798,15 +790,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-Interface abstract f is public; package-private implementation reduces access.
-All runtime alternatives are invalid because compilation fails.
+I.f is implicitly public abstract. A.f has package access, which is more restrictive and cannot implement that contract. B correct; A,D defer to runtime; C assumes construction is permitted because f is unused. Declare public void f().
 
 ### Пояснение (Русский)
-Абстрактный f интерфейса public; package-private реализация уменьшает доступ.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+I.f неявно public abstract. A.f имеет package access, более узкий, и не может реализовать контракт. B верно; A,D переносят ошибку на runtime; C считает создание допустимым без вызова f. Объявите public void f().
 
 **Verification expectation:** Compilation failure.
 
@@ -816,15 +806,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: C — I**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 9.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1)
 
 ### Explanation (English)
-A concrete class inherits an applicable default implementation without overriding it.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+I provides a default implementation; A inherits it with no conflicting method. new A().f prints I. A wrongly requires an explicit implementation; B treats default as abstract; D ignores the method body.
 
 ### Пояснение (Русский)
-Конкретный класс наследует применимую default-реализацию без override.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+I предоставляет default implementation; A наследует её без конфликта. new A().f печатает I. A требует явную реализацию; B считает default абстрактным; D игнорирует тело.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -834,15 +822,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: C — P**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L3 · **JLS:** 8.4.8.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1)
 
 ### Explanation (English)
-A concrete superclass method takes precedence over an interface default.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+The inherited public concrete method P.f takes precedence over the interface default I.f. A inherits P.f and prints P. A assumes a conflict; B ignores execution; D incorrectly gives the interface priority.
 
 ### Пояснение (Русский)
-Конкретный метод родительского класса имеет приоритет над default интерфейса.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Унаследованный public concrete P.f имеет приоритет над default I.f. A наследует P.f и печатает P. A предполагает конфликт; B игнорирует выполнение; D ошибочно отдаёт приоритет интерфейсу.
 
 **Verification expectation:** "P"; normal completion.
 
@@ -852,15 +838,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: D — J**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L3 · **JLS:** 9.4.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1.1)
 
 ### Explanation (English)
-The more specific subinterface J default overrides I.f.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+J extends I and overrides I.f with a more specific default. A inherits J.f, printing J. A chooses the less specific interface; B assumes both defaults execute; C mistakes a hierarchy for unrelated defaults.
 
 ### Пояснение (Русский)
-Более специфичный default подинтерфейса J переопределяет I.f.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+J наследует I и переопределяет I.f более специфичным default. A наследует J.f, печатает J. A выбирает менее специфичный интерфейс; B предполагает выполнение обоих default; C путает иерархию с несвязанными default.
 
 **Verification expectation:** "J"; normal completion.
 
@@ -870,15 +854,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L3 · **JLS:** 8.4.8.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4)
 
 ### Explanation (English)
-Unrelated defaults of the same signature conflict; A must explicitly resolve them.
-All runtime alternatives are invalid because compilation fails.
+I and J contribute unrelated override-equivalent defaults; neither overrides the other. A must resolve the conflict explicitly, so compilation fails even without invoking f. B assumes unused methods are exempt; C,D predict runtime.
 
 ### Пояснение (Русский)
-Несвязанные default одной сигнатуры конфликтуют; A обязан явно разрешить конфликт.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+I и J предоставляют несвязанные override-equivalent default; ни один не переопределяет другой. A обязан явно разрешить конфликт, ошибка компиляции даже без вызова f. B считает неиспользуемый метод исключением; C,D предсказывают runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -888,13 +870,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: A, B, C — The code compiles.; The output is IJ.; A.f resolves the unrelated default conflict.**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-A.f resolves the conflict and explicitly invokes both defaults. D invents a limit; E would wrongly imply recursion.
+A declares its own public override, resolving the unrelated defaults. Qualified I.super.f and J.super.f directly invoke those implementations in order, producing IJ. A,B,C true; D invents a one-default limit; E incorrectly redispatches qualified super calls.
 
 ### Пояснение (Русский)
-A.f разрешает конфликт и явно вызывает оба default. D придумывает ограничение; E ошибочно предполагает рекурсию.
+A объявляет собственный public override, разрешая конфликт. I.super.f и J.super.f непосредственно вызывают реализации по порядку, вывод IJ. A,B,C верны; D придумывает ограничение на один default; E ошибочно применяет redispatch к qualified super.
 
 **Verification expectation:** "IJ"; normal completion.
 
@@ -904,15 +886,13 @@ A.f разрешает конфликт и явно вызывает оба defa
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 9.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1)
 
 ### Explanation (English)
-Interface static methods are not inherited by implementing classes; use I.f().
-All runtime alternatives are invalid because compilation fails.
+Static interface methods are not inherited by implementing classes. A.f cannot resolve I.f, so compilation fails. A,D assume runtime; C treats the method as inherited. I.f() would print I.
 
 ### Пояснение (Русский)
-Static-методы интерфейса не наследуются реализующим классом; используйте I.f().
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Static methods интерфейса не наследуются implementing class. A.f не разрешается в I.f, ошибка компиляции. A,D предполагают runtime; C считает метод унаследованным. I.f() напечатал бы I.
 
 **Verification expectation:** Compilation failure.
 
@@ -922,15 +902,13 @@ Static-методы интерфейса не наследуются реали�
 
 **Correct answer: C — 2**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 9.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4)
 
 ### Explanation (English)
-A default method can call a private interface helper; A inherits f but not h.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A private interface method may support the interface's default method. f invokes h within I, where h is accessible, and returns 2. A bans valid private methods; B ignores same-interface access; D invents default zero.
 
 ### Пояснение (Русский)
-Default-метод может вызвать private helper интерфейса; A наследует f, не h.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Private method интерфейса может обслуживать default method. f вызывает h внутри I, где он доступен, возвращает 2. A запрещает допустимые private methods; B игнорирует доступ внутри I; D придумывает default 0.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -940,15 +918,13 @@ Default-метод может вызвать private helper интерфейса
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 9.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1)
 
 ### Explanation (English)
-Private interface methods are not inherited or accessible through an implementing class.
-All runtime alternatives are invalid because compilation fails.
+Private h is not inherited by A, so lookup on new A() cannot find it. D correct; A assumes inheritance; B,C predict runtime. Accessibility within the enclosing nest does not create inherited members.
 
 ### Пояснение (Русский)
-Private-методы интерфейса не наследуются и недоступны через реализующий класс.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Private h не наследуется A, поэтому поиск на new A() не находит его. D верно; A предполагает наследование; B,C предсказывают runtime. Доступ внутри enclosing nest не создаёт унаследованных членов.
 
 **Verification expectation:** Compilation failure.
 
@@ -958,15 +934,13 @@ Private-методы интерфейса не наследуются и нед�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L3 · **JLS:** 9.4.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1.2)
 
 ### Explanation (English)
-A default method cannot be override-equivalent to a non-private Object method such as toString.
-All runtime alternatives are invalid because compilation fails.
+A default interface method cannot be override-equivalent to a non-private Object method. toString() violates that rule; A correct. B,D assume unused declarations are ignored; C assumes the default replaces Object.toString.
 
 ### Пояснение (Русский)
-Default-метод не может быть override-equivalent не-private методу Object, например public toString.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Default interface method не может иметь override-equivalent signature с non-private методом Object. toString() нарушает правило; A верно. B,D считают неиспользуемые объявления игнорируемыми; C предполагает замену Object.toString.
 
 **Verification expectation:** Compilation failure.
 
@@ -976,15 +950,13 @@ Default-метод не может быть override-equivalent не-private м�
 
 **Correct answer: A — A**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L1 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Interface reference enables the declared f, and runtime dispatch selects A's public implementation.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+I.f is declared by the interface and implemented publicly by A. The actual A instance receives the call and prints A. B ignores the body; C rejects valid implementation; D assumes the abstract declaration is executed.
 
 ### Пояснение (Русский)
-Ссылка интерфейса открывает f, runtime-диспетчеризация выбирает public-реализацию A.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+I.f объявлен интерфейсом и публично реализован A. Вызов получает фактический A и печатает A. B игнорирует тело; C отвергает реализацию; D предполагает выполнение abstract declaration.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -994,15 +966,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: B — true**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 8.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6)
 
 ### Explanation (English)
-B is explicitly permitted and final, satisfying sealed direct subclass rules.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+B is explicitly permitted and final, satisfying the direct-subclass restriction. Its instance is also an A, so true. A treats instanceof as a cast; C denies inheritance; D rejects a valid sealed hierarchy.
 
 ### Пояснение (Русский)
-B явно разрешён и final, выполняя правила непосредственного подкласса sealed.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+B явно разрешён и final, удовлетворяет ограничению direct subclass. Его экземпляр является A, true. A трактует instanceof как cast; C отрицает наследование; D отвергает корректную sealed hierarchy.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1012,15 +982,13 @@ B явно разрешён и final, выполняя правила непос
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 8.1.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2)
 
 ### Explanation (English)
-A permitted direct subclass must be final, sealed or non-sealed (unless implicitly final/sealed). Ordinary B lacks the modifier.
-All runtime alternatives are invalid because compilation fails.
+A direct subclass of a sealed class must declare final, sealed or non-sealed (or meet the applicable implicit modifier rule). Ordinary B has none. C correct; A,B,D assume invalid declaration reaches runtime.
 
 ### Пояснение (Русский)
-Разрешённый непосредственный подкласс должен быть final, sealed или non-sealed (кроме неявных случаев). У B модификатора нет.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Прямой подкласс sealed class должен быть final, sealed или non-sealed (либо иметь соответствующий неявный модификатор). У обычного B их нет. C верно; A,B,D предполагают выполнение недопустимого объявления.
 
 **Verification expectation:** Compilation failure.
 
@@ -1030,15 +998,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: D — true**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 8.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6)
 
 ### Explanation (English)
-Non-sealed B reopens inheritance. C is indirect and need not appear in A's permits list.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A permits direct B, which is non-sealed and can have unrestricted ordinary subclasses. C extends B indirectly from A, so instanceof A is true. A denies transitive subtyping; B requires C in A's permits; C treats instanceof as a cast.
 
 ### Пояснение (Русский)
-Non-sealed B снова открывает наследование. C косвенный и не должен входить в permits A.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A разрешает прямой B, который non-sealed и допускает обычные подклассы. C наследует B и косвенно A, instanceof A=true. A отрицает транзитивное наследование; B требует C в permits A; C трактует instanceof как cast.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1048,15 +1014,13 @@ Non-sealed B снова открывает наследование. C косв�
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 8.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6)
 
 ### Explanation (English)
-C directly extends A but is not permitted. Being final does not override permits.
-All runtime alternatives are invalid because compilation fails.
+C is a direct subclass of sealed A but is absent from permits B. Being final does not grant permission. D correct; A assumes final is sufficient; B,C postpone the source error to runtime.
 
 ### Пояснение (Русский)
-C непосредственно наследует A, но не разрешён. Final не отменяет permits.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+C — прямой подкласс sealed A, но отсутствует в permits B. Final не предоставляет разрешение. D верно; A считает final достаточным; B,C переносят ошибку исходника на runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -1066,15 +1030,13 @@ C непосредственно наследует A, но не разрешё�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 8.1.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2)
 
 ### Explanation (English)
-non-sealed is permitted only with a sealed direct superclass or superinterface.
-All runtime alternatives are invalid because compilation fails.
+non-sealed is legal only with a sealed direct superclass or superinterface. B has neither; its ordinary superclass A is not sealed. A correct; B assumes non-sealed means a freely usable modifier; C,D predict runtime.
 
 ### Пояснение (Русский)
-non-sealed допустим только при sealed непосредственном родителе или интерфейсе.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+non-sealed допустим только при sealed direct superclass или superinterface. У B их нет; обычный A не sealed. A верно; B считает non-sealed свободно применимым модификатором; C,D предсказывают runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -1084,15 +1046,13 @@ non-sealed допустим только при sealed непосредстве�
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 8.1.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2)
 
 ### Explanation (English)
-A final class cannot be extended even by an indirect descendant of a sealed hierarchy.
-All runtime alternatives are invalid because compilation fails.
+B is final, so C cannot extend it, regardless of A's permits list. B correct; A,D predict runtime; C assumes indirect subclassing bypasses final.
 
 ### Пояснение (Русский)
-Final-класс нельзя наследовать даже косвенному потомку sealed-иерархии.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+B final, поэтому C не может его наследовать независимо от permits A. B верно; A,D предсказывают runtime; C считает косвенное наследование обходом final.
 
 **Verification expectation:** Compilation failure.
 
@@ -1102,15 +1062,13 @@ Final-класс нельзя наследовать даже косвенном
 
 **Correct answer: C — 2**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 8.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10)
 
 ### Explanation (English)
-Record R is implicitly final, satisfying the permitted implementation requirement.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A record is implicitly final and may implement an interface. R is explicitly permitted by I, so the sealed relationship is legal. R(2).x()=2. A ignores implicit final; B invents cast; D assumes default.
 
 ### Пояснение (Русский)
-Record R неявно final, удовлетворяет требованиям разрешённой реализации.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Record неявно final и может реализовать интерфейс. R явно разрешён I, sealed relationship допустима. R(2).x()=2. A игнорирует implicit final; B придумывает cast; D предполагает default.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1120,15 +1078,13 @@ Record R неявно final, удовлетворяет требованиям �
 
 **Correct answer: C — true**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 8.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9)
 
 ### Explanation (English)
-An enum without constant-specific class bodies is implicitly final and can implement a sealed interface when permitted.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+This enum has no constant-specific class bodies and is implicitly final. E implements I and is permitted by I, so E.A instanceof I is true. A requires unnecessary explicit final; B invents cast; D denies interface implementation.
 
 ### Пояснение (Русский)
-Enum без собственных тел констант неявно final и может реализовать sealed-интерфейс, если разрешён.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Этот enum без constant-specific class bodies неявно final. E реализует I и разрешён I, поэтому E.A instanceof I=true. A требует лишний explicit final; B придумывает cast; D отрицает реализацию интерфейса.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1138,15 +1094,13 @@ Enum без собственных тел констант неявно final и
 
 **Correct answer: D — true**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 9.1.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.1.1.4)
 
 ### Explanation (English)
-Non-sealed J permits further implementing classes; A implements I transitively.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Permitted J is non-sealed and extends I. A implements J and thus indirectly implements I; no direct permit from I is required. D true; A denies transitive implementation; B incorrectly requires direct permit; C invents cast.
 
 ### Пояснение (Русский)
-Non-sealed J разрешает дальнейшие реализации; A транзитивно реализует I.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Разрешённый J non-sealed и наследует I. A реализует J и косвенно I; прямое разрешение I не требуется. D true; A отрицает транзитивную реализацию; B требует direct permit; C придумывает cast.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1156,13 +1110,13 @@ Non-sealed J разрешает дальнейшие реализации; A т�
 
 **Correct answer: A, B, C — The output is 6.; The switch is exhaustive.; Removing the B case breaks exhaustiveness.**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 14.11.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1)
 
 ### Explanation (English)
-Both permitted implementations are covered; B yields 6. Removing B leaves a coverage gap. D/E confuse type analysis with default or current value.
+The selector's static type I has exactly the permitted final record implementations A and B. Both unguarded type cases cover the sealed type; B(3) selects b.x()*2=6. A,B,C true; D demands redundant default; E bases exhaustiveness on the initializer instead of the selector type.
 
 ### Пояснение (Русский)
-Обе разрешённые реализации покрыты; B даёт 6. Удаление B оставляет пробел. D/E путают анализ типов с default или текущим значением.
+Статический тип selector I имеет разрешённые final records A и B. Оба unguarded type cases покрывают sealed type; B(3) выбирает b.x()*2=6. A,B,C верны; D требует лишний default; E определяет exhaustiveness по инициализатору вместо типа selector.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1172,15 +1126,13 @@ Both permitted implementations are covered; B yields 6. Removing B leaves a cove
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 14.11.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1)
 
 ### Explanation (English)
-B is uncovered, so the switch expression is not exhaustive even for this actual A input.
-All runtime alternatives are invalid because compilation fails.
+Exhaustiveness is checked using the static selector type I, not the fact that this variable was initialized to A. B is uncovered, so the switch expression is rejected. A predicts runtime; C,D assume execution. Add a B case or an appropriate total alternative.
 
 ### Пояснение (Русский)
-B не покрыт, поэтому switch expression неисчерпывающий даже для данного A.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Exhaustiveness проверяется по статическому типу selector I, не по инициализации A. B не покрыт, switch expression отклоняется. A предсказывает runtime; C,D предполагают выполнение. Добавьте B case или подходящую total alternative.
 
 **Verification expectation:** Compilation failure.
 
@@ -1190,15 +1142,13 @@ B не покрыт, поэтому switch expression неисчерпывающ
 
 **Correct answer: B — 3**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 6.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1)
 
 ### Explanation (English)
-Both nested classes and Test share the enclosing top-level class; private access is allowed here through A. This is not inherited access through B.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A.x is private, but the access is inside the same enclosing top-level Test declaration, so it is permitted. Casting to A also makes lookup find A.x, which contains 3. A,D wrongly deny nest access; C assumes a separate uninitialized field.
 
 ### Пояснение (Русский)
-Оба вложенных класса и Test имеют общий внешний top-level класс; private-доступ здесь разрешён через A. Это не наследуемый доступ через B.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A.x private, но доступ происходит внутри того же enclosing top-level Test, поэтому разрешён. Cast к A позволяет поиску найти A.x=3. A,D ошибочно отрицают nest access; C предполагает отдельное неинициализированное поле.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1208,15 +1158,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2)
 
 ### Explanation (English)
-Private field x is not inherited into B; member lookup on B cannot resolve the private member in this form. Cast to A permits access from the enclosing Test.
-All runtime alternatives are invalid because compilation fails.
+Although Test may access A's private members, A.x is not inherited by B. Lookup on an expression of type B cannot select the private field through inheritance. C correct; A,D assume lookup succeeds; B predicts linkage. ((A)new B()).x is legal here.
 
 ### Пояснение (Русский)
-Private-поле x не наследуется в B; поиск по B не находит его в такой форме. Cast к A разрешает доступ из внешнего Test.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Хотя Test имеет доступ к private members A, A.x не наследуется B. Поиск на выражении типа B не выбирает private field через наследование. C верно; A,D предполагают успешный поиск; B предсказывает linkage. ((A)new B()).x здесь допустимо.
 
 **Verification expectation:** Compilation failure.
 
@@ -1226,15 +1174,13 @@ Private-поле x не наследуется в B; поиск по B не на
 
 **Correct answer: D — 3**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L2 · **JLS:** 6.6.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.2)
 
 ### Explanation (English)
-A protected member is accessible from the same package; Test and its nested classes share a package.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A.x is protected and inherited by B. This access occurs in the same package as A, so x is accessible and 3 prints. A assumes default; B,C incorrectly reject same-package access. This example does not test the different-package subclass receiver restriction.
 
 ### Пояснение (Русский)
-Protected-член доступен из того же пакета; Test и вложенные классы в одном пакете.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A.x protected и наследуется B. Доступ в том же пакете, что A, поэтому x доступно и печатается 3. A предполагает default; B,C запрещают same-package access. Пример не проверяет ограничение receiver для подкласса в другом пакете.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1244,15 +1190,13 @@ Protected-член доступен из того же пакета; Test и в�
 
 **Correct answer: A — true**
 
-**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L4 · **JLS:** 8.1.1.2,8.1.6,9.1.4,6.6
+**Topic:** Sealed Classes & Access Modifiers · **Difficulty:** L3 · **JLS:** 8.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6)
 
 ### Explanation (English)
-When permits is omitted, permitted direct subclasses can be inferred from the same compilation unit. B is such a final subclass.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+When permits is omitted, permitted direct subclasses are inferred from the same compilation unit. B is such a final subclass, so the source compiles and instanceof A is true. B denies subtype; C demands explicit permits; D invents cast.
 
 ### Пояснение (Русский)
-Если permits отсутствует, непосредственные подклассы выводятся из той же единицы компиляции. B — такой final-подкласс.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Без permits разрешённые прямые подклассы выводятся из той же compilation unit. B — такой final subclass, код компилируется, instanceof A=true. B отрицает подтип; C требует явный permits; D придумывает cast.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1262,15 +1206,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A — 0:1:2**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-During A construction, virtual B.f sees B.x default 0; later B initializer sets 2. Field selection uses A then B static types.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Allocation defaults both fields to 0. A.x becomes 1 before A's constructor calls virtual f, which dispatches to B.f and reads B.x=0 before B initialization. B.x then becomes 2. Later static field lookup reads A.x=1 and B.x=2. A correct; B initializes B too early; C chooses A.f; D uses dynamic lookup for fields.
 
 ### Пояснение (Русский)
-При конструировании A виртуальный B.f видит B.x=0; затем инициализатор B задаёт 2. Поля выбираются по типам A и B.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+При выделении оба поля 0. A.x становится 1 до вызова виртуального f в конструкторе A; dispatch B.f читает B.x=0 до инициализации B. Затем B.x=2. Позднее статический поиск читает A.x=1 и B.x=2. A верно; B слишком рано инициализирует B; C выбирает A.f; D применяет dynamic lookup к полям.
 
 **Verification expectation:** "0:1:2"; normal completion.
 
@@ -1280,15 +1222,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: B — 4:5**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Java 25 early own-field assignment lets superclass virtual call see 4; epilogue increments to 5. Java 21 standard rejects the prologue.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Java 25 permits the prologue's simple assignment to own x with no declaration initializer. A's constructor dispatches f to B.f, printing 4. No initializer overwrites x, and the epilogue increments it to 5. B correct; A applies Java 21's restriction; C ignores early write; D ignores x++.
 
 ### Пояснение (Русский)
-Раннее присваивание своего поля в Java 25 даёт виртуальному вызову родителя 4; эпилог увеличивает до 5. Java 21 стандартный режим отклоняет пролог.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Java 25 разрешает простую запись собственного x без declaration initializer в prologue. Конструктор A вызывает B.f, печатает 4. Initializer не перезаписывает x, epilogue увеличивает до 5. B верно; A применяет ограничение Java 21; C игнорирует раннюю запись; D игнорирует x++.
 
 **Verification expectation:** "4:5"; normal completion.
 
@@ -1298,15 +1238,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: C — BI**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-First lookup sees Object and boxes int, dispatching B.f(Object). B lookup includes more specific Integer overload during loose invocation.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+First receiver type A exposes f(Object); int boxes to Integer then widens, and runtime dispatch prints B. The cast exposes B's f(Integer) as the most specific applicable overload for the second call, printing I. C BI; A uses B's overload too early; B ignores more specific overload; D ignores overriding.
 
 ### Пояснение (Русский)
-Первый поиск видит Object и упаковывает int, вызывая B.f(Object). Поиск B включает более специфичный Integer на loose-фазе.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Первый receiver A открывает f(Object); int упаковывается в Integer и расширяется, dispatch печатает B. Cast открывает f(Integer) как наиболее специфичную применимую перегрузку второго вызова, печатает I. C BI; A преждевременно использует overload B; B игнорирует более специфичный; D игнорирует override.
 
 **Verification expectation:** "BI"; normal completion.
 
@@ -1316,15 +1254,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: D — S followed by NullPointerException**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 15.12.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.1)
 
 ### Explanation (English)
-Static f uses A and prints S without dereferencing null; instance g then throws before any G/H output.
-Normal completion alternatives are invalid; the uncaught exception interrupts execution.
+a.f is a static call resolved to A.f; the evaluated null qualifier is discarded, printing S. a.g is an instance call and dereferences null before executing any body. D correct; A chooses B.f despite declared A; B assumes g can run on null; C forbids valid static qualification.
 
 ### Пояснение (Русский)
-Static f выбирает A и печатает S без разыменования null; затем instance g вызывает NPE до G/H.
-Варианты нормального завершения неверны; неперехваченное исключение прерывает исполнение.
+a.f — static-вызов A.f; вычисленный null qualifier отбрасывается, вывод S. a.g — instance call, разыменовывает null до тела. D верно; A выбирает B.f вопреки объявленному A; B считает g выполняемым на null; C запрещает допустимую static qualification.
 
 **Verification expectation:** "S" then NullPointerException.
 
@@ -1334,15 +1270,13 @@ Static f выбирает A и печатает S без разыменован�
 
 **Correct answer: D — BA**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L3 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Interface call dispatches B.f; super.f calls A.f, not I's default. Concatenation yields BA.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Interface invocation dispatches to B.f, which prefixes B to super.f(). That super call invokes A.f returning A, not I's default. D BA; A bypasses A; B ignores B's override; C rejects a valid class super call.
 
 ### Пояснение (Русский)
-Вызов интерфейса диспетчеризуется B.f; super.f вызывает A.f, не default I. Конкатенация BA.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Вызов интерфейса диспетчеризуется в B.f, добавляющий B к super.f(). Super вызывает A.f с результатом A, не default I. D BA; A обходит A; B игнорирует override B; C отвергает super-вызов класса.
 
 **Verification expectation:** "BA"; normal completion.
 
@@ -1352,15 +1286,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A — 3**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 8.4.8.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1)
 
 ### Explanation (English)
-A redeclares the inherited default abstract, so concrete B must implement it. Runtime dispatch selects B.f.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A explicitly overrides I's default with an abstract declaration, legally requiring concrete subclasses to implement f. B supplies the implementation returning 3. A correct; B assumes the default overrides the class declaration; C forbids abstract override; D ignores B.f.
 
 ### Пояснение (Русский)
-A переобъявляет default абстрактным, B обязан реализовать. Runtime-диспетчеризация выбирает B.f.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A явно переопределяет default I абстрактным объявлением, требуя реализации у concrete subclasses. B реализует f с результатом 3. A верно; B считает default приоритетнее объявления класса; C запрещает abstract override; D игнорирует B.f.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1370,13 +1302,13 @@ A переобъявляет default абстрактным, B обязан ре
 
 **Correct answer: A, B, C — The source fails compilation.; B.f declares no IOException.; The declared A type controls checked-exception analysis.**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 11.2.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.1)
 
 ### Explanation (English)
-The compiler checks the selected A.f declaration and its IOException. B may remove it, but the A-typed call still needs handling. D/E bypass compilation.
+Compile-time lookup selects A.f, whose checked IOException must be caught or declared. B.f's narrower throws clause does not change that call-site obligation. A,B,C true; D uses runtime allocation for static exception checking; E assumes invalid source executes. Declaring B b or handling IOException fixes the call.
 
 ### Пояснение (Русский)
-Компилятор проверяет выбранное A.f и IOException. B может убрать исключение, но вызов через A требует обработки. D/E обходят компиляцию.
+Compile-time lookup выбирает A.f, checked IOException которого нужно обработать или объявить. Более узкий throws B.f не меняет обязанность call site. A,B,C верны; D использует runtime allocation для static exception checking; E предполагает выполнение недопустимого исходника. Объявление B b или обработка IOException исправляет вызов.
 
 **Verification expectation:** Compilation failure.
 
@@ -1386,15 +1318,13 @@ The compiler checks the selected A.f declaration and its IOException. B may remo
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 15.12.2.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.6)
 
 ### Explanation (English)
-Declared A.f return is Number; runtime covariant B result does not change compile-time expression type. Assignment to Integer needs a cast.
-All runtime alternatives are invalid because compilation fails.
+The selected declaration A.f returns Number; dynamic dispatch to B.f does not narrow the compile-time invocation type to Integer. Assigning Number directly to Integer fails. C correct; A,D assume execution; B invents an implicit checked downcast. Cast explicitly or use B's static type.
 
 ### Пояснение (Русский)
-Объявленный результат A.f — Number; ковариантный runtime B не меняет тип выражения. Для Integer нужен cast.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Выбранное A.f возвращает Number; dispatch B.f не сужает compile-time тип вызова до Integer. Прямое присваивание Number в Integer не компилируется. C верно; A,D предполагают выполнение; B придумывает неявный checked downcast. Нужен явный cast или статический B.
 
 **Verification expectation:** Compilation failure.
 
@@ -1404,15 +1334,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: C — SB**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-First null overload selects String, inherited unchanged by B. Explicit Object cast selects f(Object), overridden by B.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+First null selects more specific A.f(String), not overridden, printing S. The explicit Object cast makes only f(Object) applicable; B overrides it and prints B. C SB; A ignores String specificity; B chooses Object for first call; D ignores the cast.
 
 ### Пояснение (Русский)
-Первая перегрузка null выбирает String, унаследованный без изменений. Cast к Object выбирает f(Object), переопределённый B.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Первый null выбирает более специфичный A.f(String), не переопределённый, печатает S. Cast Object делает применимым только f(Object); override B печатает B. C SB; A игнорирует String specificity; B выбирает Object первым; D игнорирует cast.
 
 **Verification expectation:** "SB"; normal completion.
 
@@ -1422,15 +1350,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: D — 1:4**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L3 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Static hiding selects A.f while virtual dispatch selects B.g. The two rules operate independently.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Static f resolves via A and returns 1; virtual g dispatches via actual B and returns 4. D 1:4; A dispatches both dynamically; B binds both statically; C reverses the rules.
 
 ### Пояснение (Русский)
-Static hiding выбирает A.f, виртуальная диспетчеризация B.g. Правила независимы.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Static f разрешается через A, возвращает 1; virtual g диспетчеризуется по B, возвращает 4. D 1:4; A динамически выбирает оба; B статически связывает оба; C обращает правила.
 
 **Verification expectation:** "1:4"; normal completion.
 
@@ -1440,15 +1366,13 @@ Static hiding выбирает A.f, виртуальная диспетчери�
 
 **Correct answer: A — 1**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-Sealed hierarchy is covered by unguarded A/B patterns; nested unconditional String binds null and guard succeeds. Selector itself is non-null.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+The selector is a nonnull A record. Its String component is null; the nested type pattern is unconditional for the declared String component type and can match null there. The guard s==null succeeds, yielding 1. A correct; B incorrectly treats nested null as nonmatching; C selects wrong record type; D confuses null component with null selector.
 
 ### Пояснение (Русский)
-Sealed-иерархия покрыта шаблонами A/B без guard; вложенный безусловный String связывает null, guard успешен. Селектор ненулевой.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Selector — ненулевой record A. Его компонент String равен null; вложенный type pattern unconditional для объявленного типа String компонента и здесь допускает null. Guard s==null истинен, результат 1. A верно; B ошибочно считает nested null несовпадением; C выбирает другой record; D путает null-компонент с null-selector.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -1458,15 +1382,13 @@ Sealed-иерархия покрыта шаблонами A/B без guard; вл
 
 **Correct answer: B — NullPointerException before any output**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L3 · **JLS:** 14.11.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3)
 
 ### Explanation (English)
-Sealed coverage is exhaustive, but does not cover a null selector without case null.
-Normal completion alternatives are invalid; the uncaught exception interrupts execution.
+Coverage of all permitted nonnull types establishes exhaustiveness, but does not match a null selector. With no case null, evaluation throws NullPointerException before print. B correct; A confuses null handling and exhaustiveness; C,D assume null is a record instance.
 
 ### Пояснение (Русский)
-Sealed-покрытие исчерпывающее, но не обрабатывает null-селектор без case null.
-Варианты нормального завершения неверны; неперехваченное исключение прерывает исполнение.
+Покрытие всех разрешённых ненулевых типов обеспечивает exhaustiveness, но не сопоставляет null-selector. Без case null возникает NullPointerException до print. B верно; A путает обработку null и exhaustiveness; C,D считают null экземпляром record.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1476,15 +1398,13 @@ Sealed-покрытие исчерпывающее, но не обрабатыв
 
 **Correct answer: B — AB**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L3 · **JLS:** 8.4.8.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1)
 
 ### Explanation (English)
-A.g calls its private A.f, which is not overridden; separate B.f call prints B.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A.g calls A's private f, printing A; B.f is independent and publicly accessible, printing B. B AB; A rejects legal declarations; C treats private f as virtual override; D ignores B's distinct method.
 
 ### Пояснение (Русский)
-A.g вызывает private A.f, который не переопределён; отдельный вызов B.f печатает B.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A.g вызывает private f класса A, печатает A; B.f независим и public, печатает B. B AB; A отвергает объявления; C считает private f виртуальным override; D игнорирует отдельный B.f.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -1494,15 +1414,13 @@ A.g вызывает private A.f, который не переопределён
 
 **Correct answer: C — B**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Varargs and array parameters have the same signature. Invocation uses A's varargs declaration, then dispatches B's array-parameter override.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+int... and int[] share the signature f(int[]). A's declaration allows a variable-arity call, creating an array of two ints; runtime dispatch invokes B's overriding fixed-arity implementation. C B; A mistakenly uses B's declaration for applicability; B ignores print; D ignores dispatch.
 
 ### Пояснение (Русский)
-Varargs и массив имеют одинаковую сигнатуру. Вызов использует varargs объявления A, затем диспетчеризуется в override B с массивом.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+int... и int[] имеют общую сигнатуру f(int[]). Объявление A допускает variable-arity call, создаёт массив двух int; runtime dispatch вызывает fixed-arity override B. C B; A ошибочно использует объявление B для applicability; B игнорирует print; D игнорирует dispatch.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -1512,12 +1430,12 @@ Varargs и массив имеют одинаковую сигнатуру. Вы
 
 **Correct answer: A, B, C — The source fails compilation.; Changing the declared B type to A makes the call legal.; B.f is fixed arity with an int[] parameter.**
 
-**Topic:** Expert Combined Traps · **Difficulty:** L5 · **JLS:** 8.4.8,8.8.7,12.5,15.12
+**Topic:** Expert Combined Traps · **Difficulty:** L4 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Array and varargs signatures override each other, but applicability uses the selected declaration. B's fixed arity rejects two ints; A's varargs accepts them. D/E confuse signatures and invocation behavior.
+Lookup on B selects B.f(int[]), a fixed-arity declaration that cannot accept two separate ints. The overridden A varargs declaration is not an independent overload. A,B,C true; D denies override-equivalent signatures; E confuses overriding with inheritance of varargs invocation syntax. Using A as the receiver type or supplying an int[] fixes the call.
 
 ### Пояснение (Русский)
-Массив и varargs переопределяют одинаковую сигнатуру, но применимость определяется объявлением. Fixed arity B не принимает два int; varargs A принимает. D/E путают сигнатуры и вызов.
+Поиск на B выбирает B.f(int[]), fixed-arity declaration, не принимающий два отдельных int. Переопределённое varargs-объявление A не является отдельной перегрузкой. A,B,C верны; D отрицает override-equivalent signatures; E путает override с наследованием синтаксиса varargs-вызова. Статический receiver A или передача int[] исправляет вызов.
 
 **Verification expectation:** Compilation failure.
