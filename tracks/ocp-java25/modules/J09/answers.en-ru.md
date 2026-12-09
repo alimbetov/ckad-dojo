@@ -219,8 +219,16 @@ After start and successful untimed join, t is terminated. isAlive reports whethe
 ### Explanation (English)
 interrupt sets the current thread's flag. The first static Thread.interrupted reads true and clears it. The second reads false. A ignores the set; B assumes interrupt itself throws; D confuses interrupted with isInterrupted.
 
+Try replacing `Thread.interrupted()+":"+Thread.interrupted()` with `Thread.currentThread().isInterrupted()+":"+Thread.currentThread().isInterrupted()`. Predict before running.
+
+isInterrupted reads without clearing; both observations are true.
+
 ### Пояснение (Русский)
 interrupt выставляет флаг текущего потока. Первый статический Thread.interrupted читает true и очищает. Второй читает false. A игнорирует установку; B считает interrupt выбрасывающим; D путает interrupted с isInterrupted.
+
+Замени `Thread.interrupted()+":"+Thread.interrupted()` на `Thread.currentThread().isInterrupted()+":"+Thread.currentThread().isInterrupted()`. Сначала предскажи результат.
+
+isInterrupted читает флаг без сброса, поэтому оба значения true.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -235,8 +243,16 @@ interrupt выставляет флаг текущего потока. Перв�
 ### Explanation (English)
 The flag is set once. isInterrupted observes it without clearing it, so both calls return true. A uses static interrupted semantics; B ignores setting; C treats observing the flag as throwing InterruptedException.
 
+Try replacing `Thread.currentThread().isInterrupted()+":"+Thread.currentThread().isInterrupted()` with `Thread.interrupted()+":"+Thread.interrupted()`. Predict before running.
+
+The first static call clears the flag; the second reads false.
+
 ### Пояснение (Русский)
 Флаг выставлен один раз. isInterrupted наблюдает, не очищая, оба вызова возвращают true. A использует семантику static interrupted; B игнорирует установку; C считает чтение флага выбросом InterruptedException.
+
+Замени `Thread.currentThread().isInterrupted()+":"+Thread.currentThread().isInterrupted()` на `Thread.interrupted()+":"+Thread.interrupted()`. Сначала предскажи результат.
+
+Первый статический вызов сбрасывает флаг, второй читает false.
 
 **Verification expectation:** "true:true"; normal completion.
 
@@ -251,8 +267,16 @@ The flag is set once. isInterrupted observes it without clearing it, so both cal
 ### Explanation (English)
 The thread enters sleep with interrupt status already set. sleep throws InterruptedException and clears the status; catch prints false. B assumes the status remains set; C ignores the catch; D ignores the valid handling. Re-interrupt explicitly if the status must be restored.
 
+Try replacing `catch(InterruptedException e){System.out.print` with `catch(InterruptedException e){Thread.currentThread().interrupt();System.out.print`. Predict before running.
+
+sleep clears the flag when it throws; the explicit interrupt in catch restores it.
+
 ### Пояснение (Русский)
 Поток входит в sleep с выставленным флагом. sleep выбрасывает InterruptedException и очищает статус; catch печатает false. B предполагает сохранение флага; C игнорирует catch; D игнорирует допустимую обработку. Для восстановления флага явно вызовите interrupt.
+
+Замени `catch(InterruptedException e){System.out.print` на `catch(InterruptedException e){Thread.currentThread().interrupt();System.out.print`. Сначала предскажи результат.
+
+sleep сбрасывает флаг при исключении; явный interrupt в catch восстанавливает его.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -267,8 +291,16 @@ The thread enters sleep with interrupt status already set. sleep throws Interrup
 ### Explanation (English)
 The expression lambda yields 42, so submit(Callable<Integer>) creates a Future for that result. get waits and returns 42. B describes submit(Runnable); C assumes a failing task; D ignores the callable overload and AutoCloseable executor.
 
+Try replacing `Future<Integer> f=e.submit(()->42)` with `Future<?> f=e.submit((Runnable)()->{})`. Predict before running.
+
+The Runnable overload returns a Future whose successful result is null, unlike Callable.
+
 ### Пояснение (Русский)
 Expression lambda даёт 42, поэтому submit(Callable<Integer>) создаёт Future результата. get ждёт и возвращает 42. B описывает submit(Runnable); C предполагает сбой задачи; D игнорирует Callable-перегрузку и AutoCloseable executor.
+
+Замени `Future<Integer> f=e.submit(()->42)` на `Future<?> f=e.submit((Runnable)()->{})`. Сначала предскажи результат.
+
+Перегрузка Runnable возвращает Future со значением null при успехе, в отличие от Callable.
 
 **Verification expectation:** "42"; normal completion.
 
@@ -283,8 +315,16 @@ Expression lambda даёт 42, поэтому submit(Callable<Integer>) созд
 ### Explanation (English)
 The cast forces submit(Runnable). Its successful Future result is null even though a task ran. A rejects the legal overload; C assumes an integer default; D assumes task failure. Runnable success does not imply a nonnull result.
 
+Try replacing `e.submit((Runnable)()->{})` with `e.submit(()->{},"OK")`. Predict before running.
+
+The two-argument overload returns the supplied value after successful execution.
+
 ### Пояснение (Русский)
 Cast выбирает submit(Runnable). Успешный Future имеет null, хотя задача выполнялась. A отклоняет перегрузку; C предполагает int по умолчанию; D предполагает сбой. Успех Runnable не означает ненулевой результат.
+
+Замени `e.submit((Runnable)()->{})` на `e.submit(()->{},"OK")`. Сначала предскажи результат.
+
+Перегрузка с двумя аргументами возвращает переданное значение после успешного выполнения.
 
 **Verification expectation:** "null"; normal completion.
 
@@ -299,8 +339,16 @@ Cast выбирает submit(Runnable). Успешный Future имеет null,
 ### Explanation (English)
 The two-argument submit overload takes Runnable and a caller-supplied result. The task completes normally and get returns OK. A ignores the overload; B invents a task failure; D describes the one-argument Runnable overload.
 
+Try replacing `e.submit(()->{},"OK")` with `e.submit(()->"VALUE")`. Predict before running.
+
+The Callable computes its own result instead of receiving a fixed result argument.
+
 ### Пояснение (Русский)
 Двухаргументный submit принимает Runnable и заданный вызывающим результат. Задача завершается нормально, get возвращает OK. A игнорирует перегрузку; B придумывает сбой; D описывает одноаргументный submit Runnable.
+
+Замени `e.submit(()->{},"OK")` на `e.submit(()->"VALUE")`. Сначала предскажи результат.
+
+Callable вычисляет результат самостоятельно, а не получает фиксированное значение аргументом.
 
 **Verification expectation:** "OK"; normal completion.
 
@@ -331,8 +379,16 @@ Overload resolution chooses Callable for this throw-only lambda; the task may th
 ### Explanation (English)
 Constructing FutureTask creates a computation container but does not run or cancel it. isDone is false. A conflates creation and completion; B assumes cancellation occurred; C rejects valid construction.
 
+Try replacing `System.out.print(f.isDone());` with `f.run();System.out.print(f.isDone());`. Predict before running.
+
+run completes this computation synchronously before isDone is evaluated.
+
 ### Пояснение (Русский)
 Создание FutureTask создаёт контейнер вычисления, не запускает и не отменяет его. isDone=false. A смешивает создание и завершение; B предполагает отмену; C отклоняет конструктор.
+
+Замени `System.out.print(f.isDone());` на `f.run();System.out.print(f.isDone());`. Сначала предскажи результат.
+
+run синхронно завершает это вычисление до проверки isDone.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -363,8 +419,16 @@ The first run completes the one-shot FutureTask with result 1. Subsequent run do
 ### Explanation (English)
 The task is unstarted, so cancel(false) succeeds. Cancellation is a terminal state: isDone and isCancelled are both true. A denies cancellation; C treats cancellation as success; D incorrectly considers cancellation unfinished. false controls interruption, not whether cancellation is attempted.
 
+Try replacing `f.cancel(false);` with `f.run();f.cancel(false);`. Predict before running.
+
+The successful computation is already terminal; cancellation cannot change it.
+
 ### Пояснение (Русский)
 Задача не запущена, cancel(false) успешен. Отмена — терминальное состояние: isDone и isCancelled оба true. A отрицает отмену; C считает отмену успешным вычислением; D считает отмену незавершённой. false управляет прерыванием, не попыткой отмены.
+
+Замени `f.cancel(false);` на `f.run();f.cancel(false);`. Сначала предскажи результат.
+
+Успешное вычисление уже завершено; отмена не может изменить его состояние.
 
 **Verification expectation:** "true:true"; normal completion.
 
@@ -379,8 +443,16 @@ The task is unstarted, so cancel(false) succeeds. Cancellation is a terminal sta
 ### Explanation (English)
 Successful cancellation places the Future in a cancelled terminal state. get throws CancellationException. A would concern interruption of the waiting thread; B assumes null/normal return; D concerns failure of the computation, not cancellation.
 
+Try replacing `f.cancel(false);f.get();` with `f.run();System.out.print(f.get());`. Predict before running.
+
+The completed computation returns its value; no cancellation took place.
+
 ### Пояснение (Русский)
 Успешная отмена переводит Future в cancelled terminal state. get выбрасывает CancellationException. A относится к прерыванию ожидающего; B предполагает обычный возврат; D относится к сбою вычисления, не отмене.
+
+Замени `f.cancel(false);f.get();` на `f.run();System.out.print(f.get());`. Сначала предскажи результат.
+
+Завершённое вычисление возвращает значение; отмены не было.
 
 **Verification expectation:** "" then CancellationException.
 
@@ -411,8 +483,16 @@ The task has never run, so it cannot provide a result. get(0,...) immediately ti
 ### Explanation (English)
 run completes successfully with 3. resultNow retrieves a successful result without waiting. A assumes null; B describes a non-successful state; C incorrectly treats the API (standard since Java 19) as unavailable in 25.
 
+Try replacing `f.run();System.out.print(f.resultNow());` with `System.out.print(f.resultNow());`. Predict before running.
+
+resultNow neither starts nor waits for an unfinished task.
+
 ### Пояснение (Русский)
 run успешно завершает с 3. resultNow получает успешный результат без ожидания. A предполагает null; B описывает состояние без успеха; C считает API (стандарт с Java 19) недоступным в 25.
+
+Замени `f.run();System.out.print(f.resultNow());` на `System.out.print(f.resultNow());`. Сначала предскажи результат.
+
+resultNow не запускает незавершённую задачу и не ожидает её.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -427,8 +507,16 @@ run успешно завершает с 3. resultNow получает успе�
 ### Explanation (English)
 resultNow requires an already successfully completed computation. This task is unstarted; it does not wait or run it, so IllegalStateException. B describes timed get; C assumes cancellation; D assumes computation has executed.
 
+Try replacing `f.resultNow();` with `f.run();System.out.print(f.resultNow());`. Predict before running.
+
+After run completes successfully, resultNow can retrieve the value without waiting.
+
 ### Пояснение (Русский)
 resultNow требует уже успешно завершённого вычисления. Задача не запущена; метод не ждёт и не запускает её, возникает IllegalStateException. B описывает timed get; C предполагает отмену; D предполагает выполнение.
+
+Замени `f.resultNow();` на `f.run();System.out.print(f.resultNow());`. Сначала предскажи результат.
+
+После успешного run метод resultNow получает значение без ожидания.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -459,8 +547,16 @@ shutdown инициирует штатное завершение, isShutdown с
 ### Explanation (English)
 After shutdown the executor no longer accepts new tasks. submit rejects this task synchronously with RejectedExecutionException, rather than creating a successful Future. A ignores rejection; C assumes a Future was cancelled; D assumes execution started and failed.
 
+Try replacing `e.shutdown();e.submit(()->1);` with `System.out.print(e.submit(()->1).get());`. Predict before running.
+
+Before shutdown the executor accepts the task and get observes its successful result.
+
 ### Пояснение (Русский)
 После shutdown executor не принимает новые задачи. submit синхронно отклоняет задачу через RejectedExecutionException, не создаёт успешный Future. A игнорирует отказ; C предполагает отмену Future; D предполагает запуск и сбой задачи.
+
+Замени `e.shutdown();e.submit(()->1);` на `System.out.print(e.submit(()->1).get());`. Сначала предскажи результат.
+
+До shutdown исполнитель принимает задачу, get получает её успешный результат.
 
 **Verification expectation:** "" then RejectedExecutionException.
 
@@ -1387,8 +1483,16 @@ Count starts at 1. The first countDown reduces it to zero; subsequent calls have
 ### Explanation (English)
 One permit is available. The first tryAcquire succeeds and consumes it; the second immediately fails. The later release restores one permit but does not affect the already printed true:false. A assumes lock-ownership checks; C assumes unlimited acquisition; D ignores the available first permit.
 
+Try replacing `new Semaphore(1)` with `new Semaphore(2)`. Predict before running.
+
+Both nonblocking acquisitions succeed with two permits; release adds one permit.
+
 ### Пояснение (Русский)
 Доступно одно разрешение. Первый tryAcquire успешен и потребляет его; второй сразу неуспешен. Последующий release восстанавливает разрешение, но не меняет уже выведенное true:false. A предполагает ownership-проверку; C считает захват неограниченным; D игнорирует первое разрешение.
+
+Замени `new Semaphore(1)` на `new Semaphore(2)`. Сначала предскажи результат.
+
+При двух разрешениях оба неблокирующих захвата успешны; release добавляет одно разрешение.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -1419,8 +1523,16 @@ Unlike ReentrantLock, Semaphore permits are not owned by particular threads. rel
 ### Explanation (English)
 completedFuture supplies 2. thenApply transforms successful completion into 2*3=6, producing another future. join returns 6. A confuses join with checked get failure; B rejects a valid lambda; D ignores the transformation.
 
+Try replacing `thenApply(x->x*3)` with `thenCompose(x->CompletableFuture.completedFuture(x*4))`. Predict before running.
+
+thenCompose flattens the returned stage, so join returns the Integer 8 rather than a nested future.
+
 ### Пояснение (Русский)
 completedFuture предоставляет 2. thenApply преобразует успешное завершение в 2*3=6, создавая другой future. join возвращает 6. A путает join с checked-сбоем get; B отклоняет lambda; D игнорирует преобразование.
+
+Замени `thenApply(x->x*3)` на `thenCompose(x->CompletableFuture.completedFuture(x*4))`. Сначала предскажи результат.
+
+thenCompose разворачивает возвращённый этап, поэтому join возвращает Integer 8, а не вложенный Future.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1435,8 +1547,16 @@ completedFuture предоставляет 2. thenApply преобразует �
 ### Explanation (English)
 failedFuture records IOException as the exceptional completion. join throws CompletionException; catch handles that wrapper and prints its cause's simple name IOException. A describes get's wrapper; B prints the caught wrapper instead of its cause; C rejects a valid generic static call.
 
+Try replacing `try{f.join();}catch(CompletionException e)` with `try{f.get();}catch(ExecutionException e)`. Predict before running.
+
+get uses ExecutionException instead of CompletionException for this failed computation; the cause remains IOException.
+
 ### Пояснение (Русский)
 failedFuture сохраняет IOException как exceptional completion. join выбрасывает CompletionException; catch обрабатывает обёртку и печатает простое имя cause IOException. A описывает обёртку get; B печатает саму обёртку вместо cause; C отклоняет generic static-вызов.
+
+Замени `try{f.join();}catch(CompletionException e)` на `try{f.get();}catch(ExecutionException e)`. Сначала предскажи результат.
+
+get использует ExecutionException вместо CompletionException для данного сбоя; причиной остаётся IOException.
 
 **Verification expectation:** "IOException"; normal completion.
 
@@ -1451,7 +1571,11 @@ failedFuture сохраняет IOException как exceptional completion. join 
 ### Explanation (English)
 Each volatile n++ reads n, adds one, and writes it back; the read and write are separate synchronization actions, not one atomic update. Two threads can read the same value and overwrite each other's increments. Each write is one greater than a previously read value, with at most 200 increment writes and no overflow, so after both joins the final value is positive and at most 200. Serial execution can produce 200. A,C,D true; B confuses volatile visibility/ordering with atomicity; E assumes one particular interleaving. Example: both read 0, both write 1, so two increments contributed only one. One passing probe checks the bound, not all interleavings or absence of lost updates.
 
+Transfer exercise: replace the volatile counter with AtomicInteger, replace n++ with n.incrementAndGet(), and print n.get() after both joins. Predict the exact result. Each atomic increment contributes one update, so 200 is guaranteed under the stated assumptions. The original invariant is not a proof of atomicity.
+
 ### Пояснение (Русский)
 Каждый volatile n++ читает n, прибавляет единицу и записывает назад; чтение и запись — отдельные synchronization actions, не одно атомарное обновление. Два потока могут прочитать одно значение и перезаписать инкременты друг друга. Каждая запись на единицу больше прочитанного значения, всего не более 200 записей и без переполнения, поэтому после обоих join итог положителен и не превышает 200. Последовательное выполнение может дать 200. A,C,D верны; B путает видимость/упорядочивание volatile с атомарностью; E предполагает одно чередование. Например: оба читают 0, оба пишут 1, два инкремента дали лишь единицу. Один успешный тест проверяет границу, не все interleaving и не отсутствие потерь.
+
+Практика переноса: замени volatile-счётчик на AtomicInteger, n++ на n.incrementAndGet(), а после обоих join выведи n.get(). Предскажи точное значение. Каждый атомарный инкремент учитывается, поэтому при заданных условиях гарантировано 200. Исходный инвариант не доказывает атомарность.
 
 **Verification expectation:** "true"; normal completion.
