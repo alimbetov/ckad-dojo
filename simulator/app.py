@@ -1,5 +1,6 @@
 """Local-only server-rendered exam UI. No external requests or JS frameworks."""
 import argparse
+import re
 from http.server import HTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
 from html import escape
@@ -15,6 +16,9 @@ CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar"><a href="/">CERT DOJO / OCP25</a><span class="muted">LOCAL PRACTICE</span></div>'+body+'</main></body></html>'
+def prompt_html(text):
+    parts=re.split(r"\x60\x60\x60(?:[A-Za-z0-9_.+-]+)?\n([\s\S]*?)\n\x60\x60\x60",text)
+    return "".join(f'<pre>{h(p)}</pre>' if i%2 else f'<p style="white-space:pre-wrap">{h(p.strip())}</p>' for i,p in enumerate(parts) if p.strip())
 def hidden(k,v):return f'<input type="hidden" name="{h(k)}" value="{h(v)}">'
 def csrf(token):return hidden("csrf",token)
 def home(store,token,learning=None,items=()):
@@ -42,7 +46,7 @@ def question(a,index,token,now):
     total=len(a["questions"]);name=f'Form {a["form"]}' if a["form"] else "Adaptive"
     url=f'/attempt/{a["id"]}';count=len(q["correct"])
     body=f'<div class="bar"><h1>{name} — Question {index+1}/{total}</h1><span class="timer" id="clock" data-seconds="{seconds}"></span></div>'
-    body+=f'<form method="post" action="{url}">{csrf(token)}{hidden("index",index)}<section><div class="muted">Choose {count} answer{"s" if count!=1 else ""}.</div><pre>{h(q["prompt"])}</pre>'
+    body+=f'<form method="post" action="{url}">{csrf(token)}{hidden("index",index)}<section><div class="muted">Choose {count} answer{"s" if count!=1 else ""}.</div>{prompt_html(q["prompt"])}'
     for k,v in q["options"].items():
         typ="radio" if count==1 else "checkbox";checked=" checked" if k in selected else ""
         body+=f'<label class="option"><input type="{typ}" name="choice" value="{h(k)}"{checked}><span>{h(k)}. {h(v)}</span></label>'
@@ -64,7 +68,7 @@ def results(a,learning=None,token=""):
     for m,(n,t) in sorted(s["domains"].items()):body+=f'<tr><td>{h(m)}</td><td>{n}/{t}</td></tr>'
     body+='</table></section><section><h2>Answer review — EN/RU</h2>'
     for i,x in enumerate(s["details"],1):
-        q=x["question"];body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary><pre>{h(q["prompt"])}</pre>'
+        q=x["question"];body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>{prompt_html(q["prompt"])}'
         for k,v in q["options"].items():body+=f'<p>{h(k)}. {h(v)}</p>'
         body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))}</p><h3>Explanation (English)</h3><pre>{h(q["en"])}</pre><h3>Пояснение (Русский)</h3><pre>{h(q["ru"])}</pre>'
         if learning is not None and not x["correct"]:
@@ -80,7 +84,10 @@ def learning_page(learning,items):
     for m in sorted(d["stats"]):
         n,t=d["stats"][m];n1,t1=d["first"][m]
         body+=f'<tr><td>{h(m)}</td><td>{n1}/{t1} ({100*n1/t1:.0f}%)</td><td>{n}/{t} ({100*n/t:.0f}%)</td></tr>'
-    body+='</table></section><section><h2>Error categories (self-reported)</h2>'
+    body+='</table></section><section><h2>Topic accuracy (first attempts)</h2><table><tr><th>Module</th><th>Topic</th><th>Correct</th></tr>'
+    for (m,t),(n,total) in sorted(d["topics"].items(),key=lambda x:(x[1][0]/x[1][1],x[0])):
+        body+=f'<tr><td>{h(m)}</td><td>{h(t)}</td><td>{n}/{total} ({100*n/total:.0f}%)</td></tr>'
+    body+='</table><p class="muted">Legacy items without topic metadata are grouped by module; sample sizes are shown.</p></section><section><h2>Error categories (self-reported)</h2>'
     for c,n in sorted(d["categories"].items()):body+=f'<p>{h(c)}: {n}</p>'
     body+='</section><section><h2>Review schedule</h2><table><tr><th>Question</th><th>Stage</th><th>Due (local)</th><th>Mistakes</th></tr>'
     for c in sorted(d["cards"],key=lambda x:(x["due"] is None,x["due"] or 0))[:100]:
@@ -88,7 +95,7 @@ def learning_page(learning,items):
         body+=f'<tr><td>{h(c["qid"])}</td><td>{c["stage"]}/4</td><td>{h(due)}</td><td>{c["mistakes"]}</td></tr>'
     body+='</table><p class="muted">Showing up to 100 current review cards.</p></section><section><h2>Error journal (last 100)</h2>'
     for x in d["errors"][:100]:
-        body+=f'<p><a href="/attempt/{h(x["attempt"])}">{h(x["qid"])}</a> · {h(x["topic"])} · {h(x["category"])} · {"Answered" if x["answered"] else "Unanswered"}</p>'
+        body+=f'<p><a href="/attempt/{h(x["attempt"])}">{h(x["qid"])}</a> · {h(x["topic"])} · {h(x["category"])} · {"Answered" if x["answered"] else "Unanswered"}<br>Rule: {h(x.get("rule") or "Unmapped — review required")}</p>'
     return page("Learning analytics",body+'</section>')
 
 def make_server(store,forms,port=8765,items=None):

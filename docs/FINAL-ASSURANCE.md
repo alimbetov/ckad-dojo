@@ -7,3 +7,5 @@ FA.06: pending official objective-level reconciliation; replace low-value items 
 FA.07: 0/250 independent unseen items; public study bank cannot supply unseen evidence.
 FA.08: Python local Web UI v1, 5 disjoint STUDY practice forms, 50 items each. [Run guide](../simulator/README.md). CI pending.
 FA.09: NO-GO. Follow [Exam Assurance v2](EXAM-ASSURANCE.md): five distinct unseen forms each >=90%, adequately sampled objective groups >=85%, 100% objective mapping, reviewed/verified required content, no recurring unresolved errors. No guarantee.
+
+FA.08-R1: baseline [simulator CI GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48251485835) on b0f33e6. Adaptive review, learning ledger, topic/module analytics, classification and HTTP qualification added; current exact-SHA CI pending. [Quality register](CONTENT-QUALITY-REGISTER.md). No independent readiness admission.

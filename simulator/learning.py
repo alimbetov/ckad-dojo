@@ -18,13 +18,15 @@ class Learning:
           attempt TEXT NOT NULL, qid TEXT NOT NULL, revision TEXT NOT NULL,
           module TEXT NOT NULL, topic TEXT NOT NULL, finished REAL NOT NULL,
           correct INTEGER NOT NULL, answered INTEGER NOT NULL,
-          category TEXT NOT NULL DEFAULT 'UNCLASSIFIED',
+          category TEXT NOT NULL DEFAULT 'UNCLASSIFIED', rule TEXT NOT NULL DEFAULT '',
           PRIMARY KEY(attempt,qid));
         CREATE TABLE IF NOT EXISTS review_card(
           qid TEXT NOT NULL, revision TEXT NOT NULL, module TEXT NOT NULL,
           stage INTEGER NOT NULL, due REAL, mistakes INTEGER NOT NULL,
           PRIMARY KEY(qid,revision));
         """)
+        if "rule" not in {r[1] for r in self.db.execute("PRAGMA table_info(learning_event)")}:
+            with self.db:self.db.execute("ALTER TABLE learning_event ADD COLUMN rule TEXT NOT NULL DEFAULT ''")
     def sync(self):
         completed=[a for a in self.store.history() if a["finished"] is not None]
         for a in sorted(completed,key=lambda x:(x["finished"],x["id"])):
@@ -34,8 +36,8 @@ class Learning:
                 for x in score(a)["details"]:
                     q=x["question"];rev=revision(q);qid=q["id"];now=a["finished"]
                     ok=int(x["correct"]);answered=int(bool(x["chosen"]))
-                    self.db.execute("INSERT INTO learning_event VALUES(?,?,?,?,?,?,?,?,?)",
-                        (a["id"],qid,rev,q["module"],q.get("topic",q["module"]),now,ok,answered,"UNCLASSIFIED" if answered else "TIME" if now>=a["deadline"] else "UNCLASSIFIED"))
+                    self.db.execute("INSERT INTO learning_event(attempt,qid,revision,module,topic,finished,correct,answered,category,rule) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        (a["id"],qid,rev,q["module"],q.get("topic",q["module"]),now,ok,answered,"UNCLASSIFIED" if answered else "TIME" if now>=a["deadline"] else "UNCLASSIFIED",q.get("rule","")))
                     card=self.db.execute("SELECT * FROM review_card WHERE qid=? AND revision=?",(qid,rev)).fetchone()
                     if not ok:
                         self.db.execute("""INSERT INTO review_card VALUES(?,?,?,?,?,1)
@@ -59,7 +61,7 @@ class Learning:
         current={(q["id"],revision(q)) for q in items}
         rows=[dict(r) for r in self.db.execute("SELECT * FROM learning_event ORDER BY finished DESC,attempt,qid")]
         cards=[dict(r) for r in self.db.execute("SELECT * FROM review_card") if (r["qid"],r["revision"]) in current]
-        stats=defaultdict(lambda:[0,0]);first=defaultdict(lambda:[0,0]);seen=set()
+        stats=defaultdict(lambda:[0,0]);first=defaultdict(lambda:[0,0]);topics=defaultdict(lambda:[0,0]);seen=set()
         # All-attempt scores and first-attempt scores deliberately separate.
         for r in rows:
             stats[r["module"]][0]+=r["correct"];stats[r["module"]][1]+=1
@@ -67,7 +69,8 @@ class Learning:
             key=(r["qid"],r["revision"])
             if key not in seen:
                 seen.add(key);first[r["module"]][0]+=r["correct"];first[r["module"]][1]+=1
-        return dict(stats=dict(stats),first=dict(first),due=sum(c["due"] is not None and c["due"]<=now for c in cards),
+                t=(r["module"],r["topic"]);topics[t][0]+=r["correct"];topics[t][1]+=1
+        return dict(stats=dict(stats),first=dict(first),topics=dict(topics),due=sum(c["due"] is not None and c["due"]<=now for c in cards),
                     scheduled=sum(c["due"] is not None and c["due"]>now for c in cards),
                     mastered=sum(c["due"] is None for c in cards),errors=[r for r in rows if not r["correct"]],
                     categories=dict(Counter(r["category"] for r in rows if not r["correct"])),cards=cards,seen=seen)
@@ -78,16 +81,19 @@ class Learning:
         due=sorted((c for c in d["cards"] if c["due"] is not None and c["due"]<=now),key=lambda c:(c["due"],-c["mistakes"],c["qid"]))
         chosen=[by_key[c["qid"],c["revision"]] for c in due[:size]]
         used={q["id"] for q in chosen};blocked={c["qid"] for c in d["cards"] if c["due"] is not None and c["due"]>now}
-        counts=Counter(q["module"] for q in chosen)
+        def topic(q):return (q["module"],q.get("topic",q["module"]))
+        counts=Counter(topic(q) for q in chosen)
         def rank(q):
             correct,n=d["first"].get(q["module"],(0,0))
-            # Laplace-smoothed first-attempt accuracy, then diversify modules.
-            return ((correct+1)/(n+2),counts[q["module"]],q["id"])
+            prior=(correct+1)/(n+2)
+            tc,tn=d["topics"].get(topic(q),(0,0))
+            # Topic accuracy shrunk toward the module prior; diversify equal-risk topics.
+            return ((tc+2*prior)/(tn+2),counts[topic(q)],q["id"])
         for fresh in (True,False):
             while len(chosen)<size:
                 pool=[q for q in items if q["id"] not in used and q["id"] not in blocked
                       and ((q["id"],revision(q)) not in d["seen"])==fresh]
                 if not pool:break
-                q=min(pool,key=rank);chosen.append(q);used.add(q["id"]);counts[q["module"]]+=1
+                q=min(pool,key=rank);chosen.append(q);used.add(q["id"]);counts[topic(q)]+=1
         if not chosen:raise ValueError("No eligible questions; return when a review is due")
         return chosen
