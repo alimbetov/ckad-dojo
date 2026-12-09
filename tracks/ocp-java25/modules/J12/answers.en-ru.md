@@ -724,13 +724,15 @@ An ordinary compilation unit implicitly imports java.lang public types, not ever
 
 **Correct answer: C — Output: [1, 3]:3**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 15.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.4)
 
 ### Explanation (English)
-Arguments evaluate left to right; postfix contributes 1 and increments to 2, prefix increments to 3. List.of stores both boxed results.
+Arguments are evaluated left to right. i++ yields 1 and sets i=2; ++i sets i=3 and yields 3. List.of boxes the two values and preserves argument order. C correct; A uses the updated value for postfix, B invents a compile error, D misses the prefix increment.
 
 ### Пояснение (Русский)
-Аргументы вычисляются слева направо: postfix даёт 1 и увеличивает до 2, prefix до 3. List.of сохраняет оба boxed результата.
+Аргументы вычисляются слева направо. i++ возвращает 1 и устанавливает i=2; ++i устанавливает i=3 и возвращает 3. List.of упаковывает значения и сохраняет порядок. C верно; A подменяет результат postfix новым значением, B ошибочно предполагает сбой компиляции, D пропускает prefix increment.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "[1, 3]:3".
 
@@ -740,13 +742,15 @@ Arguments evaluate left to right; postfix contributes 1 and increments to 2, pre
 
 **Correct answer: D — Output: true**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L2
+
+**Reference:** 15.24 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24)
 
 ### Explanation (English)
-Short-circuit OR skips unboxing a on the RHS because the left condition is true.
+The left operand n==1 is true, so conditional OR never evaluates a>0. Unboxing null would throw only if that operand were evaluated. D correct; A misreads OR, B ignores short-circuiting, C confuses valid unboxing conversion with runtime failure.
 
 ### Пояснение (Русский)
-Short-circuit OR пропускает распаковку a справа: слева true.
+Левая часть n==1 истинна, поэтому || не вычисляет a>0. Распаковка null вызвала бы исключение лишь при вычислении этой части. D верно; A неверно вычисляет OR, B игнорирует short-circuit, C смешивает допустимую конверсию с ошибкой выполнения.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "true".
 
@@ -756,13 +760,15 @@ Short-circuit OR пропускает распаковку a справа: сл�
 
 **Correct answer: A — Throws NullPointerException**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 15.22.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2)
 
 ### Explanation (English)
-Boolean & evaluates both sides, so a>0 unboxes null even with a false left operand.
+Relational > binds more tightly than &, so the right operand is a>0. Boolean & evaluates both operands, and a is unboxed from null. A correct; B incorrectly treats & as &&; C ignores both the left false and the exception; D rejects legal source.
 
 ### Пояснение (Русский)
-Boolean & вычисляет обе стороны; a>0 распаковывает null даже при false слева.
+Оператор > имеет более высокий приоритет, чем &, поэтому справа a>0. Boolean & вычисляет оба операнда; распаковка null вызывает NPE. A верно; B путает & с &&, C игнорирует false и исключение, D отвергает допустимый код.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -772,13 +778,15 @@ Boolean & вычисляет обе стороны; a>0 распаковывае
 
 **Correct answer: B — Output: AB**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L2
+
+**Reference:** 8.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10)
 
 ### Explanation (English)
-A record stores a final reference, not a defensive copy; mutation through the shared reference is observable.
+The record component field is final, but the StringBuilder it references is mutable. The implicit canonical constructor stores b, not a copy; append changes the shared object to AB. B correct; A rejects legal record syntax, C assumes deep immutability, D ignores the original A.
 
 ### Пояснение (Русский)
-Record хранит final-ссылку, не защитную копию; изменение общей ссылки наблюдаемо.
+Поле компонента record является final, но StringBuilder изменяем. Неявный canonical constructor сохраняет b, а не копию; append изменяет общий объект до AB. B верно; A отвергает допустимый record, C предполагает глубокую неизменяемость, D теряет начальное A.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "AB".
 
@@ -788,13 +796,15 @@ Record хранит final-ссылку, не защитную копию; изм
 
 **Correct answer: B — Output: 4**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 8.10.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2)
 
 ### Explanation (English)
-Compact constructor normalizes n before implicit assignment. Record pattern deconstructs 4 and guard succeeds.
+The compact constructor assigns Math.abs(-4) to parameter n before the implicit component assignment. Deconstruction binds 4 and the guard 4>2 succeeds. B correct; A rejects legal compact constructor/pattern syntax, C ignores normalization, D assumes guard failure.
 
 ### Пояснение (Русский)
-Компактный конструктор нормализует n до присваивания. Record pattern получает 4, guard успешен.
+Compact constructor присваивает Math.abs(-4) параметру n до неявного присваивания полю компонента. Деконструкция связывает 4, guard 4>2 истинен. B верно; A отвергает допустимый синтаксис, C игнорирует нормализацию, D предполагает ложный guard.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "4".
 
@@ -804,13 +814,15 @@ Compact constructor normalizes n before implicit assignment. Record pattern deco
 
 **Correct answer: C — Output: 1**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-The nested unconditional String pattern can bind a null component; the guard succeeds for nonnull R selector.
+The selector is a nonnull R. String s is an unconditional nested type pattern for the String component and can bind its null value. The first guard succeeds. C correct; A assumes no record match, B confuses the null component with a null selector, D skips the successful first label.
 
 ### Пояснение (Русский)
-Вложенный безусловный String pattern может связать null-компонент; guard успешен для ненулевого R.
+Selector — ненулевой R. String s — unconditional nested type pattern для компонента String, он может связать null. Первый guard истинен. C верно; A предполагает отсутствие match, B смешивает null компонента и selector, D пропускает успешную первую метку.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "1".
 
@@ -820,13 +832,15 @@ The nested unconditional String pattern can bind a null component; the guard suc
 
 **Correct answer: D — Throws NullPointerException**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 15.28.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2)
 
 ### Explanation (English)
-Coverage of the sealed hierarchy is exhaustive, but null selector requires explicit case null.
+R covers the permitted subtype of sealed S, so the expression is exhaustive at compile time. Exhaustiveness does not make null match a type pattern. Without case null, evaluation throws NPE. D correct; A invents a result, B confuses exhaustiveness with null handling, C chooses the wrong exception.
 
 ### Пояснение (Русский)
-Покрытие sealed иерархии исчерпывающе, но null-селектор требует case null.
+R покрывает разрешённый subtype sealed S, выражение исчерпывающее при компиляции. Exhaustiveness не означает сопоставление null с type pattern. Без case null возникает NPE. D верно; A придумывает результат, B смешивает полноту покрытия и null handling, C выбирает неверное исключение.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -836,13 +850,15 @@ Coverage of the sealed hierarchy is exhaustive, but null selector requires expli
 
 **Correct answer: A, C, E — Runtime overriding selects B.f(Object).; The output is 2.; The declared receiver type controls overload selection.**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-The declared A receiver makes only f(Object) applicable in lookup; target Function accepts a String passed as Object. Dynamic dispatch invokes the B override of that signature.
+Receiver expression a has compile-time type A, so overload selection sees f(Object), applicable to String. Invocation on the captured B receiver uses overriding of that signature and returns 2. A,C,E true; B falsely disables virtual dispatch; D selects an overload absent from A.
 
 ### Пояснение (Русский)
-Объявленный receiver A делает доступной при поиске только f(Object); Function принимает String как Object. Dynamic dispatch вызывает override B этой сигнатуры.
+Выражение a имеет compile-time type A: при выборе overload доступен f(Object), применимый к String. Вызов на захваченном B использует overriding этой сигнатуры и возвращает 2. A,C,E верны; B ошибочно исключает virtual dispatch, D выбирает overload, отсутствующий в A.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "2".
 
@@ -852,13 +868,15 @@ The declared A receiver makes only f(Object) applicable in lookup; target Functi
 
 **Correct answer: A — Output: 1:2**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 15.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1)
 
 ### Explanation (English)
-Static field lookup uses A; overriding selects B.f whose body resolves B.n.
+Field selection a.n uses compile-time type A, producing 1. The instance call a.f dispatches to B.f, whose body names B.n=2. A correct; B dispatches field access dynamically, C dispatches the method statically, D rejects legal field hiding.
 
 ### Пояснение (Русский)
-Static field lookup использует A; override выбирает B.f, тело которого разрешает B.n.
+Выбор поля a.n использует compile-time type A и даёт 1. Instance call a.f динамически выбирает B.f, где B.n=2. A верно; B ошибочно применяет dynamic dispatch к полю, C статически выбирает метод, D отвергает допустимое скрытие поля.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "1:2".
 
@@ -868,13 +886,15 @@ Static field lookup использует A; override выбирает B.f, те�
 
 **Correct answer: B — Output: 4:5**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Early assignment precedes super under Java 25. A calls B.f and sees 4; epilogue then increments.
+Java 25 permits the early assignment to B.n, declared without an initializer. Before super executes, n=4. A invokes overridden B.f, printing 4; the epilogue increments n to 5. B correct; A applies the obsolete first-statement restriction, C misses early assignment, D executes the epilogue too soon.
 
 ### Пояснение (Русский)
-Раннее присваивание предшествует super в Java 25. A вызывает B.f и видит 4; эпилог увеличивает.
+Java 25 допускает раннее присваивание B.n без declaration initializer. До super n=4. A вызывает переопределённый B.f и печатает 4; epilogue увеличивает n до 5. B верно; A применяет старое ограничение first statement, C пропускает раннее присваивание, D преждевременно выполняет epilogue.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "4:5".
 
@@ -884,13 +904,15 @@ Early assignment precedes super under Java 25. A calls B.f and sees 4; epilogue 
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 18.5.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5.2)
 
 ### Explanation (English)
-Inference chooses Integer from the initial argument; var fixes that static type and rejects Double assignment.
+The invocation id(1) infers Integer using boxing; var fixes x to Integer. Assignment of double 2.5 cannot convert to Integer. C correct; A predicts a runtime cast although compilation fails; B,D assume execution (and the source has no print).
 
 ### Пояснение (Русский)
-Inference выбирает Integer из первого аргумента; var фиксирует тип и отклоняет Double.
+Вызов id(1) выводит Integer с boxing; var фиксирует тип x как Integer. double 2.5 нельзя присвоить Integer. C верно; A предсказывает runtime cast при ошибке компиляции, B,D предполагают выполнение (в исходнике нет print).
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -900,13 +922,15 @@ Inference выбирает Integer из первого аргумента; var �
 
 **Correct answer: D — Output: 1**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 4.5.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1)
 
 ### Explanation (English)
-Null is type-compatible with reference capture and ArrayList permits it. Filtering removes null.
+A wildcard capture of ? extends Number accepts null, since null converts to any reference type. The concrete ArrayList is mutable. Stream filtering removes null, leaving one element. D correct; A counts the rejected element, B incorrectly bans null insertion, C assumes immutability.
 
 ### Пояснение (Русский)
-Null совместим со ссылочным capture и ArrayList допускает его. Filter удаляет null.
+Capture ? extends Number допускает null: null преобразуется к любому ссылочному типу. Конкретный ArrayList изменяем. Filter удаляет null, остаётся один элемент. D верно; A считает удалённый элемент, B ошибочно запрещает null, C предполагает неизменяемость.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "1".
 
@@ -916,13 +940,15 @@ Null совместим со ссылочным capture и ArrayList допус�
 
 **Correct answer: C, E — Compilation fails.; Reading a lower-bounded wildcard does not expose Number.intValue.**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-The wildcard capture has Object as its upper bound. The stream retains that static element type, so intValue is not available without conversion.
+For ? super Integer the capture upper bound is Object. Stream preserves the captured element type; x.intValue() is not a member of Object. C,E true; A assumes execution; B incorrectly erases the wildcard through stream(); D mistakes the concrete construction type for the declared readable type.
 
 ### Пояснение (Русский)
-Верхняя граница wildcard capture — Object. Stream сохраняет статический тип элемента, поэтому intValue недоступен без преобразования.
+Для ? super Integer верхняя граница capture — Object. Stream сохраняет захваченный тип элемента; у Object нет intValue(). C,E верны; A предполагает выполнение, B ошибочно убирает wildcard через stream(), D смешивает тип создаваемого объекта с объявленным типом чтения.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -932,13 +958,15 @@ The wildcard capture has Object as its upper bound. The stream retains that stat
 
 **Correct answer: A — Throws ClassCastException**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** 4.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2)
 
 ### Explanation (English)
-Raw alias pollutes the generic list. A method-reference adapter casts the input to String when map executes.
+The raw alias permits add(1) with an unchecked warning, polluting a List<String>. At the terminal operation the map adapter must pass a String to length; the actual Integer fails the cast. A correct; B treats a warning as an error; C assumes numeric conversion to String; D confuses generic lists with reified arrays.
 
 ### Пояснение (Русский)
-Raw alias загрязняет generic list. Адаптер method reference приводит вход к String при выполнении map.
+Raw alias позволяет add(1) с unchecked warning, загрязняя List<String>. При terminal operation адаптер map должен передать String в length; фактический Integer не проходит cast. A верно; B считает warning ошибкой, C предполагает числовое преобразование к String, D смешивает generic list и reified array.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -948,13 +976,15 @@ Raw alias загрязняет generic list. Адаптер method reference п�
 
 **Correct answer: B — Output: [1, 2]**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-The reverse view maps its first element to the backing list last; removal writes through.
+reversed() returns a reverse-order view backed by a. Its first element is a's last, 3. removeFirst removes that element from a, leaving [1,2]. B correct; A assumes unsupported mutation on mutable ArrayList, C removes the original first, D treats the view as an independent copy.
 
 ### Пояснение (Русский)
-Reverse-view отображает первый элемент на последний исходного списка; удаление проходит через view.
+reversed() возвращает обратное представление, связанное с a. Его первый элемент — последний в a, то есть 3. removeFirst удаляет его из a: [1,2]. B верно; A предполагает запрет изменения mutable ArrayList, C удаляет исходный первый элемент, D считает view независимой копией.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "[1, 2]".
 
@@ -964,13 +994,15 @@ Reverse-view отображает первый элемент на послед�
 
 **Correct answer: C — Output: 3**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/TreeSet (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html)
 
 ### Explanation (English)
-TreeSet retains one length-one element and one length-two element because compare-zero is membership equivalence; sum is 3.
+The comparator returns zero for a and b because both have length 1. TreeSet treats them as equivalent for membership; cc has length 2 and is retained. Sum=1+2=3. C correct; A undercounts lengths, B rejects valid comparator inference, D assumes both equal-length strings remain.
 
 ### Пояснение (Русский)
-TreeSet хранит один элемент длины 1 и один длины 2: compare-zero определяет принадлежность; сумма 3.
+Comparator возвращает 0 для a и b: длина обеих 1. TreeSet считает их эквивалентными для membership; cc длины 2 сохраняется. Сумма 1+2=3. C верно; A занижает сумму, B отвергает допустимый вывод comparator, D сохраняет обе строки равной длины.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "3".
 
@@ -980,13 +1012,15 @@ TreeSet хранит один элемент длины 1 и один длины
 
 **Correct answer: C — Output: 5**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-copyOf retains a structural snapshot of size 2; a grows to 3. Concatenation totals five elements.
+List.copyOf(a) yields an unmodifiable list whose elements do not reflect later structural changes to mutable a. After add(3), sizes are 3 and 2; concat.count=5. C correct; A treats a as unchanged, B incorrectly freezes the source, D treats the copy as a live view.
 
 ### Пояснение (Русский)
-copyOf сохраняет структурный снимок размера 2; a растёт до 3. Конкатенация даёт пять.
+List.copyOf(a) создаёт unmodifiable list, элементы которого не отражают последующие структурные изменения mutable a. После add(3) размеры 3 и 2; concat.count=5. C верно; A игнорирует изменение a, B ошибочно замораживает источник, D считает копию live view.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "5".
 
@@ -996,13 +1030,15 @@ copyOf сохраняет структурный снимок размера 2; 
 
 **Correct answer: D — Output: 3**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/Map (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html)
 
 ### Explanation (English)
-getOrDefault returns a mapped null; ofNullable creates empty Optional; orElse returns 3.
+The key a exists, mapped to null. getOrDefault uses 9 only for an absent mapping; it returns null here. ofNullable creates an empty Optional, so orElse returns 3. D correct; A conflates null and absence, B ignores Optional fallback, C assumes ofNullable rejects null.
 
 ### Пояснение (Русский)
-getOrDefault возвращает отображённый null; ofNullable создаёт empty; orElse возвращает 3.
+Ключ a существует со значением null. getOrDefault использует 9 только при отсутствии mapping; здесь возвращается null. ofNullable создаёт empty Optional, orElse возвращает 3. D верно; A смешивает null и отсутствие ключа, B игнорирует fallback, C считает ofNullable отвергающим null.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "3".
 
@@ -1012,13 +1048,15 @@ getOrDefault возвращает отображённый null; ofNullable со
 
 **Correct answer: A — Output: 3**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Reference remove selects remove(Object), deleting first 1; remaining [2,1] sum to 3.
+Integer.valueOf(1) has reference type Integer. remove(Object) is applicable by reference widening in strict invocation; remove(int) needs unboxing. The first 1 is removed, leaving [2,1], whose sum is 3. A correct; B selects index removal, C ignores removal, D invents ambiguity.
 
 ### Пояснение (Русский)
-Ссылочный remove выбирает remove(Object), удаляет первую 1; [2,1] суммируются в 3.
+Integer.valueOf(1) имеет ссылочный тип Integer. remove(Object) применим через reference widening в strict invocation; remove(int) требует unboxing. Удаляется первая 1, остаётся [2,1], сумма 3. A верно; B выбирает удаление по индексу, C игнорирует удаление, D придумывает неоднозначность.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "3".
 
@@ -1028,13 +1066,15 @@ Reference remove selects remove(Object), deleting first 1; remaining [2,1] sum t
 
 **Correct answer: B — Output: 2**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Primitive int selects index removal; element 2 disappears, leaving [1,1].
+The int literal 1 selects remove(int) by identity conversion before boxing is considered for remove(Object). Index 1 contains 2; remaining [1,1] reduces to 2. B correct; A rejects valid overload resolution, C removes by value, D ignores removal.
 
 ### Пояснение (Русский)
-Примитивный int выбирает удаление по индексу; элемент 2 исчезает, остаётся [1,1].
+Литерал int 1 выбирает remove(int) по identity conversion до рассмотрения boxing для remove(Object). Индекс 1 содержит 2; остаётся [1,1], сумма 2. B верно; A отвергает допустимый overload resolution, C удаляет по значению, D игнорирует удаление.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "2".
 
@@ -1044,13 +1084,15 @@ Primitive int selects index removal; element 2 disappears, leaving [1,1].
 
 **Correct answer: B — Output: 4**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-Lambda defers null dereference; present Optional does not invoke the fallback supplier.
+Creating the lambda does not execute s.length(). s is effectively final and can be captured even though null. Optional.of(4) is present, so orElseGet never calls f. B correct; A confuses null capture with illegal capture, C evaluates the lambda eagerly, D invents zero.
 
 ### Пояснение (Русский)
-Lambda откладывает разыменование null; present Optional не вызывает fallback supplier.
+Создание lambda не выполняет s.length(). s effectively final и захватывается даже при null. Optional.of(4) содержит значение, поэтому orElseGet не вызывает f. B верно; A смешивает захват null с недопустимым capture, C преждевременно вычисляет lambda, D придумывает 0.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "4".
 
@@ -1060,13 +1102,15 @@ Lambda откладывает разыменование null; present Optional 
 
 **Correct answer: C — Throws NullPointerException**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** 15.13.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.3)
 
 ### Explanation (English)
-Bound method reference evaluates and checks its receiver during creation, before Optional can avoid invoking it.
+A bound method reference s::length evaluates the receiver at creation and throws NPE if it is null. The assignment to f fails before the Optional expression. C correct; A confuses runtime checking with syntax, B invents zero, D assumes lazy receiver checking as for the lambda in Q061.
 
 ### Пояснение (Русский)
-Bound method reference проверяет receiver при создании, ещё до того, как Optional сможет не вызывать его.
+Bound method reference s::length вычисляет receiver при создании и бросает NPE при null. Присваивание f не завершается, до Optional код не доходит. C верно; A смешивает runtime checking с синтаксисом, B придумывает 0, D предполагает ленивую проверку как в lambda Q061.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -1076,13 +1120,15 @@ Bound method reference проверяет receiver при создании, ещ
 
 **Correct answer: D — Output: 0:0**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** util/stream/Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Grouping creates keys 1 and 2 before downstream filtering; each downstream count is zero.
+groupingBy creates groups for length 1 and length 2 as the input reaches it. Downstream filtering rejects all values in each group, leaving counting results zero for both existing keys. D correct; A assumes keys absent, B counts before downstream filtering, C rejects valid collector composition.
 
 ### Пояснение (Русский)
-Grouping создаёт ключи 1 и 2 до downstream filtering; каждый count равен нулю.
+groupingBy создаёт группы длины 1 и 2 при поступлении элементов. Downstream filtering отвергает все значения каждой группы, counting даёт ноль для обоих существующих ключей. D верно; A предполагает отсутствие ключей, B считает до фильтрации, C отвергает допустимую композицию collectors.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "0:0".
 
@@ -1092,13 +1138,15 @@ Grouping создаёт ключи 1 и 2 до downstream filtering; кажды�
 
 **Correct answer: A — Output: 0**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/stream/Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Upstream filter removes every element before grouping; no key is created.
+The upstream filter rejects a, bb, c before groupingBy sees any element. No key is created, so size is zero. A correct; B applies downstream-filtering semantics, C counts original elements rather than keys, D rejects legal collector composition.
 
 ### Пояснение (Русский)
-Upstream filter удаляет все элементы до grouping; ключи не создаются.
+Upstream filter отвергает a, bb, c до поступления элементов в groupingBy. Ключи не создаются, size=0. A верно; B применяет семантику downstream filtering, C считает исходные элементы вместо ключей, D отвергает допустимую композицию.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "0".
 
@@ -1108,13 +1156,15 @@ Upstream filter удаляет все элементы до grouping; ключи
 
 **Correct answer: A — Output: z**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/stream/Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Stream.toList permits null; Optional.ofNullable turns that element into empty and supplies z.
+Stream.toList returns an unmodifiable list and does not reject the null element here. Index 1 is valid and yields null; ofNullable produces empty, orElse returns z. A correct; B confuses it with a null-rejecting collector, C ignores fallback, D confuses read access with mutation.
 
 ### Пояснение (Русский)
-Stream.toList допускает null; Optional.ofNullable превращает элемент в empty и даёт z.
+Stream.toList возвращает unmodifiable list и здесь не отвергает null. Индекс 1 допустим и даёт null; ofNullable создаёт empty, orElse возвращает z. A верно; B путает с null-rejecting collector, C игнорирует fallback, D смешивает чтение и изменение.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "z".
 
@@ -1124,13 +1174,15 @@ Stream.toList допускает null; Optional.ofNullable превращает 
 
 **Correct answer: B — Throws NullPointerException**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L2
+
+**Reference:** util/stream/Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-toUnmodifiableList rejects null even though Stream.toList can retain it.
+Collectors.toUnmodifiableList explicitly rejects null elements, so collection throws NPE. B correct; A assumes a normal result or silent null handling, C rejects legal source, D confuses null rejection with an attempted mutation of an already built list.
 
 ### Пояснение (Русский)
-toUnmodifiableList отклоняет null, хотя Stream.toList может его сохранить.
+Collectors.toUnmodifiableList явно запрещает null elements, поэтому сборка бросает NPE. B верно; A предполагает обычное завершение или молчаливую обработку null, C отвергает допустимый код, D смешивает запрет null с попыткой изменить готовый список.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -1140,13 +1192,15 @@ toUnmodifiableList отклоняет null, хотя Stream.toList может е
 
 **Correct answer: C — Output: 7**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/stream/IntStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html)
 
 ### Explanation (English)
-int sum wraps to MIN_VALUE, failing the filter; Optional returns 7.
+IntStream.sum uses int arithmetic. MAX_VALUE+1 wraps to MIN_VALUE, which is not greater than zero. Optional.filter yields empty and orElse returns 7. C correct; A ignores filtering, B assumes checked addition, D assumes automatic widening before summation.
 
 ### Пояснение (Русский)
-int sum переполняется до MIN_VALUE, filter не проходит; Optional возвращает 7.
+IntStream.sum использует int arithmetic. MAX_VALUE+1 переполняется до MIN_VALUE, не больше нуля. Optional.filter даёт empty, orElse возвращает 7. C верно; A игнорирует фильтр, B предполагает checked addition, D предполагает автоматическое расширение до суммирования.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "7".
 
@@ -1156,13 +1210,15 @@ int sum переполняется до MIN_VALUE, filter не проходит;
 
 **Correct answer: D — Output: 2147483648**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/stream/LongStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/LongStream.html)
 
 ### Explanation (English)
-Widening before sum avoids int overflow; positive Long passes filter.
+asLongStream widens each int to long before sum, so 2147483647+1=2147483648L without int overflow. The boxed Long passes the positive filter. D correct; A wrongly takes fallback, B widens too late, C rejects valid long literals and boxing.
 
 ### Пояснение (Русский)
-Расширение до sum избегает переполнения int; положительный Long проходит filter.
+asLongStream расширяет каждый int до long до sum, поэтому 2147483647+1=2147483648L без int overflow. Упакованный Long проходит положительный фильтр. D верно; A ошибочно выбирает fallback, B расширяет слишком поздно, C отвергает допустимые long literals и boxing.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "2147483648".
 
@@ -1172,13 +1228,15 @@ Widening before sum avoids int overflow; positive Long passes filter.
 
 **Correct answer: D — Output: NoSuchElementException:C**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** 14.20.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3)
 
 ### Explanation (English)
-orElseThrow creates the primary NoSuchElementException; close failure is suppressed on it.
+The try body calls orElseThrow on empty Optional, producing NoSuchElementException. Resource close then throws IllegalStateException("C"), which is suppressed on the primary exception. D correct; A reverses primary and suppressed, B assumes close replaces the primary failure, C rejects valid AutoCloseable and catch.
 
 ### Пояснение (Русский)
-orElseThrow создаёт основное NoSuchElementException; сбой close подавлен на нём.
+Тело try вызывает orElseThrow у empty Optional, возникает NoSuchElementException. Затем close бросает IllegalStateException("C"), которое добавляется как suppressed к первичному исключению. D верно; A меняет местами primary и suppressed, B считает close заменой первичного сбоя, C отвергает допустимые AutoCloseable и catch.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "NoSuchElementException:C".
 
@@ -1188,13 +1246,15 @@ orElseThrow создаёт основное NoSuchElementException; сбой clo
 
 **Correct answer: A — Output: 0**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** 14.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2)
 
 ### Explanation (English)
-The stream sum is evaluated first, but finally return 0 replaces the pending return.
+The try evaluates the stream sum to 3 and begins a return. finally executes before control leaves the method; its return 0 completes abruptly and replaces the earlier return. A correct; B ignores finally, C mistakes a discouraged pattern for illegal syntax, D invents an exception.
 
 ### Пояснение (Русский)
-Сумма stream вычисляется первой, но return 0 из finally заменяет ожидающий return.
+Try вычисляет сумму 3 и начинает return. До выхода выполняется finally; его return 0 завершает блок abruptly и заменяет предыдущий return. A верно; B игнорирует finally, C считает нежелательный шаблон запрещённым синтаксисом, D придумывает исключение.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "0".
 
@@ -1204,13 +1264,15 @@ The stream sum is evaluated first, but finally return 0 replaces the pending ret
 
 **Correct answer: B — Output: 3**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** nio/file/Files (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Files.lines splits into lines; parseInt converts to primitive values and sum adds them; try closes the stream.
+With the specified successful file operations, writeString stores two UTF-8 lines, Files.lines yields "1" and "2", parseInt maps them to ints, sum=3. TWR closes the stream. B correct; A assumes an unspecified I/O failure, C concatenates rather than sums, D counts instead of sums. Real I/O failures remain possible outside the exercise assumptions.
 
 ### Пояснение (Русский)
-Files.lines разделяет строки; parseInt преобразует в примитивы, sum складывает; try закрывает поток.
+При успешных файловых операциях writeString записывает две строки UTF-8, Files.lines даёт "1" и "2", parseInt преобразует их в int, sum=3. TWR закрывает stream. B верно; A предполагает неуказанный сбой I/O, C конкатенирует вместо суммирования, D считает элементы. В реальной среде I/O failure возможен.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "3".
 
@@ -1220,13 +1282,15 @@ Files.lines разделяет строки; parseInt преобразует в 
 
 **Correct answer: C — Output: ab**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/stream/Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-distinct removes repeated a; sorted orders remaining a,b; joining concatenates without delimiters.
+For the successful file operations, lines supplies a,b,a. distinct removes the duplicate, sorted orders a,b, joining has no delimiter and returns ab. C correct; A sorts without deduplication, B rejects the valid String-valued collector invocation, D ignores distinct. The TWR closes the stream.
 
 ### Пояснение (Русский)
-distinct удаляет повтор a; sorted упорядочивает a,b; joining соединяет без разделителя.
+При успешных файловых операциях lines даёт a,b,a. distinct удаляет повтор, sorted упорядочивает a,b, joining без разделителя возвращает ab. C верно; A сортирует без удаления повторов, B отвергает допустимый collector с результатом String, D игнорирует distinct. TWR закрывает stream.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "ab".
 
@@ -1236,13 +1300,15 @@ distinct удаляет повтор a; sorted упорядочивает a,b; j
 
 **Correct answer: C — Output: [2024-02-29, 2024-03-29]**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** time/LocalDate (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
 
 ### Explanation (English)
-Each map invocation independently adds one month with day adjustment. The second starts from February 29, not January 31.
+plusMonths adjusts an invalid target day to the last valid day. Jan 31 becomes Feb 29 in leap year 2024; Feb 29 independently becomes Mar 29. C correct; A ignores map, B assumes invalid-day exception instead of adjustment, D incorrectly carries Jan's original day into the second input.
 
 ### Пояснение (Русский)
-Каждый map независимо прибавляет месяц с корректировкой дня. Второй начинается с 29 февраля, не 31 января.
+plusMonths корректирует недопустимый день до последнего допустимого. 31 января превращается в 29 февраля високосного 2024; 29 февраля независимо превращается в 29 марта. C верно; A игнорирует map, B предполагает исключение вместо коррекции, D переносит исходный день января на второй элемент.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "[2024-02-29, 2024-03-29]".
 
@@ -1252,13 +1318,15 @@ Each map invocation independently adds one month with day adjustment. The second
 
 **Correct answer: D — Output: 2024-01-02:2024-01-01**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** time/LocalDate (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
 
 ### Explanation (English)
-Captured d is effectively final; LocalDate arithmetic returns a new object without mutating d.
+d is effectively final, so capture is legal. LocalDate is immutable; plusDays returns Jan 2 without mutating Jan 1. D correct; A assumes mutation, B rejects valid capture, C discards the supplier result.
 
 ### Пояснение (Русский)
-Захваченная d effectively final; арифметика LocalDate возвращает новый объект без изменения d.
+d effectively final, поэтому capture допустим. LocalDate неизменяем; plusDays возвращает 2 января без изменения 1 января. D верно; A предполагает мутацию, B отвергает допустимый capture, C теряет результат Supplier.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "2024-01-02:2024-01-01".
 
@@ -1268,13 +1336,15 @@ Captured d is effectively final; LocalDate arithmetic returns a new object witho
 
 **Correct answer: A — Output: 10**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** util/concurrent/Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-range excludes 10, giving ten atomic increments. Future.get waits and publishes their completion.
+The submitted void-compatible task visits the ten values 0..9; every increment updates the AtomicInteger. Future.get waits for normal completion and provides its happens-before guarantee; close also finishes the executor. A correct; B miscounts the half-open range, C ignores completion, D rejects valid Java 25 virtual-thread executor syntax.
 
 ### Пояснение (Русский)
-range исключает 10, давая десять атомарных инкрементов. Future.get ждёт и публикует завершение.
+Переданная void-compatible задача посещает десять значений 0..9; каждый increment обновляет AtomicInteger. Future.get ждёт нормального завершения и обеспечивает happens-before; close завершает executor. A верно; B неверно считает полуоткрытый диапазон, C игнорирует завершение, D отвергает допустимый virtual-thread executor.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "10".
 
@@ -1284,13 +1354,15 @@ range исключает 10, давая десять атомарных инкр
 
 **Correct answer: B — Output: 100**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/concurrent/atomic/AtomicInteger (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
-The terminal forEach completes all elements and incrementAndGet is atomic; no lost updates.
+range(0,100) contains 100 values. Parallel forEach invokes the action for every value on normal completion; incrementAndGet atomically performs each read-modify-write. After completion get returns 100. B correct; A rejects valid lambda, C assumes a lost update or off-by-one, D ignores execution.
 
 ### Пояснение (Русский)
-Терминальный forEach завершает все элементы, incrementAndGet атомарен; потерянных обновлений нет.
+range(0,100) содержит 100 значений. Parallel forEach при нормальном завершении выполняет действие для каждого; incrementAndGet атомарно выполняет read-modify-write. После завершения get=100. B верно; A отвергает допустимую lambda, C предполагает потерю обновления или off-by-one, D игнорирует выполнение.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "100".
 
@@ -1300,13 +1372,15 @@ The terminal forEach completes all elements and incrementAndGet is atomic; no lo
 
 **Correct answer: B — Output: 100**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** util/concurrent/ConcurrentHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
 
 ### Explanation (English)
-ConcurrentHashMap.merge is atomic for this key; parallel terminal operation completes all 100 updates.
+The first merge installs 1 for absent x; each subsequent merge atomically combines the existing value with 1. On normal parallel completion there have been 100 merges, so x=100. B correct; A rejects valid method-reference adaptation, C loses an update or first insertion, D assumes the mapping is absent.
 
 ### Пояснение (Русский)
-ConcurrentHashMap.merge атомарен для ключа; parallel terminal operation завершает все 100 обновлений.
+Первый merge устанавливает 1 для отсутствующего x; каждый следующий атомарно объединяет текущее значение с 1. После нормального parallel completion выполнено 100 merge, x=100. B верно; A отвергает допустимую адаптацию method reference, C теряет обновление или первую вставку, D предполагает отсутствие mapping.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "100".
 
@@ -1316,13 +1390,15 @@ ConcurrentHashMap.merge атомарен для ключа; parallel terminal op
 
 **Correct answer: C — Output: NoSuchElementException**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/concurrent/Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-Task failure is wrapped by Future.get; getCause returns the Optional failure type.
+The callable throws NoSuchElementException in the task. Future.get reports exceptional completion via ExecutionException, whose cause is the original exception. The catch prints the cause's simple name. C correct; A assumes direct propagation, B rejects valid callable and catch, D prints the wrapper rather than its cause.
 
 ### Пояснение (Русский)
-Сбой задачи оборачивается Future.get; getCause возвращает тип сбоя Optional.
+Callable бросает NoSuchElementException в задаче. Future.get сообщает exceptional completion через ExecutionException, cause — исходное исключение. Catch печатает simple name причины. C верно; A предполагает прямое распространение, B отвергает допустимые callable и catch, D печатает wrapper вместо cause.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "NoSuchElementException".
 
@@ -1332,13 +1408,15 @@ Task failure is wrapped by Future.get; getCause returns the Optional failure typ
 
 **Correct answer: D — Output: 6**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L3
+
+**Reference:** util/concurrent/CompletableFuture (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html)
 
 ### Explanation (English)
-thenApply maps the list to its primitive stream sum, and join retrieves that completed Integer.
+completedFuture contains the List; thenApply transforms its value to the int sum 1+2+3=6, boxed as Integer. join retrieves that transformed value. D correct; A counts elements, B retains the original list, C rejects valid generic inference and boxing.
 
 ### Пояснение (Русский)
-thenApply преобразует список в сумму primitive stream, join получает завершённый Integer.
+completedFuture содержит List; thenApply преобразует значение в int sum 1+2+3=6, упакованный в Integer. join возвращает преобразованное значение. D верно; A считает элементы, B сохраняет исходный список, C отвергает допустимый вывод типов и boxing.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "6".
 
@@ -1348,12 +1426,14 @@ thenApply преобразует список в сумму primitive stream, jo
 
 **Correct answer: A, C, D — The output is BA.; The reference captures the ScopedValue key.; The outer binding is restored after the inner scope exits.**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L5
+**Topic:** Cross-domain combined problems · **Difficulty:** L4
+
+**Reference:** lang/ScopedValue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html)
 
 ### Explanation (English)
-The method reference captures K, not K.get()'s result. get observes B inside the nested scope, then A after that scope exits.
+K::get captures the nonnull ScopedValue receiver, not the result of invoking get. The nested dynamic binding shadows A with B; s.get observes B inside it. After exit the A binding is restored and the next s.get returns A. A,C,D true; B confuses receiver capture with value capture; E denies restoration.
 
 ### Пояснение (Русский)
-Method reference захватывает K, не результат K.get(). Get наблюдает B внутри вложенной области, затем A после выхода.
+K::get захватывает ненулевой receiver ScopedValue, не результат вызова get. Вложенная dynamic binding затеняет A значением B; s.get внутри наблюдает B. После выхода восстанавливается A и следующий s.get возвращает A. A,C,D верны; B смешивает capture receiver и capture значения, E отрицает восстановление.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "BA".
