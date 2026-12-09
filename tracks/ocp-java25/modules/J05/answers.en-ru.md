@@ -6,15 +6,13 @@ Authored; actual runtime and independent review pending. See guide for reference
 
 **Correct answer: B — 3**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** JLS 10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10)
 
 ### Explanation (English)
-Assignment copies the array reference; both variables designate the same mutable array.
-The result follows the contract above; alternative outputs require different code or a different contract.
+b=a copies the reference, not the array. b[0]=3 mutates the shared object; a[0] is 3. A rejects valid assignment; C assumes a copy; D reads the wrong index.
 
 ### Пояснение (Русский)
-Присваивание копирует ссылку на массив; обе переменные обозначают один изменяемый массив.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+b=a копирует ссылку, не массив. b[0]=3 меняет общий объект; a[0]=3. A отвергает допустимое присваивание; C предполагает копию; D читает другой индекс.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -24,15 +22,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — 1:3**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** JLS 10.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7)
 
 ### Explanation (English)
-Cloning a primitive array creates a distinct array with copied primitive elements.
-The result follows the contract above; alternative outputs require different code or a different contract.
+clone creates a separate int[] with copied primitive values. Modifying b leaves a[0]=1 and b[0]=3. A ignores the write; B rejects the array clone; D assumes aliasing.
 
 ### Пояснение (Русский)
-clone примитивного массива создаёт отдельный массив с копиями элементов.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+clone создаёт отдельный int[] с копиями примитивов. Изменение b оставляет a[0]=1, b[0]=3. A игнорирует запись; B отвергает clone массива; D предполагает общую ссылку.
 
 **Verification expectation:** "1:3"; normal completion.
 
@@ -42,15 +38,13 @@ clone примитивного массива создаёт отдельный 
 
 **Correct answer: D — 9**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7)
 
 ### Explanation (English)
-The outer clone is shallow; the inner int[] references are shared.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Only the outer array is cloned. Both outer arrays still reference the same inner int[] at index 0. The nested write changes that row to 9. A assumes deep cloning; B reads row 1; C rejects a legal clone.
 
 ### Пояснение (Русский)
-Клон внешнего массива поверхностный; ссылки на внутренние int[] общие.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Клонируется только внешний массив. Оба массива ссылаются на один внутренний int[] по индексу 0. Вложенная запись меняет строку на 9. A предполагает deep clone; B читает строку 1; C отклоняет допустимый clone.
 
 **Verification expectation:** "9"; normal completion.
 
@@ -60,13 +54,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: A, C, D — The assignment to a compiles.; The runtime array type is String[].; ArrayStoreException is thrown.**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L4 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L4 · **Reference:** JLS 10.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5)
 
 ### Explanation (English)
-Reference-array covariance permits Object[] a=new String[2], and a[0]=42 is statically legal. The runtime component check rejects the boxed Integer with ArrayStoreException, not ClassCastException. B ignores the runtime check; E confuses cast with store.
+String[] is assignable to Object[] (array covariance). The int literal is boxed to Integer, allowed by the static Object component type. Runtime store checking rejects Integer in a String[] with ArrayStoreException. A,C,D true; B ignores the reified component; E confuses store checking with a cast.
 
 ### Пояснение (Русский)
-Ковариантность допускает Object[] a=new String[2], запись 42 статически законна. Runtime-проверка компонента отклоняет Integer через ArrayStoreException, не ClassCastException. B игнорирует проверку, E путает cast и запись.
+String[] совместим с Object[] (ковариантность). int упаковывается в Integer, допустимый для статического Object. Runtime-проверка записи отклоняет Integer в String[] через ArrayStoreException. A,C,D верны; B игнорирует фактический компонент; E путает запись с cast.
 
 **Verification expectation:** "" then ArrayStoreException.
 
@@ -76,15 +70,13 @@ Reference-array covariance permits Object[] a=new String[2], and a[0]=42 is stat
 
 **Correct answer: A — false**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 4.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3)
 
 ### Explanation (English)
-A primitive array is an Object but not an Object[]; its components are not references.
-The result follows the contract above; alternative outputs require different code or a different contract.
+int[] is an Object but not an Object[]: its component is primitive, not a reference subtype of Object. instanceof returns false without casting. B confuses Object and Object[]; C invents a cast; D ignores operand type Object.
 
 ### Пояснение (Русский)
-Примитивный массив является Object, но не Object[]: его элементы не ссылки.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+int[] является Object, но не Object[]: компонент примитивный, не ссылочный подтип Object. instanceof возвращает false без cast. B путает Object и Object[]; C придумывает cast; D игнорирует тип операнда Object.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -94,15 +86,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** JLS 4.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3)
 
 ### Explanation (English)
-int[] is not a subtype of Object[]; the assignment fails before execution.
-Output and runtime exception alternatives cannot occur because compilation fails.
+int[] cannot widen to Object[]; primitive components do not participate in reference-array covariance. Compilation fails. A,D predict runtime failures before a valid program exists; C assumes a legal widening. Object a=new int[2] would compile.
 
 ### Пояснение (Русский)
-int[] не подтип Object[]; присваивание не компилируется.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+int[] не расширяется до Object[]; примитивные компоненты не участвуют в ковариантности ссылочных массивов. Ошибка компиляции. A,D предсказывают runtime до получения корректной программы; C предполагает допустимое расширение. Object a=new int[2] компилируется.
 
 **Verification expectation:** Compilation failure.
 
@@ -112,15 +102,13 @@ int[] не подтип Object[]; присваивание не компилир
 
 **Correct answer: C — 2**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 4.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3)
 
 ### Explanation (English)
-int[][] contains references to int[] objects; it is a subtype of Object[]. Outer length is two.
-The result follows the contract above; alternative outputs require different code or a different contract.
+int[][] has reference components of type int[], and int[] is an Object. Consequently int[][] is an Object[]; its outer length is 2 even though the two rows are null. A,B confuse one and two dimensions; D counts allocated inner arrays.
 
 ### Пояснение (Русский)
-int[][] содержит ссылки на int[] и является подтипом Object[]. Длина внешнего массива — два.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+int[][] содержит ссылочные компоненты int[], а int[] является Object. Поэтому int[][] — Object[]; внешняя длина 2, хотя две строки null. A,B путают одну и две размерности; D считает созданные внутренние массивы.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -130,15 +118,13 @@ int[][] содержит ссылки на int[] и является подти�
 
 **Correct answer: C — NullPointerException**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** JLS 15.10.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.2)
 
 ### Explanation (English)
-Only the outer array is allocated; each inner reference defaults to null.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+new int[2][] allocates only the outer array; a[0] defaults to null. Reading its length dereferences null. A uses outer length; D assumes an allocated empty row; B mistakes runtime dereference for a compile error.
 
 ### Пояснение (Русский)
-Выделен только внешний массив; каждая внутренняя ссылка по умолчанию null.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+new int[2][] выделяет только внешний массив; a[0] по умолчанию null. Чтение length разыменовывает null. A использует внешнюю длину; D предполагает выделенную пустую строку; B путает runtime с компиляцией.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -148,15 +134,13 @@ The operation is statically valid but fails at runtime; normal completion and co
 
 **Correct answer: D — 1:2**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L1 · **Reference:** JLS 10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10)
 
 ### Explanation (English)
-Java arrays of arrays can be ragged; each inner array has its own length.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Each row is an independently allocated array. Row 0 has one int and row 1 has two, yielding 1:2. A assumes a rectangular array of width 2; B assumes equal width 1; C incorrectly rejects ragged initializers.
 
 ### Пояснение (Русский)
-Массивы массивов могут иметь разную длину строк; у каждого внутреннего массива своя длина.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Каждая строка — отдельный массив. Строка 0 содержит один int, строка 1 — два, вывод 1:2. A предполагает прямоугольный массив ширины 2; B — одинаковую ширину 1; C отклоняет допустимый ragged initializer.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -166,15 +150,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: A — NegativeArraySizeException**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** JLS 15.10.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.2)
 
 ### Explanation (English)
-Negative array dimension is checked at runtime; it is not an invalid index or a syntax error.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+The int dimension expression is valid source, but evaluation of -1 causes NegativeArraySizeException before allocation. B assumes zero-length allocation; C concerns indexing an existing array; D confuses value validation with typing.
 
 ### Пояснение (Русский)
-Отрицательный размер проверяется при выполнении; это не недопустимый индекс и не ошибка синтаксиса.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Размерность int допустима в исходнике, но вычисление -1 вызывает NegativeArraySizeException до выделения. B предполагает пустой массив; C относится к индексации существующего; D путает проверку значения с типизацией.
 
 **Verification expectation:** "" then NegativeArraySizeException.
 
@@ -184,15 +166,13 @@ The operation is statically valid but fails at runtime; normal completion and co
 
 **Correct answer: B — ArrayIndexOutOfBoundsException**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** JLS 15.10.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.4)
 
 ### Explanation (English)
-Length one permits index zero only. Index one causes a runtime bounds exception.
-The operation is statically valid but fails at runtime; normal completion and compile-error alternatives are incorrect.
+The sole valid index is 0. Access at index 1 fails before print receives an argument. A incorrectly expects static bounds analysis; C assumes a default value for out-of-range access; D treats indexing as one-based.
 
 ### Пояснение (Русский)
-Длина один допускает только индекс ноль. Индекс один вызывает исключение границ.
-Операция статически допустима, но падает при выполнении; нормальное завершение и ошибка компиляции неверны.
+Единственный допустимый индекс 0. Доступ по 1 падает до передачи аргумента print. A ожидает статическую проверку границ; C предполагает значение по умолчанию вне диапазона; D использует индексацию с единицы.
 
 **Verification expectation:** "" then ArrayIndexOutOfBoundsException.
 
@@ -202,15 +182,13 @@ The operation is statically valid but fails at runtime; normal completion and co
 
 **Correct answer: B — 1**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L2 · **Reference:** Java SE 25 Arrays (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html)
 
 ### Explanation (English)
-Sorting produces [1,2,3]; binary search returns the zero-based position of 2.
-The result follows the contract above; alternative outputs require different code or a different contract.
+sort mutates a to [1,2,3]; binarySearch finds 2 at zero-based index 1. A assumes absence; C uses one-based index or element value; D identifies the position of 1.
 
 ### Пояснение (Русский)
-Сортировка даёт [1,2,3]; binarySearch возвращает индекс 2, равный одному.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+sort меняет a на [1,2,3]; binarySearch находит 2 по индексу 1. A предполагает отсутствие; C использует индекс с единицы или значение; D указывает позицию 1.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -220,15 +198,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — -3**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** Java SE 25 Arrays (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html)
 
 ### Explanation (English)
-The insertion point is 2; absent-key result is -(insertion point)-1 = -3.
-The result follows the contract above; alternative outputs require different code or a different contract.
+4 is absent; its insertion point is 2, before 5. binarySearch encodes absence as -(insertionPoint)-1 = -3. A returns the insertion point itself; B assumes insertion at zero; D omits the extra -1.
 
 ### Пояснение (Русский)
-Позиция вставки 2; для отсутствующего ключа результат -(позиция)-1 = -3.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+4 отсутствует; точка вставки 2 перед 5. binarySearch кодирует отсутствие как -(insertionPoint)-1 = -3. A возвращает саму точку; B предполагает вставку в начало; D пропускает дополнительное -1.
 
 **Verification expectation:** "-3"; normal completion.
 
@@ -238,15 +214,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: D — z**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L3 · **Reference:** Java SE 25 Arrays (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html)
 
 ### Explanation (English)
-Arrays.asList provides a fixed-size list backed by the array. set writes through.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Arrays.asList(a) returns a fixed-size list backed by a. set replaces an existing element and writes through to a[0], so z prints. A assumes a copy; B confuses fixed size with unmodifiable; C ignores the generic varargs signature.
 
 ### Пояснение (Русский)
-Arrays.asList даёт список фиксированного размера на основе массива. set изменяет исходный массив.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Arrays.asList(a) возвращает список фиксированной длины поверх a. set заменяет элемент и меняет a[0], печатается z. A предполагает копию; B путает фиксированный размер с unmodifiable; C игнорирует generic varargs.
 
 **Verification expectation:** "z"; normal completion.
 
@@ -256,13 +230,13 @@ Arrays.asList даёт список фиксированного размера 
 
 **Correct answer: A, B, E — The list has one element.; The element has array type int[].; The output is 1:3.**
 
-**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L4 · **Reference:** JLS 10, 4.7, 5.1.6
+**Topic:** Arrays, Covariance, Reified Types · **Difficulty:** L4 · **Reference:** Java SE 25 Arrays (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html)
 
 ### Explanation (English)
-The generic varargs invocation receives a single reference of type int[], not three Integer values. The list contains that array and its length is three. C/D incorrectly assume elementwise boxing.
+The generic varargs method cannot infer primitive int as T. It treats int[] as one reference element (T=int[]), so the list size is 1 and the sole array length is 3. A,B,E true; C,D assume automatic element-wise boxing, which does not occur.
 
 ### Пояснение (Русский)
-Generic varargs получает одну ссылку int[], не три Integer. Список содержит этот массив длины три. C/D ошибочно предполагают поэлементный boxing.
+Generic varargs не выводит примитивный int как T. int[] становится одним ссылочным элементом (T=int[]), размер списка 1, длина массива 3. A,B,E верны; C,D предполагают автоматическую поэлементную упаковку, которой нет.
 
 **Verification expectation:** "1:3"; normal completion.
 
@@ -272,15 +246,13 @@ Generic varargs получает одну ссылку int[], не три Intege
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 4.10.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.2)
 
 ### Explanation (English)
-Generic types are invariant: List<Integer> is not List<Number> even though Integer extends Number.
-Output and runtime exception alternatives cannot occur because compilation fails.
+Generics are invariant: Integer extends Number does not imply List<Integer> extends List<Number>. Otherwise a caller could insert Double through the Number reference. A correct; B assumes covariance; C,D predict runtime rather than the compile-time rejection.
 
 ### Пояснение (Русский)
-Generic-типы инвариантны: List<Integer> не List<Number>, хотя Integer наследует Number.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Generics инвариантны: Integer extends Number не означает List<Integer> extends List<Number>. Иначе через ссылку Number можно было бы вставить Double. A верно; B предполагает ковариантность; C,D предсказывают runtime вместо ошибки компиляции.
 
 **Verification expectation:** Compilation failure.
 
@@ -290,15 +262,13 @@ Generic-типы инвариантны: List<Integer> не List<Number>, хот
 
 **Correct answer: B — 2**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 15.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9)
 
 ### Explanation (English)
-Diamond infers Number from the target; both Integer and Double can be stored as Number.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The target List<Number> constrains diamond inference to Number. Both 1 (Integer) and 2.5 (Double) box and widen to Number. Two additions succeed. A assumes a failing cast; C drops one insertion; D assumes only one concrete subtype is allowed.
 
 ### Пояснение (Русский)
-Diamond выводит Number из целевого типа; Integer и Double допустимы как Number.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Target List<Number> ограничивает вывод diamond типом Number. 1 (Integer) и 2.5 (Double) упаковываются и расширяются до Number. Две вставки успешны. A предполагает cast; C теряет вставку; D считает допустимым только один конкретный подтип.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -308,15 +278,13 @@ Diamond выводит Number из целевого типа; Integer и Double 
 
 **Correct answer: C — 2**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 14.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1)
 
 ### Explanation (English)
-Without a target or constructor constraints diamond infers Object here, so both values are permitted.
-The result follows the contract above; alternative outputs require different code or a different contract.
+var provides no target type to the diamond initializer; with no constructor constraints, the inferred type is ArrayList<Object>. Integer and String are both valid elements. A assumes no inference is possible; B invents a cast; D drops an insertion.
 
 ### Пояснение (Русский)
-Без целевого типа и ограничений конструктора diamond здесь выводит Object, оба значения допустимы.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+var не даёт target type diamond-инициализатору; без ограничений конструктора выводится ArrayList<Object>. Integer и String допустимы. A считает вывод невозможным; B придумывает cast; D теряет вставку.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -326,15 +294,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L1 · **Reference:** JLS 4.5.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1)
 
 ### Explanation (English)
-Type arguments must be reference types; use Integer, not int.
-Output and runtime exception alternatives cannot occur because compilation fails.
+A type argument must be a reference type or wildcard; int is primitive. javac rejects List<int>. A assumes automatic boxing of the type argument itself; B,C predict runtime failures for invalid source. Use List<Integer>.
 
 ### Пояснение (Русский)
-Аргументы generic должны быть ссылочными типами; используйте Integer, не int.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Аргумент типа — ссылочный тип или wildcard; int примитивный. javac отклоняет List<int>. A предполагает упаковку самого аргумента типа; B,C предсказывают runtime для недопустимого исходника. Используйте List<Integer>.
 
 **Verification expectation:** Compilation failure.
 
@@ -344,15 +310,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: D — true**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 4.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6)
 
 ### Explanation (English)
-Ordinary ArrayList instances share the same erased runtime class regardless of type arguments.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Both lists are instances of the same erased ArrayList class. getClass returns the same Class object; comparison is true. A assumes separate runtime classes for type arguments; B overlooks getClass's erased receiver-based type; C invents a cast.
 
 ### Пояснение (Русский)
-Обычные ArrayList имеют один стёртый runtime-класс независимо от аргументов типа.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Оба списка — экземпляры одного стёртого класса ArrayList. getClass возвращает один Class; сравнение true. A предполагает отдельные runtime-классы по аргументам типа; B игнорирует тип getClass на основе erasure receiver; C придумывает cast.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -362,15 +326,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.10.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1)
 
 ### Explanation (English)
-Parameterized List<String> is non-reifiable; direct generic array creation is forbidden.
-Output and runtime exception alternatives cannot occur because compilation fails.
+List<String> is non-reifiable; new List<String>[2] cannot support the required runtime component checks and is forbidden. A correct; B assumes creation is legal; C,D defer the rejection to runtime. A declaration of List<String>[] alone is not the same as creation.
 
 ### Пояснение (Русский)
-Параметризованный List<String> не reifiable; прямое создание такого массива запрещено.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+List<String> non-reifiable; new List<String>[2] не может обеспечить требуемую runtime-проверку компонента и запрещён. A верно; B считает создание допустимым; C,D откладывают отказ до runtime. Само объявление List<String>[] отличается от создания.
 
 **Verification expectation:** Compilation failure.
 
@@ -380,15 +342,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: B — 1**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 4.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.7)
 
 ### Explanation (English)
-An all-unbounded-wildcard parameterized type is reifiable, so its array can be created.
-The result follows the contract above; alternative outputs require different code or a different contract.
+List<?> is reifiable because all arguments are unbounded wildcards. The array creation is legal; List.of(1) stores a List reference and size returns 1. A assumes a failed store; C counts the uninitialized second slot instead; D overgeneralizes the generic-array restriction.
 
 ### Пояснение (Русский)
-Тип со всеми неограниченными wildcard reifiable, поэтому его массив можно создать.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+List<?> reifiable, поскольку все аргументы — unbounded wildcard. Создание массива допустимо; List.of(1) записывает ссылку List, size=1. A предполагает сбой записи; C считает незаполненную вторую ячейку; D чрезмерно обобщает запрет generic arrays.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -398,15 +358,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — true**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
 
 ### Explanation (English)
-List<?> is reifiable; instanceof checks the runtime List type, not element types.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The unbounded wildcard List<?> is reifiable; the test checks List membership without asking for the element type. List.of(1) implements List, so true. A rejects a legal test; B confuses instanceof with cast; D assumes an element-type check.
 
 ### Пояснение (Русский)
-List<?> reifiable; instanceof проверяет runtime-тип List, не типы элементов.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Unbounded wildcard List<?> reifiable; проверяется принадлежность List без типа элемента. List.of(1) реализует List, поэтому true. A отклоняет допустимый тест; B путает instanceof с cast; D предполагает проверку типа элемента.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -416,15 +374,13 @@ List<?> reifiable; instanceof проверяет runtime-тип List, не ти�
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
 
 ### Explanation (English)
-An Object cannot be safely tested against non-reifiable List<String>; no runtime element-type check is available.
-Output and runtime exception alternatives cannot occur because compilation fails.
+From static Object, instanceof List<String> would require an unchecked narrowing conversion; runtime cannot establish String element type. Compilation fails. A,D assume an executable test; B assumes a runtime cast. Some non-reifiable tests are legal when the static type permits checked narrowing, but not this one.
 
 ### Пояснение (Русский)
-Object нельзя безопасно проверить на non-reifiable List<String>; runtime-проверки типа элементов нет.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Из статического Object тест instanceof List<String> потребовал бы unchecked narrowing; runtime не устанавливает тип String элементов. Ошибка компиляции. A,D предполагают выполняемый тест; B — runtime cast. Некоторые non-reifiable тесты допустимы при checked narrowing из статического типа, но не этот.
 
 **Verification expectation:** Compilation failure.
 
@@ -434,13 +390,13 @@ Object нельзя безопасно проверить на non-reifiable Lis
 
 **Correct answer: A, C, D — The raw add call can compile with an unchecked warning.; The raw alias permits heap pollution.; A cast to String on retrieval fails.**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2)
 
 ### Explanation (English)
-Erasure and raw access permit insertion of an Integer; the ArrayList stores references without enforcing String. The compiler-inserted cast on a.get(0) fails. B applies array store checking to a generic list, E incorrectly assumes reification.
+Raw alias raw bypasses generic element checking with an unchecked warning. add stores Integer in the ArrayList; a.get(0) is statically String and the inserted runtime cast fails before length. A,C,D true; B applies array store checks to a list; E incorrectly assumes reification.
 
 ### Пояснение (Русский)
-Erasure и raw-доступ допускают вставку Integer; ArrayList не проверяет String при записи. Вставленный компилятором cast при a.get(0) падает. B применяет проверку массива к generic list, E ошибочно предполагает reification.
+Raw-ссылка raw обходит проверку типа элемента с unchecked warning. add сохраняет Integer в ArrayList; a.get(0) статически String, вставленный runtime cast падает до length. A,C,D верны; B переносит проверку массива на список; E ошибочно предполагает reification.
 
 **Verification expectation:** "" then ClassCastException.
 
@@ -450,15 +406,13 @@ Erasure и raw-доступ допускают вставку Integer; ArrayList
 
 **Correct answer: A — x**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 18.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5)
 
 ### Explanation (English)
-Method inference chooses String from the argument and target. Generic return type is preserved at compile time.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The argument and assignment target constrain T to String. id returns its argument unchanged, so x prints. B assumes a default value; C rejects valid inference; D invents an incompatible runtime object.
 
 ### Пояснение (Русский)
-Вывод типа метода выбирает String по аргументу и цели. Generic-результат сохраняется при компиляции.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Аргумент и target присваивания ограничивают T типом String. id возвращает аргумент без изменений, печатается x. B предполагает default; C отвергает вывод; D придумывает несовместимый объект.
 
 **Verification expectation:** "x"; normal completion.
 
@@ -468,15 +422,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: B — 3.0**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4)
 
 ### Explanation (English)
-T is bounded by Number, so doubleValue is available; int boxes to Integer.
-The result follows the contract above; alternative outputs require different code or a different contract.
+3 boxes to Integer, satisfying T extends Number. The bound exposes doubleValue(), whose double result prints as 3.0. A invents a cast; C uses int formatting; D incorrectly rejects boxing at invocation.
 
 ### Пояснение (Русский)
-T ограничен Number, поэтому doubleValue доступен; int упаковывается в Integer.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+3 упаковывается в Integer, удовлетворяющий T extends Number. Bound предоставляет doubleValue(), double печатается как 3.0. A придумывает cast; C использует int-формат; D отклоняет boxing при вызове.
 
 **Verification expectation:** "3.0"; normal completion.
 
@@ -486,15 +438,13 @@ T ограничен Number, поэтому doubleValue доступен; int у
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 18.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5)
 
 ### Explanation (English)
-String violates the upper bound Number; no numeric parsing is performed by inference.
-Output and runtime exception alternatives cannot occur because compilation fails.
+String cannot satisfy T extends Number. Java does not parse numeric strings during generic inference. B correct; A assumes parsing; C assumes legal invocation; D defers an unsatisfied bound to runtime.
 
 ### Пояснение (Русский)
-String нарушает верхнюю границу Number; вывод типов не выполняет числовой парсинг.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+String не удовлетворяет T extends Number. Java не разбирает числовые строки при generic inference. B верно; A предполагает parsing; C предполагает допустимый вызов; D переносит нарушение bound на runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -504,15 +454,13 @@ String нарушает верхнюю границу Number; вывод тип�
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 8.3.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1)
 
 ### Explanation (English)
-A static member cannot use the class type parameter T because it is shared by all instantiations.
-Output and runtime exception alternatives cannot occur because compilation fails.
+T belongs to a generic class instance type, but static field x belongs to the class independent of its type arguments. Using T there is forbidden. C correct; A,D assume the illegal declaration is ignored because unused; B predicts runtime.
 
 ### Пояснение (Русский)
-Static-член не может использовать параметр класса T: он общий для всех параметризаций.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+T принадлежит параметризации экземпляра класса, static field x — классу независимо от аргументов типа. Использование T запрещено. C верно; A,D считают неиспользуемое объявление игнорируемым; B предсказывает runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -522,15 +470,13 @@ Static-член не может использовать параметр кла
 
 **Correct answer: D — 2**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 8.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4)
 
 ### Explanation (English)
-A static generic method may declare its own independent type parameter U.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Static f declares its own independent method type variable U; it does not use Box's T. Invocation infers Integer and returns 2. A assumes a static default value; B confuses U with class T; C invents a cast failure.
 
 ### Пояснение (Русский)
-Static generic-метод может объявить собственный независимый параметр U.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Static f объявляет собственную независимую переменную типа U, не использует T класса Box. Выводится Integer, возвращается 2. A предполагает static default; B путает U с T класса; C придумывает сбой cast.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -540,15 +486,13 @@ Static generic-метод может объявить собственный н�
 
 **Correct answer: A — 1**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 15.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9)
 
 ### Explanation (English)
-Target typing infers Number, and boxed Integer is a valid constructor argument.
-The result follows the contract above; alternative outputs require different code or a different contract.
+The target Box<Number> fixes diamond to Number; constructor accepts boxed Integer as Number. Field x contains 1. B assumes an uninitialized field; C assumes diamond must infer Integer despite the target; D invents an incompatible cast.
 
 ### Пояснение (Русский)
-Целевой тип выводит Number, упакованный Integer допустим как аргумент конструктора.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Target Box<Number> фиксирует diamond как Number; конструктор принимает упакованный Integer как Number. x содержит 1. B предполагает неинициализированное поле; C считает diamond обязанным выбрать Integer вопреки target; D придумывает cast.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -558,13 +502,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: B, D — The inferred Box type is Box<Integer>.; The assignment of 2.5 fails compilation.**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 18.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5)
 
 ### Explanation (English)
-var provides no target; constructor argument 1 infers Integer. The variable's static parameterization does not change after declaration, so assigning Double is rejected. A/C/E misrepresent inference or runtime checking.
+Without a target type, constructor argument 1 constrains diamond to Integer, so var b is Box<Integer>. Assigning boxed Double to its field fails. B,D true; A invents a Number target; C assumes later assignments change the inferred type; E invents runtime repair.
 
 ### Пояснение (Русский)
-var не предоставляет цели; аргумент 1 выводит Integer. Статическая параметризация не меняется после объявления, поэтому Double запрещён. A/C/E неверно трактуют inference или runtime-проверки.
+Без target type аргумент конструктора 1 ограничивает diamond типом Integer, var b — Box<Integer>. Присваивание Double полю не компилируется. B,D верны; A придумывает target Number; C считает последующие записи меняющими выведенный тип; E придумывает runtime-исправление.
 
 **Verification expectation:** Compilation failure.
 
@@ -574,15 +518,13 @@ var не предоставляет цели; аргумент 1 выводит 
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9)
 
 ### Explanation (English)
-A type variable is not a concrete instantiable class; erasure cannot supply a constructor.
-Output and runtime exception alternatives cannot occur because compilation fails.
+A class instance creation expression must name an instantiable class, not type variable T. Erasure does not supply a constructor for the unknown runtime type. B correct; A,D predict runtime; C assumes the unused local makes invalid source legal. A factory or Supplier<T> can provide instances.
 
 ### Пояснение (Русский)
-Переменная типа не конкретный создаваемый класс; стирание не даёт конструктор.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Создание экземпляра должно именовать создаваемый класс, не переменную типа T. Erasure не предоставляет конструктор неизвестного типа. B верно; A,D предсказывают runtime; C считает неиспользуемую переменную оправданием. Экземпляр может предоставить фабрика или Supplier<T>.
 
 **Verification expectation:** Compilation failure.
 
@@ -592,15 +534,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.10.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1)
 
 ### Explanation (English)
-T is non-reifiable; generic array creation is forbidden.
-Output and runtime exception alternatives cannot occur because compilation fails.
+T is non-reifiable; array creation requires a reifiable component type. new T[2] is rejected. A,B predict runtime failures; D assumes no use makes it legal. Passing an array factory avoids the generic creation restriction.
 
 ### Пояснение (Русский)
-T не reifiable; создание generic-массива запрещено.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+T non-reifiable; создание массива требует reifiable-компонент. new T[2] отклоняется. A,B предсказывают runtime; D считает отсутствие использования оправданием. Передача фабрики массива обходит ограничение создания.
 
 **Verification expectation:** Compilation failure.
 
@@ -610,15 +550,13 @@ T не reifiable; создание generic-массива запрещено.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 8.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2)
 
 ### Explanation (English)
-Both parameter types erase to List; the methods have a name clash.
-Output and runtime exception alternatives cannot occur because compilation fails.
+Both f declarations erase to f(List), so their signatures clash in the same class. javac rejects the declarations before selecting an overload at the call. A assumes successful execution; B predicts runtime cast; C assumes runtime overload selection.
 
 ### Пояснение (Русский)
-Оба типа параметра стираются до List; методы конфликтуют по имени и сигнатуре.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Оба объявления f стираются до f(List), сигнатуры конфликтуют в одном классе. javac отклоняет объявления до выбора перегрузки. A предполагает успех; B предсказывает runtime cast; C предполагает выбор перегрузки при выполнении.
 
 **Verification expectation:** Compilation failure.
 
@@ -628,15 +566,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: D — aa**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 8.4.8.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1)
 
 ### Explanation (English)
-The specialized method overrides the substituted signature; a bridge supports erased dispatch.
-The result follows the contract above; alternative outputs require different code or a different contract.
+For A<String>, f has the substituted signature String f(String). B overrides it; dynamic dispatch invokes B.f and returns aa. The compiler can generate an erasure bridge. A assumes static dispatch; B mistakes erased signatures for no override; C invents a cast failure.
 
 ### Пояснение (Русский)
-Специализированный метод переопределяет подставленную сигнатуру; bridge обеспечивает стёртую диспетчеризацию.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Для A<String> сигнатура после подстановки — String f(String). B переопределяет её; dynamic dispatch вызывает B.f и возвращает aa. Компилятор может создать bridge для erasure. A предполагает статическую диспетчеризацию; B путает erasure с отсутствием override; C придумывает cast.
 
 **Verification expectation:** "aa"; normal completion.
 
@@ -646,15 +582,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: A — -1**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4)
 
 ### Explanation (English)
-Integer satisfies both bounds; compareTo orders 1 before 2.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Integer satisfies both Number and Comparable<Integer>. compareTo(2) for 1 is negative; signum normalizes it to -1. B reverses ordering; C assumes equality; D ignores the legal class-first intersection bound.
 
 ### Пояснение (Русский)
-Integer удовлетворяет обеим границам; compareTo ставит 1 перед 2.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Integer удовлетворяет Number и Comparable<Integer>. compareTo(2) для 1 отрицателен; signum нормализует до -1. B меняет порядок; C предполагает равенство; D отвергает допустимый intersection bound с классом первым.
 
 **Verification expectation:** "-1"; normal completion.
 
@@ -664,15 +598,13 @@ Integer удовлетворяет обеим границам; compareTo ста
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4)
 
 ### Explanation (English)
-A class bound, if present, must be first in an intersection bound; Number cannot follow an interface.
-Output and runtime exception alternatives cannot occur because compilation fails.
+If an intersection bound contains a class, it must be the first bound; subsequent bounds must be interfaces. Comparable<T> & Number violates this grammar/constraint. B correct; A,D predict runtime; C assumes the declaration is legal. Number & Comparable<T> is the valid order.
 
 ### Пояснение (Русский)
-Граница-класс, если есть, должна быть первой в intersection bound; Number не может следовать за интерфейсом.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Если intersection bound содержит класс, он должен стоять первым; последующие границы — интерфейсы. Comparable<T> & Number нарушает правило. B верно; A,D предсказывают runtime; C считает объявление допустимым. Number & Comparable<T> — допустимый порядок.
 
 **Verification expectation:** Compilation failure.
 
@@ -682,15 +614,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: C — 1:2.5**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L3 · **Reference:** JLS 15.12 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12)
 
 ### Explanation (English)
-Explicit type argument Number allows both boxed numeric subtypes. Concatenation uses their string values.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Explicit <Number> fixes T, allowing boxed Integer and Double to widen to Number. The first concatenation uses a String colon, and the values render 1:2.5. A assumes both arguments must have the identical runtime class; B invents a cast; D truncates Double.
 
 ### Пояснение (Русский)
-Явный аргумент Number допускает оба упакованных числовых подтипа. Конкатенация использует строковые значения.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Явный <Number> фиксирует T, позволяя Integer и Double расшириться до Number. Конкатенация с двоеточием String выводит 1:2.5. A требует одинаковый runtime-класс; B придумывает cast; D усекает Double.
 
 **Verification expectation:** "1:2.5"; normal completion.
 
@@ -700,15 +630,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 4.4,4.5,4.6,8.4.2,18
+**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L4 · **Reference:** JLS 18.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5)
 
 ### Explanation (English)
-Argument requires a type accepting Double while the target requires Integer; the inference constraints cannot both hold.
-Output and runtime exception alternatives cannot occur because compilation fails.
+The argument 2.5 requires Double to be convertible to inferred T; the assignment requires T convertible to Integer. These constraints cannot both hold. C correct; A violates the target; B assumes inference inserts an unchecked cast; D assumes implicit numeric conversion between wrapper objects.
 
 ### Пояснение (Русский)
-Аргумент требует тип, принимающий Double, цель требует Integer; ограничения вывода несовместимы.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Аргумент 2.5 требует совместимости Double с T; присваивание требует совместимости T с Integer. Ограничения несовместимы. C верно; A нарушает target; B предполагает unchecked cast; D предполагает неявное числовое преобразование wrapper-объектов.
 
 **Verification expectation:** Compilation failure.
 
@@ -718,15 +646,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: D — 1**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L2 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-The captured element type is a subtype of Number, so reading as Number is safe.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Capture of ? extends Number has upper bound Number; get may safely widen to Number. The first element is Integer 1. A invents a default; B assumes wildcard prevents reads; C assumes an unsafe cast.
 
 ### Пояснение (Русский)
-Захваченный тип элемента является подтипом Number, поэтому чтение как Number безопасно.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Capture ? extends Number имеет upper bound Number; get безопасно расширяется до Number. Первый элемент Integer 1. A придумывает default; B считает wildcard запретом чтения; C предполагает небезопасный cast.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -736,13 +662,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: A, C, D — The original add fails compilation.; Reading as Number is allowed.; Replacing add(1) with add(null) compiles.**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-Capture is an unknown subtype of Number. It can be read as Number, but an Integer may not fit the capture. Null fits any reference capture; ArrayList permits it. B uses initializer rather than declared type, E confuses wildcard with mutability.
+The static wildcard denotes an unknown subtype of Number, not necessarily Integer. add(1) is rejected; Number reads and add(null) type-check. A,C,D true; B relies on initializer rather than declared type; E confuses restricted insertion with immutability (clear/remove remain possible if supported).
 
 ### Пояснение (Русский)
-Capture — неизвестный подтип Number. Чтение Number допустимо, но Integer может не соответствовать capture. Null подходит любой ссылочной capture; ArrayList его разрешает. B опирается на инициализатор вместо объявленного типа, E путает wildcard и изменяемость.
+Статический wildcard обозначает неизвестный подтип Number, не обязательно Integer. add(1) отклоняется; чтение Number и add(null) проходят типизацию. A,C,D верны; B опирается на инициализатор вместо объявленного типа; E путает ограничение вставки с неизменяемостью (clear/remove возможны при поддержке).
 
 **Verification expectation:** Compilation failure.
 
@@ -752,15 +678,13 @@ Capture — неизвестный подтип Number. Чтение Number до
 
 **Correct answer: B — 1**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-null is compatible with any reference capture; ArrayList permits null.
-The result follows the contract above; alternative outputs require different code or a different contract.
+null is compatible with any captured reference type. The concrete ArrayList accepts null, so size becomes 1. A assumes a null-rejecting implementation; C assumes null is ignored; D confuses null with a nonnull value of unknown subtype.
 
 ### Пояснение (Русский)
-null совместим с любым ссылочным capture; ArrayList разрешает null.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+null совместим с любым захваченным ссылочным типом. Конкретный ArrayList принимает null, size=1. A предполагает реализацию с запретом null; C считает null игнорируемым; D путает null с ненулевым значением неизвестного подтипа.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -770,15 +694,13 @@ null совместим с любым ссылочным capture; ArrayList ра
 
 **Correct answer: B — 1**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-The lower bound guarantees Integer can be written; the read has static type Object.
-The result follows the contract above; alternative outputs require different code or a different contract.
+? super Integer guarantees a captured type that can accept Integer. The add succeeds; get is statically compatible with Object, and print renders the stored Integer 1. A invents a cast; C drops the addition; D incorrectly prohibits lower-bound insertion.
 
 ### Пояснение (Русский)
-Нижняя граница гарантирует запись Integer; чтение имеет статический тип Object.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+? super Integer гарантирует capture, принимающий Integer. add успешен; get статически совместим с Object, print выводит Integer 1. A придумывает cast; C теряет вставку; D ошибочно запрещает вставку при lower bound.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -788,15 +710,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-The actual element type might be Integer; Double is not guaranteed to fit.
-Output and runtime exception alternatives cannot occur because compilation fails.
+The declared lower bound is Integer. The captured list might be List<Integer>, so Double cannot safely be added even though this initializer is ArrayList<Number>. C correct; A,B predict runtime; D assumes initializer decides static access.
 
 ### Пояснение (Русский)
-Фактическим типом элемента может быть Integer; Double не гарантированно подходит.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+Объявленная lower bound — Integer. Capture мог бы быть List<Integer>, поэтому Double нельзя безопасно добавить, хотя инициализатор ArrayList<Number>. C верно; A,B предсказывают runtime; D считает инициализатор определяющим статический доступ.
 
 **Verification expectation:** Compilation failure.
 
@@ -806,15 +726,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-A lower bound does not guarantee an Integer read; get returns the captured type with upper bound Object.
-Output and runtime exception alternatives cannot occur because compilation fails.
+? super Integer permits insertion of Integer, but a get may retrieve some other Object from a List<Number> or List<Object>. Its upper bound is Object; assigning directly to Integer is invalid. D correct; A assumes type is known from this insertion; B,C predict runtime before compilation.
 
 ### Пояснение (Русский)
-Нижняя граница не гарантирует чтение Integer; get возвращает capture с верхней границей Object.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+? super Integer разрешает вставку Integer, но get может получить другой Object из List<Number> или List<Object>. Upper bound — Object; прямое присваивание Integer недопустимо. D верно; A считает тип известным по этой вставке; B,C предсказывают runtime до компиляции.
 
 **Verification expectation:** Compilation failure.
 
@@ -824,15 +742,13 @@ Output and runtime exception alternatives cannot occur because compilation fails
 
 **Correct answer: A — 1**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L2 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-Object is a safe read type for this lower-bounded wildcard; insertion of Integer is valid.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Lower-bound capture accepts Integer; upper bound Object permits the read into Object. The actual value is 1. B assumes default; C confuses Object read with Integer read; D invents a cast.
 
 ### Пояснение (Русский)
-Object — безопасный тип чтения для wildcard с нижней границей; вставка Integer допустима.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Lower-bound capture принимает Integer; upper bound Object допускает чтение в Object. Фактическое значение 1. B предполагает default; C путает чтение Object с Integer; D придумывает cast.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -842,15 +758,13 @@ Object — безопасный тип чтения для wildcard с нижн�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-List<?> hides its element type; knowing the initializer does not change the captured static type.
-Output and runtime exception alternatives cannot occur because compilation fails.
+List<?> has unknown captured element type. String cannot be proven compatible, regardless of the initializer. A correct; B assumes assignment through declared wildcard is legal; C,D predict runtime. A wildcard is not a raw List.
 
 ### Пояснение (Русский)
-List<?> скрывает тип элемента; знание инициализатора не меняет статический capture.
-Варианты вывода и runtime-исключения невозможны: компиляция не проходит.
+List<?> имеет неизвестный capture элемента. Совместимость String не доказана независимо от инициализатора. A верно; B считает запись через wildcard допустимой; C,D предсказывают runtime. Wildcard — не raw List.
 
 **Verification expectation:** Compilation failure.
 
@@ -860,15 +774,13 @@ List<?> скрывает тип элемента; знание инициали�
 
 **Correct answer: B — true**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-An unbounded wildcard permits null insertion; ArrayList supports it and Object read can compare to null.
-The result follows the contract above; alternative outputs require different code or a different contract.
+null is convertible to the unknown captured reference type, and ArrayList accepts it. The retrieved reference is null, so == null is true. A assumes a null ban; C assumes insertion was skipped; D incorrectly forbids even null.
 
 ### Пояснение (Русский)
-Неограниченный wildcard допускает вставку null; ArrayList поддерживает её, чтение Object можно сравнить с null.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+null совместим с неизвестным capture, ArrayList принимает его. Прочитанная ссылка null, поэтому == null true. A предполагает запрет null; C считает вставку пропущенной; D запрещает даже null.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -878,15 +790,13 @@ The result follows the contract above; alternative outputs require different cod
 
 **Correct answer: C — 0**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L4 · **Reference:** JLS 4.5.1,5.1.10,18
+**Topic:** Wildcards, PECS, Capture · **Difficulty:** L3 · **Reference:** Java SE 25 List (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)
 
 ### Explanation (English)
-clear does not require an element type; wildcard is not a read-only guarantee.
-The result follows the contract above; alternative outputs require different code or a different contract.
+Wildcard restrictions apply to operations requiring an element of the captured type; clear takes no such argument. The ArrayList is mutable, so clear removes both elements and size is 0. A assumes all mutation is forbidden; B confuses mutable copy with List.of; D ignores clear.
 
 ### Пояснение (Русский)
-clear не требует знания типа элемента; wildcard не означает неизменяемость.
-Результат следует из указанного контракта; другие варианты требуют иного кода или контракта.
+Ограничение wildcard действует для операций с аргументом захваченного типа; clear такого аргумента не принимает. ArrayList изменяем, clear удаляет оба элемента, size=0. A считает любые изменения запрещёнными; B путает mutable copy с List.of; D игнорирует clear.
 
 **Verification expectation:** "0"; normal completion.
 
