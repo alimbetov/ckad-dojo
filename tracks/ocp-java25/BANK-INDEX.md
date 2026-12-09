@@ -5,7 +5,7 @@
 | [J01](modules/J01/README.md) | Primitives, wrappers, operators, variables, strings, text blocks | 80 | 80 | 80 |
 | [J02](modules/J02/README.md) | Control flow, switch, patterns | 80 | 80 | 80 |
 | [J03](modules/J03/README.md) | Classes, constructors, initialization, records, enums | 90 | 90 | 0 |
-| J04 | Inheritance, interfaces, sealed classes, polymorphism | 90 | 0 | 0 |
+| [J04](modules/J04/README.md) | Inheritance, interfaces, sealed classes, polymorphism | 90 | 90 | 0 |
 | J05 | Arrays, generics, collections, comparators | 100 | 0 | 0 |
 | J06 | Lambda, streams, collectors, Optional | 110 | 0 | 0 |
 | J07 | Exceptions and resources | 70 | 0 | 0 |
@@ -14,9 +14,9 @@
 | J10 | I/O and NIO.2 | 70 | 0 | 0 |
 | J11 | Modules, packaging, other official objectives | 70 | 0 | 0 |
 | J12 | Java 21–25 delta and mixed questions | 80 | 0 | 0 |
-| Total | | 1000 | 250 | 160 |
+| Total | | 1000 | 340 | 160 |
 
-Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 250 canonical bank items.
+Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 340 canonical bank items.
 
 Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; historical exact-SHA JDK25 CI GREEN; independent review pending. All targets provisional pending official objectives.
 
@@ -29,3 +29,5 @@ J01 historical evidence: [run 48245004135](https://github.com/alimbetov/ckad-doj
 J02 structure: 80 unique headings, 80 answer keys, 80 EN/RU explanation pairs, 8 multiple-answer items, 91 executable scenarios. Structural validation also enforced by successor CI.
 
 Historical exact-SHA f26fb87 acceptance: [J01](https://github.com/alimbetov/ckad-dojo/actions/runs/48246043227) and [J02](https://github.com/alimbetov/ckad-dojo/actions/runs/48246043244) GREEN. J03: 90 authored, 90 executable cases; successor pending.
+
+J04: 90 authored questions / 90 executable cases. J03–J04 authored target reached; JDK25 qualification and independent review pending.

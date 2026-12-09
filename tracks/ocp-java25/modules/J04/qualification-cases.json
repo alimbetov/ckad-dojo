@@ -1,0 +1,632 @@
+[
+  {
+    "id": "OCP25-J04-001",
+    "questionId": "OCP25-J04-001",
+    "code": "class Test {\n    static class A{int x=1;}\n    static class B extends A{int x=2;}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.x+\":\"+((B)a).x);\n    }\n}",
+    "stdout": "1:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-002",
+    "questionId": "OCP25-J04-002",
+    "code": "class Test {\n    static class A{int f(){return 1;}}\n    static class B extends A{int f(){return 2;}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.f());\n    }\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-003",
+    "questionId": "OCP25-J04-003",
+    "code": "class Test {\n    static class A{static int f(){return 1;}}\n    static class B extends A{static int f(){return 2;}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.f()+\":\"+((B)a).f());\n    }\n}",
+    "stdout": "1:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-004",
+    "questionId": "OCP25-J04-004",
+    "code": "class Test {\n    static class A{private int f(){return 1;}int g(){return f();}}\n    static class B extends A{int f(){return 2;}}\n    public static void main(String[] args) {\n        System.out.print(new B().g());\n    }\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-005",
+    "questionId": "OCP25-J04-005",
+    "code": "class Test {\n    static class A{int f(){return 1;}}\n    static class B extends A{int f(){return super.f()+1;}}\n    public static void main(String[] args) {\n        System.out.print(new B().f());\n    }\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-006",
+    "questionId": "OCP25-J04-006",
+    "code": "class Test {\n    static class A{int f(){return 1;}}\n    static class B extends A{int f(){return 2;}int g(){return 3;}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.g());\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-007",
+    "questionId": "OCP25-J04-007",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{int g(){return 3;}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(((B)a).g());\n    }\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-008",
+    "questionId": "OCP25-J04-008",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{}\n    public static void main(String[] args) {\n        A a=new A();B b=(B)a;System.out.print(\"B\");\n    }\n}",
+    "stdout": "",
+    "exception": "ClassCastException"
+  },
+  {
+    "id": "OCP25-J04-009",
+    "questionId": "OCP25-J04-009",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{}\n    public static void main(String[] args) {\n        A a=null;B b=(B)a;System.out.print(b==null);\n    }\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-010",
+    "questionId": "OCP25-J04-010",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{}\n    static class C extends A{}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a instanceof C);\n    }\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-011",
+    "questionId": "OCP25-J04-011",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{}\n    static class C extends A{}\n    public static void main(String[] args) {\n        B b=new B();C c=(C)b;\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-012",
+    "questionId": "OCP25-J04-012",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{}\n    static class C extends A{}\n    public static void main(String[] args) {\n        B b=new B();C c=(C)(A)b;\n    }\n}",
+    "stdout": "",
+    "exception": "ClassCastException"
+  },
+  {
+    "id": "OCP25-J04-013",
+    "questionId": "OCP25-J04-013",
+    "code": "class Test {\n    static class A{String f(){return \"A\";}}\n    static class B extends A{String f(){return \"B\";}}\n    public static void main(String[] args) {\n        A[] a={new A(),new B()};for(A x:a)System.out.print(x.f());\n    }\n}",
+    "stdout": "AB",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-014",
+    "questionId": "OCP25-J04-014",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{}\n    public static void main(String[] args) {\n        A[] a=new B[1];a[0]=new A();System.out.print(\"D\");\n    }\n}",
+    "stdout": "",
+    "exception": "ArrayStoreException"
+  },
+  {
+    "id": "OCP25-J04-015",
+    "questionId": "OCP25-J04-015",
+    "code": "class Test {\n    static class A{}\n    static class B extends A{}\n    public static void main(String[] args) {\n        A[] a=new B[1];a[0]=null;System.out.print(a[0]==null);\n    }\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-016",
+    "questionId": "OCP25-J04-016",
+    "code": "class Test {\n    static class A{int x=1;int f(){return x;}}\n    static class B extends A{int x=2;}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.f()+\":\"+((B)a).x);\n    }\n}",
+    "stdout": "1:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-017",
+    "questionId": "OCP25-J04-017",
+    "code": "class Test {\n    static class A{int f(){return 1;}int g(){return f();}}\n    static class B extends A{int f(){return 2;}}\n    public static void main(String[] args) {\n        System.out.print(new B().g());\n    }\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-018",
+    "questionId": "OCP25-J04-018",
+    "code": "class Test {\n    static class A{void f(){System.out.print(\"A\");}}\n    static class B extends A{void f(){System.out.print(\"B\");}}\n    static class C extends B{}\n    public static void main(String[] args) {\n        A a=new C();a.f();\n    }\n}",
+    "stdout": "B",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-019",
+    "questionId": "OCP25-J04-019",
+    "code": "class Test {\n    static class A{int f(){return 1;}}\n    static class B extends A{int f(){return 2;}}\n    public static void main(String[] args) {\n        B b=new B();System.out.print(((A)b).f());\n    }\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-020",
+    "questionId": "OCP25-J04-020",
+    "code": "class Test {\n    static class A{int f(){return 1;}}\n    static class B extends A{int f(){return 2;}}\n    public static void main(String[] args) {\n        A a=new B();a=new A();System.out.print(a.f());\n    }\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-021",
+    "questionId": "OCP25-J04-021",
+    "code": "class Test {\n    static void f(long x){System.out.print(\"L\");}\n    static void f(Integer x){System.out.print(\"I\");}\n    static void f(int... x){System.out.print(\"V\");}\n    public static void main(String[] args) {\n        f(1);\n    }\n}",
+    "stdout": "L",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-022",
+    "questionId": "OCP25-J04-022",
+    "code": "class Test {\n    static void f(Integer x){System.out.print(\"I\");}\n    static void f(Object x){System.out.print(\"O\");}\n    static void f(int x){System.out.print(\"P\");}\n    public static void main(String[] args) {\n        Integer n=1;f(n);\n    }\n}",
+    "stdout": "I",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-023",
+    "questionId": "OCP25-J04-023",
+    "code": "class Test {\n    static void f(Object x){System.out.print(\"O\");}\n    static void f(int x){System.out.print(\"P\");}\n    public static void main(String[] args) {\n        Integer n=1;f(n);\n    }\n}",
+    "stdout": "O",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-024",
+    "questionId": "OCP25-J04-024",
+    "code": "class Test {\n    static void f(Integer x){System.out.print(\"I\");}\n    static void f(long... x){System.out.print(\"V\");}\n    public static void main(String[] args) {\n        f(1);\n    }\n}",
+    "stdout": "I",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-025",
+    "questionId": "OCP25-J04-025",
+    "code": "class Test {\n    static void f(int x){System.out.print(\"I\");}\n    static void f(int... x){System.out.print(\"V\");}\n    public static void main(String[] args) {\n        f();f(1);f(new int[]{1});\n    }\n}",
+    "stdout": "VIV",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-026",
+    "questionId": "OCP25-J04-026",
+    "code": "class Test {\n    static void f(String s){System.out.print(\"S\");}\n    static void f(Object o){System.out.print(\"O\");}\n    public static void main(String[] args) {\n        f(null);\n    }\n}",
+    "stdout": "S",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-027",
+    "questionId": "OCP25-J04-027",
+    "code": "class Test {\n    static void f(String s){}\n    static void f(Integer n){}\n    public static void main(String[] args) {\n        f(null);\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-028",
+    "questionId": "OCP25-J04-028",
+    "code": "class Test {\n    static void f(String s){System.out.print(\"S\");}\n    static void f(Integer n){System.out.print(\"I\");}\n    public static void main(String[] args) {\n        f((String)null);\n    }\n}",
+    "stdout": "S",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-029",
+    "questionId": "OCP25-J04-029",
+    "code": "class Test {\n    static void f(short n){System.out.print(\"S\");}\n    public static void main(String[] args) {\n        f(1);\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-030",
+    "questionId": "OCP25-J04-030",
+    "code": "class Test {\n    static void f(int a,long b){}\n    static void f(long a,int b){}\n    public static void main(String[] args) {\n        f(1,1);\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-031",
+    "questionId": "OCP25-J04-031",
+    "code": "class Test {\n    static class A{void f(Object o){System.out.print(\"AO\");}}\n    static class B extends A{void f(String s){System.out.print(\"BS\");}}\n    public static void main(String[] args) {\n        A a=new B();a.f(\"x\");\n    }\n}",
+    "stdout": "AO",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-032",
+    "questionId": "OCP25-J04-032",
+    "code": "class Test {\n    static class A{void f(Object o){System.out.print(\"AO\");}}\n    static class B extends A{void f(Object o){System.out.print(\"BO\");}void f(String s){System.out.print(\"BS\");}}\n    public static void main(String[] args) {\n        A a=new B();a.f(\"x\");((B)a).f(\"x\");\n    }\n}",
+    "stdout": "BOBS",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-033",
+    "questionId": "OCP25-J04-033",
+    "code": "class Test {\n    static class A{Number f(){return 1;}}\n    static class B extends A{Integer f(){return 2;}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.f());\n    }\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-034",
+    "questionId": "OCP25-J04-034",
+    "code": "class Test {\n    static class A{int f(){return 1;}}\n    static class B extends A{long f(){return 2;}}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-035",
+    "questionId": "OCP25-J04-035",
+    "code": "class Test {\n    static class A{public void f(){}}\n    static class B extends A{protected void f(){}}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-036",
+    "questionId": "OCP25-J04-036",
+    "code": "class Test {\n    static class A{protected void f(){System.out.print(\"A\");}}\n    static class B extends A{public void f(){System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        new B().f();\n    }\n}",
+    "stdout": "B",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-037",
+    "questionId": "OCP25-J04-037",
+    "code": "class Test {\n    static class A{final void f(){}}\n    static class B extends A{void f(){}}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-038",
+    "questionId": "OCP25-J04-038",
+    "code": "class Test {\n    static class A{void f() throws java.io.IOException{}}\n    static class B extends A{void f() throws Exception{}}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-039",
+    "questionId": "OCP25-J04-039",
+    "code": "class Test {\n    static class A{void f() throws java.io.IOException{}}\n    static class B extends A{void f(){System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        new B().f();\n    }\n}",
+    "stdout": "B",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-040",
+    "questionId": "OCP25-J04-040",
+    "code": "class Test {\n    static class A{static void f(){}}\n    static class B extends A{void f(){}}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-041",
+    "questionId": "OCP25-J04-041",
+    "code": "class Test {\n    abstract static class A{}\n    public static void main(String[] args) {\n        new A();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-042",
+    "questionId": "OCP25-J04-042",
+    "code": "class Test {\n    abstract static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(){System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": "AB",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-043",
+    "questionId": "OCP25-J04-043",
+    "code": "class Test {\n    abstract static class A{abstract void f();}\n    static class B extends A{}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-044",
+    "questionId": "OCP25-J04-044",
+    "code": "class Test {\n    abstract static class A{abstract int f();}abstract static class B extends A{}\n    static class C extends B{int f(){return 4;}}\n    public static void main(String[] args) {\n        System.out.print(new C().f());\n    }\n}",
+    "stdout": "4",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-045",
+    "questionId": "OCP25-J04-045",
+    "code": "class Test {\n    abstract static class A{abstract final void f();}\n    public static void main(String[] args) {\n        System.out.print(\"D\");\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-046",
+    "questionId": "OCP25-J04-046",
+    "code": "class Test {\n    abstract static class A{private abstract void f();}\n    public static void main(String[] args) {\n        System.out.print(\"D\");\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-047",
+    "questionId": "OCP25-J04-047",
+    "code": "class Test {\n    interface I{int N=3;}\n    public static void main(String[] args) {\n        System.out.print(I.N);\n    }\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-048",
+    "questionId": "OCP25-J04-048",
+    "code": "class Test {\n    interface I{int N=3;}\n    public static void main(String[] args) {\n        I.N++;\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-049",
+    "questionId": "OCP25-J04-049",
+    "code": "class Test {\n    interface I{int N;}\n    public static void main(String[] args) {\n        System.out.print(I.N);\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-050",
+    "questionId": "OCP25-J04-050",
+    "code": "class Test {\n    interface I{void f();}\n    static class A implements I{void f(){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-051",
+    "questionId": "OCP25-J04-051",
+    "code": "class Test {\n    interface I{default void f(){System.out.print(\"I\");}}\n    static class A implements I{}\n    public static void main(String[] args) {\n        new A().f();\n    }\n}",
+    "stdout": "I",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-052",
+    "questionId": "OCP25-J04-052",
+    "code": "class Test {\n    interface I{default void f(){System.out.print(\"I\");}}\n    static class P{public void f(){System.out.print(\"P\");}}\n    static class A extends P implements I{}\n    public static void main(String[] args) {\n        new A().f();\n    }\n}",
+    "stdout": "P",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-053",
+    "questionId": "OCP25-J04-053",
+    "code": "class Test {\n    interface I{default void f(){System.out.print(\"I\");}}\n    interface J extends I{default void f(){System.out.print(\"J\");}}\n    static class A implements J{}\n    public static void main(String[] args) {\n        new A().f();\n    }\n}",
+    "stdout": "J",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-054",
+    "questionId": "OCP25-J04-054",
+    "code": "class Test {\n    interface I{default void f(){}}\n    interface J{default void f(){}}\n    static class A implements I,J{}\n    public static void main(String[] args) {\n        new A();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-055",
+    "questionId": "OCP25-J04-055",
+    "code": "class Test {\n    interface I{default void f(){System.out.print(\"I\");}}\n    interface J{default void f(){System.out.print(\"J\");}}\n    static class A implements I,J{public void f(){I.super.f();J.super.f();}}\n    public static void main(String[] args) {\n        new A().f();\n    }\n}",
+    "stdout": "IJ",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-056",
+    "questionId": "OCP25-J04-056",
+    "code": "class Test {\n    interface I{static void f(){System.out.print(\"I\");}}\n    static class A implements I{}\n    public static void main(String[] args) {\n        A.f();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-057",
+    "questionId": "OCP25-J04-057",
+    "code": "class Test {\n    interface I{private int h(){return 2;}default int f(){return h();}}\n    static class A implements I{}\n    public static void main(String[] args) {\n        System.out.print(new A().f());\n    }\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-058",
+    "questionId": "OCP25-J04-058",
+    "code": "class Test {\n    interface I{private void h(){}}\n    static class A implements I{}\n    public static void main(String[] args) {\n        new A().h();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-059",
+    "questionId": "OCP25-J04-059",
+    "code": "class Test {\n    interface I{default String toString(){return \"I\";}}\n    public static void main(String[] args) {\n        System.out.print(\"D\");\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-060",
+    "questionId": "OCP25-J04-060",
+    "code": "class Test {\n    interface I{void f();}\n    static class A implements I{public void f(){System.out.print(\"A\");}}\n    public static void main(String[] args) {\n        I i=new A();i.f();\n    }\n}",
+    "stdout": "A",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-061",
+    "questionId": "OCP25-J04-061",
+    "code": "class Test {\n    sealed static class A permits B{}final static class B extends A{}\n    public static void main(String[] args) {\n        System.out.print(new B() instanceof A);\n    }\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-062",
+    "questionId": "OCP25-J04-062",
+    "code": "class Test {\n    sealed static class A permits B{}\n    static class B extends A{}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-063",
+    "questionId": "OCP25-J04-063",
+    "code": "class Test {\n    sealed static class A permits B{}non-sealed static class B extends A{}\n    static class C extends B{}\n    public static void main(String[] args) {\n        System.out.print(new C() instanceof A);\n    }\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-064",
+    "questionId": "OCP25-J04-064",
+    "code": "class Test {\n    sealed static class A permits B{}final static class B extends A{}final static class C extends A{}\n    public static void main(String[] args) {\n        new C();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-065",
+    "questionId": "OCP25-J04-065",
+    "code": "class Test {\n    static class A{}non-sealed static class B extends A{}\n    public static void main(String[] args) {\n        new B();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-066",
+    "questionId": "OCP25-J04-066",
+    "code": "class Test {\n    sealed static class A permits B{}final static class B extends A{}\n    static class C extends B{}\n    public static void main(String[] args) {\n        new C();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-067",
+    "questionId": "OCP25-J04-067",
+    "code": "class Test {\n    sealed interface I permits R{}\n    record R(int x) implements I{}\n    public static void main(String[] args) {\n        System.out.print(new R(2).x());\n    }\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-068",
+    "questionId": "OCP25-J04-068",
+    "code": "class Test {\n    sealed interface I permits E{}enum E implements I{A,B}\n    public static void main(String[] args) {\n        System.out.print(E.A instanceof I);\n    }\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-069",
+    "questionId": "OCP25-J04-069",
+    "code": "class Test {\n    sealed interface I permits J{}non-sealed interface J extends I{}\n    static class A implements J{}\n    public static void main(String[] args) {\n        System.out.print(new A() instanceof I);\n    }\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-070",
+    "questionId": "OCP25-J04-070",
+    "code": "class Test {\n    sealed interface I permits A,B{}\n    record A(int x)implements I{}\n    record B(int x)implements I{}\n    public static void main(String[] args) {\n        I i=new B(3);System.out.print(switch(i){case A a->a.x();case B b->b.x()*2;});\n    }\n}",
+    "stdout": "6",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-071",
+    "questionId": "OCP25-J04-071",
+    "code": "class Test {\n    sealed interface I permits A,B{}\n    record A(int x)implements I{}\n    record B(int x)implements I{}\n    public static void main(String[] args) {\n        I i=new A(3);System.out.print(switch(i){case A a->a.x();});\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-072",
+    "questionId": "OCP25-J04-072",
+    "code": "class Test {\n    static class A{private int x=3;}\n    static class B extends A{}\n    public static void main(String[] args) {\n        System.out.print(((A)new B()).x);\n    }\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-073",
+    "questionId": "OCP25-J04-073",
+    "code": "class Test {\n    static class A{private int x=3;}\n    static class B extends A{}\n    public static void main(String[] args) {\n        System.out.print(new B().x);\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-074",
+    "questionId": "OCP25-J04-074",
+    "code": "class Test {\n    static class A{protected int x=3;}\n    static class B extends A{}\n    public static void main(String[] args) {\n        System.out.print(new B().x);\n    }\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-075",
+    "questionId": "OCP25-J04-075",
+    "code": "class Test {\n    sealed static class A{}final static class B extends A{}\n    public static void main(String[] args) {\n        System.out.print(new B() instanceof A);\n    }\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-076",
+    "questionId": "OCP25-J04-076",
+    "code": "class Test {\n    static class A{int x=1;A(){f();}void f(){System.out.print(x);}}\n    static class B extends A{int x=2;void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(\":\"+a.x+\":\"+((B)a).x);\n    }\n}",
+    "stdout": "0:1:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-077",
+    "questionId": "OCP25-J04-077",
+    "code": "class Test {\n    static class A{A(){f();}void f(){}}\n    static class B extends A{int x;B(){x=4;super();x++;}void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        B b=new B();System.out.print(\":\"+b.x);\n    }\n}",
+    "stdout": "4:5",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-078",
+    "questionId": "OCP25-J04-078",
+    "code": "class Test {\n    static class A{void f(Object o){System.out.print(\"A\");}}\n    static class B extends A{void f(Object o){System.out.print(\"B\");}void f(Integer i){System.out.print(\"I\");}}\n    public static void main(String[] args) {\n        A a=new B();a.f(1);((B)a).f(1);\n    }\n}",
+    "stdout": "BI",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-079",
+    "questionId": "OCP25-J04-079",
+    "code": "class Test {\n    static class A{static void f(){System.out.print(\"S\");}void g(){System.out.print(\"G\");}}\n    static class B extends A{static void f(){System.out.print(\"B\");}void g(){System.out.print(\"H\");}}\n    public static void main(String[] args) {\n        A a=null;a.f();a.g();\n    }\n}",
+    "stdout": "S",
+    "exception": "NullPointerException"
+  },
+  {
+    "id": "OCP25-J04-080",
+    "questionId": "OCP25-J04-080",
+    "code": "class Test {\n    interface I{default String f(){return \"I\";}}\n    static class A implements I{public String f(){return \"A\";}}\n    static class B extends A{public String f(){return \"B\"+super.f();}}\n    public static void main(String[] args) {\n        I i=new B();System.out.print(i.f());\n    }\n}",
+    "stdout": "BA",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-081",
+    "questionId": "OCP25-J04-081",
+    "code": "class Test {\n    interface I{default int f(){return 1;}}abstract static class A implements I{public abstract int f();}\n    static class B extends A{public int f(){return 3;}}\n    public static void main(String[] args) {\n        I i=new B();System.out.print(i.f());\n    }\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-082",
+    "questionId": "OCP25-J04-082",
+    "code": "class Test {\n    static class A{void f()throws java.io.IOException{}}\n    static class B extends A{void f(){}}\n    public static void main(String[] args) {\n        A a=new B();a.f();\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-083",
+    "questionId": "OCP25-J04-083",
+    "code": "class Test {\n    static class A{Number f(){return 1;}}\n    static class B extends A{Integer f(){return 2;}}\n    public static void main(String[] args) {\n        A a=new B();Integer n=a.f();System.out.print(n);\n    }\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-084",
+    "questionId": "OCP25-J04-084",
+    "code": "class Test {\n    static class A{void f(Object o){System.out.print(\"O\");}void f(String s){System.out.print(\"S\");}}\n    static class B extends A{void f(Object o){System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        A a=new B();a.f(null);a.f((Object)null);\n    }\n}",
+    "stdout": "SB",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-085",
+    "questionId": "OCP25-J04-085",
+    "code": "class Test {\n    static class A{static int f(){return 1;}int g(){return 2;}}\n    static class B extends A{static int f(){return 3;}int g(){return 4;}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.f()+\":\"+a.g());\n    }\n}",
+    "stdout": "1:4",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-086",
+    "questionId": "OCP25-J04-086",
+    "code": "class Test {\n    sealed interface I permits A,B{}\n    record A(String s)implements I{}\n    record B(int n)implements I{}\n    public static void main(String[] args) {\n        I i=new A(null);System.out.print(switch(i){case A(String s) when s==null->1;case A(var s)->2;case B(var n)->3;});\n    }\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-087",
+    "questionId": "OCP25-J04-087",
+    "code": "class Test {\n    sealed interface I permits A,B{}\n    record A(int n)implements I{}\n    record B(int n)implements I{}\n    public static void main(String[] args) {\n        I i=null;System.out.print(switch(i){case A a->1;case B b->2;});\n    }\n}",
+    "stdout": "",
+    "exception": "NullPointerException"
+  },
+  {
+    "id": "OCP25-J04-088",
+    "questionId": "OCP25-J04-088",
+    "code": "class Test {\n    static class A{private void f(){System.out.print(\"A\");}void g(){f();}}\n    static class B extends A{public void f(){System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        B b=new B();b.g();b.f();\n    }\n}",
+    "stdout": "AB",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-089",
+    "questionId": "OCP25-J04-089",
+    "code": "class Test {\n    static class A{void f(int... n){System.out.print(\"A\");}}\n    static class B extends A{void f(int[] n){System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        A a=new B();a.f(1,2);\n    }\n}",
+    "stdout": "B",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J04-090",
+    "questionId": "OCP25-J04-090",
+    "code": "class Test {\n    static class A{void f(int... n){}}\n    static class B extends A{void f(int[] n){}}\n    public static void main(String[] args) {\n        B b=new B();b.f(1,2);\n    }\n}",
+    "stdout": null,
+    "exception": null
+  }
+]
