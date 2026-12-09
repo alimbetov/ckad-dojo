@@ -501,7 +501,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Output: 0`
+- A. `Output: p`
 - B. `Output: lib`
 - C. `Compilation fails`
 - D. `Module resolution fails`
@@ -546,7 +546,7 @@ java --module-path out -m app/a.Main
 - A. `Output: true`
 - B. `Compilation fails`
 - C. `Module resolution fails`
-- D. `Output: 0`
+- D. `Output: false`
 
 ---
 
@@ -587,7 +587,7 @@ java --module-path out -m app/a.Main
 
 - A. `Compilation fails`
 - B. `Module resolution fails`
-- C. `Output: 0`
+- C. `Output: false`
 - D. `Output: true`
 
 ---
@@ -628,7 +628,7 @@ java --module-path out -m app/a.Main
 ```
 
 - A. `Module resolution fails`
-- B. `Output: 0`
+- B. `Output: true`
 - C. `Output: false`
 - D. `Compilation fails`
 
@@ -849,7 +849,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Output: 0`
+- A. `Output: a`
 - B. `Output: app`
 - C. `Compilation fails`
 - D. `Module resolution fails`
@@ -1146,7 +1146,7 @@ java --module-path out -m app/a.Main
 ```
 
 - A. `Module resolution fails`
-- B. `Output: 0`
+- B. `Output: false`
 - C. `Output: true`
 - D. `Compilation fails`
 
@@ -1187,7 +1187,7 @@ javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Output: 0`
+- A. `Output: false`
 - B. `Output: true`
 - C. `Compilation fails`
 - D. `Module resolution fails`
@@ -1232,7 +1232,7 @@ java --module-path out -m app/a.Main
 - A. `Output: false`
 - B. `Compilation fails`
 - C. `Module resolution fails`
-- D. `Output: 0`
+- D. `Output: true`
 
 ---
 
@@ -1273,7 +1273,7 @@ java --module-path out -m app/a.Main
 
 - A. `Compilation fails`
 - B. `Module resolution fails`
-- C. `Output: 0`
+- C. `Output: false`
 - D. `Output: true`
 
 ---
@@ -1519,7 +1519,7 @@ java --module-path out -m app/a.Main
 ```
 
 - A. `Module resolution fails`
-- B. `Output: 0`
+- B. `Output: true`
 - C. `Output: false`
 - D. `Compilation fails`
 
@@ -1682,7 +1682,7 @@ java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
-- B. `Output: 0`
+- B. `Output: false`
 - C. `Provider package must be exported`
 - D. `Output: true`
 
@@ -2015,7 +2015,7 @@ java --module-path out -m app/a.Main
 - A. `Provider package must be exported`
 - B. `Output: Provider`
 - C. `Compilation fails`
-- D. `Output: 0`
+- D. `Output: S`
 
 ---
 
@@ -2068,7 +2068,7 @@ java --module-path out -m app/a.Main
 
 - A. `Output: true`
 - B. `Compilation fails`
-- C. `Output: 0`
+- C. `Output: false`
 - D. `Provider package must be exported`
 
 ---
@@ -2121,7 +2121,7 @@ java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
-- B. `Output: 0`
+- B. `Output: true`
 - C. `Provider package must be exported`
 - D. `Output: false`
 
@@ -2337,7 +2337,7 @@ java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
-- B. `Output: 0`
+- B. `Output: api`
 - C. `Provider package must be exported`
 - D. `Output: provider`
 
@@ -2701,7 +2701,7 @@ java -cp out Test
 - A. `Output: 23000:42`
 - B. `Compilation fails`
 - C. `Throws SQLException`
-- D. `Output: 0`
+- D. `Output: null:0`
 
 ---
 
@@ -2724,7 +2724,7 @@ java -cp out Test
 
 - A. `Compilation fails`
 - B. `Throws SQLException`
-- C. `Output: 0`
+- C. `Output: A`
 - D. `Output: B`
 
 ---
@@ -2747,7 +2747,7 @@ java -cp out Test
 ```
 
 - A. `Throws SQLException`
-- B. `Output: 0`
+- B. `Output: false`
 - C. `Output: true`
 - D. `Compilation fails`
 
@@ -2770,7 +2770,7 @@ javac --release 25 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: 0`
+- A. `Output: false`
 - B. `Output: true`
 - C. `Compilation fails`
 - D. `Throws SQLException`
@@ -2797,7 +2797,7 @@ java -cp out Test
 - A. `Output: true:true`
 - B. `Compilation fails`
 - C. `Throws SQLException`
-- D. `Output: 0`
+- D. `Output: true:false`
 
 ---
 
@@ -2820,7 +2820,7 @@ java -cp out Test
 
 - A. `Compilation fails`
 - B. `Throws SQLException`
-- C. `Output: 0`
+- C. `Output: false:false`
 - D. `Output: true:true`
 
 ---
@@ -2843,7 +2843,7 @@ java -cp out Test
 ```
 
 - A. `Throws SQLException`
-- B. `Output: 0`
+- B. `Output: int`
 - C. `Output: void`
 - D. `Compilation fails`
 
@@ -2866,7 +2866,7 @@ javac --release 25 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: 0`
+- A. `Output: int`
 - B. `Output: ResultSet`
 - C. `Compilation fails`
 - D. `Throws SQLException`

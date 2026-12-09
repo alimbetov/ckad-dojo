@@ -4,13 +4,13 @@
 
 **Correct answer: A — Output: 7**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-requires establishes readability and exports permits public API access.
+app requires lib, so app reads lib; lib exports p, so public Api and f are accessible. Compilation and launch succeed, printing 7. B ignores both access conditions; C ignores the supplied module path; D changes f's literal return value.
 
 ### Пояснение (Русский)
-requires устанавливает readability, exports разрешает доступ к public API.
+app требует lib, поэтому читает lib; lib экспортирует p, поэтому public Api и f доступны. Компиляция и запуск успешны, вывод 7. B игнорирует оба условия доступа; C игнорирует заданный module path; D меняет литеральный результат f.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -20,13 +20,13 @@ requires устанавливает readability, exports разрешает до
 
 **Correct answer: A, D — Readability and package exports are separate.; Compilation fails.**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-App reads lib but p is not exported. Public access alone cannot cross the unexported module boundary. The compiler rejects the reference.
+requires supplies readability but lib has no exports p. A and D are true: public type visibility alone does not cross the module boundary. B ignores package accessibility; C ignores modular compilation; E falsely treats requires as an export.
 
 ### Пояснение (Русский)
-App читает lib, но p не экспортирован. Одного public недостаточно для доступа через границу неэкспортированного пакета. Компилятор отклоняет ссылку.
+requires обеспечивает readability, но lib не экспортирует p. A,D верны: одной public-видимости недостаточно для пересечения границы модуля. B игнорирует доступность пакета; C игнорирует модульную компиляцию; E ошибочно считает requires экспортом.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -36,13 +36,13 @@ App читает lib, но p не экспортирован. Одного publi
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L3 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-Export does not add a read edge to app. app needs requires lib.
+lib exports p, but app has no requires lib; app cannot read lib. C is correct. A predicts runtime before successful compilation; B assumes classpath semantics despite module-source-path; D confuses an export with a read edge. Add requires lib to app.
 
 ### Пояснение (Русский)
-Export не добавляет read edge для app. Нужен requires lib.
+lib экспортирует p, но app не объявляет requires lib и не читает lib. C верно. A предсказывает runtime до успешной компиляции; B применяет classpath вопреки module-source-path; D путает экспорт с read edge. Добавьте requires lib в app.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -52,13 +52,13 @@ Export не добавляет read edge для app. Нужен requires lib.
 
 **Correct answer: B, E — The output is java.base.; Named modules implicitly require java.base.**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-java.base is implicitly required, and java.lang.String is implicitly imported. Its defining module is java.base.
+Every named module implicitly requires java.base unless explicitly declared. String is in java.lang, implicitly imported into ordinary compilation units. B,E true; A ignores the implicit import; C confuses using a class with defining it; D incorrectly demands an explicit directive.
 
 ### Пояснение (Русский)
-java.base требуется неявно, java.lang.String неявно импортирован. Определяющий модуль — java.base.
+Каждый named module неявно требует java.base, если зависимость не объявлена явно. String находится в java.lang, неявно импортируемом в обычные compilation units. B,E верны; A игнорирует импорт; C путает использование класса с его определением; D ошибочно требует явную директиву.
 
 **Verification expectation:** javac: zero exit; java: stdout "java.base".
 
@@ -68,13 +68,13 @@ java.base требуется неявно, java.lang.String неявно имп�
 
 **Correct answer: A — Output: 7**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-Explicit requires java.base is redundant but legal.
+An explicit plain requires java.base is legal; it is redundant with the implicit dependency. app also requires lib and lib exports p, so the output is 7. B mistakes redundancy for duplication; C ignores the resolvable graph; D ignores f's return.
 
 ### Пояснение (Русский)
-Явный requires java.base избыточен, но допустим.
+Явный обычный requires java.base допустим, он избыточен относительно неявной зависимости. app также требует lib, lib экспортирует p, вывод 7. B путает избыточность с дублем; C игнорирует разрешимый граф; D игнорирует return f.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -84,13 +84,13 @@ Explicit requires java.base is redundant but legal.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-Duplicate requires directives for the same module are illegal.
+app repeats requires lib in its descriptor. A module name may not occur in multiple requires directives. D is the compile-time failure; A and B assume the invalid descriptor compiles; C treats module-source-path as classpath. Remove one directive.
 
 ### Пояснение (Русский)
-Повторяющиеся requires одного модуля запрещены.
+app повторяет requires lib в descriptor. Имя модуля нельзя указывать в нескольких requires. D — ошибка компиляции; A и B предполагают успешную компиляцию недопустимого descriptor; C трактует module-source-path как classpath. Удалите дубль.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -100,13 +100,13 @@ Duplicate requires directives for the same module are illegal.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-A package may not be exported twice in one descriptor.
+lib contains duplicate exports p directives. The compiler rejects repeated exports of the same package. C is correct; A and D defer or ignore this source-level restriction; B assumes the descriptor is not compiled. One exports p is sufficient.
 
 ### Пояснение (Русский)
-Пакет нельзя экспортировать дважды в одном descriptor.
+lib содержит повторные exports p. Компилятор отклоняет повторный экспорт одного пакета. C верно; A и D откладывают или игнорируют ограничение исходника; B считает descriptor некомпилируемым как часть проекта. Достаточно одного exports p.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -116,13 +116,13 @@ A package may not be exported twice in one descriptor.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L3 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-A requires cycle between named modules is rejected.
+lib requires app and app requires lib, making a requires cycle. javac rejects cyclic dependence; B correct. C and D assume the cycle can be deferred until launch; A ignores module declarations. Extract shared API into a third module to remove a real cycle.
 
 ### Пояснение (Русский)
-Цикл requires между named modules отклоняется.
+lib требует app, app требует lib — цикл requires. javac отклоняет циклическую зависимость; B верно. C,D предполагают перенос цикла на запуск; A игнорирует объявления модулей. В реальной архитектуре вынесите общий API в третий модуль.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -132,13 +132,13 @@ A requires cycle between named modules is rejected.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-A module cannot require itself.
+lib requires itself, an invalid self-dependency. A is correct; B and C assume the descriptor is valid until runtime; D ignores the named-module compilation. No requires directive is needed for access within the same module.
 
 ### Пояснение (Русский)
-Модуль не может requires сам себя.
+lib требует сам себя — недопустимая самозависимость. A верно; B,C считают descriptor допустимым до runtime; D игнорирует компиляцию named module. Для доступа внутри собственного модуля requires не нужен.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -148,13 +148,13 @@ A module cannot require itself.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-A required named module must be observable at compilation.
+app requires missing, which is not observable in the supplied source path or standard modules. Compilation rejects the missing required dependency. D correct; A,B defer resolution too late; C ignores the descriptor. An unused required dependency still must be observable.
 
 ### Пояснение (Русский)
-Требуемый named module должен быть наблюдаем при компиляции.
+app требует missing, который отсутствует в доступном source path и стандартных модулях. Компиляция отклоняет отсутствующую обязательную зависимость. D верно; A,B откладывают resolution слишком поздно; C игнорирует descriptor. Даже неиспользуемая requires-зависимость должна быть наблюдаема.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -164,13 +164,13 @@ A required named module must be observable at compilation.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-An exports directive must name a package in the declaring module.
+lib exports absent, but no such package is declared in lib. C correct: the export is invalid at compile time, even if app never refers to it. A,D incorrectly postpone or ignore checking; B treats module-info as unused text.
 
 ### Пояснение (Русский)
-Exports должен именовать пакет объявляющего модуля.
+lib экспортирует absent, но такого пакета в lib нет. C верно: экспорт недопустим при компиляции, даже если app не обращается к нему. A,D откладывают или игнорируют проверку; B считает module-info неиспользуемым текстом.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -180,13 +180,13 @@ Exports должен именовать пакет объявляющего мо
 
 **Correct answer: B — Output: lib**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
 
 ### Explanation (English)
-A class defined by the named library belongs to module lib.
+p.Api is defined in lib; calling getModule on its Class object returns that defining module, whose name is lib. A confuses module name with a package name; C ignores valid accessibility; D ignores the provided modules.
 
 ### Пояснение (Русский)
-Класс именованной библиотеки принадлежит модулю lib.
+p.Api определён в lib; getModule у Class возвращает определяющий модуль с именем lib. A путает имя модуля с именем пакета; C игнорирует допустимый доступ; D игнорирует предоставленные модули.
 
 **Verification expectation:** javac: zero exit; java: stdout "lib".
 
@@ -196,13 +196,13 @@ A class defined by the named library belongs to module lib.
 
 **Correct answer: A — Output: true**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
 
 ### Explanation (English)
-A class compiled and launched as app belongs to a named module.
+Main is compiled under app's descriptor and launched via -m app/a.Main, so its module is named. A true; B,C ignore the valid build and launch; D assumes classpath/unnamed semantics.
 
 ### Пояснение (Русский)
-Класс, скомпилированный и запущенный как app, принадлежит named module.
+Main скомпилирован под descriptor app и запущен через -m app/a.Main, поэтому модуль named. A верно; B,C игнорируют корректную сборку и запуск; D предполагает classpath/unnamed-семантику.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -212,13 +212,13 @@ A class compiled and launched as app belongs to a named module.
 
 **Correct answer: D — Output: true**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
 
 ### Explanation (English)
-The requires directive creates a read edge from app to lib.
+canRead tests the read edge from the receiver module to the argument. app explicitly requires lib, so it returns true. A,B ignore the valid graph; C assumes the reverse direction or absence of a read edge.
 
 ### Пояснение (Русский)
-Requires создаёт read edge app → lib.
+canRead проверяет read edge от модуля receiver к аргументу. app явно требует lib, поэтому true. A,B игнорируют корректный граф; C предполагает обратное направление или отсутствие read edge.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -228,13 +228,13 @@ Requires создаёт read edge app → lib.
 
 **Correct answer: C — Output: false**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L3 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
 
 ### Explanation (English)
-Readability is directional, not symmetric.
+The tested direction is lib→app, while requires establishes app→lib. Exports p does not create a reverse read edge, so false. A,D assume the valid graph is rejected; B wrongly treats readability as symmetric.
 
 ### Пояснение (Русский)
-Readability направлено, не симметрично.
+Проверяется направление lib→app, а requires устанавливает app→lib. Exports p не создаёт обратный read edge, поэтому false. A,D считают корректный граф недопустимым; B ошибочно считает readability симметричным.
 
 **Verification expectation:** javac: zero exit; java: stdout "false".
 
@@ -244,13 +244,13 @@ Readability направлено, не симметрично.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L3 · **Reference:** JLS 6.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1)
 
 ### Explanation (English)
-An exported package does not make a package-private class public.
+Although p is exported and readable, Api lacks public access. The package-private class cannot be referenced from package a. B correct; C,D assume the export replaces Java access modifiers; A ignores module compilation.
 
 ### Пояснение (Русский)
-Экспорт пакета не делает package-private класс public.
+Хотя p экспортирован и читаем, Api не public. Package-private класс недоступен из пакета a. B верно; C,D предполагают, что экспорт заменяет Java access modifiers; A игнорирует модульную компиляцию.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -260,13 +260,13 @@ An exported package does not make a package-private class public.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L3 · **Reference:** JLS 6.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1)
 
 ### Explanation (English)
-The class is public, but the package-private method is inaccessible across packages.
+Api itself is public and accessible, but f has package access. app's package a is different from p, so the call is rejected. A correct; B,C incorrectly treat a public class as making all members public; D assumes module declarations are ignored.
 
 ### Пояснение (Русский)
-Класс public, но package-private метод недоступен из другого пакета.
+Api public и доступен, но f имеет package access. Пакет a отличается от p, вызов отклоняется. A верно; B,C ошибочно считают все члены public-класса публичными; D предполагает игнорирование descriptor.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -276,13 +276,13 @@ The class is public, but the package-private method is inaccessible across packa
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-Exporting p does not export sibling q.
+The descriptor exports p, not q. Exports are per package and do not include siblings or subpackages. q.Hidden is inaccessible even though public. D correct; A,B assume package visibility is satisfied; C ignores the module boundary.
 
 ### Пояснение (Русский)
-Экспорт p не экспортирует соседний q.
+Descriptor экспортирует p, не q. Exports действует на конкретный пакет, не соседей или подпакеты. q.Hidden недоступен, хотя public. D верно; A,B считают пакет доступным; C игнорирует границу модуля.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -292,13 +292,13 @@ Exporting p does not export sibling q.
 
 **Correct answer: C — Output: 7**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-Each exported package is independently accessible with readability.
+lib exports both p and q and app requires lib. The public q.Hidden.f is accessible and returns 7. A,D ignore the valid graph/access; B changes the actual return value.
 
 ### Пояснение (Русский)
-Каждый экспортированный пакет независимо доступен при readability.
+lib экспортирует p и q, app требует lib. Public q.Hidden.f доступен и возвращает 7. A,D игнорируют корректный граф и доступ; B меняет фактический return.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -308,13 +308,13 @@ Each exported package is independently accessible with readability.
 
 **Correct answer: B — Output: app**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L4
+**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
 
 ### Explanation (English)
-The descriptor names the defining module, not its package or entry class.
+The descriptor belongs to app because Main is defined there. getDescriptor().name() returns app, not the package a. A confuses module name with package name; C,D wrongly reject the valid modular launch.
 
 ### Пояснение (Русский)
-Descriptor именует определяющий модуль, не пакет или entry class.
+Descriptor принадлежит app, поскольку Main определён там. getDescriptor().name() возвращает app, не пакет a. A путает имя модуля с пакетом; C,D ошибочно отклоняют допустимый запуск.
 
 **Verification expectation:** javac: zero exit; java: stdout "app".
 
@@ -324,13 +324,13 @@ Descriptor именует определяющий модуль, не пакет
 
 **Correct answer: B, E — The export is specifically granted to app.; The output is 7.**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-Qualified exports p to app authorizes app, and app has requires lib. It does not grant arbitrary modules the same access.
+exports p to app is a qualified export and app requires lib. B,E true. A incorrectly grants every module access; C omits the separate readability condition; D confuses export with package-private visibility. Public Api remains required.
 
 ### Пояснение (Русский)
-Qualified exports p to app разрешает app доступ, а app имеет requires lib. Произвольные модули того же доступа не получают.
+exports p to app — qualified export, app требует lib. B,E верны. A ошибочно открывает доступ всем модулям; C исключает отдельное readability; D путает export с package-private. Public Api по-прежнему необходим.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -340,13 +340,13 @@ Qualified exports p to app разрешает app доступ, а app имее�
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-Qualified export to other does not expose p to app.
+lib exports p only to other, not app. The qualified target may be unobservable, but app still cannot access p. D correct; A,B treat qualified exports as unqualified; C assumes classpath semantics. The compiler may warn about other, independently of the access error.
 
 ### Пояснение (Русский)
-Qualified export для other не открывает p для app.
+lib экспортирует p только other, не app. Qualified target может быть ненаблюдаемым, но app всё равно не получает доступ к p. D верно; A,B трактуют qualified export как общий; C применяет classpath. Компилятор может предупредить об other отдельно от ошибки доступа.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -356,13 +356,13 @@ Qualified export для other не открывает p для app.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-opens enables deep reflection, not ordinary compile-time access.
+opens p authorizes reflective access, not ordinary source access to p.Api. app reads lib but the package is not exported. C correct; A,D wrongly assume opens suffices for compilation; B ignores the descriptor. Use exports p for ordinary API access.
 
 ### Пояснение (Русский)
-Opens разрешает deep reflection, не обычный compile-time доступ.
+opens p разрешает reflection, не обычный доступ из исходника к p.Api. app читает lib, но пакет не экспортирован. C верно; A,D ошибочно считают opens достаточным для компиляции; B игнорирует descriptor. Для обычного API нужен exports p.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -372,13 +372,13 @@ Opens разрешает deep reflection, не обычный compile-time до�
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-An open module opens packages for reflection; it does not implicitly export them.
+open module lib opens its packages for reflection but does not automatically export them. Ordinary p.Api.f still needs exports p. B correct; C,D conflate open with exported; A ignores modular compilation.
 
 ### Пояснение (Русский)
-Open module открывает пакеты для reflection, но не экспортирует неявно.
+open module lib открывает пакеты для reflection, но не экспортирует автоматически. Обычный p.Api.f требует exports p. B верно; C,D смешивают open и exported; A игнорирует модульную компиляцию.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -388,13 +388,13 @@ Open module открывает пакеты для reflection, но не экс�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-An open module cannot contain explicit opens directives.
+The open modifier already opens all packages. An explicit opens directive inside an open module is forbidden. A correct; B,C wrongly assume redundant opens is legal; D ignores the descriptor. Explicit exports remain allowed.
 
 ### Пояснение (Русский)
-Open module не может содержать явные opens directives.
+Модификатор open уже открывает все пакеты. Явная opens внутри open module запрещена. A верно; B,C считают повторное opens допустимым; D игнорирует descriptor. Явные exports при этом разрешены.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -404,13 +404,13 @@ Open module не может содержать явные opens directives.
 
 **Correct answer: B, C, E — trySetAccessible can report failure without throwing for this access restriction.; Deep reflection would require an appropriate opens directive or runtime override.; The output is false.**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L4 · **Reference:** Java SE 25 java.lang.reflect.AccessibleObject (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html)
 
 ### Explanation (English)
-The export gives public API access but not deep reflective access to the private field. trySetAccessible returns false because p is not open to app.
+Class.forName locates Api and getDeclaredField finds private n. The module exports p but does not open it to app. trySetAccessible returns false rather than granting private access. B,C,E true; A,D wrongly infer deep reflection from public exports. setAccessible(true) would fail with InaccessibleObjectException here.
 
 ### Пояснение (Русский)
-Export даёт доступ к public API, но не deep reflection private-поля. trySetAccessible возвращает false, поскольку p не открыт app.
+Class.forName находит Api, getDeclaredField — private n. Модуль экспортирует p, но не открывает его app. trySetAccessible возвращает false вместо private-доступа. B,C,E верны; A,D ошибочно выводят deep reflection из public exports. setAccessible(true) здесь привёл бы к InaccessibleObjectException.
 
 **Verification expectation:** javac: zero exit; java: stdout "false".
 
@@ -420,13 +420,13 @@ Export даёт доступ к public API, но не deep reflection private-п
 
 **Correct answer: C — Output: true**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** Java SE 25 java.lang.reflect.AccessibleObject (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html)
 
 ### Explanation (English)
-Open package permits deep reflective access without exporting it.
+app reads lib; Class.forName and getDeclaredField locate the class and field without a direct source reference to p.Api. opens p permits deep reflection, so trySetAccessible returns true. A,D ignore the supplied graph and reflection contract; B incorrectly expects false.
 
 ### Пояснение (Русский)
-Открытый пакет разрешает deep reflection без экспорта.
+app читает lib; Class.forName и getDeclaredField находят класс и поле без прямой ссылки на p.Api в исходнике. opens p разрешает deep reflection, trySetAccessible=true. A,D игнорируют граф и контракт reflection; B ошибочно ожидает false.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -436,13 +436,13 @@ Open package permits deep reflective access without exporting it.
 
 **Correct answer: B — Output: true**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-Qualified opens authorizes deep reflection by app.
+opens p to app specifically authorizes app to perform deep reflection. The target field is private, but trySetAccessible succeeds under this opening. A incorrectly expects false; C,D confuse ordinary accessibility or module resolution with the reflection setup.
 
 ### Пояснение (Русский)
-Qualified opens разрешает deep reflection из app.
+opens p to app разрешает deep reflection именно app. Поле private, но trySetAccessible успешен благодаря opens. A ошибочно ожидает false; C,D путают обычную доступность или resolution с настройкой reflection.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -452,13 +452,13 @@ Qualified opens разрешает deep reflection из app.
 
 **Correct answer: A — Output: false**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-Opening only to other does not authorize app's private reflection.
+opens p to other does not open p to app. Discovery of a private field is not equivalent to suppressing access checks; trySetAccessible returns false. B,C wrongly reject the valid reflection program or module graph; D incorrectly expects true.
 
 ### Пояснение (Русский)
-Opens только для other не разрешает private reflection из app.
+opens p to other не открывает p для app. Обнаружение private-поля не равно подавлению проверок доступа; trySetAccessible=false. B,C отклоняют допустимую reflection-программу или граф; D ошибочно ожидает true.
 
 **Verification expectation:** javac: zero exit; java: stdout "false".
 
@@ -468,13 +468,13 @@ Opens только для other не разрешает private reflection из 
 
 **Correct answer: D — Output: true**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
 
 ### Explanation (English)
-All packages of an open module are open to reflection.
+An open module opens every package for deep reflection. app obtains the field reflectively and trySetAccessible returns true. A,B confuse source export restrictions with reflection; C incorrectly expects false. This still does not make p.Api ordinarily accessible without exports.
 
 ### Пояснение (Русский)
-Все пакеты open module открыты для reflection.
+Open module открывает все пакеты для deep reflection. app получает поле через reflection, trySetAccessible=true. A,B путают ограничения обычного exports с reflection; C ошибочно ожидает false. Обычный доступ к p.Api без exports всё равно не разрешён.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -484,13 +484,13 @@ All packages of an open module are open to reflection.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L4 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-Ordinary requires does not propagate readability to modules that require mid.
+app reads mid, mid reads lib, but mid's ordinary requires lib is not transitive. app directly names p.Api without readability of lib. C correct; A,D assume readability automatically propagates along any dependency; B cannot repair a compile-time error with runtime access alone.
 
 ### Пояснение (Русский)
-Обычный requires не передаёт readability модулям, требующим mid.
+app читает mid, mid читает lib, но обычный requires lib у mid не transitive. app прямо именует p.Api без readability lib. C верно; A,D считают readability автоматически распространяемым по любой цепочке; B не может исправить compile-time ошибку только runtime-доступом.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -500,13 +500,13 @@ Ordinary requires does not propagate readability to modules that require mid.
 
 **Correct answer: A, D — requires transitive lib propagates readability through mid.; The output is 7.**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L4 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-app requires mid, which requires transitive lib. App therefore reads lib and can access its exported p package.
+mid requires transitive lib, so app reading mid also reads lib; lib exports p. A,D true. B confuses exporting q with propagating readability; C ignores the modular build; E incorrectly requires an extra direct edge.
 
 ### Пояснение (Русский)
-App требует mid, который требует transitive lib. Поэтому app читает lib и может обращаться к экспортированному p.
+mid требует transitive lib, поэтому app, читающий mid, также читает lib; lib экспортирует p. A,D верны. B путает экспорт q с передачей readability; C игнорирует модульную сборку; E ошибочно требует дополнительный прямой edge.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -516,13 +516,13 @@ App требует mid, который требует transitive lib. Поэто
 
 **Correct answer: A — Output: 7**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L3 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-An explicit read edge from app to lib also enables access.
+mid's requires is not transitive, but app explicitly requires both mid and lib. The direct edge and lib's export make p.Api accessible; output 7. B,D ignore the explicit dependency; C changes the method result.
 
 ### Пояснение (Русский)
-Явный read edge app → lib также разрешает доступ.
+requires у mid не transitive, но app явно требует mid и lib. Прямой edge и экспорт lib делают p.Api доступным; вывод 7. B,D игнорируют явную зависимость; C меняет результат метода.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -532,13 +532,13 @@ An explicit read edge from app to lib also enables access.
 
 **Correct answer: D — Output: 7**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L4 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
 
 ### Explanation (English)
-requires static makes lib readable at compilation. The explicit --add-modules lib resolves it at runtime, so the call succeeds.
+requires static lib is mandatory at compile time but optional for runtime resolution. The shown launch explicitly adds lib with --add-modules, so lib is resolved, readable and exports p; 7 prints. A ignores compile-time availability; B omits the runtime flag; C changes f's literal.
 
 ### Пояснение (Русский)
-Requires static обеспечивает readability при компиляции; при запуске --add-modules явно разрешает lib.
+requires static lib обязательна при компиляции, но опциональна при runtime resolution. Показанный запуск явно добавляет lib через --add-modules, поэтому lib разрешён, читаем и экспортирует p; печатается 7. A игнорирует доступность при компиляции; B пропускает runtime-флаг; C меняет литерал f.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -548,13 +548,13 @@ Requires static обеспечивает readability при компиляции
 
 **Correct answer: C — Output: false**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L4
+**Topic:** Exports, opens, transitive and static · **Difficulty:** L4 · **Reference:** Java SE 25 java.lang.module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/package-summary.html)
 
 ### Explanation (English)
-A static dependency is not by itself resolved at runtime; lib is absent from the boot layer here.
+requires static lib is not enough by itself to resolve lib in the boot layer at runtime. There is no other root/mandatory edge selecting lib in this fixture; findModule returns empty, so isPresent false. A assumes an optional dependency prevents launch; B expects true; D ignores compile-time availability.
 
 ### Пояснение (Русский)
-Static dependency сама по себе не разрешается при запуске; lib отсутствует в boot layer.
+requires static lib само по себе не разрешает lib в boot layer при запуске. В примере нет другого root/обязательного edge для lib; findModule пуст, isPresent=false. A считает опциональную зависимость препятствием запуску; B ожидает true; D игнорирует доступность при компиляции.
 
 **Verification expectation:** javac: zero exit; java: stdout "false".
 
@@ -564,13 +564,13 @@ Static dependency сама по себе не разрешается при за
 
 **Correct answer: B, C, E — The consumer declares uses api.S.; The provider declares provides api.S with impl.Provider.; The output is 7.**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L4 · **Reference:** Java SE 25 java.util.ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-Service binding discovers the declared provider through the service contract. The implementation package need not be exported, and app need not directly require provider.
+app reads api and declares uses api.S. provider reads api and declares provides api.S with impl.Provider; service binding discovers it without app requiring provider directly. B,C,E true; A,D falsely demand an exported implementation or direct dependency. The service method returns 7.
 
 ### Пояснение (Русский)
-Service binding обнаруживает объявленный provider через контракт сервиса. Пакет реализации не обязан экспортироваться, app не обязан прямо требовать provider.
+app читает api и объявляет uses api.S. provider читает api и объявляет provides api.S with impl.Provider; service binding обнаруживает его без прямого requires provider. B,C,E верны; A,D ошибочно требуют экспорт реализации или прямую зависимость. Метод сервиса возвращает 7.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -580,13 +580,13 @@ Service binding обнаруживает объявленный provider чер�
 
 **Correct answer: A — Output: E**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L3 · **Reference:** Java SE 25 java.util.ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-Named consumer must declare uses for ServiceLoader.load; absence is checked at runtime.
+The consumer reads api but lacks uses api.S. The source compiles; ServiceLoader.load checks the caller's named module at runtime and throws ServiceConfigurationError, caught to print E. B wrongly makes this a compiler check; C ignores the catch; D incorrectly requires exports impl.
 
 ### Пояснение (Русский)
-Named consumer обязан объявить uses для ServiceLoader.load; отсутствие проверяется при выполнении.
+Consumer читает api, но не имеет uses api.S. Исходник компилируется; ServiceLoader.load при запуске проверяет named module вызывающего и выбрасывает ServiceConfigurationError, catch печатает E. B считает это проверкой компилятора; C игнорирует catch; D ошибочно требует exports impl.
 
 **Verification expectation:** javac: zero exit; java: stdout "E".
 
@@ -596,13 +596,13 @@ Named consumer обязан объявить uses для ServiceLoader.load; о�
 
 **Correct answer: D — Output: true**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L3 · **Reference:** Java SE 25 java.util.ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-A named provider must declare provides to participate in this service discovery.
+provider has no provides directive; no other provider exists in this isolated module setup. ServiceLoader.findFirst is empty and isEmpty returns true. A rejects a legal descriptor; B incorrectly expects a nonempty result; C confuses service registration with package export.
 
 ### Пояснение (Русский)
-Named provider должен объявить provides для участия в discovery.
+provider не имеет provides; других provider в изолированном примере нет. ServiceLoader.findFirst пуст, isEmpty=true. A отклоняет допустимый descriptor; B ошибочно ожидает непустой результат; C путает регистрацию сервиса с экспортом пакета.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -612,13 +612,13 @@ Named provider должен объявить provides для участия в d
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L4 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
 
 ### Explanation (English)
-A provider class must satisfy the provider-constructor or provider-method rule; a private constructor alone does not.
+impl.Provider implements S but has only a private constructor and no eligible provider() method. The provides declaration requires a valid public provider constructor or provider method, so C is correct. A,D assume javac repairs or accepts the invalid declaration; B defers the source restriction to runtime.
 
 ### Пояснение (Русский)
-Класс provider должен удовлетворять правилу конструктора или provider method; одного private-конструктора недостаточно.
+impl.Provider реализует S, но имеет только private-конструктор без подходящего provider(). Provides требует допустимый public provider constructor или provider method, C верно. A,D предполагают исправление или принятие javac; B откладывает ограничение до runtime.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -628,13 +628,13 @@ A provider class must satisfy the provider-constructor or provider-method rule; 
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L3 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
 
 ### Explanation (English)
-A constructor-based provider must implement the service interface.
+Provider has a public constructor but does not implement S and lacks a provider method returning S. The constructor-based provider cannot satisfy the service type. B correct; A,C defer or ignore the type constraint; D incorrectly assumes ServiceLoader adapts unrelated classes.
 
 ### Пояснение (Русский)
-Constructor-based provider должен реализовать интерфейс сервиса.
+Provider имеет public-конструктор, но не реализует S и не имеет provider method, возвращающего S. Constructor-based provider несовместим с сервисным типом. B верно; A,C откладывают или игнорируют проверку типа; D считает ServiceLoader адаптером несвязанных классов.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -644,13 +644,13 @@ Constructor-based provider должен реализовать интерфей�
 
 **Correct answer: A — Output: 8**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L4 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
 
 ### Explanation (English)
-Named explicit modules may use a public static no-argument provider() method returning the service type.
+An explicit named module can provide a public static no-arg provider() returning api.S even if the provider class itself does not implement S or expose a public constructor. The returned lambda implements n and yields 8. A correct; B overlooks provider-method rules; C changes the lambda result; D incorrectly requires exports impl.
 
 ### Пояснение (Русский)
-Named explicit module может использовать public static provider() без аргументов с результатом типа сервиса.
+Explicit named module может иметь public static provider() без аргументов, возвращающий api.S, даже если класс provider не реализует S и не имеет public-конструктора. Возвращённая lambda реализует n и даёт 8. A верно; B игнорирует provider method; C меняет результат lambda; D ошибочно требует exports impl.
 
 **Verification expectation:** javac: zero exit; java: stdout "8".
 
@@ -660,13 +660,13 @@ Named explicit module может использовать public static provider
 
 **Correct answer: B, D — The provider method return type must be assignable to api.S.; Compilation fails.**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L4 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
 
 ### Explanation (English)
-The static provider method must return a type assignable to the service interface. String is unrelated, so the provides declaration is rejected.
+The method provider() returns String, not a type assignable to api.S. B,D true: javac rejects the provides clause. A invents automatic conversion; C assumes invalid source is accepted; E removes the essential type constraint.
 
 ### Пояснение (Русский)
-Static provider method должен возвращать тип, совместимый с интерфейсом сервиса. String не связан с ним, поэтому provides отклоняется.
+Метод provider() возвращает String, несовместимый с api.S. B,D верны: javac отклоняет provides. A придумывает автоматическое преобразование; C предполагает принятие недопустимого исходника; E убирает ключевое ограничение типа.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -676,13 +676,13 @@ Static provider method должен возвращать тип, совмест�
 
 **Correct answer: C — Output: 2**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L3 · **Reference:** Java SE 25 java.util.ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-Both provider classes are declared; counting stream entries does not depend on their order.
+The descriptor lists two valid providers in one provides directive. ServiceLoader.stream counts provider entries, not method results; count is 2 without relying on order. A assumes no discovery; B requires an unnecessary export; D incorrectly rejects multiple providers in a single directive.
 
 ### Пояснение (Русский)
-Оба класса provider объявлены; подсчёт stream entries не зависит от порядка.
+Descriptor перечисляет два допустимых provider в одной provides. ServiceLoader.stream считает записи provider, не результаты методов; count=2 без предположения о порядке. A предполагает отсутствие discovery; B требует лишний экспорт; D отклоняет нескольких provider в одной директиве.
 
 **Verification expectation:** javac: zero exit; java: stdout "2".
 
@@ -692,13 +692,13 @@ Both provider classes are declared; counting stream entries does not depend on t
 
 **Correct answer: B — Output: Provider**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L3 · **Reference:** Java SE 25 java.util.ServiceLoader.Provider (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.Provider.html)
 
 ### Explanation (English)
-Provider.type exposes the provider type without needing get to create the service instance.
+stream returns Provider descriptors. In this constructor-based fixture type() is impl.Provider and getSimpleName gives Provider, without needing to instantiate it through get(). A assumes implementation export; C rejects the legal API; D confuses provider metadata with a service result.
 
 ### Пояснение (Русский)
-Provider.type предоставляет тип provider без get для создания экземпляра.
+stream возвращает Provider descriptors. В данном constructor-based примере type() — impl.Provider, getSimpleName — Provider, без необходимости создания через get(). A предполагает экспорт реализации; C отклоняет API; D путает метаданные provider с результатом сервиса.
 
 **Verification expectation:** javac: zero exit; java: stdout "Provider".
 
@@ -708,13 +708,13 @@ Provider.type предоставляет тип provider без get для со�
 
 **Correct answer: A — Output: true**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L4 · **Reference:** Java SE 25 java.util.ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-A loader caches instantiated providers; repeated iteration of this loader reuses its cached instance.
+Both findFirst calls use the same ServiceLoader instance. Its iterator cache retains the previously instantiated provider, so reference identity is true. B rejects valid API use; C incorrectly assumes separate instances; D requires an unnecessary export. A new loader or reload changes the caching context.
 
 ### Пояснение (Русский)
-Loader кэширует созданных providers; повторная итерация этого loader использует кэш.
+Оба findFirst используют один ServiceLoader. Его кэш итератора сохраняет ранее созданный provider, поэтому равенство ссылок true. B отклоняет API; C предполагает отдельные экземпляры; D требует лишний экспорт. Новый loader или reload меняет контекст кэширования.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -724,13 +724,13 @@ Loader кэширует созданных providers; повторная ите�
 
 **Correct answer: D — Output: false**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L4 · **Reference:** Java SE 25 java.util.ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-reload clears provider cache; the constructor-based provider is instantiated again.
+reload clears the loader's cache; the next findFirst instantiates a new constructor-based Provider. The old reference a remains distinct, so == false. A rejects the API; B assumes the old instance is reused; C requires an unnecessary export. This identity result relies on the shown constructor provider, not all factory providers.
 
 ### Пояснение (Русский)
-Reload очищает кэш; constructor-based provider создаётся снова.
+reload очищает кэш loader; следующий findFirst создаёт новый constructor-based Provider. Старая ссылка a отличается, == false. A отклоняет API; B предполагает повтор старого экземпляра; C требует лишний экспорт. Равенство ссылок относится к показанному конструктору, не всем factory providers.
 
 **Verification expectation:** javac: zero exit; java: stdout "false".
 
@@ -740,13 +740,13 @@ Reload очищает кэш; constructor-based provider создаётся сн
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L2 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
 
 ### Explanation (English)
-The named provider class must exist at compilation.
+The provides directive names impl.Missing, which is not declared in the supplied provider module. javac cannot resolve the provider type. C correct; A assumes automatic class generation; B,D wrongly postpone the missing source type to runtime.
 
 ### Пояснение (Русский)
-Именованный provider class должен существовать при компиляции.
+Provides именует impl.Missing, которого нет в provider-модуле. javac не разрешает тип provider. C верно; A предполагает автоматическую генерацию класса; B,D откладывают отсутствующий тип до runtime.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -756,13 +756,13 @@ The named provider class must exist at compilation.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L2 · **Reference:** JLS 7.7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.3)
 
 ### Explanation (English)
-Duplicate uses directives naming one service are forbidden.
+The descriptor repeats uses api.S. Multiple uses directives for the same service are forbidden, so B correct. A,C assume the duplicate is checked only at runtime or accepted; D assumes ServiceLoader normalizes invalid source.
 
 ### Пояснение (Русский)
-Дублирующие uses одного сервиса запрещены.
+Descriptor повторяет uses api.S. Несколько uses для одного сервиса запрещены, B верно. A,C предполагают runtime-проверку или принятие дубля; D считает ServiceLoader нормализатором недопустимого исходника.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -772,13 +772,13 @@ Duplicate uses directives naming one service are forbidden.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L2 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
 
 ### Explanation (English)
-Duplicate provides directives for the same service are rejected.
+Two separate provides directives name the same service. The descriptor must use one directive with a comma-separated list of distinct provider classes when multiple providers are needed. A correct; B,D assume duplicate directives are valid; C invents automatic repair.
 
 ### Пояснение (Русский)
-Дублирующие provides одного сервиса отклоняются.
+Две отдельные provides именуют один сервис. Для нескольких provider нужна одна директива со списком разных классов через запятую. A верно; B,D считают дубли допустимыми; C придумывает автоматическое исправление.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -788,13 +788,13 @@ Duplicate provides directives for the same service are rejected.
 
 **Correct answer: D — Output: provider**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L4
+**Topic:** Services and ServiceLoader · **Difficulty:** L3 · **Reference:** Java SE 25 java.util.ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-The consumer depends on api, while the instance belongs to provider; no direct requires provider is necessary.
+The consumer knows the service interface from api, but the concrete instance is defined by module provider. getClass().getModule().getName therefore prints provider. A rejects valid binding; B confuses the interface module with the implementation module; C incorrectly requires exports impl.
 
 ### Пояснение (Русский)
-Consumer зависит от api, экземпляр принадлежит provider; прямой requires provider не нужен.
+Consumer знает сервисный интерфейс из api, но конкретный экземпляр определён модулем provider. getClass().getModule().getName печатает provider. A отклоняет допустимый binding; B путает модуль интерфейса с модулем реализации; C требует лишний exports impl.
 
 **Verification expectation:** javac: zero exit; java: stdout "provider".
 
@@ -804,13 +804,13 @@ Consumer зависит от api, экземпляр принадлежит prov
 
 **Correct answer: C — The JAR runs and prints OK.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L2 · **Reference:** Java SE 25 jar (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html)
 
 ### Explanation (English)
-jar --main-class sets the manifest entry; java -jar uses it.
+javac produces Test.class; jar --main-class adds the Main-Class manifest entry. java -jar reads it and invokes Test, printing OK. A incorrectly requires a classpath flag; B denies the normal class archive format; D requires a module descriptor for a classpath-style JAR.
 
 ### Пояснение (Русский)
-Jar --main-class задаёт manifest entry; java -jar использует его.
+javac создаёт Test.class; jar --main-class добавляет Main-Class в manifest. java -jar читает его и запускает Test, печатает OK. A ошибочно требует classpath; B отрицает обычный архив классов; D требует module descriptor для обычного JAR.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; java: stdout "OK".
 
@@ -820,13 +820,13 @@ Jar --main-class задаёт manifest entry; java -jar использует е�
 
 **Correct answer: B — The launch fails because no main manifest attribute is set.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L3 · **Reference:** Java SE 25 java (https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html)
 
 ### Explanation (English)
-The archive can be valid without a Main-Class; -jar needs an entry in the manifest.
+javac compiles the class and jar packages it, but no --main-class or manifest entry is supplied. java -jar cannot identify an entry point. B correct; A incorrectly requires module-info; C assumes automatic main scanning; D confuses javac class compilation with JAR manifest creation. java -cp app.jar Test would work.
 
 ### Пояснение (Русский)
-Архив допустим без Main-Class; -jar требует entry в manifest.
+javac компилирует класс, jar упаковывает, но --main-class и manifest entry отсутствуют. java -jar не определяет entry point. B верно; A требует module-info; C предполагает автоматический поиск main; D путает javac с созданием manifest JAR. java -cp app.jar Test сработал бы.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; java: nonzero exit.
 
@@ -836,13 +836,13 @@ The archive can be valid without a Main-Class; -jar needs an entry in the manife
 
 **Correct answer: A — Classpath launch prints OK.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L2 · **Reference:** Java SE 25 java (https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html)
 
 ### Explanation (English)
-Classpath launch names the class directly, independent of manifest Main-Class.
+-cp app.jar Test identifies the classpath and main class directly. The Main-Class manifest entry is not needed for this launch. A correct; B incorrectly demands module-info; C falsely makes the manifest prevent classpath launch; D confuses java with jar.
 
 ### Пояснение (Русский)
-Classpath launch явно именует класс независимо от Main-Class.
+-cp app.jar Test прямо задаёт classpath и main class. Main-Class manifest entry для такого запуска не нужен. A верно; B требует module-info; C считает manifest препятствием classpath; D путает java и jar.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; java: stdout "OK".
 
@@ -852,13 +852,13 @@ Classpath launch явно именует класс независимо от Ma
 
 **Correct answer: D — jar --list displays archive entries.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L1 · **Reference:** Java SE 25 jar (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html)
 
 ### Explanation (English)
-The jar listing reports entries without launching the application.
+jar --list enumerates archive contents such as Test.class. It does not load or execute the main method. D correct; A confuses listing with launch; B with dependency analysis; C with runtime linking.
 
 ### Пояснение (Русский)
-Jar listing показывает записи без запуска приложения.
+jar --list перечисляет содержимое архива, например Test.class. Main не загружается и не выполняется. D верно; A путает listing с запуском; B — с анализом зависимостей; C — с runtime linking.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; jar: contains "Test.class".
 
@@ -868,13 +868,13 @@ Jar listing показывает записи без запуска прилож
 
 **Correct answer: C — The descriptor reports exports p.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L3 · **Reference:** Java SE 25 jar (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html)
 
 ### Explanation (English)
-A modular JAR contains module-info.class; describe-module reports its module metadata.
+The compiled lib module contains module-info.class; jar packages it into lib.jar. --describe-module reads the descriptor, including exports p. C correct; A denies legal exports metadata; B confuses descriptor with manifest; D mistakes an explicit modular JAR for an unnamed module.
 
 ### Пояснение (Русский)
-Modular JAR содержит module-info.class; describe-module сообщает метаданные.
+Скомпилированный lib содержит module-info.class; jar упаковывает его в lib.jar. --describe-module читает descriptor, включая exports p. C верно; A отрицает допустимые exports; B путает descriptor с manifest; D считает explicit modular JAR unnamed module.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; jar: contains "exports p".
 
@@ -884,13 +884,13 @@ Modular JAR содержит module-info.class; describe-module сообщает
 
 **Correct answer: B, E — The same JAR on the classpath belongs to an unnamed module.; The JAR can be an automatic module on the module path.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L3 · **Reference:** Java SE 25 java.lang.module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/module/package-summary.html)
 
 ### Explanation (English)
-A nonmodular JAR may become an automatic module on the module path. On the classpath its classes belong to the unnamed module; no entry-point manifest is required for automatic module status.
+A nonmodular JAR on the module path can acquire an automatic module descriptor and name; on the classpath its classes belong to an unnamed module. B,E true; A conflates automatic and explicit modules; C confuses launch manifest with module metadata; D wrongly treats describe-module as execution.
 
 ### Пояснение (Русский)
-Nonmodular JAR может стать automatic module на module path. На classpath классы принадлежат unnamed module; manifest entry point для automatic module не требуется.
+Nonmodular JAR на module path может получить automatic module descriptor и имя; на classpath классы относятся к unnamed module. B,E верны; A смешивает automatic и explicit modules; C путает manifest запуска с метаданными модуля; D считает describe-module запуском.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; jar: contains "automatic".
 
@@ -900,13 +900,13 @@ Nonmodular JAR может стать automatic module на module path. На cla
 
 **Correct answer: A — jdeps analyzes class/module dependencies.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L2 · **Reference:** Java SE 25 jdeps (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jdeps.html)
 
 ### Explanation (English)
-jdeps reports dependencies; it is distinct from javac, java and jlink.
+jdeps analyzes dependencies of compiled classes/modules, reporting links such as app to lib. A correct; B describes jlink; C describes java; D describes javac. Analysis does not itself launch application code.
 
 ### Пояснение (Русский)
-Jdeps сообщает зависимости; отличается от javac, java и jlink.
+jdeps анализирует зависимости скомпилированных классов/модулей, сообщая связи вроде app→lib. A верно; B описывает jlink; C — java; D — javac. Анализ сам по себе не запускает приложение.
 
 **Verification expectation:** javac: zero exit; jdeps: contains "lib".
 
@@ -916,13 +916,13 @@ Jdeps сообщает зависимости; отличается от javac, 
 
 **Correct answer: D — The dependency output can inform jlink --add-modules.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L3 · **Reference:** Java SE 25 jdeps (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jdeps.html)
 
 ### Explanation (English)
-jdeps --print-module-deps emits module dependencies for image construction planning.
+--print-module-deps prints the module dependency list; it can help choose roots for jlink, but is not a universal proof of every dynamic dependency. D correct; A assumes a dependency downloader; B assumes execution; C confuses analysis with packaging.
 
 ### Пояснение (Русский)
-Jdeps --print-module-deps выводит зависимости модулей для планирования runtime image.
+--print-module-deps печатает список зависимостей модулей; он помогает выбрать roots для jlink, но не доказывает все динамические зависимости. D верно; A предполагает загрузку зависимостей; B — выполнение; C путает анализ с упаковкой.
 
 **Verification expectation:** javac: zero exit; jdeps: contains "lib".
 
@@ -932,13 +932,13 @@ Jdeps --print-module-deps выводит зависимости модулей �
 
 **Correct answer: C — jlink builds an image including the application's resolved dependencies.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L3 · **Reference:** Java SE 25 jlink (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jlink.html)
 
 ### Explanation (English)
-jlink assembles a runtime image with app, lib and required platform modules; the image has its own launcher.
+jlink resolves app and its required modules, including lib and java.base, and constructs a runtime image with its own bin/java. C correct; A excludes the mandatory base module; B incorrectly requires a separate full JDK to run the image; D confuses image with source archive.
 
 ### Пояснение (Русский)
-Jlink собирает runtime image с app, lib и требуемыми platform modules; image имеет собственный launcher.
+jlink разрешает app и обязательные модули, включая lib и java.base, создаёт runtime image с собственным bin/java. C верно; A исключает обязательный base; B ошибочно требует отдельный полный JDK для запуска image; D путает image с архивом исходников.
 
 **Verification expectation:** javac: zero exit; jlink: zero exit; image/bin/java: stdout "7".
 
@@ -948,13 +948,13 @@ Jlink собирает runtime image с app, lib и требуемыми platfor
 
 **Correct answer: B — The -m option launches a named module and main class.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L4
+**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L2 · **Reference:** Java SE 25 java (https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html)
 
 ### Explanation (English)
-java -m module/class selects the module entry point; --module-path locates modules.
+java --module-path out -m app/a.Main selects the named module app and its entry class a.Main. B correct; A describes --add-exports; C describes jar extraction; D describes javac or source-file launching, not this modular class launch.
 
 ### Пояснение (Русский)
-Java -m module/class выбирает entry point; --module-path находит модули.
+java --module-path out -m app/a.Main выбирает named module app и entry class a.Main. B верно; A описывает --add-exports; C — извлечение jar; D — javac или source-file launch, не этот запуск модульного класса.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -964,13 +964,13 @@ Java -m module/class выбирает entry point; --module-path находит 
 
 **Correct answer: A — Output: 23000:42**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 SQLException (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLException.html)
 
 ### Explanation (English)
-SQLException stores SQLState and vendor code separately.
+Constructing SQLException stores the supplied message, SQLState 23000 and vendor code 42; it does not throw itself. The getters return the two independent fields. A correct; B rejects a valid constructor; C confuses construction with throw; D discards the supplied metadata.
 
 ### Пояснение (Русский)
-SQLException хранит SQLState и vendor code отдельно.
+Создание SQLException хранит сообщение, SQLState 23000 и vendor code 42; само по себе не выбрасывает исключение. Getters возвращают два отдельных поля. A верно; B отклоняет конструктор; C путает создание с throw; D теряет метаданные.
 
 **Verification expectation:** javac: zero exit; java: stdout "23000:42".
 
@@ -980,13 +980,13 @@ SQLException хранит SQLState и vendor code отдельно.
 
 **Correct answer: D — Output: B**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 SQLException (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLException.html)
 
 ### Explanation (English)
-SQLException has a next-exception chain distinct from cause.
+setNextException appends B to the SQL exception chain of A. getNextException returns B and getMessage returns B, not the original message. D correct; A rejects valid methods; B assumes constructing an exception throws; C ignores the newly stored next exception. Cause and next-exception chains are distinct.
 
 ### Пояснение (Русский)
-SQLException имеет цепочку next exception, отличную от cause.
+setNextException добавляет B в SQL exception chain A. getNextException возвращает B, getMessage — B, не исходное сообщение. D верно; A отклоняет методы; B считает создание выбросом; C игнорирует сохранённое next exception. Cause и next-exception chain различны.
 
 **Verification expectation:** javac: zero exit; java: stdout "B".
 
@@ -996,13 +996,13 @@ SQLException имеет цепочку next exception, отличную от cau
 
 **Correct answer: C — Output: true**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L1 · **Reference:** Java SE 25 SQLTimeoutException (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLTimeoutException.html)
 
 ### Explanation (English)
-SQLTimeoutException is a subtype of SQLTransientException.
+SQLTimeoutException extends SQLTransientException. The instanceof test evaluates true without throwing anything. C correct; A mistakes object creation for throw; B wrongly expects false; D ignores compatible types.
 
 ### Пояснение (Русский)
-SQLTimeoutException — подтип SQLTransientException.
+SQLTimeoutException наследует SQLTransientException. instanceof=true без выброса исключения. C верно; A путает создание с throw; B ошибочно ожидает false; D игнорирует совместимость типов.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -1012,13 +1012,13 @@ SQLTimeoutException — подтип SQLTransientException.
 
 **Correct answer: B — Output: true**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L1 · **Reference:** Java SE 25 SQLIntegrityConstraintViolationException (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLIntegrityConstraintViolationException.html)
 
 ### Explanation (English)
-Integrity constraint violations belong to the nontransient branch.
+SQLIntegrityConstraintViolationException extends SQLNonTransientException. The created object satisfies the instanceof test, so true. A expects false; C rejects compatible types; D confuses construction with an actual SQL failure.
 
 ### Пояснение (Русский)
-Нарушения integrity constraint относятся к nontransient ветви.
+SQLIntegrityConstraintViolationException наследует SQLNonTransientException. Созданный объект проходит instanceof, true. A ожидает false; C отклоняет совместимые типы; D путает создание с фактическим SQL-сбоем.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -1028,13 +1028,13 @@ Integrity constraint violations belong to the nontransient branch.
 
 **Correct answer: A — Output: true:true**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 Connection (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html)
 
 ### Explanation (English)
-Both JDBC resource interfaces extend AutoCloseable, supporting try-with-resources.
+Both Connection and ResultSet are subtypes of AutoCloseable; isAssignableFrom checks that direction and returns true twice. A correct; B rejects valid Class methods; C assumes a database operation despite pure reflection; D wrongly excludes ResultSet.
 
 ### Пояснение (Русский)
-Оба JDBC resource interface наследуют AutoCloseable, поддерживая try-with-resources.
+Connection и ResultSet — подтипы AutoCloseable; isAssignableFrom проверяет это направление и дважды возвращает true. A верно; B отклоняет методы Class; C предполагает операцию БД при чистой reflection; D ошибочно исключает ResultSet.
 
 **Verification expectation:** javac: zero exit; java: stdout "true:true".
 
@@ -1044,13 +1044,13 @@ Both JDBC resource interfaces extend AutoCloseable, supporting try-with-resource
 
 **Correct answer: D — Output: true:true**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 PreparedStatement (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/PreparedStatement.html)
 
 ### Explanation (English)
-PreparedStatement extends Statement, CallableStatement extends PreparedStatement.
+PreparedStatement extends Statement; CallableStatement extends PreparedStatement. Both isAssignableFrom calls test supertype receiver versus subtype argument and yield true:true. A rejects valid reflection; B assumes a DB error; C incorrectly reverses one or both relationships.
 
 ### Пояснение (Русский)
-PreparedStatement наследует Statement, CallableStatement наследует PreparedStatement.
+PreparedStatement наследует Statement; CallableStatement наследует PreparedStatement. Оба isAssignableFrom проверяют receiver-надтип и аргумент-подтип, true:true. A отклоняет reflection; B предполагает сбой БД; C ошибочно обращает одну или обе связи.
 
 **Verification expectation:** javac: zero exit; java: stdout "true:true".
 
@@ -1060,13 +1060,13 @@ PreparedStatement наследует Statement, CallableStatement наследу
 
 **Correct answer: C — Output: void**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 Connection (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html)
 
 ### Explanation (English)
-setAutoCommit changes transaction mode and has a void return type; it is not commit itself.
+getMethod looks up setAutoCommit(boolean) on the interface without opening a connection. Its return type is void, whose Class name is void. C correct; A assumes the method is invoked against a database; B confuses a void result with an int status; D ignores the valid reflective lookup.
 
 ### Пояснение (Русский)
-SetAutoCommit меняет режим транзакции и возвращает void; это не сам commit.
+getMethod ищет setAutoCommit(boolean) в интерфейсе без подключения. Тип результата void, имя Class — void. C верно; A предполагает вызов метода против БД; B путает void с int-статусом; D игнорирует допустимый reflection lookup.
 
 **Verification expectation:** javac: zero exit; java: stdout "void".
 
@@ -1076,13 +1076,13 @@ SetAutoCommit меняет режим транзакции и возвращае
 
 **Correct answer: B — Output: ResultSet**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 Statement (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Statement.html)
 
 ### Explanation (English)
-executeQuery returns a ResultSet; executeUpdate returns an update count.
+Statement.executeQuery(String) has return type ResultSet. Reflection retrieves the declaration rather than executing SQL. B correct; A confuses query results with update count; C rejects the valid method; D assumes SQL was executed.
 
 ### Пояснение (Русский)
-ExecuteQuery возвращает ResultSet; executeUpdate возвращает количество обновлений.
+Statement.executeQuery(String) возвращает ResultSet. Reflection получает объявление, не исполняет SQL. B верно; A путает результат запроса с update count; C отклоняет метод; D предполагает исполнение SQL.
 
 **Verification expectation:** javac: zero exit; java: stdout "ResultSet".
 
@@ -1092,13 +1092,13 @@ ExecuteQuery возвращает ResultSet; executeUpdate возвращает 
 
 **Correct answer: A — Output: int**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 Statement (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Statement.html)
 
 ### Explanation (English)
-executeUpdate returns an int update count (or zero for statements returning no count).
+Statement.executeUpdate(String) returns primitive int, and getReturnType().getName() renders int. A correct; B rejects the signature; C assumes SQL execution despite reflection only; D confuses the declared type with a possible numeric update count.
 
 ### Пояснение (Русский)
-ExecuteUpdate возвращает int update count (или ноль для команд без счётчика).
+Statement.executeUpdate(String) возвращает primitive int, getReturnType().getName() даёт int. A верно; B отклоняет сигнатуру; C предполагает выполнение SQL при одной reflection; D путает объявленный тип с возможным числовым update count.
 
 **Verification expectation:** javac: zero exit; java: stdout "int".
 
@@ -1108,12 +1108,12 @@ ExecuteUpdate возвращает int update count (или ноль для ко
 
 **Correct answer: D — Throws SQLException**
 
-**Topic:** JDBC API (no external driver) · **Difficulty:** L4
+**Topic:** JDBC API (no external driver) · **Difficulty:** L2 · **Reference:** Java SE 25 DriverManager (https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/DriverManager.html)
 
 ### Explanation (English)
-With no registered driver accepting this synthetic URL, DriverManager throws SQLException; it does not return null.
+In the isolated JDK-only fixture no registered JDBC driver accepts the synthetic URL. DriverManager.getConnection throws SQLException rather than returning null. D correct; A ignores main's throws; B confuses the manager's contract with a driver's connect returning null for an unsupported URL; C assumes a driver and database exist.
 
 ### Пояснение (Русский)
-Без зарегистрированного driver для этого синтетического URL DriverManager выбрасывает SQLException, не возвращает null.
+В изолированном JDK-only примере ни один JDBC driver не принимает синтетический URL. DriverManager.getConnection выбрасывает SQLException, не возвращает null. D верно; A игнорирует throws у main; B путает контракт менеджера с driver.connect, который может вернуть null для неподдерживаемого URL; C предполагает существование драйвера и БД.
 
 **Verification expectation:** javac: zero exit; java: nonzero exit.
