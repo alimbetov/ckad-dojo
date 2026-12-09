@@ -15,7 +15,7 @@ Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-profes
 | [J08](modules/J08/README.md) | Date/time, localization, number and message formatting | 70 | Authored (70/70); historical base CI GREEN; expanded successor pending |
 | [J09](modules/J09/README.md) | Concurrency, executors, virtual threads, synchronization | 90 | Authored (90/90); historical base CI GREEN; expanded successor pending |
 | [J10](modules/J10/README.md) | I/O, NIO.2, serialization where applicable | 70 | Authored (70/70); CI pending |
-| J11 | Modules, services, packaging; JDBC if in current objectives | 70 | Planned |
+| [J11](modules/J11/README.md) | Modules, services, packaging; JDBC if in current objectives | 70 | Authored (70/70); CI pending |
 | J12 | Java 21–25 delta and combined mocks | 80 | Planned |
 
 See [bank index](BANK-INDEX.md) for historical evidence and authored counts: 780/1000 questions; 850/865 scenario evidence on the historical base. J10–J12 and the 250 unseen mock items remain planned. First reconcile each row against Oracle objectives.

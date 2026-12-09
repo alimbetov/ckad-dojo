@@ -1,0 +1,2455 @@
+[
+  {
+    "id": "OCP25-J11-001",
+    "questionId": "OCP25-J11-001",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-002",
+    "questionId": "OCP25-J11-002",
+    "files": {
+      "src/lib/module-info.java": "module lib {}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-003",
+    "questionId": "OCP25-J11-003",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-004",
+    "questionId": "OCP25-J11-004",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(String.class.getModule().getName());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "java.base",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-005",
+    "questionId": "OCP25-J11-005",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires java.base; requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-006",
+    "questionId": "OCP25-J11-006",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib; requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-007",
+    "questionId": "OCP25-J11-007",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p; exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-008",
+    "questionId": "OCP25-J11-008",
+    "files": {
+      "src/lib/module-info.java": "module lib {requires app; exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-009",
+    "questionId": "OCP25-J11-009",
+    "files": {
+      "src/lib/module-info.java": "module lib {requires lib; exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-010",
+    "questionId": "OCP25-J11-010",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires missing;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-011",
+    "questionId": "OCP25-J11-011",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports absent;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-012",
+    "questionId": "OCP25-J11-012",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.class.getModule().getName());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "lib",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-013",
+    "questionId": "OCP25-J11-013",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(Main.class.getModule().isNamed());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-014",
+    "questionId": "OCP25-J11-014",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(Main.class.getModule().canRead(p.Api.class.getModule()));}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-015",
+    "questionId": "OCP25-J11-015",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.class.getModule().canRead(Main.class.getModule()));}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "false",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-016",
+    "questionId": "OCP25-J11-016",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-017",
+    "questionId": "OCP25-J11-017",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-018",
+    "questionId": "OCP25-J11-018",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(q.Hidden.f());}}",
+      "src/lib/q/Hidden.java": "package q; public class Hidden {public static int f(){return 7;}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-019",
+    "questionId": "OCP25-J11-019",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p; exports q;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(q.Hidden.f());}}",
+      "src/lib/q/Hidden.java": "package q; public class Hidden {public static int f(){return 7;}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-020",
+    "questionId": "OCP25-J11-020",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(Main.class.getModule().getDescriptor().name());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "app",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-021",
+    "questionId": "OCP25-J11-021",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p to app;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-022",
+    "questionId": "OCP25-J11-022",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p to other;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-023",
+    "questionId": "OCP25-J11-023",
+    "files": {
+      "src/lib/module-info.java": "module lib {opens p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-024",
+    "questionId": "OCP25-J11-024",
+    "files": {
+      "src/lib/module-info.java": "open module lib {}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-025",
+    "questionId": "OCP25-J11-025",
+    "files": {
+      "src/lib/module-info.java": "open module lib {opens p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-026",
+    "questionId": "OCP25-J11-026",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "false",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-027",
+    "questionId": "OCP25-J11-027",
+    "files": {
+      "src/lib/module-info.java": "module lib {opens p;}",
+      "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-028",
+    "questionId": "OCP25-J11-028",
+    "files": {
+      "src/lib/module-info.java": "module lib {opens p to app;}",
+      "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-029",
+    "questionId": "OCP25-J11-029",
+    "files": {
+      "src/lib/module-info.java": "module lib {opens p to other;}",
+      "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "false",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-030",
+    "questionId": "OCP25-J11-030",
+    "files": {
+      "src/lib/module-info.java": "open module lib {}",
+      "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-031",
+    "questionId": "OCP25-J11-031",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires mid;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+      "src/mid/module-info.java": "module mid {requires lib; exports q;}",
+      "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,mid,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-032",
+    "questionId": "OCP25-J11-032",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires mid;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+      "src/mid/module-info.java": "module mid {requires transitive lib; exports q;}",
+      "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,mid,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-033",
+    "questionId": "OCP25-J11-033",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires mid; requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+      "src/mid/module-info.java": "module mid {requires lib; exports q;}",
+      "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,mid,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-034",
+    "questionId": "OCP25-J11-034",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires static lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "--add-modules",
+          "lib",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-035",
+    "questionId": "OCP25-J11-035",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires static lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "false",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-036",
+    "questionId": "OCP25-J11-036",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-037",
+    "questionId": "OCP25-J11-037",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api;} ",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){try{ServiceLoader.load(S.class);}catch(java.util.ServiceConfigurationError e){System.out.print(\"E\");}}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "E",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-038",
+    "questionId": "OCP25-J11-038",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().isEmpty());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-039",
+    "questionId": "OCP25-J11-039",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {private Provider(){}public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-040",
+    "questionId": "OCP25-J11-040",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider {public Provider(){}public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-041",
+    "questionId": "OCP25-J11-041",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider {private Provider(){} public static api.S provider(){return ()->8;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "8",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-042",
+    "questionId": "OCP25-J11-042",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider {public static String provider(){return \"x\";}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-043",
+    "questionId": "OCP25-J11-043",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider, impl.Other;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().count());}}",
+      "src/provider/impl/Other.java": "package impl; public class Other implements api.S {public int n(){return 8;}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "2",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-044",
+    "questionId": "OCP25-J11-044",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().findFirst().orElseThrow().type().getSimpleName());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "Provider",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-045",
+    "questionId": "OCP25-J11-045",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){var l=ServiceLoader.load(S.class);System.out.print(l.findFirst().orElseThrow()==l.findFirst().orElseThrow());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-046",
+    "questionId": "OCP25-J11-046",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){var l=ServiceLoader.load(S.class);var a=l.findFirst().orElseThrow();l.reload();System.out.print(a==l.findFirst().orElseThrow());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "false",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-047",
+    "questionId": "OCP25-J11-047",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Missing;} ",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-048",
+    "questionId": "OCP25-J11-048",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-049",
+    "questionId": "OCP25-J11-049",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-050",
+    "questionId": "OCP25-J11-050",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().getClass().getModule().getName());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "provider",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-051",
+    "questionId": "OCP25-J11-051",
+    "files": {
+      "Test.java": "public class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--create",
+          "--file",
+          "app.jar",
+          "--main-class",
+          "Test",
+          "-C",
+          "out",
+          "."
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-jar",
+          "app.jar"
+        ],
+        "stdout": "OK",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-052",
+    "questionId": "OCP25-J11-052",
+    "files": {
+      "Test.java": "public class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--create",
+          "--file",
+          "app.jar",
+          "-C",
+          "out",
+          "."
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-jar",
+          "app.jar"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-053",
+    "questionId": "OCP25-J11-053",
+    "files": {
+      "Test.java": "public class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--create",
+          "--file",
+          "app.jar",
+          "--main-class",
+          "Test",
+          "-C",
+          "out",
+          "."
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "app.jar",
+          "Test"
+        ],
+        "stdout": "OK",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-054",
+    "questionId": "OCP25-J11-054",
+    "files": {
+      "Test.java": "public class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--create",
+          "--file",
+          "app.jar",
+          "--main-class",
+          "Test",
+          "-C",
+          "out",
+          "."
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--list",
+          "--file",
+          "app.jar"
+        ],
+        "stdout": null,
+        "fail": false,
+        "contains": "Test.class"
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-055",
+    "questionId": "OCP25-J11-055",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--create",
+          "--file",
+          "lib.jar",
+          "-C",
+          "out/lib",
+          "."
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--describe-module",
+          "--file",
+          "lib.jar"
+        ],
+        "stdout": null,
+        "fail": false,
+        "contains": "exports p"
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-056",
+    "questionId": "OCP25-J11-056",
+    "files": {
+      "p/A.java": "package p; public class A {}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "p/A.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--create",
+          "--file",
+          "sample-lib-1.0.jar",
+          "-C",
+          "out",
+          "."
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--describe-module",
+          "--file",
+          "sample-lib-1.0.jar"
+        ],
+        "stdout": null,
+        "fail": false,
+        "contains": "automatic"
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-057",
+    "questionId": "OCP25-J11-057",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jdeps",
+          "--module-path",
+          "out",
+          "--module",
+          "app"
+        ],
+        "stdout": null,
+        "fail": false,
+        "contains": "lib"
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-058",
+    "questionId": "OCP25-J11-058",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jdeps",
+          "--module-path",
+          "out",
+          "--print-module-deps",
+          "--module",
+          "app"
+        ],
+        "stdout": null,
+        "fail": false,
+        "contains": "lib"
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-059",
+    "questionId": "OCP25-J11-059",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jlink",
+          "--module-path",
+          "out",
+          "--add-modules",
+          "app",
+          "--output",
+          "image"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "image/bin/java",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-060",
+    "questionId": "OCP25-J11-060",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-061",
+    "questionId": "OCP25-J11-061",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {var e=new SQLException(\"bad\",\"23000\",42);System.out.print(e.getSQLState()+\":\"+e.getErrorCode());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "23000:42",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-062",
+    "questionId": "OCP25-J11-062",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {var e=new SQLException(\"A\");e.setNextException(new SQLException(\"B\"));System.out.print(e.getNextException().getMessage());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "B",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-063",
+    "questionId": "OCP25-J11-063",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(new SQLTimeoutException() instanceof SQLTransientException);}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-064",
+    "questionId": "OCP25-J11-064",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(new SQLIntegrityConstraintViolationException() instanceof SQLNonTransientException);}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-065",
+    "questionId": "OCP25-J11-065",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(AutoCloseable.class.isAssignableFrom(Connection.class)+\":\"+AutoCloseable.class.isAssignableFrom(ResultSet.class));}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "true:true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-066",
+    "questionId": "OCP25-J11-066",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.isAssignableFrom(PreparedStatement.class)+\":\"+PreparedStatement.class.isAssignableFrom(CallableStatement.class));}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "true:true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-067",
+    "questionId": "OCP25-J11-067",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Connection.class.getMethod(\"setAutoCommit\",boolean.class).getReturnType().getName());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "void",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-068",
+    "questionId": "OCP25-J11-068",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeQuery\",String.class).getReturnType().getSimpleName());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "ResultSet",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-069",
+    "questionId": "OCP25-J11-069",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeUpdate\",String.class).getReturnType().getName());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "int",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-070",
+    "questionId": "OCP25-J11-070",
+    "files": {
+      "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "Test.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": null,
+        "fail": true,
+        "stderrContains": "SQLException"
+      }
+    ]
+  }
+]

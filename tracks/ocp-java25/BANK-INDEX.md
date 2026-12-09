@@ -12,11 +12,11 @@
 | [J08](modules/J08/README.md) | Date/time, localization, formatting | 70 | 70 | 70 |
 | [J09](modules/J09/README.md) | Concurrency and virtual threads | 90 | 90 | 90 |
 | [J10](modules/J10/README.md) | I/O and NIO.2 | 70 | 70 | 0 |
-| J11 | Modules, packaging, other official objectives | 70 | 0 | 0 |
+| [J11](modules/J11/README.md) | Modules, services, packaging, JDBC API | 70 | 70 | 0 |
 | J12 | Java 21–25 delta and mixed questions | 80 | 0 | 0 |
-| Total | | 1000 | 850 | 780 |
+| Total | | 1000 | 920 | 780 |
 
-Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 850 canonical bank items.
+Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 920 canonical bank items.
 
 Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; historical exact-SHA JDK25 CI GREEN; independent review pending. All targets provisional pending official objectives.
 
@@ -54,3 +54,5 @@ Historical exact-SHA acceptance 3d6b56316d867fc548453d03ca56278036773d4c: all 12
 Exact SHA `ed3314342970846b110ef9da3317158d51633998`: all 18 workflow runs completed successfully; 780 question IDs / 850 executable cases. [J07](https://github.com/alimbetov/ckad-dojo/actions/runs/48249097863), [J08](https://github.com/alimbetov/ckad-dojo/actions/runs/48249097975), [J09](https://github.com/alimbetov/ckad-dojo/actions/runs/48249097783). Runtime-verified counts refer to historical base evidence only. Expanded revision `cc8d092ad933c0731665fd30c3e14fe623fee2ea`: 865 scenarios, including 15 additional J07–J09 scenarios and 28 multi-select questions; successor CI is pending at registration. Independent specification review, objective mapping and unseen mock qualification remain open.
 
 J10 authored 70/70; isolated working directory per scenario; CI pending.
+
+J11 authored 70/70; real multi-file compilation, launches and tool probes; JDBC API only. CI pending.
