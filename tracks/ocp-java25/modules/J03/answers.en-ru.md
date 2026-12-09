@@ -20,65 +20,81 @@ Instance fields default to 0, false and null. String concatenation renders null 
 
 ## OCP25-J03-002
 
-**Correct answer: C — 2:2**
+**Correct answer: B — A7B7**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 8.3.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1)
+**Topic:** Class initialization through inherited static fields · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Both constructors increment the same static field, initially 0, to 2. Both qualified reads access it after construction. A assumes historical values; B rejects legal (though discouraged) instance qualification; D assumes separate fields.
+Reading inherited n initializes its declaring class A, not B. Reading B.x then initializes B.
+
+Distractors in order (A = `AB77`; C = `A77`; D = `B7A7`): Initializes B too early; skips B initialization; reverses superclass order.
 
 ### Пояснение (Русский)
-Оба конструктора увеличивают одно static-поле с 0 до 2. Оба чтения после создания обращаются к нему. A предполагает исторические значения; B запрещает допустимую, хотя нежелательную, квалификацию экземпляром; D предполагает отдельные поля.
+Чтение B.n инициализирует объявивший поле класс A, а не B. Только чтение B.x запускает инициализацию B.
 
-**Verification expectation:** "2:2"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `AB77`; C = `A77`; D = `B7A7`): Слишком рано инициализирует B; пропускает B; меняет порядок классов.
+
+**Verification expectation:** "A7B7"; normal completion.
 
 ---
 
 ## OCP25-J03-003
 
-**Correct answer: D — 2:1**
+**Correct answer: C — 0:9:**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 8.3.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1)
+**Topic:** Constructor dispatch before subclass initialization · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Each object owns a separate n, initialized to 0 and incremented once by its constructor. Only a receives another increment. A assumes shared storage; B ignores a.n++; C rejects legal field access.
+The superclass constructor invokes the override while B.n is still zero. B's initializer sets 8 then increments; the constructor calls show again.
+
+Distractors in order (A = `8:9:`; B = `9:9:`; D = `0:8:`): Runs field initializer too early; runs all subclass initialization too early; skips instance block.
 
 ### Пояснение (Русский)
-Каждый объект имеет отдельное n, изначально 0, конструктор увеличивает его один раз. Только a получает дополнительный инкремент. A предполагает общую память; B игнорирует a.n++; C отвергает допустимый доступ.
+Конструктор A вызывает переопределённый метод, когда B.n ещё равно 0. Затем инициализатор поля задаёт 8, блок добавляет 1, тело B снова вызывает show.
 
-**Verification expectation:** "2:1"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `8:9:`; B = `9:9:`; D = `0:8:`): Рано запускает инициализатор поля; рано запускает всю инициализацию B; пропускает блок.
+
+**Verification expectation:** "0:9:"; normal completion.
 
 ---
 
 ## OCP25-J03-004
 
-**Correct answer: D — 9:4**
+**Correct answer: D — 12:7**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 6.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1)
+**Topic:** Constructor delegation and shadowing · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Parameter x shadows the field. x++ changes 8 to 9; this.x explicitly reads field 4. A treats both as the same variable; B increments the field rather than parameter; C wrongly forbids shadowing.
+Initialization produces 6 once per instance. A(5) adds five; the delegating constructor adds one. A(1) adds one to its own six.
+
+Distractors in order (A = `11:7`; B = `18:7`; C = `12:1`): Skips delegating epilogue; repeats initialization; ignores existing field.
 
 ### Пояснение (Русский)
-Параметр x затеняет поле. x++ меняет 8 на 9; this.x явно читает поле 4. A отождествляет переменные; B увеличивает поле вместо параметра; C запрещает допустимое затенение.
+Инициализация выполняется один раз и даёт 6. A(5) прибавляет 5, затем A() прибавляет 1. Отдельный A(1) получает 6+1.
 
-**Verification expectation:** "9:4"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `11:7`; B = `18:7`; C = `12:1`): Пропускает эпилог делегирующего конструктора; повторяет инициализацию; игнорирует текущее поле.
+
+**Verification expectation:** "12:7"; normal completion.
 
 ---
 
 ## OCP25-J03-005
 
-**Correct answer: A — Compilation fails**
+**Correct answer: A — 7:9**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 6.5.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1)
+**Topic:** Nested class and captured outer instance · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-A static method has no implicit current A instance; unqualified instance field x is illegal. B assumes an object exists; C uses a default instead of a source error; D invents implicit object creation. Use an explicit A receiver or a nonstatic method.
+Each inner object retains its own enclosing instance. i sees the updated a.n, j sees b.n; each adds its own field 2.
+
+Distractors in order (B = `5:9`; C = `9:9`; D = `7:7`): Freezes outer field at construction; shares enclosing instance b; shares enclosing instance a.
 
 ### Пояснение (Русский)
-Static-метод не имеет неявного экземпляра A; неквалифицированное instance-поле x недопустимо. B предполагает наличие объекта; C подставляет default вместо ошибки исходника; D придумывает неявное создание объекта. Нужен явный receiver A или нестатический метод.
+Каждый Inner связан со своим внешним объектом. i читает обновлённое a.n=5, j читает b.n=7. Оба прибавляют собственное поле 2.
 
-**Verification expectation:** Compilation failure.
+Правильный ответ — A. Неверные варианты по порядку (B = `5:9`; C = `9:9`; D = `7:7`): Замораживает внешнее поле; использует b для обоих; использует a для обоих.
+
+**Verification expectation:** "7:9"; normal completion.
 
 ---
 
@@ -116,17 +132,21 @@ x — static; квалификатор a вычисляется, его null о�
 
 ## OCP25-J03-008
 
-**Correct answer: C — NullPointerException before any output**
+**Correct answer: B — AB:2**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 15.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1)
+**Topic:** Local class captures reference not immutable object · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-x is an instance field; evaluating a.x requires a nonnull object. a is null, so NPE occurs before print. A assumes a default on a nonexistent object; B confuses runtime and compile time; D assumes access to an uncreated instance.
+The variable b is effectively final although the referenced object mutates. The local class captures that reference and observes AB.
+
+Distractors in order (A = `A:2`; C = `Compilation fails`; D = `AB:1`): Captures a snapshot; confuses mutability with reassignment; miscounts length.
 
 ### Пояснение (Русский)
-x — instance field; a.x требует ненулевого объекта. a=null, NPE до print. A предполагает default несуществующего объекта; B путает runtime и компиляцию; D предполагает доступ к несозданному экземпляру.
+Ссылка b effectively final: ей не присваивают другую ссылку. Сам StringBuilder изменяем. Локальный класс захватывает ссылку и видит AB.
 
-**Verification expectation:** "" then NullPointerException.
+Правильный ответ — B. Неверные варианты по порядку (A = `A:2`; C = `Compilation fails`; D = `AB:1`): Захватывает снимок; путает изменение объекта и присваивание ссылки; неверно считает длину.
+
+**Verification expectation:** "AB:2"; normal completion.
 
 ---
 
@@ -164,17 +184,21 @@ A variable-arity int... parameter has declared array type int[]. Both methods ha
 
 ## OCP25-J03-011
 
-**Correct answer: B — 2**
+**Correct answer: C — 12**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 15.12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2)
+**Topic:** Anonymous class field shadowing · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-The argument value 2 is copied into the parameter n. Incrementing that independent local does not modify main's n. C assumes pass-by-reference; A rejects legal invocation; D assumes resetting the caller variable.
+The parameter n=3 is captured, x=2 belongs to the anonymous object, and Test.this.n reads the current outer value 7.
+
+Distractors in order (A = `9`; B = `7`; D = `Compilation fails`): Uses original outer value; omits captured or local data; rejects effectively final capture.
 
 ### Пояснение (Русский)
-Значение 2 копируется в параметр n. Инкремент независимой локальной не меняет n в main. C предполагает pass-by-reference; A отвергает вызов; D предполагает сброс переменной вызывающего.
+Параметр n=3 захвачен, x=2 принадлежит анонимному объекту, Test.this.n читает текущее значение 7 внешнего объекта. Сумма 12.
 
-**Verification expectation:** "2"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `9`; B = `7`; D = `Compilation fails`): Использует исходное внешнее значение; теряет захваченные или локальные данные; отвергает допустимый захват.
+
+**Verification expectation:** "12"; normal completion.
 
 ---
 
@@ -196,17 +220,21 @@ The reference value is copied; both references initially designate the same buil
 
 ## OCP25-J03-013
 
-**Correct answer: C — AB**
+**Correct answer: D — ABC:true**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 4.12.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4)
+**Topic:** Final reference and record aliasing · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-final forbids reassigning field b, not modifying the object it references. append changes the builder to AB. A confuses final with immutability; B invents an exception; D ignores mutation.
+Compact constructor mutates the supplied builder, then stores its reference. final prevents reassignment, not mutation; the record accessor returns the same reference.
+
+Distractors in order (A = `AB:false`; B = `ABC:false`; C = `Compilation fails`): Assumes copy; assumes a distinct builder; treats final as deep immutability.
 
 ### Пояснение (Русский)
-final запрещает переназначать b, не менять объект по ссылке. append меняет builder на AB. A путает final с неизменяемостью; B придумывает исключение; D игнорирует изменение.
+Компактный конструктор изменяет переданный StringBuilder, затем сохраняет его ссылку. final запрещает переназначение, а не изменение объекта. Аксессор возвращает ту же ссылку.
 
-**Verification expectation:** "AB"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `AB:false`; B = `ABC:false`; C = `Compilation fails`): Предполагает копию; предполагает другой builder; путает final с глубокой неизменяемостью.
+
+**Verification expectation:** "ABC:true"; normal completion.
 
 ---
 
@@ -228,17 +256,21 @@ Blank final поле должно быть definitely assigned при любом
 
 ## OCP25-J03-015
 
-**Correct answer: A — 3:2**
+**Correct answer: A — 3I4**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 6.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1)
+**Topic:** Static constant and class initialization · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Local n=3 shadows the static field; A.n explicitly reads class field 2. A correct; B ignores shadowing; C treats local assignment as a field write; D rejects valid syntax.
+C is a compile-time constant; accessing it does not initialize A. B is a wrapper and not a constant variable, so its read initializes A.
+
+Distractors in order (B = `I34`; C = `34`; D = `3I0`): Initializes on constant access; never initializes A; uses default field value after initialization.
 
 ### Пояснение (Русский)
-Локальная n=3 затеняет static field; A.n явно читает поле 2. A верно; B игнорирует затенение; C считает локальную запись записью поля; D отвергает синтаксис.
+C — константное примитивное поле, чтение не запускает инициализацию A. B имеет тип Integer и не является constant variable: чтение запускает блок I, затем возвращает 4.
 
-**Verification expectation:** "3:2"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `I34`; C = `34`; D = `3I0`): Инициализирует на чтении C; не инициализирует A; использует значение по умолчанию после инициализации.
+
+**Verification expectation:** "3I4"; normal completion.
 
 ---
 
@@ -356,17 +388,21 @@ Integer — ссылочный тип, отличный от String; N не cons
 
 ## OCP25-J03-023
 
-**Correct answer: C — 3**
+**Correct answer: B — 2SICIC**
 
-**Topic:** Initialization Order · **Difficulty:** L2 · **JLS:** 12.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1)
+**Topic:** Arrays and active class use · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Creating A[] creates an array of three null references, not three A instances, and does not initialize A. length=3. A assumes element construction; B dereferences a nonexistent element although none is read; D assumes array creation initializes the component class.
+Array allocation does not initialize its component class. First new A triggers static initialization; both new expressions run instance block and constructor.
+
+Distractors in order (A = `S2ICIC`; C = `2SICSIC`; D = `2CC`): Initializes on array allocation; repeats static initialization; skips initializers.
 
 ### Пояснение (Русский)
-Создание A[] создаёт массив трёх null-ссылок, не три экземпляра A, и не инициализирует A. length=3. A предполагает создание элементов; B предполагает разыменование, которого нет; D считает создание массива триггером класса компонента.
+Создание массива не инициализирует класс элементов. Первый new A запускает статический блок; оба new выполняют блок экземпляра и конструктор.
 
-**Verification expectation:** "3"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `S2ICIC`; C = `2SICSIC`; D = `2CC`): Инициализирует при создании массива; повторяет static блок; пропускает инициализаторы.
+
+**Verification expectation:** "2SICIC"; normal completion.
 
 ---
 
@@ -452,17 +488,21 @@ B object fields initially have defaults. A's constructor calls virtual f, dispat
 
 ## OCP25-J03-029
 
-**Correct answer: C — 5**
+**Correct answer: C — STAaBbAaBb**
 
-**Topic:** Initialization Order · **Difficulty:** L2 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
+**Topic:** Superclass and subclass initialization order · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Field initializer sets n=1, instance block doubles to 2, constructor adds 3 to 5. C correct; A ignores initializers; B ignores constructor; D uses another operation order.
+Static initialization proceeds A then B once. For each object, A field and constructor precede B field and constructor.
+
+Distractors in order (A = `TSAaBbAaBb`; B = `STABabABab`; D = `STAaBbSTAaBb`): Reverses static order; runs subclass field before superclass constructor; repeats static initialization.
 
 ### Пояснение (Русский)
-Field initializer задаёт n=1, instance block удваивает до 2, constructor добавляет 3 до 5. C верно; A игнорирует initializers; B — constructor; D меняет порядок.
+Статические поля A и B инициализируются один раз в порядке наследования. Для каждого объекта поле и конструктор A предшествуют полю и конструктору B.
 
-**Verification expectation:** "5"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `TSAaBbAaBb`; B = `STABabABab`; D = `STAaBbSTAaBb`): Меняет порядок static; рано запускает поле B; повторяет static.
+
+**Verification expectation:** "STAaBbAaBb"; normal completion.
 
 ---
 
@@ -516,17 +556,21 @@ void A() — метод, не конструктор, поскольку име�
 
 ## OCP25-J03-033
 
-**Correct answer: B — AB**
+**Correct answer: D — P6E**
 
-**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
+**Topic:** Flexible constructor prologue and delegation · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-B() has no explicit constructor invocation, so implicit super() executes before its body. A prints A then B prints B. A option rejects accessible super(); C reverses order; D omits superclass construction.
+Java 25 permits a prologue that computes a local and invokes static output before super. The superclass receives 6; the epilogue prints E.
+
+Distractors in order (A = `6PE`; B = `P3E`; C = `Compilation fails`): Moves super before prologue; passes original n; applies obsolete pre-25 restriction.
 
 ### Пояснение (Русский)
-B() не имеет explicit constructor invocation, значит implicit super() выполняется до тела. A печатает A, затем B печатает B. Вариант A отвергает доступный super(); C обращает порядок; D пропускает superclass construction.
+Java 25 разрешает пролог конструктора: локальное вычисление и обращение к System.out не используют строящийся this. super получает 6, эпилог печатает E.
 
-**Verification expectation:** "AB"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `6PE`; B = `P3E`; C = `Compilation fails`): Переносит super перед прологом; передаёт n вместо k; применяет старое ограничение.
+
+**Verification expectation:** "P6E"; normal completion.
 
 ---
 
@@ -548,33 +592,41 @@ B() неявно вызывает super(), но A объявляет тольк�
 
 ## OCP25-J03-035
 
-**Correct answer: D — 4B**
+**Correct answer: A — 2:7:true**
 
-**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
+**Topic:** Record compact constructor normalization · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-Explicit super(4) invokes A(int), printing 4 before B's epilogue prints B. D correct; A reverses order; B omits epilogue; C rejects valid super invocation.
+Compact constructor parameters can be reassigned; implicit field assignments occur after its body. Both inputs become a=2,b=7.
+
+Distractors in order (B = `5:7:false`; C = `2:5:true`; D = `Compilation fails`): Ignores swap; ignores b+=a; confuses parameter reassignment with assignment to final fields.
 
 ### Пояснение (Русский)
-Явный super(4) вызывает A(int), вывод 4 до B в epilogue. D верно; A обращает порядок; B пропускает epilogue; C отвергает вызов super.
+Параметры компактного конструктора можно менять. Неявные присваивания полям выполняются после тела. Оба набора аргументов превращаются в a=2,b=7.
 
-**Verification expectation:** "4B"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `5:7:false`; C = `2:5:true`; D = `Compilation fails`): Игнорирует обмен; игнорирует b+=a; путает параметры с final-полями.
+
+**Verification expectation:** "2:7:true"; normal completion.
 
 ---
 
 ## OCP25-J03-036
 
-**Correct answer: D — 2A**
+**Correct answer: B — 4:true:false**
 
-**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
+**Topic:** Record auxiliary constructor and canonical normalization · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-this(2) invokes A(int) first, printing 2. Once it returns, the delegating constructor prints A. D correct; A reverses delegation; B omits caller epilogue; C rejects a legal constructor chain.
+The auxiliary constructor delegates to the canonical compact constructor, which normalizes n. Record equality compares component values; identity remains distinct.
+
+Distractors in order (A = `-4:true:false`; C = `4:false:false`; D = `4:true:true`): Skips normalization; uses identity for equals; interns record instances.
 
 ### Пояснение (Русский)
-this(2) сначала вызывает A(int), вывод 2. После возврата делегирующий constructor печатает A. D верно; A обращает делегирование; B пропускает epilogue; C отвергает допустимую цепочку.
+Дополнительный конструктор делегирует каноническому, нормализующему n. equals сравнивает компоненты, == — ссылки. Два new создают разные экземпляры.
 
-**Verification expectation:** "2A"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `-4:true:false`; C = `4:false:false`; D = `4:true:true`): Пропускает нормализацию; сравнивает ссылки в equals; предполагает интернирование.
+
+**Verification expectation:** "4:true:false"; normal completion.
 
 ---
 
@@ -612,17 +664,21 @@ A constructor body can contain at most one explicit constructor invocation at th
 
 ## OCP25-J03-039
 
-**Correct answer: C — A**
+**Correct answer: C — 10:2**
 
-**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 6.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1)
+**Topic:** Nested record static context and explicit outer reference · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-The static factory is inside A and may invoke A's private constructor. The constructor prints A. C correct; option A assumes private forbids same-class access; B invents null; D ignores construction.
+A nested record is implicitly static but can hold an explicit reference to Test. sum reads the current t.n.
+
+Distractors in order (A = `7:2`; B = `10:8`; D = `Compilation fails`): Freezes outer field; changes unrelated component; forbids explicit reference.
 
 ### Пояснение (Русский)
-Static factory внутри A может вызвать private constructor A. Конструктор печатает A. C верно; вариант A считает private запретом внутри класса; B придумывает null; D игнорирует создание.
+Вложенный record неявно static, но компонент t явно хранит внешний объект. sum читает текущее t.n=8 и прибавляет k=2.
 
-**Verification expectation:** "A"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `7:2`; B = `10:8`; D = `Compilation fails`): Замораживает внешнее поле; меняет независимый компонент; запрещает явную ссылку.
+
+**Verification expectation:** "10:2"; normal completion.
 
 ---
 
@@ -692,17 +748,21 @@ null совместим с Object и String; String — подтип Object, б�
 
 ## OCP25-J03-044
 
-**Correct answer: B — 0**
+**Correct answer: D — 6:5:true**
 
-**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 15.12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2)
+**Topic:** Enum constant-specific implementation and construction · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/)
 
 ### Explanation (English)
-The varargs invocation with zero arguments creates an empty int[] and passes it. length=0. A assumes a null array; C assumes one dummy element; D rejects a legal zero-argument variable-arity invocation.
+A has a constant-specific subclass overriding f. B uses the enum implementation. getDeclaringClass returns E for both constants.
+
+Distractors in order (A = `3:5:true`; B = `6:5:false`; C = `Compilation fails`): Ignores override; confuses runtime class with declaring enum; rejects legal constant body.
 
 ### Пояснение (Русский)
-Varargs-вызов без аргументов создаёт пустой int[] и передаёт его. length=0. A предполагает null-массив; C — фиктивный элемент; D отвергает допустимый вызов.
+A имеет специфичное для константы тело с override f. B использует метод E. getDeclaringClass возвращает E для обеих констант.
 
-**Verification expectation:** "0"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `3:5:true`; B = `6:5:false`; C = `Compilation fails`): Игнорирует override; путает runtime-класс с объявляющим enum; отвергает допустимое тело.
+
+**Verification expectation:** "6:5:true"; normal completion.
 
 ---
 

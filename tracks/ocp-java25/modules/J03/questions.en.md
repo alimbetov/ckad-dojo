@@ -24,81 +24,81 @@ class Test {
 
 ## OCP25-J03-002
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{static int n; A(){n++;}}
-    public static void main(String[] args) {
-        A a=new A();A b=new A();System.out.print(a.n+":"+b.n);
-    }
+static class A{static int n=mark("A");} static class B extends A{static int x=mark("B");} static int mark(String s){System.out.print(s);return 7;}
+public static void main(String[] args){
+System.out.print(B.n);System.out.print(B.x);
+}
 }
 ```
 
-- A. `1:2`
-- B. `Compilation fails`
-- C. `2:2`
-- D. `1:1`
+- A. `AB77`
+- B. `A7B7`
+- C. `A77`
+- D. `B7A7`
 
 ---
 
 ## OCP25-J03-003
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int n; A(){n++;}}
-    public static void main(String[] args) {
-        A a=new A();A b=new A();a.n++;System.out.print(a.n+":"+b.n);
-    }
+static class A{A(){show();}void show(){}} static class B extends A{int n=8;{n++;}void show(){System.out.print(n+":");} B(){show();}}
+public static void main(String[] args){
+new B();
+}
 }
 ```
 
-- A. `2:2`
-- B. `1:1`
-- C. `Compilation fails`
-- D. `2:1`
+- A. `8:9:`
+- B. `9:9:`
+- C. `0:9:`
+- D. `0:8:`
 
 ---
 
 ## OCP25-J03-004
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int x=4; void f(int x){x++;System.out.print(x+":"+this.x);}}
-    public static void main(String[] args) {
-        new A().f(8);
-    }
+static class A{int n=2;{n*=3;} A(){this(5);n++;}A(int n){this.n+=n;}}
+public static void main(String[] args){
+System.out.print(new A().n+":"+new A(1).n);
+}
 }
 ```
 
-- A. `9:9`
-- B. `5:4`
-- C. `Compilation fails`
-- D. `9:4`
+- A. `11:7`
+- B. `18:7`
+- C. `12:1`
+- D. `12:7`
 
 ---
 
 ## OCP25-J03-005
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int x=4; static int f(){return x;}}
-    public static void main(String[] args) {
-        System.out.print(A.f());
-    }
+int n; Test(int n){this.n=n;} class Inner{int n=2;int get(){return n+Test.this.n;}}
+public static void main(String[] args){
+var a=new Test(3);var b=new Test(7);var i=a.new Inner();var j=b.new Inner();a.n=5;System.out.print(i.get()+":"+j.get());
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `4`
-- C. `0`
-- D. `The static method implicitly reads x from a new A instance`
+- A. `7:9`
+- B. `5:9`
+- C. `9:9`
+- D. `7:7`
 
 ---
 
@@ -145,21 +145,21 @@ class Test {
 
 ## OCP25-J03-008
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int x=7;}
-    public static void main(String[] args) {
-        A a=null;System.out.print(a.x);
-    }
+
+public static void main(String[] args){
+var b=new StringBuilder("A");class L{String read(){return b.toString();}}var l=new L();b.append("B");System.out.print(l.read()+":"+b.length());
+}
 }
 ```
 
-- A. `0`
-- B. `Compilation fails`
-- C. `NullPointerException before any output`
-- D. `7`
+- A. `A:2`
+- B. `AB:2`
+- C. `Compilation fails`
+- D. `AB:1`
 
 ---
 
@@ -205,21 +205,21 @@ class Test {
 
 ## OCP25-J03-011
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{void f(int n){n++;}}
-    public static void main(String[] args) {
-        int n=2;new A().f(n);System.out.print(n);
-    }
+interface F{int get();}int n=4; F make(int n){return new F(){int x=2;public int get(){return x+n+Test.this.n;}};}
+public static void main(String[] args){
+var t=new Test();var f=t.make(3);t.n=7;System.out.print(f.get());
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `2`
-- C. `3`
-- D. `0`
+- A. `9`
+- B. `7`
+- C. `12`
+- D. `Compilation fails`
 
 ---
 
@@ -246,21 +246,21 @@ class Test {
 
 ## OCP25-J03-013
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{final StringBuilder b=new StringBuilder("A");}
-    public static void main(String[] args) {
-        A a=new A();a.b.append("B");System.out.print(a.b);
-    }
+record R(StringBuilder b){R{b.append("B");}}
+public static void main(String[] args){
+final var b=new StringBuilder("A");var r=new R(b);b.append("C");System.out.print(r.b()+":"+(r.b()==b));
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `AB`
-- D. `A`
+- A. `AB:false`
+- B. `ABC:false`
+- C. `Compilation fails`
+- D. `ABC:true`
 
 ---
 
@@ -286,21 +286,21 @@ class Test {
 
 ## OCP25-J03-015
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{static int n=2; void f(){int n=3;System.out.print(n+":"+A.n);}}
-    public static void main(String[] args) {
-        new A().f();
-    }
+static class A{static{System.out.print("I");}static final int C=3;static final Integer B=4;}
+public static void main(String[] args){
+System.out.print(A.C);System.out.print(A.B);
+}
 }
 ```
 
-- A. `3:2`
-- B. `2:2`
-- C. `3:3`
-- D. `Compilation fails`
+- A. `3I4`
+- B. `I34`
+- C. `34`
+- D. `3I0`
 
 ---
 
@@ -453,21 +453,21 @@ class Test {
 
 ## OCP25-J03-023
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{static{System.out.print("A");}}
-    public static void main(String[] args) {
-        A[] a=new A[3];System.out.print(a.length);
-    }
+static class A{static{System.out.print("S");} {System.out.print("I");} A(){System.out.print("C");}}
+public static void main(String[] args){
+var a=new A[2];System.out.print(a.length);a[0]=new A();a[1]=new A();
+}
 }
 ```
 
-- A. `AAA3`
-- B. `NullPointerException`
-- C. `3`
-- D. `A3`
+- A. `S2ICIC`
+- B. `2SICIC`
+- C. `2SICSIC`
+- D. `2CC`
 
 ---
 
@@ -574,21 +574,21 @@ class Test {
 
 ## OCP25-J03-029
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{int n=1;{n*=2;}A(){n+=3;}}
-    public static void main(String[] args) {
-        System.out.print(new A().n);
-    }
+static int mark(String s){System.out.print(s);return 1;}static class A{static int a=mark("S");int x=mark("A");A(){System.out.print("a");}}static class B extends A{static int b=mark("T");int y=mark("B");B(){System.out.print("b");}}
+public static void main(String[] args){
+new B();new B();
+}
 }
 ```
 
-- A. `3`
-- B. `2`
-- C. `5`
-- D. `8`
+- A. `TSAaBbAaBb`
+- B. `STABabABab`
+- C. `STAaBbAaBb`
+- D. `STAaBbSTAaBb`
 
 ---
 
@@ -655,22 +655,21 @@ class Test {
 
 ## OCP25-J03-033
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{A(){System.out.print("A");}}
-    static class B extends A{B(){System.out.print("B");}}
-    public static void main(String[] args) {
-        new B();
-    }
+static class A{A(int n){System.out.print(n);}} static class B extends A{B(int n){int k=n*2;System.out.print("P");super(k);System.out.print("E");}}
+public static void main(String[] args){
+new B(3);
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `AB`
-- C. `BA`
-- D. `B`
+- A. `6PE`
+- B. `P3E`
+- C. `Compilation fails`
+- D. `P6E`
 
 ---
 
@@ -697,42 +696,41 @@ class Test {
 
 ## OCP25-J03-035
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{A(int x){System.out.print(x);}}
-    static class B extends A{B(){super(4);System.out.print("B");}}
-    public static void main(String[] args) {
-        new B();
-    }
+record R(int a,int b){R{if(a>b){int t=a;a=b;b=t;}b+=a;}}
+public static void main(String[] args){
+var r=new R(5,2);System.out.print(r.a()+":"+r.b()+":"+r.equals(new R(2,5)));
+}
 }
 ```
 
-- A. `B4`
-- B. `4`
-- C. `Compilation fails`
-- D. `4B`
+- A. `2:7:true`
+- B. `5:7:false`
+- C. `2:5:true`
+- D. `Compilation fails`
 
 ---
 
 ## OCP25-J03-036
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{A(){this(2);System.out.print("A");}A(int x){System.out.print(x);}}
-    public static void main(String[] args) {
-        new A();
-    }
+record R(int n){R{n=Math.abs(n);}R(){this(-4);}}
+public static void main(String[] args){
+var a=new R();var b=new R(-4);System.out.print(a.n()+":"+a.equals(b)+":"+(a==b));
+}
 }
 ```
 
-- A. `A2`
-- B. `2`
-- C. `Compilation fails`
-- D. `2A`
+- A. `-4:true:false`
+- B. `4:true:false`
+- C. `4:false:false`
+- D. `4:true:true`
 
 ---
 
@@ -778,21 +776,21 @@ class Test {
 
 ## OCP25-J03-039
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{static A make(){return new A();}private A(){System.out.print("A");}}
-    public static void main(String[] args) {
-        A.make();
-    }
+int n=5;record R(Test t,int k){int sum(){return t.n+k;}}
+public static void main(String[] args){
+var t=new Test();var r=new R(t,2);t.n=8;System.out.print(r.sum()+":"+r.k());
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `NullPointerException`
-- C. `A`
-- D. `No output`
+- A. `7:2`
+- B. `10:8`
+- C. `10:2`
+- D. `Compilation fails`
 
 ---
 
@@ -878,21 +876,21 @@ class Test {
 
 ## OCP25-J03-044
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 class Test {
-    static class A{A(int... n){System.out.print(n.length);}}
-    public static void main(String[] args) {
-        new A();
-    }
+enum E{A(2){int f(){return n*3;}},B(4);final int n;E(int n){this.n=n;}int f(){return n+1;}}
+public static void main(String[] args){
+System.out.print(E.A.f()+":"+E.B.f()+":"+(E.A.getDeclaringClass()==E.B.getDeclaringClass()));
+}
 }
 ```
 
-- A. `NullPointerException`
-- B. `0`
-- C. `1`
-- D. `Compilation fails`
+- A. `3:5:true`
+- B. `6:5:false`
+- C. `Compilation fails`
+- D. `6:5:true`
 
 ---
 
