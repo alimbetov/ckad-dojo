@@ -43,9 +43,14 @@ for case in cases:
             else:
                 ok = actual == expected and run.returncode == 0
             details = repr(actual) + " exit=" + str(run.returncode) + (" " + run.stderr.splitlines()[0] if run.stderr else "")
-        results.append({"id": case["id"], "pass": ok, "details": details})
+        results.append({"id": case["id"], "questionId": case["questionId"], "pass": ok, "details": details})
         print(case["id"], "PASS" if ok else "FAIL", details, flush=True)
-report = {"jdk": version, "total": len(results), "passed": sum(x["pass"] for x in results), "cases": results}
+groups = {}
+for item in results:
+    groups.setdefault(item["questionId"], []).append(item["pass"])
+report = {"jdk": version, "total": len(results), "passed": sum(x["pass"] for x in results), "question_total": len(groups), "question_passed": sum(all(v) for v in groups.values()), "cases": results}
+if len(groups) != 80:
+    sys.exit("Incomplete J01 question coverage")
 (root / "j01-qualification-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 print(f'{report["passed"]}/{report["total"]} passed')
 sys.exit(0 if report["passed"] == report["total"] else 1)

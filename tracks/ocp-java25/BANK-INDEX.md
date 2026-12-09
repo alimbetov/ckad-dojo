@@ -19,3 +19,5 @@
 Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 80 canonical bank items.
 
 Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; independent review and full runtime qualification pending. All targets provisional pending official objectives.
+
+J01 qualification manifest covers 80 question IDs / 106 executable cases; evidence remains pending until JDK 25 workflow succeeds. Spec-only assertions require review independently of runtime.
