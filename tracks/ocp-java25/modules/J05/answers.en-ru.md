@@ -262,7 +262,7 @@ Generics инвариантны: Integer extends Number не означает Li
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Erasure and overloads · **Difficulty:** L4 · **Reference:** JLS 4.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6)
+**Topic:** Erasure and overloads · **Difficulty:** L3 · **Reference:** JLS 4.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6)
 
 ### Explanation (English)
 Both signatures erase to f(List); return or type arguments cannot distinguish them. A and D presume overload resolution; C postpones the name clash to runtime.

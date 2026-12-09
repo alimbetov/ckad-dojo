@@ -331,7 +331,7 @@ CRLF — один разделитель. Следующий LF завершае
 
 **Correct answer: A — a:[b, c]**
 
-**Topic:** Reader and terminal stream consumption · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
+**Topic:** Reader and terminal stream consumption · **Difficulty:** L3 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
 
 ### Explanation (English)
 The first readLine consumes a. The stream starts at the remaining reader position and toList drains b and c. No assumption about post-stream reader position is needed.

@@ -67,3 +67,7 @@ J07–J09 expanded exact SHA `386484deabc46b8e205a0a414f4b3f9ebfcf9406`: all 18 
 
 ## R4 completed author-review scope
 1000/1000 author-reviewed in 12 module registers, 2000 EN/RU sections revised or augmented, 329 distractors replaced, 1085 retained manifest entries. See [QUALITY-R4 register](../../docs/QUALITY-R4-REGISTER.md). Independent acceptance 0/1000, detailed official scope and exact-SHA CI pending, reserve 0/250, readiness NO-GO.
+
+## R5.4 candidate
+
+Prior exact SHA `335dfcef94c82b7db56a863f88547580d92a5264`: 13 push and 13 pull-request workflow runs reported success (all J01–J12 and simulator). Historical evidence only; R5.4 successor checks require separate acceptance. The earlier runtime column is a historical snapshot. See [R5.4 register](../../docs/QUALITY-R5.4-REGISTER.md). Mock reserve remains 0/250; readiness NO-GO.

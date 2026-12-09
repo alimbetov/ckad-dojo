@@ -70,7 +70,7 @@ A single addition targets March directly; March has a day 31. The original chain
 
 **Correct answer: B — 2024-03-01:2024-03-01:2024-01-31**
 
-**Topic:** Calendar arithmetic · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
+**Topic:** Calendar arithmetic · **Difficulty:** L3 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
 
 ### Explanation (English)
 Both chains reach March 1: the first via February 29, the second via February 1. d is immutable.
@@ -302,7 +302,7 @@ Period содержит 1 год, 14 месяцев и 3 дня. Всего 26 �
 
 **Correct answer: D — P2Y2M:2026-03-31:2026-03-31**
 
-**Topic:** Period normalization · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html)
+**Topic:** Period normalization · **Difficulty:** L3 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html)
 
 ### Explanation (English)
 26 months normalize to 2 years and 2 months. Both additions reach March 2026; no intermediate invalid day occurs.

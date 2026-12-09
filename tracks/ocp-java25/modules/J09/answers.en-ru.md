@@ -35,8 +35,12 @@ The factory builds a virtual thread and leaves it unstarted. getState() asks abo
 ### Explanation (English)
 The write before start happens-before the child reads x. All child actions happen-before successful join returns, so the parent sees y=8 even without volatile. B ignores both edges, C prints the wrong variable, D invents a volatile requirement.
 
+Change x from 7 to 10. The write precedes start, the worker stores 11, and join publishes that result to the main thread. Output: 11.
+
 ### Пояснение (Русский)
 Запись до start happens-before чтению x в дочернем потоке. Все его действия happens-before успешному возврату join, поэтому родитель видит y=8 без volatile. B игнорирует обе связи, C выводит не ту переменную, D ошибочно требует volatile.
+
+Замени x=7 на x=10. Запись предшествует start; рабочий поток вычисляет 11, успешный join гарантирует видимость записи в y. Вывод: 11.
 
 **Verification expectation:** "8"; normal completion.
 
@@ -606,7 +610,7 @@ Both reads occur before either write, because the latch cannot open until both s
 
 **Correct answer: D — 2**
 
-**Topic:** Atomic read-modify-write · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+**Topic:** Atomic read-modify-write · **Difficulty:** L3 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
 incrementAndGet is one atomic read-modify-write, unlike a separated read and write. Both calls finish before the joins return. A ignores updates, B assumes a lost update, C assumes atomic operations may overlap destructively.

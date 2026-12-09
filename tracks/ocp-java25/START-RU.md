@@ -18,14 +18,14 @@
 | J04 · Выбор поля и вызов метода | [002](modules/J04/questions.en.md#ocp25-j04-002) | `a.f()` → `((A)a).f()` | [Проверить](modules/J04/answers.en-ru.md#ocp25-j04-002) |
 | J05 · Что можно положить в список и прочитать из него | [045](modules/J05/questions.en.md#ocp25-j05-045) | `a.add(2.5);` → `a.add(2);System.out.print(a.size());` | [Проверить](modules/J05/answers.en-ru.md#ocp25-j05-045) |
 | J05 · Что можно положить в список и прочитать из него | [046](modules/J05/questions.en.md#ocp25-j05-046) | `Integer n=a.get(0);` → `Object n=a.get(0);System.out.print(n);` | [Проверить](modules/J05/answers.en-ru.md#ocp25-j05-046) |
-| J06 · Свёртка пустого потока | [065](modules/J06/questions.en.md#ocp25-j06-065) | `Stream.<Integer>empty()` → `Stream.of(0)` | [Проверить](modules/J06/answers.en-ru.md#ocp25-j06-065) |
+| J06 · Ассоциативность и нейтральный элемент | [065](modules/J06/questions.en.md#ocp25-j06-065) | `(x,y)->x-y` → `(x,y)->x+y` | [Проверить](modules/J06/answers.en-ru.md#ocp25-j06-065) |
 | J06 · Свёртка пустого потока | [066](modules/J06/questions.en.md#ocp25-j06-066) | `Stream.of(1,2,3)` → `Stream.<Integer>empty()` | [Проверить](modules/J06/answers.en-ru.md#ocp25-j06-066) |
 | J07 · Кто обрабатывает исключение при закрытии | [055](modules/J07/questions.en.md#ocp25-j07-055) | `try(S s=new S()){}` → `try(S s=new S()){System.out.print("T");}` | [Проверить](modules/J07/answers.en-ru.md#ocp25-j07-055) |
 | J07 · Кто обрабатывает исключение при закрытии | [056](modules/J07/questions.en.md#ocp25-j07-056) | `AutoCloseable s=new S()` → `var s=new S()` | [Проверить](modules/J07/answers.en-ru.md#ocp25-j07-056) |
 | J08 · Как меняется дата на границе месяца | [002](modules/J08/questions.en.md#ocp25-j08-002) | `LocalDate.of(2023,1,31)` → `LocalDate.of(2024,1,31)` | [Проверить](modules/J08/answers.en-ru.md#ocp25-j08-002) |
 | J08 · Как меняется дата на границе месяца | [003](modules/J08/questions.en.md#ocp25-j08-003) | `.plusMonths(1).plusMonths(1)` → `.plusMonths(2)` | [Проверить](modules/J08/answers.en-ru.md#ocp25-j08-003) |
 | J09 · Создание и завершение потока | [001](modules/J09/questions.en.md#ocp25-j09-001) | `Thread t=new Thread(()->{})` → `Thread t=Thread.ofVirtual().unstarted(()->{})` | [Проверить](modules/J09/answers.en-ru.md#ocp25-j09-001) |
-| J09 · Создание и завершение потока | [002](modules/J09/questions.en.md#ocp25-j09-002) | `t.join();System.out.print(t.getState());` → `t.join();System.out.print(t.isAlive());` | [Проверить](modules/J09/answers.en-ru.md#ocp25-j09-002) |
+| J09 · Публикация через start и join | [002](modules/J09/questions.en.md#ocp25-j09-002) | `x=7;` → `x=10;` | [Проверить](modules/J09/answers.en-ru.md#ocp25-j09-002) |
 | J10 · Что возвращает read() | [001](modules/J10/questions.en.md#ocp25-j10-001) | `new byte[]{-1,0,127}` → `new byte[]{-128,0,127}` | [Проверить](modules/J10/answers.en-ru.md#ocp25-j10-001) |
 | J10 · Что возвращает read() | [002](modules/J10/questions.en.md#ocp25-j10-002) | `new byte[5]` → `new byte[1]` | [Проверить](modules/J10/answers.en-ru.md#ocp25-j10-002) |
 | J11 · Доступ между модулями | [001](modules/J11/questions.en.md#ocp25-j11-001) | `exports p;` → `exports p to app;` | [Проверить](modules/J11/answers.en-ru.md#ocp25-j11-001) |

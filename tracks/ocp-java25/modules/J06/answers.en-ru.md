@@ -1030,13 +1030,17 @@ groupingByConcurrent — concurrent и unordered; groupingBy не concurrent. A 
 
 **Correct answer: A — 3:7:-3**
 
-**Topic:** Reduction associativity and identity · **Difficulty:** L5 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html#reduce(T,java.util.function.BinaryOperator))
+**Topic:** Reduction associativity and identity · **Difficulty:** L3 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html#reduce(T,java.util.function.BinaryOperator))
 
 ### Explanation (English)
 Subtraction is nonassociative: (8-3)-2=3, 8-(3-2)=7. Also 0 is not a left identity, since 0-3=-3. This direct witness disproves the parallel-reduction contract without assuming a partition. B/C assume associativity; D rejects valid lambda syntax.
 
+Try replacing subtraction with addition. Both parenthesizations give 13; the identity test gives 3. Output: 13:13:3. Integer addition is associative and zero is its identity.
+
 ### Пояснение (Русский)
 Вычитание неассоциативно: (8-3)-2=3, 8-(3-2)=7. Ноль также не левый identity: 0-3=-3. Прямой контрпример опровергает контракт parallel reduction без предположений о разбиении. B/C предполагают ассоциативность; D отвергает lambda.
+
+Замени вычитание сложением. (8+3)+2=13 и 8+(3+2)=13; 0+3=3. Вывод: 13:13:3. Сложение int ассоциативно, ноль — нейтральный элемент.
 
 **Verification expectation:** "3:7:-3"; normal completion.
 
