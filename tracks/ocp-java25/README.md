@@ -16,9 +16,9 @@ Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-profes
 | [J09](modules/J09/README.md) | Concurrency, executors, virtual threads, synchronization | 90 | Authored (90/90); historical base CI GREEN; expanded successor pending |
 | [J10](modules/J10/README.md) | I/O, NIO.2, serialization where applicable | 70 | Authored (70/70); CI pending |
 | [J11](modules/J11/README.md) | Modules, services, packaging; JDBC if in current objectives | 70 | Authored (70/70); CI pending |
-| J12 | Java 21–25 delta and combined mocks | 80 | Planned |
+| [J12](modules/J12/README.md) | Java 21–25 delta and combined mocks | 80 | Authored (80/80); CI pending |
 
-See [bank index](BANK-INDEX.md) for historical evidence and authored counts: 780/1000 questions; 850/865 scenario evidence on the historical base. J10–J12 and the 250 unseen mock items remain planned. First reconcile each row against Oracle objectives.
+See [bank index](BANK-INDEX.md) for historical evidence and authored counts: 1000/1000 authored questions; 850 historical base cases passed. J10–J12 CI and expanded J07–J09 evidence remain pending; 250 unseen mock items remain planned. First reconcile each row against Oracle objectives.
 
 ## Java 21 → 25
 Read JDK release notes and classify features as final/preview/incubator. Practice final features: module import declarations, compact source files and instance main methods, flexible constructor bodies, stream gatherers. Compare with Java 21 records, pattern matching for switch, record patterns, virtual threads, sequenced collections. Do not assume a feature is an exam topic simply because it is in JDK 25.

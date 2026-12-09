@@ -13,10 +13,10 @@
 | [J09](modules/J09/README.md) | Concurrency and virtual threads | 90 | 90 | 90 |
 | [J10](modules/J10/README.md) | I/O and NIO.2 | 70 | 70 | 0 |
 | [J11](modules/J11/README.md) | Modules, services, packaging, JDBC API | 70 | 70 | 0 |
-| J12 | Java 21–25 delta and mixed questions | 80 | 0 | 0 |
-| Total | | 1000 | 920 | 780 |
+| [J12](modules/J12/README.md) | Java 21–25 delta and mixed questions | 80 | 80 | 0 |
+| Total | | 1000 | 1000 | 780 |
 
-Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 920 canonical bank items.
+Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 1000 canonical bank items.
 
 Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; historical exact-SHA JDK25 CI GREEN; independent review pending. All targets provisional pending official objectives.
 
@@ -56,3 +56,5 @@ Exact SHA `ed3314342970846b110ef9da3317158d51633998`: all 18 workflow runs compl
 J10 authored 70/70; isolated working directory per scenario; CI pending.
 
 J11 authored 70/70; real multi-file compilation, launches and tool probes; JDBC API only. CI pending.
+
+J12 authored 80/80. Canonical authored target 1000/1000 reached; J10–J12 runtime qualification and independent methodical review pending. Mock reserve remains 0/250.
