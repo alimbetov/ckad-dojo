@@ -57,8 +57,16 @@ The added directive makes package p accessible to app at compile time. The exist
 ### Explanation (English)
 lib exports p, but app has no requires lib; app cannot read lib. C is correct. A predicts runtime before successful compilation; B assumes classpath semantics despite module-source-path; D confuses an export with a read edge. Add requires lib to app.
 
+Transfer exercise: `src/app/module-info.java: module app {} → module app {requires lib;}`. Predict compilation and execution first.
+
+Readability is required in addition to exports.
+
 ### Пояснение (Русский)
 lib экспортирует p, но app не объявляет requires lib и не читает lib. C верно. A предсказывает runtime до успешной компиляции; B применяет classpath вопреки module-source-path; D путает экспорт с read edge. Добавьте requires lib в app.
+
+Практика: `src/app/module-info.java: module app {} → module app {requires lib;}`. Сначала предскажи компиляцию и выполнение.
+
+Кроме exports требуется читаемость модуля.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -265,8 +273,16 @@ The tested direction is lib→app, while requires establishes app→lib. Exports
 ### Explanation (English)
 Although p is exported and readable, Api lacks public access. The package-private class cannot be referenced from package a. B correct; C,D assume the export replaces Java access modifiers; A ignores module compilation.
 
+Transfer exercise: `src/lib/p/Api.java: package p; class Api → package p; public class Api`. Predict compilation and execution first.
+
+Exporting a package does not make a package-private class public.
+
 ### Пояснение (Русский)
 Хотя p экспортирован и читаем, Api не public. Package-private класс недоступен из пакета a. B верно; C,D предполагают, что экспорт заменяет Java access modifiers; A игнорирует модульную компиляцию.
+
+Практика: `src/lib/p/Api.java: package p; class Api → package p; public class Api`. Сначала предскажи компиляцию и выполнение.
+
+Экспорт пакета не делает package-private класс публичным.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -281,8 +297,16 @@ Although p is exported and readable, Api lacks public access. The package-privat
 ### Explanation (English)
 Api itself is public and accessible, but f has package access. app's package a is different from p, so the call is rejected. A correct; B,C incorrectly treat a public class as making all members public; D assumes module declarations are ignored.
 
+Transfer exercise: `src/lib/p/Api.java: static int f() → public static int f()`. Predict compilation and execution first.
+
+The member itself must be accessible.
+
 ### Пояснение (Русский)
 Api public и доступен, но f имеет package access. Пакет a отличается от p, вызов отклоняется. A верно; B,C ошибочно считают все члены public-класса публичными; D предполагает игнорирование descriptor.
+
+Практика: `src/lib/p/Api.java: static int f() → public static int f()`. Сначала предскажи компиляцию и выполнение.
+
+Сам член класса должен быть доступен.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -345,8 +369,16 @@ Descriptor принадлежит app, поскольку Main определё�
 ### Explanation (English)
 exports p to app is a qualified export and app requires lib. B,E true. A incorrectly grants every module access; C omits the separate readability condition; D confuses export with package-private visibility. Public Api remains required.
 
+Transfer exercise: `src/lib/module-info.java: exports p to app; → exports p to other;`. Predict compilation and execution first.
+
+Qualified exports must name the actual consumer.
+
 ### Пояснение (Русский)
 exports p to app — qualified export, app требует lib. B,E верны. A ошибочно открывает доступ всем модулям; C исключает отдельное readability; D путает export с package-private. Public Api по-прежнему необходим.
+
+Практика: `src/lib/module-info.java: exports p to app; → exports p to other;`. Сначала предскажи компиляцию и выполнение.
+
+Квалифицированный exports должен указывать фактического потребителя.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -377,8 +409,16 @@ lib экспортирует p только other, не app. Qualified target м
 ### Explanation (English)
 opens p authorizes reflective access, not ordinary source access to p.Api. app reads lib but the package is not exported. C correct; A,D wrongly assume opens suffices for compilation; B ignores the descriptor. Use exports p for ordinary API access.
 
+Transfer exercise: `src/lib/module-info.java: opens p; → exports p;`. Predict compilation and execution first.
+
+opens permits deep reflection, not ordinary compile-time access; exports permits access to public API.
+
 ### Пояснение (Русский)
 opens p разрешает reflection, не обычный доступ из исходника к p.Api. app читает lib, но пакет не экспортирован. C верно; A,D ошибочно считают opens достаточным для компиляции; B игнорирует descriptor. Для обычного API нужен exports p.
+
+Практика: `src/lib/module-info.java: opens p; → exports p;`. Сначала предскажи компиляцию и выполнение.
+
+opens разрешает глубокую рефлексию, а не обычный доступ при компиляции; exports открывает публичный API.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -425,8 +465,16 @@ The open modifier already opens all packages. An explicit opens directive inside
 ### Explanation (English)
 Class.forName locates Api and getDeclaredField finds private n. The module exports p but does not open it to app. trySetAccessible returns false rather than granting private access. B,C,E true; A,D wrongly infer deep reflection from public exports. setAccessible(true) would fail with InaccessibleObjectException here.
 
+Transfer exercise: `src/lib/module-info.java: exports p; → exports p; opens p to app;`. Predict compilation and execution first.
+
+Export alone does not authorize private reflection; a qualified opens does.
+
 ### Пояснение (Русский)
 Class.forName находит Api, getDeclaredField — private n. Модуль экспортирует p, но не открывает его app. trySetAccessible возвращает false вместо private-доступа. B,C,E верны; A,D ошибочно выводят deep reflection из public exports. setAccessible(true) здесь привёл бы к InaccessibleObjectException.
+
+Практика: `src/lib/module-info.java: exports p; → exports p; opens p to app;`. Сначала предскажи компиляцию и выполнение.
+
+Одного exports недостаточно для доступа к private через рефлексию; qualified opens разрешает его.
 
 **Verification expectation:** javac: zero exit; java: stdout "false".
 
@@ -457,8 +505,16 @@ app читает lib; Class.forName и getDeclaredField находят клас�
 ### Explanation (English)
 opens p to app specifically authorizes app to perform deep reflection. The target field is private, but trySetAccessible succeeds under this opening. A incorrectly expects false; C,D confuse ordinary accessibility or module resolution with the reflection setup.
 
+Transfer exercise: `src/lib/module-info.java: opens p to app; → opens p to other;`. Predict compilation and execution first.
+
+The actual reflective caller must be included in qualified opens.
+
 ### Пояснение (Русский)
 opens p to app разрешает deep reflection именно app. Поле private, но trySetAccessible успешен благодаря opens. A ошибочно ожидает false; C,D путают обычную доступность или resolution с настройкой reflection.
+
+Практика: `src/lib/module-info.java: opens p to app; → opens p to other;`. Сначала предскажи компиляцию и выполнение.
+
+Фактический вызывающий модуль должен быть указан в qualified opens.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -505,8 +561,16 @@ Open module открывает все пакеты для deep reflection. app �
 ### Explanation (English)
 app reads mid, mid reads lib, but mid's ordinary requires lib is not transitive. app directly names p.Api without readability of lib. C correct; A,D assume readability automatically propagates along any dependency; B cannot repair a compile-time error with runtime access alone.
 
+Transfer exercise: `src/mid/module-info.java: requires lib; → requires transitive lib;`. Predict compilation and execution first.
+
+Transitive readability exposes lib to modules requiring mid, subject to exports.
+
 ### Пояснение (Русский)
 app читает mid, mid читает lib, но обычный requires lib у mid не transitive. app прямо именует p.Api без readability lib. C верно; A,D считают readability автоматически распространяемым по любой цепочке; B не может исправить compile-time ошибку только runtime-доступом.
+
+Практика: `src/mid/module-info.java: requires lib; → requires transitive lib;`. Сначала предскажи компиляцию и выполнение.
+
+Транзитивная читаемость предоставляет lib модулям, требующим mid, с учётом exports.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -521,8 +585,16 @@ app читает mid, mid читает lib, но обычный requires lib у 
 ### Explanation (English)
 mid requires transitive lib, so app reading mid also reads lib; lib exports p. A,D true. B confuses exporting q with propagating readability; C ignores the modular build; E incorrectly requires an extra direct edge.
 
+Transfer exercise: `src/mid/module-info.java: requires transitive lib; → requires lib;`. Predict compilation and execution first.
+
+An ordinary requires does not propagate readability.
+
 ### Пояснение (Русский)
 mid требует transitive lib, поэтому app, читающий mid, также читает lib; lib экспортирует p. A,D верны. B путает экспорт q с передачей readability; C игнорирует модульную сборку; E ошибочно требует дополнительный прямой edge.
+
+Практика: `src/mid/module-info.java: requires transitive lib; → requires lib;`. Сначала предскажи компиляцию и выполнение.
+
+Обычный requires не передаёт читаемость дальше.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -585,8 +657,16 @@ requires static lib само по себе не разрешает lib в boot l
 ### Explanation (English)
 app reads api and declares uses api.S. provider reads api and declares provides api.S with impl.Provider; service binding discovers it without app requiring provider directly. B,C,E true; A,D falsely demand an exported implementation or direct dependency. The service method returns 7.
 
+Transfer exercise: `src/app/module-info.java: uses api.S; → `. Predict compilation and execution first.
+
+A named consumer must declare uses; ServiceLoader rejects the call at runtime.
+
 ### Пояснение (Русский)
 app читает api и объявляет uses api.S. provider читает api и объявляет provides api.S with impl.Provider; service binding обнаруживает его без прямого requires provider. B,C,E верны; A,D ошибочно требуют экспорт реализации или прямую зависимость. Метод сервиса возвращает 7.
+
+Практика: `src/app/module-info.java: uses api.S; → `. Сначала предскажи компиляцию и выполнение.
+
+Именованный потребитель обязан объявить uses; ServiceLoader отклоняет вызов во время выполнения.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -617,8 +697,16 @@ Consumer читает api, но не имеет uses api.S. Исходник к�
 ### Explanation (English)
 provider has no provides directive; no other provider exists in this isolated module setup. ServiceLoader.findFirst is empty and isEmpty returns true. A rejects a legal descriptor; B incorrectly expects a nonempty result; C confuses service registration with package export.
 
+Transfer exercise: `src/provider/module-info.java: requires api; → requires api; provides api.S with impl.Provider;`. Predict compilation and execution first.
+
+Registration makes the service available; the Optional is no longer empty.
+
 ### Пояснение (Русский)
 provider не имеет provides; других provider в изолированном примере нет. ServiceLoader.findFirst пуст, isEmpty=true. A отклоняет допустимый descriptor; B ошибочно ожидает непустой результат; C путает регистрацию сервиса с экспортом пакета.
+
+Практика: `src/provider/module-info.java: requires api; → requires api; provides api.S with impl.Provider;`. Сначала предскажи компиляцию и выполнение.
+
+Регистрация делает сервис доступным; Optional перестаёт быть пустым.
 
 **Verification expectation:** javac: zero exit; java: stdout "true".
 
@@ -633,8 +721,16 @@ provider не имеет provides; других provider в изолирован
 ### Explanation (English)
 impl.Provider implements S but has only a private constructor and no eligible provider() method. The provides declaration requires a valid public provider constructor or provider method, so C is correct. A,D assume javac repairs or accepts the invalid declaration; B defers the source restriction to runtime.
 
+Transfer exercise: `src/provider/impl/Provider.java: private Provider() → public Provider()`. Predict compilation and execution first.
+
+A constructor-based provider needs a public no-argument constructor.
+
 ### Пояснение (Русский)
 impl.Provider реализует S, но имеет только private-конструктор без подходящего provider(). Provides требует допустимый public provider constructor или provider method, C верно. A,D предполагают исправление или принятие javac; B откладывает ограничение до runtime.
+
+Практика: `src/provider/impl/Provider.java: private Provider() → public Provider()`. Сначала предскажи компиляцию и выполнение.
+
+Поставщику на основе конструктора нужен public конструктор без аргументов.
 
 **Verification expectation:** javac: nonzero exit.
 
@@ -665,8 +761,16 @@ Provider имеет public-конструктор, но не реализует 
 ### Explanation (English)
 An explicit named module can provide a public static no-arg provider() returning api.S even if the provider class itself does not implement S or expose a public constructor. The returned lambda implements n and yields 8. A correct; B overlooks provider-method rules; C changes the lambda result; D incorrectly requires exports impl.
 
+Transfer exercise: `src/provider/impl/Provider.java: public static api.S provider() → public api.S provider()`. Predict compilation and execution first.
+
+A provider factory must be public static; this class neither implements the service nor has an eligible constructor.
+
 ### Пояснение (Русский)
 Explicit named module может иметь public static provider() без аргументов, возвращающий api.S, даже если класс provider не реализует S и не имеет public-конструктора. Возвращённая lambda реализует n и даёт 8. A верно; B игнорирует provider method; C меняет результат lambda; D ошибочно требует exports impl.
+
+Практика: `src/provider/impl/Provider.java: public static api.S provider() → public api.S provider()`. Сначала предскажи компиляцию и выполнение.
+
+Фабрика provider должна быть public static; данный класс не реализует сервис и не имеет подходящего конструктора.
 
 **Verification expectation:** javac: zero exit; java: stdout "8".
 
@@ -697,8 +801,16 @@ The method provider() returns String, not a type assignable to api.S. B,D true: 
 ### Explanation (English)
 The descriptor lists two valid providers in one provides directive. ServiceLoader.stream counts provider entries, not method results; count is 2 without relying on order. A assumes no discovery; B requires an unnecessary export; D incorrectly rejects multiple providers in a single directive.
 
+Transfer exercise: `src/provider/module-info.java: impl.Provider, impl.Other → impl.Provider`. Predict compilation and execution first.
+
+Only declared providers are discovered in this named module.
+
 ### Пояснение (Русский)
 Descriptor перечисляет два допустимых provider в одной provides. ServiceLoader.stream считает записи provider, не результаты методов; count=2 без предположения о порядке. A предполагает отсутствие discovery; B требует лишний экспорт; D отклоняет нескольких provider в одной директиве.
+
+Практика: `src/provider/module-info.java: impl.Provider, impl.Other → impl.Provider`. Сначала предскажи компиляцию и выполнение.
+
+В именованном модуле обнаруживаются только объявленные providers.
 
 **Verification expectation:** javac: zero exit; java: stdout "2".
 
@@ -905,8 +1017,16 @@ The compiled lib module contains module-info.class; jar packages it into lib.jar
 ### Explanation (English)
 A nonmodular JAR on the module path can acquire an automatic module descriptor and name; on the classpath its classes belong to an unnamed module. B,E true; A conflates automatic and explicit modules; C confuses launch manifest with module metadata; D wrongly treats describe-module as execution.
 
+Transfer exercise: `add main printing isNamed and isAutomatic; run the same JAR on module path and class path`. Predict compilation and execution first.
+
+Module path gives the automatic named module sample.lib; class path gives the unnamed module.
+
 ### Пояснение (Русский)
 Nonmodular JAR на module path может получить automatic module descriptor и имя; на classpath классы относятся к unnamed module. B,E верны; A смешивает automatic и explicit modules; C путает manifest запуска с метаданными модуля; D считает describe-module запуском.
+
+Практика: `add main printing isNamed and isAutomatic; run the same JAR on module path and class path`. Сначала предскажи компиляцию и выполнение.
+
+На module path JAR становится automatic named module sample.lib; на class path относится к unnamed module.
 
 **Verification expectation:** javac: zero exit; jar: zero exit; jar: contains "automatic".
 

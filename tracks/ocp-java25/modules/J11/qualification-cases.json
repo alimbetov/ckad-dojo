@@ -2451,5 +2451,575 @@
         "stderrContains": "SQLException"
       }
     ]
+  },
+  {
+    "id": "OCP25-J11-003-PAIR-R45",
+    "questionId": "OCP25-J11-003",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-016-PAIR-R45",
+    "questionId": "OCP25-J11-016",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-017-PAIR-R45",
+    "questionId": "OCP25-J11-017",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-021-PAIR-R45",
+    "questionId": "OCP25-J11-021",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p to other;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-023-PAIR-R45",
+    "questionId": "OCP25-J11-023",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-026-PAIR-R45",
+    "questionId": "OCP25-J11-026",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p; opens p to app;}",
+      "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "true",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-028-PAIR-R45",
+    "questionId": "OCP25-J11-028",
+    "files": {
+      "src/lib/module-info.java": "module lib {opens p to other;}",
+      "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+      "src/app/module-info.java": "module app {requires lib;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "false",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-031-PAIR-R45",
+    "questionId": "OCP25-J11-031",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires mid;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+      "src/mid/module-info.java": "module mid {requires transitive lib; exports q;}",
+      "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,mid,lib"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-032-PAIR-R45",
+    "questionId": "OCP25-J11-032",
+    "files": {
+      "src/lib/module-info.java": "module lib {exports p;}",
+      "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+      "src/app/module-info.java": "module app {requires mid;}",
+      "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+      "src/mid/module-info.java": "module mid {requires lib; exports q;}",
+      "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,mid,lib"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-036-PAIR-R45",
+    "questionId": "OCP25-J11-036",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; }",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": null,
+        "fail": true,
+        "stderrContains": "ServiceConfigurationError"
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-038-PAIR-R45",
+    "questionId": "OCP25-J11-038",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().isEmpty());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "false",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-039-PAIR-R45",
+    "questionId": "OCP25-J11-039",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){}public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "7",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-041-PAIR-R45",
+    "questionId": "OCP25-J11-041",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider {private Provider(){} public api.S provider(){return ()->8;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": true
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-043-PAIR-R45",
+    "questionId": "OCP25-J11-043",
+    "files": {
+      "src/api/module-info.java": "module api {exports api;}",
+      "src/api/api/S.java": "package api; public interface S {int n();}",
+      "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+      "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+      "src/app/module-info.java": "module app {requires api; uses api.S;}",
+      "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().count());}}",
+      "src/provider/impl/Other.java": "package impl; public class Other implements api.S {public int n(){return 8;}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "--module-source-path",
+          "src",
+          "-d",
+          "out",
+          "-m",
+          "app,api,provider"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "out",
+          "-m",
+          "app/a.Main"
+        ],
+        "stdout": "1",
+        "fail": false
+      }
+    ]
+  },
+  {
+    "id": "OCP25-J11-056-PAIR-R45",
+    "questionId": "OCP25-J11-056",
+    "files": {
+      "p/A.java": "package p; public class A {public static void main(String[] args){var m=A.class.getModule();System.out.print(m.isNamed()+\":\"+(m.getDescriptor()!=null&&m.getDescriptor().isAutomatic()));}}"
+    },
+    "steps": [
+      {
+        "argv": [
+          "javac",
+          "--release",
+          "25",
+          "-d",
+          "out",
+          "p/A.java"
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "jar",
+          "--create",
+          "--file",
+          "sample-lib-1.0.jar",
+          "-C",
+          "out",
+          "."
+        ],
+        "stdout": null,
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "--module-path",
+          "sample-lib-1.0.jar",
+          "-m",
+          "sample.lib/p.A"
+        ],
+        "stdout": "true:true",
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "sample-lib-1.0.jar",
+          "p.A"
+        ],
+        "stdout": "false:false",
+        "fail": false
+      }
+    ]
   }
 ]

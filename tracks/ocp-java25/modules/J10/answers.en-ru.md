@@ -497,8 +497,12 @@ Bad.write выбрасывает IOException, но PrintWriter фиксируе�
 ### Explanation (English)
 writeInt stores four bytes and writeBoolean one byte; the resulting size is five. C counts values rather than bytes; D incorrectly assumes both values occupy four bytes; A rejects legal methods.
 
+Additional related object serialization labs (not a mutation of the original question): see [Serialization labs](SERIALIZATION-LABS.md#028). Default serialization preserves ordinary instance fields; transient fields are omitted and restored to default values. An explicit serialVersionUID identifies the class serialization version; it is not a serialized instance field. Static state belongs to the class and is not restored by ordinary object deserialization.
+
 ### Пояснение (Русский)
 writeInt сохраняет четыре байта, writeBoolean — один; размер пять. C считает значения вместо байтов; D считает оба значения четырёхбайтовыми; A отклоняет методы.
+
+Связанные практические задачи по сериализации (не изменение исходного вопроса): [лабораторные примеры](SERIALIZATION-LABS.md#028). Обычное поле экземпляра сохраняется, transient не записывается и после чтения получает значение по умолчанию. Явный serialVersionUID задаёт версию сериализуемого класса, а не поле состояния экземпляра. Статическое состояние принадлежит классу и не восстанавливается при обычной десериализации.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -513,8 +517,12 @@ writeInt сохраняет четыре байта, writeBoolean — один; 
 ### Explanation (English)
 258 equals 0x00000102. writeInt emits four bytes most-significant first; readUnsignedByte returns 0,0,1,2. A incorrectly places the nonzero bytes first; D uses little-endian order; B assumes the complete four-byte source is truncated.
 
+Additional related object serialization labs (not a mutation of the original question): see [Serialization labs](SERIALIZATION-LABS.md#029). The nonserializable superclass constructor initializes p; the serializable subclass field n is restored from the stream. A serializable root does not make its nontransient referenced objects serializable. Marking the nonserializable reference transient excludes it from default serialization.
+
 ### Пояснение (Русский)
 258 = 0x00000102. writeInt выдаёт четыре байта начиная со старшего; readUnsignedByte возвращает 0,0,1,2. A неверно ставит ненулевые байты первыми; D использует little-endian; B считает полный четырёхбайтовый источник обрезанным.
+
+Связанные практические задачи по сериализации (не изменение исходного вопроса): [лабораторные примеры](SERIALIZATION-LABS.md#029). Конструктор несериализуемого предка инициализирует p, поле сериализуемого потомка n восстанавливается из потока. Serializable у корня не делает сериализуемыми объекты, на которые ссылаются его обычные поля. transient исключает несериализуемую ссылку из стандартной сериализации.
 
 **Verification expectation:** "0:0:1:2"; normal completion.
 
@@ -533,12 +541,16 @@ Try replacing `new byte[]{1,2}` with `new byte[]{1,2,3,4}`. Predict before runni
 
 readInt needs four bytes; with four it completes normally even if its result is discarded.
 
+Additional related object serialization labs (not a mutation of the original question): see [Serialization labs](SERIALIZATION-LABS.md#030). Without handling or declaring checked IOException and ClassNotFoundException this code cannot compile. ObjectInputStream reads a serialization header during construction; an empty stream cannot supply it.
+
 ### Пояснение (Русский)
 readInt требует четыре байта, доступны только два. Возникает EOFException, не маркер или частичное значение. A применяет EOF от InputStream.read; B декодирует short; C считает игнорирование return подавлением исключения.
 
 Замени `new byte[]{1,2}` на `new byte[]{1,2,3,4}`. Сначала предскажи результат.
 
 readInt требует четыре байта; при наличии четырёх завершается нормально, даже если результат игнорируется.
+
+Связанные практические задачи по сериализации (не изменение исходного вопроса): [лабораторные примеры](SERIALIZATION-LABS.md#030). Без обработки или объявления checked IOException и ClassNotFoundException код не компилируется. ObjectInputStream читает заголовок уже в конструкторе; пустой поток не содержит его.
 
 **Verification expectation:** "" then EOFException.
 

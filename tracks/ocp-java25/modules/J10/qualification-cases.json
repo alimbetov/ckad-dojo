@@ -656,5 +656,61 @@
     "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");try(var w=Files.newBufferedWriter(p,UTF_8,StandardOpenOption.WRITE)){w.write(\"A\");}System.out.print(Files.readString(p));\n}\n}",
     "stdout": "",
     "exception": "NoSuchFileException"
+  },
+  {
+    "id": "OCP25-J10-028-R44A-SER",
+    "questionId": "OCP25-J10-028",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=7;transient int t=9;}\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(new D());}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D d=(D)i.readObject();System.out.print(d.n+\":\"+d.t);}\n}\n}",
+    "stdout": "7:0",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-028-R44A-UID",
+    "questionId": "OCP25-J10-028",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=42L;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(ObjectStreamClass.lookup(D.class).getSerialVersionUID());\n}\n}",
+    "stdout": "42",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-028-R44A-STATIC",
+    "questionId": "OCP25-J10-028",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=7;static int s=8;}\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(new D());}D.s=99;try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D d=(D)i.readObject();System.out.print(d.n+\":\"+D.s);}\n}\n}",
+    "stdout": "7:99",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-029-R44A-PARENT",
+    "questionId": "OCP25-J10-029",
+    "code": "import java.io.*;\nclass Test {\nstatic class P {int p=5;} static class D extends P implements Serializable {private static final long serialVersionUID=1L;int n=7;}\npublic static void main(String[] args) throws Exception {\nD d=new D();d.p=19;var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.p+\":\"+r.n);}\n}\n}",
+    "stdout": "5:7",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-029-R44A-GRAPH",
+    "questionId": "OCP25-J10-029",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;Object x=new Object();}\npublic static void main(String[] args) throws Exception {\ntry(var o=new ObjectOutputStream(new ByteArrayOutputStream())){o.writeObject(new D());}\n}\n}",
+    "stdout": "",
+    "exception": "NotSerializableException"
+  },
+  {
+    "id": "OCP25-J10-029-R44A-TRANSIENT",
+    "questionId": "OCP25-J10-029",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;transient Object x=new Object();}\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(new D());}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){System.out.print(((D)i.readObject()).x==null);}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-030-R44A-CHECKED",
+    "questionId": "OCP25-J10-030",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args)  {\nnew ObjectInputStream(new ByteArrayInputStream(new byte[0])).readObject();\n}\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-030-R44A-HEADER",
+    "questionId": "OCP25-J10-030",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nnew ObjectInputStream(new ByteArrayInputStream(new byte[0]));\n}\n}",
+    "stdout": "",
+    "exception": "EOFException"
   }
 ]
