@@ -87,7 +87,7 @@ def format_java(source,preserve_layout=False):
 # Shared Markdown lexical boundaries. Only explicit markup is interpreted.
 FENCE=re.compile(r"^\x60\x60\x60([A-Za-z0-9_.+-]*)[ \t]*\n([\s\S]*?)\n\x60\x60\x60[ \t]*(?=\n|$)",re.M)
 INLINE=re.compile(r"(?<!\x60)\x60([^\x60\r\n]+)\x60(?!\x60)")
-LINE_SENSITIVE=re.compile(r"\b(?:lines?\s+(?:\d|[A-Z]\b)|line number|line break|line terminator|source line|строк\w*\s+\d)\b",re.I)
+LINE_SENSITIVE=re.compile(r"\b(?:lines?\s+(?:\d+|[A-Z]\b)|line\s*\(\s*\d+\s*\)|line number|line break|line terminator|source line|строк\w*\s+\d+)",re.I)
 LANGS={"java":"java","jshell":"java","sql":"sql","xml":"xml","html":"xml","sh":"shell","bash":"shell","shell":"shell","powershell":"shell","cmd":"shell"}
 JAVA_WORDS=set("""abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null module open opens exports requires transitive to uses provides with record sealed permits var yield when _""".split())
 SQL_WORDS=set("""select from where join inner left right full outer on group by having order asc desc insert into values update set delete create table drop alter distinct union all intersect exists not in null is and or as case when then else end count sum avg min max commit rollback limit offset""".split())

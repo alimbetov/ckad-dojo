@@ -60,7 +60,8 @@ class CodeDisplayTests(unittest.TestCase):
         source="class X {\nint a=1;int b=2;\n}"
         out=format_java(source)
         self.assertEqual(out,"class X {\n    int a = 1;\n    int b = 2;\n}")
-        self.assertEqual(block_presentation(source,"java","What happens at line 2?")[0],source)
+        for context in ("What happens at line 2?","What happens at line 12?","line (10)","строка 12"):
+            self.assertEqual(block_presentation(source,"java",context)[0],source)
     def test_highlight_exact_text_and_numbers(self):
         for lang,source in (("java",'/* a\n b */\nString s="<script>";\n'),("sql","SELECT 'x' FROM t;"),("xml",'<a x="1"/>'),("sh","javac --release 25 Test.java"),("unknown","<x>")):
             self.assertEqual("".join(t for t,_ in segments(source,lang)),source)
