@@ -6,15 +6,13 @@ Authored; runtime and independent review pending. See module guide for sources.
 
 **Correct answer: B — 0:false:null**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L1 · **JLS:** 4.12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5)
 
 ### Explanation (English)
-Fields have default values even without explicit initializers; boolean is false and references null. Locals differ.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Instance fields default to 0, false and null. String concatenation renders null as text. A confuses fields with unassigned locals; C uses the wrong boolean default; D assumes an empty String.
 
 ### Пояснение (Русский)
-Поля получают значения по умолчанию: boolean false, ссылки null. Локальные переменные отличаются.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Поля получают 0, false и null по умолчанию. Конкатенация отображает null текстом. A путает поля с неинициализированными локальными; C неверно задаёт boolean default; D предполагает пустую строку.
 
 **Verification expectation:** "0:false:null"; normal completion.
 
@@ -24,15 +22,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — 2:2**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 8.3.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1)
 
 ### Explanation (English)
-Static n belongs to the class, not each instance. Both constructions increment the same field.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Both constructors increment the same static field, initially 0, to 2. Both qualified reads access it after construction. A assumes historical values; B rejects legal (though discouraged) instance qualification; D assumes separate fields.
 
 ### Пояснение (Русский)
-static n принадлежит классу, не экземплярам. Оба конструктора увеличивают общее поле.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Оба конструктора увеличивают одно static-поле с 0 до 2. Оба чтения после создания обращаются к нему. A предполагает исторические значения; B запрещает допустимую, хотя нежелательную, квалификацию экземпляром; D предполагает отдельные поля.
 
 **Verification expectation:** "2:2"; normal completion.
 
@@ -42,15 +38,13 @@ static n принадлежит классу, не экземплярам. Об�
 
 **Correct answer: D — 2:1**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 8.3.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1)
 
 ### Explanation (English)
-Each instance owns its n; the extra increment affects a only.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Each object owns a separate n, initialized to 0 and incremented once by its constructor. Only a receives another increment. A assumes shared storage; B ignores a.n++; C rejects legal field access.
 
 ### Пояснение (Русский)
-У каждого экземпляра собственное n; дополнительное увеличение касается только a.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Каждый объект имеет отдельное n, изначально 0, конструктор увеличивает его один раз. Только a получает дополнительный инкремент. A предполагает общую память; B игнорирует a.n++; C отвергает допустимый доступ.
 
 **Verification expectation:** "2:1"; normal completion.
 
@@ -60,15 +54,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — 9:4**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 6.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1)
 
 ### Explanation (English)
-Parameter x shadows the field; this.x explicitly denotes the instance field.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Parameter x shadows the field. x++ changes 8 to 9; this.x explicitly reads field 4. A treats both as the same variable; B increments the field rather than parameter; C wrongly forbids shadowing.
 
 ### Пояснение (Русский)
-Параметр x затеняет поле; this.x явно обозначает поле экземпляра.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Параметр x затеняет поле. x++ меняет 8 на 9; this.x явно читает поле 4. A отождествляет переменные; B увеличивает поле вместо параметра; C запрещает допустимое затенение.
 
 **Verification expectation:** "9:4"; normal completion.
 
@@ -78,15 +70,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 6.5.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1)
 
 ### Explanation (English)
-A static method has no current instance; the unqualified instance field access is rejected.
-All runtime outcomes are invalid because compilation fails.
+A static method has no implicit current A instance; unqualified instance field x is illegal. B assumes an object exists; C uses a default instead of a source error; D predicts runtime dereference. Use an explicit A receiver or a nonstatic method.
 
 ### Пояснение (Русский)
-У static-метода нет текущего экземпляра; неквалифицированное обращение к полю запрещено.
-Все варианты результата выполнения неверны: код не компилируется.
+Static-метод не имеет неявного экземпляра A; неквалифицированное instance-поле x недопустимо. B предполагает наличие объекта; C подставляет default вместо ошибки исходника; D предсказывает runtime. Нужен явный receiver A или нестатический метод.
 
 **Verification expectation:** Compilation failure.
 
@@ -96,13 +86,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A, C — The output is 7.; Static lookup uses declared type A.**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 15.12.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.1)
 
 ### Explanation (English)
-A.f is selected statically. The qualifier is evaluated but null is not dereferenced; B/D apply instance rules incorrectly, E invents a restriction.
+a.f() is a static invocation resolved using declared A. The qualifier is evaluated but its reference is discarded; null does not cause dereference. A,C true; B,D assume virtual invocation; E incorrectly bans expression-qualified static calls. Prefer A.f().
 
 ### Пояснение (Русский)
-A.f выбирается статически. Квалификатор вычисляется, но null не разыменовывается; B/D ошибочно применяют instance-правила, E придумывает ограничение.
+a.f() — static-вызов, разрешённый по объявленному A. Квалификатор вычисляется, ссылка отбрасывается; null не разыменовывается. A,C верны; B,D предполагают виртуальный вызов; E запрещает допустимую квалификацию выражением. Предпочтительно A.f().
 
 **Verification expectation:** "7"; normal completion.
 
@@ -112,15 +102,13 @@ A.f выбирается статически. Квалификатор вычи
 
 **Correct answer: C — 7**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 15.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1)
 
 ### Explanation (English)
-Static field access evaluates the qualifier but uses the class field; null does not cause dereference.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Field x is static; the qualifier a is evaluated but its null value is discarded. The shared field contains 7. A assumes instance dereference; B forbids legal syntax; D assumes null resets class state.
 
 ### Пояснение (Русский)
-Обращение к static-полю вычисляет квалификатор, но использует поле класса; null не разыменовывается.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+x — static; квалификатор a вычисляется, его null отбрасывается. Общее поле содержит 7. A предполагает разыменование экземпляра; B запрещает синтаксис; D считает null сбросом состояния класса.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -130,15 +118,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — NullPointerException before any output**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 15.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1)
 
 ### Explanation (English)
-An instance field needs an object; null access throws before print.
-Normal output alternatives are invalid because the uncaught exception prevents normal completion.
+x is an instance field; evaluating a.x requires a nonnull object. a is null, so NPE occurs before print. A assumes a default on a nonexistent object; B confuses runtime and compile time; D assumes access to an uncreated instance.
 
 ### Пояснение (Русский)
-Полю экземпляра нужен объект; обращение через null вызывает исключение до вывода.
-Варианты нормального вывода неверны: неперехваченное исключение препятствует нормальному завершению.
+x — instance field; a.x требует ненулевого объекта. a=null, NPE до print. A предполагает default несуществующего объекта; B путает runtime и компиляцию; D предполагает доступ к несозданному экземпляру.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -148,15 +134,13 @@ Normal output alternatives are invalid because the uncaught exception prevents n
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2)
 
 ### Explanation (English)
-Return type alone cannot distinguish method signatures. Neither declaration can win at runtime.
-All runtime outcomes are invalid because compilation fails.
+Return type is not part of the method signature used for overloading. Both declarations have signature f(), so compilation fails before invocation. A,B assume a return type selects a method; C postpones the declaration conflict to runtime.
 
 ### Пояснение (Русский)
-Один возвращаемый тип не различает сигнатуры методов. Выбора при выполнении нет.
-Все варианты результата выполнения неверны: код не компилируется.
+Тип результата не входит в сигнатуру для перегрузки. Оба объявления имеют f(), поэтому ошибка компиляции до вызова. A,B предполагают выбор по return type; C переносит конфликт объявлений на runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -166,15 +150,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1)
 
 ### Explanation (English)
-Varargs int... has array parameter type int[]; these declarations have the same signature.
-All runtime outcomes are invalid because compilation fails.
+A variable-arity int... parameter has declared array type int[]. Both methods have the same signature f(int[]). A correct; B assumes distinct overloads; C,D predict runtime errors despite invalid declarations.
 
 ### Пояснение (Русский)
-Параметр int... имеет тип int[]; объявления имеют одинаковую сигнатуру.
-Все варианты результата выполнения неверны: код не компилируется.
+Параметр int... имеет объявленный тип int[]. Оба метода имеют сигнатуру f(int[]). A верно; B предполагает разные перегрузки; C,D предсказывают runtime при недопустимых объявлениях.
 
 **Verification expectation:** Compilation failure.
 
@@ -184,15 +166,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: B — 2**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 15.12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2)
 
 ### Explanation (English)
-Java passes values; modifying a primitive parameter does not modify its caller variable.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The argument value 2 is copied into the parameter n. Incrementing that independent local does not modify main's n. C assumes pass-by-reference; A rejects legal invocation; D assumes resetting the caller variable.
 
 ### Пояснение (Русский)
-Java передаёт значения; изменение примитивного параметра не изменяет переменную вызывающего кода.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Значение 2 копируется в параметр n. Инкремент независимой локальной не меняет n в main. C предполагает pass-by-reference; A отвергает вызов; D предполагает сброс переменной вызывающего.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -202,13 +182,13 @@ Java передаёт значения; изменение примитивно�
 
 **Correct answer: A, C — The output is AB.; Java passes the reference value by value.**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 15.12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2)
 
 ### Explanation (English)
-append mutates the shared builder; assignment changes only the parameter. B/E assume pass-by-reference, D assumes cloning.
+The reference value is copied; both references initially designate the same builder. append mutates it to AB; assigning the local parameter to a new builder C does not change the caller reference. A,C true; B,D,E confuse reference copying with aliasing or object copying.
 
 ### Пояснение (Русский)
-append меняет общий builder; присваивание меняет только параметр. B/E предполагают передачу по ссылке, D — клонирование.
+Копируется значение ссылки; обе ссылки сначала обозначают один builder. append меняет его на AB; запись новой ссылки C в параметр не меняет ссылку вызывающего. A,C верны; B,D,E путают копирование ссылки с общей переменной или копией объекта.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -218,15 +198,13 @@ append меняет общий builder; присваивание меняет т
 
 **Correct answer: C — AB**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 4.12.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4)
 
 ### Explanation (English)
-Final forbids reassigning the reference, not mutating the referenced object.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+final forbids reassigning field b, not modifying the object it references. append changes the builder to AB. A confuses final with immutability; B invents an exception; D ignores mutation.
 
 ### Пояснение (Русский)
-final запрещает переназначение ссылки, а не изменение объекта.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+final запрещает переназначать b, не менять объект по ссылке. append меняет builder на AB. A путает final с неизменяемостью; B придумывает исключение; D игнорирует изменение.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -236,15 +214,13 @@ final запрещает переназначение ссылки, а не из
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 16.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9)
 
 ### Explanation (English)
-A blank final field must be definitely assigned on every normal constructor exit; the false branch leaves it unassigned.
-All runtime outcomes are invalid because compilation fails.
+A blank final instance field must be definitely assigned when every constructor completes normally. The false branch leaves n unassigned, even if this call passes true. D correct; A,B assume call-site argument repairs the constructor; C assumes default assignment satisfies the blank-final rule.
 
 ### Пояснение (Русский)
-Пустое final-поле должно быть определённо присвоено на каждом нормальном выходе конструктора; ложная ветвь не присваивает.
-Все варианты результата выполнения неверны: код не компилируется.
+Blank final поле должно быть definitely assigned при любом нормальном завершении конструктора. Ветка false оставляет n неназначенным, даже если вызов передаёт true. D верно; A,B считают аргумент исправлением конструктора; C считает default достаточным для blank final.
 
 **Verification expectation:** Compilation failure.
 
@@ -254,15 +230,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A — 3:2**
 
-**Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.3,8.4,15.12
+**Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 6.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1)
 
 ### Explanation (English)
-Local n shadows the static field; A.n explicitly names the class field.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Local n=3 shadows the static field; A.n explicitly reads class field 2. A correct; B ignores shadowing; C treats local assignment as a field write; D rejects valid syntax.
 
 ### Пояснение (Русский)
-Локальная n затеняет static-поле; A.n явно обращается к полю класса.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Локальная n=3 затеняет static field; A.n явно читает поле 2. A верно; B игнорирует затенение; C считает локальную запись записью поля; D отвергает синтаксис.
 
 **Verification expectation:** "3:2"; normal completion.
 
@@ -272,15 +246,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A — SICIC**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-Class initialization happens once; instance initializer runs before each constructor body.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+First new A triggers static initialization S once. Each allocation executes instance initializer I then constructor C. Two objects yield SICIC. B repeats class initialization; C reverses initialization and omits an I; D omits S.
 
 ### Пояснение (Русский)
-Класс инициализируется один раз; инициализатор экземпляра выполняется перед каждым телом конструктора.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Первый new A запускает static initialization S один раз. Каждый объект выполняет instance initializer I, затем constructor C. Итог SICIC. B повторяет инициализацию класса; C меняет порядок и теряет I; D пропускает S.
 
 **Verification expectation:** "SICIC"; normal completion.
 
@@ -290,15 +262,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: B — ABC1**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2)
 
 ### Explanation (English)
-Static field initializers and blocks execute in textual order A,B,C, before the field read.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Reading nonconstant A.c triggers class initialization. Static field initializers and blocks execute in textual order A,B,C; c is 1 after mark returns. B correct; A rejects valid declarations; C groups fields before blocks; D initializes only the accessed field.
 
 ### Пояснение (Русский)
-Static-инициализаторы полей и блоки выполняются в порядке текста A,B,C до чтения поля.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Чтение неконстантного A.c запускает инициализацию класса. Static initializers и блоки выполняются текстуально A,B,C; c=1 после mark. B верно; A отвергает объявления; C группирует поля до блоков; D инициализирует только читаемое поле.
 
 **Verification expectation:** "ABC1"; normal completion.
 
@@ -308,15 +278,13 @@ Static-инициализаторы полей и блоки выполняют�
 
 **Correct answer: C — ABCD**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-Instance initializers execute in textual order after superclass construction and before the constructor epilogue.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+After superclass construction, the instance initializers run in textual order A,B,C, then the constructor body D. C correct; A groups field initializers; B omits body; D executes body too early.
 
 ### Пояснение (Русский)
-Инициализаторы экземпляра выполняются по тексту после родительского конструктора и до эпилога.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+После конструктора суперкласса instance initializers выполняются текстуально A,B,C, затем тело D. C верно; A группирует поля; B пропускает тело; D выполняет тело слишком рано.
 
 **Verification expectation:** "ABCD"; normal completion.
 
@@ -326,15 +294,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — ABab**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2)
 
 ### Explanation (English)
-Superclass class initialization precedes subclass initialization; object construction then runs A before B.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Initializing B first initializes superclass A: A then B. Object construction then invokes A's constructor a before B's epilogue b. D ABab correct; A interleaves class and object initialization; B reverses superclass order; C reverses constructor order.
 
 ### Пояснение (Русский)
-Инициализация класса-родителя предшествует подклассу; затем конструктор A выполняется раньше B.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Инициализация B сначала инициализирует A: A затем B. Создание объекта вызывает конструктор A a до epilogue B b. D ABab верно; A смешивает инициализацию класса и объекта; B обращает порядок классов; C — конструкторов.
 
 **Verification expectation:** "ABab"; normal completion.
 
@@ -344,15 +310,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — A5**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 12.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1)
 
 ### Explanation (English)
-Reading an inherited static field initializes only its declaring class A; B is not actively initialized.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The nonconstant field x is declared in A, so accessing it via B.x initializes A only. A prints then 5. A option incorrectly initializes B too; B option initializes the wrong class; C treats x as a constant variable.
 
 ### Пояснение (Русский)
-Чтение унаследованного static-поля инициализирует только объявивший класс A; B не инициализируется.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Неконстантное x объявлено в A, поэтому B.x инициализирует только A. Печатается A затем 5. Вариант A ошибочно инициализирует B; B — неправильный класс; C считает x constant variable.
 
 **Verification expectation:** "A5"; normal completion.
 
@@ -362,13 +326,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A, C, D — The output is 4.; N is a constant variable.; Changing N to static final Integer can trigger class initialization.**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1)
 
 ### Explanation (English)
-Reading a constant variable need not initialize its class; Integer is not a constant-variable type. B/E confuse a field mention with active use.
+N is a final primitive initialized by a constant expression, hence a constant variable. Reading it does not trigger initialization of A. A,C,D true; B,E incorrectly make every static field access an initialization trigger. A final Integer is not a constant variable.
 
 ### Пояснение (Русский)
-Чтение константной переменной не требует инициализации класса; Integer не тип константной переменной. B/E путают упоминание поля с активным использованием.
+N — final primitive с constant expression, значит constant variable. Чтение не запускает инициализацию A. A,C,D верны; B,E считают любое static-чтение триггером. Final Integer не является constant variable.
 
 **Verification expectation:** "4"; normal completion.
 
@@ -378,15 +342,13 @@ Reading a constant variable need not initialize its class; Integer is not a cons
 
 **Correct answer: B — A4**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 4.12.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4)
 
 ### Explanation (English)
-Integer is not a constant-variable type, so reading N actively initializes A.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Integer is a reference type other than String, so N is not a constant variable despite final and literal initializer. Reading A.N initializes A, printing A, then boxed 4. B correct; A rejects boxing; C assumes constant inlining; D reads default instead of initialized value.
 
 ### Пояснение (Русский)
-Integer не тип константной переменной; чтение N активно инициализирует A.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Integer — ссылочный тип, отличный от String; N не constant variable несмотря на final и литерал. Чтение A.N инициализирует A, выводит A, затем 4. B верно; A отвергает boxing; C предполагает inlining; D читает default вместо инициализированного.
 
 **Verification expectation:** "A4"; normal completion.
 
@@ -396,15 +358,13 @@ Integer не тип константной переменной; чтение N 
 
 **Correct answer: C — 3**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L2 · **JLS:** 12.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1)
 
 ### Explanation (English)
-Creating an array of references does not initialize the component class or construct its instances.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Creating A[] creates an array of three null references, not three A instances, and does not initialize A. length=3. A assumes element construction; B dereferences a nonexistent element although none is read; D assumes array creation initializes the component class.
 
 ### Пояснение (Русский)
-Создание массива ссылок не инициализирует класс компонентов и не создаёт экземпляры.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Создание A[] создаёт массив трёх null-ссылок, не три экземпляра A, и не инициализирует A. length=3. A предполагает создание элементов; B предполагает разыменование, которого нет; D считает создание массива триггером класса компонента.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -414,15 +374,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — A**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 12.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1)
 
 ### Explanation (English)
-A class literal does not actively initialize the class; the A printed is the class name.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+A.class obtains a Class object without initializing A. getSimpleName returns A, so exactly one A prints from print, not the static initializer. B invents an initializer failure; D assumes initialization; option A rejects valid class-literal access.
 
 ### Пояснение (Русский)
-Литерал класса не запускает активную инициализацию; выведенное A — имя класса.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+A.class получает Class без инициализации A. getSimpleName возвращает A; ровно одна A из print, не static initializer. B придумывает сбой инициализации; D предполагает инициализацию; вариант A отвергает class literal.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -432,15 +390,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 8.3.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3)
 
 ### Explanation (English)
-A simple-name reference to a later instance field from an initializer is an illegal forward reference.
-All runtime outcomes are invalid because compilation fails.
+The simple name y occurs in an instance variable initializer before y's declaration. The forward-reference restriction rejects it. D correct; A describes a qualified read of the default value; B assumes later initializer already ran; C invents null for int.
 
 ### Пояснение (Русский)
-Простое имя более позднего поля экземпляра в инициализаторе — запрещённая прямая ссылка.
-Все варианты результата выполнения неверны: код не компилируется.
+Простое имя y используется в instance initializer до объявления y. Правило illegal forward reference отклоняет его. D верно; A описывает квалифицированное чтение default; B считает поздний initializer уже выполненным; C придумывает null для int.
 
 **Verification expectation:** Compilation failure.
 
@@ -450,15 +406,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A — 0:5**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 8.3.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3)
 
 ### Explanation (English)
-Qualified this.y bypasses the simple-name forward-reference restriction; y still has default 0 when x is initialized.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+this.y is a qualified field access, not the prohibited simple-name forward reference. At x's initializer, y still has default 0. Then y becomes 5; output 0:5. B runs y too early; C overgeneralizes the restriction; D ignores y's initializer.
 
 ### Пояснение (Русский)
-Квалифицированное this.y обходит запрет простой прямой ссылки; при инициализации x поле y ещё равно 0.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+this.y — квалифицированный доступ, не запрещённое простое имя. При инициализации x у y ещё default 0. Затем y=5; вывод 0:5. B выполняет y слишком рано; C обобщает запрет; D игнорирует initializer y.
 
 **Verification expectation:** "0:5"; normal completion.
 
@@ -468,15 +422,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: B — 0:5**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L3 · **JLS:** 8.3.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3)
 
 ### Explanation (English)
-The qualified forward read is legal; preparation defaulted y to zero before textual initialization.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+A.y is a qualified access permitted before the declaration in the static initializer. At that moment y is default 0, so x=0; next y=5. B correct; A ignores y's initializer; C assumes reverse order; D overgeneralizes forward-reference restrictions.
 
 ### Пояснение (Русский)
-Квалифицированное чтение допустимо; при подготовке y получило ноль до инициализации по тексту.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+A.y — допустимый квалифицированный доступ до объявления в static initializer. Пока y=0, поэтому x=0; затем y=5. B верно; A игнорирует initializer y; C предполагает обратный порядок; D обобщает запрет forward reference.
 
 **Verification expectation:** "0:5"; normal completion.
 
@@ -486,15 +438,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: B — 0**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-Virtual dispatch selects B.f during A construction, before B's field initializer executes.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+B object fields initially have defaults. A's constructor calls virtual f, dispatching to B.f before B.y=7 runs, so y is 0. A rejects legal overriding; C assumes A.f selected; D assumes subclass initialization is already complete. Avoid calling overridable methods from constructors.
 
 ### Пояснение (Русский)
-Динамическая диспетчеризация выбирает B.f при конструировании A, до инициализатора поля B.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Поля B изначально имеют default. Конструктор A вызывает виртуальный f, dispatch в B.f до B.y=7, поэтому y=0. A отвергает override; C предполагает A.f; D считает инициализацию B завершённой. Избегайте overridable methods в конструкторах.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -504,15 +454,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — 5**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L2 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-n=1, block doubles to 2, constructor adds 3. The initializer is not rerun after constructor.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Field initializer sets n=1, instance block doubles to 2, constructor adds 3 to 5. C correct; A ignores initializers; B ignores constructor; D uses another operation order.
 
 ### Пояснение (Русский)
-n=1, блок удваивает до 2, конструктор прибавляет 3. Инициализатор не повторяется.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Field initializer задаёт n=1, instance block удваивает до 2, constructor добавляет 3 до 5. C верно; A игнорирует initializers; B — constructor; D меняет порядок.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -522,13 +470,13 @@ n=1, блок удваивает до 2, конструктор прибавля
 
 **Correct answer: A, C, E — The output is 3.; this(1) delegates to the int constructor.; The instance initializer runs once for the object.**
 
-**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.4,12.5,8.3.3
+**Topic:** Initialization Order · **Difficulty:** L4 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-Initializer +1, delegated constructor +1, delegating epilogue +1. B and D duplicate or reverse the sequence.
+this(1) delegates to A(int). After superclass construction the instance block increments shared n to 1 once, int constructor adds 1, then no-arg epilogue increments again to 3. A,C,E true; B double-counts the block; D reverses delegation.
 
 ### Пояснение (Русский)
-Инициализатор +1, делегированный конструктор +1, эпилог +1. B и D дублируют или меняют порядок.
+this(1) делегирует A(int). После superclass construction instance block увеличивает n до 1 один раз, int constructor добавляет 1, epilogue без аргументов увеличивает до 3. A,C,E верны; B дважды считает блок; D обращает делегирование.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -538,15 +486,13 @@ Initializer +1, delegated constructor +1, delegating epilogue +1. B and D duplic
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 8.8.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9)
 
 ### Explanation (English)
-A default no-arg constructor is generated only if no constructor is declared.
-All runtime outcomes are invalid because compilation fails.
+A declares A(int), so no default no-argument constructor is generated. new A() has no applicable constructor. A correct; B,C assume automatic generation; D postpones overload failure to runtime.
 
 ### Пояснение (Русский)
-Конструктор без параметров генерируется только при отсутствии объявленных конструкторов.
-Все варианты результата выполнения неверны: код не компилируется.
+A объявляет A(int), поэтому default no-arg constructor не генерируется. Для new A() нет применимого конструктора. A верно; B,C предполагают автогенерацию; D переносит ошибку выбора на runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -556,15 +502,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A — No output; normal completion**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 8.8.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9)
 
 ### Explanation (English)
-void A is a method, not a constructor. A has an implicit default constructor; the method is not invoked.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+void A() is a method, not a constructor because it declares a return type. With no constructor declarations, A receives a default constructor. new A() does not call the method. A correct; B confuses method with constructor; C assumes no default; D invents null.
 
 ### Пояснение (Русский)
-void A — метод, не конструктор. Есть неявный конструктор по умолчанию; метод не вызывается.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+void A() — метод, не конструктор, поскольку имеет return type. Без объявлений конструкторов A получает default constructor. new A() не вызывает метод. A верно; B путает метод с конструктором; C предполагает отсутствие default; D придумывает null.
 
 **Verification expectation:** ""; normal completion.
 
@@ -574,15 +518,13 @@ void A — метод, не конструктор. Есть неявный ко
 
 **Correct answer: B — AB**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-B implicitly invokes super() before its body, so A prints first.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+B() has no explicit constructor invocation, so implicit super() executes before its body. A prints A then B prints B. A option rejects accessible super(); C reverses order; D omits superclass construction.
 
 ### Пояснение (Русский)
-B неявно вызывает super() до тела, поэтому A выводится первым.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+B() не имеет explicit constructor invocation, значит implicit super() выполняется до тела. A печатает A, затем B печатает B. Вариант A отвергает доступный super(); C обращает порядок; D пропускает superclass construction.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -592,15 +534,13 @@ B неявно вызывает super() до тела, поэтому A выво
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Implicit super() cannot resolve because A declares only A(int). B must explicitly invoke an accessible matching constructor.
-All runtime outcomes are invalid because compilation fails.
+B() implicitly invokes super(), but A declares only A(int). No applicable superclass constructor exists, so C correct. A assumes an implicit zero argument; B predicts runtime; D assumes the super call is omitted.
 
 ### Пояснение (Русский)
-Неявный super() не разрешается: A объявляет только A(int). B должен вызвать доступный подходящий конструктор явно.
-Все варианты результата выполнения неверны: код не компилируется.
+B() неявно вызывает super(), но A объявляет только A(int). Подходящего superclass constructor нет, C верно. A предполагает неявный нулевой аргумент; B предсказывает runtime; D считает super пропущенным.
 
 **Verification expectation:** Compilation failure.
 
@@ -610,15 +550,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: D — 4B**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-Explicit superclass invocation prints 4 before B's epilogue.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Explicit super(4) invokes A(int), printing 4 before B's epilogue prints B. D correct; A reverses order; B omits epilogue; C rejects valid super invocation.
 
 ### Пояснение (Русский)
-Явный вызов родительского конструктора печатает 4 до эпилога B.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Явный super(4) вызывает A(int), вывод 4 до B в epilogue. D верно; A обращает порядок; B пропускает epilogue; C отвергает вызов super.
 
 **Verification expectation:** "4B"; normal completion.
 
@@ -628,15 +566,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — 2A**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-this(2) delegates to the overloaded constructor; epilogue resumes afterward.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+this(2) invokes A(int) first, printing 2. Once it returns, the delegating constructor prints A. D correct; A reverses delegation; B omits caller epilogue; C rejects a legal constructor chain.
 
 ### Пояснение (Русский)
-this(2) делегирует перегруженному конструктору; затем продолжается эпилог.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+this(2) сначала вызывает A(int), вывод 2. После возврата делегирующий constructor печатает A. D верно; A обращает делегирование; B пропускает epilogue; C отвергает допустимую цепочку.
 
 **Verification expectation:** "2A"; normal completion.
 
@@ -646,15 +582,13 @@ this(2) делегирует перегруженному конструктор
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7.1)
 
 ### Explanation (English)
-Recursive constructor delegation is rejected at compile time, rather than recursing at runtime.
-All runtime outcomes are invalid because compilation fails.
+The constructor chain cycles A()→A(int)→A(). Direct or indirect recursive alternate constructor invocation is a compile-time error. A correct; B predicts stack overflow instead; C,D assume execution occurs.
 
 ### Пояснение (Русский)
-Рекурсивное делегирование конструкторов запрещено при компиляции, а не рекурсирует при выполнении.
-Все варианты результата выполнения неверны: код не компилируется.
+Цепочка зациклена A()→A(int)→A(). Прямое или косвенное рекурсивное this-вызов конструктора запрещён при компиляции. A верно; B предсказывает stack overflow; C,D предполагают выполнение.
 
 **Verification expectation:** Compilation failure.
 
@@ -664,15 +598,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-One constructor body cannot contain both explicit constructor invocations. Delegation already reaches a superclass constructor.
-All runtime outcomes are invalid because compilation fails.
+A constructor body can contain at most one explicit constructor invocation at the top level, either this or super. Java 25 permits a prologue but not both calls. B correct; A predicts runtime; C,D assume both are legal.
 
 ### Пояснение (Русский)
-Тело конструктора не может содержать оба явных вызова. Делегирование уже достигает родительского конструктора.
-Все варианты результата выполнения неверны: код не компилируется.
+Тело конструктора может иметь максимум один explicit constructor invocation верхнего уровня: this или super. Java 25 разрешает prologue, но не оба вызова. B верно; A предсказывает runtime; C,D предполагают допустимость обоих.
 
 **Verification expectation:** Compilation failure.
 
@@ -682,15 +614,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: C — A**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 6.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1)
 
 ### Explanation (English)
-A static factory inside A can call its private constructor; it prints A.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The static factory is inside A and may invoke A's private constructor. The constructor prints A. C correct; option A assumes private forbids same-class access; B invents null; D ignores construction.
 
 ### Пояснение (Русский)
-Static factory внутри A может вызвать private-конструктор; вывод A.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Static factory внутри A может вызвать private constructor A. Конструктор печатает A. C верно; вариант A считает private запретом внутри класса; B придумывает null; D игнорирует создание.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -700,15 +630,13 @@ Static factory внутри A может вызвать private-конструк
 
 **Correct answer: C — I**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Both primitive widenings are applicable; int is more specific than long.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+short widens to both int and long in the strict invocation phase. int is more specific than long, so A(int) prints I. A assumes ambiguity; B ignores output; D chooses the wider overload.
 
 ### Пояснение (Русский)
-Оба расширения применимы; int более специфичен, чем long.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+short расширяется до int и long на strict invocation phase. int более специфичен, чем long, поэтому A(int) печатает I. A предполагает неоднозначность; B игнорирует вывод; D выбирает более широкий тип.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -718,15 +646,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — L**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Strict invocation with widening to long is selected before loose invocation with boxing.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+int→long is strict primitive widening; int→Integer needs boxing in the later loose phase. The first applicable phase wins, so L. A prioritizes boxing incorrectly; B assumes ambiguity; C ignores output.
 
 ### Пояснение (Русский)
-Строгая фаза с расширением до long предшествует фазе с упаковкой.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+int→long — strict primitive widening; int→Integer требует boxing на поздней loose phase. Побеждает первая применимая фаза, поэтому L. A ошибочно приоритизирует boxing; B предполагает неоднозначность; C игнорирует вывод.
 
 **Verification expectation:** "L"; normal completion.
 
@@ -736,15 +662,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-Both reference constructors accept null, but unrelated parameter types are incomparable; overload is ambiguous.
-All runtime outcomes are invalid because compilation fails.
+null converts to String and Integer, both applicable reference overloads. Neither is more specific than the other; ambiguous invocation fails compilation. B assumes arbitrary selection; C,D predict runtime errors. Cast null to one parameter type to disambiguate.
 
 ### Пояснение (Русский)
-Оба ссылочных конструктора принимают null, но несвязанные типы несравнимы; перегрузка неоднозначна.
-Все варианты результата выполнения неверны: код не компилируется.
+null совместим со String и Integer, обе ссылочные перегрузки применимы. Ни одна не более специфична; вызов неоднозначен, ошибка компиляции. B предполагает произвольный выбор; C,D предсказывают runtime. Cast null к одному типу устраняет неоднозначность.
 
 **Verification expectation:** Compilation failure.
 
@@ -754,15 +678,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: B — S**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-String is more specific than Object; null is a valid reference argument.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+null is compatible with both Object and String; String is a subtype of Object and hence the more specific parameter. A(String) prints S without dereferencing the argument. A assumes ambiguity; C selects the less specific overload; D assumes null dereference.
 
 ### Пояснение (Русский)
-String более специфичен, чем Object; null допустим как ссылочный аргумент.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+null совместим с Object и String; String — подтип Object, более специфичный параметр. A(String) печатает S без разыменования аргумента. A предполагает неоднозначность; C выбирает менее специфичную; D предполагает null dereference.
 
 **Verification expectation:** "S"; normal completion.
 
@@ -772,15 +694,13 @@ String более специфичен, чем Object; null допустим к�
 
 **Correct answer: B — 0**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 15.12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2)
 
 ### Explanation (English)
-Variable-arity invocation creates an empty int array; the constructor sees length 0.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The varargs invocation with zero arguments creates an empty int[] and passes it. length=0. A assumes a null array; C assumes one dummy element; D rejects a legal zero-argument variable-arity invocation.
 
 ### Пояснение (Русский)
-Вызов varargs создаёт пустой int-массив; конструктор видит длину 0.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Varargs-вызов без аргументов создаёт пустой int[] и передаёт его. length=0. A предполагает null-массив; C — фиктивный элемент; D отвергает допустимый вызов.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -790,15 +710,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — NullPointerException before any output**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 15.12.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2)
 
 ### Explanation (English)
-The explicit array argument uses fixed arity; it is null, not an empty array. length access throws.
-Normal output alternatives are invalid because the uncaught exception prevents normal completion.
+The explicit (int[])null matches the array parameter in fixed-arity mode. No empty array is synthesized; n is null and n.length throws NPE before output. A,D assume a generated array; B rejects valid argument typing.
 
 ### Пояснение (Русский)
-Явный аргумент-массив использует фиксированную арность; он null, не пустой массив. Чтение length вызывает исключение.
-Варианты нормального вывода неверны: неперехваченное исключение препятствует нормальному завершению.
+Явный (int[])null соответствует параметру-массиву в fixed-arity mode. Пустой массив не создаётся; n=null, n.length выбрасывает NPE до вывода. A,D предполагают сгенерированный массив; B отвергает типизацию.
 
 **Verification expectation:** "" then NullPointerException.
 
