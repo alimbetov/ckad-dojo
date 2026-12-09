@@ -24,3 +24,5 @@ R5.4–5.5 qualification: direct source study and idempotent resume, manifest/re
 ## R5.6–5.7 implementation
 
 Unified adaptive selection and daily study view, revision-aware P0–P4 ordering and future-due fence, active exclusion, separate optional P5 lane, generated form 31 resume. Retention counters by scheduled gap, first eligible outcome only, current/overdue retained and recall regressions; no predictive readiness or transfer promotion. Existing schema and canonical bank unchanged. R5.4–5.5 predecessor CI was pending when inspected. Successor qualification required.
+
+R5.6–5.7 qualification additions: priority and cooldown, current revision and active exclusion, generated resume and actual budget, P5 lane and isolation, retention first-opportunity and overdue/regression semantics, early-start rejection, HTTP daily plan and Chromium mobile study page. Previous R5.4–5.5 exact candidate ef9ea175b44bc18c45ff6f4c83d8702fcc3f2e88 simulator and browser jobs both passed on push/PR (48288205748, 48288220350). Remaining full repository predecessor results and successor actual tests require inspection. No local test execution claimed.

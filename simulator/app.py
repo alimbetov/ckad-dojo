@@ -389,12 +389,16 @@ def study_page(learning,items,pairs,token,query):
         body+=f'<form method="post" action="/adaptive">{csrf(token)}{hidden("size",size)}<button>Start study plan</button></form>'
     else:body+='<p>No eligible canonical questions now.</p>'
     body+=f'<p>Session budget: {plan["seconds"]//60} min · Questions in active attempts excluded: {plan["busy"]}</p>'
+    if plan["next_due"] is not None:
+        next_due=datetime.fromtimestamp(plan["next_due"]).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+        body+=f'<p>Next deferred review: {h(next_due)}</p>'
     body+='<div class="table-scroll"><table><tr><th>Priority</th><th>Ready</th><th>Deferred</th></tr>'
     for p in PRIORITIES[:-1]:
         body+=f'<tr><td>{p}</td><td>{plan["eligible"].get(p,0)}</td><td>{plan["deferred"].get(p,0)}</td></tr>'
     body+='</table></div><p class="muted">Priority cannot bypass a future review deadline. P0 confident wrong; P1 due recall or general review; P2 advanced wrong; P3 uncertain correct; P4 unseen weak-module practice. Earlier eligible items win within priority; module first-attempt accuracy is smoothed, not a mastery score.</p><div class="table-scroll"><table><tr><th>Priority</th><th>Question / module</th><th>Reason</th></tr>'
     for r in plan["selected"]:body+=f'<tr><td>{r["priority"]}</td><td>{h(r["id"])} · {h(r["level"])}</td><td>{h(r["reason"])}</td></tr>'
     body+='</table></div></section><section><h2>Optional P5 paired practice</h2><p class="muted">Up to two separate published exercises, not part of the canonical session or independent transfer. Successful confident latest pairs are not recommended again; unsuccessful pairs wait at least one day.</p>'
+    if plan["pairs"]:body+=f'<p>Optional pair budget: {plan["pair_seconds"]/60:.1f} min</p>'
     for r in plan["pairs"]:
         body+=f'<p>{h(r["title"])} · {h(r["source_id"])}</p>'
         if r["active"]:body+=f'<a href="/attempt/{h(r["active"])}">Resume pair</a>'
