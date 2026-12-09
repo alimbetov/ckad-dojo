@@ -19,3 +19,15 @@ Sources: [Oracle Dev.java certification overview](https://dev.java/learn/java-ce
 FA.02 broad mapping established; objective-level reconciliation open. FA.03/05 structural import and key checks are automated; independent semantic review 0/1000 and bilingual review 0/2000. FA.04 report missing difficulty/inline references and short explanations as heuristic flags only. Review each distractor for plausibility, no ambiguous answer, version assumptions, English/Russian equivalence and JLS/API anchor. FA.06 replace low-value items after official scope verification; retain stable ID with revision fingerprint and successor CI. JDBC/Gatherers/ScopedValue scope remains provisional until verified against detailed objectives. No additional count target until gaps are assessed.
 
 FA.07 independent bank 0/250; FA.09 NO-GO. Historical and current CI status must be separately recorded.
+
+## Targeted lexical gap screening (not a semantic audit)
+Source bank at 8f3c4fbdca6a74160d27cab8282eef6bfc43b6ac; question-text case-insensitive search by module, not proof of absence in other modules or of official scope.
+
+| Module | Search evidence | Recovery candidate |
+|---|---|---|
+| J03 (90) | No matches for nested, inner, anonymous, garbage collection | Explicit nested/inner/anonymous class and object eligibility cases |
+| J08 (70) | No MessageFormat, getBundle, Locale.setDefault, ResourceBundle.Control matches | Message formatting, bundle candidate selection, default locale categories |
+| J10 (70) | No ObjectOutputStream, ObjectInputStream, Serializable, transient, Console, System.console matches | Serialization/deserialization and console contract |
+| J11 (70) | Automatic, unnamed and classpath references exist; no migration or --add-reads or source-file keyword | Migration and mixed module/classpath fixtures |
+
+MyLearn detail extraction remains blocked (page has no readable objective text); official overview verifies only broad domains. No questions replaced in this pass; no independent reviews claimed. Next: inspect complete official objectives and select replacements with executable cases and EN/RU explanations, preserving question inventory and revision isolation.
