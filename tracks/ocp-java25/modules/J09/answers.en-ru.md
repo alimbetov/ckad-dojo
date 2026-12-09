@@ -297,10 +297,10 @@ The Runnable-plus-result overload supplies the specified result on success.
 **Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
 
 ### Explanation (English)
-The value-returning task is a Callable, which may throw checked exceptions. Future.get exposes failure via ExecutionException and getCause returns the original IOException.
+Overload resolution selects Callable for this throw-only lambda; Callable may throw checked exceptions. Future.get exposes failure via ExecutionException and getCause returns the original IOException.
 
 ### Пояснение (Русский)
-Задача выбирается как Callable, допускающий checked exceptions. Future.get сообщает сбой через ExecutionException, getCause возвращает исходное IOException.
+Для lambda, тело которой только выбрасывает исключение, выбор перегрузки определяет Callable, допускающий checked exceptions. Future.get сообщает сбой через ExecutionException, getCause возвращает исходное IOException.
 
 **Verification expectation:** "IOException"; normal completion.
 

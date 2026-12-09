@@ -28,6 +28,8 @@ RU: Start, успешный join, Future.get, countDown/await, соответс�
 
 Study: [questions](questions.en.md) → [EN/RU answers](answers.en-ru.md); draw happens-before edges before reasoning about output.
 References: [JLS 17](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html), [Thread](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html), [concurrent](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html), [ExecutorService](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html), [JEP 444](https://openjdk.org/jeps/444), [JEP 491](https://openjdk.org/jeps/491), [JEP 505](https://openjdk.org/jeps/505), [JEP 506](https://openjdk.org/jeps/506).
-Status: AUTHORED; CI, independent review and official objectives pending.
+Status: AUTHORED; historical base CI GREEN on ed33143; expanded successor, independent review and official objectives pending.
 
 Expanded bank: 78 single-answer and 12 multiple-answer questions; 97 executable cases. Historical runtime evidence is distinct from current revision. Independent review pending.
+
+Historical J09 [90-case GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48249097783). Expanded J09: 97 cases; the Java 21 comparison uses JDK25 --release 21, not a separate JDK21 runtime.

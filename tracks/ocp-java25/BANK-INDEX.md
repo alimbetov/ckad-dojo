@@ -10,11 +10,11 @@
 | [J06](modules/J06/README.md) | Lambda, streams, collectors, Optional, Gatherers | 110 | 110 | 110 |
 | [J07](modules/J07/README.md) | Exceptions and resources | 70 | 70 | 70 |
 | [J08](modules/J08/README.md) | Date/time, localization, formatting | 70 | 70 | 70 |
-| [J09](modules/J09/README.md) | Concurrency and virtual threads | 90 | 90 | 0 |
+| [J09](modules/J09/README.md) | Concurrency and virtual threads | 90 | 90 | 90 |
 | J10 | I/O and NIO.2 | 70 | 0 | 0 |
 | J11 | Modules, packaging, other official objectives | 70 | 0 | 0 |
 | J12 | Java 21–25 delta and mixed questions | 80 | 0 | 0 |
-| Total | | 1000 | 780 | 690 |
+| Total | | 1000 | 780 | 780 |
 
 Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 780 canonical bank items.
 
@@ -46,6 +46,9 @@ J07 authored 70/70; CI pending.
 
 J08 authored 70/70; CI pending.
 
-J09 authored 90/90; CI pending. Concurrency probes do not prove absence of races.
+J09 authored 90/90; historical base CI GREEN. Concurrency probes do not prove absence of races.
 
-Historical exact-SHA acceptance 3d6b56316d867fc548453d03ca56278036773d4c: all 12 J01–J06 CI runs GREEN, 620 cases, 550 questions. [J05](https://github.com/alimbetov/ckad-dojo/actions/runs/48248281395), [J06](https://github.com/alimbetov/ckad-dojo/actions/runs/48248281394). J07 base [GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48248666575), J08 base [GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48248854429). J09 base acceptance pending confirmation. Expanded J07/J08/J09 cases: {"J07":{"questions":70,"multi":8,"cases":74},"J08":{"questions":70,"multi":8,"cases":74},"J09":{"questions":90,"multi":12,"cases":97}}. All new multi-select/variant checks require successor CI; independent review remains pending.
+Historical exact-SHA acceptance 3d6b56316d867fc548453d03ca56278036773d4c: all 12 J01–J06 CI runs GREEN, 620 cases, 550 questions. [J05](https://github.com/alimbetov/ckad-dojo/actions/runs/48248281395), [J06](https://github.com/alimbetov/ckad-dojo/actions/runs/48248281394). J07 base [GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48248666575), J08 base [GREEN](https://github.com/alimbetov/ckad-dojo/actions/runs/48248854429). J09 historical base acceptance confirmed. Expanded J07/J08/J09 cases: {"J07":{"questions":70,"multi":8,"cases":74},"J08":{"questions":70,"multi":8,"cases":74},"J09":{"questions":90,"multi":12,"cases":97}}. All new multi-select/variant checks require successor CI; independent review remains pending.
+
+## Consolidated historical evidence — J01–J09
+Exact SHA `ed3314342970846b110ef9da3317158d51633998`: all 18 workflow runs completed successfully; 780 question IDs / 850 executable cases. [J07](https://github.com/alimbetov/ckad-dojo/actions/runs/48249097863), [J08](https://github.com/alimbetov/ckad-dojo/actions/runs/48249097975), [J09](https://github.com/alimbetov/ckad-dojo/actions/runs/48249097783). Runtime-verified counts refer to historical base evidence only. Expanded revision `cc8d092ad933c0731665fd30c3e14fe623fee2ea`: 865 scenarios, including 15 additional J07–J09 scenarios and 28 multi-select questions; successor CI is pending at registration. Independent specification review, objective mapping and unseen mock qualification remain open.
