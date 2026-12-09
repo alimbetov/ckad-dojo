@@ -1,0 +1,1682 @@
+# J10 — 70 English questions
+
+Independent complete classes. Each runs in a fresh temporary directory. Select one answer.
+
+## OCP25-J10-001
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayInputStream(new byte[]{-1,0,127});System.out.print(s.read()+":"+s.read()+":"+s.read()+":"+s.read());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `255:0:127:-1`
+- C. `-1:0:127:-1`
+- D. `255:0:127:0`
+
+---
+
+## OCP25-J10-002
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayInputStream(new byte[]{1,2});System.out.print(s.read(new byte[5])+":"+s.read());
+}
+}
+```
+
+- A. `2:0`
+- B. `1:2`
+- C. `2:-1`
+- D. `5:-1`
+
+---
+
+## OCP25-J10-003
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayInputStream(new byte[]{1,2,3});System.out.print(s.skip(2)+":"+s.read());
+}
+}
+```
+
+- A. `2:2`
+- B. `3:-1`
+- C. `0:1`
+- D. `2:3`
+
+---
+
+## OCP25-J10-004
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayInputStream(new byte[]{1,2});s.read();s.mark(1);s.read();s.reset();System.out.print(s.read());
+}
+}
+```
+
+- A. `1`
+- B. `-1`
+- C. `IOException`
+- D. `2`
+
+---
+
+## OCP25-J10-005
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.read());
+}
+}
+```
+
+- A. `1`
+- B. `-1`
+- C. `IOException`
+- D. `IllegalStateException`
+
+---
+
+## OCP25-J10-006
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayOutputStream();s.write(257);System.out.print(s.toByteArray()[0]);
+}
+}
+```
+
+- A. `IOException`
+- B. `1`
+- C. `257`
+- D. `-1`
+
+---
+
+## OCP25-J10-007
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayOutputStream();s.write(65);byte[] b=s.toByteArray();b[0]=66;System.out.print(s.toString(UTF_8));
+}
+}
+```
+
+- A. `65`
+- B. `Compilation fails`
+- C. `A`
+- D. `B`
+
+---
+
+## OCP25-J10-008
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayOutputStream();s.write(65);s.reset();s.write(66);System.out.print(s.toString(UTF_8));
+}
+}
+```
+
+- A. `A`
+- B. `IOException`
+- C. `B`
+- D. `AB`
+
+---
+
+## OCP25-J10-009
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new ByteArrayInputStream(new byte[]{1,2,3});var b=new ByteArrayOutputStream();System.out.print(a.transferTo(b)+":"+b.size());
+}
+}
+```
+
+- A. `1:3`
+- B. `3:0`
+- C. `Compilation fails`
+- D. `3:3`
+
+---
+
+## OCP25-J10-010
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new StringReader("AB");System.out.print(s.read()+":"+s.read()+":"+s.read());
+}
+}
+```
+
+- A. `65:66:-1`
+- B. `A:B:-1`
+- C. `65:66:0`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-011
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new StringReader("😀");System.out.print(Character.isHighSurrogate((char)s.read())+":"+Character.isLowSurrogate((char)s.read()));
+}
+}
+```
+
+- A. `false:false`
+- B. `true:true`
+- C. `true:false`
+- D. `false:true`
+
+---
+
+## OCP25-J10-012
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new StringReader("A");s.close();s.read();
+}
+}
+```
+
+- A. `NullPointerException`
+- B. `IOException`
+- C. `-1`
+- D. `No output`
+
+---
+
+## OCP25-J10-013
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var w=new StringWriter();w.write(65);w.append("BC");System.out.print(w.toString());
+}
+}
+```
+
+- A. `BC`
+- B. `Compilation fails`
+- C. `ABC`
+- D. `65BC`
+
+---
+
+## OCP25-J10-014
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var w=new StringWriter();w.append((CharSequence)null);System.out.print(w);
+}
+}
+```
+
+- A. `No output`
+- B. `NullPointerException`
+- C. `Compilation fails`
+- D. `null`
+
+---
+
+## OCP25-J10-015
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new ByteArrayInputStream("é".getBytes(UTF_8));try(var r=new InputStreamReader(s,UTF_8)){System.out.print(r.read()+":"+r.read());}
+}
+}
+```
+
+- A. `233:-1`
+- B. `195:169`
+- C. `233:0`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-016
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var r=new BufferedReader(new StringReader("a\r\nb\nc\r"))){System.out.print(r.readLine()+r.readLine()+r.readLine()+":"+r.readLine());}
+}
+}
+```
+
+- A. `abc:null`
+- B. `abc:-1`
+- C. `a\r\nb\nc\r:null`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-017
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var r=new BufferedReader(new StringReader("\n"))){System.out.print(r.readLine().length()+":"+r.readLine());}
+}
+}
+```
+
+- A. `NullPointerException`
+- B. `0:null`
+- C. `1:null`
+- D. `0:-1`
+
+---
+
+## OCP25-J10-018
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var r=new BufferedReader(new StringReader("a\nb"))){System.out.print(r.lines().count());}
+}
+}
+```
+
+- A. `3`
+- B. `IOException`
+- C. `2`
+- D. `1`
+
+---
+
+## OCP25-J10-019
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var r=new BufferedReader(new StringReader("abc"))){r.mark(4);r.read();r.reset();System.out.print((char)r.read());}
+}
+}
+```
+
+- A. `b`
+- B. `c`
+- C. `IOException`
+- D. `a`
+
+---
+
+## OCP25-J10-020
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+":");w.flush();System.out.print(b.size());}
+}
+}
+```
+
+- A. `1:1`
+- B. `0:0`
+- C. `IOException`
+- D. `0:1`
+
+---
+
+## OCP25-J10-021
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);}System.out.print(b.toString(UTF_8));
+}
+}
+```
+
+- A. `A`
+- B. `No output`
+- C. `65`
+- D. `IOException`
+
+---
+
+## OCP25-J10-022
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_8)){w.write("é");}System.out.print(b.size());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `2`
+- C. `1`
+- D. `4`
+
+---
+
+## OCP25-J10-023
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_16BE)){w.write("A");}System.out.print(b.size());
+}
+}
+```
+
+- A. `4`
+- B. `IOException`
+- C. `2`
+- D. `1`
+
+---
+
+## OCP25-J10-024
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var w=new StringWriter();try(var b=new BufferedWriter(w)){b.write("A");b.newLine();}System.out.print(w.toString().equals("A"+System.lineSeparator()));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `IOException`
+- C. `true`
+- D. `false`
+
+---
+
+## OCP25-J10-025
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var w=new StringWriter();try(var p=new PrintWriter(w)){p.print(65);}System.out.print(w);
+}
+}
+```
+
+- A. `A`
+- B. `No output`
+- C. `IOException`
+- D. `65`
+
+---
+
+## OCP25-J10-026
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var w=new StringWriter();try(var p=new PrintWriter(w)){p.printf(Locale.US,"%.2f",1.5);}System.out.print(w);
+}
+}
+```
+
+- A. `1.50`
+- B. `1,50`
+- C. `1.5`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-027
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+static class Bad extends Writer{public void write(char[] c,int o,int n)throws IOException{throw new IOException();}public void flush(){}public void close(){}}
+public static void main(String[] args) throws Exception {
+var p=new PrintWriter(new Bad());p.print("x");System.out.print(p.checkError());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `IOException`
+
+---
+
+## OCP25-J10-028
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeInt(42);d.writeBoolean(true);}System.out.print(b.size());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `5`
+- C. `2`
+- D. `8`
+
+---
+
+## OCP25-J10-029
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeInt(258);}try(var d=new DataInputStream(new ByteArrayInputStream(b.toByteArray()))){System.out.print(d.readUnsignedByte()+":"+d.readUnsignedByte()+":"+d.readUnsignedByte()+":"+d.readUnsignedByte());}
+}
+}
+```
+
+- A. `1:2:0:0`
+- B. `EOFException`
+- C. `0:0:1:2`
+- D. `2:1:0:0`
+
+---
+
+## OCP25-J10-030
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var d=new DataInputStream(new ByteArrayInputStream(new byte[]{1,2}))){d.readInt();}
+}
+}
+```
+
+- A. `-1`
+- B. `258`
+- C. `No output`
+- D. `EOFException`
+
+---
+
+## OCP25-J10-031
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("a","b","c.txt");System.out.print(p.getNameCount()+":"+p.getFileName());
+}
+}
+```
+
+- A. `3:c.txt`
+- B. `2:c.txt`
+- C. `3:b`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-032
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("a","b","c");System.out.print(p.getName(1));
+}
+}
+```
+
+- A. `b`
+- B. `a`
+- C. `c`
+- D. `IllegalArgumentException`
+
+---
+
+## OCP25-J10-033
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Path.of("a","b","c").subpath(0,2).equals(Path.of("a","b")));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `IllegalArgumentException`
+
+---
+
+## OCP25-J10-034
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Path.of("a","..","b").normalize());
+}
+}
+```
+
+- A. `../b`
+- B. `IOException`
+- C. `b`
+- D. `a/b`
+
+---
+
+## OCP25-J10-035
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Path.of("a").resolve("b").equals(Path.of("a","b")));
+}
+}
+```
+
+- A. `false`
+- B. `IOException`
+- C. `Compilation fails`
+- D. `true`
+
+---
+
+## OCP25-J10-036
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("a").toAbsolutePath();var q=Path.of("b").toAbsolutePath();System.out.print(p.resolve(q).equals(q));
+}
+}
+```
+
+- A. `false`
+- B. `IOException`
+- C. `IllegalArgumentException`
+- D. `true`
+
+---
+
+## OCP25-J10-037
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Path.of("a","b").resolveSibling("c").equals(Path.of("a","c")));
+}
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `IOException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-038
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Path.of("a","b").relativize(Path.of("a","c")).equals(Path.of("..","c")));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `IOException`
+
+---
+
+## OCP25-J10-039
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Path.of("a").relativize(Path.of("b").toAbsolutePath());
+}
+}
+```
+
+- A. `IOException`
+- B. `Compilation fails`
+- C. `IllegalArgumentException`
+- D. `No output`
+
+---
+
+## OCP25-J10-040
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Path.of("abc").startsWith("a"));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `IOException`
+- C. `false`
+- D. `true`
+
+---
+
+## OCP25-J10-041
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Path.of("a","b").endsWith("b"));
+}
+}
+```
+
+- A. `false`
+- B. `Compilation fails`
+- C. `IOException`
+- D. `true`
+
+---
+
+## OCP25-J10-042
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("a",".","b");System.out.print(p.equals(p.normalize()));
+}
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `IOException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-043
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("missing");System.out.print(Files.exists(p));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `false`
+- C. `true`
+- D. `NoSuchFileException`
+
+---
+
+## OCP25-J10-044
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"A");Files.writeString(p,"B");System.out.print(Files.readString(p));
+}
+}
+```
+
+- A. `FileAlreadyExistsException`
+- B. `B`
+- C. `AB`
+- D. `A`
+
+---
+
+## OCP25-J10-045
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"A");Files.writeString(p,"B",StandardOpenOption.APPEND);System.out.print(Files.readString(p));
+}
+}
+```
+
+- A. `A`
+- B. `IOException`
+- C. `AB`
+- D. `B`
+
+---
+
+## OCP25-J10-046
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"é",UTF_8);System.out.print(Files.size(p)+":"+Files.readString(p,UTF_8).length());
+}
+}
+```
+
+- A. `1:1`
+- B. `2:2`
+- C. `IOException`
+- D. `2:1`
+
+---
+
+## OCP25-J10-047
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.createFile(p);Files.createFile(p);
+}
+}
+```
+
+- A. `FileAlreadyExistsException`
+- B. `No output`
+- C. `NoSuchFileException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-048
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("a","b");Files.createDirectories(p);Files.createDirectories(p);System.out.print(Files.isDirectory(p));
+}
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `FileAlreadyExistsException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-049
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectory(Path.of("a","b"));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `NoSuchFileException`
+- C. `No output`
+- D. `FileAlreadyExistsException`
+
+---
+
+## OCP25-J10-050
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"A");Files.copy(p,Path.of("g"));System.out.print(Files.readString(Path.of("g"))+":"+Files.exists(p));
+}
+}
+```
+
+- A. `NoSuchFileException`
+- B. `Compilation fails`
+- C. `A:true`
+- D. `A:false`
+
+---
+
+## OCP25-J10-051
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=Path.of("a");var b=Path.of("b");Files.writeString(a,"A");Files.writeString(b,"B");Files.copy(a,b,StandardCopyOption.REPLACE_EXISTING);System.out.print(Files.readString(b));
+}
+}
+```
+
+- A. `B`
+- B. `AB`
+- C. `FileAlreadyExistsException`
+- D. `A`
+
+---
+
+## OCP25-J10-052
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=Path.of("a");var b=Path.of("b");Files.writeString(a,"A");Files.move(a,b);System.out.print(Files.exists(a)+":"+Files.readString(b));
+}
+}
+```
+
+- A. `true:A`
+- B. `false:B`
+- C. `IOException`
+- D. `false:A`
+
+---
+
+## OCP25-J10-053
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+System.out.print(Files.deleteIfExists(Path.of("missing")));
+}
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `NoSuchFileException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-054
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.delete(Path.of("missing"));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `NoSuchFileException`
+- C. `No output`
+- D. `FileAlreadyExistsException`
+
+---
+
+## OCP25-J10-055
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectory(Path.of("a"));Files.createFile(Path.of("a","f"));Files.delete(Path.of("a"));
+}
+}
+```
+
+- A. `NoSuchFileException`
+- B. `Compilation fails`
+- C. `DirectoryNotEmptyException`
+- D. `No output`
+
+---
+
+## OCP25-J10-056
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","f"));try(var s=Files.list(Path.of("a"))){System.out.print(s.count());}
+}
+}
+```
+
+- A. `1`
+- B. `IOException`
+- C. `2`
+- D. `3`
+
+---
+
+## OCP25-J10-057
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","b","f"));try(var s=Files.walk(Path.of("a"))){System.out.print(s.count());}
+}
+}
+```
+
+- A. `2`
+- B. `1`
+- C. `IOException`
+- D. `3`
+
+---
+
+## OCP25-J10-058
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","b","f"));try(var s=Files.walk(Path.of("a"),1)){System.out.print(s.count());}
+}
+}
+```
+
+- A. `2`
+- B. `1`
+- C. `3`
+- D. `IOException`
+
+---
+
+## OCP25-J10-059
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","b","f"));try(var s=Files.find(Path.of("a"),3,(p,attr)->attr.isRegularFile())){System.out.print(s.count());}
+}
+}
+```
+
+- A. `IOException`
+- B. `1`
+- C. `2`
+- D. `3`
+
+---
+
+## OCP25-J10-060
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"a\nb\n");System.out.print(Files.readAllLines(p).size());
+}
+}
+```
+
+- A. `IOException`
+- B. `2`
+- C. `3`
+- D. `1`
+
+---
+
+## OCP25-J10-061
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"a\nb");try(var s=Files.lines(p)){System.out.print(s.map(String::toUpperCase).toList());}
+}
+}
+```
+
+- A. `[AB]`
+- B. `IOException`
+- C. `[A, B]`
+- D. `[a, b]`
+
+---
+
+## OCP25-J10-062
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"abc");var a=Files.readAttributes(p,BasicFileAttributes.class);System.out.print(a.isRegularFile()+":"+a.size());
+}
+}
+```
+
+- A. `false:3`
+- B. `true:0`
+- C. `IOException`
+- D. `true:3`
+
+---
+
+## OCP25-J10-063
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.createFile(p);System.out.print(Files.isDirectory(p)+":"+Files.isRegularFile(p));
+}
+}
+```
+
+- A. `false:true`
+- B. `true:false`
+- C. `true:true`
+- D. `false:false`
+
+---
+
+## OCP25-J10-064
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectories(Path.of("a","b"));Files.copy(Path.of("a"),Path.of("c"));System.out.print(Files.isDirectory(Path.of("c"))+":"+Files.exists(Path.of("c","b")));
+}
+}
+```
+
+- A. `true:false`
+- B. `true:true`
+- C. `false:false`
+- D. `IOException`
+
+---
+
+## OCP25-J10-065
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"x");System.out.print(Files.isSameFile(p,Path.of(".","f")));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `NoSuchFileException`
+
+---
+
+## OCP25-J10-066
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"x");try(var s=Files.newInputStream(p)){System.out.print((char)s.read());}
+}
+}
+```
+
+- A. `-1`
+- B. `IOException`
+- C. `x`
+- D. `120`
+
+---
+
+## OCP25-J10-067
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");try(var w=Files.newBufferedWriter(p,UTF_8)){w.write("A");}System.out.print(Files.readString(p));
+}
+}
+```
+
+- A. `No output`
+- B. `NoSuchFileException`
+- C. `Compilation fails`
+- D. `A`
+
+---
+
+## OCP25-J10-068
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"A");try(var w=Files.newBufferedWriter(p,UTF_8,StandardOpenOption.APPEND)){w.write("B");}System.out.print(Files.readString(p));
+}
+}
+```
+
+- A. `B`
+- B. `A`
+- C. `IOException`
+- D. `AB`
+
+---
+
+## OCP25-J10-069
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var p=Path.of("f");Files.writeString(p,"A");try(var s=Files.lines(p)){s.count();s.count();}
+}
+}
+```
+
+- A. `IllegalStateException`
+- B. `No output`
+- C. `IOException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J10-070
+
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+
+```java
+import java.io.*;
+import java.nio.file.*;
+import java.nio.file.attribute.*;
+import java.util.*;
+import static java.nio.charset.StandardCharsets.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","b","f"));var n=new int[1];Files.walkFileTree(Path.of("a"),new SimpleFileVisitor<Path>(){public FileVisitResult visitFile(Path p,BasicFileAttributes a){n[0]++;return FileVisitResult.CONTINUE;}});System.out.print(n[0]);
+}
+}
+```
+
+- A. `IOException`
+- B. `1`
+- C. `2`
+- D. `3`
