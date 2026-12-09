@@ -121,8 +121,8 @@
   {
     "id": "OCP25-J05-017",
     "questionId": "OCP25-J05-017",
-    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<Number> n=new ArrayList<>();n.add(1);n.add(2.5);System.out.print(n.size());\n    }\n}",
-    "stdout": "2",
+    "code": "import java.util.*;\nclass Test {\nstatic void f(List<String> x){} static void f(List<Integer> x){}\npublic static void main(String[] args) throws Exception {\n\n}\n}",
+    "stdout": null,
     "exception": null
   },
   {
@@ -163,8 +163,8 @@
   {
     "id": "OCP25-J05-023",
     "questionId": "OCP25-J05-023",
-    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object o=List.of(1);System.out.print(o instanceof List<?>);\n    }\n}",
-    "stdout": "true",
+    "code": "import java.util.*;\nclass Test {\nstatic <T extends Number & Comparable<T>> T f(T x){return x;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Test.class.getDeclaredMethod(\"f\",Number.class).getReturnType().getSimpleName());\n}\n}",
+    "stdout": "Number",
     "exception": null
   },
   {
@@ -184,23 +184,23 @@
   {
     "id": "OCP25-J05-026",
     "questionId": "OCP25-J05-026",
-    "code": "import java.util.*;\nclass Test {\n    static <T> T id(T x){return x;}\n    public static void main(String[] args) {\n        String s=id(\"x\");System.out.print(s);\n    }\n}",
-    "stdout": "x",
-    "exception": null
+    "code": "import java.util.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nList<String> a=new ArrayList<>();List raw=a;raw.add(7);Object x=a.get(0);System.out.print(x+\":\");System.out.print(a.get(0).length());\n}\n}",
+    "stdout": "7:",
+    "exception": "ClassCastException"
   },
   {
     "id": "OCP25-J05-027",
     "questionId": "OCP25-J05-027",
-    "code": "import java.util.*;\nclass Test {\n    static <T extends Number> double f(T x){return x.doubleValue();}\n    public static void main(String[] args) {\n        System.out.print(f(3));\n    }\n}",
-    "stdout": "3.0",
+    "code": "import java.util.*;\nclass Test {\nstatic <T> List<T> one(T x){return List.of(x);}\npublic static void main(String[] args) throws Exception {\nList<Number> n=one(1);var i=one(1);System.out.print(n.get(0).intValue()+i.get(0));\n}\n}",
+    "stdout": "2",
     "exception": null
   },
   {
     "id": "OCP25-J05-028",
     "questionId": "OCP25-J05-028",
-    "code": "import java.util.*;\nclass Test {\n    static <T extends Number> void f(T x){}\n    public static void main(String[] args) {\n        f(\"3\");\n    }\n}",
-    "stdout": null,
-    "exception": null
+    "code": "import java.util.*;\nclass Test {\nstatic void bad(List<String>... a){Object[] b=a;b[0]=List.of(1);System.out.print(a[0].get(0).length());}\npublic static void main(String[] args) throws Exception {\nbad(List.of(\"x\"));\n}\n}",
+    "stdout": "",
+    "exception": "ClassCastException"
   },
   {
     "id": "OCP25-J05-029",
@@ -212,15 +212,15 @@
   {
     "id": "OCP25-J05-030",
     "questionId": "OCP25-J05-030",
-    "code": "import java.util.*;\nclass Test {\n    static class Box<T>{static <U> U f(U x){return x;}}\n    public static void main(String[] args) {\n        System.out.print(Box.f(2));\n    }\n}",
-    "stdout": "2",
+    "code": "import java.util.*;\nclass Test {\nstatic void f(List<?> x){x.set(0,x.get(0));}\npublic static void main(String[] args) throws Exception {\nf(new ArrayList<>(List.of(1)));\n}\n}",
+    "stdout": null,
     "exception": null
   },
   {
     "id": "OCP25-J05-031",
     "questionId": "OCP25-J05-031",
-    "code": "import java.util.*;\nclass Test {\n    static class Box<T>{T x;Box(T x){this.x=x;}}\n    public static void main(String[] args) {\n        Box<Number> b=new Box<>(1);System.out.print(b.x);\n    }\n}",
-    "stdout": "1",
+    "code": "import java.util.*;\nclass Test {\nstatic void f(List<?> x){g(x);} static <T> void g(List<T> x){x.set(0,x.get(1));}\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));f(a);System.out.print(a);\n}\n}",
+    "stdout": "[2, 2]",
     "exception": null
   },
   {
@@ -296,8 +296,8 @@
   {
     "id": "OCP25-J05-041",
     "questionId": "OCP25-J05-041",
-    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=List.of(1,2);Number n=a.get(0);System.out.print(n);\n    }\n}",
-    "stdout": "1",
+    "code": "import java.util.*;\nclass Test {\nstatic <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}\npublic static void main(String[] args) throws Exception {\nList<Integer> a=List.of(3);List<Number> b=new ArrayList<>();copy(a,b);System.out.print(b.get(0));\n}\n}",
+    "stdout": "3",
     "exception": null
   },
   {
@@ -345,8 +345,8 @@
   {
     "id": "OCP25-J05-047",
     "questionId": "OCP25-J05-047",
-    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Integer> a=new ArrayList<Object>();a.add(1);Object n=a.get(0);System.out.print(n);\n    }\n}",
-    "stdout": "1",
+    "code": "import java.util.*;\nclass Test {\nstatic <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}\npublic static void main(String[] args) throws Exception {\nList<Number> a=List.of(2.5);List<Integer> b=new ArrayList<>();copy(a,b);\n}\n}",
+    "stdout": null,
     "exception": null
   },
   {
@@ -408,8 +408,8 @@
   {
     "id": "OCP25-J05-055",
     "questionId": "OCP25-J05-055",
-    "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Number> a=new ArrayList<Object>();a.add(1);a.add(2.5);System.out.print(a.size());\n    }\n}",
-    "stdout": "2",
+    "code": "import java.util.*;\nclass Test {\nstatic <T extends Number & Comparable<T>> int cmp(T a,T b){return a.compareTo(b);}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(cmp(2,3));\n}\n}",
+    "stdout": "-1",
     "exception": null
   },
   {

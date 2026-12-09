@@ -324,17 +324,17 @@ An abstract declaration matching a public instance method of Object, such as equ
 
 ## OCP25-J06-021
 
-**Correct answer: D — 3**
+**Correct answer: A — Compilation fails**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
+**Topic:** Target typing and overload resolution · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27)
 
 ### Explanation (English)
-String::length is an unbound instance-method reference. The Function argument supplies the receiver; apply("abc") invokes its length and boxes 3. A ignores that the Function argument supplies the receiver; B rejects the valid unbound form; C invents null.
+The implicitly typed lambda is compatible with both unrelated functional interfaces; neither overload is more specific here. B/C presume return-type preference without explicit parameter typing; D moves overload resolution to runtime. An explicit cast to ToIntFunction<String> disambiguates.
 
 ### Пояснение (Русский)
-String::length — unbound instance-method reference. Аргумент Function становится receiver; apply("abc") вызывает length и упаковывает 3. A игнорирует, что аргумент Function предоставляет receiver; B отклоняет unbound form; C придумывает null.
+Неявно типизированная lambda совместима с обоими несвязанными интерфейсами; здесь ни одна перегрузка не более специфична. B/C предполагают приоритет возвращаемого типа без явного типа параметра; D переносит разрешение перегрузки в runtime. Явный cast к ToIntFunction<String> устраняет неоднозначность.
 
-**Verification expectation:** "3"; normal completion.
+**Verification expectation:** Compilation failure.
 
 ---
 
@@ -388,17 +388,17 @@ Creating the lambda does not execute its body. Capturing the effectively final n
 
 ## OCP25-J06-025
 
-**Correct answer: C — 13**
+**Correct answer: B — I**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
+**Topic:** Target typing and primitive specialization · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-The Function target selects parseInt(String), which returns primitive int 12; adaptation boxes it to Integer. +1 unboxes and performs numeric addition to 13. A rejects compatible adaptation; B assumes valid digits fail; D uses String concatenation.
+An explicitly typed lambda has a primitive result expression, so the more-specific functional interface rule prefers int over Integer. A misses primitive preference, C assumes the ambiguity of an implicitly typed lambda, D assumes both overloads run.
 
 ### Пояснение (Русский)
-Target Function выбирает parseInt(String), результат int 12 упаковывается в Integer. +1 распаковывает и численно складывает до 13. A отвергает adaptation; B считает допустимые цифры ошибкой; D использует конкатенацию String.
+У явно типизированной lambda результат — primitive int, поэтому правило more specific выбирает int вместо Integer. A пропускает приоритет примитива, C переносит неоднозначность неявной lambda, D предполагает вызов обеих перегрузок.
 
-**Verification expectation:** "13"; normal completion.
+**Verification expectation:** "I"; normal completion.
 
 ---
 
@@ -964,17 +964,17 @@ The source has known size 3 and peek cannot change cardinality. count may obtain
 
 ## OCP25-J06-061
 
-**Correct answer: B — [a,b]**
+**Correct answer: C — false: then UnsupportedOperationException**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
+**Topic:** Collector identity finisher · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-joining inserts the delimiter only between elements and surrounds the whole result with the given prefix and suffix. Thus [a,b], without an added space. A rejects the valid overload; C invents a space; D omits prefix and suffix.
+collectingAndThen adds a finisher, removing IDENTITY_FINISH. List.copyOf produces an unmodifiable list. A keeps the identity flag, B assumes mutability, D rejects valid inference.
 
 ### Пояснение (Русский)
-joining вставляет delimiter только между элементами и окружает результат заданными prefix и suffix. Получаем [a,b] без добавленного пробела. A отвергает перегрузку; C придумывает пробел; D пропускает prefix/suffix.
+collectingAndThen добавляет finisher, удаляя IDENTITY_FINISH. List.copyOf создаёт неизменяемый список. A сохраняет флаг identity, B предполагает изменяемость, D отвергает корректный вывод типа.
 
-**Verification expectation:** "[a,b]"; normal completion.
+**Verification expectation:** "false:" then UnsupportedOperationException.
 
 ---
 
@@ -1012,41 +1012,33 @@ The two-argument reduce requires an identity e such that accumulator(e,t)=t for 
 
 ## OCP25-J06-064
 
-**Correct answer: D — 0**
+**Correct answer: D — true:true:false**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
+**Topic:** Collector concurrency and ordering · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-With identity-based reduce, an empty stream yields the identity itself, 0. A assumes null; B applies Optional retrieval semantics; C misunderstands the identity-based empty-stream result.
+groupingByConcurrent is concurrent and unordered; groupingBy is not concurrent. A confuses ordering and concurrency, B denies the concurrent flag, C assigns concurrency to ordinary groupingBy. No claim about the thread safety of returned lists is implied.
 
 ### Пояснение (Русский)
-Reduce с identity на пустом stream возвращает сам identity, 0. A предполагает null; B применяет семантику извлечения Optional; C неверно понимает результат identity-based reduce на пустом stream.
+groupingByConcurrent — concurrent и unordered; groupingBy не concurrent. A путает порядок и concurrency, B отрицает concurrent, C приписывает concurrency обычному groupingBy. Потокобезопасность возвращаемых списков из этого не следует.
 
-**Verification expectation:** "0"; normal completion.
+**Verification expectation:** "true:true:false"; normal completion.
 
 ---
 
 ## OCP25-J06-065
 
-**Correct answer: A — true**
+**Correct answer: A — 3:7:-3**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
+**Topic:** Reduction associativity and identity · **Difficulty:** L5 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html#reduce(T,java.util.function.BinaryOperator))
 
 ### Explanation (English)
-The no-identity overload returns Optional<Integer>. Empty input has no reduced value, so the Optional is empty and isEmpty returns true. B assumes an implicit numeric identity; C confuses isEmpty with get; D rejects the overload.
-
-Try changing `Stream.<Integer>empty()` to `Stream.of(0)`. Predict the result first.
-
-This reduction has no identity argument. A one-element stream yields an Optional containing its only element, even when that element is zero. An Optional containing zero reports false for isEmpty().
+Subtraction is nonassociative: (8-3)-2=3, 8-(3-2)=7. Also 0 is not a left identity, since 0-3=-3. This direct witness disproves the parallel-reduction contract without assuming a partition. B/C assume associativity; D rejects valid lambda syntax.
 
 ### Пояснение (Русский)
-У reduce(Integer::sum) нет начального значения. Когда поток пуст, складывать нечего и метод возвращает пустой Optional. У него isEmpty() даёт true, ответ A. Ноль автоматически не подставляется (B). Проверка isEmpty() безопасна для пустого результата (C). Такая перегрузка reduce существует (D).
+Вычитание неассоциативно: (8-3)-2=3, 8-(3-2)=7. Ноль также не левый identity: 0-3=-3. Прямой контрпример опровергает контракт parallel reduction без предположений о разбиении. B/C предполагают ассоциативность; D отвергает lambda.
 
-Замени `Stream.<Integer>empty()` на `Stream.of(0)` и предскажи результат.
-
-У этой свёртки нет начального значения. Если в потоке один элемент, результат содержит именно его, даже когда это ноль. У Optional со значением 0 метод isEmpty() возвращает false.
-
-**Verification expectation:** "true"; normal completion.
+**Verification expectation:** "3:7:-3"; normal completion.
 
 ---
 
@@ -1092,33 +1084,33 @@ The three-argument reduce permits an accumulated type different from the element
 
 ## OCP25-J06-068
 
-**Correct answer: C — 2**
+**Correct answer: B — 8:6**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
+**Topic:** Three-argument reduce compatibility · **Difficulty:** L5 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-toSet accumulates distinct elements by equality: a and b, size 2. C correct; A merges unequal strings; D counts repeated a; B rejects a valid collector. Encounter order and concrete set implementation are not guaranteed.
+Compatibility requires comb(u,acc(identity,t)) equal acc(u,t). Here 4*2=8 differs from 4+2=6; zero also is not multiplication identity. A assumes compatibility, C omits length, D rejects legal function types. No deterministic result is asserted for invalid parallel reduce.
 
 ### Пояснение (Русский)
-toSet накапливает различные по равенству элементы a и b, size=2. C верно; A объединяет разные строки; D считает повтор a; B отвергает collector. Encounter order и конкретная реализация Set не гарантируются.
+Совместимость требует comb(u,acc(identity,t)) = acc(u,t). Здесь 4*2=8 отличается от 4+2=6; ноль не identity умножения. A предполагает совместимость, C игнорирует длину, D отвергает допустимые типы. Результат некорректного parallel reduce не утверждается.
 
-**Verification expectation:** "2"; normal completion.
+**Verification expectation:** "8:6"; normal completion.
 
 ---
 
 ## OCP25-J06-069
 
-**Correct answer: D — [1, 2, 3]**
+**Correct answer: C — 100:1:100**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
+**Topic:** Parallel mutable reduction · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-toCollection(ArrayList::new) explicitly supplies mutable ArrayList instances. After collecting 1 and 2, add(3) succeeds; D [1,2,3]. A applies Stream.toList immutability; B ignores add; C rejects constructor inference.
+Nonconcurrent mutable reduction isolates partial containers and merges them in encounter order. A rejects valid method references; B confuses parallel execution with unordered reduction; D assumes concurrent writes to one ArrayList. This is not a claim that arbitrary shared ArrayLists are thread safe.
 
 ### Пояснение (Русский)
-toCollection(ArrayList::new) явно предоставляет изменяемые ArrayList. После сбора 1 и 2 add(3) успешен; D [1,2,3]. A переносит неизменяемость Stream.toList; B игнорирует add; C отвергает вывод конструктора.
+Неконкурентная mutable reduction изолирует частичные контейнеры и объединяет их в encounter order. A отвергает method references, B путает parallel с unordered, D предполагает общую ArrayList. Это не гарантия потокобезопасности произвольной общей ArrayList.
 
-**Verification expectation:** "[1, 2, 3]"; normal completion.
+**Verification expectation:** "100:1:100"; normal completion.
 
 ---
 
@@ -1140,17 +1132,17 @@ toUnmodifiableList явно запрещает null. Вход содержит n
 
 ## OCP25-J06-071
 
-**Correct answer: B — bb**
+**Correct answer: D — 0:1**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
+**Topic:** Downstream filtering and grouping · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Key mapper computes lengths 1 and 2; value mapper identity retains strings a and bb. Lookup key 2 returns bb. A rejects valid mapper inference; C reads key 1; D confuses key with value.
+groupingBy creates a group for length 1 before the downstream filter rejects its value; counting returns zero for that group. A models upstream filter instead, B ignores filtering, C rejects valid collector composition.
 
 ### Пояснение (Русский)
-Key mapper вычисляет длины 1 и 2; value mapper identity сохраняет a и bb. По ключу 2 возвращается bb. A отвергает вывод mapper; C читает ключ 1; D путает ключ со значением.
+groupingBy создаёт группу длины 1 до downstream filter, который отбрасывает её значение; counting даёт ноль. A моделирует upstream filter, B игнорирует фильтрацию, C отвергает композицию.
 
-**Verification expectation:** "bb"; normal completion.
+**Verification expectation:** "0:1"; normal completion.
 
 ---
 
@@ -1636,17 +1628,17 @@ windowFixed(2) формирует непересекающиеся окна [1,2
 
 ## OCP25-J06-102
 
-**Correct answer: A — [[1, 2], [2, 3], [3, 4]]**
+**Correct answer: A — [2, 6]**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L2 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
+**Topic:** Gatherers scan and short circuit · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-windowSliding(2) emits each full overlapping pair in encounter order: [1,2],[2,3],[3,4]. B uses fixed windows; C uses size one; D assumes the stable Java 25 gatherer API is unavailable.
+scan emits each updated accumulator, not its initial state. limit takes the first two outputs: 2 and 6. B includes initial state, C skips first output, D confuses scan with fold.
 
 ### Пояснение (Русский)
-windowSliding(2) выдаёт каждую полную перекрывающуюся пару в encounter order: [1,2],[2,3],[3,4]. B использует fixed windows; C размер один; D считает стабильный Java 25 API отсутствующим.
+scan выдаёт каждое обновлённое состояние, не начальное. limit берёт первые два: 2 и 6. B включает начальное состояние, C пропускает первый результат, D путает scan с fold.
 
-**Verification expectation:** "[[1, 2], [2, 3], [3, 4]]"; normal completion.
+**Verification expectation:** "[2, 6]"; normal completion.
 
 ---
 
@@ -1668,17 +1660,17 @@ When nonempty input is shorter than the sliding window size, the gatherer emits 
 
 ## OCP25-J06-104
 
-**Correct answer: B — 0**
+**Correct answer: B — [2, 4, 5]**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L2 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
+**Topic:** Gatherers composition and windows · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-An empty input contains no element to form even a partial fixed window, so count returns 0. A rejects a stable API; C invents an empty emitted window; D treats valid size 3 as invalid.
+Fixed windows are [1,2], [3,4], [5]; mapping sizes yields 2,2,1 and scan yields 2,4,5. A discards final partial window, C emits initial state, D confuses scan and fold.
 
 ### Пояснение (Русский)
-Пустой вход не содержит элементов даже для частичного fixed window, count=0. A отвергает стабильный API; C придумывает выданное пустое окно; D считает размер 3 недопустимым.
+Окна [1,2], [3,4], [5]; размеры 2,2,1, scan даёт 2,4,5. A теряет неполное окно, C добавляет начальное состояние, D путает scan и fold.
 
-**Verification expectation:** "0"; normal completion.
+**Verification expectation:** "[2, 4, 5]"; normal completion.
 
 ---
 

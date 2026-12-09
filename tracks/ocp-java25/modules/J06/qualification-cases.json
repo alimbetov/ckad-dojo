@@ -149,8 +149,8 @@
   {
     "id": "OCP25-J06-021",
     "questionId": "OCP25-J06-021",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        Function<String,Integer> f=String::length;System.out.print(f.apply(\"abc\"));\n    }\n}",
-    "stdout": "3",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\nstatic void f(Function<String,Integer> x){} static void f(ToIntFunction<String> x){}\npublic static void main(String[] args) throws Exception {\nf(s->s.length());\n}\n}",
+    "stdout": null,
     "exception": null
   },
   {
@@ -184,8 +184,8 @@
   {
     "id": "OCP25-J06-025",
     "questionId": "OCP25-J06-025",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        Function<String,Integer> f=Integer::parseInt;System.out.print(f.apply(\"12\")+1);\n    }\n}",
-    "stdout": "13",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\nstatic void f(Function<String,Integer> x){System.out.print(\"F\");} static void f(ToIntFunction<String> x){System.out.print(\"I\");}\npublic static void main(String[] args) throws Exception {\nf((String s)->s.length());\n}\n}",
+    "stdout": "I",
     "exception": null
   },
   {
@@ -445,9 +445,9 @@
   {
     "id": "OCP25-J06-061",
     "questionId": "OCP25-J06-061",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"a\",\"b\").collect(Collectors.joining(\",\",\"[\",\"]\")));\n    }\n}",
-    "stdout": "[a,b]",
-    "exception": null
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar c=Collectors.collectingAndThen(Collectors.<Integer>toList(),List::copyOf);var r=Stream.of(1,2).collect(c);System.out.print(c.characteristics().contains(Collector.Characteristics.IDENTITY_FINISH)+\":\");r.add(3);\n}\n}",
+    "stdout": "false:",
+    "exception": "UnsupportedOperationException"
   },
   {
     "id": "OCP25-J06-062",
@@ -466,15 +466,15 @@
   {
     "id": "OCP25-J06-064",
     "questionId": "OCP25-J06-064",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.<Integer>empty().reduce(0,Integer::sum));\n    }\n}",
-    "stdout": "0",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar a=Collectors.groupingByConcurrent(String::length);var b=Collectors.groupingBy(String::length);System.out.print(a.characteristics().contains(Collector.Characteristics.CONCURRENT)+\":\"+a.characteristics().contains(Collector.Characteristics.UNORDERED)+\":\"+b.characteristics().contains(Collector.Characteristics.CONCURRENT));\n}\n}",
+    "stdout": "true:true:false",
     "exception": null
   },
   {
     "id": "OCP25-J06-065",
     "questionId": "OCP25-J06-065",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.<Integer>empty().reduce(Integer::sum).isEmpty());\n    }\n}",
-    "stdout": "true",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nIntBinaryOperator op=(x,y)->x-y;System.out.print(op.applyAsInt(op.applyAsInt(8,3),2)+\":\"+op.applyAsInt(8,op.applyAsInt(3,2))+\":\"+op.applyAsInt(0,3));\n}\n}",
+    "stdout": "3:7:-3",
     "exception": null
   },
   {
@@ -494,15 +494,15 @@
   {
     "id": "OCP25-J06-068",
     "questionId": "OCP25-J06-068",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"a\",\"b\",\"a\").collect(Collectors.toSet()).size());\n    }\n}",
-    "stdout": "2",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nBiFunction<Integer,String,Integer> acc=(n,s)->n+s.length();BinaryOperator<Integer> comb=(x,y)->x*y;System.out.print(comb.apply(4,acc.apply(0,\"ab\"))+\":\"+acc.apply(4,\"ab\"));\n}\n}",
+    "stdout": "8:6",
     "exception": null
   },
   {
     "id": "OCP25-J06-069",
     "questionId": "OCP25-J06-069",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=Stream.of(1,2).collect(Collectors.toCollection(ArrayList::new));a.add(3);System.out.print(a);\n    }\n}",
-    "stdout": "[1, 2, 3]",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar x=IntStream.rangeClosed(1,100).parallel().boxed().collect(ArrayList<Integer>::new,ArrayList::add,ArrayList::addAll);System.out.print(x.size()+\":\"+x.getFirst()+\":\"+x.getLast());\n}\n}",
+    "stdout": "100:1:100",
     "exception": null
   },
   {
@@ -515,8 +515,8 @@
   {
     "id": "OCP25-J06-071",
     "questionId": "OCP25-J06-071",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=Stream.of(\"a\",\"bb\").collect(Collectors.toMap(String::length,Function.identity()));System.out.print(m.get(2));\n    }\n}",
-    "stdout": "bb",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar m=Stream.of(\"a\",\"bb\").collect(Collectors.groupingBy(String::length,Collectors.filtering(s->s.length()>1,Collectors.counting())));System.out.print(m.get(1)+\":\"+m.get(2));\n}\n}",
+    "stdout": "0:1",
     "exception": null
   },
   {
@@ -775,8 +775,8 @@
   {
     "id": "OCP25-J06-102",
     "questionId": "OCP25-J06-102",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(2)).toList());\n    }\n}",
-    "stdout": "[[1, 2], [2, 3], [3, 4]]",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar r=Stream.of(2,3,4).gather(Gatherers.scan(()->1,(a,b)->a*b)).limit(2).toList();System.out.print(r);\n}\n}",
+    "stdout": "[2, 6]",
     "exception": null
   },
   {
@@ -789,8 +789,8 @@
   {
     "id": "OCP25-J06-104",
     "questionId": "OCP25-J06-104",
-    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        System.out.print(Stream.<Integer>empty().gather(Gatherers.windowFixed(3)).count());\n    }\n}",
-    "stdout": "0",
+    "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar r=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).map(List::size).gather(Gatherers.scan(()->0,Integer::sum)).toList();System.out.print(r);\n}\n}",
+    "stdout": "[2, 4, 5]",
     "exception": null
   },
   {

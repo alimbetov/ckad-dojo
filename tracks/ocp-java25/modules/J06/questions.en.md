@@ -449,23 +449,24 @@ class Test {
 
 ## OCP25-J06-021
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        Function<String,Integer> f=String::length;System.out.print(f.apply("abc"));
-    }
+static void f(Function<String,Integer> x){} static void f(ToIntFunction<String> x){}
+public static void main(String[] args) throws Exception {
+f(s->s.length());
+}
 }
 ```
 
-- A. `The reference cannot be invoked without a separate receiver object`
-- B. `Compilation fails`
-- C. `NullPointerException`
-- D. `3`
+- A. `Compilation fails`
+- B. `Function is selected`
+- C. `ToIntFunction is selected`
+- D. `ClassCastException`
 
 ---
 
@@ -538,23 +539,24 @@ class Test {
 
 ## OCP25-J06-025
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        Function<String,Integer> f=Integer::parseInt;System.out.print(f.apply("12")+1);
-    }
+static void f(Function<String,Integer> x){System.out.print("F");} static void f(ToIntFunction<String> x){System.out.print("I");}
+public static void main(String[] args) throws Exception {
+f((String s)->s.length());
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `NumberFormatException`
-- C. `13`
-- D. `121`
+- A. `F`
+- B. `I`
+- C. `Compilation fails`
+- D. `FI`
 
 ---
 
@@ -1330,23 +1332,24 @@ class Test { public static void main(String[] args) { System.out.print(Stream.of
 
 ## OCP25-J06-061
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        System.out.print(Stream.of("a","b").collect(Collectors.joining(",","[","]")));
-    }
+
+public static void main(String[] args) throws Exception {
+var c=Collectors.collectingAndThen(Collectors.<Integer>toList(),List::copyOf);var r=Stream.of(1,2).collect(c);System.out.print(c.characteristics().contains(Collector.Characteristics.IDENTITY_FINISH)+":");r.add(3);
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `[a,b]`
-- C. `[a, b]`
-- D. `a,b`
+- A. `true: then UnsupportedOperationException`
+- B. `false:3`
+- C. `false: then UnsupportedOperationException`
+- D. `Compilation fails`
 
 ---
 
@@ -1396,44 +1399,46 @@ class Test {
 
 ## OCP25-J06-064
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        System.out.print(Stream.<Integer>empty().reduce(0,Integer::sum));
-    }
+
+public static void main(String[] args) throws Exception {
+var a=Collectors.groupingByConcurrent(String::length);var b=Collectors.groupingBy(String::length);System.out.print(a.characteristics().contains(Collector.Characteristics.CONCURRENT)+":"+a.characteristics().contains(Collector.Characteristics.UNORDERED)+":"+b.characteristics().contains(Collector.Characteristics.CONCURRENT));
+}
 }
 ```
 
-- A. `null`
-- B. `NoSuchElementException`
-- C. `The identity is used only for a nonempty stream`
-- D. `0`
+- A. `true:false:true`
+- B. `false:true:false`
+- C. `true:true:true`
+- D. `true:true:false`
 
 ---
 
 ## OCP25-J06-065
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        System.out.print(Stream.<Integer>empty().reduce(Integer::sum).isEmpty());
-    }
+
+public static void main(String[] args) throws Exception {
+IntBinaryOperator op=(x,y)->x-y;System.out.print(op.applyAsInt(op.applyAsInt(8,3),2)+":"+op.applyAsInt(8,op.applyAsInt(3,2))+":"+op.applyAsInt(0,3));
+}
 }
 ```
 
-- A. `true`
-- B. `false`
-- C. `NoSuchElementException`
+- A. `3:7:-3`
+- B. `3:3:3`
+- C. `7:7:-3`
 - D. `Compilation fails`
 
 ---
@@ -1484,45 +1489,47 @@ class Test {
 
 ## OCP25-J06-068
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        System.out.print(Stream.of("a","b","a").collect(Collectors.toSet()).size());
-    }
+
+public static void main(String[] args) throws Exception {
+BiFunction<Integer,String,Integer> acc=(n,s)->n+s.length();BinaryOperator<Integer> comb=(x,y)->x*y;System.out.print(comb.apply(4,acc.apply(0,"ab"))+":"+acc.apply(4,"ab"));
+}
 }
 ```
 
-- A. `1`
-- B. `Compilation fails`
-- C. `2`
-- D. `3`
+- A. `6:6`
+- B. `8:6`
+- C. `4:6`
+- D. `Compilation fails`
 
 ---
 
 ## OCP25-J06-069
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        var a=Stream.of(1,2).collect(Collectors.toCollection(ArrayList::new));a.add(3);System.out.print(a);
-    }
+
+public static void main(String[] args) throws Exception {
+var x=IntStream.rangeClosed(1,100).parallel().boxed().collect(ArrayList<Integer>::new,ArrayList::add,ArrayList::addAll);System.out.print(x.size()+":"+x.getFirst()+":"+x.getLast());
+}
 }
 ```
 
-- A. `UnsupportedOperationException`
-- B. `[1, 2]`
-- C. `Compilation fails`
-- D. `[1, 2, 3]`
+- A. `Compilation fails`
+- B. `100 with unspecified first and last`
+- C. `100:1:100`
+- D. `ConcurrentModificationException`
 
 ---
 
@@ -1550,23 +1557,24 @@ class Test {
 
 ## OCP25-J06-071
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        var m=Stream.of("a","bb").collect(Collectors.toMap(String::length,Function.identity()));System.out.print(m.get(2));
-    }
+
+public static void main(String[] args) throws Exception {
+var m=Stream.of("a","bb").collect(Collectors.groupingBy(String::length,Collectors.filtering(s->s.length()>1,Collectors.counting())));System.out.print(m.get(1)+":"+m.get(2));
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `bb`
-- C. `a`
-- D. `2`
+- A. `null:1`
+- B. `1:1`
+- C. `Compilation fails`
+- D. `0:1`
 
 ---
 
@@ -2235,23 +2243,24 @@ class Test {
 
 ## OCP25-J06-102
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        System.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(2)).toList());
-    }
+
+public static void main(String[] args) throws Exception {
+var r=Stream.of(2,3,4).gather(Gatherers.scan(()->1,(a,b)->a*b)).limit(2).toList();System.out.print(r);
+}
 }
 ```
 
-- A. `[[1, 2], [2, 3], [3, 4]]`
-- B. `[[1, 2], [3, 4]]`
-- C. `[[1], [2], [3], [4]]`
-- D. `Compilation fails`
+- A. `[2, 6]`
+- B. `[1, 2]`
+- C. `[6, 24]`
+- D. `[24]`
 
 ---
 
@@ -2279,23 +2288,24 @@ class Test {
 
 ## OCP25-J06-104
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 class Test {
-    public static void main(String[] args) {
-        System.out.print(Stream.<Integer>empty().gather(Gatherers.windowFixed(3)).count());
-    }
+
+public static void main(String[] args) throws Exception {
+var r=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).map(List::size).gather(Gatherers.scan(()->0,Integer::sum)).toList();System.out.print(r);
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `0`
-- C. `1`
-- D. `IllegalArgumentException`
+- A. `[2, 4]`
+- B. `[2, 4, 5]`
+- C. `[0, 2, 4, 5]`
+- D. `[5]`
 
 ---
 

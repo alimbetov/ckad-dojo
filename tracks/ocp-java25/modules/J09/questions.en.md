@@ -28,25 +28,25 @@ Thread t=new Thread(()->{});System.out.print(t.getState());
 
 ## OCP25-J09-002
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+static int x,y;
 public static void main(String[] args) throws Exception {
-Thread t=new Thread(()->{});t.start();t.join();System.out.print(t.getState());
+x=7;Thread t=new Thread(()->y=x+1);t.start();t.join();System.out.print(y);
 }
 }
 ```
 
-- A. `RUNNABLE`
-- B. `WAITING`
-- C. `TERMINATED`
-- D. `NEW`
+- A. `8`
+- B. `0 or 8`
+- C. `7`
+- D. `Compilation fails`
 
 ---
 
@@ -101,24 +101,24 @@ Thread t=new Thread(()->System.out.print(Thread.currentThread().getName().equals
 
 ## OCP25-J09-005
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+static int x,y;
 public static void main(String[] args) throws Exception {
-Thread t=new Thread(()->System.out.print(Thread.currentThread().getName()),"worker");t.start();t.join();
+x=5;try(var pool=Executors.newSingleThreadExecutor()){Future<?> f=pool.submit(()->{y=x*2;});f.get();System.out.print(y);}
 }
 }
 ```
 
-- A. `worker`
-- B. `main`
-- C. `No output`
+- A. `0 or 10`
+- B. `10`
+- C. `5`
 - D. `Compilation fails`
 
 ---
@@ -728,49 +728,49 @@ try(var e=Executors.newFixedThreadPool(2)){var fs=e.invokeAll(List.<Callable<Int
 
 ## OCP25-J09-031
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+static volatile int n; static final CountDownLatch read=new CountDownLatch(2); static void update(){int old=n;read.countDown();try{read.await();}catch(InterruptedException e){throw new AssertionError(e);}n=old+1;}
 public static void main(String[] args) throws Exception {
-Object l=new Object();synchronized(l){System.out.print(Thread.holdsLock(l));}
+Thread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n);
 }
 }
 ```
 
-- A. `true`
-- B. `false`
-- C. `IllegalMonitorStateException`
-- D. `Compilation fails`
+- A. `2`
+- B. `0`
+- C. `1`
+- D. `The value is nondeterministic between 1 and 2.`
 
 ---
 
 ## OCP25-J09-032
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+static final AtomicInteger n=new AtomicInteger(); static final CountDownLatch ready=new CountDownLatch(2);static void update(){ready.countDown();try{ready.await();}catch(InterruptedException e){throw new AssertionError(e);}n.incrementAndGet();}
 public static void main(String[] args) throws Exception {
-Object l=new Object();synchronized(l){}System.out.print(Thread.holdsLock(l));
+Thread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n.get());
 }
 }
 ```
 
-- A. `false`
-- B. `true`
-- C. `IllegalMonitorStateException`
-- D. `Compilation fails`
+- A. `0`
+- B. `1`
+- C. `1 or 2`
+- D. `2`
 
 ---
 
@@ -800,24 +800,24 @@ Object l=new Object();try{synchronized(l){throw new RuntimeException();}}catch(R
 
 ## OCP25-J09-034
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+
 public static void main(String[] args) throws Exception {
-Object l=null;synchronized(l){}
+var l=new ReentrantLock();l.lock();try{System.out.print(l.tryLock()+":"+l.getHoldCount()+":");l.unlock();System.out.print(l.isHeldByCurrentThread());}finally{l.unlock();}
 }
 }
 ```
 
-- A. `No output`
-- B. `Compilation fails`
-- C. `NullPointerException`
+- A. `true:2:true`
+- B. `false:1:true`
+- C. `true:2:false`
 - D. `IllegalMonitorStateException`
 
 ---
@@ -848,25 +848,25 @@ Object l=new Object();synchronized(l){synchronized(l){System.out.print(Thread.ho
 
 ## OCP25-J09-036
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+
 public static void main(String[] args) throws Exception {
-Object l=new Object();l.notify();
+var l=new ReentrantLock();var result=new AtomicBoolean(true);l.lock();try{Thread t=new Thread(()->{boolean got=l.tryLock();try{result.set(got);}finally{if(got)l.unlock();}});t.start();t.join();System.out.print(result.get()+":"+l.isHeldByCurrentThread());}finally{l.unlock();}
 }
 }
 ```
 
-- A. `InterruptedException`
-- B. `No output`
-- C. `Compilation fails`
-- D. `IllegalMonitorStateException`
+- A. `true:true`
+- B. `false:true`
+- C. `false:false`
+- D. `The program must deadlock.`
 
 ---
 
@@ -993,25 +993,25 @@ var l=new ReentrantLock();l.lock();l.lock();try{System.out.print(l.getHoldCount(
 
 ## OCP25-J09-042
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+
 public static void main(String[] args) throws Exception {
-var l=new ReentrantLock();l.unlock();
+String a=new String("x"),b=new String("x");var r=new AtomicReference<>(a);System.out.print(a.equals(b)+":"+r.compareAndSet(b,"y")+":"+r.compareAndSet(a,"z")+":"+r.get());
 }
 }
 ```
 
-- A. `IllegalMonitorStateException`
-- B. `No output`
-- C. `InterruptedException`
-- D. `Compilation fails`
+- A. `true:true:false:y`
+- B. `false:false:true:z`
+- C. `true:false:true:z`
+- D. `true:true:true:z`
 
 ---
 
@@ -1620,25 +1620,25 @@ var t=Thread.ofPlatform().unstarted(()->{});System.out.print(t.isVirtual());
 
 ## OCP25-J09-068
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+
 public static void main(String[] args) throws Exception {
-var t=Thread.startVirtualThread(()->System.out.print(Thread.currentThread().isVirtual()));t.join();
+Thread t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+":"+t.isDaemon()+":");t.setDaemon(false);
 }
 }
 ```
 
-- A. `false`
-- B. `No output`
+- A. `true:false: then normal completion`
+- B. `true:true: then normal completion`
 - C. `Compilation fails`
-- D. `true`
+- D. `true:true: then IllegalArgumentException`
 
 ---
 
@@ -1693,25 +1693,25 @@ var t=Thread.ofVirtual().unstarted(()->{});t.setDaemon(false);
 
 ## OCP25-J09-071
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+static final InheritableThreadLocal<String> K=new InheritableThreadLocal<>();
 public static void main(String[] args) throws Exception {
-var t=Thread.ofVirtual().unstarted(()->{});t.setPriority(Thread.MAX_PRIORITY);System.out.print(t.getPriority());
+K.set("A");Thread t=Thread.ofVirtual().inheritInheritableThreadLocals(false).unstarted(()->System.out.print(K.get()));K.set("B");t.start();t.join();System.out.print(":"+K.get());K.remove();
 }
 }
 ```
 
-- A. `1`
-- B. `IllegalArgumentException`
-- C. `5`
-- D. `10`
+- A. `null:B`
+- B. `A:B`
+- C. `B:B`
+- D. `Compilation fails`
 
 ---
 
@@ -1765,24 +1765,24 @@ try(var e=Executors.newVirtualThreadPerTaskExecutor()){var a=e.submit(()->Thread
 
 ## OCP25-J09-074
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)
 
 ```java
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.concurrent.locks.*;
 class Test {
+static final ScopedValue<String> K=ScopedValue.newInstance();
 public static void main(String[] args) throws Exception {
-var t=Thread.ofVirtual().name("v").start(()->System.out.print(Thread.currentThread().getName()));t.join();
+ScopedValue.where(K,"A").run(()->{System.out.print(K.get()+":");Thread t=Thread.startVirtualThread(()->System.out.print(K.isBound()+":"));try{t.join();}catch(InterruptedException e){throw new AssertionError(e);}ScopedValue.where(K,"B").run(()->System.out.print(K.get()+":"));System.out.print(K.get()+":");});System.out.print(K.isBound());
 }
 }
 ```
 
-- A. `v`
-- B. `main`
-- C. `No output`
+- A. `A:true:B:A:false`
+- B. `A:false:B:A:false`
+- C. `A:false:B:B:true`
 - D. `Compilation fails`
 
 ---

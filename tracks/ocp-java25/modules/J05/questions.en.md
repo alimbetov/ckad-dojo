@@ -326,21 +326,22 @@ class Test {
 
 ## OCP25-J05-017
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    public static void main(String[] args) {
-        List<Number> n=new ArrayList<>();n.add(1);n.add(2.5);System.out.print(n.size());
-    }
+static void f(List<String> x){} static void f(List<Integer> x){}
+public static void main(String[] args) throws Exception {
+
+}
 }
 ```
 
-- A. `ClassCastException`
-- B. `2`
-- C. `1`
-- D. `Compilation fails`
+- A. `Both overloads are legal.`
+- B. `Compilation fails`
+- C. `ClassCastException`
+- D. `The String overload is selected.`
 
 ---
 
@@ -446,21 +447,22 @@ class Test {
 
 ## OCP25-J05-023
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    public static void main(String[] args) {
-        Object o=List.of(1);System.out.print(o instanceof List<?>);
-    }
+static <T extends Number & Comparable<T>> T f(T x){return x;}
+public static void main(String[] args) throws Exception {
+System.out.print(Test.class.getDeclaredMethod("f",Number.class).getReturnType().getSimpleName());
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `ClassCastException`
-- C. `true`
-- D. `false`
+- A. `Comparable`
+- B. `Integer`
+- C. `Number`
+- D. `Object`
 
 ---
 
@@ -507,64 +509,64 @@ class Test {
 
 ## OCP25-J05-026
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    static <T> T id(T x){return x;}
-    public static void main(String[] args) {
-        String s=id("x");System.out.print(s);
-    }
+
+public static void main(String[] args) throws Exception {
+List<String> a=new ArrayList<>();List raw=a;raw.add(7);Object x=a.get(0);System.out.print(x+":");System.out.print(a.get(0).length());
+}
 }
 ```
 
-- A. `x`
-- B. `null`
-- C. `Compilation fails`
-- D. `ClassCastException`
+- A. `7:1`
+- B. `Compilation fails`
+- C. `ClassCastException before output`
+- D. `7: then ClassCastException`
 
 ---
 
 ## OCP25-J05-027
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    static <T extends Number> double f(T x){return x.doubleValue();}
-    public static void main(String[] args) {
-        System.out.print(f(3));
-    }
+static <T> List<T> one(T x){return List.of(x);}
+public static void main(String[] args) throws Exception {
+List<Number> n=one(1);var i=one(1);System.out.print(n.get(0).intValue()+i.get(0));
+}
 }
 ```
 
-- A. `ClassCastException`
-- B. `3.0`
-- C. `3`
-- D. `Compilation fails`
+- A. `2`
+- B. `Compilation fails at n`
+- C. `Compilation fails at i`
+- D. `ClassCastException`
 
 ---
 
 ## OCP25-J05-028
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    static <T extends Number> void f(T x){}
-    public static void main(String[] args) {
-        f("3");
-    }
+static void bad(List<String>... a){Object[] b=a;b[0]=List.of(1);System.out.print(a[0].get(0).length());}
+public static void main(String[] args) throws Exception {
+bad(List.of("x"));
+}
 }
 ```
 
-- A. `The compiler converts the String argument to a Number`
-- B. `Compilation fails`
-- C. `No output`
-- D. `ClassCastException`
+- A. `ArrayStoreException`
+- B. `ClassCastException`
+- C. `Compilation fails`
+- D. `1`
 
 ---
 
@@ -591,43 +593,43 @@ class Test {
 
 ## OCP25-J05-030
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    static class Box<T>{static <U> U f(U x){return x;}}
-    public static void main(String[] args) {
-        System.out.print(Box.f(2));
-    }
+static void f(List<?> x){x.set(0,x.get(0));}
+public static void main(String[] args) throws Exception {
+f(new ArrayList<>(List.of(1)));
+}
 }
 ```
 
-- A. `0`
-- B. `Compilation fails`
-- C. `ClassCastException`
-- D. `2`
+- A. `1`
+- B. `No output`
+- C. `Compilation fails`
+- D. `UnsupportedOperationException`
 
 ---
 
 ## OCP25-J05-031
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    static class Box<T>{T x;Box(T x){this.x=x;}}
-    public static void main(String[] args) {
-        Box<Number> b=new Box<>(1);System.out.print(b.x);
-    }
+static void f(List<?> x){g(x);} static <T> void g(List<T> x){x.set(0,x.get(1));}
+public static void main(String[] args) throws Exception {
+var a=new ArrayList<>(List.of(1,2));f(a);System.out.print(a);
+}
 }
 ```
 
-- A. `1`
-- B. `0`
-- C. `Compilation fails`
-- D. `ClassCastException`
+- A. `[1, 2]`
+- B. `Compilation fails`
+- C. `ClassCastException`
+- D. `[2, 2]`
 
 ---
 
@@ -823,21 +825,22 @@ class Test {
 
 ## OCP25-J05-041
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    public static void main(String[] args) {
-        List<? extends Number> a=List.of(1,2);Number n=a.get(0);System.out.print(n);
-    }
+static <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}
+public static void main(String[] args) throws Exception {
+List<Integer> a=List.of(3);List<Number> b=new ArrayList<>();copy(a,b);System.out.print(b.get(0));
+}
 }
 ```
 
-- A. `0`
+- A. `3`
 - B. `Compilation fails`
-- C. `ClassCastException`
-- D. `1`
+- C. `null`
+- D. `UnsupportedOperationException`
 
 ---
 
@@ -944,21 +947,22 @@ class Test {
 
 ## OCP25-J05-047
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    public static void main(String[] args) {
-        List<? super Integer> a=new ArrayList<Object>();a.add(1);Object n=a.get(0);System.out.print(n);
-    }
+static <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}
+public static void main(String[] args) throws Exception {
+List<Number> a=List.of(2.5);List<Integer> b=new ArrayList<>();copy(a,b);
+}
 }
 ```
 
-- A. `1`
-- B. `0`
-- C. `Compilation fails`
-- D. `ClassCastException`
+- A. `Normal completion`
+- B. `Compilation fails`
+- C. `ClassCastException`
+- D. `ArrayStoreException`
 
 ---
 
@@ -1106,21 +1110,22 @@ class Test {
 
 ## OCP25-J05-055
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running with standard JDK 25? (Select one.)
 
 ```java
 import java.util.*;
 class Test {
-    public static void main(String[] args) {
-        List<? super Number> a=new ArrayList<Object>();a.add(1);a.add(2.5);System.out.print(a.size());
-    }
+static <T extends Number & Comparable<T>> int cmp(T a,T b){return a.compareTo(b);}
+public static void main(String[] args) throws Exception {
+System.out.print(cmp(2,3));
+}
 }
 ```
 
-- A. `Compilation fails`
-- B. `ClassCastException`
-- C. `2`
-- D. `1`
+- A. `1`
+- B. `Compilation fails`
+- C. `-1`
+- D. `0`
 
 ---
 

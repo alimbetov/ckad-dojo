@@ -260,17 +260,17 @@ Generics инвариантны: Integer extends Number не означает Li
 
 ## OCP25-J05-017
 
-**Correct answer: B — 2**
+**Correct answer: B — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 15.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9)
+**Topic:** Erasure and overloads · **Difficulty:** L4 · **Reference:** JLS 4.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6)
 
 ### Explanation (English)
-The target List<Number> constrains diamond inference to Number. Both 1 (Integer) and 2.5 (Double) box and widen to Number. Two additions succeed. A assumes a failing cast; C drops one insertion; D assumes only one concrete subtype is allowed.
+Both signatures erase to f(List); return or type arguments cannot distinguish them. A and D presume overload resolution; C postpones the name clash to runtime.
 
 ### Пояснение (Русский)
-Target List<Number> ограничивает вывод diamond типом Number. 1 (Integer) и 2.5 (Double) упаковываются и расширяются до Number. Две вставки успешны. A предполагает cast; C теряет вставку; D считает допустимым только один конкретный подтип.
+Обе сигнатуры стираются до f(List). A и D предполагают допустимые перегрузки, C переносит конфликт сигнатур на runtime.
 
-**Verification expectation:** "2"; normal completion.
+**Verification expectation:** Compilation fails.
 
 ---
 
@@ -356,17 +356,17 @@ List<?> reifiable, поскольку все аргументы — unbounded wi
 
 ## OCP25-J05-023
 
-**Correct answer: C — true**
+**Correct answer: C — Number**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
+**Topic:** Erasure and bounds · **Difficulty:** L4 · **Reference:** JLS 4.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6)
 
 ### Explanation (English)
-The unbounded wildcard List<?> is reifiable; the test checks List membership without asking for the element type. List.of(1) implements List, so true. A rejects a legal test; B confuses instanceof with cast; D assumes an element-type check.
+Erasure uses the leftmost bound Number for parameter and result. A uses the second bound; B confuses an inferred concrete type with erased declaration; D ignores the bound.
 
 ### Пояснение (Русский)
-Unbounded wildcard List<?> reifiable; проверяется принадлежность List без типа элемента. List.of(1) реализует List, поэтому true. A отклоняет допустимый тест; B путает instanceof с cast; D предполагает проверку типа элемента.
+Стирание использует первую границу Number для параметра и результата. A выбирает вторую границу, B путает вывод конкретного типа с декларацией, D игнорирует границу.
 
-**Verification expectation:** "true"; normal completion.
+**Verification expectation:** Number.
 
 ---
 
@@ -404,49 +404,49 @@ Raw-ссылка raw обходит проверку типа элемента �
 
 ## OCP25-J05-026
 
-**Correct answer: A — x**
+**Correct answer: D — 7: then ClassCastException**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 18.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5)
+**Topic:** Heap pollution and bridge casts · **Difficulty:** L4 · **Reference:** JLS 4.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2)
 
 ### Explanation (English)
-The argument and assignment target constrain T to String. id returns its argument unchanged, so x prints. B assumes a default value; C rejects valid inference; D invents an incompatible runtime object.
+Raw insertion pollutes the list. Assignment to Object needs no String cast; calling length requires the inserted cast, which fails. A assumes conversion to text, B treats unchecked use as an error, C moves failure to the earlier read.
 
 ### Пояснение (Русский)
-Аргумент и target присваивания ограничивают T типом String. id возвращает аргумент без изменений, печатается x. B предполагает default; C отвергает вывод; D придумывает несовместимый объект.
+Raw-вставка загрязняет список. Присваивание Object не требует String cast, вызов length требует его и падает. A предполагает преобразование в текст, B считает unchecked ошибкой компиляции, C переносит сбой на первое чтение.
 
-**Verification expectation:** "x"; normal completion.
+**Verification expectation:** 7: then ClassCastException.
 
 ---
 
 ## OCP25-J05-027
 
-**Correct answer: B — 3.0**
+**Correct answer: A — 2**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4)
+**Topic:** Type inference and target type · **Difficulty:** L4 · **Reference:** JLS 18 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18)
 
 ### Explanation (English)
-3 boxes to Integer, satisfying T extends Number. The bound exposes doubleValue(), whose double result prints as 3.0. A invents a cast; C uses int formatting; D incorrectly rejects boxing at invocation.
+Target typing permits T=Number in the first assignment; var has no target type and infers Integer in the second. B assumes invariance forces T=Integer; C assumes var loses generic type; D assumes boxing creates incompatible data.
 
 ### Пояснение (Русский)
-3 упаковывается в Integer, удовлетворяющий T extends Number. Bound предоставляет doubleValue(), double печатается как 3.0. A придумывает cast; C использует int-формат; D отклоняет boxing при вызове.
+Целевой тип позволяет T=Number в первом присваивании; var без target type выводит Integer во втором. B ошибочно фиксирует T=Integer, C считает var raw-типом, D предполагает несовместимую упаковку.
 
-**Verification expectation:** "3.0"; normal completion.
+**Verification expectation:** 2.
 
 ---
 
 ## OCP25-J05-028
 
-**Correct answer: B — Compilation fails**
+**Correct answer: B — ClassCastException**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 18.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5)
+**Topic:** Generic varargs and heap pollution · **Difficulty:** L4 · **Reference:** JLS 4.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2)
 
 ### Explanation (English)
-String cannot satisfy T extends Number. Java does not parse numeric strings during generic inference. B correct; A assumes an implicit numeric conversion from String; C assumes legal invocation; D defers an unsatisfied bound to runtime.
+The varargs array has runtime component List, so storing List<Integer> succeeds. The later String cast fails. A assumes reified type arguments; C confuses unchecked warnings with errors; D ignores the cast.
 
 ### Пояснение (Русский)
-String не удовлетворяет T extends Number. Java не разбирает числовые строки при generic inference. B верно; A предполагает неявное преобразование String в число; C предполагает допустимый вызов; D переносит нарушение bound на runtime.
+У varargs-массива runtime-компонент List, поэтому запись List<Integer> допустима. Поздний String cast падает. A считает аргументы типа reified, C путает предупреждение с ошибкой, D игнорирует cast.
 
-**Verification expectation:** Compilation failure.
+**Verification expectation:** ClassCastException.
 
 ---
 
@@ -468,33 +468,33 @@ T принадлежит параметризации экземпляра кл�
 
 ## OCP25-J05-030
 
-**Correct answer: D — 2**
+**Correct answer: C — Compilation fails**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 8.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.4)
+**Topic:** Capture conversion · **Difficulty:** L5 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-Static f declares its own independent method type variable U; it does not use Box's T. Invocation infers Integer and returns 2. A assumes a static default value; B confuses U with class T; C invents a cast failure.
+Separate expressions may use distinct captures of ?. The compiler cannot prove the value from get fits the set parameter. A/B assume capture identity; D wrongly blames list mutability. A generic helper <T> void g(List<T> x) can perform the same operation.
 
 ### Пояснение (Русский)
-Static f объявляет собственную независимую переменную типа U, не использует T класса Box. Выводится Integer, возвращается 2. A предполагает static default; B путает U с T класса; C придумывает сбой cast.
+Отдельные выражения могут иметь разные capture для ?. Компилятор не доказывает совместимость get и set. A/B предполагают общий capture, D обвиняет изменяемость списка. Generic helper <T> void g(List<T> x) позволяет операцию.
 
-**Verification expectation:** "2"; normal completion.
+**Verification expectation:** Compilation fails.
 
 ---
 
 ## OCP25-J05-031
 
-**Correct answer: A — 1**
+**Correct answer: D — [2, 2]**
 
-**Topic:** Generics, Bounds, Type Erasure · **Difficulty:** L2 · **Reference:** JLS 15.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9)
+**Topic:** Capture helper · **Difficulty:** L4 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
 
 ### Explanation (English)
-The target Box<Number> fixes diamond to Number; constructor accepts boxed Integer as Number. Field x contains 1. B assumes an uninitialized field; C assumes diamond must infer Integer despite the target; D invents an incompatible cast.
+The helper captures a single unknown type as T, so both accesses use the same type. A misses mutation, B assumes wildcard prevents helper inference, C invents a runtime cast failure.
 
 ### Пояснение (Русский)
-Target Box<Number> фиксирует diamond как Number; конструктор принимает упакованный Integer как Number. x содержит 1. B предполагает неинициализированное поле; C считает diamond обязанным выбрать Integer вопреки target; D придумывает cast.
+Helper связывает один неизвестный тип как T, оба доступа согласованы. A пропускает изменение, B отрицает capture inference, C выдумывает runtime cast.
 
-**Verification expectation:** "1"; normal completion.
+**Verification expectation:** [2, 2].
 
 ---
 
@@ -644,17 +644,17 @@ The argument 2.5 requires Double to be convertible to inferred T; the assignment
 
 ## OCP25-J05-041
 
-**Correct answer: D — 1**
+**Correct answer: A — 3**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L2 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
+**Topic:** PECS and inference · **Difficulty:** L4 · **Reference:** JLS 18 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18)
 
 ### Explanation (English)
-Capture of ? extends Number has upper bound Number; get may safely widen to Number. The first element is Integer 1. A invents a default; B assumes wildcard prevents reads; C assumes an unsafe cast.
+Integer satisfies producer bound and Number can consume it. The destination is mutable; source is read only. B treats wildcard arguments as invariant exact matches, C invents null, D confuses source and target mutability.
 
 ### Пояснение (Русский)
-Capture ? extends Number имеет upper bound Number; get безопасно расширяется до Number. Первый элемент Integer 1. A придумывает default; B считает wildcard запретом чтения; C предполагает небезопасный cast.
+Integer удовлетворяет producer bound, Number принимает его. Destination изменяем, source только читается. B требует инвариантного точного совпадения, C выдумывает null, D путает изменяемость источника и цели.
 
-**Verification expectation:** "1"; normal completion.
+**Verification expectation:** 3.
 
 ---
 
@@ -756,17 +756,17 @@ The declared list type guarantees that get can be assigned to Object. Here the r
 
 ## OCP25-J05-047
 
-**Correct answer: A — 1**
+**Correct answer: B — Compilation fails**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L2 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
+**Topic:** PECS incompatible bounds · **Difficulty:** L4 · **Reference:** JLS 18 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18)
 
 ### Explanation (English)
-Lower-bound capture accepts Integer; upper bound Object permits the read into Object. The actual value is 1. B assumes default; C confuses Object read with Integer read; D invents a cast.
+T must be a supertype of Number and subtype of Integer; no such T satisfies the constraints. A ignores bounds; C/D move compile-time failure to runtime.
 
 ### Пояснение (Русский)
-Lower-bound capture принимает Integer; upper bound Object допускает чтение в Object. Фактическое значение 1. B предполагает default; C путает чтение Object с Integer; D придумывает cast.
+T должен быть супертипом Number и подтипом Integer; ограничения несовместимы. A игнорирует границы, C/D переносят ошибку компиляции в runtime.
 
-**Verification expectation:** "1"; normal completion.
+**Verification expectation:** Compilation fails.
 
 ---
 
@@ -884,17 +884,17 @@ Invocation infers T as the captured element type. Inside fix, both get and set r
 
 ## OCP25-J05-055
 
-**Correct answer: C — 2**
+**Correct answer: C — -1**
 
-**Topic:** Wildcards, PECS, Capture · **Difficulty:** L2 · **Reference:** JLS 5.1.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10)
+**Topic:** Intersection bounds and erasure · **Difficulty:** L5 · **Reference:** JLS 4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4)
 
 ### Explanation (English)
-The lower bound Number guarantees acceptance of Number and its subtypes. 1 and 2.5 box to Integer and Double; both are Numbers. Size is 2. A incorrectly restricts insertion to exact Number; B invents a cast; D drops one insertion.
+Inference selects Integer, which satisfies both bounds, and Integer.compareTo returns -1 for 2 versus 3. A reverses operands; B assumes Number itself must implement Comparable; D mistakes same type for equal value.
 
 ### Пояснение (Русский)
-Lower bound Number гарантирует приём Number и подтипов. 1 и 2.5 упаковываются в Integer и Double, оба Number. Size=2. A ограничивает вставку точным Number; B придумывает cast; D теряет вставку.
+Вывод выбирает Integer, удовлетворяющий обеим границам; Integer.compareTo для 2 и 3 возвращает -1. A меняет порядок, B требует Comparable от самого Number, D путает тип и равенство.
 
-**Verification expectation:** "2"; normal completion.
+**Verification expectation:** -1.
 
 ---
 

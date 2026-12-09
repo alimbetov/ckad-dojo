@@ -28,25 +28,17 @@ The factory builds a virtual thread and leaves it unstarted. getState() asks abo
 
 ## OCP25-J09-002
 
-**Correct answer: C — TERMINATED**
+**Correct answer: A — 8**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
+**Topic:** Thread start and join happens-before · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5)
 
 ### Explanation (English)
-start launches the task, and untimed join on this started thread returns after termination. C correct; A,B describe live states; D describes the state before start. A terminated Thread cannot be restarted.
-
-Try changing `t.join();System.out.print(t.getState());` to `t.join();System.out.print(t.isAlive());`. Predict the result first.
-
-The no-timeout join returns normally after t has finished. The state at that point is TERMINATED and isAlive() returns false. The call to join is what makes this observation reliable.
+The write before start happens-before the child reads x. All child actions happen-before successful join returns, so the parent sees y=8 even without volatile. B ignores both edges, C prints the wrong variable, D invents a volatile requirement.
 
 ### Пояснение (Русский)
-Сначала start() запускает t. Затем основной поток вызывает t.join() без тайм-аута и ждёт завершения t. Только после нормального возврата из join() читается состояние. Оно равно TERMINATED, ответ C. RUNNABLE (A) и WAITING (B) относятся к живому потоку. NEW (D) было до start().
+Запись до start happens-before чтению x в дочернем потоке. Все его действия happens-before успешному возврату join, поэтому родитель видит y=8 без volatile. B игнорирует обе связи, C выводит не ту переменную, D ошибочно требует volatile.
 
-Замени `t.join();System.out.print(t.getState());` на `t.join();System.out.print(t.isAlive());` и предскажи результат.
-
-После нормального возврата из join() без тайм-аута поток t уже завершился. Его состояние TERMINATED, а isAlive() возвращает false. Именно ожидание в join() позволяет дать однозначный ответ.
-
-**Verification expectation:** "TERMINATED"; normal completion.
+**Verification expectation:** "8"; normal completion.
 
 ---
 
@@ -84,17 +76,17 @@ The platform Thread object is named worker, but direct run invokes its Runnable 
 
 ## OCP25-J09-005
 
-**Correct answer: A — worker**
+**Correct answer: B — 10**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
+**Topic:** Executor submission and Future publication · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html)
 
 ### Explanation (English)
-start executes the task in the newly created worker thread. Its name is worker and join prevents the caller from finishing before it terminates. B describes direct run; C ignores the task output; D rejects a valid constructor.
+Actions before submission happen-before task actions; task actions happen-before actions after Future.get. Thus the two ordinary fields are safely transferred. A overlooks the executor/future memory contract, C ignores multiplication, D assumes volatile is required.
 
 ### Пояснение (Русский)
-start выполняет задачу в новом worker. Его имя worker, join ждёт завершения. B описывает прямой run; C игнорирует вывод задачи; D отклоняет конструктор.
+Действия до submit happens-before действиям задачи; действия задачи happens-before действиям после Future.get. Обычные поля безопасно передаются. A игнорирует контракт памяти executor/future, C пропускает умножение, D ошибочно требует volatile.
 
-**Verification expectation:** "worker"; normal completion.
+**Verification expectation:** "10"; normal completion.
 
 ---
 
@@ -596,33 +588,33 @@ invokeAll возвращает завершённые Future в порядке �
 
 ## OCP25-J09-031
 
-**Correct answer: A — true**
+**Correct answer: C — 1**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
+**Topic:** Volatile compound update and lost updates · **Difficulty:** L5 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html)
 
 ### Explanation (English)
-synchronized(l) acquires the monitor of l before the body. holdsLock checks ownership by the current thread, so true. B assumes another lock; C concerns illegal monitor operations; D rejects valid synchronized syntax.
+Both reads occur before either write, because the latch cannot open until both snapshots are captured. Both store 1; join publishes the result. A treats volatile as an atomic read-modify-write, B ignores writes, D ignores the enforced schedule. No sleeps or race-dependent output.
 
 ### Пояснение (Русский)
-synchronized(l) захватывает монитор l до тела. holdsLock проверяет владение текущим потоком, поэтому true. B предполагает другой lock; C относится к незаконным monitor-операциям; D отклоняет synchronized.
+Оба чтения происходят до любой записи: latch открывается только после двух снимков. Оба записывают 1; join публикует результат. A считает volatile атомарным read-modify-write, B игнорирует записи, D игнорирует принудительный порядок. Sleep и случайный результат не используются.
 
-**Verification expectation:** "true"; normal completion.
+**Verification expectation:** "1"; normal completion.
 
 ---
 
 ## OCP25-J09-032
 
-**Correct answer: A — false**
+**Correct answer: D — 2**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
+**Topic:** Atomic read-modify-write · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
-Normal exit from synchronized releases the monitor of l. The later holdsLock call runs outside the block and returns false. B assumes the lock lasts until thread termination; C treats observation as illegal unlock; D rejects valid syntax.
+incrementAndGet is one atomic read-modify-write, unlike a separated read and write. Both calls finish before the joins return. A ignores updates, B assumes a lost update, C assumes atomic operations may overlap destructively.
 
 ### Пояснение (Русский)
-Нормальный выход из synchronized освобождает монитор l. Последующий holdsLock вне блока возвращает false. B считает lock удерживаемым до завершения потока; C трактует наблюдение как незаконный unlock; D отклоняет синтаксис.
+incrementAndGet — единая атомарная read-modify-write, в отличие от отдельного чтения и записи. Оба вызова завершаются до возврата join. A игнорирует обновления, B предполагает потерю обновления, C считает атомарные операции разрушительно пересекающимися.
 
-**Verification expectation:** "false"; normal completion.
+**Verification expectation:** "2"; normal completion.
 
 ---
 
@@ -644,17 +636,17 @@ RuntimeException аварийно завершает synchronized, но мони
 
 ## OCP25-J09-034
 
-**Correct answer: C — NullPointerException**
+**Correct answer: A — true:2:true**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** JLS14.19 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19)
+**Topic:** Reentrant lock ownership and hold count · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
 
 ### Explanation (English)
-The synchronized expression evaluates to null, so there is no object monitor to acquire; it throws NullPointerException before entering the body. A assumes an empty body skips acquisition; B mistakes a legal reference type for invalid syntax; D names an ownership error instead of a null reference.
+The owner may acquire the reentrant lock again; hold count becomes 2. One unlock leaves count 1, so ownership remains. B treats the lock as nonreentrant, C assumes one unlock releases all holds, D miscounts balanced releases.
 
 ### Пояснение (Русский)
-Выражение synchronized вычисляется в null, захватывать монитор объекта невозможно; NullPointerException возникает до входа в тело. A считает пустое тело причиной пропуска захвата; B путает допустимый ссылочный тип с ошибкой синтаксиса; D называет нарушение владения вместо null-ссылки.
+Владелец может повторно захватить reentrant lock; hold count становится 2. Один unlock оставляет счётчик 1, владение сохраняется. B считает lock нерекурсивным, C предполагает снятие всех захватов, D неверно считает парные unlock.
 
-**Verification expectation:** "" then NullPointerException.
+**Verification expectation:** "true:2:true"; normal completion.
 
 ---
 
@@ -676,17 +668,17 @@ Intrinsic monitors are reentrant: the same thread can acquire l again while owni
 
 ## OCP25-J09-036
 
-**Correct answer: D — IllegalMonitorStateException**
+**Correct answer: B — false:true**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 Object (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html)
+**Topic:** Lock ownership across threads · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
 
 ### Explanation (English)
-notify requires ownership of the exact object's monitor. No synchronized(l) is present, so IllegalMonitorStateException. A confuses notify with interruptible wait; B assumes no waiters means no-op even without ownership; C mistakes the runtime ownership rule for compile-time.
+tryLock returns false immediately when another thread owns the lock. Parent retains ownership until its finally. A mistakes reentrancy for cross-thread acquisition, C assumes failed acquisition releases the lock, D treats tryLock as blocking.
 
 ### Пояснение (Русский)
-notify требует владения монитором именно этого объекта. synchronized(l) отсутствует, IllegalMonitorStateException. A путает notify с прерываемым wait; B предполагает no-op при отсутствии ожидающих даже без владения; C считает runtime-правило ошибкой компиляции.
+tryLock сразу возвращает false, если lock принадлежит другому потоку. Родитель сохраняет владение до finally. A путает reentrancy с захватом из другого потока, C предполагает освобождение при неудаче, D считает tryLock блокирующим.
 
-**Verification expectation:** "" then IllegalMonitorStateException.
+**Verification expectation:** "false:true"; normal completion.
 
 ---
 
@@ -772,17 +764,17 @@ ReentrantLock разрешает повторный lock тому же влад�
 
 ## OCP25-J09-042
 
-**Correct answer: A — IllegalMonitorStateException**
+**Correct answer: C — true:false:true:z**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 ReentrantLock (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+**Topic:** AtomicReference identity and CAS · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html)
 
 ### Explanation (English)
-A newly created lock is not held by this thread. unlock requires ownership, so IllegalMonitorStateException. B assumes release of an unlocked lock is a no-op; C confuses release with interruptible acquisition; D rejects a legal method call.
+AtomicReference.compareAndSet compares references, not equals. a and b have equal contents but distinct identity. CAS with b fails; CAS with a succeeds. A/D use value equality for CAS, B denies String.equals.
 
 ### Пояснение (Русский)
-Новый lock не удерживается текущим потоком. unlock требует владения, IllegalMonitorStateException. B считает освобождение незахваченного lock no-op; C путает release с interruptible acquisition; D отклоняет допустимый вызов.
+AtomicReference.compareAndSet сравнивает ссылки, не equals. a и b равны по содержимому, но различны по идентичности. CAS с b неудачен, с a успешен. A/D используют равенство значений для CAS, B отрицает String.equals.
 
-**Verification expectation:** "" then IllegalMonitorStateException.
+**Verification expectation:** "true:false:true:z"; normal completion.
 
 ---
 
@@ -1188,17 +1180,17 @@ ofPlatform явно выбирает builder platform thread; его unstarted-�
 
 ## OCP25-J09-068
 
-**Correct answer: D — true**
+**Correct answer: D — true:true: then IllegalArgumentException**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
+**Topic:** Virtual thread lifecycle and daemon contract · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-startVirtualThread starts a virtual thread for the task. Inside the lambda, currentThread identifies the virtual thread, not its platform carrier; join waits for completion. D true; A confuses carrier and virtual identity; B ignores the completed task; C assumes preview is required.
+Virtual threads are always daemon threads, and setDaemon(false) on a virtual thread throws IllegalArgumentException even before start. A assumes non-daemon virtual threads, B assumes daemon status is mutable, C rejects a legal method invocation.
 
 ### Пояснение (Русский)
-startVirtualThread запускает virtual thread для задачи. Внутри lambda currentThread обозначает virtual thread, не его platform carrier; join ждёт. D true; A путает carrier и identity; B игнорирует выполненную задачу; C предполагает preview.
+Virtual threads всегда daemon; setDaemon(false) выбрасывает IllegalArgumentException даже до start. A предполагает non-daemon virtual threads, B считает daemon изменяемым, C отвергает допустимый вызов метода.
 
-**Verification expectation:** "true"; normal completion.
+**Verification expectation:** "true:true:" then IllegalArgumentException.
 
 ---
 
@@ -1236,17 +1228,17 @@ Daemon-статус virtual thread не может стать false. setDaemon(f
 
 ## OCP25-J09-071
 
-**Correct answer: C — 5**
+**Correct answer: A — null:B**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
+**Topic:** Virtual threads and inheritable thread-local snapshot · **Difficulty:** L4 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.Builder.OfVirtual.html)
 
 ### Explanation (English)
-Virtual-thread priority is fixed at Thread.NORM_PRIORITY=5. MAX_PRIORITY is a valid argument but changing priority has no effect. A expects minimum; B assumes a valid value is rejected; D applies platform-thread priority changes.
+The builder explicitly disables inheritable-thread-local inheritance, so the child sees initial null; the parent still has B. B assumes inheritance at creation, C assumes copying at start, D denies the builder option.
 
 ### Пояснение (Русский)
-Приоритет virtual thread фиксирован Thread.NORM_PRIORITY=5. MAX_PRIORITY — допустимый аргумент, но изменение не действует. A ожидает минимум; B считает допустимое значение отклонённым; D применяет изменение приоритета platform thread.
+Builder явно отключает наследование inheritable thread locals; дочерний поток видит начальный null, родитель сохраняет B. B предполагает наследование при создании, C копирование при start, D отрицает опцию builder.
 
-**Verification expectation:** "5"; normal completion.
+**Verification expectation:** "null:B"; normal completion.
 
 ---
 
@@ -1284,17 +1276,17 @@ Per-task executor создаёт разные объекты virtual Thread дл
 
 ## OCP25-J09-074
 
-**Correct answer: A — v**
+**Correct answer: B — A:false:B:A:false**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
+**Topic:** ScopedValue dynamic extent and ordinary thread isolation · **Difficulty:** L5 · **Reference:** Java SE 25 (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html)
 
 ### Explanation (English)
-The builder sets the virtual thread's name to v and start runs the task in that thread. currentThread().getName returns v; join waits. B would describe caller execution; C ignores the task; D assumes virtual threads cannot be named.
+A plain virtual thread does not inherit the caller's scoped binding. A nested binding shadows A for its dynamic extent, then A is restored; outside both scopes K is unbound. A assumes general thread inheritance, C assumes permanent rebinding, D treats final Java 25 ScopedValue as preview.
 
 ### Пояснение (Русский)
-Builder устанавливает имя virtual thread v, start выполняет задачу в нём. currentThread().getName возвращает v, join ждёт. B описывает выполнение вызывающим; C игнорирует задачу; D считает virtual thread безымянным по необходимости.
+Обычный virtual thread не наследует scoped binding вызывающего потока. Вложенный binding временно скрывает A, затем A восстанавливается; вне обоих scope K не связан. A предполагает общее наследование, C постоянную замену binding, D считает финальный ScopedValue Java 25 preview.
 
-**Verification expectation:** "v"; normal completion.
+**Verification expectation:** "A:false:B:A:false"; normal completion.
 
 ---
 
