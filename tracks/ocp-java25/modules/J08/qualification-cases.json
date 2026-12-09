@@ -30,15 +30,15 @@
   {
     "id": "OCP25-J08-004",
     "questionId": "OCP25-J08-004",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalDate.of(2024,1,31).plusMonths(2));\n}\n}",
-    "stdout": "2024-03-31",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar d=LocalDate.of(2024,1,31);var a=d.plusMonths(1).plusDays(1);var b=d.plusDays(1).plusMonths(1);System.out.print(a+\":\"+b+\":\"+d);\n}\n}",
+    "stdout": "2024-03-01:2024-03-01:2024-01-31",
     "exception": null
   },
   {
     "id": "OCP25-J08-005",
     "questionId": "OCP25-J08-005",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar d=LocalDate.of(2024,1,1);d.plusDays(1);System.out.print(d);\n}\n}",
-    "stdout": "2024-01-01",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar z=ZonedDateTime.of(2024,3,9,12,0,0,0,ZoneId.of(\"America/New_York\"));var p=z.plus(Period.ofDays(1));var d=z.plus(Duration.ofDays(1));System.out.print(Duration.between(p,d).toHours()+\":\"+p.getHour()+\":\"+d.getHour());\n}\n}",
+    "stdout": "1:12:13",
     "exception": null
   },
   {
@@ -51,9 +51,9 @@
   {
     "id": "OCP25-J08-007",
     "questionId": "OCP25-J08-007",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalDate.of(2024,13,1));\n}\n}",
-    "stdout": "",
-    "exception": "DateTimeException"
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=DateTimeFormatter.ofPattern(\"yyyy-MM-dd\",Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);var b=DateTimeFormatter.ofPattern(\"uuuu-MM-dd\",Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);try{System.out.print(LocalDate.parse(\"2024-02-29\",a));}catch(DateTimeParseException e){System.out.print(\"X\");}System.out.print(\":\"+LocalDate.parse(\"2024-02-29\",b));\n}\n}",
+    "stdout": "X:2024-02-29",
+    "exception": null
   },
   {
     "id": "OCP25-J08-008",
@@ -72,15 +72,15 @@
   {
     "id": "OCP25-J08-010",
     "questionId": "OCP25-J08-010",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalTime.of(23,30).plusHours(2));\n}\n}",
-    "stdout": "01:30",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=ZonedDateTime.of(2024,11,3,1,30,0,0,ZoneId.of(\"America/New_York\"));var b=a.withLaterOffsetAtOverlap();System.out.print(a.toLocalDateTime().equals(b.toLocalDateTime())+\":\"+a.isEqual(b)+\":\"+Duration.between(a,b).toHours());\n}\n}",
+    "stdout": "true:false:1",
     "exception": null
   },
   {
     "id": "OCP25-J08-011",
     "questionId": "OCP25-J08-011",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalTime.MIDNIGHT.minusMinutes(1));\n}\n}",
-    "stdout": "23:59",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=ZonedDateTime.of(2024,1,1,23,0,0,0,ZoneOffset.UTC);var b=a.withZoneSameInstant(ZoneOffset.ofHours(2));var c=a.withZoneSameLocal(ZoneOffset.ofHours(2));System.out.print(b.getDayOfMonth()+\":\"+c.getDayOfMonth()+\":\"+Duration.between(c,a).toHours());\n}\n}",
+    "stdout": "2:1:2",
     "exception": null
   },
   {
@@ -93,8 +93,8 @@
   {
     "id": "OCP25-J08-013",
     "questionId": "OCP25-J08-013",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalDateTime.of(2024,12,31,23,59).plusMinutes(1));\n}\n}",
-    "stdout": "2025-01-01T00:00",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=DateTimeFormatter.ofPattern(\"uuuu-MM-dd\",Locale.ROOT);var a=LocalDate.parse(\"2023-02-30\",f.withResolverStyle(ResolverStyle.SMART));var b=LocalDate.parse(\"2023-02-30\",f.withResolverStyle(ResolverStyle.LENIENT));System.out.print(a+\":\"+b);\n}\n}",
+    "stdout": "2023-02-28:2023-03-02",
     "exception": null
   },
   {
@@ -121,8 +121,8 @@
   {
     "id": "OCP25-J08-017",
     "questionId": "OCP25-J08-017",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Period.ofMonths(14).getMonths());\n}\n}",
-    "stdout": "14",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Period.of(1,14,0);var d=LocalDate.of(2024,1,31);System.out.print(p.normalized()+\":\"+d.plus(p)+\":\"+d.plusYears(1).plusMonths(14));\n}\n}",
+    "stdout": "P2Y2M:2026-03-31:2026-03-31",
     "exception": null
   },
   {
@@ -142,8 +142,8 @@
   {
     "id": "OCP25-J08-020",
     "questionId": "OCP25-J08-020",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Duration.ofHours(25).toDays());\n}\n}",
-    "stdout": "1",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar d=Duration.ofMillis(-1500);System.out.print(d.getSeconds()+\":\"+d.getNano()+\":\"+d.toMillis()+\":\"+d.plusMillis(500).getSeconds());\n}\n}",
+    "stdout": "-2:500000000:-1500:-1",
     "exception": null
   },
   {
@@ -296,8 +296,8 @@
   {
     "id": "OCP25-J08-041",
     "questionId": "OCP25-J08-041",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Instant.parse(\"2024-01-01T10:00:00Z\").atOffset(ZoneOffset.ofHours(2)).toLocalTime());\n}\n}",
-    "stdout": "12:00",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=OffsetDateTime.parse(\"2024-01-01T12:00+02:00\");var b=OffsetDateTime.parse(\"2024-01-01T10:00Z\");System.out.print(a.isEqual(b)+\":\"+a.equals(b)+\":\"+(a.compareTo(b)>0));\n}\n}",
+    "stdout": "true:false:true",
     "exception": null
   },
   {
@@ -331,8 +331,8 @@
   {
     "id": "OCP25-J08-046",
     "questionId": "OCP25-J08-046",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=DateTimeFormatter.ofPattern(\"uuuu/MM/dd\");System.out.print(LocalDate.of(2024,2,3).format(f));\n}\n}",
-    "stdout": "2024/02/03",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=NumberFormat.getNumberInstance(Locale.GERMANY);var p=new ParsePosition(0);var n=f.parse(\"1.234,5x\",p);System.out.print(n.doubleValue()+\":\"+p.getIndex()+\":\"+p.getErrorIndex());\n}\n}",
+    "stdout": "1234.5:7:-1",
     "exception": null
   },
   {
@@ -415,8 +415,8 @@
   {
     "id": "OCP25-J08-057",
     "questionId": "OCP25-J08-057",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(NumberFormat.getPercentInstance(Locale.US).format(0.25));\n}\n}",
-    "stdout": "25%",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=new MessageFormat(\"'{0}' {1} ''{0}'' {1}\",Locale.US);System.out.print(f.format(new Object[]{\"A\",\"B\"}));\n}\n}",
+    "stdout": "{0} B 'A' B",
     "exception": null
   },
   {
@@ -492,8 +492,8 @@
   {
     "id": "OCP25-J08-067",
     "questionId": "OCP25-J08-067",
-    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nResourceBundle b=new ListResourceBundle(){protected Object[][] getContents(){return new Object[][]{{\"key\",\"value\"}};}};System.out.print(b.getString(\"key\"));\n}\n}",
-    "stdout": "value",
+    "code": "import java.time.*;\nimport java.time.format.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\nstatic class Child extends ListResourceBundle{Child(ResourceBundle p){setParent(p);}protected Object[][] getContents(){return new Object[][]{{\"name\",\"child\"}};}}\npublic static void main(String[] args) throws Exception {\nResourceBundle p=new ListResourceBundle(){protected Object[][] getContents(){return new Object[][]{{\"base\",\"P\"}};}};ResourceBundle c=new Child(p);System.out.print(c.getString(\"name\")+\":\"+c.getString(\"base\")+\":\"+c.containsKey(\"base\")+\":\"+p.containsKey(\"name\"));\n}\n}",
+    "stdout": "child:P:true:false",
     "exception": null
   },
   {

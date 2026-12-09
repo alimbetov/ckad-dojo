@@ -68,33 +68,41 @@ A single addition targets March directly; March has a day 31. The original chain
 
 ## OCP25-J08-004
 
-**Correct answer: D — 2024-03-31**
+**Correct answer: B — 2024-03-01:2024-03-01:2024-01-31**
 
-**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L2 · **Reference:** Java SE 25 LocalDate API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
+**Topic:** Calendar arithmetic · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
 
 ### Explanation (English)
-One operation advances directly to March, where day 31 is valid. A incorrectly inserts an intermediate February adjustment; B drops a valid day; C assumes a nonexistent intermediate error.
+Both chains reach March 1: the first via February 29, the second via February 1. d is immutable.
+
+Distractors in order (A = `2024-03-01:2024-03-01:2024-03-01`; C = `2024-02-29:2024-03-01:2024-01-31`; D = `2024-03-02:2024-03-01:2024-01-31`): Assumes mutation; omits the last day addition; adds an extra day.
 
 ### Пояснение (Русский)
-Одна операция сразу переходит в март, где 31-е допустимо. A ошибочно добавляет промежуточную февральскую коррекцию; B теряет допустимый день; C предполагает несуществующую промежуточную ошибку.
+Обе цепочки дают 1 марта: первая через 29 февраля, вторая через 1 февраля. d неизменяем.
 
-**Verification expectation:** "2024-03-31"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `2024-03-01:2024-03-01:2024-03-01`; C = `2024-02-29:2024-03-01:2024-01-31`; D = `2024-03-02:2024-03-01:2024-01-31`): Предполагает изменение d; пропускает прибавление дня; добавляет лишний день.
+
+**Verification expectation:** "2024-03-01:2024-03-01:2024-01-31"; normal completion.
 
 ---
 
 ## OCP25-J08-005
 
-**Correct answer: A — 2024-01-01**
+**Correct answer: C — 1:12:13**
 
-**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L2 · **Reference:** Java SE 25 LocalDate API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
+**Topic:** Period and Duration across DST · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html)
 
 ### Explanation (English)
-plusDays returns a new LocalDate but its result is discarded. d still denotes January 1. B assumes mutation; C wrongly treats ignoring a return value as illegal; D assumes valid date arithmetic fails. Assign d=d.plusDays(1) to retain January 2.
+Period preserves noon after a 23-hour calendar day; Duration adds 24 elapsed hours. d is one hour later.
+
+Distractors in order (A = `0:12:12`; B = `-1:13:12`; D = `1:13:12`): Equates both timelines; reverses direction and hours; swaps local hours.
 
 ### Пояснение (Русский)
-plusDays возвращает новый LocalDate, но результат игнорируется. d всё ещё обозначает 1 января. B предполагает изменение объекта; C считает игнорирование return незаконным; D предполагает ошибку допустимой арифметики. Для сохранения 2 января нужно d=d.plusDays(1).
+Period сохраняет 12:00 следующего дня, хотя проходит 23 часа. Duration добавляет ровно 24 часа, получаем 13:00. Разница p→d один час.
 
-**Verification expectation:** "2024-01-01"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `0:12:12`; B = `-1:13:12`; D = `1:13:12`): Приравнивает обе шкалы времени; меняет направление и часы; путает локальные часы.
+
+**Verification expectation:** "1:12:13"; normal completion.
 
 ---
 
@@ -116,17 +124,21 @@ The factory of validates the specified date itself. 2023 is not a leap year, so 
 
 ## OCP25-J08-007
 
-**Correct answer: C — DateTimeException**
+**Correct answer: D — X:2024-02-29**
 
-**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L2 · **Reference:** Java SE 25 LocalDate API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html)
+**Topic:** Strict year resolution · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
 
 ### Explanation (English)
-Month 13 is outside the valid range 1–12. All argument types are legal, so the call compiles and fails at runtime. A clamps to December; B wrongly predicts compile failure; D normalizes to the next year, which of does not do.
+yyyy supplies year-of-era without an era; STRICT cannot resolve it. uuuu supplies the proleptic year and the leap day exists.
+
+Distractors in order (A = `2024-02-29:2024-02-29`; B = `X:X`; C = `2024-02-29:X`): Assumes a default era; rejects the valid leap day; reverses the patterns.
 
 ### Пояснение (Русский)
-Месяц 13 вне диапазона 1–12. Типы аргументов допустимы, вызов компилируется и падает при выполнении. A ограничивает декабрём; B ошибочно предсказывает компиляцию с ошибкой; D нормализует в следующий год, чего of не делает.
+yyyy задаёт год эры без самой эры. STRICT не может разрешить LocalDate, печатается X. uuuu задаёт пролептический год; 29 февраля 2024 существует.
 
-**Verification expectation:** "" then DateTimeException.
+Правильный ответ — D. Неверные варианты по порядку (A = `2024-02-29:2024-02-29`; B = `X:X`; C = `2024-02-29:X`): Предполагает эру по умолчанию; отвергает существующую дату; меняет шаблоны местами.
+
+**Verification expectation:** "X:2024-02-29"; normal completion.
 
 ---
 
@@ -164,33 +176,41 @@ ISO-дата 2024-01-01 — понедельник; метод возвраща�
 
 ## OCP25-J08-010
 
-**Correct answer: A — 01:30**
+**Correct answer: A — true:false:1**
 
-**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L2 · **Reference:** Java SE 25 LocalTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalTime.html)
+**Topic:** DST overlap and instant equality · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html)
 
 ### Explanation (English)
-23:30 plus two hours crosses midnight. LocalTime wraps modulo 24 hours, so the result is 01:30. B retains an invalid hour; C adds minutes instead of hours; D assumes wrapping is forbidden.
+The wall clock is identical but offsets are -04:00 and -05:00. The second instant is one hour later.
+
+Distractors in order (B = `true:true:0`; C = `false:false:1`; D = `true:false:-1`): Conflates local time and instant; changes the wall clock; reverses duration.
 
 ### Пояснение (Русский)
-23:30 плюс два часа пересекает полночь. LocalTime циклический по 24 часам, поэтому 01:30. B сохраняет недопустимый час; C добавляет минуты вместо часов; D предполагает запрет перехода через полночь.
+При осеннем переводе часов 01:30 существует дважды: сначала -04:00, потом -05:00. Локальное время одинаково, моменты разные, разница один час.
 
-**Verification expectation:** "01:30"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `true:true:0`; C = `false:false:1`; D = `true:false:-1`): Смешивает локальное время и момент; меняет показания часов; меняет знак длительности.
+
+**Verification expectation:** "true:false:1"; normal completion.
 
 ---
 
 ## OCP25-J08-011
 
-**Correct answer: B — 23:59**
+**Correct answer: B — 2:1:2**
 
-**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L2 · **Reference:** Java SE 25 LocalTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalTime.html)
+**Topic:** Zone conversion semantics · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html)
 
 ### Explanation (English)
-MIDNIGHT is 00:00; subtracting one minute wraps backward to 23:59. A wrongly treats wrap as an error; C adds a minute; D represents a negative duration, not a valid local time.
+SameInstant gives 01:00 January 2; SameLocal preserves 23:00 January 1 but shifts the instant to 21:00 UTC.
+
+Distractors in order (A = `1:2:2`; C = `2:1:-2`; D = `2:2:0`): Swaps methods; reverses duration; treats conversions as identical.
 
 ### Пояснение (Русский)
-MIDNIGHT — 00:00; вычитание минуты циклически даёт 23:59. A считает переход ошибкой; C добавляет минуту; D представляет отрицательную длительность, не допустимое локальное время.
+SameInstant сохраняет момент: 01:00 второго января. SameLocal сохраняет 23:00 первого января, но это 21:00 UTC. От c до a два часа.
 
-**Verification expectation:** "23:59"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `1:2:2`; C = `2:1:-2`; D = `2:2:0`): Путает методы; меняет знак; считает преобразования одинаковыми.
+
+**Verification expectation:** "2:1:2"; normal completion.
 
 ---
 
@@ -212,17 +232,21 @@ of(24,0) — фабричный вызов, не арифметика. Час д
 
 ## OCP25-J08-013
 
-**Correct answer: C — 2025-01-01T00:00**
+**Correct answer: C — 2023-02-28:2023-03-02**
 
-**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L2 · **Reference:** Java SE 25 LocalDateTime API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDateTime.html)
+**Topic:** SMART versus LENIENT parsing · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html)
 
 ### Explanation (English)
-The minute addition passes midnight and advances the calendar date to January 1, 2025. A uses hour 24; B assumes overflow is invalid; D wraps time without advancing the date, as if the value were LocalTime.
+SMART clamps to February 28. LENIENT counts 29 days from February 1, yielding March 2.
+
+Distractors in order (A = `2023-03-02:2023-02-28`; B = `2023-02-28:2023-02-28`; D = `DateTimeParseException`): Swaps styles; clamps both; applies STRICT.
 
 ### Пояснение (Русский)
-Добавление минуты пересекает полночь и переводит дату на 1 января 2025. A использует час 24; B считает переход недопустимым; D меняет время без даты, словно это LocalTime.
+SMART ограничивает день последним днём февраля. LENIENT отсчитывает 29 дней от 1 февраля: 2 марта. STRICT отверг бы дату.
 
-**Verification expectation:** "2025-01-01T00:00"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `2023-03-02:2023-02-28`; B = `2023-02-28:2023-02-28`; D = `DateTimeParseException`): Путает режимы; ограничивает оба; применяет STRICT.
+
+**Verification expectation:** "2023-02-28:2023-03-02"; normal completion.
 
 ---
 
@@ -276,17 +300,21 @@ Period содержит 1 год, 14 месяцев и 3 дня. Всего 26 �
 
 ## OCP25-J08-017
 
-**Correct answer: B — 14**
+**Correct answer: D — P2Y2M:2026-03-31:2026-03-31**
 
-**Topic:** Duration, Period, Instant · **Difficulty:** L2 · **Reference:** Java SE 25 Period API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html)
+**Topic:** Period normalization · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html)
 
 ### Explanation (English)
-ofMonths(14) stores a month component of 14, without automatic conversion to years. getMonths reads the component. C would apply after normalized; D incorrectly caps at 12; A ignores the valid API.
+26 months normalize to 2 years and 2 months. Both additions reach March 2026; no intermediate invalid day occurs.
+
+Distractors in order (A = `P1Y14M:2026-03-31:2026-03-31`; B = `P2Y2M:2026-03-28:2026-03-31`; C = `P2Y2M:2026-03-31:2026-03-28`): Skips normalization; invents a clamp in the combined path; invents a clamp in the sequential path.
 
 ### Пояснение (Русский)
-ofMonths(14) хранит компонент месяцев 14 без автоматического преобразования в годы. getMonths читает компонент. C получилось бы после normalized; D ошибочно ограничивает 12; A игнорирует допустимый API.
+26 месяцев нормализуются до двух лет и двух месяцев. Оба пути ведут к 31 марта 2026; промежуточное 31 января допустимо.
 
-**Verification expectation:** "14"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `P1Y14M:2026-03-31:2026-03-31`; B = `P2Y2M:2026-03-28:2026-03-31`; C = `P2Y2M:2026-03-31:2026-03-28`): Игнорирует нормализацию; выдумывает коррекцию дня в первом пути; выдумывает коррекцию во втором.
+
+**Verification expectation:** "P2Y2M:2026-03-31:2026-03-31"; normal completion.
 
 ---
 
@@ -324,17 +352,21 @@ January 1 to February 1 is one calendar month, then two days to February 3. A us
 
 ## OCP25-J08-020
 
-**Correct answer: D — 1**
+**Correct answer: A — -2:500000000:-1500:-1**
 
-**Topic:** Duration, Period, Instant · **Difficulty:** L2 · **Reference:** Java SE 25 Duration API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html)
+**Topic:** Negative Duration decomposition · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html)
 
 ### Explanation (English)
-25 hours equals one complete 24-hour day plus one hour. toDays returns the whole-day quotient, 1. A returns hours; B rounds upward; C wrongly rejects the method.
+Duration represents -1.5 seconds as -2 seconds plus 500 million nonnegative nanos. Adding 0.5 yields -1 second.
+
+Distractors in order (B = `-1:-500000000:-1500:-1`; C = `-1:500000000:-500:-1`; D = `-2:500000000:-1500:-2`): Uses negative nanos; truncates seconds incorrectly; ignores addition.
 
 ### Пояснение (Русский)
-25 часов — одни полные 24 часа и остаток 1 час. toDays возвращает целое количество дней, 1. A возвращает часы; B округляет вверх; C ошибочно отклоняет метод.
+Duration хранит -1,5 секунды как -2 секунды плюс 500 млн неотрицательных наносекунд. toMillis = -1500; после добавления 500 мс остаётся -1 секунда.
 
-**Verification expectation:** "1"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `-1:-500000000:-1500:-1`; C = `-1:500000000:-500:-1`; D = `-2:500000000:-1500:-2`): Использует отрицательные наносекунды; неверно усекает секунды; игнорирует прибавление.
+
+**Verification expectation:** "-2:500000000:-1500:-1"; normal completion.
 
 ---
 
@@ -660,17 +692,21 @@ a=12:00+02:00 и b=10:00Z соответствуют 10:00 UTC. isEqual срав
 
 ## OCP25-J08-041
 
-**Correct answer: D — 12:00**
+**Correct answer: B — true:false:true**
 
-**Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L2 · **Reference:** Java SE 25 Instant API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html)
+**Topic:** OffsetDateTime comparison · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/OffsetDateTime.html)
 
 ### Explanation (English)
-10:00 UTC represented at +02:00 is local 12:00. A ignores the offset; B subtracts it; C assumes that an explicit valid offset cannot be applied to an Instant.
+Instants coincide. equals includes local time and offset. compareTo breaks the instant tie by local date-time.
+
+Distractors in order (A = `true:true:false`; C = `false:false:true`; D = `true:false:false`): Conflates equality methods; denies instant equality; ignores tie-breaker.
 
 ### Пояснение (Русский)
-10:00 UTC при +02:00 представляется локальными 12:00. A игнорирует offset; B вычитает его; C предполагает, что допустимый явный offset нельзя применить к Instant.
+Оба значения означают 10:00 UTC. isEqual сравнивает момент, equals учитывает локальное время и смещение. compareTo при одинаковом моменте сравнивает локальные поля: 12:00 позже 10:00.
 
-**Verification expectation:** "12:00"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `true:true:false`; C = `false:false:true`; D = `true:false:false`): Смешивает методы равенства; отрицает совпадение момента; игнорирует дополнительное сравнение.
+
+**Verification expectation:** "true:false:true"; normal completion.
 
 ---
 
@@ -740,17 +776,21 @@ At the autumn overlap local 01:30 occurs first with -04:00 and again with -05:00
 
 ## OCP25-J08-046
 
-**Correct answer: D — 2024/02/03**
+**Correct answer: C — 1234.5:7:-1**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 DateTimeFormatter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html)
+**Topic:** Localized partial number parsing · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html)
 
 ### Explanation (English)
-uuuu represents the proleptic year, MM two-digit month, and dd two-digit day. Formatting February 3 gives 2024/02/03. A uses unpadded fields; B swaps field order; C wrongly assumes a valid pattern cannot format LocalDate.
+German dot groups digits and comma separates decimals. The seven-character numeric prefix parses successfully; x remains and errorIndex stays -1.
+
+Distractors in order (A = `1.234:5:-1`; B = `1234.5:8:-1`; D = `1234.5:7:7`): Uses wrong separators; consumes x; treats partial success as failure.
 
 ### Пояснение (Русский)
-uuuu представляет пролептический год, MM — двузначный месяц, dd — двузначный день. 3 февраля форматируется как 2024/02/03. A использует поля без дополнения нулём; B меняет порядок; C ошибочно считает допустимый шаблон неприменимым к LocalDate.
+В немецкой локали точка разделяет группы, запятая — дробную часть. Числовой префикс занимает семь символов. x не потребляется, errorIndex остаётся -1.
 
-**Verification expectation:** "2024/02/03"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `1.234:5:-1`; B = `1234.5:8:-1`; D = `1234.5:7:7`): Использует неверные разделители; потребляет x; считает частичный успех ошибкой.
+
+**Verification expectation:** "1234.5:7:-1"; normal completion.
 
 ---
 
@@ -916,17 +956,21 @@ German grouping is a dot and the decimal separator is comma, yielding 1.234,5 in
 
 ## OCP25-J08-057
 
-**Correct answer: D — 25%**
+**Correct answer: D — {0} B 'A' B**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L2 · **Reference:** Java SE 25 NumberFormat API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html)
+**Topic:** MessageFormat quotation · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html)
 
 ### Explanation (English)
-Percent format represents a fraction as a percentage: 0.25*100=25, then adds the US percent suffix. A forgets scaling; B scales incorrectly; C omits the percent sign.
+Quoted braces are literal, doubled quotes emit one quote, and argument indices start at zero.
+
+Distractors in order (A = `A B 'A' B`; B = `{0} B ''A'' B`; C = `{0} A 'B' A`): Substitutes quoted placeholder; retains doubled quotes; swaps indices.
 
 ### Пояснение (Русский)
-Percent format представляет долю в процентах: 0.25*100=25, затем добавляет US-суффикс процента. A забывает масштабирование; B неверно масштабирует; C теряет знак процента.
+Кавычки вокруг {0} делают его буквальным текстом. Две кавычки подряд печатают одну. Индексы начинаются с нуля: {0} — A, {1} — B.
 
-**Verification expectation:** "25%"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `A B 'A' B`; B = `{0} B ''A'' B`; C = `{0} A 'B' A`): Подставляет экранированный аргумент; сохраняет двойные кавычки; путает индексы.
+
+**Verification expectation:** "{0} B 'A' B"; normal completion.
 
 ---
 
@@ -1076,17 +1120,21 @@ getDisplayLanguage возвращает человекочитаемое наз�
 
 ## OCP25-J08-067
 
-**Correct answer: D — value**
+**Correct answer: A — child:P:true:false**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L2 · **Reference:** Java SE 25 ResourceBundle API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html)
+**Topic:** ResourceBundle parent chain · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html)
 
 ### Explanation (English)
-ListResourceBundle supplies an object table with key mapped to value. getString looks up key and casts its value to String, then print outputs value. A repeats the key instead of value; B assumes absence; C predicts a missing-resource failure despite the existing key.
+Child lookup and containsKey search the parent chain; parents never search their children.
+
+Distractors in order (B = `child:P:false:false`; C = `child:P:true:true`; D = `MissingResourceException`): Ignores parent keys; makes lookup bidirectional; ignores fallback.
 
 ### Пояснение (Русский)
-ListResourceBundle предоставляет таблицу объектов: key отображается в value. getString ищет key и приводит значение к String, print выводит value. A повторяет ключ вместо значения; B предполагает отсутствие; C предсказывает ошибку отсутствующего ресурса при существующем ключе.
+name найден локально, base — у родителя. containsKey также проверяет родительскую цепочку. Родитель не ищет ключи в дочернем bundle.
 
-**Verification expectation:** "value"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `child:P:false:false`; C = `child:P:true:true`; D = `MissingResourceException`): Игнорирует родительские ключи; делает поиск двусторонним; игнорирует fallback.
+
+**Verification expectation:** "child:P:true:false"; normal completion.
 
 ---
 

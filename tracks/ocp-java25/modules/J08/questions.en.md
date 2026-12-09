@@ -77,49 +77,47 @@ System.out.print(LocalDate.of(2024,1,31).plusMonths(1).plusMonths(1));
 
 ## OCP25-J08-004
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(LocalDate.of(2024,1,31).plusMonths(2));
+var d=LocalDate.of(2024,1,31);var a=d.plusMonths(1).plusDays(1);var b=d.plusDays(1).plusMonths(1);System.out.print(a+":"+b+":"+d);
 }
 }
 ```
 
-- A. `2024-03-29`
-- B. `2024-03-30`
-- C. `DateTimeException`
-- D. `2024-03-31`
+- A. `2024-03-01:2024-03-01:2024-03-01`
+- B. `2024-03-01:2024-03-01:2024-01-31`
+- C. `2024-02-29:2024-03-01:2024-01-31`
+- D. `2024-03-02:2024-03-01:2024-01-31`
 
 ---
 
 ## OCP25-J08-005
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-var d=LocalDate.of(2024,1,1);d.plusDays(1);System.out.print(d);
+var z=ZonedDateTime.of(2024,3,9,12,0,0,0,ZoneId.of("America/New_York"));var p=z.plus(Period.ofDays(1));var d=z.plus(Duration.ofDays(1));System.out.print(Duration.between(p,d).toHours()+":"+p.getHour()+":"+d.getHour());
 }
 }
 ```
 
-- A. `2024-01-01`
-- B. `2024-01-02`
-- C. `Compilation fails`
-- D. `DateTimeException`
+- A. `0:12:12`
+- B. `-1:13:12`
+- C. `1:12:13`
+- D. `1:13:12`
 
 ---
 
@@ -149,25 +147,24 @@ System.out.print(LocalDate.of(2023,2,29));
 
 ## OCP25-J08-007
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(LocalDate.of(2024,13,1));
+var a=DateTimeFormatter.ofPattern("yyyy-MM-dd",Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);var b=DateTimeFormatter.ofPattern("uuuu-MM-dd",Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);try{System.out.print(LocalDate.parse("2024-02-29",a));}catch(DateTimeParseException e){System.out.print("X");}System.out.print(":"+LocalDate.parse("2024-02-29",b));
 }
 }
 ```
 
-- A. `2024-12-01`
-- B. `Compilation fails`
-- C. `DateTimeException`
-- D. `2025-01-01`
+- A. `2024-02-29:2024-02-29`
+- B. `X:X`
+- C. `2024-02-29:X`
+- D. `X:2024-02-29`
 
 ---
 
@@ -221,49 +218,47 @@ System.out.print(LocalDate.of(2024,1,1).getDayOfWeek());
 
 ## OCP25-J08-010
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(LocalTime.of(23,30).plusHours(2));
+var a=ZonedDateTime.of(2024,11,3,1,30,0,0,ZoneId.of("America/New_York"));var b=a.withLaterOffsetAtOverlap();System.out.print(a.toLocalDateTime().equals(b.toLocalDateTime())+":"+a.isEqual(b)+":"+Duration.between(a,b).toHours());
 }
 }
 ```
 
-- A. `01:30`
-- B. `25:30`
-- C. `23:32`
-- D. `DateTimeException`
+- A. `true:false:1`
+- B. `true:true:0`
+- C. `false:false:1`
+- D. `true:false:-1`
 
 ---
 
 ## OCP25-J08-011
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(LocalTime.MIDNIGHT.minusMinutes(1));
+var a=ZonedDateTime.of(2024,1,1,23,0,0,0,ZoneOffset.UTC);var b=a.withZoneSameInstant(ZoneOffset.ofHours(2));var c=a.withZoneSameLocal(ZoneOffset.ofHours(2));System.out.print(b.getDayOfMonth()+":"+c.getDayOfMonth()+":"+Duration.between(c,a).toHours());
 }
 }
 ```
 
-- A. `DateTimeException`
-- B. `23:59`
-- C. `00:01`
-- D. `-00:01`
+- A. `1:2:2`
+- B. `2:1:2`
+- C. `2:1:-2`
+- D. `2:2:0`
 
 ---
 
@@ -293,25 +288,24 @@ System.out.print(LocalTime.of(24,0));
 
 ## OCP25-J08-013
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(LocalDateTime.of(2024,12,31,23,59).plusMinutes(1));
+var f=DateTimeFormatter.ofPattern("uuuu-MM-dd",Locale.ROOT);var a=LocalDate.parse("2023-02-30",f.withResolverStyle(ResolverStyle.SMART));var b=LocalDate.parse("2023-02-30",f.withResolverStyle(ResolverStyle.LENIENT));System.out.print(a+":"+b);
 }
 }
 ```
 
-- A. `2024-12-31T24:00`
-- B. `DateTimeException`
-- C. `2025-01-01T00:00`
-- D. `2024-12-31T00:00`
+- A. `2023-03-02:2023-02-28`
+- B. `2023-02-28:2023-02-28`
+- C. `2023-02-28:2023-03-02`
+- D. `DateTimeParseException`
 
 ---
 
@@ -389,25 +383,24 @@ System.out.print(Period.of(1,14,3).normalized());
 
 ## OCP25-J08-017
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Period.ofMonths(14).getMonths());
+var p=Period.of(1,14,0);var d=LocalDate.of(2024,1,31);System.out.print(p.normalized()+":"+d.plus(p)+":"+d.plusYears(1).plusMonths(14));
 }
 }
 ```
 
-- A. `Compilation fails`
-- B. `14`
-- C. `2`
-- D. `12`
+- A. `P1Y14M:2026-03-31:2026-03-31`
+- B. `P2Y2M:2026-03-28:2026-03-31`
+- C. `P2Y2M:2026-03-31:2026-03-28`
+- D. `P2Y2M:2026-03-31:2026-03-31`
 
 ---
 
@@ -461,25 +454,24 @@ System.out.print(Period.between(LocalDate.of(2024,1,1),LocalDate.of(2024,2,3)));
 
 ## OCP25-J08-020
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Duration.ofHours(25).toDays());
+var d=Duration.ofMillis(-1500);System.out.print(d.getSeconds()+":"+d.getNano()+":"+d.toMillis()+":"+d.plusMillis(500).getSeconds());
 }
 }
 ```
 
-- A. `25`
-- B. `2`
-- C. `Compilation fails`
-- D. `1`
+- A. `-2:500000000:-1500:-1`
+- B. `-1:-500000000:-1500:-1`
+- C. `-1:500000000:-500:-1`
+- D. `-2:500000000:-1500:-2`
 
 ---
 
@@ -969,25 +961,24 @@ var a=OffsetDateTime.parse("2024-01-01T12:00+02:00");var b=OffsetDateTime.parse(
 
 ## OCP25-J08-041
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Instant.parse("2024-01-01T10:00:00Z").atOffset(ZoneOffset.ofHours(2)).toLocalTime());
+var a=OffsetDateTime.parse("2024-01-01T12:00+02:00");var b=OffsetDateTime.parse("2024-01-01T10:00Z");System.out.print(a.isEqual(b)+":"+a.equals(b)+":"+(a.compareTo(b)>0));
 }
 }
 ```
 
-- A. `10:00`
-- B. `08:00`
-- C. `DateTimeException`
-- D. `12:00`
+- A. `true:true:false`
+- B. `true:false:true`
+- C. `false:false:true`
+- D. `true:false:false`
 
 ---
 
@@ -1089,25 +1080,24 @@ var d=LocalDateTime.of(2024,11,3,1,30);System.out.print(ZoneId.of("America/New_Y
 
 ## OCP25-J08-046
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-var f=DateTimeFormatter.ofPattern("uuuu/MM/dd");System.out.print(LocalDate.of(2024,2,3).format(f));
+var f=NumberFormat.getNumberInstance(Locale.GERMANY);var p=new ParsePosition(0);var n=f.parse("1.234,5x",p);System.out.print(n.doubleValue()+":"+p.getIndex()+":"+p.getErrorIndex());
 }
 }
 ```
 
-- A. `2024/2/3`
-- B. `03/02/2024`
-- C. `DateTimeException`
-- D. `2024/02/03`
+- A. `1.234:5:-1`
+- B. `1234.5:8:-1`
+- C. `1234.5:7:-1`
+- D. `1234.5:7:7`
 
 ---
 
@@ -1354,25 +1344,24 @@ var f=NumberFormat.getNumberInstance(Locale.GERMANY);System.out.print(f.format(1
 
 ## OCP25-J08-057
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(NumberFormat.getPercentInstance(Locale.US).format(0.25));
+var f=new MessageFormat("'{0}' {1} ''{0}'' {1}",Locale.US);System.out.print(f.format(new Object[]{"A","B"}));
 }
 }
 ```
 
-- A. `0.25%`
-- B. `250%`
-- C. `25`
-- D. `25%`
+- A. `A B 'A' B`
+- B. `{0} B ''A'' B`
+- C. `{0} A 'B' A`
+- D. `{0} B 'A' B`
 
 ---
 
@@ -1595,25 +1584,25 @@ var l=Locale.forLanguageTag("en-US");System.out.print(l.getDisplayLanguage(Local
 
 ## OCP25-J08-067
 
-What is the result of compiling and executing the following complete class? (Select one.)
+What is the result of compiling and running on standard JDK 25? (Select one.)
 
 ```java
 import java.time.*;
 import java.time.format.*;
-import java.time.temporal.*;
 import java.text.*;
 import java.util.*;
 class Test {
+static class Child extends ListResourceBundle{Child(ResourceBundle p){setParent(p);}protected Object[][] getContents(){return new Object[][]{{"name","child"}};}}
 public static void main(String[] args) throws Exception {
-ResourceBundle b=new ListResourceBundle(){protected Object[][] getContents(){return new Object[][]{{"key","value"}};}};System.out.print(b.getString("key"));
+ResourceBundle p=new ListResourceBundle(){protected Object[][] getContents(){return new Object[][]{{"base","P"}};}};ResourceBundle c=new Child(p);System.out.print(c.getString("name")+":"+c.getString("base")+":"+c.containsKey("base")+":"+p.containsKey("name"));
 }
 }
 ```
 
-- A. `key`
-- B. `null`
-- C. `MissingResourceException`
-- D. `value`
+- A. `child:P:true:false`
+- B. `child:P:false:false`
+- C. `child:P:true:true`
+- D. `MissingResourceException`
 
 ---
 
