@@ -41,3 +41,10 @@ Java 21 (1Z0-830) — сравнительная учебная база, не �
 ## First increment
 
 OCP25 and CKAD diagnostics, Java 21→25 delta, Oracle SQL/PLSQL starter labs, objective tracking and repeatable verification. Curriculum coverage and exam readiness must be tracked independently.
+
+## Start studying
+
+- [OCP Java 25](tracks/ocp-java25/README.md) — [diagnostic](tracks/ocp-java25/diagnostic.md)
+- [CKAD](tracks/ckad/README.md) — timed starter lab
+- [Oracle SQL / PL/SQL](tracks/oracle-db/README.md) — starter lab
+- [Progress and qualification](progress/README.md)
