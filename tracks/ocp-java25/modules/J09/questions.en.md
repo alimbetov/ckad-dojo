@@ -502,7 +502,7 @@ FutureTask<Integer> f=new FutureTask<>(()->1);f.run();f.run();System.out.print(f
 ```
 
 - A. `1`
-- B. `2`
+- B. `The task is executed twice but get returns 1`
 - C. `IllegalThreadStateException`
 - D. `CancellationException`
 
@@ -648,7 +648,7 @@ try(var e=Executors.newSingleThreadExecutor()){e.shutdown();System.out.print(e.i
 
 - A. `Compilation fails`
 - B. `true`
-- C. `false`
+- C. `false until isTerminated becomes true`
 - D. `RejectedExecutionException`
 
 ---

@@ -6,13 +6,13 @@ Authored; verification pending.
 
 **Correct answer: B — NEW**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L1 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-A constructed but unstarted thread is NEW.
+A newly constructed, unstarted thread is NEW. A requires completed execution, C requires start, D requires a waiting action by a live thread. Constructor alone does not schedule work.
 
 ### Пояснение (Русский)
-Созданный, но не запущенный поток находится в NEW.
+Новый незапущенный поток — NEW. A требует завершения, C — start, D — ожидания живого потока. Конструктор сам не планирует работу.
 
 **Verification expectation:** "NEW"; normal completion.
 
@@ -22,13 +22,13 @@ A constructed but unstarted thread is NEW.
 
 **Correct answer: C — TERMINATED**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-join without timeout returns after termination here; the thread cannot return to NEW.
+start launches the task, and untimed join on this started thread returns after termination. C correct; A,B describe live states; D describes the state before start. A terminated Thread cannot be restarted.
 
 ### Пояснение (Русский)
-join без таймаута здесь возвращается после завершения; поток не возвращается в NEW.
+start запускает задачу, join без таймаута для запущенного потока возвращается после завершения. C верно; A,B — состояния живого потока; D — до start. Завершённый Thread не перезапускается.
 
 **Verification expectation:** "TERMINATED"; normal completion.
 
@@ -38,13 +38,13 @@ join без таймаута здесь возвращается после за
 
 **Correct answer: D — IllegalThreadStateException**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-A Thread instance can be started only once, even after termination.
+The first start is legal; join waits for termination. Thread.start is allowed at most once per Thread object, so the second call throws IllegalThreadStateException. A assumes reuse; B confuses start with interrupted waiting; C mistakes lifecycle validation for compilation.
 
 ### Пояснение (Русский)
-Экземпляр Thread можно запустить лишь один раз, даже после завершения.
+Первый start допустим; join ждёт завершения. Thread.start разрешён не более одного раза на объект Thread, второй вызов выбрасывает IllegalThreadStateException. A предполагает повторное использование; B путает start с прерыванием ожидания; C считает lifecycle-проверку ошибкой компиляции.
 
 **Verification expectation:** "" then IllegalThreadStateException.
 
@@ -54,13 +54,13 @@ A Thread instance can be started only once, even after termination.
 
 **Correct answer: B, D — The output is false.; Calling run directly here executes on the caller thread.**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L4 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Direct run of this platform Thread invokes the task in main. The name worker belongs to the unstarted thread object, not the executing caller. start is needed to launch a new thread.
+The platform Thread object is named worker, but direct run invokes its Runnable synchronously in the caller (the standard main thread here). currentThread is not t; B,D true. A rejects a valid method; C compares the wrong thread's name; E confuses run with start.
 
 ### Пояснение (Русский)
-Прямой run этого platform Thread выполняет задачу в main. Имя worker принадлежит незапущенному объекту потока, не вызывающему. Для запуска отдельного потока нужен start.
+Объект platform Thread назван worker, но прямой run синхронно вызывает Runnable в вызывающем потоке (здесь стандартный main). currentThread не t; B,D верны. A отклоняет метод; C сравнивает имя другого потока; E путает run и start.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -70,13 +70,13 @@ Direct run of this platform Thread invokes the task in main. The name worker bel
 
 **Correct answer: A — worker**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-start schedules execution in the newly started thread; join waits for it.
+start executes the task in the newly created worker thread. Its name is worker and join prevents the caller from finishing before it terminates. B describes direct run; C ignores the task output; D rejects a valid constructor.
 
 ### Пояснение (Русский)
-start запускает выполнение в новом потоке; join ожидает его.
+start выполняет задачу в новом worker. Его имя worker, join ждёт завершения. B описывает прямой run; C игнорирует вывод задачи; D отклоняет конструктор.
 
 **Verification expectation:** "worker"; normal completion.
 
@@ -86,13 +86,13 @@ start запускает выполнение в новом потоке; join �
 
 **Correct answer: B — RR**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Runnable (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html)
 
 ### Explanation (English)
-Runnable is a task, not a Thread lifecycle object; calling its method twice is legal.
+A Runnable is a task object with an ordinary run method. Each invocation prints R, so two invocations give RR. A rejects valid lambda; C skips a call; D applies Thread.start lifecycle restrictions to Runnable.run.
 
 ### Пояснение (Русский)
-Runnable — задача, не объект жизненного цикла Thread; метод можно вызвать дважды.
+Runnable — объект задачи с обычным run. Каждый вызов печатает R, два вызова дают RR. A отклоняет lambda; C пропускает вызов; D переносит lifecycle-ограничение Thread.start на Runnable.run.
 
 **Verification expectation:** "RR"; normal completion.
 
@@ -102,13 +102,13 @@ Runnable — задача, не объект жизненного цикла Thr
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Runnable (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html)
 
 ### Explanation (English)
-Runnable.run returns void; a lambda returning a value is incompatible.
+Runnable's function type returns void. A block lambda returning the value 1 is not void-compatible, so assignment fails at compile time. A,D assume a valid lambda; B incorrectly expects a runtime cast. Use Callable<Integer> for a value-returning block.
 
 ### Пояснение (Русский)
-Runnable.run возвращает void; lambda с возвращаемым значением несовместима.
+Функциональный тип Runnable возвращает void. Блочная lambda с return 1 не void-compatible, присваивание не компилируется. A,D предполагают допустимую lambda; B ожидает runtime cast. Для возвращаемого значения используйте Callable<Integer>.
 
 **Verification expectation:** Compilation failure.
 
@@ -118,13 +118,13 @@ Runnable.run возвращает void; lambda с возвращаемым зн�
 
 **Correct answer: C — 7**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Callable (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html)
 
 ### Explanation (English)
-Callable.call returns its generic result and can be invoked directly.
+Callable<Integer>.call returns the Integer result 7. It is invoked directly in main; no executor or Future is involved. A ignores main's throws declaration; B applies Future.get wrapping to a direct call; D confuses Callable with Runnable submission.
 
 ### Пояснение (Русский)
-Callable.call возвращает generic-результат и может вызываться напрямую.
+Callable<Integer>.call возвращает Integer 7. Вызов напрямую в main, без executor/Future. A игнорирует throws у main; B применяет обёртку Future.get к прямому вызову; D путает Callable с submit Runnable.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -134,13 +134,13 @@ Callable.call возвращает generic-результат и может вы
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Java SE 25 Runnable (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html)
 
 ### Explanation (English)
-Runnable.run does not declare checked exceptions; the lambda cannot throw IOException without handling it.
+Runnable.run declares no checked exceptions. Its lambda cannot propagate IOException just because the enclosing main declares Exception; checked-exception compatibility is determined by the target functional interface. D correct; A,C predict execution; B assumes silent completion. Use Callable or handle IOException within the lambda.
 
 ### Пояснение (Русский)
-Runnable.run не объявляет checked exceptions; lambda не может выбросить IOException без обработки.
+Runnable.run не объявляет checked exceptions. Lambda не может выбросить IOException только потому, что main объявляет Exception; совместимость проверяется по target functional interface. D верно; A,C предсказывают выполнение; B предполагает успех. Используйте Callable или обработайте IOException внутри lambda.
 
 **Verification expectation:** Compilation failure.
 
@@ -150,13 +150,13 @@ Runnable.run не объявляет checked exceptions; lambda не может 
 
 **Correct answer: A — IOException**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Callable (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html)
 
 ### Explanation (English)
-Callable.call declares Exception; direct call propagates IOException rather than wrapping it.
+Callable.call allows checked Exception. main declares Exception and invokes call directly, so the actual IOException escapes without wrapping. B describes Future.get; C ignores throw; D ignores both compatible declaration and caller's throws.
 
 ### Пояснение (Русский)
-Callable.call объявляет Exception; прямой вызов распространяет IOException без обёртки.
+Callable.call допускает checked Exception. main объявляет Exception и вызывает call напрямую, поэтому фактическое IOException выходит без обёртки. B описывает Future.get; C игнорирует throw; D игнорирует совместимость объявления и throws вызывающего.
 
 **Verification expectation:** "" then IOException.
 
@@ -166,13 +166,13 @@ Callable.call объявляет Exception; прямой вызов распро
 
 **Correct answer: B — true**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Daemon status of a platform thread can be set before start.
+The public Thread constructor creates a platform thread. Before start, setDaemon(true) is legal and isDaemon returns true. A rejects valid API; C ignores the setter; D applies the restriction on changing a live thread to an unstarted one.
 
 ### Пояснение (Русский)
-Daemon-статус платформенного потока можно задать до start.
+Public Thread-конструктор создаёт platform thread. До start setDaemon(true) допустим, isDaemon=true. A отклоняет API; C игнорирует setter; D переносит ограничение живого потока на незапущенный.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -182,13 +182,13 @@ Daemon-статус платформенного потока можно зад�
 
 **Correct answer: B — false**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-A terminated thread is not alive.
+After start and successful untimed join, t is terminated. isAlive reports whether it has started and not yet terminated; B false is correct. A rejects valid code; C treats ever-started as alive; D assumes querying a completed thread is illegal.
 
 ### Пояснение (Русский)
-Завершённый поток не является alive.
+После start и успешного join без таймаута t завершён. isAlive проверяет запущен ли поток и не завершён ли; B false верно. A отклоняет код; C считает любой когда-либо запущенный поток alive; D считает запрос завершённого потока незаконным.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -198,13 +198,13 @@ A terminated thread is not alive.
 
 **Correct answer: C — true:false**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Static interrupted reads and clears the current thread's interrupt status.
+interrupt sets the current thread's flag. The first static Thread.interrupted reads true and clears it. The second reads false. A ignores the set; B assumes interrupt itself throws; D confuses interrupted with isInterrupted.
 
 ### Пояснение (Русский)
-Статический interrupted читает и очищает флаг прерывания текущего потока.
+interrupt выставляет флаг текущего потока. Первый статический Thread.interrupted читает true и очищает. Второй читает false. A игнорирует установку; B считает interrupt выбрасывающим; D путает interrupted с isInterrupted.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -214,13 +214,13 @@ Static interrupted reads and clears the current thread's interrupt status.
 
 **Correct answer: D — true:true**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-isInterrupted observes status without clearing it.
+The flag is set once. isInterrupted observes it without clearing it, so both calls return true. A uses static interrupted semantics; B ignores setting; C treats observing the flag as throwing InterruptedException.
 
 ### Пояснение (Русский)
-isInterrupted наблюдает флаг, не очищая его.
+Флаг выставлен один раз. isInterrupted наблюдает, не очищая, оба вызова возвращают true. A использует семантику static interrupted; B игнорирует установку; C считает чтение флага выбросом InterruptedException.
 
 **Verification expectation:** "true:true"; normal completion.
 
@@ -230,13 +230,13 @@ isInterrupted наблюдает флаг, не очищая его.
 
 **Correct answer: A — false**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-sleep detects the interrupt and throws; throwing InterruptedException clears the status.
+The thread enters sleep with interrupt status already set. sleep throws InterruptedException and clears the status; catch prints false. B assumes the status remains set; C ignores the catch; D ignores the valid handling. Re-interrupt explicitly if the status must be restored.
 
 ### Пояснение (Русский)
-sleep обнаруживает прерывание и выбрасывает исключение; при этом флаг очищается.
+Поток входит в sleep с выставленным флагом. sleep выбрасывает InterruptedException и очищает статус; catch печатает false. B предполагает сохранение флага; C игнорирует catch; D игнорирует допустимую обработку. Для восстановления флага явно вызовите interrupt.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -246,13 +246,13 @@ sleep обнаруживает прерывание и выбрасывает и
 
 **Correct answer: A — 42**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 ExecutorService (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 
 ### Explanation (English)
-submit(Callable) stores the result; get waits for successful completion.
+The expression lambda yields 42, so submit(Callable<Integer>) creates a Future for that result. get waits and returns 42. B describes submit(Runnable); C assumes a failing task; D ignores the callable overload and AutoCloseable executor.
 
 ### Пояснение (Русский)
-submit(Callable) сохраняет результат; get ожидает успешного завершения.
+Expression lambda даёт 42, поэтому submit(Callable<Integer>) создаёт Future результата. get ждёт и возвращает 42. B описывает submit(Runnable); C предполагает сбой задачи; D игнорирует Callable-перегрузку и AutoCloseable executor.
 
 **Verification expectation:** "42"; normal completion.
 
@@ -262,13 +262,13 @@ submit(Callable) сохраняет результат; get ожидает ус�
 
 **Correct answer: B — null**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 ExecutorService (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 
 ### Explanation (English)
-submit(Runnable) returns a Future whose successful result is null.
+The cast forces submit(Runnable). Its successful Future result is null even though a task ran. A rejects the legal overload; C assumes an integer default; D assumes task failure. Runnable success does not imply a nonnull result.
 
 ### Пояснение (Русский)
-submit(Runnable) возвращает Future, чей успешный результат null.
+Cast выбирает submit(Runnable). Успешный Future имеет null, хотя задача выполнялась. A отклоняет перегрузку; C предполагает int по умолчанию; D предполагает сбой. Успех Runnable не означает ненулевой результат.
 
 **Verification expectation:** "null"; normal completion.
 
@@ -278,13 +278,13 @@ submit(Runnable) возвращает Future, чей успешный резул
 
 **Correct answer: C — OK**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 ExecutorService (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 
 ### Explanation (English)
-The Runnable-plus-result overload supplies the specified result on success.
+The two-argument submit overload takes Runnable and a caller-supplied result. The task completes normally and get returns OK. A ignores the overload; B invents a task failure; D describes the one-argument Runnable overload.
 
 ### Пояснение (Русский)
-Перегрузка Runnable с результатом возвращает заданное значение при успехе.
+Двухаргументный submit принимает Runnable и заданный вызывающим результат. Задача завершается нормально, get возвращает OK. A игнорирует перегрузку; B придумывает сбой; D описывает одноаргументный submit Runnable.
 
 **Verification expectation:** "OK"; normal completion.
 
@@ -294,13 +294,13 @@ The Runnable-plus-result overload supplies the specified result on success.
 
 **Correct answer: B, D, E — The task may throw a checked IOException.; Future.get wraps the failure in ExecutionException.; The printed cause class is IOException.**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** Java SE 25 Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-Overload resolution selects Callable for this throw-only lambda; Callable may throw checked exceptions. Future.get exposes failure via ExecutionException and getCause returns the original IOException.
+Overload resolution chooses Callable for this throw-only lambda; the task may throw IOException. The executor captures that failure and get throws ExecutionException whose cause is IOException. B,D,E true; A ignores the stored failure; C confuses task exception with Future.get's wrapper.
 
 ### Пояснение (Русский)
-Для lambda, тело которой только выбрасывает исключение, выбор перегрузки определяет Callable, допускающий checked exceptions. Future.get сообщает сбой через ExecutionException, getCause возвращает исходное IOException.
+Выбор перегрузки для lambda с одним throw определяет Callable; задача может выбросить IOException. Executor фиксирует сбой, get выбрасывает ExecutionException с cause IOException. B,D,E верны; A игнорирует сохранённый сбой; C путает исключение задачи с обёрткой Future.get.
 
 **Verification expectation:** "IOException"; normal completion.
 
@@ -310,13 +310,13 @@ Overload resolution selects Callable for this throw-only lambda; Callable may th
 
 **Correct answer: D — false**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 FutureTask (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html)
 
 ### Explanation (English)
-An unrun and uncancelled FutureTask is not done.
+Constructing FutureTask creates a computation container but does not run or cancel it. isDone is false. A conflates creation and completion; B assumes cancellation occurred; C rejects valid construction.
 
 ### Пояснение (Русский)
-Незапущенный и неотменённый FutureTask не завершён.
+Создание FutureTask создаёт контейнер вычисления, не запускает и не отменяет его. isDone=false. A смешивает создание и завершение; B предполагает отмену; C отклоняет конструктор.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -326,13 +326,13 @@ An unrun and uncancelled FutureTask is not done.
 
 **Correct answer: A — 1**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L3 · **Reference:** Java SE 25 FutureTask (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html)
 
 ### Explanation (English)
-FutureTask is one-shot; a second run does not execute the completed computation again.
+The first run completes the one-shot FutureTask with result 1. Subsequent run does not recompute a completed task; get returns the cached result. B wrongly assumes the completed FutureTask executes its Callable again; C applies Thread.start rules; D assumes cancellation.
 
 ### Пояснение (Русский)
-FutureTask одноразовый; второй run не повторяет завершённое вычисление.
+Первый run завершает одноразовый FutureTask с результатом 1. Повторный run не вычисляет завершённую задачу заново; get возвращает сохранённый результат. B ошибочно предполагает повторный вызов Callable завершённой задачи; C применяет Thread.start; D предполагает отмену.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -342,13 +342,13 @@ FutureTask одноразовый; второй run не повторяет за
 
 **Correct answer: B — true:true**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L3 · **Reference:** Java SE 25 Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-Successful cancellation is a terminal state, so both predicates are true.
+The task is unstarted, so cancel(false) succeeds. Cancellation is a terminal state: isDone and isCancelled are both true. A denies cancellation; C treats cancellation as success; D incorrectly considers cancellation unfinished. false controls interruption, not whether cancellation is attempted.
 
 ### Пояснение (Русский)
-Успешная отмена — терминальное состояние, оба предиката true.
+Задача не запущена, cancel(false) успешен. Отмена — терминальное состояние: isDone и isCancelled оба true. A отрицает отмену; C считает отмену успешным вычислением; D считает отмену незавершённой. false управляет прерыванием, не попыткой отмены.
 
 **Verification expectation:** "true:true"; normal completion.
 
@@ -358,13 +358,13 @@ Successful cancellation is a terminal state, so both predicates are true.
 
 **Correct answer: C — CancellationException**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-A cancelled Future throws CancellationException from get.
+Successful cancellation places the Future in a cancelled terminal state. get throws CancellationException. A would concern interruption of the waiting thread; B assumes null/normal return; D concerns failure of the computation, not cancellation.
 
 ### Пояснение (Русский)
-Отменённый Future выбрасывает CancellationException из get.
+Успешная отмена переводит Future в cancelled terminal state. get выбрасывает CancellationException. A относится к прерыванию ожидающего; B предполагает обычный возврат; D относится к сбою вычисления, не отмене.
 
 **Verification expectation:** "" then CancellationException.
 
@@ -374,13 +374,13 @@ A cancelled Future throws CancellationException from get.
 
 **Correct answer: B, E — TimeoutException is thrown.; The unstarted FutureTask has no completed result.**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L3 · **Reference:** Java SE 25 Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-Timed get waits at most the requested time; no task has been run. Timeout does not imply cancellation, and get does not start a FutureTask.
+The task has never run, so it cannot provide a result. get(0,...) immediately times out; it neither starts nor cancels the task. B,E true; A incorrectly returns null; C invents automatic cancellation; D confuses waiting with scheduling.
 
 ### Пояснение (Русский)
-Timed get ждёт не дольше заданного времени; задача не запущена. Timeout не означает отмену, get не запускает FutureTask.
+Задача не запускалась, результата нет. get(0,...) сразу истекает по таймауту, не запускает и не отменяет задачу. B,E верны; A ошибочно возвращает null; C придумывает автоотмену; D путает ожидание с запуском.
 
 **Verification expectation:** "" then TimeoutException.
 
@@ -390,13 +390,13 @@ Timed get ждёт не дольше заданного времени; зада
 
 **Correct answer: D — 3**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-resultNow retrieves an already successful result without waiting (standard since Java 19).
+run completes successfully with 3. resultNow retrieves a successful result without waiting. A assumes null; B describes a non-successful state; C incorrectly treats the API (standard since Java 19) as unavailable in 25.
 
 ### Пояснение (Русский)
-resultNow получает уже успешный результат без ожидания (стандарт с Java 19).
+run успешно завершает с 3. resultNow получает успешный результат без ожидания. A предполагает null; B описывает состояние без успеха; C считает API (стандарт с Java 19) недоступным в 25.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -406,13 +406,13 @@ resultNow получает уже успешный результат без о�
 
 **Correct answer: A — IllegalStateException**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L3 · **Reference:** Java SE 25 Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-resultNow requires a successful completed task; it does not wait.
+resultNow requires an already successfully completed computation. This task is unstarted; it does not wait or run it, so IllegalStateException. B describes timed get; C assumes cancellation; D assumes computation has executed.
 
 ### Пояснение (Русский)
-resultNow требует успешно завершённую задачу; не ожидает.
+resultNow требует уже успешно завершённого вычисления. Задача не запущена; метод не ждёт и не запускает её, возникает IllegalStateException. B описывает timed get; C предполагает отмену; D предполагает выполнение.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -422,13 +422,13 @@ resultNow требует успешно завершённую задачу; н�
 
 **Correct answer: B — true**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 ExecutorService (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 
 ### Explanation (English)
-shutdown initiates orderly shutdown; isShutdown becomes true without requiring termination yet.
+shutdown initiates orderly shutdown, and isShutdown reports true as soon as that state is reached. It need not imply isTerminated yet. A rejects the AutoCloseable API; C confuses shutdown with termination; D concerns later submissions, not the query.
 
 ### Пояснение (Русский)
-shutdown начинает штатное завершение; isShutdown становится true без обязательного termination.
+shutdown инициирует штатное завершение, isShutdown сообщает true после перехода в это состояние. isTerminated ещё не обязательно true. A отклоняет AutoCloseable API; C путает shutdown и termination; D относится к новым задачам, не запросу.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -438,13 +438,13 @@ shutdown начинает штатное завершение; isShutdown ста
 
 **Correct answer: B — RejectedExecutionException**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L2 · **Reference:** Java SE 25 ExecutorService (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 
 ### Explanation (English)
-The executor rejects newly submitted tasks after shutdown.
+After shutdown the executor no longer accepts new tasks. submit rejects this task synchronously with RejectedExecutionException, rather than creating a successful Future. A ignores rejection; C assumes a Future was cancelled; D assumes execution started and failed.
 
 ### Пояснение (Русский)
-Executor отклоняет новые задачи после shutdown.
+После shutdown executor не принимает новые задачи. submit синхронно отклоняет задачу через RejectedExecutionException, не создаёт успешный Future. A игнорирует отказ; C предполагает отмену Future; D предполагает запуск и сбой задачи.
 
 **Verification expectation:** "" then RejectedExecutionException.
 
@@ -454,13 +454,13 @@ Executor отклоняет новые задачи после shutdown.
 
 **Correct answer: B, D — The output is 1.; Normal close waits for submitted tasks to terminate.**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** Java SE 25 ExecutorService (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 
 ### Explanation (English)
-ExecutorService is AutoCloseable; close waits for completion in normal uninterrupted use. Atomic increment completes before the read after close; output 1.
+The executor is AutoCloseable in Java 25. Normal close initiates shutdown and waits for completion; the submitted atomic increment therefore finishes before a.get. B,D true; A uses an outdated API assumption; C describes shutdown rather than close; E ignores waiting.
 
 ### Пояснение (Русский)
-ExecutorService реализует AutoCloseable; close ждёт завершения при нормальном непрерванном выполнении. Атомарный инкремент завершается до чтения после close; вывод 1.
+Executor является AutoCloseable в Java 25. Нормальный close инициирует shutdown и ждёт завершения; отправленный атомарный инкремент заканчивается до a.get. B,D верны; A использует устаревшее предположение; C описывает shutdown, не close; E игнорирует ожидание.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -470,13 +470,13 @@ ExecutorService реализует AutoCloseable; close ждёт заверше�
 
 **Correct answer: D — 2:1**
 
-**Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
+**Topic:** ExecutorService and Future · **Difficulty:** L3 · **Reference:** Java SE 25 ExecutorService (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 
 ### Explanation (English)
-invokeAll returns futures in input iteration order, not completion order.
+invokeAll returns completed Futures in the input iteration order, regardless of execution/completion order. The first callable returns 2, second 1; get calls yield 2:1. A assumes completion/sorted order; B invents a task failure; C rejects valid generic invocation.
 
 ### Пояснение (Русский)
-invokeAll возвращает Future в порядке входной коллекции, не завершения.
+invokeAll возвращает завершённые Future в порядке входной коллекции независимо от порядка выполнения. Первый Callable даёт 2, второй 1; get даёт 2:1. A предполагает порядок завершения/сортировку; B придумывает сбой; C отклоняет generic-вызов.
 
 **Verification expectation:** "2:1"; normal completion.
 
@@ -486,13 +486,13 @@ invokeAll возвращает Future в порядке входной колл�
 
 **Correct answer: A — true**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-A synchronized block owns the selected object's monitor.
+synchronized(l) acquires the monitor of l before the body. holdsLock checks ownership by the current thread, so true. B assumes another lock; C concerns illegal monitor operations; D rejects valid synchronized syntax.
 
 ### Пояснение (Русский)
-Synchronized-блок владеет монитором выбранного объекта.
+synchronized(l) захватывает монитор l до тела. holdsLock проверяет владение текущим потоком, поэтому true. B предполагает другой lock; C относится к незаконным monitor-операциям; D отклоняет synchronized.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -502,13 +502,13 @@ Synchronized-блок владеет монитором выбранного о�
 
 **Correct answer: A — false**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Normal block completion releases the acquired monitor.
+Normal exit from synchronized releases the monitor of l. The later holdsLock call runs outside the block and returns false. B assumes the lock lasts until thread termination; C treats observation as illegal unlock; D rejects valid syntax.
 
 ### Пояснение (Русский)
-Нормальное завершение блока освобождает захваченный монитор.
+Нормальный выход из synchronized освобождает монитор l. Последующий holdsLock вне блока возвращает false. B считает lock удерживаемым до завершения потока; C трактует наблюдение как незаконный unlock; D отклоняет синтаксис.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -518,13 +518,13 @@ Normal block completion releases the acquired monitor.
 
 **Correct answer: B — false**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L3 · **Reference:** JLS14.19 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19)
 
 ### Explanation (English)
-Abrupt synchronized block completion releases the monitor as well.
+The thrown RuntimeException causes abrupt completion of synchronized, which still releases its monitor before the outer catch runs. holdsLock returns false. A rejects legal throw/catch; C wrongly retains the monitor after abrupt exit; D assumes automatic release is illegal.
 
 ### Пояснение (Русский)
-Аварийное завершение synchronized-блока также освобождает монитор.
+RuntimeException аварийно завершает synchronized, но монитор всё равно освобождается до внешнего catch. holdsLock=false. A отклоняет допустимый throw/catch; C ошибочно сохраняет монитор; D предполагает незаконность автоматического освобождения.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -534,13 +534,13 @@ Abrupt synchronized block completion releases the monitor as well.
 
 **Correct answer: C — NullPointerException**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** JLS14.19 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19)
 
 ### Explanation (English)
-A monitor must belong to an actual non-null object.
+The synchronized expression evaluates to null, so there is no object monitor to acquire; it throws NullPointerException before entering the body. A assumes an empty body skips acquisition; B mistakes a legal reference type for invalid syntax; D names an ownership error instead of a null reference.
 
 ### Пояснение (Русский)
-Монитор должен принадлежать реальному ненулевому объекту.
+Выражение synchronized вычисляется в null, захватывать монитор объекта невозможно; NullPointerException возникает до входа в тело. A считает пустое тело причиной пропуска захвата; B путает допустимый ссылочный тип с ошибкой синтаксиса; D называет нарушение владения вместо null-ссылки.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -550,13 +550,13 @@ A monitor must belong to an actual non-null object.
 
 **Correct answer: D — true**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L3 · **Reference:** JLS17.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1)
 
 ### Explanation (English)
-Intrinsic monitors are reentrant for the owning thread.
+Intrinsic monitors are reentrant: the same thread can acquire l again while owning it. The inner holdsLock returns true; each block exit releases one acquisition. A assumes nested ownership is absent; B treats the monitor as non-reentrant; C rejects legal nesting.
 
 ### Пояснение (Русский)
-Встроенные мониторы реентерабельны для владеющего потока.
+Встроенные мониторы реентерабельны: тот же поток может повторно захватить l. Внутренний holdsLock=true; каждый выход снимает один захват. A предполагает отсутствие владения; B считает монитор нереентерабельным; C отклоняет допустимую вложенность.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -566,13 +566,13 @@ Intrinsic monitors are reentrant for the owning thread.
 
 **Correct answer: D — IllegalMonitorStateException**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 Object (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html)
 
 ### Explanation (English)
-notify requires ownership of that object's monitor.
+notify requires ownership of the exact object's monitor. No synchronized(l) is present, so IllegalMonitorStateException. A confuses notify with interruptible wait; B assumes no waiters means no-op even without ownership; C mistakes the runtime ownership rule for compile-time.
 
 ### Пояснение (Русский)
-notify требует владения монитором именно этого объекта.
+notify требует владения монитором именно этого объекта. synchronized(l) отсутствует, IllegalMonitorStateException. A путает notify с прерываемым wait; B предполагает no-op при отсутствии ожидающих даже без владения; C считает runtime-правило ошибкой компиляции.
 
 **Verification expectation:** "" then IllegalMonitorStateException.
 
@@ -582,13 +582,13 @@ notify требует владения монитором именно этог�
 
 **Correct answer: A — IllegalMonitorStateException**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 Object (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html)
 
 ### Explanation (English)
-wait requires ownership of that object's monitor even with a timeout.
+wait(1) also requires current ownership of l's monitor. Without it, it throws IllegalMonitorStateException rather than entering timed waiting. B assumes an actual interrupt; C ignores ownership; D ignores main's throws Exception.
 
 ### Пояснение (Русский)
-wait требует владения монитором объекта даже с таймаутом.
+wait(1) также требует владения монитором l. Без него IllegalMonitorStateException вместо timed waiting. B предполагает реальное прерывание; C игнорирует владение; D игнорирует throws Exception у main.
 
 **Verification expectation:** "" then IllegalMonitorStateException.
 
@@ -598,13 +598,13 @@ wait требует владения монитором объекта даже 
 
 **Correct answer: B — true**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L3 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Thread.sleep does not release monitors held by the current thread.
+Thread.sleep suspends current execution but does not release owned monitors. The code remains inside synchronized(l), so holdsLock true. A ignores throws; C confuses sleep with Object.wait; D assumes ownership was lost.
 
 ### Пояснение (Русский)
-Thread.sleep не освобождает мониторы текущего потока.
+Thread.sleep приостанавливает выполнение, но не освобождает мониторы. Код остаётся внутри synchronized(l), holdsLock=true. A игнорирует throws; C путает sleep с Object.wait; D предполагает потерю владения.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -614,13 +614,13 @@ Thread.sleep не освобождает мониторы текущего по�
 
 **Correct answer: A, C, D — The output is true.; wait releases the target monitor during waiting.; The monitor is reacquired before normal return.**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS17.2.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.2.1)
 
 ### Explanation (English)
-wait releases the target monitor and reacquires it before normal return, including a spurious wakeup. sleep does not release monitors. The current thread owns l at print.
+wait releases l's monitor while waiting and reacquires it before returning normally, including after a timeout or spurious wakeup. A,C,D true; B denies release; E incorrectly applies wait semantics to sleep. Other owned monitors are not released by l.wait.
 
 ### Пояснение (Русский)
-wait освобождает целевой монитор и захватывает его перед нормальным возвратом, включая ложное пробуждение. sleep мониторы не освобождает. При print текущий поток владеет l.
+wait освобождает монитор l во время ожидания и захватывает снова до нормального возврата, включая таймаут или ложное пробуждение. A,C,D верны; B отрицает освобождение; E переносит wait на sleep. Другие удерживаемые мониторы l.wait не освобождает.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -630,13 +630,13 @@ wait освобождает целевой монитор и захватыва�
 
 **Correct answer: C — 1**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 ReentrantLock (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
 
 ### Explanation (English)
-One successful lock increments the current thread's hold count to one.
+One successful lock acquisition makes the current thread's hold count 1. getHoldCount is evaluated before finally unlocks. A assumes two acquisitions; B invents ownership failure; D reads the count after unlock instead.
 
 ### Пояснение (Русский)
-Один успешный lock увеличивает счётчик владения текущего потока до одного.
+Один успешный lock даёт текущему потоку hold count=1. getHoldCount вычисляется до unlock в finally. A предполагает два захвата; B придумывает ошибку владения; D читает после unlock.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -646,13 +646,13 @@ One successful lock increments the current thread's hold count to one.
 
 **Correct answer: D — 2**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L3 · **Reference:** Java SE 25 ReentrantLock (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
 
 ### Explanation (English)
-ReentrantLock allows repeated acquisition by the same thread, with matching unlocks.
+ReentrantLock permits the same owner to lock again. Two acquisitions produce hold count 2; two unlock calls are required to release it fully. A ignores the second acquisition; B reads after release; C treats the lock as non-reentrant.
 
 ### Пояснение (Русский)
-ReentrantLock разрешает повторный захват тем же потоком с соответствующими unlock.
+ReentrantLock разрешает повторный lock тому же владельцу. Два захвата дают hold count=2; для полного освобождения нужны два unlock. A игнорирует второй захват; B читает после освобождения; C считает lock нереентерабельным.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -662,13 +662,13 @@ ReentrantLock разрешает повторный захват тем же п�
 
 **Correct answer: A — IllegalMonitorStateException**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 ReentrantLock (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
 
 ### Explanation (English)
-unlock requires that the current thread holds the lock.
+A newly created lock is not held by this thread. unlock requires ownership, so IllegalMonitorStateException. B assumes release of an unlocked lock is a no-op; C confuses release with interruptible acquisition; D rejects a legal method call.
 
 ### Пояснение (Русский)
-unlock требует владения lock текущим потоком.
+Новый lock не удерживается текущим потоком. unlock требует владения, IllegalMonitorStateException. B считает освобождение незахваченного lock no-op; C путает release с interruptible acquisition; D отклоняет допустимый вызов.
 
 **Verification expectation:** "" then IllegalMonitorStateException.
 
@@ -678,13 +678,13 @@ unlock требует владения lock текущим потоком.
 
 **Correct answer: B — true**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 ReentrantLock (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
 
 ### Explanation (English)
-An uncontended ReentrantLock can be acquired immediately by tryLock.
+The uncontended lock is initially free. The no-argument tryLock immediately acquires it and returns true, then finally unlocks. A rejects valid API; C assumes contention; D confuses this noninterruptible overload with timed tryLock.
 
 ### Пояснение (Русский)
-Свободный ReentrantLock сразу захватывается tryLock.
+Свободный lock не имеет конкурентов. tryLock без аргументов сразу захватывает его и возвращает true, затем finally освобождает. A отклоняет API; C предполагает конкуренцию; D путает непрерываемую перегрузку с timed tryLock.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -694,13 +694,13 @@ An uncontended ReentrantLock can be acquired immediately by tryLock.
 
 **Correct answer: B — 2:3**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 AtomicInteger (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
-getAndIncrement atomically returns the old value, then increments.
+getAndIncrement atomically returns the old 2 and stores 3. The later get reads 3. A swaps return and stored state; C describes incrementAndGet; D ignores the increment.
 
 ### Пояснение (Русский)
-getAndIncrement атомарно возвращает прежнее значение, затем увеличивает.
+getAndIncrement атомарно возвращает прежнее 2 и записывает 3. Последующий get читает 3. A меняет return и состояние местами; C описывает incrementAndGet; D игнорирует инкремент.
 
 **Verification expectation:** "2:3"; normal completion.
 
@@ -710,13 +710,13 @@ getAndIncrement атомарно возвращает прежнее значе�
 
 **Correct answer: C — 3:3**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 AtomicInteger (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
-incrementAndGet returns the updated value.
+incrementAndGet atomically adds one and returns the new 3. The next get also reads 3. A ignores increment; B assumes the stored value remains 2; D describes getAndIncrement.
 
 ### Пояснение (Русский)
-incrementAndGet возвращает обновлённое значение.
+incrementAndGet атомарно прибавляет один и возвращает новое 3. Следующий get тоже читает 3. A игнорирует инкремент; B считает сохранённым 2; D описывает getAndIncrement.
 
 **Verification expectation:** "3:3"; normal completion.
 
