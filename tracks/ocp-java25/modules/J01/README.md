@@ -81,3 +81,5 @@ Status: AUTHORED. Structural check passed: 30 unique matching question/answer ID
 
 ## Exam-style extension (043–080)
 [38 questions](exam-questions.en.md) · [Detailed EN/RU answers](exam-answers.en-ru.md) · [Executable expectations](qualification-cases.json). Total authored: 80/80. Study in three blocks of 30, 12 and 38; do not count them as unseen mocks after reading. The executable manifest covers all 80 question IDs, with individual multi-select and replacement checks. Q015 tests value equality; non-guaranteed identity is a specification assertion, not a runtime claim. Runtime status pending.
+
+Historical JDK25 CI on 41fa063: [run 48245004135](https://github.com/alimbetov/ckad-dojo/actions/runs/48245004135) and [run 48244995493](https://github.com/alimbetov/ckad-dojo/actions/runs/48244995493) both GREEN. Historical 106-case manifest passed; independent specification review and successor regression separate.

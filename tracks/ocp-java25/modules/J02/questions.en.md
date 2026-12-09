@@ -1,8 +1,8 @@
 # J02 — Original exam-style bank (English)
 
-80 single-answer questions. Java SE 25 without preview. Independent snippets inside a valid main method. No answers or difficulty hints. Output means stdout; runtime exceptions are uncaught unless code catches them. Target 48 minutes per block of 20.
+80 questions: 72 single-answer and 8 multi-select. Java SE 25 without preview. Independent snippets inside a valid main method. No answers or difficulty hints. Output means stdout; runtime exceptions are uncaught unless code catches them. Target 48 minutes per block of 20.
 
-## OCP25-J02-001
+OCP25-J02-001
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -11,13 +11,13 @@ int x=0; switch(2){case 1:x++;case 2:x+=2;case 3:x+=3;break;default:x=9;}System.
 ```
 
 - A. `2`
-- B. `9`
-- C. `Compilation fails`
+- B. `Compilation fails`
+- C. `9`
 - D. `5`
 
 ---
 
-## OCP25-J02-002
+OCP25-J02-002
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -25,14 +25,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=0; switch(2){case 1->x=1;case 2->x=2;case 3->x=3;default->x=9;}System.out.print(x);
 ```
 
-- A. `2`
-- B. `5`
-- C. `3`
-- D. `9`
+- A. `9`
+- B. `2`
+- C. `5`
+- D. `3`
 
 ---
 
-## OCP25-J02-003
+OCP25-J02-003
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -40,14 +40,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=switch(1){case 1->{int a=2;yield a*3;}default->0;};System.out.print(x);
 ```
 
-- A. `Compilation fails`
-- B. `6`
-- C. `2`
-- D. `0`
+- A. `2`
+- B. `0`
+- C. `Compilation fails`
+- D. `6`
 
 ---
 
-## OCP25-J02-004
+OCP25-J02-004
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -55,14 +55,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=switch(1){case 1->{int a=2;}default->0;};System.out.print(x);
 ```
 
-- A. `0`
-- B. `IllegalStateException`
-- C. `Compilation fails`
-- D. `2`
+- A. `IllegalStateException`
+- B. `Compilation fails`
+- C. `2`
+- D. `0`
 
 ---
 
-## OCP25-J02-005
+OCP25-J02-005
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -70,14 +70,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n=1;int x=switch(n){case 1:yield 10;case 2:yield 20;};System.out.print(x);
 ```
 
-- A. `10`
+- A. `0`
 - B. `20`
-- C. `0`
+- C. `10`
 - D. `Compilation fails`
 
 ---
 
-## OCP25-J02-006
+OCP25-J02-006
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -85,14 +85,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=0;switch(8){case 1:x=1;break;}System.out.print(x);
 ```
 
-- A. `0`
-- B. `1`
-- C. `MatchException`
-- D. `Compilation fails`
+- A. `1`
+- B. `Compilation fails`
+- C. `0`
+- D. `MatchException`
 
 ---
 
-## OCP25-J02-007
+OCP25-J02-007
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -100,14 +100,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n=2;int x=switch(n){case 2:n++;case 3:yield n*2;default:yield 0;};System.out.print(x+":"+n);
 ```
 
-- A. `Compilation fails`
-- B. `6:3`
-- C. `4:2`
-- D. `0:3`
+- A. `4:2`
+- B. `0:3`
+- C. `Compilation fails`
+- D. `6:3`
 
 ---
 
-## OCP25-J02-008
+OCP25-J02-008
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -115,14 +115,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=switch(1){case 1->2;default:yield 3;};System.out.print(x);
 ```
 
-- A. `3`
-- B. `0`
-- C. `Compilation fails`
-- D. `2`
+- A. `0`
+- B. `Compilation fails`
+- C. `2`
+- D. `3`
 
 ---
 
-## OCP25-J02-009
+OCP25-J02-009
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -131,13 +131,13 @@ String s="B";int x=switch(s){case "A","B"->1;default->2;};System.out.print(x);
 ```
 
 - A. `2`
-- B. `0`
-- C. `Compilation fails`
+- B. `Compilation fails`
+- C. `0`
 - D. `1`
 
 ---
 
-## OCP25-J02-010
+OCP25-J02-010
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -145,14 +145,14 @@ What is the result of compiling and executing the following code? (Select one.)
 String s=null;System.out.print("A");int x=switch(s){case "B"->1;default->2;};System.out.print(x);
 ```
 
-- A. `A, followed by NullPointerException`
-- B. `A2`
-- C. `A1`
-- D. `Compilation fails`
+- A. `Compilation fails`
+- B. `A, followed by NullPointerException`
+- C. `A2`
+- D. `A1`
 
 ---
 
-## OCP25-J02-011
+OCP25-J02-011
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -161,13 +161,13 @@ String s=null;int x=switch(s){case "A"->1;case null,default->7;};System.out.prin
 ```
 
 - A. `Compilation fails`
-- B. `7`
+- B. `NullPointerException`
 - C. `1`
-- D. `NullPointerException`
+- D. `7`
 
 ---
 
-## OCP25-J02-012
+OCP25-J02-012
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -175,14 +175,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Integer n=null;switch(n){case 1->System.out.print("A");default->System.out.print("D");}
 ```
 
-- A. `D`
-- B. `Compilation fails`
-- C. `NullPointerException before any output`
-- D. `A`
+- A. `Compilation fails`
+- B. `NullPointerException before any output`
+- C. `A`
+- D. `D`
 
 ---
 
-## OCP25-J02-013
+OCP25-J02-013
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -190,14 +190,14 @@ What is the result of compiling and executing the following code? (Select one.)
 final int a=1,b=1+0;switch(1){case a:break;case b:break;}
 ```
 
-- A. `No output`
+- A. `ArithmeticException`
 - B. `MatchException`
-- C. `ArithmeticException`
+- C. `No output`
 - D. `Compilation fails`
 
 ---
 
-## OCP25-J02-014
+OCP25-J02-014
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -205,14 +205,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int a=1;switch(1){case a:System.out.print("A");break;default:break;}
 ```
 
-- A. `Compilation fails`
-- B. `A`
-- C. `No output`
-- D. `MatchException`
+- A. `MatchException`
+- B. `Compilation fails`
+- C. `A`
+- D. `No output`
 
 ---
 
-## OCP25-J02-015
+OCP25-J02-015
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -220,14 +220,14 @@ What is the result of compiling and executing the following code? (Select one.)
 byte b=1;switch(b){case 128:break;default:System.out.print("D");}
 ```
 
-- A. `ArithmeticException`
-- B. `Compilation fails`
-- C. `D`
-- D. `No output`
+- A. `D`
+- B. `No output`
+- C. `ArithmeticException`
+- D. `Compilation fails`
 
 ---
 
-## OCP25-J02-016
+OCP25-J02-016
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -235,14 +235,14 @@ What is the result of compiling and executing the following code? (Select one.)
 switch(1){case 1->2+3;default->System.out.print("D");}
 ```
 
-- A. `D`
-- B. `No output`
-- C. `Compilation fails`
-- D. `5`
+- A. `No output`
+- B. `Compilation fails`
+- C. `5`
+- D. `D`
 
 ---
 
-## OCP25-J02-017
+OCP25-J02-017
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -257,7 +257,7 @@ int x=switch(1){case 1->{break;}default->2;};System.out.print(x);
 
 ---
 
-## OCP25-J02-018
+OCP25-J02-018
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -265,14 +265,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=switch(1){case 1->throw new IllegalArgumentException();default->0;};System.out.print(x);
 ```
 
-- A. `IllegalArgumentException before any output`
-- B. `0`
-- C. `NullPointerException`
-- D. `Compilation fails`
+- A. `Compilation fails`
+- B. `IllegalArgumentException before any output`
+- C. `0`
+- D. `NullPointerException`
 
 ---
 
-## OCP25-J02-019
+OCP25-J02-019
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -281,28 +281,29 @@ enum E{A,B} E e=E.B;int x=switch(e){case A->1;case B->2;};System.out.print(x);
 ```
 
 - A. `Compilation fails`
-- B. `2`
+- B. `0`
 - C. `1`
-- D. `0`
+- D. `2`
 
 ---
 
-## OCP25-J02-020
+OCP25-J02-020
 
-What is the result of compiling and executing the following code? (Select one.)
+Which two statements are correct about the code and the independent modifications described? (Choose two.)
 
 ```java
 enum E{A,B} E e=E.A;int x=switch(e){case A->1;};System.out.print(x);
 ```
 
-- A. `0`
-- B. `MatchException`
-- C. `Compilation fails`
-- D. `1`
+- A. `The expression is not exhaustive.`
+- B. `The initializer E.A makes the expression exhaustive.`
+- C. `Adding case B -> 2; makes the expression exhaustive.`
+- D. `The original code throws MatchException at runtime.`
+- E. `Every enum switch expression requires default.`
 
 ---
 
-## OCP25-J02-021
+OCP25-J02-021
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -311,28 +312,29 @@ Object o="abc";if(o instanceof String s&&s.length()>2)System.out.print(s.length(
 ```
 
 - A. `2`
-- B. `No output`
-- C. `Compilation fails`
+- B. `Compilation fails`
+- C. `No output`
 - D. `3`
 
 ---
 
-## OCP25-J02-022
+OCP25-J02-022
 
-What is the result of compiling and executing the following code? (Select one.)
+Which two statements are correct about the code and the independent modifications described? (Choose two.)
 
 ```java
 Object o="abc";if(o instanceof String s||s.isEmpty())System.out.print("X");
 ```
 
-- A. `Compilation fails`
-- B. `X`
-- C. `No output`
-- D. `NullPointerException`
+- A. `The original prints X due to short-circuit.`
+- B. `The original throws NullPointerException.`
+- C. `The original source fails compilation.`
+- D. `Replacing || with && makes the condition compile.`
+- E. `Removing s from the pattern makes s accessible in the RHS.`
 
 ---
 
-## OCP25-J02-023
+OCP25-J02-023
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -340,14 +342,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="abc";if(!(o instanceof String s))throw new IllegalArgumentException();System.out.print(s.toUpperCase());
 ```
 
-- A. `IllegalArgumentException`
-- B. `ABC`
-- C. `abc`
-- D. `Compilation fails`
+- A. `abc`
+- B. `Compilation fails`
+- C. `IllegalArgumentException`
+- D. `ABC`
 
 ---
 
-## OCP25-J02-024
+OCP25-J02-024
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -355,14 +357,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="abc";if(!(o instanceof String s))System.out.print("N");System.out.print(s);
 ```
 
-- A. `Nabc`
-- B. `NullPointerException`
-- C. `Compilation fails`
-- D. `abc`
+- A. `NullPointerException`
+- B. `Compilation fails`
+- C. `abc`
+- D. `Nabc`
 
 ---
 
-## OCP25-J02-025
+OCP25-J02-025
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -377,7 +379,7 @@ Object o="abc";if(!(o instanceof String s)||s.isEmpty())System.out.print("N");el
 
 ---
 
-## OCP25-J02-026
+OCP25-J02-026
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -385,14 +387,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o=null;if(o instanceof String s)System.out.print(s);else System.out.print("N");
 ```
 
-- A. `N`
-- B. `null`
-- C. `NullPointerException`
-- D. `Compilation fails`
+- A. `null`
+- B. `N`
+- C. `Compilation fails`
+- D. `NullPointerException`
 
 ---
 
-## OCP25-J02-027
+OCP25-J02-027
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -401,13 +403,13 @@ String s="x";if(s instanceof String t)System.out.print(t);
 ```
 
 - A. `NullPointerException`
-- B. `Compilation fails`
-- C. `x`
-- D. `No output`
+- B. `x`
+- C. `No output`
+- D. `Compilation fails`
 
 ---
 
-## OCP25-J02-028
+OCP25-J02-028
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -415,14 +417,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="a";if(o instanceof String s){s+="b";System.out.print(s+":"+o);}
 ```
 
-- A. `a:a`
-- B. `Compilation fails`
+- A. `Compilation fails`
+- B. `ab:ab`
 - C. `ab:a`
-- D. `ab:ab`
+- D. `a:a`
 
 ---
 
-## OCP25-J02-029
+OCP25-J02-029
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -431,13 +433,13 @@ Object o="abcd";int x=switch(o){case String s when s.length()>3->1;case String s
 ```
 
 - A. `2`
-- B. `3`
-- C. `Compilation fails`
+- B. `Compilation fails`
+- C. `3`
 - D. `1`
 
 ---
 
-## OCP25-J02-030
+OCP25-J02-030
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -445,29 +447,30 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="ab";int x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};System.out.print(x);
 ```
 
-- A. `2`
-- B. `1`
-- C. `3`
-- D. `Compilation fails`
+- A. `1`
+- B. `2`
+- C. `Compilation fails`
+- D. `3`
 
 ---
 
-## OCP25-J02-031
+OCP25-J02-031
 
-What is the result of compiling and executing the following code? (Select one.)
+Which two statements are correct about the code and the independent modifications described? (Choose two.)
 
 ```java
 Object o="a";int x=switch(o){case CharSequence c->1;case String s->2;default->3;};System.out.print(x);
 ```
 
-- A. `3`
-- B. `Compilation fails`
-- C. `1`
-- D. `2`
+- A. `The earlier CharSequence case dominates String.`
+- B. `Removing CharSequence makes the source compile and print 2.`
+- C. `Removing default alone fixes the code.`
+- D. `Dominance is checked only at runtime.`
+- E. `The original prints 1.`
 
 ---
 
-## OCP25-J02-032
+OCP25-J02-032
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -475,14 +478,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="a";int x=switch(o){case String s->1;case String s when s.length()>0->2;default->3;};System.out.print(x);
 ```
 
-- A. `2`
-- B. `3`
-- C. `Compilation fails`
-- D. `1`
+- A. `Compilation fails`
+- B. `1`
+- C. `3`
+- D. `2`
 
 ---
 
-## OCP25-J02-033
+OCP25-J02-033
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -491,13 +494,13 @@ Object o="a";int x=switch(o){case String s when true->1;case String s->2;default
 ```
 
 - A. `1`
-- B. `2`
-- C. `3`
+- B. `3`
+- C. `2`
 - D. `Compilation fails`
 
 ---
 
-## OCP25-J02-034
+OCP25-J02-034
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -505,14 +508,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="a";int x=switch(o){case String s when false->1;case String s->2;default->3;};System.out.print(x);
 ```
 
-- A. `Compilation fails`
-- B. `1`
-- C. `2`
-- D. `3`
+- A. `1`
+- B. `Compilation fails`
+- C. `3`
+- D. `2`
 
 ---
 
-## OCP25-J02-035
+OCP25-J02-035
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -521,28 +524,29 @@ Object o=1;int x=switch(o){case String s->1;case Object a->2;default->3;};System
 ```
 
 - A. `3`
-- B. `Compilation fails`
-- C. `1`
-- D. `2`
+- B. `1`
+- C. `2`
+- D. `Compilation fails`
 
 ---
 
-## OCP25-J02-036
+OCP25-J02-036
 
-What is the result of compiling and executing the following code? (Select one.)
+Which two statements are correct about the code and the independent modifications described? (Choose two.)
 
 ```java
 Object o=null;int x=switch(o){case Object a->1;};System.out.print(x);
 ```
 
-- A. `0`
-- B. `Compilation fails`
-- C. `NullPointerException before any output`
-- D. `1`
+- A. `The expression is exhaustive by type coverage.`
+- B. `The Object case automatically matches a null selector.`
+- C. `The original prints 1.`
+- D. `Adding default alone safely handles null.`
+- E. `The original throws NullPointerException.`
 
 ---
 
-## OCP25-J02-037
+OCP25-J02-037
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -551,13 +555,13 @@ Object o=null;int x=switch(o){case null->0;case Object a->1;};System.out.print(x
 ```
 
 - A. `1`
-- B. `NullPointerException`
-- C. `Compilation fails`
+- B. `Compilation fails`
+- C. `NullPointerException`
 - D. `0`
 
 ---
 
-## OCP25-J02-038
+OCP25-J02-038
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -565,14 +569,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o=1;switch(o){case String s->System.out.print(s);}
 ```
 
-- A. `Compilation fails`
-- B. `No output`
-- C. `1`
-- D. `MatchException`
+- A. `No output`
+- B. `MatchException`
+- C. `Compilation fails`
+- D. `1`
 
 ---
 
-## OCP25-J02-039
+OCP25-J02-039
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -580,14 +584,14 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x,int y){} Object o=new P(2,3);if(o instanceof P(int a,int b))System.out.print(a+b);
 ```
 
-- A. `Compilation fails`
-- B. `5`
-- C. `23`
-- D. `No output`
+- A. `23`
+- B. `No output`
+- C. `Compilation fails`
+- D. `5`
 
 ---
 
-## OCP25-J02-040
+OCP25-J02-040
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -595,29 +599,30 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x,int y){}record R(P p){}Object o=new R(new P(2,4));if(o instanceof R(P(var a,var b)))System.out.print(a*b);
 ```
 
-- A. `24`
-- B. `Compilation fails`
-- C. `8`
-- D. `6`
+- A. `Compilation fails`
+- B. `8`
+- C. `6`
+- D. `24`
 
 ---
 
-## OCP25-J02-041
+OCP25-J02-041
 
-What is the result of compiling and executing the following code? (Select one.)
+Which two statements are correct about the code and the independent modifications described? (Choose two.)
 
 ```java
 record P(String s){}Object o=new P(null);if(o instanceof P(String s))System.out.print(s==null);else System.out.print("N");
 ```
 
-- A. `N`
-- B. `false`
-- C. `NullPointerException`
-- D. `true`
+- A. `The outer P record must be non-null for a match.`
+- B. `Binding the null component throws NullPointerException.`
+- C. `The output is true.`
+- D. `The nested String pattern always rejects null.`
+- E. `Reference components of records cannot be null.`
 
 ---
 
-## OCP25-J02-042
+OCP25-J02-042
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -625,14 +630,14 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(Object s){}Object o=new P(null);if(o instanceof P(String s))System.out.print("Y");else System.out.print("N");
 ```
 
-- A. `N`
-- B. `Y`
-- C. `NullPointerException`
-- D. `Compilation fails`
+- A. `Y`
+- B. `Compilation fails`
+- C. `N`
+- D. `NullPointerException`
 
 ---
 
-## OCP25-J02-043
+OCP25-J02-043
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -641,13 +646,13 @@ record P(String s){}record R(P p){}Object o=new R(null);if(o instanceof R(P(var 
 ```
 
 - A. `Compilation fails`
-- B. `N`
-- C. `Y`
-- D. `NullPointerException`
+- B. `Y`
+- C. `NullPointerException`
+- D. `N`
 
 ---
 
-## OCP25-J02-044
+OCP25-J02-044
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -655,14 +660,14 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x,int y){}Object o=new P(1,2);if(o instanceof P(int a))System.out.print(a);
 ```
 
-- A. `2`
-- B. `No output`
+- A. `No output`
+- B. `1`
 - C. `Compilation fails`
-- D. `1`
+- D. `2`
 
 ---
 
-## OCP25-J02-045
+OCP25-J02-045
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -671,13 +676,13 @@ record P(int x,int y){}Object o=new P(1,2);if(o instanceof P(int a,int a))System
 ```
 
 - A. `1`
-- B. `2`
-- C. `3`
+- B. `3`
+- C. `2`
 - D. `Compilation fails`
 
 ---
 
-## OCP25-J02-046
+OCP25-J02-046
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -685,14 +690,14 @@ What is the result of compiling and executing the following code? (Select one.)
 record Box<T>(T value){}Box<String>b=new Box<>("ab");if(b instanceof Box(var s))System.out.print(s.length());
 ```
 
-- A. `2`
-- B. `Compilation fails`
-- C. `ClassCastException`
-- D. `No output`
+- A. `No output`
+- B. `2`
+- C. `Compilation fails`
+- D. `ClassCastException`
 
 ---
 
-## OCP25-J02-047
+OCP25-J02-047
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -701,13 +706,13 @@ record P(int x,int y){}Object o=new P(1,2);int n=switch(o){case P(int x,int y) w
 ```
 
 - A. `Compilation fails`
-- B. `2`
+- B. `3`
 - C. `1`
-- D. `3`
+- D. `2`
 
 ---
 
-## OCP25-J02-048
+OCP25-J02-048
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -715,14 +720,14 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(String s){}Object o=new P(null);int n=switch(o){case P(String s) when s==null->1;case P(String s)->2;default->3;};System.out.print(n);
 ```
 
-- A. `3`
-- B. `NullPointerException`
-- C. `1`
-- D. `2`
+- A. `1`
+- B. `2`
+- C. `NullPointerException`
+- D. `3`
 
 ---
 
-## OCP25-J02-049
+OCP25-J02-049
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -731,13 +736,13 @@ record P(int x){public int x(){throw new IllegalStateException();}}Object o=new 
 ```
 
 - A. `1`
-- B. `IllegalStateException`
-- C. `No output`
+- B. `No output`
+- C. `IllegalStateException`
 - D. `MatchException before any output`
 
 ---
 
-## OCP25-J02-050
+OCP25-J02-050
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -745,14 +750,14 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x){}Object o=new P(1);if(o instanceof P(long x))System.out.print(x);
 ```
 
-- A. `Compilation fails`
-- B. `1`
-- C. `No output`
-- D. `ClassCastException`
+- A. `ClassCastException`
+- B. `Compilation fails`
+- C. `1`
+- D. `No output`
 
 ---
 
-## OCP25-J02-051
+OCP25-J02-051
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -761,13 +766,13 @@ int x=0;if(false)x=1;else x=2;System.out.print(x);
 ```
 
 - A. `Compilation fails`
-- B. `2`
-- C. `0`
-- D. `1`
+- B. `0`
+- C. `1`
+- D. `2`
 
 ---
 
-## OCP25-J02-052
+OCP25-J02-052
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -775,14 +780,14 @@ What is the result of compiling and executing the following code? (Select one.)
 while(false){System.out.print("X");}System.out.print("Y");
 ```
 
-- A. `XY`
-- B. `No output`
-- C. `Compilation fails`
-- D. `Y`
+- A. `Compilation fails`
+- B. `Y`
+- C. `No output`
+- D. `XY`
 
 ---
 
-## OCP25-J02-053
+OCP25-J02-053
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -797,7 +802,7 @@ final boolean b=false;for(;b;){System.out.print("X");}System.out.print("Y");
 
 ---
 
-## OCP25-J02-054
+OCP25-J02-054
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -805,14 +810,14 @@ What is the result of compiling and executing the following code? (Select one.)
 boolean b=false;while(b){System.out.print("X");}System.out.print("Y");
 ```
 
-- A. `Y`
-- B. `X`
-- C. `XY`
-- D. `Compilation fails`
+- A. `Compilation fails`
+- B. `Y`
+- C. `X`
+- D. `XY`
 
 ---
 
-## OCP25-J02-055
+OCP25-J02-055
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -820,29 +825,30 @@ What is the result of compiling and executing the following code? (Select one.)
 int i=0;do{System.out.print(i++);}while(i<0);System.out.print(":"+i);
 ```
 
-- A. `Compilation fails`
-- B. `0:1`
-- C. `0:0`
-- D. `:0`
+- A. `0:0`
+- B. `:0`
+- C. `Compilation fails`
+- D. `0:1`
 
 ---
 
-## OCP25-J02-056
+OCP25-J02-056
 
-What is the result of compiling and executing the following code? (Select one.)
+Which two statements are correct about the code and the independent modifications described? (Choose two.)
 
 ```java
 int i=0;for(;i<3;System.out.print("U"+i),i++){if(i==1)continue;System.out.print("B"+i);}
 ```
 
-- A. `B0B2U3`
-- B. `Compilation fails`
-- C. `B0U0U1B2U2`
-- D. `B0U0B2U2`
+- A. `continue skips the update expressions.`
+- B. `The output includes U1.`
+- C. `The final value of i is 3.`
+- D. `The output includes B1.`
+- E. `The loop terminates at i=1.`
 
 ---
 
-## OCP25-J02-057
+OCP25-J02-057
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -857,7 +863,7 @@ int i=0;for(;i<3;i++){if(i==1)break;}System.out.print(i);
 
 ---
 
-## OCP25-J02-058
+OCP25-J02-058
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -865,14 +871,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int i=0;do{if(i++==0)continue;System.out.print(i);}while(i<2);System.out.print(":"+i);
 ```
 
-- A. `2:2`
-- B. `1:2`
-- C. `2:3`
-- D. `:1`
+- A. `:1`
+- B. `2:2`
+- C. `1:2`
+- D. `2:3`
 
 ---
 
-## OCP25-J02-059
+OCP25-J02-059
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -881,13 +887,13 @@ int n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(j==1)continue outer;n
 ```
 
 - A. `1`
-- B. `3`
-- C. `6`
-- D. `9`
+- B. `6`
+- C. `9`
+- D. `3`
 
 ---
 
-## OCP25-J02-060
+OCP25-J02-060
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -895,14 +901,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(i+j==2)break outer;n++;}}System.out.print(n);
 ```
 
-- A. `6`
-- B. `9`
-- C. `2`
-- D. `3`
+- A. `2`
+- B. `3`
+- C. `9`
+- D. `6`
 
 ---
 
-## OCP25-J02-061
+OCP25-J02-061
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -917,7 +923,7 @@ int n=1;block:{n++;if(n==2)break block;n+=10;}System.out.print(n);
 
 ---
 
-## OCP25-J02-062
+OCP25-J02-062
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -925,14 +931,14 @@ What is the result of compiling and executing the following code? (Select one.)
 block:{continue block;}
 ```
 
-- A. `Compilation fails`
-- B. `No output`
-- C. `Infinite loop`
-- D. `IllegalStateException`
+- A. `IllegalStateException`
+- B. `Compilation fails`
+- C. `No output`
+- D. `Infinite loop`
 
 ---
 
-## OCP25-J02-063
+OCP25-J02-063
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -940,14 +946,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n=0;for(int i=0;i<3;i++){switch(i){case 1:break;default:n++;}n+=10;}System.out.print(n);
 ```
 
-- A. `30`
-- B. `32`
-- C. `22`
-- D. `12`
+- A. `22`
+- B. `12`
+- C. `30`
+- D. `32`
 
 ---
 
-## OCP25-J02-064
+OCP25-J02-064
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -955,14 +961,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n=0;for(int i=0;i<3;i++){switch(i){case 1:continue;default:n++;}n+=10;}System.out.print(n);
 ```
 
-- A. `12`
-- B. `Compilation fails`
-- C. `22`
-- D. `32`
+- A. `Compilation fails`
+- B. `22`
+- C. `32`
+- D. `12`
 
 ---
 
-## OCP25-J02-065
+OCP25-J02-065
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -971,13 +977,13 @@ StringBuilder[] a={new StringBuilder("a")};for(var b:a){b.append("b");b=new Stri
 ```
 
 - A. `a`
-- B. `c`
-- C. `Compilation fails`
+- B. `Compilation fails`
+- C. `c`
 - D. `ab`
 
 ---
 
-## OCP25-J02-066
+OCP25-J02-066
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -985,14 +991,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int i=0;for(int j=0;j<2;j++)i+=j;System.out.print(j);
 ```
 
-- A. `Compilation fails`
-- B. `1`
-- C. `2`
-- D. `0`
+- A. `1`
+- B. `Compilation fails`
+- C. `0`
+- D. `2`
 
 ---
 
-## OCP25-J02-067
+OCP25-J02-067
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1001,28 +1007,29 @@ int n;if(true)n=5;System.out.print(n);
 ```
 
 - A. `No output`
-- B. `5`
+- B. `Compilation fails`
 - C. `0`
-- D. `Compilation fails`
+- D. `5`
 
 ---
 
-## OCP25-J02-068
+OCP25-J02-068
 
-What is the result of compiling and executing the following code? (Select one.)
+Which two statements are correct about the code and the independent modifications described? (Choose two.)
 
 ```java
 int n;boolean b=true;if(b)n=5;System.out.print(n);
 ```
 
-- A. `0`
-- B. `No output`
-- C. `Compilation fails`
-- D. `5`
+- A. `The initializer true guarantees compilation.`
+- B. `The original fails definite assignment.`
+- C. `The original throws an exception at runtime.`
+- D. `Local int n is automatically zero.`
+- E. `Declaring b final makes it compile and print 5.`
 
 ---
 
-## OCP25-J02-069
+OCP25-J02-069
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1030,14 +1037,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n;do{n=3;}while(false);System.out.print(n);
 ```
 
-- A. `0`
+- A. `No output`
 - B. `Compilation fails`
-- C. `No output`
+- C. `0`
 - D. `3`
 
 ---
 
-## OCP25-J02-070
+OCP25-J02-070
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1045,14 +1052,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n;boolean b=true;while(true){if(b)break;n=5;break;}System.out.print(n);
 ```
 
-- A. `Compilation fails`
-- B. `5`
-- C. `0`
-- D. `Infinite loop`
+- A. `Infinite loop`
+- B. `Compilation fails`
+- C. `5`
+- D. `0`
 
 ---
 
-## OCP25-J02-071
+OCP25-J02-071
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1061,13 +1068,13 @@ final int n;boolean b=false;if(b)n=1;else n=2;System.out.print(n);
 ```
 
 - A. `Compilation fails`
-- B. `2`
-- C. `1`
-- D. `0`
+- B. `1`
+- C. `0`
+- D. `2`
 
 ---
 
-## OCP25-J02-072
+OCP25-J02-072
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1075,14 +1082,14 @@ What is the result of compiling and executing the following code? (Select one.)
 final int n;for(int i=0;i<2;i++){n=i;System.out.print(n);}
 ```
 
-- A. `0`
-- B. `1`
+- A. `1`
+- B. `01`
 - C. `Compilation fails`
-- D. `01`
+- D. `0`
 
 ---
 
-## OCP25-J02-073
+OCP25-J02-073
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1090,14 +1097,14 @@ What is the result of compiling and executing the following code? (Select one.)
 int n;int k=1;switch(k){case 1:n=10;break;default:n=20;}System.out.print(n);
 ```
 
-- A. `20`
+- A. `Compilation fails`
 - B. `0`
-- C. `Compilation fails`
+- C. `20`
 - D. `10`
 
 ---
 
-## OCP25-J02-074
+OCP25-J02-074
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1105,29 +1112,31 @@ What is the result of compiling and executing the following code? (Select one.)
 int n;int k=1;switch(k){case 1:n=10;break;}System.out.print(n);
 ```
 
-- A. `Compilation fails`
-- B. `10`
-- C. `0`
-- D. `MatchException`
+- A. `10`
+- B. `MatchException`
+- C. `Compilation fails`
+- D. `0`
 
 ---
 
-## OCP25-J02-075
+OCP25-J02-075
 
-What is the result of compiling and executing the following code? (Select one.)
+Which three statements are correct about the code and the independent modifications described? (Choose three.)
 
 ```java
 long n=1L;switch(n){case 1L->System.out.print("A");default->System.out.print("D");}
 ```
 
-- A. `No output`
-- B. `Compilation fails`
-- C. `A`
-- D. `D`
+- A. `default legalizes long selectors.`
+- B. `Standard Java 21 accepts the code.`
+- C. `JEP 507 is a preview feature in Java 25.`
+- D. `Using int n=1 and case 1 makes this a legal standard switch.`
+- E. `Standard Java 25 rejects the code without preview.`
+- F. `Generalized primitive patterns are final in Java 25.`
 
 ---
 
-## OCP25-J02-076
+OCP25-J02-076
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1135,14 +1144,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o=1;if(o instanceof int n)System.out.print(n);
 ```
 
-- A. `No output`
-- B. `ClassCastException`
+- A. `ClassCastException`
+- B. `1`
 - C. `Compilation fails`
-- D. `1`
+- D. `No output`
 
 ---
 
-## OCP25-J02-077
+OCP25-J02-077
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1150,14 +1159,14 @@ What is the result of compiling and executing the following code? (Select one.)
 boolean b=true;int x=switch(b){case true->1;case false->0;};System.out.print(x);
 ```
 
-- A. `1`
+- A. `MatchException`
 - B. `0`
-- C. `MatchException`
+- C. `1`
 - D. `Compilation fails`
 
 ---
 
-## OCP25-J02-078
+OCP25-J02-078
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1165,14 +1174,14 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="a";if(o instanceof String _)System.out.print("Y");
 ```
 
-- A. `Y`
-- B. `No output`
-- C. `Compilation fails`
-- D. `NullPointerException`
+- A. `NullPointerException`
+- B. `Y`
+- C. `No output`
+- D. `Compilation fails`
 
 ---
 
-## OCP25-J02-079
+OCP25-J02-079
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1181,13 +1190,13 @@ Object o="a";if(o instanceof String _)System.out.print(_);
 ```
 
 - A. `No output`
-- B. `Compilation fails`
+- B. `_`
 - C. `a`
-- D. `_`
+- D. `Compilation fails`
 
 ---
 
-## OCP25-J02-080
+OCP25-J02-080
 
 What is the result of compiling and executing the following code? (Select one.)
 
@@ -1195,7 +1204,7 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x,int y){}Object o=new P(3,4);if(o instanceof P(int x,_))System.out.print(x);
 ```
 
-- A. `Compilation fails`
-- B. `No output`
+- A. `No output`
+- B. `4`
 - C. `3`
-- D. `4`
+- D. `Compilation fails`

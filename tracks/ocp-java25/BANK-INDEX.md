@@ -2,7 +2,7 @@
 
 | Module | Topic | Target | Authored | Runtime verified |
 |---|---|---:|---:|---:|
-| [J01](modules/J01/README.md) | Primitives, wrappers, operators, variables, strings, text blocks | 80 | 80 | 0 |
+| [J01](modules/J01/README.md) | Primitives, wrappers, operators, variables, strings, text blocks | 80 | 80 | 80 |
 | [J02](modules/J02/README.md) | Control flow, switch, patterns | 80 | 80 | 0 |
 | J03 | Classes, constructors, initialization, records, enums | 90 | 0 | 0 |
 | J04 | Inheritance, interfaces, sealed classes, polymorphism | 90 | 0 | 0 |
@@ -14,12 +14,14 @@
 | J10 | I/O and NIO.2 | 70 | 0 | 0 |
 | J11 | Modules, packaging, other official objectives | 70 | 0 | 0 |
 | J12 | Java 21–25 delta and mixed questions | 80 | 0 | 0 |
-| Total | | 1000 | 160 | 0 |
+| Total | | 1000 | 160 | 80 |
 
 Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 160 canonical bank items.
 
-Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; independent review and full runtime qualification pending. All targets provisional pending official objectives.
+Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; historical exact-SHA JDK25 CI GREEN; independent review pending. All targets provisional pending official objectives.
 
-J01 qualification manifest covers 80 question IDs / 106 executable cases; evidence remains pending until JDK 25 workflow succeeds. Spec-only assertions require review independently of runtime.
+J01 qualification manifest covers 80 question IDs / 106 executable cases; historical JDK25 workflow GREEN on 41fa0632c0624088b6d1606d2ccf5ed03c5d90cc; current-head regression pending. Spec-only assertions require review independently of runtime.
 
-J02: 80 authored questions, 80 executable cases; independent review and CI pending.
+J02: 80 authored questions, 91 executable cases; independent review and CI pending.
+
+J01 historical evidence: [run 48245004135](https://github.com/alimbetov/ckad-dojo/actions/runs/48245004135), [run 48244995493](https://github.com/alimbetov/ckad-dojo/actions/runs/48244995493), both GREEN. J02 historical 79/80 on d166973; corrected Q027; successor pending.

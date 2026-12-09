@@ -49,3 +49,6 @@ Attempt [80 questions](questions.en.md) in blocks of 20 (48 minutes per block), 
 [JLS 25 §6](https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html) · [§14](https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html) · [§15](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html) · [§16](https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html) · [JEP 440](https://openjdk.org/jeps/440) · [JEP 441](https://openjdk.org/jeps/441) · [JEP 456](https://openjdk.org/jeps/456) · [JEP 507](https://openjdk.org/jeps/507)
 
 Status: AUTHORED; independent review, exact official objectives, JDK 25 CI pending. No exam readiness claim.
+
+## Exam-style admission and regression
+72 single-answer / 8 multi-select, 91 executable cases. Historical run [48245711231](https://github.com/alimbetov/ckad-dojo/actions/runs/48245711231) observed 79/80: J02-027 outdated redundant-instanceof rule. Corrected using JLS 25 §15.20.2 and §14.30.3, plus a local JDK 21 test. Successor CI required.
