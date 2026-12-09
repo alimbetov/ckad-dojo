@@ -9,14 +9,14 @@
 | [J05](modules/J05/README.md) | Arrays, generics, collections, comparators | 100 | 100 | 100 |
 | [J06](modules/J06/README.md) | Lambda, streams, collectors, Optional, Gatherers | 110 | 110 | 0 |
 | [J07](modules/J07/README.md) | Exceptions and resources | 70 | 70 | 0 |
-| J08 | Date/time, localization, formatting | 70 | 0 | 0 |
+| [J08](modules/J08/README.md) | Date/time, localization, formatting | 70 | 70 | 0 |
 | J09 | Concurrency and virtual threads | 90 | 0 | 0 |
 | J10 | I/O and NIO.2 | 70 | 0 | 0 |
 | J11 | Modules, packaging, other official objectives | 70 | 0 | 0 |
 | J12 | Java 21–25 delta and mixed questions | 80 | 0 | 0 |
-| Total | | 1000 | 620 | 440 |
+| Total | | 1000 | 690 | 440 |
 
-Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 620 canonical bank items.
+Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 690 canonical bank items.
 
 Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; historical exact-SHA JDK25 CI GREEN; independent review pending. All targets provisional pending official objectives.
 
@@ -43,3 +43,5 @@ J05 historical base acceptance: [48247697893](https://github.com/alimbetov/ckad-
 J06 historical [48247999556](https://github.com/alimbetov/ckad-dojo/actions/runs/48247999556): 108/110 on c5c0416; Q082/Q083 corrected with explicit typed-result variants. Current J06 122 cases; successor pending.
 
 J07 authored 70/70; CI pending.
+
+J08 authored 70/70; CI pending.
