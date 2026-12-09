@@ -44,7 +44,8 @@ def state_for(q,events,now):
                 elif e["started"]>=due:
                     stage=min(5,stage+1);anchor=e["finished"]
                     due=anchor+(INTERVALS[stage-1] if stage<5 else REFRESH_DAYS)*DAY
-            state="RETAINED" if stage==5 else "UNDERSTOOD" if stage>=2 else "ATTEMPTED"
+            if stage:state="RETAINED" if stage==5 else "UNDERSTOOD" if stage>=2 else "ATTEMPTED"
+            elif state=="UNSEEN":state="ATTEMPTED"
         else:
             # Correct with missing confidence is recorded, but cannot promote or refresh a chain.
             if state=="UNSEEN":state="ATTEMPTED"

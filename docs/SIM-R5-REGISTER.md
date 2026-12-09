@@ -1,0 +1,16 @@
+# SIM-R5 — Mastery Dashboard and Learning Transfer
+
+Baseline efc816e094c598aa95a05ef87093ccf39a27bae7: 26/26 workflows succeeded, both simulator (38 tests) and Chromium jobs accepted. R5 does not change the canonical 1000 questions or 1170 Java cases.
+
+| Increment | Scope | Status |
+|---|---|---|
+| R5.1 | Derived current-revision recall state and spaced evidence | Implemented |
+| R5.2 | Read-only bank/module/topic/question dashboard, filters and paging | Implemented |
+| R5.3 | Empirical confidence accuracy, first/all separation, missing/unanswered handling | Implemented |
+| R5.4 | Rule-based graph | Open |
+| R5.5 | Independent changed-task transfer evidence | Open |
+| R5.6 | Recommendations and mastery-due integration | Open |
+| R5.7 | Retention analytics | Open |
+| R5.8 | Consolidated exact-SHA acceptance | Pending |
+
+Operational recall states are not proof of understanding. Promotion to UNDERSTOOD requires two non-overlapping explicit SURE correct responses, spaced by at least one day; RETAINED requires five spaced by 1/3/7/14 days. Refresh due after 30 days. Wrong/uncertain resets; blank after answered evidence resets; missing confidence cannot promote/refresh. Unseen uses finalized attempt evidence (active sessions excluded). No TRANSFERRED or MASTERED promotion until qualified changed-task evidence. No official readiness or independent reserve claim. No new schema or mutation of historical attempts. Existing adaptive scheduler is separate from recall chain, so due integration remains open. Test suite covers no-history, active exclusion, repeat inflation, intervals, uncertainty/reset, old revisions, overlapping starts, persistence, HTTP filter and mobile browser dashboard. Actual successor CI pending; no local test run claimed.
