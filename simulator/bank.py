@@ -33,6 +33,7 @@ def item(qid,q,a):
     if not prompt: raise ValueError(qid+": empty prompt")
     return dict(id=qid,module=qid.split("-")[1],prompt=prompt,options=opts,correct=keys,
                 en=en.strip(),ru=ru.strip(),level=level[1] if level else "UNCLASSIFIED",
+                topic=(re.search(r"\*\*Topic:\*\*\s*([^\n·]+)",a).group(1).strip() if re.search(r"\*\*Topic:\*\*\s*([^\n·]+)",a) else qid.split("-")[1]),
                 rule_anchor=bool(re.search(r"\*\*(?:Rule|Reference):\*\*",a)))
 def load_bank(track=TRACK):
     items=[]; case_count=0

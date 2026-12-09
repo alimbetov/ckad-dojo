@@ -1,0 +1,21 @@
+# FA.02–FA.06 — Content quality register
+
+Sources: [Oracle Dev.java certification overview](https://dev.java/learn/java-cert-overview/), [Oracle exam page](https://education.oracle.com/java-se-25-developer-professional/pexam_1Z0-831), [JLS 25](https://docs.oracle.com/javase/specs/jls/se25/html/index.html), [Java SE 25 API](https://docs.oracle.com/en/java/javase/25/docs/api/index.html). Dev.java confirms 10 broad domains and format; no official weights asserted. Detailed MyLearn objective wording is not independently captured. Candidate gaps below are audit hypotheses, not confirmed omissions from the exam.
+
+| Domain | Bank | Audit priorities |
+|---|---|---|
+| Numeric, boolean, text, date/time | J01/J08 | casts, floating-point, calendar arithmetic |
+| Flow control | J02 | dominance, exhaustiveness, scope |
+| OOP | J03/J04/J12 | nested classes, object lifecycle, initialization |
+| Exceptions | J07 | precise rethrow, suppression |
+| Arrays/collections | J05 | generic inference, view contracts |
+| Streams/lambdas | J06 | collector contracts, side-effect guarantees |
+| Packaging/deployment | J11/J12 | migration, unnamed/automatic modules, source launch |
+| Concurrency | J09 | JMM, atomicity, virtual threads |
+| I/O | J10 | serialization, console I/O, provider-sensitive behavior |
+| Localization | J08 | MessageFormat, bundle candidate/fallback fixtures |
+
+## Audit gates
+FA.02 broad mapping established; objective-level reconciliation open. FA.03/05 structural import and key checks are automated; independent semantic review 0/1000 and bilingual review 0/2000. FA.04 report missing difficulty/inline references and short explanations as heuristic flags only. Review each distractor for plausibility, no ambiguous answer, version assumptions, English/Russian equivalence and JLS/API anchor. FA.06 replace low-value items after official scope verification; retain stable ID with revision fingerprint and successor CI. JDBC/Gatherers/ScopedValue scope remains provisional until verified against detailed objectives. No additional count target until gaps are assessed.
+
+FA.07 independent bank 0/250; FA.09 NO-GO. Historical and current CI status must be separately recorded.

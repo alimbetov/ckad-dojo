@@ -26,3 +26,6 @@ python simulator/bank.py
 python -m unittest discover -s simulator -p 'test_*.py' -v
 ```
 Audit checks structure only, not semantic correctness, distractor quality or linguistic independence. CI runs these tests. No runtime execution of candidate-submitted Java code.
+
+## Adaptive learning
+See [FA.08-R1](ADAPTIVE.md). Existing SQLite databases are migrated automatically. First-attempt accuracy and repeated practice are shown separately. All adaptive sessions are practice-only.

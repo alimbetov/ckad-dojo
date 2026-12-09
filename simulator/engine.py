@@ -18,12 +18,14 @@ class Store:
             answers TEXT NOT NULL DEFAULT '{}', flags TEXT NOT NULL DEFAULT '[]')""")
         self.db.commit()
     def start(self,form,questions):
-        if len(questions)!=50 or len({x["id"] for x in questions})!=50:
-            raise ValueError("A form requires 50 unique questions")
+        size=len(questions)
+        if (form not in range(6) or (form==0 and not 1<=size<=20) or (form!=0 and size!=50)
+                or len({x["id"] for x in questions})!=size):
+            raise ValueError("Invalid practice/adaptive form")
         t=self.clock();id=secrets.token_urlsafe(18)
         with self.db:
             self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions) VALUES(?,?,?,?,?)",
-                (id,form,t,t+DURATION,json.dumps(questions,ensure_ascii=False)))
+                (id,form,t,t+(DURATION if form else size*180),json.dumps(questions,ensure_ascii=False)))
         return id
     def get(self,id):
         row=self.db.execute("SELECT * FROM attempt WHERE id=?",(id,)).fetchone()
