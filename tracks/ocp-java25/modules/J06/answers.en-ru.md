@@ -57,10 +57,10 @@ A method invocation is a statement expression, so s->s.length() is void-compatib
 **Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 15.27.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.3)
 
 ### Explanation (English)
-x+1 is an arithmetic expression, not a statement expression permitted as the body of a void-target expression lambda. Consumer requires void compatibility; compilation fails. A,D predict execution of invalid source; B invents a null argument. Contrast x->x++ or x->{int y=x+1;}.
+x+1 is an arithmetic expression, not a statement expression permitted as the body of a void-target expression lambda. Consumer requires void compatibility; compilation fails. A confuses arithmetic with a statement expression; D predicts execution of invalid source; B invents a null argument. Contrast x->x++ or x->{int y=x+1;}.
 
 ### Пояснение (Русский)
-x+1 — арифметическое выражение, не statement expression для expression lambda с void target. Consumer требует void compatibility; ошибка компиляции. A,D предполагают выполнение недопустимого исходника; B придумывает null. Сравните x->x++ или x->{int y=x+1;}.
+x+1 — арифметическое выражение, не statement expression для expression lambda с void target. Consumer требует void compatibility; ошибка компиляции. A путает арифметику со statement expression; D предполагает выполнение недопустимого исходника; B придумывает null. Сравните x->x++ или x->{int y=x+1;}.
 
 **Verification expectation:** Compilation failure.
 
@@ -89,10 +89,10 @@ Supplier<Integer> имеет get без аргументов с результа
 **Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 15.27.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2)
 
 ### Explanation (English)
-The block contains only x++ as a statement and can complete normally without a value. Function<Integer,Integer> requires a value-compatible block, so A is correct. B assumes an implicit return of the incremented value; C assumes implicit return of the old value; D assumes the call runs without producing a value. A block needs return.
+The block contains only x++ as a statement and can complete normally without a value. Function<Integer,Integer> requires a value-compatible block, so A is correct. B assumes an implicit return of the incremented value; C assumes implicit return of the old value; D overlooks the value-return requirement of a block lambda. A block needs return.
 
 ### Пояснение (Русский)
-Блок содержит только statement x++ и может нормально завершиться без значения. Function<Integer,Integer> требует value-compatible block, поэтому A верно. B предполагает неявный возврат нового значения; C — старого; D предполагает выполнение без результата. В блоке нужен return.
+Блок содержит только statement x++ и может нормально завершиться без значения. Function<Integer,Integer> требует value-compatible block, поэтому A верно. B предполагает неявный возврат нового значения; C — старого; D игнорирует требование результата у блочной lambda. В блоке нужен return.
 
 **Verification expectation:** Compilation failure.
 
@@ -121,10 +121,10 @@ Both lambda parameters use var, which is permitted consistently. The BiFunction 
 **Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.27.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.1)
 
 ### Explanation (English)
-A lambda parameter list cannot mix var declarations and implicitly typed identifiers. (var a,b) is rejected regardless of the unused variable f. A,D predict runtime; C assumes the mixed syntax is legal. Use (var a,var b) or (a,b).
+A lambda parameter list cannot mix var declarations and implicitly typed identifiers. (var a,b) is rejected regardless of the unused variable f. A,D predict runtime; C incorrectly assumes var applies to following parameters. Use (var a,var b) or (a,b).
 
 ### Пояснение (Русский)
-Список lambda-параметров не может смешивать var и неявно типизированные идентификаторы. (var a,b) отклоняется, даже если f не используется. A,D предсказывают runtime; C считает смешанный синтаксис допустимым. Используйте (var a,var b) или (a,b).
+Список lambda-параметров не может смешивать var и неявно типизированные идентификаторы. (var a,b) отклоняется, даже если f не используется. A,D предсказывают runtime; C ошибочно распространяет var на следующие параметры. Используйте (var a,var b) или (a,b).
 
 **Verification expectation:** Compilation failure.
 
@@ -153,10 +153,10 @@ Lambda-параметры не могут смешивать явные типы
 **Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 14.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1)
 
 ### Explanation (English)
-A lambda is a poly expression needing a target functional interface. A var initializer provides no such target; the compiler cannot infer an independent function type. D correct; A assumes inference succeeds; B,C predict runtime. Supply IntUnaryOperator or cast the initializer to it.
+A lambda is a poly expression needing a target functional interface. A var initializer provides no such target; the compiler cannot infer an independent function type. D correct; A invents a target functional interface from the body; B,C predict runtime. Supply IntUnaryOperator or cast the initializer to it.
 
 ### Пояснение (Русский)
-Lambda — poly expression, требующее target functional interface. var-инициализатор не задаёт такой target; независимый функциональный тип не выводится. D верно; A предполагает успех; B,C предсказывают runtime. Укажите IntUnaryOperator или приведите инициализатор к нему.
+Lambda — poly expression, требующее target functional interface. var-инициализатор не задаёт такой target; независимый функциональный тип не выводится. D верно; A придумывает target functional interface из тела; B,C предсказывают runtime. Укажите IntUnaryOperator или приведите инициализатор к нему.
 
 **Verification expectation:** Compilation failure.
 
@@ -169,10 +169,10 @@ Lambda — poly expression, требующее target functional interface. var-
 **Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.27.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2)
 
 ### Explanation (English)
-n is initialized to 2 and never reassigned, so it is effectively final and can be captured. get computes n+1 and returns 3. B ignores addition; C wrongly requires an explicit final modifier; D invents a null value.
+n is initialized to 2 and never reassigned, so it is effectively final and can be captured. get computes n+1 and returns 3. B ignores addition; C wrongly requires an explicit final modifier; D overlooks legal local capture.
 
 ### Пояснение (Русский)
-n инициализирована 2 и не переназначается, значит effectively final и может захватываться. get вычисляет n+1 и возвращает 3. B игнорирует сложение; C требует явный final; D придумывает null.
+n инициализирована 2 и не переназначается, значит effectively final и может захватываться. get вычисляет n+1 и возвращает 3. B игнорирует сложение; C требует явный final; D игнорирует допустимый local capture.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -297,10 +297,10 @@ f.andThen(g) применяет f, затем g: (3+1)*2=8. f.compose(g) при�
 **Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 9.8 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8)
 
 ### Explanation (English)
-Only f is abstract; default g and static h do not count toward the functional descriptor. Lambda implements f=1; g=2; F.h=3, total 6. A miscounts abstract methods; B assumes default implementation missing; D ignores g and h.
+Only f is abstract; default g and static h do not count toward the functional descriptor. Lambda implements f=1; g=2; F.h=3, total 6. A incorrectly counts default and static methods as abstract; B assumes default implementation missing; D ignores g and h.
 
 ### Пояснение (Русский)
-Абстрактный только f; default g и static h не учитываются в functional descriptor. Lambda реализует f=1; g=2; F.h=3, сумма 6. A неверно считает abstract methods; B предполагает отсутствие default; D игнорирует g и h.
+Абстрактный только f; default g и static h не учитываются в functional descriptor. Lambda реализует f=1; g=2; F.h=3, сумма 6. A ошибочно считает default и static абстрактными; B предполагает отсутствие default; D игнорирует g и h.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -313,10 +313,10 @@ Only f is abstract; default g and static h do not count toward the functional de
 **Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8)
 
 ### Explanation (English)
-An abstract declaration matching a public instance method of Object, such as equals(Object), is excluded from the functional-interface abstract method count. f remains the single functional method and returns 5. A invents default zero; B assumes equals prevents implementation; D incorrectly counts equals as a second SAM.
+An abstract declaration matching a public instance method of Object, such as equals(Object), is excluded from the functional-interface abstract method count. f remains the single functional method and returns 5. A invents default zero; B incorrectly demands a second functional implementation; D incorrectly counts equals as a second SAM.
 
 ### Пояснение (Русский)
-Абстрактное объявление, совпадающее с public instance method Object, например equals(Object), исключается из подсчёта functional interface. f остаётся единственным функциональным методом и возвращает 5. A придумывает ноль; B считает equals препятствием; D ошибочно считает equals вторым SAM.
+Абстрактное объявление, совпадающее с public instance method Object, например equals(Object), исключается из подсчёта functional interface. f остаётся единственным функциональным методом и возвращает 5. A придумывает ноль; B ошибочно требует вторую функциональную реализацию; D ошибочно считает equals вторым SAM.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -329,10 +329,10 @@ An abstract declaration matching a public instance method of Object, such as equ
 **Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-String::length is an unbound instance-method reference. The Function argument supplies the receiver; apply("abc") invokes its length and boxes 3. A assumes no receiver value; B rejects the valid unbound form; C invents null.
+String::length is an unbound instance-method reference. The Function argument supplies the receiver; apply("abc") invokes its length and boxes 3. A ignores that the Function argument supplies the receiver; B rejects the valid unbound form; C invents null.
 
 ### Пояснение (Русский)
-String::length — unbound instance-method reference. Аргумент Function становится receiver; apply("abc") вызывает length и упаковывает 3. A предполагает отсутствие значения receiver; B отклоняет unbound form; C придумывает null.
+String::length — unbound instance-method reference. Аргумент Function становится receiver; apply("abc") вызывает length и упаковывает 3. A игнорирует, что аргумент Function предоставляет receiver; B отклоняет unbound form; C придумывает null.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -489,10 +489,10 @@ System.out — связанный receiver PrintStream. Consumer<String> ада�
 **Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 14.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1)
 
 ### Explanation (English)
-Like a lambda, a method reference requires a target functional interface to determine arity and adaptation. var supplies none; D correct. A assumes a standalone function type; B,C predict runtime for rejected source. Function<String,Integer> provides a valid target.
+Like a lambda, a method reference requires a target functional interface to determine arity and adaptation. var supplies none; D correct. A invents a target type without a target context; B,C predict runtime for rejected source. Function<String,Integer> provides a valid target.
 
 ### Пояснение (Русский)
-Как lambda, method reference требует target functional interface для определения arity и adaptation. var его не даёт; D верно. A предполагает самостоятельный функциональный тип; B,C предсказывают runtime для отклонённого исходника. Function<String,Integer> задаёт допустимый target.
+Как lambda, method reference требует target functional interface для определения arity и adaptation. var его не даёт; D верно. A придумывает target type без target context; B,C предсказывают runtime для отклонённого исходника. Function<String,Integer> задаёт допустимый target.
 
 **Verification expectation:** Compilation failure.
 
@@ -681,10 +681,10 @@ Each input is mapped to a two-element stream, and flatMap concatenates these str
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The flatMap contract treats a null mapped stream as empty. Input 2 contributes no element; 1 and 3 each contribute themselves. A correct; B assumes null mapper results are forbidden; C ignores the conditional; D rejects the valid lambda.
+The flatMap contract treats a null mapped stream as empty. Input 2 contributes no element; 1 and 3 each contribute themselves. A correct; B assumes null mapper results are forbidden; C ignores the conditional; D incorrectly treats a null stream as a stream containing null.
 
 ### Пояснение (Русский)
-Контракт flatMap трактует null вместо mapped stream как пустой поток. 2 ничего не добавляет; 1 и 3 добавляют себя. A верно; B предполагает запрет null-результата mapper; C игнорирует условие; D отвергает допустимую lambda.
+Контракт flatMap трактует null вместо mapped stream как пустой поток. 2 ничего не добавляет; 1 и 3 добавляют себя. A верно; B предполагает запрет null-результата mapper; C игнорирует условие; D ошибочно считает null stream потоком с элементом null.
 
 **Verification expectation:** "[1, 3]"; normal completion.
 
@@ -777,10 +777,10 @@ dropWhile отбрасывает только самый длинный подх
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-allMatch on an empty stream returns true by vacuous truth, regardless of the predicate body; it never needs to evaluate that predicate. B assumes the predicate is called; C confuses matching with retrieving a missing value; D rejects a valid generic invocation.
+allMatch on an empty stream returns true by vacuous truth, regardless of the predicate body; it never needs to evaluate that predicate. B assumes the predicate is called; C confuses matching with retrieving a missing value; D ignores that the empty input requires no evaluation.
 
 ### Пояснение (Русский)
-allMatch пустого stream возвращает true по принципу vacuous truth независимо от тела predicate; вычислять predicate не требуется. B предполагает вызов predicate; C путает matching с извлечением отсутствующего значения; D отвергает generic-вызов.
+allMatch пустого stream возвращает true по принципу vacuous truth независимо от тела predicate; вычислять predicate не требуется. B предполагает вызов predicate; C путает matching с извлечением отсутствующего значения; D игнорирует отсутствие необходимости вычисления для пустого входа.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -841,10 +841,10 @@ Predicate истинен для 2, anyMatch возвращает true. Это sh
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The first count consumes the stream and prints 2. A stream pipeline is single-use; the stated implementation detects the second terminal operation and throws IllegalStateException. B correct; A and D assume reuse; C mistakes a runtime lifecycle rule for static typing. Detection is not promised for every possible reuse pattern.
+The first count consumes the stream and prints 2. A stream pipeline is single-use; the stated implementation detects the second terminal operation and throws IllegalStateException. B correct; A and D assume reuse; C invents an exception to the single-use rule. Detection is not promised for every possible reuse pattern.
 
 ### Пояснение (Русский)
-Первый count потребляет stream и печатает 2. Pipeline одноразовый; указанная реализация обнаруживает повторную терминальную операцию и выбрасывает IllegalStateException. B верно; A и D предполагают повторное использование; C путает runtime lifecycle с типизацией. Обнаружение не гарантировано для всех вариантов повторного использования.
+Первый count потребляет stream и печатает 2. Pipeline одноразовый; указанная реализация обнаруживает повторную терминальную операцию и выбрасывает IllegalStateException. B верно; A и D предполагают повторное использование; C придумывает исключение из правила одноразовости. Обнаружение не гарантировано для всех вариантов повторного использования.
 
 **Verification expectation:** implementation probe: 2 followed by IllegalStateException.
 
@@ -889,10 +889,10 @@ forEachOrdered сохраняет encounter order и задаёт happens-before
 **Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Stream.toList returns an unmodifiable List. The add method is available statically, but invocation throws UnsupportedOperationException. A names a lifecycle exception rather than unsupported mutation; C assumes mutability; D confuses an existing method with a supported operation.
+Stream.toList returns an unmodifiable List. The add method is available statically, but invocation throws UnsupportedOperationException. A names a lifecycle exception rather than unsupported mutation; C assumes mutability; D confuses allocation with mutability.
 
 ### Пояснение (Русский)
-Stream.toList возвращает unmodifiable List. Метод add статически доступен, но вызов выбрасывает UnsupportedOperationException. A называет lifecycle exception вместо запрета изменения; C предполагает изменяемость; D путает наличие метода с поддержкой операции.
+Stream.toList возвращает unmodifiable List. Метод add статически доступен, но вызов выбрасывает UnsupportedOperationException. A называет lifecycle exception вместо запрета изменения; C предполагает изменяемость; D путает выделение объекта с изменяемостью.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1017,10 +1017,10 @@ The two-argument reduce requires an identity e such that accumulator(e,t)=t for 
 **Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-With identity-based reduce, an empty stream yields the identity itself, 0. A assumes null; B applies Optional retrieval semantics; C rejects a legal accumulator.
+With identity-based reduce, an empty stream yields the identity itself, 0. A assumes null; B applies Optional retrieval semantics; C misunderstands the identity-based empty-stream result.
 
 ### Пояснение (Русский)
-Reduce с identity на пустом stream возвращает сам identity, 0. A предполагает null; B применяет семантику извлечения Optional; C отвергает accumulator.
+Reduce с identity на пустом stream возвращает сам identity, 0. A предполагает null; B применяет семантику извлечения Optional; C неверно понимает результат identity-based reduce на пустом stream.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -1257,10 +1257,10 @@ partitioningBy всегда включает оба Boolean-ключа, даже
 **Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-groupingBy creates groups for encountered classifier results only. All inputs classify as false; no true key exists. D false correct; A transfers partitioningBy behavior; B invents null dereference; C rejects Boolean classifier keys.
+groupingBy creates groups for encountered classifier results only. All inputs classify as false; no true key exists. D false correct; A transfers partitioningBy behavior; B wrongly transfers the two-key partitioning contract; C rejects Boolean classifier keys.
 
 ### Пояснение (Русский)
-groupingBy создаёт группы только для встреченных результатов classifier. Все входы дают false, ключа true нет. D false верно; A переносит partitioningBy; B придумывает null dereference; C запрещает Boolean-ключи.
+groupingBy создаёт группы только для встреченных результатов classifier. Все входы дают false, ключа true нет. D false верно; A переносит partitioningBy; B ошибочно переносит двухключевой контракт partitioning; C запрещает Boolean-ключи.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1385,10 +1385,10 @@ ofNullable(null) создаёт пустой Optional, isEmpty=true. B пред�
 **Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-Optional.of requires a nonnull value and throws NullPointerException for null during factory invocation. A mistakes validation for compilation; C applies ofNullable semantics; D concerns extraction from empty Optional.
+Optional.of requires a nonnull value and throws NullPointerException for null during factory invocation. A mistakes validation for compilation; C applies ofNullable semantics; D invents a present-null Optional.
 
 ### Пояснение (Русский)
-Optional.of требует ненулевое значение и выбрасывает NullPointerException при вызове фабрики с null. A путает проверку с компиляцией; C применяет ofNullable; D относится к извлечению из пустого Optional.
+Optional.of требует ненулевое значение и выбрасывает NullPointerException при вызове фабрики с null. A путает проверку с компиляцией; C применяет ofNullable; D придумывает Optional с присутствующим null.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1465,10 +1465,10 @@ map вызывает mapper для присутствующего a, затем 
 **Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-Optional.flatMap expects the mapper to return a nonnull Optional, unlike map which accepts a null mapped value. Returning null throws NullPointerException. B applies map semantics; C assumes extraction; D mistakes runtime validation for compilation.
+Optional.flatMap expects the mapper to return a nonnull Optional, unlike map which accepts a null mapped value. Returning null throws NullPointerException. B applies map semantics; C assumes extraction; D falsely applies the null-wrapping rule of map.
 
 ### Пояснение (Русский)
-Optional.flatMap требует от mapper ненулевой Optional, в отличие от map с допустимым null-результатом. Возврат null выбрасывает NullPointerException. B применяет map; C предполагает извлечение; D путает runtime-проверку с компиляцией.
+Optional.flatMap требует от mapper ненулевой Optional, в отличие от map с допустимым null-результатом. Возврат null выбрасывает NullPointerException. B применяет map; C предполагает извлечение; D ошибочно переносит null-wrapping из map.
 
 **Verification expectation:** "" then NullPointerException.
 

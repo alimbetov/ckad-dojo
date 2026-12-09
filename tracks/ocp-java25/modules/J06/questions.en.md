@@ -84,7 +84,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The lambda compiles and discards the arithmetic result`
 - B. `NullPointerException`
 - C. `Compilation fails`
 - D. `3`
@@ -131,7 +131,7 @@ class Test {
 - A. `Compilation fails`
 - B. `2`
 - C. `1`
-- D. `No output`
+- D. `The lambda compiles because x++ is a statement expression`
 
 ---
 
@@ -174,7 +174,7 @@ class Test {
 
 - A. `NullPointerException`
 - B. `Compilation fails`
-- C. `No output`
+- C. `The second parameter inherits var from the first`
 - D. `ClassCastException`
 
 ---
@@ -197,7 +197,7 @@ class Test {
 - A. `ClassCastException`
 - B. `NullPointerException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The target interface makes mixing Integer and var legal`
 
 ---
 
@@ -216,7 +216,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The compiler infers IntUnaryOperator from x+1`
 - B. `ClassCastException`
 - C. `NullPointerException`
 - D. `Compilation fails`
@@ -241,7 +241,7 @@ class Test {
 - A. `3`
 - B. `2`
 - C. `Compilation fails`
-- D. `NullPointerException`
+- D. `The lambda must declare n as a parameter`
 
 ---
 
@@ -328,7 +328,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `Lambda parameters may shadow enclosing local variables`
 - B. `ClassCastException`
 - C. `NullPointerException`
 - D. `Compilation fails`
@@ -417,7 +417,7 @@ class Test {
 }
 ```
 
-- A. `Compilation fails`
+- A. `The interface has three abstract methods`
 - B. `AbstractMethodError`
 - C. `6`
 - D. `1`
@@ -441,7 +441,7 @@ class Test {
 ```
 
 - A. `0`
-- B. `AbstractMethodError`
+- B. `equals(Object) must be implemented by a second lambda`
 - C. `5`
 - D. `Compilation fails`
 
@@ -462,7 +462,7 @@ class Test {
 }
 ```
 
-- A. `0`
+- A. `The reference cannot be invoked without a separate receiver object`
 - B. `Compilation fails`
 - C. `NullPointerException`
 - D. `3`
@@ -683,7 +683,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The inferred type is Function<String,Integer>`
 - B. `NullPointerException`
 - C. `ClassCastException`
 - D. `Compilation fails`
@@ -952,7 +952,7 @@ class Test {
 - A. `[1, 3]`
 - B. `NullPointerException`
 - C. `[1, 2, 3]`
-- D. `Compilation fails`
+- D. `A null mapped stream contributes one null element`
 
 ---
 
@@ -1085,7 +1085,7 @@ class Test {
 - A. `true`
 - B. `false`
 - C. `NoSuchElementException`
-- D. `Compilation fails`
+- D. `The result depends on the predicate evaluation order`
 
 ---
 
@@ -1172,7 +1172,7 @@ class Test {
 
 - A. `The second count is always legal.`
 - B. `A stream must not be reused; this implementation detects reuse and throws IllegalStateException.`
-- C. `The code must fail compilation.`
+- C. `Reuse is legal if the second operation is also count.`
 - D. `The second count is guaranteed to return zero.`
 
 ---
@@ -1239,7 +1239,7 @@ class Test {
 - A. `IllegalStateException`
 - B. `UnsupportedOperationException`
 - C. `No output; normal completion`
-- D. `Compilation fails`
+- D. `The list is mutable because it is newly allocated`
 
 ---
 
@@ -1411,7 +1411,7 @@ class Test {
 
 - A. `null`
 - B. `NoSuchElementException`
-- C. `Compilation fails`
+- C. `The identity is used only for a nonempty stream`
 - D. `0`
 
 ---
@@ -1589,7 +1589,7 @@ class Test {
 - B. `The collector silently keeps the first value.`
 - C. `The two keys collide.`
 - D. `IllegalStateException is thrown.`
-- E. `The collector always overwrites duplicates without a merge function.`
+- E. `The collector silently keeps the last value.`
 
 ---
 
@@ -1741,7 +1741,7 @@ class Test {
 ```
 
 - A. `true`
-- B. `NullPointerException`
+- B. `The map includes both Boolean keys with empty missing groups`
 - C. `Compilation fails`
 - D. `false`
 
@@ -1917,7 +1917,7 @@ class Test {
 - A. `Compilation fails`
 - B. `NullPointerException`
 - C. `No output; normal completion`
-- D. `NoSuchElementException`
+- D. `An Optional containing null is created`
 
 ---
 
@@ -2030,7 +2030,7 @@ class Test {
 - A. `NullPointerException`
 - B. `No output; normal completion`
 - C. `NoSuchElementException`
-- D. `Compilation fails`
+- D. `flatMap automatically wraps the null result in Optional.empty()`
 
 ---
 
