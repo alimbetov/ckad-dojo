@@ -190,6 +190,52 @@ const font=document.getElementById("code-size");if(font){try{const v=sessionStor
 function resize(){document.documentElement.style.setProperty("--code-font",font.value+"px");try{sessionStorage.setItem("dojo-code-font",font.value);}catch(e){}}
 font.addEventListener("change",resize);resize();}
 const language=document.getElementById("learning-language");
+const ruUI={
+"Learning Mode":"Режим обучения","Code size":"Размер кода","Previous":"Назад","Next":"Далее",
+"Clear answer":"Очистить ответ","Save answer":"Сохранить ответ","Mark for review":"Отметить для проверки",
+"Confidence":"Уверенность","Not recorded":"Не указана","Sure":"Уверен","Unsure":"Сомневаюсь","Guess":"Угадываю",
+"Question navigator":"Навигация по вопросам","Review exam":"Проверить экзамен",
+"Review before submission":"Проверка перед сдачей","Review questions":"Проверка вопросов",
+"Final submission":"Окончательная сдача","I confirm final submission":"Подтверждаю окончательную сдачу",
+"Submit exam":"Завершить экзамен","Return to questions":"Вернуться к вопросам",
+"Question":"Вопрос","Status":"Статус","Review":"Отметка","Flagged":"Отмечен",
+"complete":"завершён","partial":"частичный","unanswered":"без ответа",
+"UNSET":"Не указана","SURE":"Уверен","UNSURE":"Сомневаюсь","GUESS":"Угадываю",
+"Incomplete selections and unanswered questions score zero. You may return to any question while time remains.":"Неполные ответы и пропущенные вопросы оцениваются в ноль. Пока осталось время, можно вернуться к любому вопросу.",
+"Submission is final. Answer keys become visible only after submission or timeout.":"Сдача окончательна. Ответы становятся доступны только после сдачи или истечения времени.",
+"No questions match this filter.":"Нет вопросов, соответствующих фильтру.",
+"Green: complete · blue: partial · gray: unanswered · amber dot: flagged. Alt + Left/Right navigates outside form inputs. Navigation saves the current answer; use Save before leaving.":"Зелёный: завершён · синий: частичный · серый: без ответа · жёлтая точка: отмечен. Alt + ←/→ — переход вне полей ввода. Навигация сохраняет текущий ответ; перед выходом нажмите «Сохранить ответ»."
+};
+const prefixes={"Complete":"Завершено","Partial":"Частично","Unanswered":"Без ответа","Flagged":"Отмечено","All":"Все","Incomplete":"Незавершённые","Unsure / Guess":"Сомнение / догадка"};
+function translateUI(s){
+ const v=s.trim();let x=ruUI[v];
+ if(!x){
+ let m=v.match(/^(.*?)(: \d+(?:\/\d+)?| \(\d+\))$/);
+ if(m&&prefixes[m[1]])x=prefixes[m[1]]+m[2];
+ else if(/^Choose \d+ answers?\.$/.test(v))x="Выберите "+v.match(/\d+/)[0]+" — количество ответов.";
+ else if(/^(?:.* — )?Question \d+(?:\/\d+)?$/.test(v))x=v.replace("Question ","Вопрос ");
+ }
+ return x?s.replace(v,x):s;
+}
+// Only application chrome: never traverse question text, choice text or code.
+const chrome=[];
+if(language){
+ const selectors=".exam-header h1,.exam-progress span,.language-toolbar strong,#exam-form .bar strong,#exam-form .bar label,#exam-form section[aria-label='Current question'] > p.muted,#exam-form label:has(input[name='flag']),#exam-form label:has(select[name='confidence']),#exam-form .exam-actions button,#exam-form aside h2,#exam-form aside p.exam-help,#exam-form aside button[name='review'],main > section h2,main > section > p,main > section .filters a,main > section th,main > section td:not(:has(form)),main > section button,main > section label";
+ const seen=new Set();
+ for(const el of document.querySelectorAll(selectors)){
+ const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ let node;while(node=walker.nextNode()){
+ if(seen.has(node)||node.parentElement.closest("[data-study-lang],.code-frame,.option-text,#selection-count"))continue;
+ seen.add(node);chrome.push([node,node.nodeValue]);
+ }
+ }
+}
+function russianUI(){return language&&language.value!=="en";}
+function localizeChrome(){for(const [node,original] of chrome)node.nodeValue=russianUI()?translateUI(original):original;
+ const selected=document.getElementById("selection-count");
+ if(selected){selected.textContent=selected.textContent.replace(/ selected$| выбрано$/,russianUI()?" выбрано":" selected");}
+}
+
 if(language){
 const allowed=["en","ru","both"];
 try{const saved=localStorage.getItem("dojo-learning-language");if(allowed.includes(saved))language.value=saved;}catch(e){}
@@ -199,6 +245,7 @@ for(const node of document.querySelectorAll("[data-study-lang]")){
 const lang=node.dataset.studyLang;
 node.hidden=lang==="missing"?mode==="en":lang==="en-fallback"?false:mode!=="both"&&mode!==lang;
 }
+localizeChrome();
 try{localStorage.setItem("dojo-learning-language",mode);}catch(e){}
 }
 language.addEventListener("change",applyLanguage);applyLanguage();
@@ -208,7 +255,7 @@ form.addEventListener("change",()=>{dirty=true;});form.addEventListener("submit"
 window.addEventListener("beforeunload",e=>{if(dirty&&!submitting&&clock&&!clock.classList.contains("expired")){e.preventDefault();e.returnValue="";}});
 const cap=Number(form.dataset.answerCount);const choices=[...form.querySelectorAll('input[name="choice"]')];
 const selected=document.getElementById("selection-count");function update(){const n=choices.filter(x=>x.checked).length;
-if(selected)selected.textContent=n+" / "+cap+" selected";if(cap>1)for(const x of choices)x.disabled=!x.checked&&n>=cap;}
+if(selected)selected.textContent=n+" / "+cap+(russianUI()?" выбрано":" selected");if(cap>1)for(const x of choices)x.disabled=!x.checked&&n>=cap;}
 for(const x of choices)x.addEventListener("change",update);update();
 document.addEventListener("keydown",e=>{if(!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.matches("input,textarea,select,[contenteditable]"))return;
 const id=e.key==="ArrowLeft"?"previous":e.key==="ArrowRight"?"next-question":null;
@@ -295,6 +342,8 @@ def question(a,index,token,now,translations=None):
 def review_page(a,token,now,filter_name="all"):
     summary=review_summary(a);rows=review_rows(summary,filter_name);url=f'/attempt/{a["id"]}'
     body=exam_header(a,"Review before submission",now)
+    if a["form"] in LEARNING_FORMS:
+        body+='<div class="language-toolbar"><strong>Learning Mode</strong><label>Language / Язык <select id="learning-language"><option value="en">EN</option><option value="ru">RU</option><option value="both">EN + RU</option></select></label></div>'
     body+='<section><h2>Review questions</h2>'
     if summary["partial"] or summary["unanswered"]:
         body+='<p class="warn">Incomplete selections and unanswered questions score zero. You may return to any question while time remains.</p>'

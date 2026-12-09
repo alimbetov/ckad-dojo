@@ -79,7 +79,8 @@ def main():
                 page.set_viewport_size({"width":390,"height":844});check_width(page)
                 page.screenshot(path=str(ARTIFACT/"mobile-bilingual-question.png"),full_page=True)
                 # A normal save preserves language across navigation without resetting the attempt.
-                page.get_by_role("button",name="Clear answer",exact=True).click()
+                expect(page.get_by_role("heading",name="Навигация по вопросам")).to_be_visible()
+                page.get_by_role("button",name="Очистить ответ",exact=True).click()
                 expect(page.locator("#learning-language")).to_have_value("both")
                 expect(page.locator('[data-study-lang="ru"]').first).to_be_visible()
                 page.locator("#learning-language").select_option("en")

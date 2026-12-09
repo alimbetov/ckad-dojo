@@ -97,3 +97,7 @@ All explicitly fenced blocks in questions and bilingual post-submit explanations
 ## SIM-UI-R2 — Learning Mode offline bilingual pilot
 
 Full bank marathon, Module Exam, Mistakes & Guesses, adaptive and paired practice support EN / RU / EN + RU with browser-local preference. Legacy practice forms, Expert and Random Balanced remain English-only. The sidecars contain 649 draft translations across all 12 modules (90 J03 and 559 elsewhere), not a complete translated bank. Common-template expansion only admits exact prose templates and recognized literal output/exception or translated option patterns; 351 items remain to translate individually. Missing or stale translations fall back explicitly to English; code appears once in bilingual view and is identical to canonical fenced source. Exact source prompt/options binding, no translated answers key, no DB schema change, no effect on attempt deadline, position or choices. Translation accuracy requires independent review. Navigation and dashboards remain English. No network or extra dependency. Actual successor CI pending.
+
+### Learning Mode UI localization
+
+EN uses English chrome; RU and EN + RU use Russian core question and review controls. The browser updates only explicitly selected chrome text nodes, never question/code/choice nodes; no request or timer restart on switch. Home, results, dashboard and some accessibility/status strings remain English. Existing English-only practice/expert/balanced forms are unchanged.
