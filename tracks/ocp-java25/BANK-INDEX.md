@@ -71,3 +71,7 @@ J07–J09 expanded exact SHA `386484deabc46b8e205a0a414f4b3f9ebfcf9406`: all 18 
 ## R5.4 candidate
 
 Prior exact SHA `335dfcef94c82b7db56a863f88547580d92a5264`: 13 push and 13 pull-request workflow runs reported success (all J01–J12 and simulator). Historical evidence only; R5.4 successor checks require separate acceptance. The earlier runtime column is a historical snapshot. See [R5.4 register](../../docs/QUALITY-R5.4-REGISTER.md). Mock reserve remains 0/250; readiness NO-GO.
+
+## R5.5 candidate
+
+R5.4 exact SHA `e04141792ecc0918997fd5b96df1d34922f7c16c`: 26/26 workflow runs succeeded. R5.5 replaces 60 L2 items in J03/J04/J11/J12 without changing inventory. On content snapshot `1e9aba30c81f3432a9b99cf8395e776650988c3f`, 1000 distinct question IDs and 1170 manifest entries were recounted across all twelve modules. Editorial distribution: L1=30, L2=262, L3=436, L4=243, L5=29. See [R5.5 register](../../docs/QUALITY-R5.5-REGISTER.md). Successor CI pending; independent review and official scope reconciliation open; mock reserve 0/250.

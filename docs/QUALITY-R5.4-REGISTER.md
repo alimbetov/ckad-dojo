@@ -23,3 +23,6 @@ After these adjustments 30 replacements are provisionally 26 L4, one L5 and thre
 
 ## Acceptance
 No local JDK25 execution claimed. New exact-SHA CI and route verification required. Official objective reconciliation, independent review and 250 unseen mock items remain open. Paid exam readiness NO-GO. Prior 26 successful workflow runs apply to 335dfcef94c82b7db56a863f88547580d92a5264, not this successor.
+
+## Exact-SHA CI acceptance (subsequent observation)
+All 13 push and 13 pull_request workflow runs succeeded on e04141792ecc0918997fd5b96df1d34922f7c16c. Runtime CI gate for R5.4 is accepted on that exact snapshot. This is not independent semantic review, official objective reconciliation or paid-exam readiness.
