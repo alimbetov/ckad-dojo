@@ -17,7 +17,7 @@ class SimulatorTests(unittest.TestCase):
     def start(self):return self.store.start(1,self.forms[0])
     def test_inventory(self):
         self.assertEqual(len(self.items),1000)
-        self.assertEqual(self.cases,1085)
+        self.assertEqual(self.cases,1125)  # 1085 baseline + 16 J09 + 24 J10
         self.assertEqual(len({q["id"] for f in self.forms for q in f}),250)
         self.assertEqual([len(f) for f in self.forms],[50]*5)
         self.assertEqual(audit(self.items,self.cases)["independent_reviewed"],0)

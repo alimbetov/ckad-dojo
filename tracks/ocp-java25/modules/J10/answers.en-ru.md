@@ -89,8 +89,16 @@ After reading 1, position is 1. mark records that position; the next read consum
 ### Explanation (English)
 close is a no-op for ByteArrayInputStream; its data and cursor remain usable. A,C true. B generalizes file-stream behavior; D incorrectly moves the cursor to EOF; E ignores the legal methods and declared throws.
 
+Try replacing `System.out.print(s.read());` with `System.out.print(s.read()+":"+s.read());`. Predict before running.
+
+Closing ByteArrayInputStream has no effect; both bytes remain readable.
+
 ### Пояснение (Русский)
 close у ByteArrayInputStream — no-op; данные и позиция доступны. A,C верны. B обобщает поведение файловых потоков; D ошибочно переводит курсор в EOF; E игнорирует допустимые методы и throws.
+
+Замени `System.out.print(s.read());` на `System.out.print(s.read()+":"+s.read());`. Сначала предскажи результат.
+
+Закрытие ByteArrayInputStream ничего не меняет: оба байта доступны.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -201,8 +209,16 @@ The supplementary character U+1F600 occupies two UTF-16 code units, D83D and DE0
 ### Explanation (English)
 Unlike ByteArrayInputStream, StringReader becomes unusable after close. read checks the closed state and throws IOException. A names the wrong exception; C confuses closed state with EOF; D assumes the unused result prevents execution.
 
+Try replacing `s.close();s.read();` with `System.out.print(s.read());`. Predict before running.
+
+Without close the reader returns the UTF-16 unit for A.
+
 ### Пояснение (Русский)
 В отличие от ByteArrayInputStream, StringReader после close непригоден для чтения. read проверяет закрытое состояние и выбрасывает IOException. A называет другой тип; C путает закрытие с EOF; D предполагает, что игнорирование результата отменяет вызов.
+
+Замени `s.close();s.read();` на `System.out.print(s.read());`. Сначала предскажи результат.
+
+Без close reader возвращает кодовую единицу UTF-16 буквы A.
 
 **Verification expectation:** "" then IOException.
 
@@ -249,8 +265,16 @@ Cast выбирает append(CharSequence); null-аргумент предста
 ### Explanation (English)
 UTF-8 encodes é as bytes C3 A9. InputStreamReader decodes those two bytes into one UTF-16 unit U+00E9=233. The second read is EOF. B reads raw bytes instead; C uses zero as EOF; D reverses the data read and EOF order.
 
+Try replacing `r.read()+":"+r.read()` with `(int)'é'+":"+"é".getBytes(UTF_8).length`. Predict before running.
+
+One UTF-16 unit can occupy two UTF-8 bytes.
+
 ### Пояснение (Русский)
 UTF-8 кодирует é байтами C3 A9. InputStreamReader декодирует два байта в одну единицу U+00E9=233. Второе чтение — EOF. B читает сырые байты; C использует ноль как EOF; D меняет местами чтение данных и EOF.
+
+Замени `r.read()+":"+r.read()` на `(int)'é'+":"+"é".getBytes(UTF_8).length`. Сначала предскажи результат.
+
+Одна кодовая единица UTF-16 может занимать два байта UTF-8.
 
 **Verification expectation:** "233:-1"; normal completion.
 
@@ -329,8 +353,16 @@ mark(4) сохраняет начальную позицию с лимитом �
 ### Explanation (English)
 One byte fits in the eight-byte buffer. Before flush, b.size is 0; afterward it is 1. A,C true; B assumes every write bypasses the buffer; D confuses flush and close; E denies successful flushing.
 
+Try replacing `w.flush();` with `w.close();`. Predict before running.
+
+Closing flushes the pending byte; the underlying byte array remains inspectable.
+
 ### Пояснение (Русский)
 Один байт помещается в восьмибайтовый буфер. До flush b.size=0, после — 1. A,C верны; B считает, что любая запись обходит буфер; D путает flush с close; E отрицает успешный flush.
+
+Замени `w.flush();` на `w.close();`. Сначала предскажи результат.
+
+close сбрасывает ожидающий байт; содержимое ByteArrayOutputStream остаётся доступным.
 
 **Verification expectation:** "0:1"; normal completion.
 
@@ -361,8 +393,16 @@ Closing the buffered wrapper flushes its pending byte 65 before completing clean
 ### Explanation (English)
 The writer encodes é in UTF-8 as C3 A9; closing ensures pending output reaches b. The byte count is two. A rejects a valid charset constructor; C counts UTF-16 units instead; D assumes four bytes for this code point.
 
+Try replacing `w.write("é")` with `w.write("😀")`. Predict before running.
+
+The supplementary code point occupies four UTF-8 bytes.
+
 ### Пояснение (Русский)
 Writer кодирует é в UTF-8 как C3 A9; close передаёт остаток в b. Количество байтов 2. A отклоняет конструктор с charset; C считает единицы UTF-16; D предполагает четыре байта для этого code point.
+
+Замени `w.write("é")` на `w.write("😀")`. Сначала предскажи результат.
+
+Дополнительная кодовая точка занимает четыре байта UTF-8.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -489,8 +529,16 @@ writeInt сохраняет четыре байта, writeBoolean — один; 
 ### Explanation (English)
 readInt requires four bytes; only two are available. It throws EOFException rather than returning a sentinel or partial value. A applies InputStream.read EOF convention; B decodes a short; C assumes ignoring the return value suppresses the exception.
 
+Try replacing `new byte[]{1,2}` with `new byte[]{1,2,3,4}`. Predict before running.
+
+readInt needs four bytes; with four it completes normally even if its result is discarded.
+
 ### Пояснение (Русский)
 readInt требует четыре байта, доступны только два. Возникает EOFException, не маркер или частичное значение. A применяет EOF от InputStream.read; B декодирует short; C считает игнорирование return подавлением исключения.
+
+Замени `new byte[]{1,2}` на `new byte[]{1,2,3,4}`. Сначала предскажи результат.
+
+readInt требует четыре байта; при наличии четырёх завершается нормально, даже если результат игнорируется.
 
 **Verification expectation:** "" then EOFException.
 
@@ -553,8 +601,16 @@ subpath включает индекс 0, исключает конечный 2, 
 ### Explanation (English)
 normalize removes the lexical pair a/.., leaving relative b. B,E true; A confuses normalization with toAbsolutePath; C,D confuse lexical transformation with filesystem lookup or toRealPath. Symlinks can make normalized paths refer to different objects.
 
+Try replacing `Path.of("a","..","b").normalize()` with `Path.of("a","..","b").normalize().isAbsolute()`. Predict before running.
+
+Lexical simplification does not make a relative path absolute.
+
 ### Пояснение (Русский)
 normalize удаляет лексическую пару a/.., оставляя относительный b. B,E верны; A путает normalize с toAbsolutePath; C,D путают лексическое преобразование с файловым поиском или toRealPath. Symlink может привести к различным объектам после нормализации.
+
+Замени `Path.of("a","..","b").normalize()` на `Path.of("a","..","b").normalize().isAbsolute()`. Сначала предскажи результат.
+
+Лексическое упрощение не делает относительный путь абсолютным.
 
 **Verification expectation:** "b"; normal completion.
 
@@ -585,8 +641,16 @@ resolve(String) превращает b в относительный путь и
 ### Explanation (English)
 Both paths become absolute. resolve(q) returns q directly when q is absolute, rather than appending it to p. A assumes concatenation; B assumes disk access; C incorrectly rejects an absolute argument.
 
+Try replacing `p.resolve(q).equals(q)` with `p.resolve(Path.of("b")).equals(q)`. Predict before running.
+
+A relative argument is appended to p rather than replacing it.
+
 ### Пояснение (Русский)
 Оба пути становятся абсолютными. resolve(q) при абсолютном q возвращает непосредственно q, не добавляя его к p. A предполагает конкатенацию; B — обращение к диску; C ошибочно отклоняет абсолютный аргумент.
+
+Замени `p.resolve(q).equals(q)` на `p.resolve(Path.of("b")).equals(q)`. Сначала предскажи результат.
+
+Относительный аргумент добавляется к p, а не заменяет его.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -617,8 +681,16 @@ resolveSibling использует родителя a/b — a, затем ра�
 ### Explanation (English)
 From a/b to a/c, first go up from b to a, then down to c. Thus relativize yields ../c. A rejects valid types; C miscomputes the relative route; D assumes filesystem lookup. Both paths are relative and use the same provider.
 
+Try replacing `Path.of("..","c")` with `Path.of("c")`. Predict before running.
+
+The relative route must ascend from a/b before descending to c.
+
 ### Пояснение (Русский)
 Из a/b в a/c сначала поднимаемся от b к a, затем спускаемся в c. relativize даёт ../c. A отклоняет допустимые типы; C неверно вычисляет относительный маршрут; D предполагает файловый поиск. Оба пути относительные и одного provider.
+
+Замени `Path.of("..","c")` на `Path.of("c")`. Сначала предскажи результат.
+
+От a/b нужно сначала подняться на уровень выше, затем перейти к c.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -633,8 +705,16 @@ From a/b to a/c, first go up from b to a, then down to c. Thus relativize yields
 ### Explanation (English)
 The receiver is relative and the argument absolute. The default Linux provider cannot construct a relative path between these incompatible forms and throws IllegalArgumentException. A predicts checked I/O failure; B confuses runtime validation with method lookup; D assumes silent success.
 
+Try replacing `Path.of("a").relativize(Path.of("b").toAbsolutePath());` with `System.out.print(Path.of("a").relativize(Path.of("b")).equals(Path.of("..","b")));`. Predict before running.
+
+Two relative paths on the default Linux provider are compatible.
+
 ### Пояснение (Русский)
 Receiver относительный, аргумент абсолютный. Стандартный Linux provider не строит относительный путь между этими несовместимыми формами и выбрасывает IllegalArgumentException. A предполагает checked I/O-сбой; B путает runtime-проверку с поиском метода; D предполагает успех.
+
+Замени `Path.of("a").relativize(Path.of("b").toAbsolutePath());` на `System.out.print(Path.of("a").relativize(Path.of("b")).equals(Path.of("..","b")));`. Сначала предскажи результат.
+
+Два относительных пути совместимы в стандартном Linux provider.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -697,8 +777,16 @@ The original default Linux path retains the explicit dot component. normalize re
 ### Explanation (English)
 In the specified fresh directory the entry missing does not exist. Files.exists returns false, rather than throwing for an absent path. A confuses a missing entry with a null Path; C assumes Path.of creates a file; D confuses exists with an operation such as readAttributes. A false result in general does not prove absence if existence cannot be determined.
 
+Try replacing `System.out.print(Files.exists(p));` with `p.toRealPath();`. Predict before running.
+
+Unlike exists or normalize, toRealPath requires an existing path; on the stated Linux filesystem the missing entry fails.
+
 ### Пояснение (Русский)
 В заданной новой директории запись missing отсутствует. Files.exists возвращает false, а не исключение для отсутствующего пути. A путает отсутствующую запись с null Path; C считает Path.of созданием файла; D путает exists с операцией вроде readAttributes. В общем случае false также возможен, если существование невозможно определить.
+
+Замени `System.out.print(Files.exists(p));` на `p.toRealPath();`. Сначала предскажи результат.
+
+В отличие от exists или normalize, toRealPath требует существующий путь; в заданной Linux-среде отсутствующая запись вызывает исключение.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -729,8 +817,16 @@ Without explicit options writeString opens for writing with CREATE and TRUNCATE_
 ### Explanation (English)
 The first write creates f with A. The second explicitly uses APPEND, preserving existing bytes and adding B at the end. A ignores the append; B predicts an error despite the existing writable file; D assumes truncation.
 
+Try replacing `Files.writeString(p,"B",StandardOpenOption.APPEND)` with `Files.writeString(p,"B")`. Predict before running.
+
+Default writeString truncates an existing file rather than appending.
+
 ### Пояснение (Русский)
 Первая запись создаёт f с A. Вторая явно использует APPEND, сохраняет байты и добавляет B в конец. A игнорирует добавление; B предсказывает ошибку при существующем доступном файле; D предполагает усечение.
+
+Замени `Files.writeString(p,"B",StandardOpenOption.APPEND)` на `Files.writeString(p,"B")`. Сначала предскажи результат.
+
+writeString по умолчанию обрезает существующий файл, а не дописывает.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -825,8 +921,16 @@ copy создаёт g с A и оставляет источник f. Чтени�
 ### Explanation (English)
 REPLACE_EXISTING allows the existing b to be replaced by a copy of a. The content is A. A leaves the old target unchanged; B treats copy as append; C ignores the explicit replacement option.
 
+Try replacing `Files.copy(a,b,StandardCopyOption.REPLACE_EXISTING)` with `Files.copy(a,b)`. Predict before running.
+
+Without replacement the existing target causes failure on the specified provider.
+
 ### Пояснение (Русский)
 REPLACE_EXISTING позволяет заменить существующий b копией a. Содержимое A. A оставляет прежнюю цель; B трактует copy как append; C игнорирует явную опцию замены.
+
+Замени `Files.copy(a,b,StandardCopyOption.REPLACE_EXISTING)` на `Files.copy(a,b)`. Сначала предскажи результат.
+
+Без разрешения замены существующая цель вызывает ошибку в заданном provider.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -841,8 +945,16 @@ REPLACE_EXISTING позволяет заменить существующий b 
 ### Explanation (English)
 The same-filesystem move renames the source entry a to b in this fixture. After successful move a no longer exists and b contains A. A applies copy semantics; B invents content based on the target name; C assumes an error despite the stated setup.
 
+Try replacing `Files.move(a,b)` with `Files.copy(a,b)`. Predict before running.
+
+Copy preserves the source; move removes its original directory entry in this example.
+
 ### Пояснение (Русский)
 move внутри одной файловой системы в примере переименовывает запись a в b. После успеха a отсутствует, b содержит A. A применяет семантику copy; B придумывает содержимое по имени цели; C предполагает сбой при заданных условиях.
+
+Замени `Files.move(a,b)` на `Files.copy(a,b)`. Сначала предскажи результат.
+
+copy сохраняет источник; move в данном примере удаляет исходную запись.
 
 **Verification expectation:** "false:A"; normal completion.
 
@@ -873,8 +985,16 @@ deleteIfExists возвращает false при отсутствии цели. 
 ### Explanation (English)
 delete requires the target to exist. The default Linux provider reports NoSuchFileException for the absent entry. A confuses checked exceptions with a missing declaration; C assumes silent absence handling; D describes a collision, not absence.
 
+Try replacing `Files.delete(Path.of("missing"));` with `System.out.print(Files.deleteIfExists(Path.of("missing")));`. Predict before running.
+
+deleteIfExists returns false for an absent entry instead of throwing the missing-file exception.
+
 ### Пояснение (Русский)
 delete требует существования цели. Стандартный Linux provider сообщает NoSuchFileException для отсутствующей записи. A путает checked exception с отсутствующим объявлением; C предполагает молчаливую обработку отсутствия; D описывает коллизию, не отсутствие.
+
+Замени `Files.delete(Path.of("missing"));` на `System.out.print(Files.deleteIfExists(Path.of("missing")));`. Сначала предскажи результат.
+
+deleteIfExists возвращает false для отсутствующей записи вместо исключения.
 
 **Verification expectation:** "" then NoSuchFileException.
 
@@ -889,8 +1009,16 @@ delete требует существования цели. Стандартны�
 ### Explanation (English)
 a contains f when delete(a) is called. Files.delete does not recursively remove children; the default Linux provider throws DirectoryNotEmptyException. A assumes a is absent; B ignores throws; D assumes recursive deletion or successful empty-directory deletion.
 
+Try replacing `Files.delete(Path.of("a"));` with `Files.delete(Path.of("a","f"));Files.delete(Path.of("a"));System.out.print(Files.exists(Path.of("a")));`. Predict before running.
+
+Removing the child first allows deletion of the empty directory.
+
 ### Пояснение (Русский)
 a содержит f при вызове delete(a). Files.delete не удаляет детей рекурсивно; стандартный Linux provider выбрасывает DirectoryNotEmptyException. A предполагает отсутствие a; B игнорирует throws; D предполагает рекурсивное удаление или успешное удаление пустого каталога.
+
+Замени `Files.delete(Path.of("a"));` на `Files.delete(Path.of("a","f"));Files.delete(Path.of("a"));System.out.print(Files.exists(Path.of("a")));`. Сначала предскажи результат.
+
+Удаление дочернего файла сначала позволяет удалить пустой каталог.
 
 **Verification expectation:** "" then DirectoryNotEmptyException.
 
@@ -905,8 +1033,16 @@ a содержит f при вызове delete(a). Files.delete не удаля
 ### Explanation (English)
 Files.list returns only immediate entries of a: directory b and file f. It excludes a itself. Count=2. A counts only one kind of entry; D adds the root; B assumes an I/O error. The stream is closed by try-with-resources.
 
+Try replacing `Files.list(Path.of("a"))` with `Files.walk(Path.of("a"))`. Predict before running.
+
+walk includes the root as well as its two direct children.
+
 ### Пояснение (Русский)
 Files.list возвращает только непосредственные записи a: каталог b и файл f. Сам a исключён. Count=2. A учитывает только один вид записи; D добавляет root; B предполагает I/O-сбой. Поток закрывается try-with-resources.
+
+Замени `Files.list(Path.of("a"))` на `Files.walk(Path.of("a"))`. Сначала предскажи результат.
+
+walk включает корень и двух непосредственных потомков.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -921,8 +1057,16 @@ Files.list возвращает только непосредственные з
 ### Explanation (English)
 Files.walk includes its starting path and descendants. The tree contains a, a/b, a/b/f: three entries. A omits the root; B counts only files or one level; C assumes a failure. Traversal order is irrelevant to count.
 
+Try replacing `Files.walk(Path.of("a"))` with `Files.list(Path.of("a"))`. Predict before running.
+
+list excludes the root and does not descend into b.
+
 ### Пояснение (Русский)
 Files.walk включает начальный путь и потомков. Дерево содержит a, a/b, a/b/f: три записи. A исключает root; B считает только файлы или один уровень; C предполагает сбой. Порядок обхода не влияет на count.
+
+Замени `Files.walk(Path.of("a"))` на `Files.list(Path.of("a"))`. Сначала предскажи результат.
+
+list исключает корень и не спускается внутрь b.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -937,8 +1081,16 @@ Files.walk включает начальный путь и потомков. Д�
 ### Explanation (English)
 Depth is measured from start: a=0,b=1,f=2. maxDepth=1 includes a and b only, count=2. A,C,E true; B wrongly excludes start; D includes a deeper file.
 
+Try replacing `Files.walk(Path.of("a"),1)` with `Files.walk(Path.of("a"),0)`. Predict before running.
+
+Depth zero includes only the starting path.
+
 ### Пояснение (Русский)
 Глубина отсчитывается от start: a=0,b=1,f=2. maxDepth=1 включает только a и b, count=2. A,C,E верны; B ошибочно исключает start; D включает более глубокий файл.
+
+Замени `Files.walk(Path.of("a"),1)` на `Files.walk(Path.of("a"),0)`. Сначала предскажи результат.
+
+Глубина ноль включает только начальный путь.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -953,8 +1105,16 @@ Depth is measured from start: a=0,b=1,f=2. maxDepth=1 includes a and b only, cou
 ### Explanation (English)
 The depth limit permits all three paths, but find emits only those satisfying the BasicFileAttributes predicate. Only f is a regular file. C counts two entries despite the filter; D counts everything; A assumes an I/O error. The stream must be closed.
 
+Try replacing `attr.isRegularFile()` with `attr.isDirectory()`. Predict before running.
+
+The predicate now selects a and a/b instead of the regular file.
+
 ### Пояснение (Русский)
 Лимит глубины допускает все три пути, но find выдаёт только удовлетворяющие предикату BasicFileAttributes. Лишь f — regular file. C считает две записи вопреки фильтру; D считает всё; A предполагает I/O-сбой. Поток нужно закрыть.
+
+Замени `attr.isRegularFile()` на `attr.isDirectory()`. Сначала предскажи результат.
+
+Предикат теперь выбирает a и a/b вместо обычного файла.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -1033,8 +1193,16 @@ createFile создаёт обычный пустой regular file, не кат�
 ### Explanation (English)
 Copying a directory creates a new empty directory entry; Files.copy is not a recursive tree-copy operation. c is a directory but c/b does not exist. B,D true; A calls it a regular file; C assumes recursive copy; E assumes directories cannot be copied at all.
 
+Try replacing `Files.copy(Path.of("a"),Path.of("c"));` with `Files.copy(Path.of("a"),Path.of("c"));Files.createDirectory(Path.of("c","b"));`. Predict before running.
+
+The child exists only because it was explicitly created after the nonrecursive copy.
+
 ### Пояснение (Русский)
 Копирование каталога создаёт новую пустую запись каталога; Files.copy не копирует дерево рекурсивно. c — каталог, но c/b отсутствует. B,D верны; A считает его regular file; C предполагает рекурсию; E считает копирование каталога невозможным.
+
+Замени `Files.copy(Path.of("a"),Path.of("c"));` на `Files.copy(Path.of("a"),Path.of("c"));Files.createDirectory(Path.of("c","b"));`. Сначала предскажи результат.
+
+Дочерний каталог существует только потому, что создан явно после нерекурсивного копирования.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -1049,8 +1217,16 @@ Copying a directory creates a new empty directory entry; Files.copy is not a rec
 ### Explanation (English)
 Files.isSameFile tests whether paths locate the same file; f and ./f do so in this fixture. It may use filesystem access, unlike Path.equals. A confuses file identity with Java reference identity; C confuses lexical inequality with file identity; D ignores the existing file.
 
+Try replacing `Files.isSameFile(p,Path.of(".","f"))` with `p.equals(Path.of(".","f"))`. Predict before running.
+
+Path.equals compares path representation, not filesystem identity.
+
 ### Пояснение (Русский)
 Files.isSameFile проверяет, обозначают ли пути один файл; в примере f и ./f обозначают его. Возможен файловый доступ, в отличие от Path.equals. A путает идентичность файла с идентичностью Java-ссылки; C путает лексическое неравенство с идентичностью файла; D игнорирует существующий файл.
+
+Замени `Files.isSameFile(p,Path.of(".","f"))` на `p.equals(Path.of(".","f"))`. Сначала предскажи результат.
+
+Path.equals сравнивает представление пути, а не идентичность объекта файловой системы.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1081,8 +1257,16 @@ UTF-8 байт x равен 120. read возвращает int; cast к char п�
 ### Explanation (English)
 newBufferedWriter with no open options creates or truncates the target and uses the supplied UTF-8 charset. write stores A; close flushes it before readString. A ignores close-time flush; B ignores CREATE; C confuses default CREATE with CREATE_NEW.
 
+Try replacing `Files.newBufferedWriter(p,UTF_8)` with `Files.newBufferedWriter(p,UTF_8,StandardOpenOption.WRITE)`. Predict before running.
+
+Explicit WRITE alone does not create an absent file.
+
 ### Пояснение (Русский)
 newBufferedWriter без опций создаёт или усекает цель и использует указанный UTF-8. write сохраняет A; close сбрасывает буфер до readString. A игнорирует flush при close; B игнорирует CREATE; C путает CREATE по умолчанию с CREATE_NEW.
+
+Замени `Files.newBufferedWriter(p,UTF_8)` на `Files.newBufferedWriter(p,UTF_8,StandardOpenOption.WRITE)`. Сначала предскажи результат.
+
+Явный WRITE без CREATE не создаёт отсутствующий файл.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1113,8 +1297,16 @@ f уже содержит A. Writer открывается с APPEND, добав
 ### Explanation (English)
 The first count is a terminal operation consuming the stream. The second attempts to reuse it; the stated JDK detects reuse and throws IllegalStateException. B assumes streams are repeatable; C confuses stream lifecycle with an I/O error; D assumes an exhausted stream can be consumed again. The API forbids reuse even when detection is not guaranteed in every implementation.
 
+Try replacing `s.count();s.count();` with `System.out.print(s.count());`. Predict before running.
+
+One terminal operation consumes the stream legally; a second requires a new stream.
+
 ### Пояснение (Русский)
 Первый count — терминальная операция, потребляющая поток. Второй пытается использовать его повторно; заданный JDK обнаруживает повтор и выбрасывает IllegalStateException. B считает stream повторно используемым; C путает жизненный цикл с I/O-сбоем; D предполагает возможность повторного потребления исчерпанного stream. API запрещает повтор, даже когда обнаружение не гарантируется любой реализацией.
+
+Замени `s.count();s.count();` на `System.out.print(s.count());`. Сначала предскажи результат.
+
+Одна терминальная операция законно потребляет stream; для второй нужен новый stream.
 
 **Verification expectation:** "" then IllegalStateException.
 
