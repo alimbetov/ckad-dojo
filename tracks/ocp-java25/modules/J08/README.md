@@ -25,3 +25,5 @@ RU: Язык/регион/письменность разделены; ROOT не
 Study: [questions](questions.en.md) then [answers EN/RU](answers.en-ru.md).
 References: [java.time](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/package-summary.html), [DateTimeFormatter](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html), [NumberFormat](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html), [ResourceBundle](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html).
 Status: AUTHORED; CI and independent review pending.
+
+Expanded bank: 62 single-answer and 8 multiple-answer questions; 74 executable cases. Historical runtime evidence is distinct from current revision. Independent review pending.

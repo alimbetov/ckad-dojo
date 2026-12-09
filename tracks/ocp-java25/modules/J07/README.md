@@ -23,3 +23,5 @@ Study: [questions EN](questions.en.md), then [answers EN/RU](answers.en-ru.md). 
 References: [JLS 11](https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html), [JLS 14](https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html), [Throwable](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html), [AutoCloseable](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html).
 
 Status: AUTHORED; runtime/independent review pending.
+
+Expanded bank: 62 single-answer and 8 multiple-answer questions; 74 executable cases. Historical runtime evidence is distinct from current revision. Independent review pending.

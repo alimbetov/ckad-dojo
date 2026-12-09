@@ -36,15 +36,15 @@ Month addition adjusts the day to the last valid day of the target month.
 
 ## OCP25-J08-003
 
-**Correct answer: D — 2024-03-29**
+**Correct answer: C, E — The output is 2024-03-29.; The first plusMonths clamps to February 29.**
 
-**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L3 · **Reference:** java.time LocalDate, LocalTime, LocalDateTime
+**Topic:** LocalDate, LocalTime, LocalDateTime · **Difficulty:** L4 · **Reference:** java.time LocalDate, LocalTime, LocalDateTime
 
 ### Explanation (English)
-The first operation clamps to February 29; the second starts from that adjusted date.
+January 31 plus one month clamps to February 29. The next addition starts from day 29; a single two-month addition reaches March 31. LocalDate is immutable.
 
 ### Пояснение (Русский)
-Первая операция ограничивает дату 29 февраля; вторая начинается с уже скорректированной даты.
+31 января плюс месяц корректируется до 29 февраля. Следующее прибавление начинает с 29; один вызов с двумя месяцами достигает 31 марта. LocalDate неизменяем.
 
 **Verification expectation:** "2024-03-29"; normal completion.
 
@@ -420,15 +420,15 @@ Instant использует секунды с округлением вниз �
 
 ## OCP25-J08-027
 
-**Correct answer: B — UnsupportedTemporalTypeException**
+**Correct answer: A, D — UnsupportedTemporalTypeException is thrown.; The code compiles.**
 
 **Topic:** Duration, Period, Instant · **Difficulty:** L4 · **Reference:** java.time Duration, Period, Instant
 
 ### Explanation (English)
-Duration.addTo uses seconds; LocalDate does not support seconds.
+Duration adds seconds and nanos, which LocalDate cannot represent. The TemporalAmount overload compiles but fails at runtime. No automatic conversion to calendar days occurs.
 
 ### Пояснение (Русский)
-Duration.addTo использует секунды; LocalDate их не поддерживает.
+Duration прибавляет секунды и наносекунды, которых нет у LocalDate. Перегрузка TemporalAmount компилируется, но падает при выполнении. Автоматического преобразования в календарные дни нет.
 
 **Verification expectation:** "" then UnsupportedTemporalTypeException.
 
@@ -484,15 +484,15 @@ Instant не имеет календарной семантики месяцев
 
 ## OCP25-J08-031
 
-**Correct answer: A — 03:30**
+**Correct answer: A, B — The output is 03:30.; The supplied local time lies in a DST gap.**
 
 **Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
 
 ### Explanation (English)
-02:30 lies in the spring gap; standard construction moves it forward by the gap length.
+The historical spring gap in New York is one hour; ordinary ZonedDateTime construction shifts the input forward to 03:30. There are zero valid offsets for the original local time.
 
 ### Пояснение (Русский)
-02:30 находится в весеннем пропуске; обычное создание сдвигает время вперёд на длину пропуска.
+Исторический весенний пропуск Нью-Йорка равен часу; обычный ZonedDateTime сдвигает вход до 03:30. У исходного локального времени ноль допустимых offset.
 
 **Verification expectation:** "03:30"; normal completion.
 
@@ -532,15 +532,15 @@ withLaterOffsetAtOverlap выбирает поздний из двух допу�
 
 ## OCP25-J08-034
 
-**Correct answer: C — 12:00:13:00**
+**Correct answer: A, B, E — A calendar day and 24 elapsed hours differ here.; plusDays(1) preserves local noon.; plusHours(24) reaches 13:00 local time.**
 
 **Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
 
 ### Explanation (English)
-Date-based addition preserves local time across DST; 24 elapsed hours reach 13:00.
+A spring-forward day is 23 elapsed hours between these local noons. Date-based addition keeps noon; 24 elapsed hours reaches 13:00. The resulting instants differ by one hour.
 
 ### Пояснение (Русский)
-Календарное прибавление сохраняет локальное время при DST; 24 прошедших часа достигают 13:00.
+Весенний переход даёт 23 прошедших часа между этими полуднями. Календарное прибавление сохраняет полдень; 24 часа достигают 13:00. Instant различаются на час.
 
 **Verification expectation:** "12:00:13:00"; normal completion.
 
@@ -628,15 +628,15 @@ Same local сохраняет 12:00 в новом offset, что соответ�
 
 ## OCP25-J08-040
 
-**Correct answer: C — true:false**
+**Correct answer: A, C — isEqual returns true.; Both values denote the same instant.**
 
 **Topic:** ZonedDateTime, DST and time zones · **Difficulty:** L4 · **Reference:** java.time ZonedDateTime, ZoneRules
 
 ### Explanation (English)
-isEqual compares instants; equals also compares local date-time and offset.
+12:00+02:00 and 10:00Z denote the same instant. isEqual compares that instant; equals also considers local date-time and offset, which differ.
 
 ### Пояснение (Русский)
-isEqual сравнивает instant; equals также локальные дату-время и offset.
+12:00+02:00 и 10:00Z обозначают один instant. isEqual сравнивает instant; equals также учитывает локальные дату-время и offset, которые различаются.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -788,15 +788,15 @@ STRICT отклоняет недопустимую календарную дат
 
 ## OCP25-J08-050
 
-**Correct answer: C — DateTimeParseException**
+**Correct answer: B, C — DateTimeParseException is thrown.; yyyy represents year-of-era.**
 
 **Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
 
 ### Explanation (English)
-yyyy is year-of-era; strict resolution without an era does not resolve to a LocalDate here. uuuu is appropriate.
+yyyy supplies a year-of-era but no era. STRICT cannot resolve this to LocalDate here. uuuu supplies the proleptic year and resolves the valid leap date.
 
 ### Пояснение (Русский)
-yyyy — год эры; strict без эры здесь не разрешает LocalDate. Подходит uuuu.
+yyyy задаёт год эры без эры. STRICT здесь не разрешает LocalDate. uuuu задаёт пролептический год и разрешает допустимую високосную дату.
 
 **Verification expectation:** "" then DateTimeParseException.
 
@@ -948,15 +948,15 @@ Zero pattern digits force minimum integer/fraction widths.
 
 ## OCP25-J08-060
 
-**Correct answer: B — 12**
+**Correct answer: A, C — The output is 12.; A valid numeric prefix can be parsed.**
 
-**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L3 · **Reference:** java.time.format, java.text
+**Topic:** DateTimeFormatter and NumberFormat · **Difficulty:** L4 · **Reference:** java.time.format, java.text
 
 ### Explanation (English)
-NumberFormat.parse(String) may parse a prefix and leave trailing text; it does not require full consumption.
+NumberFormat.parse(String) may stop after a valid prefix. main declares Exception, so checked parsing failures are covered. Use ParsePosition to verify full input consumption.
 
 ### Пояснение (Русский)
-NumberFormat.parse(String) может разобрать префикс, оставив хвост; полное потребление не требуется.
+NumberFormat.parse(String) может остановиться после допустимого префикса. main объявляет Exception и покрывает checked ошибки. Для полного потребления проверяйте ParsePosition.
 
 **Verification expectation:** "12"; normal completion.
 
@@ -1108,14 +1108,14 @@ getString приводит сохранённый объект к String; Intege
 
 ## OCP25-J08-070
 
-**Correct answer: B — CP**
+**Correct answer: B, D — The output is CP.; The parent can supply a key absent from the child.**
 
-**Topic:** Locale and ResourceBundle · **Difficulty:** L3 · **Reference:** java.util Locale, ResourceBundle
+**Topic:** Locale and ResourceBundle · **Difficulty:** L4 · **Reference:** java.util Locale, ResourceBundle
 
 ### Explanation (English)
-Local keys override parent lookup; a missing local key falls back to the parent bundle.
+The child resolves child=C locally; base is absent locally and resolves to P via the parent. MissingResourceException occurs only if the key is absent throughout the lookup chain.
 
 ### Пояснение (Русский)
-Локальные ключи имеют приоритет; отсутствующий локальный ключ ищется в родительском bundle.
+Дочерний bundle разрешает child=C локально; base отсутствует локально и берётся из родителя как P. MissingResourceException возникает, только если ключ отсутствует во всей цепочке.
 
 **Verification expectation:** "CP"; normal completion.

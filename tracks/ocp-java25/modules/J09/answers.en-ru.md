@@ -52,15 +52,15 @@ A Thread instance can be started only once, even after termination.
 
 ## OCP25-J09-004
 
-**Correct answer: D — false**
+**Correct answer: B, D — The output is false.; Calling run directly here executes on the caller thread.**
 
-**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L3 · **Reference:** Thread, Runnable, Callable; JLS 17
+**Topic:** Thread lifecycle, Runnable, Callable · **Difficulty:** L4 · **Reference:** Thread, Runnable, Callable; JLS 17
 
 ### Explanation (English)
-Calling run directly on a platform Thread executes in the calling thread (main), not worker.
+Direct run of this platform Thread invokes the task in main. The name worker belongs to the unstarted thread object, not the executing caller. start is needed to launch a new thread.
 
 ### Пояснение (Русский)
-Прямой run платформенного Thread выполняется вызывающим потоком main, не worker.
+Прямой run этого platform Thread выполняет задачу в main. Имя worker принадлежит незапущенному объекту потока, не вызывающему. Для запуска отдельного потока нужен start.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -292,15 +292,15 @@ The Runnable-plus-result overload supplies the specified result on success.
 
 ## OCP25-J09-019
 
-**Correct answer: D — IOException**
+**Correct answer: B, D, E — The task may throw a checked IOException.; Future.get wraps the failure in ExecutionException.; The printed cause class is IOException.**
 
 **Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
 
 ### Explanation (English)
-Future.get wraps a task failure in ExecutionException; its cause is the original IOException.
+The value-returning task is a Callable, which may throw checked exceptions. Future.get exposes failure via ExecutionException and getCause returns the original IOException.
 
 ### Пояснение (Русский)
-Future.get оборачивает сбой задачи в ExecutionException; cause — исходное IOException.
+Задача выбирается как Callable, допускающий checked exceptions. Future.get сообщает сбой через ExecutionException, getCause возвращает исходное IOException.
 
 **Verification expectation:** "IOException"; normal completion.
 
@@ -372,15 +372,15 @@ A cancelled Future throws CancellationException from get.
 
 ## OCP25-J09-024
 
-**Correct answer: C — TimeoutException**
+**Correct answer: B, E — TimeoutException is thrown.; The unstarted FutureTask has no completed result.**
 
 **Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
 
 ### Explanation (English)
-The unstarted task has no result; timed get with zero waiting time times out.
+Timed get waits at most the requested time; no task has been run. Timeout does not imply cancellation, and get does not start a FutureTask.
 
 ### Пояснение (Русский)
-Незапущенная задача не имеет результата; timed get с нулевым ожиданием даёт timeout.
+Timed get ждёт не дольше заданного времени; задача не запущена. Timeout не означает отмену, get не запускает FutureTask.
 
 **Verification expectation:** "" then TimeoutException.
 
@@ -452,15 +452,15 @@ Executor отклоняет новые задачи после shutdown.
 
 ## OCP25-J09-029
 
-**Correct answer: C — 1**
+**Correct answer: B, D — The output is 1.; Normal close waits for submitted tasks to terminate.**
 
 **Topic:** ExecutorService and Future · **Difficulty:** L4 · **Reference:** ExecutorService, Executors, Future, FutureTask
 
 ### Explanation (English)
-ExecutorService.close waits for task completion in normal non-interrupted execution.
+ExecutorService is AutoCloseable; close waits for completion in normal uninterrupted use. Atomic increment completes before the read after close; output 1.
 
 ### Пояснение (Русский)
-ExecutorService.close ожидает завершения задач при нормальном непрерванном выполнении.
+ExecutorService реализует AutoCloseable; close ждёт завершения при нормальном непрерванном выполнении. Атомарный инкремент завершается до чтения после close; вывод 1.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -612,15 +612,15 @@ Thread.sleep не освобождает мониторы текущего по�
 
 ## OCP25-J09-039
 
-**Correct answer: C — true**
+**Correct answer: A, C, D — The output is true.; wait releases the target monitor during waiting.; The monitor is reacquired before normal return.**
 
 **Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
 
 ### Explanation (English)
-wait releases the target monitor while waiting and reacquires it before returning normally.
+wait releases the target monitor and reacquires it before normal return, including a spurious wakeup. sleep does not release monitors. The current thread owns l at print.
 
 ### Пояснение (Русский)
-wait освобождает целевой монитор во время ожидания и повторно захватывает до нормального возврата.
+wait освобождает целевой монитор и захватывает его перед нормальным возвратом, включая ложное пробуждение. sleep мониторы не освобождает. При print текущий поток владеет l.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -756,15 +756,15 @@ CAS не обновляет значение при несовпадении о�
 
 ## OCP25-J09-048
 
-**Correct answer: A — 200**
+**Correct answer: A, C, E — Both joins complete before the final read.; The output is 200.; Each incrementAndGet is atomic.**
 
 **Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
 
 ### Explanation (English)
-Each increment is atomic; joins ensure both tasks have completed.
+AtomicInteger increments are atomic, so all 200 updates contribute; joins wait and establish visibility. No additional lock is needed for individual increment operations.
 
 ### Пояснение (Русский)
-Каждый инкремент атомарен; join гарантирует завершение обеих задач.
+Инкременты AtomicInteger атомарны, все 200 обновлений учитываются; join ждёт и устанавливает видимость. Для отдельных инкрементов дополнительный lock не нужен.
 
 **Verification expectation:** "200"; normal completion.
 
@@ -900,15 +900,15 @@ Conditional replace fails because expected value 2 does not match 1.
 
 ## OCP25-J09-057
 
-**Correct answer: D — [1, 2]**
+**Correct answer: A, D — The iterator observes a creation-time snapshot.; The output is [1, 2].**
 
 **Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
 
 ### Explanation (English)
-CopyOnWriteArrayList iterator sees its creation-time snapshot, not later additions.
+CopyOnWriteArrayList iterators use a snapshot and do not reflect later changes. Their mutation operations are unsupported. The source list contains 3 but the iterator does not.
 
 ### Пояснение (Русский)
-Итератор CopyOnWriteArrayList видит снимок на момент создания, не поздние добавления.
+Итераторы CopyOnWriteArrayList используют снимок и не отражают поздние изменения. Их мутации не поддерживаются. Исходный список содержит 3, итератор — нет.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -1092,15 +1092,15 @@ startVirtualThread запускает виртуальный поток; зад�
 
 ## OCP25-J09-069
 
-**Correct answer: A — true**
+**Correct answer: B, E — The virtual thread is a daemon.; The rule applies even before start.**
 
 **Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
 
 ### Explanation (English)
-Virtual threads are always daemon threads.
+Virtual threads are always daemon, independent of carrier or lifecycle state. setDaemon(false) is prohibited. Platform threads have different rules.
 
 ### Пояснение (Русский)
-Виртуальные потоки всегда daemon.
+Виртуальные потоки всегда daemon, независимо от carrier и состояния жизненного цикла. setDaemon(false) запрещён. У platform threads другие правила.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1252,15 +1252,15 @@ The single-start lifecycle rule applies to virtual threads too.
 
 ## OCP25-J09-079
 
-**Correct answer: A — A**
+**Correct answer: B, D — The output is A.; The binding is accessible inside the run scope.**
 
 **Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
 
 ### Explanation (English)
-ScopedValue is final in Java 25 (JEP 506); the binding is available inside its dynamic scope.
+ScopedValue is standard in Java 25. The binding is available in its dynamic extent and is removed on exit. Java 21 offered it only as preview.
 
 ### Пояснение (Русский)
-ScopedValue стабилен в Java 25 (JEP 506); привязка доступна внутри динамической области.
+ScopedValue стандартен в Java 25. Привязка доступна в динамической области и снимается при выходе. В Java 21 это только preview.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1284,15 +1284,15 @@ Scoped binding заканчивается при выходе из run; снар
 
 ## OCP25-J09-081
 
-**Correct answer: B — 7**
+**Correct answer: B, E — The worker's actions happen-before successful join return.; The output is 7.**
 
 **Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
 
 ### Explanation (English)
-All actions in the terminated thread happen-before successful join return; x=7 is visible.
+The worker's write happens-before successful join return under JLS 17.4.5. With no other writes, the read sees 7. No volatile is necessary for this publication pattern.
 
 ### Пояснение (Русский)
-Все действия завершённого потока happen-before возврата успешного join; x=7 видимо.
+Запись worker happens-before успешного возврата join согласно JLS 17.4.5. При отсутствии других записей чтение видит 7. Volatile для такой публикации не требуется.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -1332,15 +1332,15 @@ Task actions happen-before actions after successful Future.get in another thread
 
 ## OCP25-J09-084
 
-**Correct answer: D — 6**
+**Correct answer: B, D — The output is 6.; The write before countDown is visible after successful await.**
 
 **Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
 
 ### Explanation (English)
-Actions before countDown happen-before actions after a successful await.
+The latch establishes a happens-before edge for actions before countDown to actions after await; join also provides publication here. await alone need not wait for thread termination.
 
 ### Пояснение (Русский)
-Действия до countDown happen-before действиям после успешного await.
+Latch устанавливает happens-before для действий до countDown и после await; join здесь также публикует результат. Один await не обязан ждать завершения потока.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1428,14 +1428,14 @@ join выбрасывает непроверяемое CompletionException пр�
 
 ## OCP25-J09-090
 
-**Correct answer: A — true**
+**Correct answer: A, C, D — The printed invariant is true.; Lost updates are possible.; A final value of 200 is possible but not guaranteed.**
 
 **Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
 
 ### Explanation (English)
-The invariant is positive and at most 200 after two finite loops, but volatile n++ is not atomic. Lost updates are possible; exact 200 is not guaranteed.
+Each volatile read/write is ordered, but n++ combines a read, addition and write. Interleavings can overwrite increments; sequential execution can produce 200. The test asserts a bound, not a precise racy result.
 
 ### Пояснение (Русский)
-Инвариант — положительное значение не более 200 после двух конечных циклов, но volatile n++ не атомарен. Возможны потерянные обновления; ровно 200 не гарантировано.
+Отдельные volatile read/write упорядочены, но n++ объединяет чтение, сложение и запись. Чередования могут терять обновления; последовательное выполнение даёт 200. Тест проверяет границу, не точный результат гонки.
 
 **Verification expectation:** "true"; normal completion.

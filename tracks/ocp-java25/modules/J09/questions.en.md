@@ -1,6 +1,6 @@
 # J09 — 90 English questions
 
-Java 25 standard mode; select one. Output means stdout. Assume no external interruption or resource exhaustion. Distinguish observations from guaranteed behavior.
+Java 25 standard mode; 78 single-answer and 12 multi-select; follow each instruction. Output means stdout. Assume no external interruption or resource exhaustion. Distinguish observations from guaranteed behavior.
 
 ## OCP25-J09-001
 
@@ -76,7 +76,7 @@ Thread t=new Thread(()->{});t.start();t.join();t.start();
 
 ## OCP25-J09-004
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -91,10 +91,11 @@ Thread t=new Thread(()->System.out.print(Thread.currentThread().getName().equals
 }
 ```
 
-- A. `true`
-- B. `Compilation fails`
-- C. `IllegalThreadStateException`
-- D. `false`
+- A. `The code fails compilation.`
+- B. `The output is false.`
+- C. `The output is true.`
+- D. `Calling run directly here executes on the caller thread.`
+- E. `A separate thread is started by run().`
 
 ---
 
@@ -436,7 +437,7 @@ try(var e=Executors.newSingleThreadExecutor()){Future<String> f=e.submit(()->{},
 
 ## OCP25-J09-019
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -451,10 +452,11 @@ try(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{throw new IOE
 }
 ```
 
-- A. `ExecutionException`
-- B. `InterruptedException`
-- C. `Compilation fails`
-- D. `IOException`
+- A. `The task failure is silently ignored.`
+- B. `The task may throw a checked IOException.`
+- C. `Future.get directly throws the original IOException.`
+- D. `Future.get wraps the failure in ExecutionException.`
+- E. `The printed cause class is IOException.`
 
 ---
 
@@ -556,7 +558,7 @@ FutureTask<Integer> f=new FutureTask<>(()->1);f.cancel(false);f.get();
 
 ## OCP25-J09-024
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -571,10 +573,11 @@ FutureTask<Integer> f=new FutureTask<>(()->1);f.get(0,TimeUnit.MILLISECONDS);
 }
 ```
 
-- A. `ExecutionException`
-- B. `1`
-- C. `TimeoutException`
-- D. `CancellationException`
+- A. `get returns null.`
+- B. `TimeoutException is thrown.`
+- C. `The timeout cancels the Future automatically.`
+- D. `The task runs because get starts it.`
+- E. `The unstarted FutureTask has no completed result.`
 
 ---
 
@@ -676,7 +679,7 @@ try(var e=Executors.newSingleThreadExecutor()){e.shutdown();e.submit(()->1);}
 
 ## OCP25-J09-029
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -691,10 +694,11 @@ var a=new AtomicInteger();try(var e=Executors.newSingleThreadExecutor()){e.submi
 }
 ```
 
-- A. `Compilation fails`
-- B. `InterruptedException`
-- C. `1`
-- D. `0`
+- A. `The source fails because executors are not AutoCloseable.`
+- B. `The output is 1.`
+- C. `ExecutorService.close merely initiates shutdown and never waits.`
+- D. `Normal close waits for submitted tasks to terminate.`
+- E. `The output is necessarily 0.`
 
 ---
 
@@ -916,7 +920,7 @@ Object l=new Object();synchronized(l){Thread.sleep(1);System.out.print(Thread.ho
 
 ## OCP25-J09-039
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -931,10 +935,11 @@ Object l=new Object();synchronized(l){l.wait(1);System.out.print(Thread.holdsLoc
 }
 ```
 
-- A. `IllegalMonitorStateException`
-- B. `Compilation fails`
-- C. `true`
-- D. `false`
+- A. `The output is true.`
+- B. `wait retains the target monitor throughout waiting.`
+- C. `wait releases the target monitor during waiting.`
+- D. `The monitor is reacquired before normal return.`
+- E. `sleep also releases all owned monitors.`
 
 ---
 
@@ -1132,7 +1137,7 @@ var a=new AtomicInteger(2);System.out.print(a.compareAndSet(3,5)+":"+a.get());
 
 ## OCP25-J09-048
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -1147,10 +1152,11 @@ var a=new AtomicInteger();Runnable r=()->{for(int i=0;i<100;i++)a.incrementAndGe
 }
 ```
 
-- A. `200`
-- B. `100`
-- C. `199`
-- D. `An arbitrary int`
+- A. `Both joins complete before the final read.`
+- B. `AtomicInteger requires an additional synchronized block for this operation.`
+- C. `The output is 200.`
+- D. `A lost increment is allowed here.`
+- E. `Each incrementAndGet is atomic.`
 
 ---
 
@@ -1349,7 +1355,7 @@ var m=new ConcurrentHashMap<String,Integer>();m.put("x",1);System.out.print(m.re
 
 ## OCP25-J09-057
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -1364,10 +1370,11 @@ var a=new CopyOnWriteArrayList<>(List.of(1,2));var it=a.iterator();a.add(3);var 
 }
 ```
 
-- A. `[1, 2, 3]`
-- B. `ConcurrentModificationException`
-- C. `Compilation fails`
-- D. `[1, 2]`
+- A. `The iterator observes a creation-time snapshot.`
+- B. `A ConcurrentModificationException is required.`
+- C. `The iterator can remove elements from the backing list.`
+- D. `The output is [1, 2].`
+- E. `The iterator must see 3.`
 
 ---
 
@@ -1637,7 +1644,7 @@ var t=Thread.startVirtualThread(()->System.out.print(Thread.currentThread().isVi
 
 ## OCP25-J09-069
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -1652,10 +1659,11 @@ var t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isDaemon());
 }
 ```
 
-- A. `true`
-- B. `false`
-- C. `Compilation fails`
-- D. `IllegalThreadStateException`
+- A. `The source fails compilation.`
+- B. `The virtual thread is a daemon.`
+- C. `It can be converted to non-daemon before start.`
+- D. `Its daemon status depends on the carrier.`
+- E. `The rule applies even before start.`
 
 ---
 
@@ -1877,7 +1885,7 @@ var t=Thread.ofVirtual().unstarted(()->{});t.start();t.join();t.start();
 
 ## OCP25-J09-079
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -1893,10 +1901,11 @@ ScopedValue.where(KEY,"A").run(()->System.out.print(KEY.get()));
 }
 ```
 
-- A. `A`
-- B. `null`
-- C. `Compilation fails`
-- D. `NoSuchElementException`
+- A. `Java 25 requires preview for ScopedValue.`
+- B. `The output is A.`
+- C. `ScopedValue is final in standard Java 21.`
+- D. `The binding is accessible inside the run scope.`
+- E. `The binding persists after the scope exits.`
 
 ---
 
@@ -1927,7 +1936,7 @@ ScopedValue.where(KEY,"A").run(()->{});System.out.print(KEY.isBound());
 
 ## OCP25-J09-081
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -1943,10 +1952,11 @@ Thread t=new Thread(()->x=7);t.start();t.join();System.out.print(x);
 }
 ```
 
-- A. `Compilation fails`
-- B. `7`
-- C. `0`
-- D. `Either 0 or 7 is equally permitted after join`
+- A. `volatile is required to guarantee visibility after join.`
+- B. `The worker's actions happen-before successful join return.`
+- C. `join changes the worker's assignment into an atomic increment.`
+- D. `The output may be 0 after successful join.`
+- E. `The output is 7.`
 
 ---
 
@@ -2002,7 +2012,7 @@ try(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{x=4;});f.get(
 
 ## OCP25-J09-084
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -2018,10 +2028,11 @@ var l=new CountDownLatch(1);Thread t=new Thread(()->{x=6;l.countDown();});t.star
 }
 ```
 
-- A. `0`
-- B. `An arbitrary value`
-- C. `Compilation fails`
-- D. `6`
+- A. `The code needs volatile to publish x.`
+- B. `The output is 6.`
+- C. `await always waits for the entire worker to terminate.`
+- D. `The write before countDown is visible after successful await.`
+- E. `A CountDownLatch can be reset with countDown.`
 
 ---
 
@@ -2147,7 +2158,7 @@ var f=CompletableFuture.<Integer>failedFuture(new IOException("I"));try{f.join()
 
 ## OCP25-J09-090
 
-What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.
 
 ```java
 import java.io.*;
@@ -2163,7 +2174,8 @@ Runnable r=()->{for(int i=0;i<100;i++)n++;};Thread a=new Thread(r),b=new Thread(
 }
 ```
 
-- A. `true`
-- B. `false`
-- C. `Compilation fails`
-- D. `Deadlock guaranteed`
+- A. `The printed invariant is true.`
+- B. `volatile makes n++ atomic.`
+- C. `Lost updates are possible.`
+- D. `A final value of 200 is possible but not guaranteed.`
+- E. `The only legal final value is 100.`

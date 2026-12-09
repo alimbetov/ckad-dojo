@@ -1,6 +1,6 @@
 # J07 — 70 English questions
 
-Independent classes; Java 25 standard mode; select one. Output means stdout and exceptions are uncaught unless caught by code.
+Independent classes; Java 25 standard mode; 62 single-answer and 8 multi-select; follow each instruction. Output means stdout and exceptions are uncaught unless caught by code.
 
 ## OCP25-J07-001
 
@@ -328,7 +328,7 @@ try{throw new IllegalArgumentException();}catch(RuntimeException e){System.out.p
 
 ## OCP25-J07-017
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.io.*;
@@ -340,10 +340,11 @@ try{throw new IllegalArgumentException();}catch(Exception e){System.out.print("E
 }
 ```
 
-- A. `NullPointerException`
-- B. `Compilation fails`
-- C. `No output; normal completion`
-- D. `IllegalStateException`
+- A. `The first catch covers RuntimeException.`
+- B. `Both catches execute.`
+- C. `The code throws an uncaught RuntimeException.`
+- D. `The source fails compilation.`
+- E. `The second catch executes first.`
 
 ---
 
@@ -450,7 +451,7 @@ try{throw new IOException();}catch(IOException|RuntimeException e){System.out.pr
 
 ## OCP25-J07-023
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.io.*;
@@ -461,10 +462,11 @@ try{throw new IOException();}catch(IOException|Exception e){System.out.print("M"
 }
 ```
 
-- A. `IllegalStateException`
-- B. `NullPointerException`
-- C. `Compilation fails`
-- D. `No output; normal completion`
+- A. `IOException is a subtype of Exception.`
+- B. `The compiler resolves the conflict at runtime.`
+- C. `The source fails compilation.`
+- D. `The output is M.`
+- E. `Both alternatives must be checked exceptions.`
 
 ---
 
@@ -570,7 +572,7 @@ try{throw new IllegalStateException();}catch(RuntimeException e){System.out.prin
 
 ## OCP25-J07-029
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.io.*;
@@ -582,10 +584,11 @@ System.out.print(f());
 }
 ```
 
-- A. `IllegalStateException`
-- B. `2F`
-- C. `2`
-- D. `Compilation fails`
+- A. `Both values are returned.`
+- B. `The method returns 1.`
+- C. `The method returns 2.`
+- D. `Abrupt completion of finally replaces the earlier return.`
+- E. `The source fails compilation.`
 
 ---
 
@@ -777,7 +780,7 @@ try(R a=new R("A",true)){System.out.print("T");}catch(Exception e){System.out.pr
 
 ## OCP25-J07-039
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 import java.io.*;
@@ -789,16 +792,17 @@ try(R a=new R("A",true)){throw new IllegalStateException("T");}catch(Exception e
 }
 ```
 
-- A. `IllegalStateException`
-- B. `A:TA`
-- C. `AT:A`
-- D. `Compilation fails`
+- A. `The body exception is lost automatically.`
+- B. `The output is AT:A.`
+- C. `The close failure is primary.`
+- D. `T is the primary exception.`
+- E. `A is suppressed on the primary exception.`
 
 ---
 
 ## OCP25-J07-040
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 import java.io.*;
@@ -810,10 +814,11 @@ try(R a=new R("A",true);R b=new R("B",true)){throw new IllegalStateException("T"
 }
 ```
 
-- A. `IllegalStateException`
-- B. `AB:TAB`
-- C. `BAT:BA`
-- D. `Compilation fails`
+- A. `The resources close A then B.`
+- B. `The resources close B then A.`
+- C. `The primary exception is T.`
+- D. `The suppressed list is ordered A then B.`
+- E. `The suppressed list is ordered B then A.`
 
 ---
 
@@ -1051,7 +1056,7 @@ try(R a=new R("A",false);R b=fail()){}catch(Exception e){System.out.print(e.getM
 
 ## OCP25-J07-052
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 import java.io.*;
@@ -1064,10 +1069,11 @@ try(R a=new R("A",true);R b=fail()){}catch(Exception e){System.out.print(e.getMe
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `A:XA`
-- D. `AX:A`
+- A. `The failed resource B is closed.`
+- B. `A's close failure is suppressed.`
+- C. `The try body executes.`
+- D. `The primary failure is X.`
+- E. `Previously initialized A is closed.`
 
 ---
 
@@ -1137,7 +1143,7 @@ try(S s=new S()){}catch(IOException e){System.out.print(e.getMessage());}
 
 ## OCP25-J07-056
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.io.*;
@@ -1149,10 +1155,11 @@ try(AutoCloseable s=new S()){}
 }
 ```
 
-- A. `IllegalStateException`
-- B. `NullPointerException`
-- C. `Compilation fails`
-- D. `No output; normal completion`
+- A. `The actual implementation removes all checked-exception obligations.`
+- B. `The declared AutoCloseable.close may throw Exception.`
+- C. `A runtime failure must occur.`
+- D. `The resource type is inferred from the runtime instance.`
+- E. `The source fails compilation.`
 
 ---
 
@@ -1365,7 +1372,7 @@ var e=new X();e.addSuppressed(new IOException());System.out.print(e.getSuppresse
 
 ## OCP25-J07-067
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.io.*;
@@ -1377,10 +1384,11 @@ try{f();}catch(IOException e){System.out.print("I");}
 }
 ```
 
-- A. `Compilation fails`
-- B. `IllegalStateException`
-- C. `IF`
-- D. `I`
+- A. `The catch parameter must explicitly be final.`
+- B. `Precise rethrow permits the IOException declaration here.`
+- C. `The method must declare Throwable.`
+- D. `The source fails because catch uses Exception.`
+- E. `The source compiles.`
 
 ---
 

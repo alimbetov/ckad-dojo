@@ -292,17 +292,15 @@ Catch надтипа сопоставляется с выброшенным по
 
 ## OCP25-J07-017
 
-**Correct answer: B — Compilation fails**
+**Correct answer: A, D — The first catch covers RuntimeException.; The source fails compilation.**
 
 **Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
 
 ### Explanation (English)
-A preceding Exception catch already covers RuntimeException; the later catch is unreachable.
-Runtime alternatives cannot occur because the source is rejected.
+Exception covers RuntimeException; the later handler is unreachable. No runtime outcome is possible. Subtype catches must precede supertype catches.
 
 ### Пояснение (Русский)
-Предыдущий catch Exception покрывает RuntimeException; следующий недостижим.
-Варианты выполнения невозможны: исходник отклонён.
+Exception покрывает RuntimeException; следующий обработчик недостижим. Runtime-результата нет. Catch подтипа должен предшествовать catch надтипа.
 
 **Verification expectation:** Compilation failure.
 
@@ -400,17 +398,15 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 ## OCP25-J07-023
 
-**Correct answer: C — Compilation fails**
+**Correct answer: A, C — IOException is a subtype of Exception.; The source fails compilation.**
 
 **Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
 
 ### Explanation (English)
-Multi-catch alternatives cannot be in a subtype relationship.
-Runtime alternatives cannot occur because the source is rejected.
+Multi-catch alternatives cannot be related by subtyping. IOException is covered by Exception; unrelated checked and unchecked alternatives can coexist. This is a compile-time error.
 
 ### Пояснение (Русский)
-Альтернативы multi-catch не могут быть подтипами друг друга.
-Варианты выполнения невозможны: исходник отклонён.
+Альтернативы multi-catch не могут быть подтипами друг друга. IOException покрыто Exception; несвязанные checked и unchecked альтернативы допустимы. Это ошибка компиляции.
 
 **Verification expectation:** Compilation failure.
 
@@ -508,17 +504,15 @@ Catch обрабатывает исключение до finally.
 
 ## OCP25-J07-029
 
-**Correct answer: C — 2**
+**Correct answer: C, D — The method returns 2.; Abrupt completion of finally replaces the earlier return.**
 
 **Topic:** Try, catch, finally, multi-catch · **Difficulty:** L4 · **Reference:** JLS 14.20,11.2.3
 
 ### Explanation (English)
-An abrupt return from finally replaces the earlier return.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The try evaluates return 1; finally completes abruptly with return 2, replacing it. A return in finally is legal but bad practice.
 
 ### Пояснение (Русский)
-Return из finally заменяет предыдущий return.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Try вычисляет return 1; finally аварийно завершается return 2, заменяя его. Return в finally допустим, но является плохой практикой.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -688,17 +682,15 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 ## OCP25-J07-039
 
-**Correct answer: C — AT:A**
+**Correct answer: B, D, E — The output is AT:A.; T is the primary exception.; A is suppressed on the primary exception.**
 
 **Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
 
 ### Explanation (English)
-Body exception T remains primary; close exception A is suppressed.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The body throws T. Closing prints A and throws a separate exception A. T remains primary, A is attached as suppressed, not as cause.
 
 ### Пояснение (Русский)
-Исключение тела T остаётся основным; исключение close A подавлено.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Тело выбрасывает T. Close печатает A и выбрасывает отдельное A. T остаётся основным, A прикрепляется как suppressed, не cause.
 
 **Verification expectation:** "AT:A"; normal completion.
 
@@ -706,17 +698,15 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 ## OCP25-J07-040
 
-**Correct answer: C — BAT:BA**
+**Correct answer: B, C, E — The resources close B then A.; The primary exception is T.; The suppressed list is ordered B then A.**
 
 **Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
 
 ### Explanation (English)
-Both close failures are suppressed on T in reverse close order B,A.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+Resources initialize left to right and close right to left. The body failure T is primary. B then A are suppressed in that order, so the output is BAT:BA.
 
 ### Пояснение (Русский)
-Оба сбоя close подавлены на T в обратном порядке B,A.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Ресурсы создаются слева направо и закрываются справа налево. Сбой тела T основной. B, затем A добавляются в suppressed именно в этом порядке; вывод BAT:BA.
 
 **Verification expectation:** "BAT:BA"; normal completion.
 
@@ -922,17 +912,15 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 ## OCP25-J07-052
 
-**Correct answer: D — AX:A**
+**Correct answer: B, D, E — A's close failure is suppressed.; The primary failure is X.; Previously initialized A is closed.**
 
 **Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
 
 ### Explanation (English)
-Initialization failure X is primary; earlier resource's close failure A is suppressed.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The second initializer throws X, so B never becomes an established resource and the body is skipped. A closes and its failure is suppressed on X; output AX:A.
 
 ### Пояснение (Русский)
-Сбой инициализации X основной; сбой close ранее созданного A подавлен.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Второй инициализатор выбрасывает X, B не создан, тело пропущено. A закрывается, его сбой подавлен на X; вывод AX:A.
 
 **Verification expectation:** "AX:A"; normal completion.
 
@@ -994,17 +982,15 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 ## OCP25-J07-056
 
-**Correct answer: C — Compilation fails**
+**Correct answer: B, E — The declared AutoCloseable.close may throw Exception.; The source fails compilation.**
 
 **Topic:** Try-with-resources, suppressed exceptions · **Difficulty:** L4 · **Reference:** JLS 14.20.3; AutoCloseable, Throwable API
 
 ### Explanation (English)
-The resource's declared AutoCloseable type has close() throws Exception, even if the implementation narrows it.
-Runtime alternatives cannot occur because the source is rejected.
+AutoCloseable.close declares Exception. The method neither catches nor declares it, even though S.close has no throws. Checked exception analysis uses the declared resource type.
 
 ### Пояснение (Русский)
-Объявленный AutoCloseable имеет close() throws Exception, хотя реализация сужает throws.
-Варианты выполнения невозможны: исходник отклонён.
+AutoCloseable.close объявляет Exception. Метод не ловит и не объявляет его, хотя S.close без throws. Анализ checked exception использует объявленный тип ресурса.
 
 **Verification expectation:** Compilation failure.
 
@@ -1192,17 +1178,15 @@ Trace the selected handler, normal/abrupt completion and any close/finally actio
 
 ## OCP25-J07-067
 
-**Correct answer: D — I**
+**Correct answer: B, E — Precise rethrow permits the IOException declaration here.; The source compiles.**
 
 **Topic:** Combined traps · **Difficulty:** L5 · **Reference:** JLS 11.2,14.20.3; Throwable API
 
 ### Explanation (English)
-Precise rethrow infers IOException from the try when the catch parameter is not reassigned.
-Trace the selected handler, normal/abrupt completion and any close/finally actions before selecting an output.
+The catch parameter is effectively final and try can throw IOException. Precise rethrow narrows checked exception analysis to this type; explicit final is unnecessary.
 
 ### Пояснение (Русский)
-Precise rethrow выводит IOException из try, если параметр catch не переприсваивается.
-Проследите выбранный обработчик, нормальное/аварийное завершение и действия close/finally до выбора вывода.
+Параметр catch effectively final, try может выбросить IOException. Precise rethrow сужает анализ checked exceptions до этого типа; явный final не нужен.
 
 **Verification expectation:** "I"; normal completion.
 

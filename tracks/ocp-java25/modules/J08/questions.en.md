@@ -1,6 +1,6 @@
 # J08 — 70 English questions
 
-Java 25 standard mode; select one. Output means stdout. Uncaught exception answers identify the actual exception type.
+Java 25 standard mode; 62 single-answer and 8 multi-select; follow each instruction. Output means stdout. Uncaught exception answers identify the actual exception type.
 
 ## OCP25-J08-001
 
@@ -52,7 +52,7 @@ System.out.print(LocalDate.of(2023,1,31).plusMonths(1));
 
 ## OCP25-J08-003
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.time.*;
@@ -67,10 +67,11 @@ System.out.print(LocalDate.of(2024,1,31).plusMonths(1).plusMonths(1));
 }
 ```
 
-- A. `2024-03-31`
-- B. `2024-03-28`
-- C. `DateTimeException`
-- D. `2024-03-29`
+- A. `LocalDate mutates in place.`
+- B. `Chained and single two-month additions always agree.`
+- C. `The output is 2024-03-29.`
+- D. `The output is 2024-03-31.`
+- E. `The first plusMonths clamps to February 29.`
 
 ---
 
@@ -628,7 +629,7 @@ System.out.print(Instant.ofEpochMilli(-1).getEpochSecond());
 
 ## OCP25-J08-027
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.time.*;
@@ -643,10 +644,11 @@ System.out.print(LocalDate.of(2024,1,1).plus(Duration.ofDays(1)));
 }
 ```
 
-- A. `DateTimeException`
-- B. `UnsupportedTemporalTypeException`
-- C. `2024-01-02`
-- D. `Compilation fails`
+- A. `UnsupportedTemporalTypeException is thrown.`
+- B. `LocalDate supports seconds.`
+- C. `The result is 2024-01-02.`
+- D. `The code compiles.`
+- E. `Duration is converted to Period automatically.`
 
 ---
 
@@ -724,7 +726,7 @@ System.out.print(Instant.EPOCH.plus(Period.ofMonths(1)));
 
 ## OCP25-J08-031
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.time.*;
@@ -739,10 +741,11 @@ var z=ZonedDateTime.of(2024,3,10,2,30,0,0,ZoneId.of("America/New_York"));System.
 }
 ```
 
-- A. `03:30`
-- B. `02:30`
-- C. `01:30`
-- D. `DateTimeException`
+- A. `The output is 03:30.`
+- B. `The supplied local time lies in a DST gap.`
+- C. `Two offsets are valid at 02:30.`
+- D. `Construction always rejects nonexistent local times.`
+- E. `The local time remains 02:30.`
 
 ---
 
@@ -796,7 +799,7 @@ var z=ZonedDateTime.of(2024,11,3,1,30,0,0,ZoneId.of("America/New_York"));System.
 
 ## OCP25-J08-034
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which three statements are correct about the code? (Choose three.)
 
 ```java
 import java.time.*;
@@ -811,10 +814,11 @@ var z=ZonedDateTime.of(2024,3,9,12,0,0,0,ZoneId.of("America/New_York"));System.o
 }
 ```
 
-- A. `13:00:12:00`
-- B. `11:00:12:00`
-- C. `12:00:13:00`
-- D. `12:00:12:00`
+- A. `A calendar day and 24 elapsed hours differ here.`
+- B. `plusDays(1) preserves local noon.`
+- C. `plusHours(24) also preserves local noon.`
+- D. `The two resulting instants are equal.`
+- E. `plusHours(24) reaches 13:00 local time.`
 
 ---
 
@@ -940,7 +944,7 @@ var z=ZonedDateTime.of(2024,1,1,12,0,0,0,ZoneOffset.UTC);System.out.print(z.with
 
 ## OCP25-J08-040
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.time.*;
@@ -955,10 +959,11 @@ var a=OffsetDateTime.parse("2024-01-01T12:00+02:00");var b=OffsetDateTime.parse(
 }
 ```
 
-- A. `false:false`
-- B. `false:true`
-- C. `true:false`
-- D. `true:true`
+- A. `isEqual returns true.`
+- B. `equals returns true.`
+- C. `Both values denote the same instant.`
+- D. `The offsets are identical.`
+- E. `OffsetDateTime.equals compares only timeline position.`
 
 ---
 
@@ -1180,7 +1185,7 @@ var f=DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.
 
 ## OCP25-J08-050
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.time.*;
@@ -1195,10 +1200,11 @@ var f=DateTimeFormatter.ofPattern("yyyy-MM-dd").withResolverStyle(ResolverStyle.
 }
 ```
 
-- A. `No output`
-- B. `Compilation fails`
-- C. `DateTimeParseException`
-- D. `2024-02-29`
+- A. `The parsed result is 2024-02-29.`
+- B. `DateTimeParseException is thrown.`
+- C. `yyyy represents year-of-era.`
+- D. `STRICT always supplies an era automatically.`
+- E. `uuuu is identical to yyyy in every resolver style.`
 
 ---
 
@@ -1420,7 +1426,7 @@ var f=new DecimalFormat("000.00",DecimalFormatSymbols.getInstance(Locale.US));Sy
 
 ## OCP25-J08-060
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.time.*;
@@ -1435,10 +1441,11 @@ var f=NumberFormat.getNumberInstance(Locale.US);System.out.print(f.parse("12abc"
 }
 ```
 
-- A. `Compilation fails`
-- B. `12`
-- C. `ParseException`
-- D. `0`
+- A. `The output is 12.`
+- B. `parse(String) must consume all characters.`
+- C. `A valid numeric prefix can be parsed.`
+- D. `Trailing letters always force ParseException.`
+- E. `The code fails compilation because parse is checked.`
 
 ---
 
@@ -1660,7 +1667,7 @@ ResourceBundle b=new ListResourceBundle(){protected Object[][] getContents(){ret
 
 ## OCP25-J08-070
 
-What is the result of compiling and executing the following complete class? (Select one.)
+Which two statements are correct about the code? (Choose two.)
 
 ```java
 import java.time.*;
@@ -1676,7 +1683,8 @@ ResourceBundle p=new ListResourceBundle(){protected Object[][] getContents(){ret
 }
 ```
 
-- A. `MissingResourceException`
-- B. `CP`
-- C. `C`
-- D. `null`
+- A. `The parent bundle is ignored.`
+- B. `The output is CP.`
+- C. `A missing local key always throws immediately.`
+- D. `The parent can supply a key absent from the child.`
+- E. `The child inherits only the parent's locale, not its values.`

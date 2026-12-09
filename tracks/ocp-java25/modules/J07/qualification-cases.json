@@ -119,6 +119,13 @@
     "exception": null
   },
   {
+    "id": "OCP25-J07-017-V1",
+    "questionId": "OCP25-J07-017",
+    "code": "import java.io.*;\nclass Test {\nstatic class R implements AutoCloseable { final String name; final boolean fail; R(String n,boolean f){name=n;fail=f;} public void close(){System.out.print(name);if(fail)throw new IllegalStateException(name);} }\npublic static void main(String[] args) {\ntry{throw new IllegalArgumentException();}catch(RuntimeException e){System.out.print(\"R\");}catch(Exception e){System.out.print(\"E\");}\n}\n}",
+    "stdout": "R",
+    "exception": null
+  },
+  {
     "id": "OCP25-J07-018",
     "questionId": "OCP25-J07-018",
     "code": "import java.io.*;\nclass Test {\npublic static void main(String[] args) {\ntry{throw new IOException();}catch(IOException e){System.out.print(\"I\");}catch(Exception e){System.out.print(\"E\");}\n}\n}",
@@ -158,6 +165,13 @@
     "questionId": "OCP25-J07-023",
     "code": "import java.io.*;\nclass Test {\npublic static void main(String[] args) {\ntry{throw new IOException();}catch(IOException|Exception e){System.out.print(\"M\");}\n}\n}",
     "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J07-023-V1",
+    "questionId": "OCP25-J07-023",
+    "code": "import java.io.*;\nclass Test {\npublic static void main(String[] args) {\ntry{throw new IOException();}catch(IOException|RuntimeException e){System.out.print(\"M\");}\n}\n}",
+    "stdout": "M",
     "exception": null
   },
   {
@@ -392,6 +406,13 @@
     "exception": null
   },
   {
+    "id": "OCP25-J07-056-V1",
+    "questionId": "OCP25-J07-056",
+    "code": "import java.io.*;\nclass Test {\nstatic class S implements AutoCloseable{public void close(){}}\npublic static void main(String[] args) {\ntry(S s=new S()){}\n}\n}",
+    "stdout": "",
+    "exception": null
+  },
+  {
     "id": "OCP25-J07-057",
     "questionId": "OCP25-J07-057",
     "code": "import java.io.*;\nclass Test {\npublic static void main(String[] args) {\ntry(String s=\"a\"){}\n}\n}",
@@ -466,6 +487,13 @@
     "questionId": "OCP25-J07-067",
     "code": "import java.io.*;\nclass Test {\nstatic void f()throws IOException{try{throw new IOException();}catch(Exception e){throw e;}}\npublic static void main(String[] args) {\ntry{f();}catch(IOException e){System.out.print(\"I\");}\n}\n}",
     "stdout": "I",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J07-067-V1",
+    "questionId": "OCP25-J07-067",
+    "code": "import java.io.*;\nclass Test {\nstatic void f()throws IOException{try{throw new IOException();}catch(Exception e){e=new Exception();throw e;}}\npublic static void main(String[] args) {\ntry{f();}catch(IOException e){System.out.print(\"I\");}\n}\n}",
+    "stdout": null,
     "exception": null
   },
   {
