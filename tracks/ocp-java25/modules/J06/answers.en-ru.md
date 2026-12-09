@@ -6,15 +6,13 @@ Authored; runtime and independent review pending. See guide for references.
 
 **Correct answer: A — true**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L1 · **Reference:** Java SE 25 function/Predicate (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html)
 
 ### Explanation (English)
-Predicate takes one input and returns boolean; 3 satisfies x>2.
-
+The target Predicate<Integer> supplies Integer as the parameter type. test(3) unboxes 3 for comparison with 2, yielding true. B reverses the comparison; C ignores target typing; D assumes an incompatible argument.
 
 ### Пояснение (Русский)
-Predicate принимает один аргумент и возвращает boolean; 3 удовлетворяет x>2.
-
+Target Predicate<Integer> задаёт Integer как тип параметра. test(3) распаковывает 3 для сравнения с 2, результат true. B меняет сравнение; C игнорирует target typing; D предполагает несовместимый аргумент.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -24,15 +22,13 @@ Predicate принимает один аргумент и возвращает b
 
 **Correct answer: B — N2**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L1 · **Reference:** Java SE 25 function/Function (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html)
 
 ### Explanation (English)
-Function maps Integer to String; string concatenation produces N2.
-
+Function<Integer,String>.apply accepts boxed 2 and returns the concatenation N2. A invents a cast failure; C ignores the prefix; D rejects the compatible String result.
 
 ### Пояснение (Русский)
-Function преобразует Integer в String; конкатенация даёт N2.
-
+Function<Integer,String>.apply принимает упакованное 2 и возвращает конкатенацию N2. A придумывает сбой cast; C игнорирует префикс; D отвергает совместимый результат String.
 
 **Verification expectation:** "N2"; normal completion.
 
@@ -42,13 +38,13 @@ Function преобразует Integer в String; конкатенация да
 
 **Correct answer: A, C — The lambda is valid for Consumer<String>.; The length result is discarded.**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L4 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 15.27.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.3)
 
 ### Explanation (English)
-s.length() is a statement expression and therefore void-compatible. accept returns void; the int result is discarded and D alone prints. B/D/E confuse expression evaluation with the functional return type.
+A method invocation is a statement expression, so s->s.length() is void-compatible in this Consumer context even though length returns int. accept discards the result and only D is printed. A,C true; B incorrectly gives accept a result; D excludes legal statement expressions; E assumes discarded length is printed.
 
 ### Пояснение (Русский)
-s.length() — statement expression и потому void-совместим. accept возвращает void; int отбрасывается, печатается только D. B/D/E путают вычисление выражения с типом результата интерфейса.
+Вызов метода — statement expression, поэтому s->s.length() void-compatible для Consumer, хотя length возвращает int. accept отбрасывает результат, печатается только D. A,C верны; B ошибочно даёт accept результат; D исключает допустимые statement expressions; E считает отброшенную длину напечатанной.
 
 **Verification expectation:** "D"; normal completion.
 
@@ -58,15 +54,13 @@ s.length() — statement expression и потому void-совместим. acc
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 15.27.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.3)
 
 ### Explanation (English)
-Arithmetic x+1 is not a statement expression; the expression body is not void-compatible.
-The other runtime alternatives cannot occur: compilation fails.
+x+1 is an arithmetic expression, not a statement expression permitted as the body of a void-target expression lambda. Consumer requires void compatibility; compilation fails. A,D predict execution of invalid source; B invents a null argument. Contrast x->x++ or x->{int y=x+1;}.
 
 ### Пояснение (Русский)
-Арифметика x+1 не statement expression; тело несовместимо с void.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+x+1 — арифметическое выражение, не statement expression для expression lambda с void target. Consumer требует void compatibility; ошибка компиляции. A,D предполагают выполнение недопустимого исходника; B придумывает null. Сравните x->x++ или x->{int y=x+1;}.
 
 **Verification expectation:** Compilation failure.
 
@@ -76,15 +70,13 @@ The other runtime alternatives cannot occur: compilation fails.
 
 **Correct answer: D — 3**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L1 · **Reference:** Java SE 25 function/Supplier (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html)
 
 ### Explanation (English)
-A value-compatible block returns a value on every normal path; Supplier has no arguments.
-
+Supplier<Integer> has a no-argument get returning Integer. The block explicitly returns 3, which boxes. A assumes default zero; B rejects the valid value-compatible block; C invents null unboxing.
 
 ### Пояснение (Русский)
-Value-compatible блок возвращает значение на каждом нормальном пути; Supplier не принимает аргументы.
-
+Supplier<Integer> имеет get без аргументов с результатом Integer. Блок явно возвращает 3 с boxing. A предполагает ноль по умолчанию; B отвергает value-compatible block; C придумывает unboxing null.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -94,15 +86,13 @@ Value-compatible блок возвращает значение на каждо�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 15.27.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2)
 
 ### Explanation (English)
-The block can complete normally without returning a value, incompatible with Function's result.
-The other runtime alternatives cannot occur: compilation fails.
+The block contains only x++ as a statement and can complete normally without a value. Function<Integer,Integer> requires a value-compatible block, so A is correct. B assumes an implicit return of the incremented value; C assumes implicit return of the old value; D assumes the call runs without producing a value. A block needs return.
 
 ### Пояснение (Русский)
-Блок может нормально завершиться без результата, несовместим с результатом Function.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+Блок содержит только statement x++ и может нормально завершиться без значения. Function<Integer,Integer> требует value-compatible block, поэтому A верно. B предполагает неявный возврат нового значения; C — старого; D предполагает выполнение без результата. В блоке нужен return.
 
 **Verification expectation:** Compilation failure.
 
@@ -112,15 +102,13 @@ The other runtime alternatives cannot occur: compilation fails.
 
 **Correct answer: B — 5**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.27.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.1)
 
 ### Explanation (English)
-All parameters consistently use var, inferred as Integer; unboxing allows numeric addition.
-
+Both lambda parameters use var, which is permitted consistently. The BiFunction target supplies Integer types; a+b unboxes, adds 2+3, and boxes 5 for the return. A invents a cast; C assumes String concatenation; D incorrectly bans var parameters.
 
 ### Пояснение (Русский)
-Все параметры согласованно используют var, выводится Integer; распаковка даёт сложение.
-
+Оба lambda-параметра используют var, что допустимо при единообразии. Target BiFunction задаёт Integer; a+b распаковывает, складывает 2+3 и упаковывает 5. A придумывает cast; C предполагает конкатенацию String; D запрещает var-параметры.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -130,15 +118,13 @@ All parameters consistently use var, inferred as Integer; unboxing allows numeri
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.27.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.1)
 
 ### Explanation (English)
-Lambda parameters cannot mix var and implicitly typed identifiers.
-The other runtime alternatives cannot occur: compilation fails.
+A lambda parameter list cannot mix var declarations and implicitly typed identifiers. (var a,b) is rejected regardless of the unused variable f. A,D predict runtime; C assumes the mixed syntax is legal. Use (var a,var b) or (a,b).
 
 ### Пояснение (Русский)
-Нельзя смешивать var и неявно типизированные идентификаторы параметров lambda.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+Список lambda-параметров не может смешивать var и неявно типизированные идентификаторы. (var a,b) отклоняется, даже если f не используется. A,D предсказывают runtime; C считает смешанный синтаксис допустимым. Используйте (var a,var b) или (a,b).
 
 **Verification expectation:** Compilation failure.
 
@@ -148,15 +134,13 @@ The other runtime alternatives cannot occur: compilation fails.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.27.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.1)
 
 ### Explanation (English)
-Explicitly typed and var lambda parameter styles cannot be mixed.
-The other runtime alternatives cannot occur: compilation fails.
+Lambda parameters cannot mix explicitly named types and var. (Integer a,var b) fails at compilation, even though both inferred types would be Integer. A,B predict runtime; D assumes the target fixes illegal syntax. Use (Integer a,Integer b) or (var a,var b).
 
 ### Пояснение (Русский)
-Явные типы и var нельзя смешивать в списке параметров lambda.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+Lambda-параметры не могут смешивать явные типы и var. (Integer a,var b) не компилируется, хотя оба выведенных типа были бы Integer. A,B предсказывают runtime; D считает target исправляющим синтаксис. Используйте (Integer a,Integer b) или (var a,var b).
 
 **Verification expectation:** Compilation failure.
 
@@ -166,15 +150,13 @@ The other runtime alternatives cannot occur: compilation fails.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 14.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1)
 
 ### Explanation (English)
-A lambda is a poly expression requiring a target functional-interface type; var alone supplies none.
-The other runtime alternatives cannot occur: compilation fails.
+A lambda is a poly expression needing a target functional interface. A var initializer provides no such target; the compiler cannot infer an independent function type. D correct; A assumes inference succeeds; B,C predict runtime. Supply IntUnaryOperator or cast the initializer to it.
 
 ### Пояснение (Русский)
-Lambda — poly expression, требует целевой functional-interface тип; var его не предоставляет.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+Lambda — poly expression, требующее target functional interface. var-инициализатор не задаёт такой target; независимый функциональный тип не выводится. D верно; A предполагает успех; B,C предсказывают runtime. Укажите IntUnaryOperator или приведите инициализатор к нему.
 
 **Verification expectation:** Compilation failure.
 
@@ -184,15 +166,13 @@ Lambda — poly expression, требует целевой functional-interface �
 
 **Correct answer: A — 3**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.27.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2)
 
 ### Explanation (English)
-n is effectively final and may be captured; evaluation adds one.
-
+n is initialized to 2 and never reassigned, so it is effectively final and can be captured. get computes n+1 and returns 3. B ignores addition; C wrongly requires an explicit final modifier; D invents a null value.
 
 ### Пояснение (Русский)
-n effectively final и допускается захват; вычисление прибавляет один.
-
+n инициализирована 2 и не переназначается, значит effectively final и может захватываться. get вычисляет n+1 и возвращает 3. B игнорирует сложение; C требует явный final; D придумывает null.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -202,13 +182,13 @@ n effectively final и допускается захват; вычисление
 
 **Correct answer: B, C, E — The source fails compilation.; The later increment makes n non-effectively-final.; Removing n++ makes the code compile.**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L4 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 15.27.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2)
 
 ### Explanation (English)
-Effective finality is checked across the variable's scope, not just at lambda creation. Removing reassignment restores capture eligibility. A/D wrongly assume local mutation/capture works.
+n++ is an assignment-like modification of the local n, even though it appears after lambda creation. n is not effectively final anywhere for this capture. B,C,E true; A predicts execution; D falsely assumes mutable local reference capture. Removing the increment leaves a legal capture and result 3.
 
 ### Пояснение (Русский)
-Effectively final проверяется во всей области переменной, не только при создании lambda. Удаление изменения восстанавливает захват. A/D ошибочно предполагают допустимость изменения или захвата локальной по ссылке.
+n++ изменяет локальную n, хотя стоит после создания lambda. n не effectively final для захвата. B,C,E верны; A предсказывает выполнение; D ошибочно предполагает захват изменяемой локальной переменной по ссылке. Удаление инкремента делает захват допустимым, результат 3.
 
 **Verification expectation:** Compilation failure.
 
@@ -218,15 +198,13 @@ Effectively final проверяется во всей области перем
 
 **Correct answer: B — 3:4**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 15.27.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2)
 
 ### Explanation (English)
-The captured array reference stays effectively final; mutating its element is permitted.
-
+The captured variable n is an effectively final array reference; its element is mutable. First get increments 2 to 3, second increments 3 to 4. B correct; A confuses reference reassignment with element mutation; C assumes independent snapshots; D applies postfix increment.
 
 ### Пояснение (Русский)
-Захваченная ссылка на массив effectively final; изменение элемента разрешено.
-
+Захватывается effectively final ссылка n на массив; элемент изменяем. Первый get увеличивает 2 до 3, второй 3 до 4. B верно; A путает переназначение ссылки с изменением элемента; C предполагает отдельные снимки; D применяет postfix increment.
 
 **Verification expectation:** "3:4"; normal completion.
 
@@ -236,15 +214,13 @@ The captured array reference stays effectively final; mutating its element is pe
 
 **Correct answer: C — 3:3**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.27.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2)
 
 ### Explanation (English)
-The effectively-final restriction applies to captured locals, not static fields.
-
+n is a static field, not a captured local variable. The lambda increments it from 2 to 3 and returns the new value; the subsequent field read is also 3. A uses postfix semantics; B wrongly extends effective-final restriction to fields; D assumes mutation is not retained.
 
 ### Пояснение (Русский)
-Ограничение effectively final относится к захваченным локальным, не static-полям.
-
+n — static field, не захваченная локальная переменная. Lambda увеличивает его с 2 до 3 и возвращает новое значение; последующее чтение тоже 3. A использует postfix; B распространяет effective-final на поля; D предполагает несохранение изменения.
 
 **Verification expectation:** "3:3"; normal completion.
 
@@ -254,15 +230,13 @@ The effectively-final restriction applies to captured locals, not static fields.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 6.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4)
 
 ### Explanation (English)
-A lambda parameter cannot redeclare a local variable in the enclosing scope.
-The other runtime alternatives cannot occur: compilation fails.
+A lambda parameter may not redeclare a local variable with the same name in an enclosing local scope. The outer x is still in scope, so the parameter x is illegal. D correct; A assumes shadowing is allowed; B,C predict runtime. Rename the parameter.
 
 ### Пояснение (Русский)
-Параметр lambda не может повторно объявить локальную переменную внешней области.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+Lambda-параметр не может повторно объявить имя локальной переменной во внешней локальной области. Внешняя x в scope, поэтому параметр x недопустим. D верно; A предполагает разрешённое shadowing; B,C предсказывают runtime. Переименуйте параметр.
 
 **Verification expectation:** Compilation failure.
 
@@ -272,15 +246,13 @@ The other runtime alternatives cannot occur: compilation fails.
 
 **Correct answer: D — false**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 15.23 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23)
 
 ### Explanation (English)
-Short-circuit && skips the dereference when s is null.
-
+For null input, s!=null is false. && short-circuits, so s.length() is never invoked; test returns false. A ignores the condition; B assumes eager right-side evaluation; C rejects a valid Predicate.
 
 ### Пояснение (Русский)
-Короткое замыкание && пропускает разыменование при null.
-
+При null условие s!=null ложно. && short-circuit, s.length() не вызывается; test=false. A игнорирует условие; B предполагает немедленное вычисление правой части; C отвергает допустимый Predicate.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -290,15 +262,13 @@ Short-circuit && skips the dereference when s is null.
 
 **Correct answer: A — false**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** Java SE 25 function/Predicate (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html)
 
 ### Explanation (English)
-and requires both predicates true; the first fails for -2 and the second is skipped.
-
+Predicate.and evaluates p first. With -2, p is false, so q is skipped and the combined result is false. B evaluates only evenness; C rejects the valid default method; D invents null. This is conditional AND, not an eager conjunction.
 
 ### Пояснение (Русский)
-and требует оба true; первый ложен для -2, второй пропускается.
-
+Predicate.and сначала вычисляет p. Для -2 p=false, q пропускается, общий результат false. B проверяет только чётность; C отвергает default method; D придумывает null. Это условное AND, не eager conjunction.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -308,15 +278,13 @@ and требует оба true; первый ложен для -2, второй 
 
 **Correct answer: B — 8:7**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** Java SE 25 function/Function (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html)
 
 ### Explanation (English)
-andThen runs f then g; compose runs g then f. Order changes the arithmetic.
-
+f.andThen(g) applies f then g: (3+1)*2=8. f.compose(g) applies g then f: 3*2+1=7. B correct; A uses compose twice; C swaps the two orders; D uses andThen twice.
 
 ### Пояснение (Русский)
-andThen выполняет f затем g; compose — g затем f. Порядок меняет арифметику.
-
+f.andThen(g) применяет f, затем g: (3+1)*2=8. f.compose(g) применяет g, затем f: 3*2+1=7. B верно; A дважды использует compose; C меняет порядок; D дважды использует andThen.
 
 **Verification expectation:** "8:7"; normal completion.
 
@@ -326,15 +294,13 @@ andThen выполняет f затем g; compose — g затем f. Поря�
 
 **Correct answer: C — 6**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L2 · **Reference:** JLS 9.8 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8)
 
 ### Explanation (English)
-Default/static methods do not count as abstract methods; F has one abstract method.
-
+Only f is abstract; default g and static h do not count toward the functional descriptor. Lambda implements f=1; g=2; F.h=3, total 6. A miscounts abstract methods; B assumes default implementation missing; D ignores g and h.
 
 ### Пояснение (Русский)
-Default/static методы не считаются абстрактными; F имеет один abstract-метод.
-
+Абстрактный только f; default g и static h не учитываются в functional descriptor. Lambda реализует f=1; g=2; F.h=3, сумма 6. A неверно считает abstract methods; B предполагает отсутствие default; D игнорирует g и h.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -344,15 +310,13 @@ Default/static методы не считаются абстрактными; F 
 
 **Correct answer: C — 5**
 
-**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8,15.27; java.util.function
+**Topic:** Lambdas and Functional Interfaces · **Difficulty:** L3 · **Reference:** JLS 9.8 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8)
 
 ### Explanation (English)
-Abstract declarations matching public Object methods do not count toward the SAM; only f remains.
-
+An abstract declaration matching a public instance method of Object, such as equals(Object), is excluded from the functional-interface abstract method count. f remains the single functional method and returns 5. A invents default zero; B assumes equals prevents implementation; D incorrectly counts equals as a second SAM.
 
 ### Пояснение (Русский)
-Абстрактные объявления, совпадающие с public-методами Object, не считаются SAM; остаётся только f.
-
+Абстрактное объявление, совпадающее с public instance method Object, например equals(Object), исключается из подсчёта functional interface. f остаётся единственным функциональным методом и возвращает 5. A придумывает ноль; B считает equals препятствием; D ошибочно считает equals вторым SAM.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -362,15 +326,13 @@ Abstract declarations matching public Object methods do not count toward the SAM
 
 **Correct answer: D — 3**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-Unbound instance reference uses the Function argument as receiver.
-
+String::length is an unbound instance-method reference. The Function argument supplies the receiver; apply("abc") invokes its length and boxes 3. A assumes no receiver value; B rejects the valid unbound form; C invents null.
 
 ### Пояснение (Русский)
-Несвязанная ссылка на instance-метод использует аргумент Function как receiver.
-
+String::length — unbound instance-method reference. Аргумент Function становится receiver; apply("abc") вызывает length и упаковывает 3. A предполагает отсутствие значения receiver; B отклоняет unbound form; C придумывает null.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -380,15 +342,13 @@ Unbound instance reference uses the Function argument as receiver.
 
 **Correct answer: A — 3**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-Bound receiver is captured when the reference is created, so no argument is needed.
-
+The receiver "abc" is already bound when the method reference is created. Supplier.get needs no argument and invokes that receiver's length, returning 3. B assumes no input means zero; C requires an unnecessary receiver parameter; D invents null.
 
 ### Пояснение (Русский)
-Связанный receiver захватывается при создании ссылки, аргумент не нужен.
-
+Receiver "abc" связывается при создании method reference. Supplier.get не требует аргумента, вызывает length этого receiver и возвращает 3. B считает отсутствие аргументов нулём; C требует лишний receiver-параметр; D придумывает null.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -398,13 +358,13 @@ Bound receiver is captured when the reference is created, so no argument is need
 
 **Correct answer: A, C, D — The source compiles.; The bound reference creation throws NullPointerException.; Replacing s::length with ()->s.length() defers dereference.**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.3)
 
 ### Explanation (English)
-A bound method reference evaluates and checks its receiver at creation, so D is not reached. Lambda body evaluation is delayed, so replacing the reference permits D without invoking get. B/E confuse bound creation and invocation.
+A bound method reference evaluates its receiver at creation and throws NullPointerException if it is null. The code compiles but never reaches print. A,C,D true; B ignores creation-time failure; E incorrectly delays receiver evaluation. The lambda replacement captures s and dereferences it only if called.
 
 ### Пояснение (Русский)
-Bound method reference вычисляет и проверяет receiver при создании, D недостижим. Тело lambda отложено, замена позволяет вывести D без get. B/E путают создание и вызов.
+Bound method reference вычисляет receiver при создании и выбрасывает NullPointerException, если он null. Код компилируется, но print не достигается. A,C,D верны; B игнорирует ошибку создания; E ошибочно откладывает receiver. Lambda захватывает s и разыменовывает только при вызове.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -414,15 +374,13 @@ Bound method reference вычисляет и проверяет receiver при 
 
 **Correct answer: B — D**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 15.27.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.4)
 
 ### Explanation (English)
-Lambda body is evaluated only when invoked; the null dereference is deferred.
-
+Creating the lambda does not execute its body. Capturing the effectively final null reference s is legal; f.get is never called. Only D prints. A rejects null capture; C applies eager bound-method-reference evaluation; D's numeric zero alternative invents a length result.
 
 ### Пояснение (Русский)
-Тело lambda вычисляется только при вызове; разыменование null отложено.
-
+Создание lambda не выполняет тело. Захват effectively final null-ссылки s допустим; f.get не вызывается. Печатается только D. A запрещает null capture; C применяет eager evaluation bound reference; вариант D с числом 0 придумывает результат length.
 
 **Verification expectation:** "D"; normal completion.
 
@@ -432,15 +390,13 @@ Lambda body is evaluated only when invoked; the null dereference is deferred.
 
 **Correct answer: C — 13**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-Static parseInt parses then boxes the int result; later +1 unboxes it.
-
+The Function target selects parseInt(String), which returns primitive int 12; adaptation boxes it to Integer. +1 unboxes and performs numeric addition to 13. A rejects compatible adaptation; B assumes valid digits fail; D uses String concatenation.
 
 ### Пояснение (Русский)
-Static parseInt парсит и упаковывает int; последующее +1 распаковывает.
-
+Target Function выбирает parseInt(String), результат int 12 упаковывается в Integer. +1 распаковывает и численно складывает до 13. A отвергает adaptation; B считает допустимые цифры ошибкой; D использует конкатенацию String.
 
 **Verification expectation:** "13"; normal completion.
 
@@ -450,15 +406,13 @@ Static parseInt парсит и упаковывает int; последующе
 
 **Correct answer: D — ab**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-First parameter supplies receiver; second supplies concat argument.
-
+In an unbound instance reference, the first BiFunction parameter supplies the String receiver and the second supplies concat's argument. Thus "a".concat("b") gives ab. A reverses them; B expects a static two-argument concat; C invents a null receiver.
 
 ### Пояснение (Русский)
-Первый параметр — receiver; второй — аргумент concat.
-
+В unbound instance reference первый параметр BiFunction — receiver String, второй — аргумент concat. "a".concat("b") даёт ab. A меняет порядок; B ожидает static concat с двумя аргументами; C придумывает null receiver.
 
 **Verification expectation:** "ab"; normal completion.
 
@@ -468,15 +422,13 @@ First parameter supplies receiver; second supplies concat argument.
 
 **Correct answer: A — false**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-Each constructor invocation creates a distinct list; the supplier is not a cached instance.
-
+ArrayList::new adapts to a no-arg Supplier. Every get invokes a constructor and creates a separate ArrayList; == compares references, yielding false. B assumes a cached singleton or compares contents; C rejects target-directed constructor selection; D invents null.
 
 ### Пояснение (Русский)
-Каждый вызов конструктора создаёт отдельный список; Supplier не кэширует экземпляр.
-
+ArrayList::new адаптируется к Supplier без аргументов. Каждый get вызывает конструктор и создаёт отдельный ArrayList; == сравнивает ссылки, false. B предполагает singleton или сравнивает содержимое; C отвергает выбор конструктора по target; D придумывает null.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -486,15 +438,13 @@ Each constructor invocation creates a distinct list; the supplier is not a cache
 
 **Correct answer: A — 4**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-Array constructor reference takes the desired length and allocates an array.
-
+int[]::new adapts to IntFunction<int[]> by accepting an int length. apply(4) creates a zero-initialized array of length 4. A correct; B confuses default element value with length; C rejects array constructor references; D assumes a negative length.
 
 ### Пояснение (Русский)
-Ссылка на конструктор массива принимает длину и выделяет массив.
-
+int[]::new адаптируется к IntFunction<int[]> с int-длиной. apply(4) создаёт массив длины 4 с нулевыми элементами. A верно; B путает default элемента с длиной; C запрещает array constructor reference; D предполагает отрицательную длину.
 
 **Verification expectation:** "4"; normal completion.
 
@@ -504,15 +454,13 @@ Array constructor reference takes the desired length and allocates an array.
 
 **Correct answer: B — 5**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 15.13.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.1)
 
 ### Explanation (English)
-Target typing selects an applicable valueOf overload; the result is the string 5.
-
+The target argument is Integer. String.valueOf(Object) is applicable by reference widening before unboxing-based primitive overloads are considered; it produces text 5 for the Integer. A invents a cast failure; C assumes overload ambiguity; D assumes a null argument. The result is String, not int.
 
 ### Пояснение (Русский)
-Target typing выбирает применимую перегрузку valueOf; результат строка 5.
-
+Target-аргумент Integer. String.valueOf(Object) применим через reference widening до рассмотрения примитивных перегрузок с unboxing; для Integer получается текст 5. A придумывает cast; C предполагает неоднозначность; D придумывает null. Результат String, не int.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -522,15 +470,13 @@ Target typing выбирает применимую перегрузку valueOf
 
 **Correct answer: C — A**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-The target supplies String parameter and void return; the bound PrintStream prints A.
-
+System.out is the bound PrintStream receiver. Consumer<String> adapts to print(String); accept("A") calls it once. A rejects the compatible overload; B assumes null receiver; D ignores the actual print invocation.
 
 ### Пояснение (Русский)
-Целевой тип задаёт String и void; связанный PrintStream выводит A.
-
+System.out — связанный receiver PrintStream. Consumer<String> адаптируется к print(String); accept("A") вызывает его один раз. A отвергает совместимую перегрузку; B предполагает null receiver; D игнорирует print.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -540,15 +486,13 @@ The target supplies String parameter and void return; the bound PrintStream prin
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 14.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1)
 
 ### Explanation (English)
-A method reference needs a functional-interface target; var does not establish it.
-The other runtime alternatives cannot occur: compilation fails.
+Like a lambda, a method reference requires a target functional interface to determine arity and adaptation. var supplies none; D correct. A assumes a standalone function type; B,C predict runtime for rejected source. Function<String,Integer> provides a valid target.
 
 ### Пояснение (Русский)
-Ссылка на метод требует целевого functional interface; var его не задаёт.
-Остальные runtime-варианты невозможны: компиляция не проходит.
+Как lambda, method reference требует target functional interface для определения arity и adaptation. var его не даёт; D верно. A предполагает самостоятельный функциональный тип; B,C предсказывают runtime для отклонённого исходника. Function<String,Integer> задаёт допустимый target.
 
 **Verification expectation:** Compilation failure.
 
@@ -558,15 +502,13 @@ The other runtime alternatives cannot occur: compilation fails.
 
 **Correct answer: D — NullPointerException**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-The unbound receiver is supplied at invocation; passing null causes instance dereference then.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+The unbound reference itself is created successfully. At apply(null), the first argument becomes the instance receiver; invoking length on null throws NullPointerException before print. A assumes empty-string semantics; B assumes a null result; C rejects a statically compatible argument.
 
 ### Пояснение (Русский)
-Несвязанный receiver передаётся при вызове; null вызывает разыменование тогда.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Unbound reference создаётся успешно. При apply(null) первый аргумент становится receiver; вызов length на null выбрасывает NullPointerException до print. A предполагает пустую строку; B — null-результат; C отвергает статически допустимый аргумент.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -576,15 +518,13 @@ The uncaught exception prevents normal completion; output-only and compile-error
 
 **Correct answer: A — false**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L2 · **Reference:** JLS 15.13 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13)
 
 ### Explanation (English)
-Target Predicate<String> matches the unbound receiver and boolean return.
-
+The method parameter provides Predicate<String> as target; String::isEmpty becomes a test of the supplied receiver. "x" is nonempty, so false. B reverses the predicate; C ignores the target; D invents null.
 
 ### Пояснение (Русский)
-Цель Predicate<String> соответствует несвязанному receiver и boolean-результату.
-
+Параметр метода задаёт target Predicate<String>; String::isEmpty проверяет переданный receiver. "x" непустая, false. B обращает предикат; C игнорирует target; D придумывает null.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -594,15 +534,13 @@ Target Predicate<String> matches the unbound receiver and boolean return.
 
 **Correct answer: B — 5**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 15.13.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.1)
 
 ### Explanation (English)
-The target selects the int overload after unboxing inputs; result boxes to Integer.
-
+BiFunction supplies two Integer arguments. Math.max has primitive overloads; after unboxing, int,int is the most specific applicable overload. It returns int 5, boxed to Integer. A invents a cast; C chooses the smaller value; D assumes ambiguity despite most-specific selection.
 
 ### Пояснение (Русский)
-Целевой тип выбирает int-перегрузку после распаковки; результат упаковывается в Integer.
-
+BiFunction задаёт два Integer. Math.max имеет примитивные перегрузки; после unboxing int,int — наиболее специфичная применимая. Возвращается int 5 с boxing. A придумывает cast; C выбирает меньшее; D предполагает неоднозначность вопреки most-specific.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -612,15 +550,13 @@ The target selects the int overload after unboxing inputs; result boxes to Integ
 
 **Correct answer: C — B**
 
-**Topic:** Method References, Target Typing · **Difficulty:** L4 · **Reference:** JLS 15.13,15.12,18
+**Topic:** Method References, Target Typing · **Difficulty:** L3 · **Reference:** JLS 15.13.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.3)
 
 ### Explanation (English)
-A bound reference preserves receiver B; overriding still dispatches dynamically.
-
+The bound receiver is a nonnull B object held through A. Static resolution finds A.f; runtime virtual dispatch invokes B.f when get runs, printing B. A rejects valid reference; B invents null; D assumes the declared reference type fixes the implementation.
 
 ### Пояснение (Русский)
-Связанная ссылка сохраняет receiver B; override по-прежнему динамически диспетчеризуется.
-
+Связанный receiver — ненулевой B через A. Статическое разрешение находит A.f; dynamic dispatch при get вызывает B.f, печатается B. A отвергает reference; B придумывает null; D считает объявленный тип определяющим реализацию.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -630,15 +566,13 @@ A bound reference preserves receiver B; overriding still dispatches dynamically.
 
 **Correct answer: C — D**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 stream/Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Intermediate operations are lazy; without a terminal operation no mapping executes.
-
+map is an intermediate lazy operation. No terminal operation requests elements, so the mapper never prints or doubles them. Only the explicit D prints. A assumes mapped values are printed; D assumes eager mapper execution; B rejects valid stream creation.
 
 ### Пояснение (Русский)
-Промежуточные операции ленивы; без терминальной map не выполняется.
-
+map — ленивая промежуточная операция. Нет terminal operation, запрашивающей элементы, mapper ничего не печатает и не удваивает. Только явный D. A предполагает печать преобразованных значений; D — eager mapper; B отвергает создание stream.
 
 **Verification expectation:** "D"; normal completion.
 
@@ -648,15 +582,13 @@ Intermediate operations are lazy; without a terminal operation no mapping execut
 
 **Correct answer: D — [4, 6]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 stream/Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Filter keeps 2 and 3; map doubles the survivors; toList preserves encounter order.
-
+filter removes 1, leaving 2,3; map doubles the survivors to 4,6. toList triggers traversal and preserves encounter order. A ignores filter; B ignores map; C rejects a valid pipeline.
 
 ### Пояснение (Русский)
-filter оставляет 2 и 3; map удваивает; toList сохраняет порядок обхода.
-
+filter удаляет 1, остаются 2,3; map удваивает их до 4,6. toList запускает обход и сохраняет encounter order. A игнорирует filter; B игнорирует map; C отвергает pipeline.
 
 **Verification expectation:** "[4, 6]"; normal completion.
 
@@ -666,15 +598,13 @@ filter оставляет 2 и 3; map удваивает; toList сохраня�
 
 **Correct answer: A — [1, 2]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L3 · **Reference:** Java SE 25 stream/Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Mapping produces 1,2,1; ordered distinct retains the first occurrence of each value.
-
+map converts the strings to lengths [1,2,1]. distinct uses equality of those Integer values and preserves the first occurrences in this ordered stream, leaving [1,2]. B ignores deduplication; C assumes reordering; D rejects compatible boxing.
 
 ### Пояснение (Русский)
-map даёт 1,2,1; ordered distinct сохраняет первое вхождение каждого значения.
-
+map преобразует строки в длины [1,2,1]. distinct использует равенство Integer и сохраняет первые вхождения в ordered stream, остаётся [1,2]. B игнорирует дедупликацию; C предполагает изменение порядка; D отвергает boxing.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -684,15 +614,13 @@ map даёт 1,2,1; ordered distinct сохраняет первое вхожд�
 
 **Correct answer: B — [1, 2]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 stream/Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Sorting precedes limiting; take the first two sorted elements.
-
+sorted orders all elements naturally as [1,2,3]; limit(2) retains the first two, [1,2]. C applies limit without sorting; D limits before sorting; A rejects legal intermediate operations.
 
 ### Пояснение (Русский)
-Сортировка предшествует limit; берутся первые два отсортированных элемента.
-
+sorted сортирует все элементы естественно [1,2,3]; limit(2) оставляет первые два [1,2]. C применяет limit без сортировки; D ограничивает до сортировки; A отвергает промежуточные операции.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -702,15 +630,13 @@ Sorting precedes limiting; take the first two sorted elements.
 
 **Correct answer: B — [1, 3]**
 
-**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L4 · **Reference:** Java 25 API Stream, package contract
+**Topic:** Stream Pipelines, Laziness, Short-Circuiting · **Difficulty:** L2 · **Reference:** Java SE 25 stream/Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Limit first selects 3 and 1; only that prefix is sorted.
-
+limit(2) first retains encounter-order values [3,1]; sorted orders only that truncated sequence to [1,3]. C sorts before limiting; D ignores sorting; A rejects valid chaining. Operation order matters.
 
 ### Пояснение (Русский)
-limit сначала выбирает 3 и 1; сортируется только этот префикс.
-
+limit(2) сначала оставляет [3,1] в encounter order; sorted сортирует только усечённую последовательность до [1,3]. C сортирует до limit; D игнорирует сортировку; A отвергает chaining. Порядок операций важен.
 
 **Verification expectation:** "[1, 3]"; normal completion.
 
