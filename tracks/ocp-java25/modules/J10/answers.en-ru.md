@@ -564,13 +564,13 @@ resolve(String) превращает b в относительный путь и
 
 **Correct answer: D — true**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-resolve returns the argument when it is absolute.
+Both paths become absolute. resolve(q) returns q directly when q is absolute, rather than appending it to p. A assumes concatenation; B assumes disk access; C incorrectly rejects an absolute argument.
 
 ### Пояснение (Русский)
-resolve возвращает аргумент, если тот абсолютный.
+Оба пути становятся абсолютными. resolve(q) при абсолютном q возвращает непосредственно q, не добавляя его к p. A предполагает конкатенацию; B — обращение к диску; C ошибочно отклоняет абсолютный аргумент.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -580,13 +580,13 @@ resolve возвращает аргумент, если тот абсолютн�
 
 **Correct answer: A — true**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-resolveSibling resolves against the parent, not against the complete path.
+resolveSibling uses the parent of a/b, namely a, then resolves c against it. The result is a/c. B assumes a/b/c; C assumes the paths must exist; D overlooks the String overload.
 
 ### Пояснение (Русский)
-resolveSibling разрешает путь относительно родителя, не полного пути.
+resolveSibling использует родителя a/b — a, затем разрешает c относительно него. Результат a/c. B предполагает a/b/c; C требует существования путей; D игнорирует перегрузку String.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -596,13 +596,13 @@ resolveSibling разрешает путь относительно родите
 
 **Correct answer: B — true**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L3 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-Go up from b to common a, then down to c.
+From a/b to a/c, first go up from b to a, then down to c. Thus relativize yields ../c. A rejects valid types; C miscomputes the relative route; D assumes filesystem lookup. Both paths are relative and use the same provider.
 
 ### Пояснение (Русский)
-От b поднимаемся к общему a, затем к c.
+Из a/b в a/c сначала поднимаемся от b к a, затем спускаемся в c. relativize даёт ../c. A отклоняет допустимые типы; C неверно вычисляет относительный маршрут; D предполагает файловый поиск. Оба пути относительные и одного provider.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -612,13 +612,13 @@ Go up from b to common a, then down to c.
 
 **Correct answer: C — IllegalArgumentException**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L3 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-A relative path and an absolute path cannot be relativized against each other.
+The receiver is relative and the argument absolute. The default Linux provider cannot construct a relative path between these incompatible forms and throws IllegalArgumentException. A predicts checked I/O failure; B confuses runtime validation with method lookup; D assumes silent success.
 
 ### Пояснение (Русский)
-Относительный и абсолютный пути нельзя relativize друг относительно друга.
+Receiver относительный, аргумент абсолютный. Стандартный Linux provider не строит относительный путь между этими несовместимыми формами и выбрасывает IllegalArgumentException. A предполагает checked I/O-сбой; B путает runtime-проверку с поиском метода; D предполагает успех.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -628,13 +628,13 @@ A relative path and an absolute path cannot be relativized against each other.
 
 **Correct answer: C — false**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-startsWith compares path elements, not arbitrary string prefixes.
+Path.startsWith compares path components, not character prefixes. The one-component path abc does not start with a component a. A rejects the valid String overload; B assumes disk access; D applies String.startsWith semantics.
 
 ### Пояснение (Русский)
-startsWith сравнивает компоненты пути, не произвольные префиксы строки.
+Path.startsWith сравнивает компоненты пути, а не префиксы символов. Однокомпонентный путь abc не начинается компонентом a. A отклоняет перегрузку String; B предполагает обращение к диску; D применяет семантику String.startsWith.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -644,13 +644,13 @@ startsWith сравнивает компоненты пути, не произв
 
 **Correct answer: D — true**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-The final component b matches the relative path b.
+The final name component of a/b is b, so endsWith on the relative path b succeeds. A incorrectly requires whole-path equality; B rejects the overload; C assumes filesystem access.
 
 ### Пояснение (Русский)
-Последний компонент b совпадает с относительным путём b.
+Последний компонент a/b — b, поэтому endsWith для относительного b успешен. A ошибочно требует равенства полных путей; B отклоняет перегрузку; C предполагает файловый доступ.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -660,13 +660,13 @@ The final component b matches the relative path b.
 
 **Correct answer: A — false**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L3 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-Path equality is not automatic normalization; the redundant dot remains in p.
+The original default Linux path retains the explicit dot component. normalize removes it, giving a/b; Path.equals compares the path representation, not file identity. B confuses equals with normalized equality or isSameFile; C assumes I/O; D rejects legal methods.
 
 ### Пояснение (Русский)
-Равенство Path не выполняет автоматическую нормализацию; точка остаётся в p.
+Исходный путь стандартного Linux сохраняет явный компонент точки. normalize удаляет его, давая a/b; Path.equals сравнивает представление пути, не идентичность файла. B путает equals с равенством нормализованных путей или isSameFile; C предполагает I/O; D отклоняет методы.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -676,13 +676,13 @@ Path equality is not automatic normalization; the redundant dot remains in p.
 
 **Correct answer: B — false**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-The isolated working directory has no missing file; exists returns false rather than throwing for absence.
+In the specified fresh directory the entry missing does not exist. Files.exists returns false, rather than throwing for an absent path. A rejects a valid API; C assumes Path.of creates a file; D confuses exists with an operation such as readAttributes. A false result in general does not prove absence if existence cannot be determined.
 
 ### Пояснение (Русский)
-В изолированной рабочей директории файла missing нет; exists возвращает false, не исключение.
+В заданной новой директории запись missing отсутствует. Files.exists возвращает false, а не исключение для отсутствующего пути. A отклоняет API; C считает Path.of созданием файла; D путает exists с операцией вроде readAttributes. В общем случае false также возможен, если существование невозможно определить.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -692,13 +692,13 @@ The isolated working directory has no missing file; exists returns false rather 
 
 **Correct answer: B — B**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Default writeString creates or truncates an existing file.
+Without explicit options writeString opens for writing with CREATE and TRUNCATE_EXISTING. First write creates f containing A; second truncates and writes B. A assumes CREATE_NEW; C assumes APPEND; D ignores the second write.
 
 ### Пояснение (Русский)
-writeString по умолчанию создаёт или усекает существующий файл.
+Без явных опций writeString открывает для записи с CREATE и TRUNCATE_EXISTING. Первый вызов создаёт f с A; второй усекает и пишет B. A предполагает CREATE_NEW; C предполагает APPEND; D игнорирует вторую запись.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -708,13 +708,13 @@ writeString по умолчанию создаёт или усекает сущ�
 
 **Correct answer: C — AB**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-APPEND adds bytes at the end of an existing file.
+The first write creates f with A. The second explicitly uses APPEND, preserving existing bytes and adding B at the end. A ignores the append; B predicts an error despite the existing writable file; D assumes truncation.
 
 ### Пояснение (Русский)
-APPEND добавляет байты в конец существующего файла.
+Первая запись создаёт f с A. Вторая явно использует APPEND, сохраняет байты и добавляет B в конец. A игнорирует добавление; B предсказывает ошибку при существующем доступном файле; D предполагает усечение.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -724,13 +724,13 @@ APPEND добавляет байты в конец существующего ф
 
 **Correct answer: B, E — UTF-8 encoding of é occupies two bytes.; The output is 2:1.**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-The character U+00E9 is two bytes in UTF-8 but one UTF-16 code unit. writeString completes its write before returning.
+The Unicode character é occupies two UTF-8 bytes but one UTF-16 code unit. Files.size returns 2, String.length returns 1, and writeString has completed. B,E true; A confuses bytes and characters; C confuses UTF-8 byte count with String length; D invents a required external flush.
 
 ### Пояснение (Русский)
-Символ U+00E9 занимает два байта UTF-8, но одну единицу UTF-16. writeString завершает запись до возврата.
+Символ é занимает два байта UTF-8, но одну единицу UTF-16. Files.size=2, String.length=1, writeString завершился. B,E верны; A путает байты и символы; C путает длину UTF-8 с длиной String; D придумывает обязательный внешний flush.
 
 **Verification expectation:** "2:1"; normal completion.
 
@@ -740,13 +740,13 @@ The character U+00E9 is two bytes in UTF-8 but one UTF-16 code unit. writeString
 
 **Correct answer: A — FileAlreadyExistsException**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-createFile fails if the target already exists; it does not truncate.
+The first createFile atomically creates a new empty file. The second attempts exclusive creation at the same path; it fails with FileAlreadyExistsException under the stated Linux provider. B assumes idempotent creation; C assumes absence; D ignores main's throws clause.
 
 ### Пояснение (Русский)
-createFile падает при существующем целевом файле; не усекает.
+Первый createFile атомарно создаёт новый пустой файл. Второй пытается эксклюзивно создать файл по тому же пути; стандартный Linux provider выбрасывает FileAlreadyExistsException. B предполагает идемпотентность; C — отсутствие; D игнорирует throws у main.
 
 **Verification expectation:** "" then FileAlreadyExistsException.
 
@@ -756,13 +756,13 @@ createFile падает при существующем целевом файл�
 
 **Correct answer: A — true**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-createDirectories creates missing parents and accepts existing directories.
+createDirectories creates both a and b as needed, and permits a target that already exists as a directory. Repeating succeeds; isDirectory returns true. B denies the successful creation; C confuses createDirectories with createDirectory; D rejects legal calls.
 
 ### Пояснение (Русский)
-createDirectories создаёт отсутствующих родителей и принимает существующие директории.
+createDirectories создаёт a и b при необходимости и допускает уже существующий каталог назначения. Повтор успешен; isDirectory возвращает true. B отрицает создание; C путает createDirectories с createDirectory; D отклоняет вызовы.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -772,13 +772,13 @@ createDirectories создаёт отсутствующих родителей �
 
 **Correct answer: B — NoSuchFileException**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-createDirectory does not create missing parent a; this probe uses the default Linux provider.
+createDirectory creates only the final directory and requires its parent to exist. In the fresh workspace a is missing, so the Linux provider throws NoSuchFileException. A ignores main's throws; C assumes automatic parent creation; D assumes the target already exists.
 
 ### Пояснение (Русский)
-createDirectory не создаёт отсутствующего родителя a; проверка использует Linux provider.
+createDirectory создаёт только конечный каталог и требует существования родителя. В новой директории a отсутствует, Linux provider выбрасывает NoSuchFileException. A игнорирует throws у main; C предполагает автоматическое создание родителей; D считает цель существующей.
 
 **Verification expectation:** "" then NoSuchFileException.
 
@@ -788,13 +788,13 @@ createDirectory не создаёт отсутствующего родител�
 
 **Correct answer: C — A:true**
 
-**Topic:** Path and Files · **Difficulty:** L4
+**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-copy leaves the source in place and copies its content.
+copy creates g containing A while leaving source f intact. Reading g returns A and exists(f) is true. A assumes a missing source/target despite successful operations; B rejects valid APIs; D confuses copy with move.
 
 ### Пояснение (Русский)
-copy сохраняет источник и копирует содержимое.
+copy создаёт g с A и оставляет источник f. Чтение g даёт A, exists(f)=true. A предполагает отсутствие файла после успешных операций; B отклоняет API; D путает copy с move.
 
 **Verification expectation:** "A:true"; normal completion.
 
@@ -804,13 +804,13 @@ copy сохраняет источник и копирует содержимо�
 
 **Correct answer: D — A**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-REPLACE_EXISTING permits replacing the target, not appending.
+REPLACE_EXISTING allows the existing b to be replaced by a copy of a. The content is A. A leaves the old target unchanged; B treats copy as append; C ignores the explicit replacement option.
 
 ### Пояснение (Русский)
-REPLACE_EXISTING разрешает замену цели, не добавление.
+REPLACE_EXISTING позволяет заменить существующий b копией a. Содержимое A. A оставляет прежнюю цель; B трактует copy как append; C игнорирует явную опцию замены.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -820,13 +820,13 @@ REPLACE_EXISTING разрешает замену цели, не добавлен
 
 **Correct answer: D — false:A**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Successful move removes the original directory entry and leaves content at target.
+The same-filesystem move renames the source entry a to b in this fixture. After successful move a no longer exists and b contains A. A applies copy semantics; B invents content based on the target name; C assumes an error despite the stated setup.
 
 ### Пояснение (Русский)
-Успешный move удаляет исходную запись и оставляет содержимое в цели.
+move внутри одной файловой системы в примере переименовывает запись a в b. После успеха a отсутствует, b содержит A. A применяет семантику copy; B придумывает содержимое по имени цели; C предполагает сбой при заданных условиях.
 
 **Verification expectation:** "false:A"; normal completion.
 
@@ -836,13 +836,13 @@ Successful move removes the original directory entry and leaves content at targe
 
 **Correct answer: A — false**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-deleteIfExists returns false for a missing file.
+deleteIfExists returns false when the target is absent. B would mean a deletion occurred; C describes delete rather than deleteIfExists in this fixture; D ignores the valid signature and throws clause.
 
 ### Пояснение (Русский)
-deleteIfExists возвращает false для отсутствующего файла.
+deleteIfExists возвращает false при отсутствии цели. B означало бы удаление; C описывает delete, а не deleteIfExists в данном примере; D игнорирует сигнатуру и throws.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -852,13 +852,13 @@ deleteIfExists возвращает false для отсутствующего ф
 
 **Correct answer: B — NoSuchFileException**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-delete reports absence; this probe uses the default Linux provider.
+delete requires the target to exist. The default Linux provider reports NoSuchFileException for the absent entry. A confuses checked exceptions with a missing declaration; C assumes silent absence handling; D describes a collision, not absence.
 
 ### Пояснение (Русский)
-delete сообщает об отсутствии; проверка использует Linux provider.
+delete требует существования цели. Стандартный Linux provider сообщает NoSuchFileException для отсутствующей записи. A путает checked exception с отсутствующим объявлением; C предполагает молчаливую обработку отсутствия; D описывает коллизию, не отсутствие.
 
 **Verification expectation:** "" then NoSuchFileException.
 
@@ -868,13 +868,13 @@ delete сообщает об отсутствии; проверка исполь
 
 **Correct answer: C — DirectoryNotEmptyException**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-delete is not recursive; a nonempty directory cannot be removed this way.
+a contains f when delete(a) is called. Files.delete does not recursively remove children; the default Linux provider throws DirectoryNotEmptyException. A assumes a is absent; B ignores throws; D assumes recursive deletion or successful empty-directory deletion.
 
 ### Пояснение (Русский)
-delete не рекурсивен; непустой каталог так не удаляется.
+a содержит f при вызове delete(a). Files.delete не удаляет детей рекурсивно; стандартный Linux provider выбрасывает DirectoryNotEmptyException. A предполагает отсутствие a; B игнорирует throws; D предполагает рекурсивное удаление или успешное удаление пустого каталога.
 
 **Verification expectation:** "" then DirectoryNotEmptyException.
 
@@ -884,13 +884,13 @@ delete не рекурсивен; непустой каталог так не у
 
 **Correct answer: C — 2**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-list yields immediate children only and excludes the starting directory.
+Files.list returns only immediate entries of a: directory b and file f. It excludes a itself. Count=2. A counts only one kind of entry; D adds the root; B assumes an I/O error. The stream is closed by try-with-resources.
 
 ### Пояснение (Русский)
-list выдаёт только непосредственных детей, не исходный каталог.
+Files.list возвращает только непосредственные записи a: каталог b и файл f. Сам a исключён. Count=2. A учитывает только один вид записи; D добавляет root; B предполагает I/O-сбой. Поток закрывается try-with-resources.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -900,13 +900,13 @@ list выдаёт только непосредственных детей, не
 
 **Correct answer: D — 3**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-walk includes the starting path and all descendants.
+Files.walk includes its starting path and descendants. The tree contains a, a/b, a/b/f: three entries. A omits the root; B counts only files or one level; C assumes a failure. Traversal order is irrelevant to count.
 
 ### Пояснение (Русский)
-walk включает исходный путь и всех потомков.
+Files.walk включает начальный путь и потомков. Дерево содержит a, a/b, a/b/f: три записи. A исключает root; B считает только файлы или один уровень; C предполагает сбой. Порядок обхода не влияет на count.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -916,13 +916,13 @@ walk включает исходный путь и всех потомков.
 
 **Correct answer: A, C, E — maxDepth 1 includes direct children.; The output is 2.; Depth zero denotes the starting path.**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-The root a is at depth 0 and b at depth 1. The nested file f is depth 2 and excluded. Counting gives 2.
+Depth is measured from start: a=0,b=1,f=2. maxDepth=1 includes a and b only, count=2. A,C,E true; B wrongly excludes start; D includes a deeper file.
 
 ### Пояснение (Русский)
-Корень a на глубине 0, b на глубине 1. Вложенный f на глубине 2 исключается. Количество — 2.
+Глубина отсчитывается от start: a=0,b=1,f=2. maxDepth=1 включает только a и b, count=2. A,C,E верны; B ошибочно исключает start; D включает более глубокий файл.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -932,13 +932,13 @@ The root a is at depth 0 and b at depth 1. The nested file f is depth 2 and excl
 
 **Correct answer: B — 1**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-The predicate selects the regular file, not directories.
+The depth limit permits all three paths, but find emits only those satisfying the BasicFileAttributes predicate. Only f is a regular file. C counts two entries despite the filter; D counts everything; A assumes an I/O error. The stream must be closed.
 
 ### Пояснение (Русский)
-Предикат выбирает обычный файл, не каталоги.
+Лимит глубины допускает все три пути, но find выдаёт только удовлетворяющие предикату BasicFileAttributes. Лишь f — regular file. C считает две записи вопреки фильтру; D считает всё; A предполагает I/O-сбой. Поток нужно закрыть.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -948,13 +948,13 @@ The predicate selects the regular file, not directories.
 
 **Correct answer: B — 2**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-A terminal line separator does not create an additional empty line.
+The contents have two terminated lines a and b. A final line separator does not itself produce a third empty line. B is correct; C counts a phantom trailing line; D merges the lines; A predicts a missing/error file despite successful write.
 
 ### Пояснение (Русский)
-Конечный разделитель не создаёт дополнительную пустую строку.
+Содержимое имеет две завершённые строки a и b. Конечный разделитель сам по себе не создаёт третью пустую строку. B верно; C считает мнимую третью строку; D объединяет строки; A предполагает отсутствие/ошибку файла после записи.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -964,13 +964,13 @@ A terminal line separator does not create an additional empty line.
 
 **Correct answer: C — [A, B]**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Files.lines returns a lazy line stream; map applies uppercase and try-with-resources closes it.
+Files.lines emits a and b separately. map transforms each to uppercase; toList preserves encounter order and print renders [A, B]. A merges the elements; D omits map; B assumes an I/O error. The stream is closed by the surrounding try.
 
 ### Пояснение (Русский)
-Files.lines возвращает ленивый поток строк; map применяет uppercase, try-with-resources закрывает поток.
+Files.lines выдаёт a и b отдельно. map преобразует каждый в верхний регистр; toList сохраняет encounter order, print выводит [A, B]. A объединяет элементы; D игнорирует map; B предполагает I/O-сбой. Поток закрывает окружающий try.
 
 **Verification expectation:** "[A, B]"; normal completion.
 
@@ -980,13 +980,13 @@ Files.lines возвращает ленивый поток строк; map пр�
 
 **Correct answer: D — true:3**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 BasicFileAttributes API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/attribute/BasicFileAttributes.html)
 
 ### Explanation (English)
-Basic attributes report regular file status and byte size.
+The written f is a regular file containing three ASCII/UTF-8 bytes. The attributes return true and size 3. A misclassifies f; B ignores written bytes; C assumes an I/O failure despite the setup.
 
 ### Пояснение (Русский)
-Basic attributes сообщают обычный файл и размер в байтах.
+Записанный f — regular file с тремя байтами ASCII/UTF-8. Атрибуты дают true и size=3. A неверно классифицирует f; B игнорирует записанные байты; C предполагает I/O-сбой вопреки условиям.
 
 **Verification expectation:** "true:3"; normal completion.
 
@@ -996,13 +996,13 @@ Basic attributes сообщают обычный файл и размер в б�
 
 **Correct answer: A — false:true**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L1 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-A newly created ordinary file is regular, not a directory.
+createFile creates an ordinary empty regular file, not a directory. isDirectory is false, isRegularFile true. B reverses the tests; C treats both mutually exclusive classifications as true; D assumes neither applies.
 
 ### Пояснение (Русский)
-Созданный обычный файл regular, не директория.
+createFile создаёт обычный пустой regular file, не каталог. isDirectory=false, isRegularFile=true. B меняет проверки местами; C считает обе взаимоисключающие классификации истинными; D считает обе ложными.
 
 **Verification expectation:** "false:true"; normal completion.
 
@@ -1012,13 +1012,13 @@ A newly created ordinary file is regular, not a directory.
 
 **Correct answer: B, D — The output is true:false.; A copied directory is initially empty in this example.**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Files.copy on a directory creates the target directory, not a recursive tree. Child b is absent from c.
+Copying a directory creates a new empty directory entry; Files.copy is not a recursive tree-copy operation. c is a directory but c/b does not exist. B,D true; A calls it a regular file; C assumes recursive copy; E assumes directories cannot be copied at all.
 
 ### Пояснение (Русский)
-Files.copy каталога создаёт целевой каталог, не рекурсивное дерево. Дочерний b отсутствует в c.
+Копирование каталога создаёт новую пустую запись каталога; Files.copy не копирует дерево рекурсивно. c — каталог, но c/b отсутствует. B,D верны; A считает его regular file; C предполагает рекурсию; E считает копирование каталога невозможным.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -1028,13 +1028,13 @@ Files.copy каталога создаёт целевой каталог, не �
 
 **Correct answer: B — true**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-isSameFile checks file identity rather than lexical Path equality.
+Files.isSameFile tests whether paths locate the same file; f and ./f do so in this fixture. It may use filesystem access, unlike Path.equals. A rejects legal code; C confuses lexical inequality with file identity; D ignores the existing file.
 
 ### Пояснение (Русский)
-isSameFile проверяет идентичность файла, а не лексическое равенство Path.
+Files.isSameFile проверяет, обозначают ли пути один файл; в примере f и ./f обозначают его. Возможен файловый доступ, в отличие от Path.equals. A отклоняет код; C путает лексическое неравенство с идентичностью файла; D игнорирует существующий файл.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1044,13 +1044,13 @@ isSameFile проверяет идентичность файла, а не ле�
 
 **Correct answer: C — x**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-newInputStream reads the file bytes; casting the ASCII byte to char yields x.
+The UTF-8 byte for x is 120. read returns that int; casting to char before print selects character output x. A assumes EOF before reading available data; B assumes an I/O failure; D ignores the cast and prints the numeric code.
 
 ### Пояснение (Русский)
-newInputStream читает байты; cast ASCII-байта в char даёт x.
+UTF-8 байт x равен 120. read возвращает int; cast к char перед print выбирает символьный вывод x. A предполагает EOF до чтения данных; B предполагает I/O-сбой; D игнорирует cast и печатает число.
 
 **Verification expectation:** "x"; normal completion.
 
@@ -1060,13 +1060,13 @@ newInputStream читает байты; cast ASCII-байта в char даёт x
 
 **Correct answer: D — A**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Default writer creates/truncates and flushes on close.
+newBufferedWriter with no open options creates or truncates the target and uses the supplied UTF-8 charset. write stores A; close flushes it before readString. A ignores close-time flush; B ignores CREATE; C rejects the charset overload.
 
 ### Пояснение (Русский)
-Writer по умолчанию создаёт/усекает и сбрасывает буфер при закрытии.
+newBufferedWriter без опций создаёт или усекает цель и использует указанный UTF-8. write сохраняет A; close сбрасывает буфер до readString. A игнорирует flush при close; B игнорирует CREATE; C отклоняет перегрузку с charset.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1076,13 +1076,13 @@ Writer по умолчанию создаёт/усекает и сбрасыва
 
 **Correct answer: D — AB**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-Opening the writer with APPEND retains existing content.
+f already contains A. The writer opens with APPEND, adds B, and close flushes before reading. A assumes truncation; B ignores the appended data; C assumes an error despite the existing writable target.
 
 ### Пояснение (Русский)
-Открытие writer с APPEND сохраняет исходное содержимое.
+f уже содержит A. Writer открывается с APPEND, добавляет B, close сбрасывает буфер до чтения. A предполагает усечение; B игнорирует добавление; C предполагает сбой при существующей доступной цели.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -1092,13 +1092,13 @@ Opening the writer with APPEND retains existing content.
 
 **Correct answer: A — IllegalStateException**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 Stream API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-The stream is consumed by the first terminal operation; the JDK detects reuse in this probe.
+The first count is a terminal operation consuming the stream. The second attempts to reuse it; the stated JDK detects reuse and throws IllegalStateException. B assumes streams are repeatable; C confuses stream lifecycle with an I/O error; D treats a runtime lifecycle restriction as compile-time. The API forbids reuse even when detection is not guaranteed in every implementation.
 
 ### Пояснение (Русский)
-Поток потреблён первой терминальной операцией; JDK обнаруживает повторное использование в этой проверке.
+Первый count — терминальная операция, потребляющая поток. Второй пытается использовать его повторно; заданный JDK обнаруживает повтор и выбрасывает IllegalStateException. B считает stream повторно используемым; C путает жизненный цикл с I/O-сбоем; D считает runtime-ограничение ошибкой компиляции. API запрещает повтор, даже когда обнаружение не гарантируется любой реализацией.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -1108,12 +1108,12 @@ The stream is consumed by the first terminal operation; the JDK detects reuse in
 
 **Correct answer: B — 1**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L4
+**Topic:** File traversal, attributes and resource management · **Difficulty:** L3 · **Reference:** Java SE 25 FileVisitor API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/FileVisitor.html)
 
 ### Explanation (English)
-visitFile is invoked for the regular file, while directory visits have separate callbacks.
+walkFileTree calls preVisitDirectory/postVisitDirectory for a and b, and visitFile for f. Only visitFile is overridden to increment n[0], so one increment occurs. C counts directories incorrectly; D counts all entries; A assumes a traversal failure. Mutating an array element is permitted despite the captured reference being effectively final.
 
 ### Пояснение (Русский)
-visitFile вызывается для обычного файла; каталоги имеют отдельные callbacks.
+walkFileTree вызывает preVisitDirectory/postVisitDirectory для a и b, visitFile для f. Только visitFile переопределён для увеличения n[0], поэтому один инкремент. C неверно считает каталоги; D считает все записи; A предполагает сбой обхода. Изменять элемент массива допустимо, хотя захваченная ссылка effectively final.
 
 **Verification expectation:** "1"; normal completion.
