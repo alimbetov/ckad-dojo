@@ -1206,15 +1206,13 @@ groupingBy классифицирует по String.length. Ключ 1 объе�
 
 **Correct answer: A — 2**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L2 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Downstream counting replaces the list with a Long count for each group.
-
+groupingBy classifies a,c under length 1 and bb under length 2. counting produces Long 2 for key 1, not a list. B counts only one member; C ignores the downstream collector; D rejects compatible inference.
 
 ### Пояснение (Русский)
-Downstream counting заменяет список количеством Long для каждой группы.
-
+groupingBy относит a,c к длине 1, bb к длине 2. counting даёт Long 2 для ключа 1, не список. B считает один элемент; C игнорирует downstream collector; D отвергает вывод типов.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1224,15 +1222,13 @@ Downstream counting заменяет список количеством Long д
 
 **Correct answer: B — AC**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Mapping uppercases each member of the group; downstream joining uses no delimiter.
-
+For key 1, mapping converts a,c to A,C before joining concatenates them without a delimiter. B AC correct; C omits mapping; D invents a comma; A rejects the nested collector.
 
 ### Пояснение (Русский)
-mapping переводит элементы группы в верхний регистр; joining без разделителя.
-
+Для ключа 1 mapping превращает a,c в A,C, joining соединяет без delimiter. B AC верно; C пропускает mapping; D придумывает запятую; A отвергает вложенный collector.
 
 **Verification expectation:** "AC"; normal completion.
 
@@ -1242,15 +1238,13 @@ mapping переводит элементы группы в верхний ре�
 
 **Correct answer: C — true:0**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-partitioningBy always contains both Boolean keys; the empty true partition is an empty list.
-
+partitioningBy always includes both Boolean keys, even if one partition has no elements. Both inputs are odd, so true maps to an empty list. C true:0 correct; A counts odd inputs as even; B,D assume the true key is missing.
 
 ### Пояснение (Русский)
-partitioningBy всегда содержит оба Boolean-ключа; пустая true-партиция — пустой список.
-
+partitioningBy всегда включает оба Boolean-ключа, даже при пустой партиции. Оба входа нечётные, true соответствует пустому списку. C true:0 верно; A считает нечётные чётными; B,D предполагают отсутствие true.
 
 **Verification expectation:** "true:0"; normal completion.
 
@@ -1260,15 +1254,13 @@ partitioningBy всегда содержит оба Boolean-ключа; пуст
 
 **Correct answer: D — false**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-groupingBy creates groups only for classifier results encountered; true is absent.
-
+groupingBy creates groups for encountered classifier results only. All inputs classify as false; no true key exists. D false correct; A transfers partitioningBy behavior; B invents null dereference; C rejects Boolean classifier keys.
 
 ### Пояснение (Русский)
-groupingBy создаёт группы только для встретившихся результатов классификатора; true отсутствует.
-
+groupingBy создаёт группы только для встреченных результатов classifier. Все входы дают false, ключа true нет. D false верно; A переносит partitioningBy; B придумывает null dereference; C запрещает Boolean-ключи.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1278,13 +1270,13 @@ groupingBy создаёт группы только для встретивши�
 
 **Correct answer: B, D, E — The downstream result is an empty list.; Grouping occurs before downstream filtering.; Moving the filter upstream would eliminate the group.**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Input classification creates key 0; the downstream filter excludes both elements, leaving an empty group. An upstream filter would remove them before classification. A/C mistake an empty downstream for a missing key.
+Classification creates group 0 for both input elements. The downstream filtering predicate rejects both, so the group's collected list is empty, but its key remains. B,D,E true; A,C treat downstream filtering as an upstream filter that prevents group creation.
 
 ### Пояснение (Русский)
-Классификация создаёт ключ 0; downstream filter исключает оба элемента, оставляя пустую группу. Upstream filter удалил бы их до классификации. A/C путают пустой downstream с отсутствующим ключом.
+Классификация создаёт группу 0 для обоих входов. Downstream filtering отклоняет оба, список группы пуст, ключ остаётся. B,D,E верны; A,C считают downstream filtering upstream-фильтром, не позволяющим создать группу.
 
 **Verification expectation:** "[]"; normal completion.
 
@@ -1294,15 +1286,13 @@ Input classification creates key 0; the downstream filter excludes both elements
 
 **Correct answer: A — false**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Upstream filtering removes all elements before grouping, so no group is created.
-
+Here filter is upstream and removes all elements before classification. groupingBy encounters no key and creates no group; containsKey(0) is false. B applies downstream filtering semantics; C invents null dereference; D rejects compatible inference.
 
 ### Пояснение (Русский)
-Upstream filtering удаляет все элементы до группировки, поэтому группа не создаётся.
-
+Здесь filter находится upstream и удаляет всё до классификации. groupingBy не встречает ключей, группа не создаётся, containsKey(0)=false. B применяет downstream filtering; C придумывает null dereference; D отвергает вывод типов.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1312,13 +1302,13 @@ Upstream filtering удаляет все элементы до группиро�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L5 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L5 · **Reference:** JLS15.12 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12)
 
 ### Explanation (English)
-collect is a generic poly expression. In a direct call to overloaded PrintStream.print, candidate parameter types feed incompatible inference constraints into the nested teeing/collect invocation; javac 25 reports ambiguity and incompatible bounds. A String assignment gives the collector result an explicit target, so the intended summing/counting merge is 6:3. The numeric alternatives assume the original source compiled.
+collect returns a generic R and the nested invocation is a poly expression in the overloaded print call. Applicability/inference cannot uniquely choose a valid print overload; javac reports ambiguity involving print(char[]) and print(String), with incompatible bounds. A correct; B is the intended collector result but not an executable result of this source; C swaps count and sum; D miscomputes count. Assign the collect result to String before printing (or supply an explicit String target) to obtain 6:3.
 
 ### Пояснение (Русский)
-collect — generic poly expression. При непосредственном вызове перегруженного PrintStream.print типы параметров-кандидатов задают несовместимые ограничения вывода типов вложенного teeing/collect; javac 25 сообщает неоднозначность и несовместимые границы. Присваивание String явно задаёт цель результата collector, поэтому суммирование и подсчёт дают 6:3. Числовые варианты предполагают компиляцию исходного кода.
+collect возвращает generic R, вложенный вызов — poly expression внутри перегруженного print. Applicability/inference не выбирает однозначную допустимую перегрузку; javac сообщает неоднозначность print(char[]) и print(String) и несовместимые bounds. A верно; B — ожидаемый результат collector, но не результат выполнения этого исходника; C меняет сумму и count; D неверно считает count. Присвойте результат collect переменной String перед печатью (или явно задайте String target), получите 6:3.
 
 **Verification expectation:** Compilation failure; typed-result variant prints 6:3.
 
@@ -1328,13 +1318,13 @@ collect — generic poly expression. При непосредственном в�
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L5 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L5 · **Reference:** JLS15.12 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12)
 
 ### Explanation (English)
-The generic collect result has target-dependent inference, and collectingAndThen introduces another generic result type. The overloaded print invocation fails to resolve the nested poly expression with javac 25. Binding it first to Integer establishes the target; List::size then gives 3. Neither the list output nor zero is the original result because compilation fails.
+collectingAndThen would collect a list then apply List::size, producing Integer 3 with an appropriate target. However, the generic collect invocation is embedded directly in overloaded print, causing ambiguous overload resolution/incompatible inferred bounds. B correct; C is the result after fixing target typing; A ignores all elements; D ignores the finisher. Assign to Integer first, then print.
 
 ### Пояснение (Русский)
-Результат generic collect зависит от целевого типа, а collectingAndThen добавляет ещё один generic-тип результата. Перегруженный print не разрешает вложенное poly expression в javac 25. Присваивание Integer сначала задаёт цель; List::size возвращает 3. Ни вывод списка, ни ноль не являются результатом исходника, который не компилируется.
+collectingAndThen собрал бы список, затем применил List::size, получив Integer 3 при подходящем target. Но generic collect вложен прямо в перегруженный print, вызывая неоднозначность перегрузок/несовместимые inferred bounds. B верно; C — результат после исправления target typing; A игнорирует элементы; D игнорирует finisher. Сначала присвойте Integer, затем печатайте.
 
 **Verification expectation:** Compilation failure; typed-result variant prints 3.
 
@@ -1344,13 +1334,13 @@ The generic collect result has target-dependent inference, and collectingAndThen
 
 **Correct answer: A, C, D — The resulting list has size 2.; Parallel reduction can use separate accumulation containers.; The API does not promise that Collectors.toList returns ArrayList.**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java SE 25 Collectors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html)
 
 ### Explanation (English)
-Ordinary parallel mutable reduction combines independent containers. CONCURRENT is not required; toList specifies neither a concrete list class nor thread safety. B/E confuse parallel execution and shared concurrent storage.
+var c infers a collector with Object input, which can accept Integer elements. Non-concurrent collectors can work in parallel by accumulating isolated containers and combining them. A,C,D true; B wrongly requires CONCURRENT; E invents thread safety of the result. The collector contract does not promise a specific list implementation.
 
 ### Пояснение (Русский)
-Обычная параллельная mutable reduction объединяет отдельные контейнеры. CONCURRENT не обязателен; toList не гарантирует конкретный класс или thread safety. B/E путают parallel и общее конкурентное хранилище.
+var c выводит collector с Object input, принимающий Integer. Non-concurrent collectors могут работать parallel, используя отдельные контейнеры и объединяя их. A,C,D верны; B ошибочно требует CONCURRENT; E придумывает thread safety результата. Контракт не обещает конкретную реализацию списка.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1360,15 +1350,13 @@ Ordinary parallel mutable reduction combines independent containers. CONCURRENT 
 
 **Correct answer: D — ab**
 
-**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L4 · **Reference:** Java 25 API Collectors, Collector, Stream.reduce
+**Topic:** Collectors, Grouping, Partitioning, Reduction · **Difficulty:** L3 · **Reference:** Java SE 25 Stream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html)
 
 ### Explanation (English)
-Three-argument collect uses supplier, accumulator and combiner; method-reference return values are discarded for BiConsumer.
-
+The supplier creates a StringBuilder; accumulator append adds a then b. The combiner appends one builder's contents into another if needed; the void-target method references may discard append's return. D ab correct; A reverses encounter order; B rejects valid adaptation; C invents a cast.
 
 ### Пояснение (Русский)
-Трёхаргументный collect использует supplier, accumulator, combiner; результаты method references отбрасываются для BiConsumer.
-
+Supplier создаёт StringBuilder; accumulator append добавляет a, затем b. Combiner при необходимости добавляет содержимое builder в другой; void-target references могут отбросить результат append. D ab верно; A обращает encounter order; B отвергает adaptation; C придумывает cast.
 
 **Verification expectation:** "ab"; normal completion.
 
@@ -1378,15 +1366,13 @@ Three-argument collect uses supplier, accumulator and combiner; method-reference
 
 **Correct answer: A — true**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L1 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-ofNullable maps null to empty Optional.
-
+ofNullable(null) creates an empty Optional, so isEmpty is true. B assumes null can be present; C applies Optional.of's null restriction; D rejects generic inference.
 
 ### Пояснение (Русский)
-ofNullable преобразует null в пустой Optional.
-
+ofNullable(null) создаёт пустой Optional, isEmpty=true. B предполагает присутствующий null; C применяет запрет null из Optional.of; D отвергает generic inference.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1396,15 +1382,13 @@ ofNullable преобразует null в пустой Optional.
 
 **Correct answer: B — NullPointerException**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-of requires a non-null reference; use ofNullable for nullable values.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+Optional.of requires a nonnull value and throws NullPointerException for null during factory invocation. A mistakes validation for compilation; C applies ofNullable semantics; D concerns extraction from empty Optional.
 
 ### Пояснение (Русский)
-of требует ненулевую ссылку; для nullable используйте ofNullable.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Optional.of требует ненулевое значение и выбрасывает NullPointerException при вызове фабрики с null. A путает проверку с компиляцией; C применяет ofNullable; D относится к извлечению из пустого Optional.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1414,15 +1398,13 @@ of требует ненулевую ссылку; для nullable исполь�
 
 **Correct answer: B — NoSuchElementException**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-get requires a present value and throws NoSuchElementException when empty.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+get on an empty Optional throws NoSuchElementException; there is no present value to return. A rejects a valid call; C assumes a null sentinel; D confuses empty Optional with a null reference.
 
 ### Пояснение (Русский)
-get требует присутствующее значение и выбрасывает NoSuchElementException при пустоте.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+get пустого Optional выбрасывает NoSuchElementException; присутствующего значения нет. A отвергает вызов; C предполагает null-маркер; D путает пустой Optional с null-ссылкой.
 
 **Verification expectation:** "" then NoSuchElementException.
 
@@ -1432,13 +1414,13 @@ get требует присутствующее значение и выбрас
 
 **Correct answer: A, C, E — The output is FA.; The argument to orElse is evaluated eagerly.; Replacing orElse(fallback()) with orElseGet(Test::fallback) would print only A.**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L4 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-Method arguments evaluate before invocation, so fallback prints F even with present A. Optional stays present and returns A; a lazy supplier is not called. B/D confuse eager argument evaluation and Optional state.
+Ordinary method arguments are evaluated before invocation. fallback prints F and returns B, but orElse returns present A; then print emits A. A,C,E true; B assumes lazy argument evaluation; D invents mutation of Optional. orElseGet would not call the supplier for a present value.
 
 ### Пояснение (Русский)
-Аргументы вычисляются до вызова, fallback печатает F даже при A. Optional остаётся present и возвращает A; ленивый supplier не вызывается. B/D путают вычисление аргумента и состояние Optional.
+Обычные аргументы метода вычисляются до вызова. fallback печатает F и возвращает B, но orElse возвращает присутствующее A, затем print печатает A. A,C,E верны; B предполагает ленивое вычисление аргумента; D придумывает мутацию Optional. orElseGet не вызывает supplier при присутствующем значении.
 
 **Verification expectation:** "FA"; normal completion.
 
@@ -1448,15 +1430,13 @@ Method arguments evaluate before invocation, so fallback prints F even with pres
 
 **Correct answer: D — A**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-orElseGet calls its supplier only when empty; present A prevents fallback.
-
+orElseGet accepts a supplier; the supplier body runs only if the Optional is empty. A is present, so fallback is not invoked and only A prints. A applies eager orElse; B discards the present value; C rejects a valid method reference.
 
 ### Пояснение (Русский)
-orElseGet вызывает supplier только при пустоте; присутствующее A предотвращает fallback.
-
+orElseGet принимает supplier, тело вызывается только для пустого Optional. A присутствует, fallback не вызывается, печатается A. Вариант A применяет eager orElse; B теряет присутствующее значение; C отвергает method reference.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1466,15 +1446,13 @@ orElseGet вызывает supplier только при пустоте; прис
 
 **Correct answer: A — true**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-Optional.map treats a null mapping result as empty via nullable semantics.
-
+map invokes the mapper for present a, then treats a null mapped value as empty (ofNullable semantics). isEmpty returns true. B assumes a present null; C applies flatMap's null-result restriction; D rejects the valid mapper.
 
 ### Пояснение (Русский)
-Optional.map трактует null-результат как пустоту через nullable-семантику.
-
+map вызывает mapper для присутствующего a, затем трактует null-результат как пустой (ofNullable). isEmpty=true. B предполагает присутствующий null; C применяет запрет null-результата flatMap; D отвергает mapper.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1484,15 +1462,13 @@ Optional.map трактует null-результат как пустоту че
 
 **Correct answer: A — NullPointerException**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-Optional.flatMap expects a non-null Optional result, unlike map's nullable value handling.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+Optional.flatMap expects the mapper to return a nonnull Optional, unlike map which accepts a null mapped value. Returning null throws NullPointerException. B applies map semantics; C assumes extraction; D mistakes runtime validation for compilation.
 
 ### Пояснение (Русский)
-Optional.flatMap требует ненулевой Optional-результат, в отличие от nullable-обработки map.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Optional.flatMap требует от mapper ненулевой Optional, в отличие от map с допустимым null-результатом. Возврат null выбрасывает NullPointerException. B применяет map; C предполагает извлечение; D путает runtime-проверку с компиляцией.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1502,15 +1478,13 @@ Optional.flatMap требует ненулевой Optional-результат, 
 
 **Correct answer: B — 9**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-filter converts a present nonmatching value into empty; fallback returns 9.
-
+3 does not satisfy x>4, so filter returns empty. orElse supplies 9. B correct; A assumes extraction with get; C ignores the filter; D invents a default numeric value.
 
 ### Пояснение (Русский)
-filter превращает присутствующее неподходящее значение в пустое; fallback возвращает 9.
-
+3 не удовлетворяет x>4, filter возвращает empty. orElse предоставляет 9. B верно; A предполагает извлечение через get; C игнорирует filter; D придумывает числовой default.
 
 **Verification expectation:** "9"; normal completion.
 
@@ -1520,15 +1494,13 @@ filter превращает присутствующее неподходяще�
 
 **Correct answer: C — [1, 2]**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java SE 25 Optional (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html)
 
 ### Explanation (English)
-Optional.stream emits zero or one value; flatMap removes the empty wrappers.
-
+Optional.stream returns one element for present values and zero for empty. flatMap concatenates [1],[],[2] into [1,2]. A replaces emptiness with null; B rejects the method reference; D leaves Optional wrappers rather than flattening.
 
 ### Пояснение (Русский)
-Optional.stream выдаёт ноль или одно значение; flatMap убирает пустые обёртки.
-
+Optional.stream даёт один элемент при наличии и ноль для empty. flatMap объединяет [1],[],[2] в [1,2]. A заменяет empty на null; B отвергает reference; D сохраняет оболочки Optional вместо flattening.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -1538,15 +1510,13 @@ Optional.stream выдаёт ноль или одно значение; flatMap 
 
 **Correct answer: D — 6:10**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 IntStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html)
 
 ### Explanation (English)
-range excludes upper bound 4; rangeClosed includes it.
-
+range(1,4) excludes its upper endpoint: 1+2+3=6. rangeClosed includes it: 1+2+3+4=10. D correct; A treats both ranges as closed; B treats both as half-open; C rejects valid calls.
 
 ### Пояснение (Русский)
-range исключает верхнюю границу 4; rangeClosed включает её.
-
+range(1,4) исключает верхнюю границу: 1+2+3=6. rangeClosed включает её: 1+2+3+4=10. D верно; A считает оба закрытыми; B — полуоткрытыми; C отвергает вызовы.
 
 **Verification expectation:** "6:10"; normal completion.
 
@@ -1556,15 +1526,13 @@ range исключает верхнюю границу 4; rangeClosed включ
 
 **Correct answer: D — false**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 IntStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html)
 
 ### Explanation (English)
-An empty primitive stream has no average; returns OptionalDouble.empty.
-
+average returns OptionalDouble because an empty stream has no average. isPresent is false, not an arithmetic divide-by-zero. A assumes zero average is present; B invents division; C rejects the supported method.
 
 ### Пояснение (Русский)
-У пустого примитивного потока нет среднего; возвращается OptionalDouble.empty.
-
+average возвращает OptionalDouble, поскольку у пустого stream нет среднего. isPresent=false, не арифметическое деление на ноль. A предполагает присутствующее нулевое среднее; B придумывает деление; C отвергает метод.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1574,15 +1542,13 @@ An empty primitive stream has no average; returns OptionalDouble.empty.
 
 **Correct answer: A — [1, 2, 3]**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 IntStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html)
 
 ### Explanation (English)
-boxed converts primitive ints to Integer elements in an object Stream.
-
+boxed converts each primitive int to Integer in a Stream<Integer>. toList yields [1,2,3]. B uses Double rather than Integer; C assumes primitive streams cannot be boxed; D invents an incompatible cast.
 
 ### Пояснение (Русский)
-boxed преобразует примитивные int в Integer объектного Stream.
-
+boxed превращает каждый int в Integer в Stream<Integer>. toList даёт [1,2,3]. B использует Double вместо Integer; C запрещает boxing primitive stream; D придумывает cast.
 
 **Verification expectation:** "[1, 2, 3]"; normal completion.
 
@@ -1592,15 +1558,13 @@ boxed преобразует примитивные int в Integer объект�
 
 **Correct answer: B — 3**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L2 · **Reference:** Java SE 25 IntStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html)
 
 ### Explanation (English)
-mapToInt produces primitive lengths 2 and 1; sum adds them.
-
+mapToInt applies String.length to ab and c, giving primitive ints 2 and 1. sum returns 3. A rejects compatible reference adaptation; C counts elements; D assumes string concatenation.
 
 ### Пояснение (Русский)
-mapToInt создаёт примитивные длины 2 и 1; sum складывает.
-
+mapToInt применяет String.length к ab и c, получаются int 2 и 1. sum возвращает 3. A отвергает adaptation reference; C считает элементы; D предполагает конкатенацию строк.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1610,15 +1574,13 @@ mapToInt создаёт примитивные длины 2 и 1; sum склад
 
 **Correct answer: C — -2147483648**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java SE 25 IntStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html)
 
 ### Explanation (English)
-IntStream.sum performs int addition and overflows normally; use asLongStream for a wider sum.
-
+IntStream.sum returns int and is equivalent to addition reduction with zero identity. MAX_VALUE+1 wraps to MIN_VALUE under Java int arithmetic. C correct; A applies Math.addExact behavior; B assumes static overflow checking; D requires a wider result type.
 
 ### Пояснение (Русский)
-IntStream.sum выполняет int-сложение с обычным переполнением; для широкой суммы используйте asLongStream.
-
+IntStream.sum возвращает int и эквивалентен редукции сложением с identity 0. MAX_VALUE+1 переполняется до MIN_VALUE по int-арифметике Java. C верно; A применяет Math.addExact; B предполагает статическую проверку переполнения; D требует более широкий тип.
 
 **Verification expectation:** "-2147483648"; normal completion.
 
@@ -1628,15 +1590,13 @@ IntStream.sum выполняет int-сложение с обычным пере
 
 **Correct answer: C — 2147483648**
 
-**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java 25 API Optional, IntStream, LongStream, DoubleStream
+**Topic:** Optional, Primitive Streams · **Difficulty:** L3 · **Reference:** Java SE 25 IntStream (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html)
 
 ### Explanation (English)
-Widening elements before summation performs the addition in long and preserves the mathematical sum.
-
+asLongStream widens each int to long before addition. 2147483647L+1L=2147483648L, which fits long. C correct; D performs int overflow before widening; A assumes checked arithmetic; B rejects a supported conversion.
 
 ### Пояснение (Русский)
-Расширение элементов до суммирования выполняет сложение в long и сохраняет математическую сумму.
-
+asLongStream расширяет каждый int до long до сложения. 2147483647L+1L=2147483648L, помещается в long. C верно; D сначала переполняет int; A предполагает checked arithmetic; B отвергает преобразование.
 
 **Verification expectation:** "2147483648"; normal completion.
 
@@ -1646,13 +1606,13 @@ Widening elements before summation performs the addition in long and preserves t
 
 **Correct answer: A, B, D — The output is [[1, 2], [3, 4], [5]].; The final partial window is retained.; Each emitted window is unmodifiable.**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-windowFixed emits disjoint groups and keeps a short final group; each group is unmodifiable. C describes windowSliding, E is false because Gatherers became standard in 24.
+windowFixed(2) forms disjoint encounter-order windows [1,2], [3,4], then emits partial [5]. Emitted lists are unmodifiable. A,B,D true; C confuses sliding windows; E incorrectly attributes this final-since-Java-24 API to standard Java 21.
 
 ### Пояснение (Русский)
-windowFixed выдаёт неперекрывающиеся группы, сохраняя короткую последнюю; каждая неизменяема. C описывает windowSliding, E неверно: Gatherers стабильны с 24.
+windowFixed(2) формирует непересекающиеся окна [1,2], [3,4], затем частичное [5]. Выданные списки unmodifiable. A,B,D верны; C путает sliding windows; E ошибочно относит API, стабильный с Java 24, к стандартному Java 21.
 
 **Verification expectation:** "[[1, 2], [3, 4], [5]]"; normal completion.
 
@@ -1662,15 +1622,13 @@ windowFixed выдаёт неперекрывающиеся группы, сох
 
 **Correct answer: A — [[1, 2], [2, 3], [3, 4]]**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L2 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-Sliding windows overlap, dropping oldest and adding next element; no trailing shrinking windows.
-
+windowSliding(2) emits each full overlapping pair in encounter order: [1,2],[2,3],[3,4]. B uses fixed windows; C uses size one; D assumes the stable Java 25 gatherer API is unavailable.
 
 ### Пояснение (Русский)
-Скользящие окна перекрываются, удаляя старейший и добавляя следующий элемент; уменьшающихся хвостовых окон нет.
-
+windowSliding(2) выдаёт каждую полную перекрывающуюся пару в encounter order: [1,2],[2,3],[3,4]. B использует fixed windows; C размер один; D считает стабильный Java 25 API отсутствующим.
 
 **Verification expectation:** "[[1, 2], [2, 3], [3, 4]]"; normal completion.
 
@@ -1680,15 +1638,13 @@ Sliding windows overlap, dropping oldest and adding next element; no trailing sh
 
 **Correct answer: B — [[1, 2]]**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L3 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-When the nonempty stream is shorter than window size, one window with all elements is emitted.
-
+When nonempty input is shorter than the sliding window size, the gatherer emits one partial window with all available elements. B [[1,2]] correct; A treats the positive size as invalid; C assumes only full windows may ever be emitted; D splits into singletons.
 
 ### Пояснение (Русский)
-Если непустой поток короче окна, выдаётся одно окно со всеми элементами.
-
+Если непустой вход короче sliding window, gatherer выдаёт одно частичное окно со всеми доступными элементами. B [[1,2]] верно; A считает положительный размер недопустимым; C предполагает только полные окна; D разбивает на одиночные.
 
 **Verification expectation:** "[[1, 2]]"; normal completion.
 
@@ -1698,15 +1654,13 @@ When the nonempty stream is shorter than window size, one window with all elemen
 
 **Correct answer: B — 0**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L2 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-Empty input yields no fixed windows, not one empty window.
-
+An empty input contains no element to form even a partial fixed window, so count returns 0. A rejects a stable API; C invents an empty emitted window; D treats valid size 3 as invalid.
 
 ### Пояснение (Русский)
-Пустой вход не выдаёт фиксированных окон, а не одно пустое окно.
-
+Пустой вход не содержит элементов даже для частичного fixed window, count=0. A отвергает стабильный API; C придумывает выданное пустое окно; D считает размер 3 недопустимым.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -1716,15 +1670,13 @@ Empty input yields no fixed windows, not one empty window.
 
 **Correct answer: C — IllegalArgumentException**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L2 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-Window size must be at least one; validation occurs when creating the gatherer.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+windowFixed requires a strictly positive window size. Zero is rejected with IllegalArgumentException at factory call. A assumes division by zero; B mistakes validation for compilation; D assumes creation is deferred until gather.
 
 ### Пояснение (Русский)
-Размер окна должен быть минимум один; валидация при создании gatherer.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+windowFixed требует строго положительный размер. Ноль отклоняется IllegalArgumentException при вызове фабрики. A предполагает деление на ноль; B путает проверку с компиляцией; D предполагает отложенное создание до gather.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -1734,15 +1686,13 @@ The uncaught exception prevents normal completion; output-only and compile-error
 
 **Correct answer: D — UnsupportedOperationException**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L3 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-Each window is an unmodifiable list, independent of the terminal collection's mutability.
-The uncaught exception prevents normal completion; output-only and compile-error alternatives are incorrect.
+The gatherer emits the unmodifiable window [1,2]; findFirst retrieves it. add(3) type-checks but throws UnsupportedOperationException. A assumes mutability; B mistakes unsupported operation for missing method; C names the wrong exception.
 
 ### Пояснение (Русский)
-Каждое окно — неизменяемый список независимо от изменяемости терминальной коллекции.
-Неперехваченное исключение препятствует нормальному завершению; варианты только вывода и ошибки компиляции неверны.
+Gatherer выдаёт unmodifiable window [1,2]; findFirst извлекает его. add(3) проходит типизацию, но выбрасывает UnsupportedOperationException. A предполагает изменяемость; B путает unsupported с отсутствием метода; C называет другое исключение.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1752,15 +1702,13 @@ The uncaught exception prevents normal completion; output-only and compile-error
 
 **Correct answer: A — [1, 3, 6]**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L3 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-scan emits each accumulated prefix after consuming an input; initial zero is not emitted.
-
+scan starts with accumulator 0, then emits each updated state: 0+1=1, 1+2=3, 3+3=6. A correct; B incorrectly emits the initial state; C applies fold semantics; D rejects compatible accumulator types.
 
 ### Пояснение (Русский)
-scan выдаёт каждый накопленный префикс после входа; начальный ноль не выдаётся.
-
+scan начинает с accumulator 0, затем выдаёт каждое обновлённое состояние: 0+1=1, 1+2=3, 3+3=6. A верно; B выдаёт начальное состояние; C применяет fold; D отвергает типы accumulator.
 
 **Verification expectation:** "[1, 3, 6]"; normal completion.
 
@@ -1770,15 +1718,13 @@ scan выдаёт каждый накопленный префикс после 
 
 **Correct answer: A — [6]**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L3 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-fold emits a single final accumulated value as an intermediate stream element, unlike scan.
-
+fold accumulates all inputs into one final state 6 and emits that single element. toList therefore returns [6]. B describes scan; C ignores the list terminal result; D rejects a stable API.
 
 ### Пояснение (Русский)
-fold выдаёт одно итоговое накопленное значение как промежуточный элемент потока, в отличие от scan.
-
+fold накапливает все входы в одно итоговое состояние 6 и выдаёт один элемент. toList возвращает [6]. B описывает scan; C игнорирует список как terminal result; D отвергает стабильный API.
 
 **Verification expectation:** "[6]"; normal completion.
 
@@ -1788,15 +1734,13 @@ fold выдаёт одно итоговое накопленное значен�
 
 **Correct answer: B — [6, 2, 4]**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-mapConcurrent performs work concurrently but preserves encounter order by contract.
-
+mapConcurrent applies the mapper concurrently up to the requested limit using virtual threads, but emits mapped results in encounter order. 3,1,2 become 6,2,4. B correct; C sorts the results; D assumes completion-order emission; A rejects the Java 25 API.
 
 ### Пояснение (Русский)
-mapConcurrent выполняет работу конкурентно, но по контракту сохраняет порядок обхода.
-
+mapConcurrent применяет mapper конкурентно до заданного лимита с virtual threads, но выдаёт результаты в encounter order. 3,1,2 превращаются в 6,2,4. B верно; C сортирует результаты; D предполагает порядок завершения; A отвергает Java 25 API.
 
 **Verification expectation:** "[6, 2, 4]"; normal completion.
 
@@ -1806,14 +1750,12 @@ mapConcurrent выполняет работу конкурентно, но по 
 
 **Correct answer: C — 4**
 
-**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L4 · **Reference:** Java 25 API Gatherer/Gatherers; JEP 485
+**Topic:** Gatherers and Java 21–25 Differences · **Difficulty:** L2 · **Reference:** Java SE 25 Gatherers (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html)
 
 ### Explanation (English)
-The gatherer remains intermediate, producing two windows; downstream maps sizes 2,2 then sums. Standard Java 21 has no gather/Gatherers API.
-
+windowFixed(2) emits [1,2] and [3,4]. mapToInt(List::size) yields 2 and 2; sum is 4. A multiplies by the original input size; D counts windows instead of their lengths; B rejects valid composition.
 
 ### Пояснение (Русский)
-Gatherer остаётся промежуточным, создаёт два окна; downstream получает размеры 2,2 и суммирует. В стандартной Java 21 gather/Gatherers отсутствует.
-
+windowFixed(2) выдаёт [1,2] и [3,4]. mapToInt(List::size) даёт 2 и 2, sum=4. A умножает на исходный размер; D считает окна вместо их длин; B отвергает композицию.
 
 **Verification expectation:** "4"; normal completion.
