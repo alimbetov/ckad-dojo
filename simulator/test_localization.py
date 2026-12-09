@@ -3,6 +3,8 @@ import unittest
 from bank import load_bank
 from learning import revision
 from localization import load_translations,translation_for,paired_parts
+from knowledge import load_pairs
+from audit_localization import audit
 from app import question
 from engine import Store
 from pathlib import Path
@@ -47,6 +49,14 @@ class LocalizationTests(unittest.TestCase):
                 self.assertNotIn("Ошибка компиляции",strict)
                 self.assertEqual(s.get(aid),a)
             finally:s.close()
+    def test_complete_bank_and_pairs_render_audit(self):
+        items=[*self.items,*(p["variant"] for p in load_pairs(self.items).values())]
+        r=audit(items,load_translations(items))
+        self.assertEqual(r["questions"],1009)
+        self.assertEqual(r["canonical_questions"],1000)
+        self.assertEqual(r["options"],4147)
+        self.assertEqual(r["problems"],[])
+        self.assertEqual(r["independent_reviewed"],0)
     def test_fallback(self):
         q=self.q
         with tempfile.TemporaryDirectory() as tmp:

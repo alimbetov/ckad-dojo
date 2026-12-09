@@ -139,7 +139,7 @@ def home(store,token,learning=None,items=(),full_forms=(),translations=None):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
     if items:
-        body+=f'<section><h2>Learning Mode — EN / RU / EN + RU</h2><p>Russian question translations: {len(translations or {})}/{len(items)}. Draft translations are for study, not official exam wording. Full bank marathon, Module Exam, Mistakes and adaptive learning support language selection; unavailable translations fall back to English. Legacy practice forms, Expert and Random Balanced remain English-only.</p></section>'
+        body+=f'<section><h2>Learning Mode — EN / RU / EN + RU</h2><p>Russian question translations: {sum(q["id"] in (translations or {}) for q in items)}/{len(items)}. Draft translations are for study, not official exam wording. Full bank marathon, Module Exam, Mistakes and adaptive learning support language selection; unavailable translations fall back to English. Legacy practice forms, Expert and Random Balanced remain English-only.</p></section>'
     if full_forms:
         body+='<section><h2>Full bank marathon</h2><p>20 disjoint study forms × 50 questions = all 1,000 questions. Each form has 120 minutes. The five legacy forms overlap this bank; none are independent mock exams.</p><div class="table-scroll"><table><tr><th>Form</th><th>Current content status</th><th>Action</th></tr>'
         for j,form in enumerate(full_forms,LEGACY_FORM_COUNT+1):
@@ -175,7 +175,7 @@ def home(store,token,learning=None,items=(),full_forms=(),translations=None):
             label=f'Resume {name} — {status["complete"]}/{total} complete · {status["partial"]} partial'
         else:label=f'{name} — {score(a)["correct"]}/{total} — practice only'
         body+=f'<p><a href="{url}">{h(label)}</a></p>'
-    return page("Exam Dojo",body+'</section>')
+    return learning_ui_page("Exam Dojo",body+'</section>')
 EXAM_SCRIPT="""<script>
 (()=>{const clock=document.getElementById("clock");
 if(clock){const end=performance.now()+Number(clock.dataset.seconds)*1000;
@@ -206,13 +206,22 @@ const ruUI={
 "No questions match this filter.":"Нет вопросов, соответствующих фильтру.",
 "Green: complete · blue: partial · gray: unanswered · amber dot: flagged. Alt + Left/Right navigates outside form inputs. Navigation saves the current answer; use Save before leaving.":"Зелёный: завершён · синий: частичный · серый: без ответа · жёлтая точка: отмечен. Alt + ←/→ — переход вне полей ввода. Навигация сохраняет текущий ответ; перед выходом нажмите «Сохранить ответ»."
 };
+Object.assign(ruUI,{"LOCAL PRACTICE":"ЛОКАЛЬНАЯ ПРАКТИКА","Daily study plan":"Ежедневный план","Mastery dashboard":"Освоение знаний","Knowledge & paired practice":"Правила и парные задания","Learning analytics & error journal":"Аналитика и журнал ошибок","Learning analytics":"Аналитика обучения","Mastery dashboard & confidence calibration":"Освоение и калибровка уверенности","Daily study plan & retention":"План и удержание знаний","OCP Java 25 — Exam Simulator":"OCP Java 25 — симулятор экзамена","Practice forms":"Тренировочные экзамены","Full bank marathon":"Марафон всего банка","Intelligent exam generation":"Генерация экзаменов","Module Exam":"Экзамен по модулям","Expert Exam":"Экспертный экзамен","Random Balanced Exam":"Случайный сбалансированный экзамен","Mistakes & Guesses Exam":"Ошибки и догадки","Adaptive learning":"Адаптивное обучение","Attempt history":"История попыток","Start":"Начать","Resume":"Продолжить","Retake":"Пройти снова","Questions":"Вопросы","Module":"Модуль","Form":"Вариант","Action":"Действие","Current content status":"Статус текущей редакции","Current bank coverage":"Охват текущего банка","Assigned":"Назначено","Answered":"Отвечено","Correct once":"Верно хотя бы раз","Correct & sure":"Верно и уверенно","Domain results":"Результаты по модулям","Incorrect":"Неверно","Attempt analysis":"Анализ попытки","Answer review — EN/RU":"Разбор ответов — EN/RU","Error category":"Категория ошибки","Save category":"Сохранить категорию","Return to paired practice":"К парным заданиям","Review queue":"Очередь повторения","Module accuracy — current revisions":"Точность по модулям — текущие редакции","First attempt":"Первая попытка","All attempts":"Все попытки","Topic accuracy (first attempts, current revisions)":"Точность по темам (первые попытки, текущие редакции)","Topic":"Тема","Error categories (self-reported)":"Категории ошибок (самооценка)","Observed time by module — current revisions":"Наблюдаемое время по модулям — текущие редакции","Timed samples":"Замеры времени","Mean seconds":"Среднее, сек.","Review schedule":"График повторения","Stage":"Этап","Due (local)":"Срок (местное время)","Mistakes":"Ошибки","Error journal (last 100, including historical revisions)":"Журнал ошибок (последние 100, включая старые редакции)","Current bank mastery":"Освоение текущего банка","State":"Состояние","Module mastery":"Освоение модулей","Attempted":"Попытки","First correct":"Верно с первого раза","Learning":"Изучается","Understood":"Понято","Retained":"Закреплено","Due":"К повторению","Topic mastery":"Освоение тем","Confidence calibration":"Калибровка уверенности","Correct / answered":"Верно / отвечено","Observed accuracy":"Наблюдаемая точность","Question evidence":"Доказательства по вопросам","Filter":"Фильтр","Correct / attempts":"Верно / попытки","Recall chain":"Цепочка повторений","Next review":"Следующее повторение","Explicit paired exercises":"Явные парные задания","Concept / source":"Концепция / источник","Source state":"Состояние источника","Pair result":"Результат пары","Resume pair":"Продолжить пару","Start pair":"Начать пару","Study source":"Изучить источник","Latest result":"Последний результат","Rule reference graph":"Граф ссылок на правила","Module / topic":"Модуль / тема","Reference":"Ссылка","Question IDs":"ID вопросов","Answered / retained":"Отвечено / закреплено","Recommended canonical session":"Рекомендуемая основная сессия","Question limit":"Лимит вопросов","Preview":"Предпросмотр","Resume study plan":"Продолжить план","Start study plan":"Начать план","Priority":"Приоритет","Ready":"Доступно","Deferred":"Отложено","Question / module":"Вопрос / модуль","Reason":"Причина","Optional P5 paired practice":"Дополнительная парная практика P5","Knowledge retention analytics":"Аналитика удержания знаний","Interval":"Интервал","Checks":"Проверки","Confident correct":"Верно и уверенно","Blank":"Пропуск","Retention by module":"Удержание по модулям","Current retained":"Актуально закреплено","Overdue retained":"Просрочено","Due now":"Доступно сейчас","Delayed correct / checks":"Верно после интервала / проверки","Regressions":"Регрессии","Not started":"Не начато","In progress":"В процессе","Choose one or more modules.":"Выберите один или несколько модулей."});
 const prefixes={"Complete":"Завершено","Partial":"Частично","Unanswered":"Без ответа","Flagged":"Отмечено","All":"Все","Incomplete":"Незавершённые","Unsure / Guess":"Сомнение / догадка"};
 function translateUI(s){
  const v=s.trim();let x=ruUI[v];
  if(!x){
+ if(/^Start form \d+$/.test(v))x=v.replace("Start form","Начать вариант");
+ else if(/^Adaptive \d+ questions$/.test(v))x=v.replace("Adaptive ","Адаптивные ").replace(" questions"," вопросов");
+ else if(/^Start \/ Resume /.test(v)){const name=v.slice(15);x="Начать / продолжить "+(ruUI[name]||name);}
+ else if(/^Result — /.test(v))x=v.replace("Result — ","Результат — ");
+ else if(/^Full bank \d+$/.test(v))x=v.replace("Full bank","Весь банк");
+ else if(/^\d+\. OCP25-.* — (Correct|Incorrect)$/.test(v))x=v.replace(/Correct$|Incorrect$/,m=>ruUI[m]||m);
+ }
+ if(!x){
  let m=v.match(/^(.*?)(: \d+(?:\/\d+)?| \(\d+\))$/);
  if(m&&prefixes[m[1]])x=prefixes[m[1]]+m[2];
- else if(/^Choose \d+ answers?\.$/.test(v))x="Выберите "+v.match(/\d+/)[0]+" — количество ответов.";
+ else if(/^Choose \d+ answers?\.$/.test(v)){const n=Number(v.match(/\d+/)[0]);x="Выберите "+n+(n===1?" ответ.":n>=2&&n<=4?" ответа.":" ответов.");}
  else if(/^(?:.* — )?Question \d+(?:\/\d+)?$/.test(v))x=v.replace("Question ","Вопрос ");
  }
  return x?s.replace(v,x):s;
@@ -220,18 +229,19 @@ function translateUI(s){
 // Only application chrome: never traverse question text, choice text or code.
 const chrome=[];
 if(language){
- const selectors=".exam-header h1,.exam-progress span,.language-toolbar strong,#exam-form .bar strong,#exam-form .bar label,#exam-form section[aria-label='Current question'] > p.muted,#exam-form label:has(input[name='flag']),#exam-form label:has(select[name='confidence']),#exam-form .exam-actions button,#exam-form aside h2,#exam-form aside p.exam-help,#exam-form aside button[name='review'],main > section h2,main > section > p,main > section .filters a,main > section th,main > section td:not(:has(form)),main > section button,main > section label";
+ const selectors="main > h1,main > .bar > span,main > p > a,main > section h3,main > section > p > a,main > section .btn,main > section details summary,.exam-header h1,.exam-progress span,.language-toolbar strong,#exam-form .bar strong,#exam-form .bar label,#exam-form section[aria-label='Current question'] > p.muted,#exam-form label:has(input[name='flag']),#exam-form label:has(select[name='confidence']),#exam-form .exam-actions button,#exam-form aside h2,#exam-form aside p.exam-help,#exam-form aside button[name='review'],main > section h2,main > section > p,main > section .filters a,main > section th,main > section td:not(:has(form)),main > section button,main > section label";
  const seen=new Set();
  for(const el of document.querySelectorAll(selectors)){
  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
  let node;while(node=walker.nextNode()){
- if(seen.has(node)||node.parentElement.closest("[data-study-lang],.code-frame,.option-text,#selection-count"))continue;
+ if(seen.has(node)||node.parentElement.closest("[data-study-lang],.code-frame,.option-text,#selection-count,.explanation"))continue;
  seen.add(node);chrome.push([node,node.nodeValue]);
  }
  }
 }
 function russianUI(){return language&&language.value!=="en";}
 function localizeChrome(){for(const [node,original] of chrome)node.nodeValue=russianUI()?translateUI(original):original;
+ document.documentElement.lang=russianUI()?"ru":"en";
  const selected=document.getElementById("selection-count");
  if(selected){selected.textContent=selected.textContent.replace(/ selected$| выбрано$/,russianUI()?" выбрано":" selected");}
 }
@@ -283,6 +293,12 @@ def language_span(text,lang,block=False,visible=True):
     tag="div" if block else "span"
     actual="ru" if lang in ("ru","missing") else "en"
     return f'<{tag} data-study-lang="{lang}" lang="{actual}" class="study-{actual}"{"" if visible else " hidden"}>{text}</{tag}>'
+
+def ui_toolbar():
+    return '<div class="language-toolbar"><strong>Learning Mode</strong><label>Language / Язык <select id="learning-language"><option value="en">EN</option><option value="ru">RU</option><option value="both">EN + RU</option></select></label></div>'
+
+def learning_ui_page(title,body):
+    return page(title,ui_toolbar()+body+EXAM_SCRIPT)
 
 def localized_prompt(q,t):
     if not t:return language_span(prompt_html(q["prompt"]),"en-fallback",True)
@@ -361,8 +377,9 @@ def review_page(a,token,now,filter_name="all"):
     body+=f'<section><h2>Final submission</h2><p>Submission is final. Answer keys become visible only after submission or timeout.</p><form method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("submit_review","1")}<label><input type="checkbox" name="confirm" value="1" required> I confirm final submission</label> <button>Submit exam</button></form></section>'
     return page("Review exam",body+EXAM_SCRIPT)
 
-def results(a,learning=None,token=""):
+def results(a,learning=None,token="",translations=None):
     if learning is not None:learning.sync()
+    learning_mode=a["form"] in LEARNING_FORMS
     s=score(a);body=f'<h1>Result — {s["correct"]}/{s["total"]} ({s["percent"]:.0f}%)</h1><p class="warn">Practice only — NOT eligible for independent exam readiness. No independent readiness claim.</p><section><h2>Domain results</h2><p>Elapsed: {int(s["elapsed"]//60)} min {int(s["elapsed"]%60)} sec</p><table><tr><th>Module</th><th>Correct</th></tr>'
     for m,(n,t) in sorted(s["domains"].items()):body+=f'<tr><td>{h(m)}</td><td>{n}/{t} ({100*n/t:.0f}%)</td></tr>'
     body+='</table></section>'
@@ -378,8 +395,12 @@ def results(a,learning=None,token=""):
     if a["form"]==TRANSFER_FORM:body+='<p class="warn">Published paired practice only. No independent transfer or mastery promotion.</p><p><a href="/knowledge">Return to paired practice</a></p>'
     body+='</section><section><h2>Answer review — EN/RU</h2>'
     for i,x in enumerate(s["details"],1):
-        q=x["question"];body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>{prompt_html(q["prompt"])}'
-        for k,v in q["options"].items():body+=f'<p>{h(k)}. {h(v)}</p>'
+        q=x["question"];t=translation_for(q,translations) if learning_mode else None
+        body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>'
+        body+=localized_prompt(q,t) if learning_mode else prompt_html(q["prompt"])
+        if learning_mode and not t:body+=language_span("Русский перевод пока недоступен. Показан английский оригинал.","missing",True,False)
+        for k,v in q["options"].items():
+            body+=f'<p class="option-text">{h(k)}. {localized_option(v,t["options_ru"][k]) if t else h(v)}</p>'
         timing_text=f'{x["observed_seconds"]:.1f}s' if x["observed_seconds"] is not None else "Not recorded"
         body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))} · Confidence: {h(x["confidence"])} · Observed time: {timing_text}</p><h3>Explanation (English)</h3><div class="explanation" lang="en">{prompt_html(q["en"])}</div><h3>Пояснение (Русский)</h3><div class="explanation" lang="ru">{prompt_html(q["ru"])}</div>'
         if learning is not None and a["form"]!=TRANSFER_FORM and not x["correct"]:
@@ -388,7 +409,7 @@ def results(a,learning=None,token=""):
             for c in CATEGORIES:body+=f'<option value="{h(c)}"{" selected" if c==category else ""}>{h(c)}</option>'
             body+='</select></label> <button>Save category</button></form>'
         body+='</details>'
-    return page("Exam results",body+'</section>')
+    return (learning_ui_page if learning_mode else page)("Exam results",body+'</section>')
 def learning_page(learning,items):
     d=learning.dashboard(items)
     body=f'<h1>Learning analytics</h1><p><a href="/mastery">Mastery dashboard & confidence calibration</a></p><section><h2>Review queue</h2><p>Due now: {d["due"]} · Scheduled: {d["scheduled"]} · Completed cycles: {d["mastered"]}</p><p class="muted">1 → 3 → 7 → 14 days between successful due reviews. A wrong answer resets the cycle. Wrong, guessed and unsure answers are scheduled for review; a guessed correct answer still scores as correct. Completion is not certification readiness.</p></section><section><h2>Module accuracy — current revisions</h2><table><tr><th>Module</th><th>First attempt</th><th>All attempts</th></tr>'
@@ -410,7 +431,7 @@ def learning_page(learning,items):
     body+='</table><p class="muted">Showing up to 100 current review cards.</p></section><section><h2>Error journal (last 100, including historical revisions)</h2>'
     for x in d["errors"][:100]:
         body+=f'<p><a href="/attempt/{h(x["attempt"])}">{h(x["qid"])}</a> · {h(x["topic"])} · {h(x["category"])} · {"Answered" if x["answered"] else "Unanswered"}<br>Rule: {h(x.get("rule") or "Unmapped — review required")}</p>'
-    return page("Learning analytics",body+'</section>')
+    return learning_ui_page("Learning analytics",body+'</section>')
 
 def mastery_page(store,items,query):
     report=mastery_report(items,store.history(),store.clock())
@@ -458,7 +479,7 @@ def mastery_page(store,items,query):
     body+='</table></div><nav class="filters" aria-label="Question evidence pages">'
     for p,label in ((number-1,"Previous"),(number+1,"Next")):
         if 1<=p<=pages:body+=f'<a href="/mastery?module={h(module)}&amp;state={h(state)}&amp;page={p}">{label}</a>'
-    return page("Mastery dashboard",body+'</nav></section>')
+    return learning_ui_page("Mastery dashboard",body+'</nav></section>')
 
 def knowledge_page(store,items,pairs,token,query):
     history=store.history();now=store.clock()
@@ -492,7 +513,7 @@ def knowledge_page(store,items,pairs,token,query):
     body+='</table></div><nav class="filters" aria-label="Reference graph pages">'
     for p,label in ((number-1,"Previous"),(number+1,"Next")):
         if 1<=p<=pages:body+=f'<a href="/knowledge?module={h(selected)}&amp;page={p}">{label}</a>'
-    return page("Knowledge & paired practice",body+'</nav></section>')
+    return learning_ui_page("Knowledge & paired practice",body+'</nav></section>')
 
 def study_page(learning,items,pairs,token,query):
     size=int(query.get("size",["10"])[0]);plan=study_plan(learning,items,pairs,size)
@@ -533,13 +554,13 @@ def study_page(learning,items,pairs,token,query):
     body+='<h3>Retention by module</h3><div class="table-scroll"><table><tr><th>Module</th><th>Current retained</th><th>Overdue retained</th><th>Due now</th><th>Delayed correct / checks</th><th>Confident correct</th><th>Regressions</th></tr>'
     for m,g in sorted(retention.items()):
         if m!="ALL":body+=f'<tr><td>{h(m)}</td><td>{g["fresh_retained"]}/{g["total"]}</td><td>{g["overdue_retained"]}</td><td>{g["due"]}</td><td>{g["correct"]}/{g["checks"]}</td><td>{g["confirmed"]}/{g["checks"]}</td><td>{g["regressions"]}</td></tr>'
-    return page("Daily study plan",body+'</table></div></section>')
+    return learning_ui_page("Daily study plan",body+'</table></div></section>')
 
 def make_server(store,forms,port=8765,items=None):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_pairs(items)
-    translations=load_translations(items)
+    translations=load_translations([*items,*(p["variant"] for p in pairs.values())])
     learning=Learning(store)
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
@@ -564,7 +585,7 @@ def make_server(store,forms,port=8765,items=None):
                 if u.path=="/study":return self.send_html(study_page(learning,items,pairs,token,parse_qs(u.query)))
                 if not u.path.startswith("/attempt/"):raise KeyError(u.path)
                 a=store.get(u.path.split("/")[-1])
-                if a["finished"] is not None:return self.send_html(results(a,learning,token))
+                if a["finished"] is not None:return self.send_html(results(a,learning,token,translations))
                 query=parse_qs(u.query)
                 if query.get("review")==["1"]:
                     return self.send_html(review_page(a,token,store.clock(),query.get("filter",["all"])[0]))
