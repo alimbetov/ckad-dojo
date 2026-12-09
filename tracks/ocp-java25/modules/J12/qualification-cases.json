@@ -97,7 +97,7 @@
     "id": "OCP25-J12-003",
     "questionId": "OCP25-J12-003",
     "files": {
-      "Test.java": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nBiFunction<Integer,Integer,Integer> f=(_,b)->b+1;System.out.print(f.apply(3,4));\n}\n}"
+      "Test.java": "import java.util.function.*;import java.util.stream.*;\nclass Test{public static void main(String[] args){BiFunction<Integer,Integer,Integer> f=(_,b)->b*2;System.out.print(Stream.of(1,2,3).map(n->f.apply(100,n)).reduce(0,Integer::sum));}}"
     },
     "steps": [
       {
@@ -108,7 +108,7 @@
           "-encoding",
           "UTF-8",
           "-d",
-          "out",
+          "out21",
           "Test.java"
         ],
         "stdout": null,
@@ -135,7 +135,7 @@
           "out",
           "Test"
         ],
-        "stdout": "5",
+        "stdout": "12",
         "fail": false
       }
     ]
@@ -463,7 +463,7 @@
     "id": "OCP25-J12-011",
     "questionId": "OCP25-J12-011",
     "files": {
-      "Test.java": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Stream.of(2,3,4).gather(Gatherers.windowFixed(2)).count());\n}\n}"
+      "Test.java": "import java.util.stream.*;\nclass Test{public static void main(String[] args){var w=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList();System.out.print(w+\":\"+w.stream().mapToInt(java.util.List::size).sum());}}"
     },
     "steps": [
       {
@@ -474,7 +474,7 @@
           "-encoding",
           "UTF-8",
           "-d",
-          "out",
+          "out21",
           "Test.java"
         ],
         "stdout": null,
@@ -501,7 +501,7 @@
           "out",
           "Test"
         ],
-        "stdout": "2",
+        "stdout": "[[1, 2], [3, 4], [5]]:5",
         "fail": false
       }
     ]
@@ -799,7 +799,7 @@
     "id": "OCP25-J12-019",
     "questionId": "OCP25-J12-019",
     "files": {
-      "Test.java": "import module java.base;\nclass Test {public static void main(String[] a){System.out.print(List.of(4).getFirst());}}"
+      "Test.java": "import module java.base;\nclass Test{public static void main(String[] args){var a=new ArrayList<>(List.of(1,2,3));var r=a.reversed();r.addFirst(4);System.out.print(a+\":\"+r.getLast());}}"
     },
     "steps": [
       {
@@ -810,7 +810,7 @@
           "-encoding",
           "UTF-8",
           "-d",
-          "out",
+          "out21",
           "Test.java"
         ],
         "stdout": null,
@@ -837,7 +837,7 @@
           "out",
           "Test"
         ],
-        "stdout": "4",
+        "stdout": "[1, 2, 3, 4]:1",
         "fail": false
       }
     ]
@@ -926,7 +926,7 @@
     "id": "OCP25-J12-022",
     "questionId": "OCP25-J12-022",
     "files": {
-      "Test.java": "int n=3; void main(){System.out.print(n+1);}"
+      "Test.java": "int n=2;\nint f(long x){return n+1;} int f(Integer x){return n+2;}\nvoid main(){n++;System.out.print(f(1)+\":\"+f(Integer.valueOf(1))+\":\"+n);}"
     },
     "steps": [
       {
@@ -950,7 +950,7 @@
           "out",
           "Test"
         ],
-        "stdout": "4",
+        "stdout": "4:5:3",
         "fail": false
       }
     ]
@@ -959,7 +959,7 @@
     "id": "OCP25-J12-023",
     "questionId": "OCP25-J12-023",
     "files": {
-      "Test.java": "int twice(int x){return x*2;} void main(){System.out.print(twice(3));}"
+      "Test.java": "List<Integer> values=List.of(1,2,3,4);\nvoid main(){var m=values.stream().collect(Collectors.partitioningBy(n->n%2==0));System.out.print(m.get(true)+\":\"+m.get(false));}"
     },
     "steps": [
       {
@@ -983,7 +983,7 @@
           "out",
           "Test"
         ],
-        "stdout": "6",
+        "stdout": "[2, 4]:[1, 3]",
         "fail": false
       }
     ]
@@ -992,7 +992,7 @@
     "id": "OCP25-J12-024",
     "questionId": "OCP25-J12-024",
     "files": {
-      "Test.java": "void main(){IO.println(\"A\");}"
+      "Test.java": "StringBuilder b=new StringBuilder(\"A\");\nString get(){return b.toString();}\nvoid main(){Supplier<String> s=this::get;b.append(\"B\");System.out.print(s.get()+\":\"+b.length());}"
     },
     "steps": [
       {
@@ -1016,7 +1016,7 @@
           "out",
           "Test"
         ],
-        "stdout": "A",
+        "stdout": "AB:2",
         "fail": false
       }
     ]
@@ -1048,7 +1048,7 @@
     "id": "OCP25-J12-026",
     "questionId": "OCP25-J12-026",
     "files": {
-      "Test.java": "void f(){}"
+      "Test.java": "class Test{static{System.out.print(\"S\");}{System.out.print(\"I\");}Test(){System.out.print(\"C\");}void main(){System.out.print(\"M\");}}"
     },
     "steps": [
       {
@@ -1063,7 +1063,17 @@
           "Test.java"
         ],
         "stdout": null,
-        "fail": true
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "SICM",
+        "fail": false
       }
     ]
   },
@@ -1104,7 +1114,7 @@
     "id": "OCP25-J12-028",
     "questionId": "OCP25-J12-028",
     "files": {
-      "Test.java": "class Test {protected static void main(){System.out.print(\"A\");}}"
+      "Test.java": "class Test{void main(){System.out.print(\"N\");}static void main(String[] args){System.out.print(\"A\"+args.length);}}"
     },
     "steps": [
       {
@@ -1128,7 +1138,7 @@
           "out",
           "Test"
         ],
-        "stdout": "A",
+        "stdout": "A0",
         "fail": false
       }
     ]
@@ -1137,7 +1147,7 @@
     "id": "OCP25-J12-029",
     "questionId": "OCP25-J12-029",
     "files": {
-      "Test.java": "class Test {void main(String[] args){System.out.print(args.length);}}"
+      "Test.java": "class Base{void main(String[] args){System.out.print(\"B\"+args.length);}}class Test extends Base{Test(){System.out.print(\"T\");}void main(){System.out.print(\"N\");}}"
     },
     "steps": [
       {
@@ -1161,7 +1171,7 @@
           "out",
           "Test"
         ],
-        "stdout": "0",
+        "stdout": "TB0",
         "fail": false
       }
     ]
@@ -1236,7 +1246,7 @@
     "id": "OCP25-J12-032",
     "questionId": "OCP25-J12-032",
     "files": {
-      "Test.java": "class Test {private Test(){} static void main(){System.out.print(\"S\");}}"
+      "Test.java": "class Test{static class A{A(int x){System.out.print(\"A\"+x);}}static class B extends A{B(int x){int n=Math.abs(x);System.out.print(\"P\");super(n);System.out.print(\"B\");}}static void main(){new B(-3);}}"
     },
     "steps": [
       {
@@ -1260,7 +1270,7 @@
           "out",
           "Test"
         ],
-        "stdout": "S",
+        "stdout": "PA3B",
         "fail": false
       }
     ]
@@ -1302,7 +1312,7 @@
     "id": "OCP25-J12-034",
     "questionId": "OCP25-J12-034",
     "files": {
-      "Test.java": "class Test {int main(){return 1;}}"
+      "Test.java": "class Test{static class A{int x=mark(\"I\");static int mark(String s){System.out.print(s);return 1;}A(){int n=3;System.out.print(\"P\");this(n);System.out.print(x);}A(int n){x+=n;System.out.print(\"C\");}}static void main(){new A();}}"
     },
     "steps": [
       {
@@ -1326,8 +1336,8 @@
           "out",
           "Test"
         ],
-        "stdout": null,
-        "fail": true
+        "stdout": "PIC4",
+        "fail": false
       }
     ]
   },
@@ -1335,7 +1345,7 @@
     "id": "OCP25-J12-035",
     "questionId": "OCP25-J12-035",
     "files": {
-      "Test.java": "import module java.base;\nclass Test {static void main(){System.out.print(Stream.of(1,2).count());}}"
+      "Test.java": "import module java.base;\nclass Test{static void main(){Map<Integer,List<String>> m=Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length));System.out.print(m.get(1)+\":\"+m.get(2));}}"
     },
     "steps": [
       {
@@ -1359,7 +1369,7 @@
           "out",
           "Test"
         ],
-        "stdout": "2",
+        "stdout": "[a, c]:[bb]",
         "fail": false
       }
     ]
@@ -1457,7 +1467,7 @@
     "id": "OCP25-J12-039",
     "questionId": "OCP25-J12-039",
     "files": {
-      "Test.java": "import module java.base; import module java.sql;\nclass Test {static void main(){System.out.print(java.util.Date.class.getModule().getName());}}"
+      "Test.java": "import module java.base;import module java.sql;import java.util.Date;\nclass Test{static void main(){Date d=new Date(0);System.out.print(d.getClass().getModule().getName()+\":\"+d.getTime());}}"
     },
     "steps": [
       {
@@ -1481,7 +1491,7 @@
           "out",
           "Test"
         ],
-        "stdout": "java.base",
+        "stdout": "java.base:0",
         "fail": false
       }
     ]
@@ -1490,7 +1500,7 @@
     "id": "OCP25-J12-040",
     "questionId": "OCP25-J12-040",
     "files": {
-      "Test.java": "class Test {static void main(){System.out.print(List.of(1));}}"
+      "Test.java": "class Test{static final ScopedValue<String> V=ScopedValue.newInstance();static void main(){ScopedValue.where(V,\"A\").run(()->{System.out.print(V.get());ScopedValue.where(V,\"B\").run(()->System.out.print(V.get()));System.out.print(V.get());});System.out.print(\":\"+V.isBound());}}"
     },
     "steps": [
       {
@@ -1505,7 +1515,17 @@
           "Test.java"
         ],
         "stdout": null,
-        "fail": true
+        "fail": false
+      },
+      {
+        "argv": [
+          "java",
+          "-cp",
+          "out",
+          "Test"
+        ],
+        "stdout": "ABA:false",
+        "fail": false
       }
     ]
   },
@@ -1546,7 +1566,7 @@
     "id": "OCP25-J12-042",
     "questionId": "OCP25-J12-042",
     "files": {
-      "Test.java": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nInteger a=null;int n=1;System.out.print(n==1||a>0);\n}\n}"
+      "Test.java": "import module java.base;\nclass Test{sealed interface S permits A,B{}record A(int n)implements S{}record B(String s)implements S{}static int f(S s){return switch(s){case A(int n) when n>0->n;case A(int n)->0;case B(String t)->t.length();};}static void main(){System.out.print(Stream.<S>of(new A(3),new A(-2),new B(\"xy\")).mapToInt(Test::f).sum());}}"
     },
     "steps": [
       {
@@ -1570,7 +1590,7 @@
           "out",
           "Test"
         ],
-        "stdout": "true",
+        "stdout": "5",
         "fail": false
       }
     ]

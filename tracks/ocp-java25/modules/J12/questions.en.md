@@ -68,33 +68,23 @@ javac --release 25 -encoding UTF-8 -d out25 Test.java
 
 ## OCP25-J12-003
 
-Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)
+Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)
 
 ```java
-import java.util.*;
-import java.util.function.*;
-import java.util.stream.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.*;
-import java.time.*;
-import java.io.*;
-import java.nio.file.*;
-class Test {
-public static void main(String[] args) throws Exception {
-BiFunction<Integer,Integer,Integer> f=(_,b)->b+1;System.out.print(f.apply(3,4));
-}
-}
+import java.util.function.*;import java.util.stream.*;
+class Test{public static void main(String[] args){BiFunction<Integer,Integer,Integer> f=(_,b)->b*2;System.out.print(Stream.of(1,2,3).map(n->f.apply(100,n)).reduce(0,Integer::sum));}}
 ```
 
 ```sh
 javac --release 21 -encoding UTF-8 -d out21 Test.java
-javac --release 25 -encoding UTF-8 -d out25 Test.java
+javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
-- A. `Only release 21 compiles.`
-- B. `Neither standard release compiles.`
-- C. `Only release 25 compiles.`
-- D. `Both releases compile.`
+- A. `Output: 6`
+- B. `Compilation fails on release 25`
+- C. `Both releases compile and print 12`
+- D. `Only release 25 compiles; Output: 12`
 
 ---
 
@@ -327,33 +317,23 @@ javac --release 25 -encoding UTF-8 -d out25 Test.java
 
 ## OCP25-J12-011
 
-Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)
+Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)
 
 ```java
-import java.util.*;
-import java.util.function.*;
 import java.util.stream.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.*;
-import java.time.*;
-import java.io.*;
-import java.nio.file.*;
-class Test {
-public static void main(String[] args) throws Exception {
-System.out.print(Stream.of(2,3,4).gather(Gatherers.windowFixed(2)).count());
-}
-}
+class Test{public static void main(String[] args){var w=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList();System.out.print(w+":"+w.stream().mapToInt(java.util.List::size).sum());}}
 ```
 
 ```sh
 javac --release 21 -encoding UTF-8 -d out21 Test.java
-javac --release 25 -encoding UTF-8 -d out25 Test.java
+javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
-- A. `Only release 25 compiles.`
-- B. `Both releases compile.`
-- C. `Only release 21 compiles.`
-- D. `Neither standard release compiles.`
+- A. `Only release 25 compiles; Output: [[1, 2], [3, 4], [5]]:5`
+- B. `Output: [[1, 2], [3, 4]]:4`
+- C. `Output: [[1, 2], [2, 3], [3, 4], [4, 5]]:8`
+- D. `Both releases compile and produce the same output`
 
 ---
 
@@ -589,22 +569,23 @@ javac --release 25 -encoding UTF-8 -d out25 Test.java
 
 ## OCP25-J12-019
 
-Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)
+Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)
 
 ```java
 import module java.base;
-class Test {public static void main(String[] a){System.out.print(List.of(4).getFirst());}}
+class Test{public static void main(String[] args){var a=new ArrayList<>(List.of(1,2,3));var r=a.reversed();r.addFirst(4);System.out.print(a+":"+r.getLast());}}
 ```
 
 ```sh
 javac --release 21 -encoding UTF-8 -d out21 Test.java
-javac --release 25 -encoding UTF-8 -d out25 Test.java
+javac --release 25 -encoding UTF-8 -d out Test.java
+java -cp out Test
 ```
 
-- A. `Only release 21 compiles.`
-- B. `Neither standard release compiles.`
-- C. `Only release 25 compiles.`
-- D. `Both releases compile.`
+- A. `Output: [4, 1, 2, 3]:3`
+- B. `Only release 25 compiles; Output: [1, 2, 3, 4]:1`
+- C. `Output: [1, 2, 3]:1`
+- D. `Both releases compile and produce the same output`
 
 ---
 
@@ -650,10 +631,12 @@ java -cp out Test
 
 ## OCP25-J12-022
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-int n=3; void main(){System.out.print(n+1);}
+int n=2;
+int f(long x){return n+1;} int f(Integer x){return n+2;}
+void main(){n++;System.out.print(f(1)+":"+f(Integer.valueOf(1))+":"+n);}
 ```
 
 ```sh
@@ -661,19 +644,20 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: 4`
-- B. `Compilation fails`
-- C. `Output: 3`
-- D. `Compilation succeeds; launch fails`
+- A. `Output: 5:5:3`
+- B. `Output: 3:4:2`
+- C. `Output: 4:5:3`
+- D. `Compilation fails`
 
 ---
 
 ## OCP25-J12-023
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-int twice(int x){return x*2;} void main(){System.out.print(twice(3));}
+List<Integer> values=List.of(1,2,3,4);
+void main(){var m=values.stream().collect(Collectors.partitioningBy(n->n%2==0));System.out.print(m.get(true)+":"+m.get(false));}
 ```
 
 ```sh
@@ -681,19 +665,21 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Compilation succeeds; launch fails`
-- B. `Output: 6`
+- A. `Output: [1, 3]:[2, 4]`
+- B. `Output: [2, 4]:[]`
 - C. `Compilation fails`
-- D. `Output: 3`
+- D. `Output: [2, 4]:[1, 3]`
 
 ---
 
 ## OCP25-J12-024
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-void main(){IO.println("A");}
+StringBuilder b=new StringBuilder("A");
+String get(){return b.toString();}
+void main(){Supplier<String> s=this::get;b.append("B");System.out.print(s.get()+":"+b.length());}
 ```
 
 ```sh
@@ -701,9 +687,9 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: null`
-- B. `Compilation succeeds; launch fails`
-- C. `Output: A`
+- A. `Output: AB:2`
+- B. `Output: A:2`
+- C. `Output: AB:1`
 - D. `Compilation fails`
 
 ---
@@ -730,10 +716,10 @@ java -cp out Test
 
 ## OCP25-J12-026
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-void f(){}
+class Test{static{System.out.print("S");}{System.out.print("I");}Test(){System.out.print("C");}void main(){System.out.print("M");}}
 ```
 
 ```sh
@@ -741,10 +727,10 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Compilation succeeds; launch fails`
-- B. `Output: 0`
-- C. `Output: null`
-- D. `Compilation fails`
+- A. `Output: SM`
+- B. `Output: SICM`
+- C. `Output: SIMC`
+- D. `Launch fails`
 
 ---
 
@@ -770,10 +756,10 @@ java -cp out Test
 
 ## OCP25-J12-028
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-class Test {protected static void main(){System.out.print("A");}}
+class Test{void main(){System.out.print("N");}static void main(String[] args){System.out.print("A"+args.length);}}
 ```
 
 ```sh
@@ -781,19 +767,19 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: null`
-- B. `Output: A`
-- C. `Compilation fails`
-- D. `Compilation succeeds; launch fails`
+- A. `Output: N`
+- B. `Output: A1`
+- C. `Output: A0`
+- D. `Compilation fails`
 
 ---
 
 ## OCP25-J12-029
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-class Test {void main(String[] args){System.out.print(args.length);}}
+class Base{void main(String[] args){System.out.print("B"+args.length);}}class Test extends Base{Test(){System.out.print("T");}void main(){System.out.print("N");}}
 ```
 
 ```sh
@@ -801,10 +787,10 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: null`
-- B. `Output: 0`
-- C. `Compilation fails`
-- D. `Compilation succeeds; launch fails`
+- A. `Output: TN`
+- B. `Output: B0`
+- C. `Launch fails`
+- D. `Output: TB0`
 
 ---
 
@@ -851,10 +837,10 @@ java -cp out Test
 
 ## OCP25-J12-032
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-class Test {private Test(){} static void main(){System.out.print("S");}}
+class Test{static class A{A(int x){System.out.print("A"+x);}}static class B extends A{B(int x){int n=Math.abs(x);System.out.print("P");super(n);System.out.print("B");}}static void main(){new B(-3);}}
 ```
 
 ```sh
@@ -862,10 +848,10 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: S`
-- B. `Compilation fails`
-- C. `Compilation succeeds; launch fails`
-- D. `Output: 0`
+- A. `Output: PA3B`
+- B. `Output: A3PB`
+- C. `Output: PA-3B`
+- D. `Compilation fails`
 
 ---
 
@@ -891,10 +877,10 @@ java -cp out Test
 
 ## OCP25-J12-034
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-class Test {int main(){return 1;}}
+class Test{static class A{int x=mark("I");static int mark(String s){System.out.print(s);return 1;}A(){int n=3;System.out.print("P");this(n);System.out.print(x);}A(int n){x+=n;System.out.print("C");}}static void main(){new A();}}
 ```
 
 ```sh
@@ -902,20 +888,20 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: 0`
-- B. `Compilation succeeds; launch fails`
-- C. `Compilation fails`
-- D. `Output: 1`
+- A. `Output: IPC4`
+- B. `Output: PIC4`
+- C. `Output: PIC1`
+- D. `Compilation fails`
 
 ---
 
 ## OCP25-J12-035
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
 import module java.base;
-class Test {static void main(){System.out.print(Stream.of(1,2).count());}}
+class Test{static void main(){Map<Integer,List<String>> m=Stream.of("a","bb","c").collect(Collectors.groupingBy(String::length));System.out.print(m.get(1)+":"+m.get(2));}}
 ```
 
 ```sh
@@ -923,9 +909,9 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: 0`
-- B. `Compilation succeeds; launch fails`
-- C. `Output: 2`
+- A. `Output: [a]:[bb]`
+- B. `Output: [bb]:[a, c]`
+- C. `Output: [a, c]:[bb]`
 - D. `Compilation fails`
 
 ---
@@ -996,11 +982,11 @@ java -cp out Test
 
 ## OCP25-J12-039
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-import module java.base; import module java.sql;
-class Test {static void main(){System.out.print(java.util.Date.class.getModule().getName());}}
+import module java.base;import module java.sql;import java.util.Date;
+class Test{static void main(){Date d=new Date(0);System.out.print(d.getClass().getModule().getName()+":"+d.getTime());}}
 ```
 
 ```sh
@@ -1008,19 +994,19 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Compilation succeeds; launch fails`
-- B. `Output: java.base`
-- C. `Compilation fails`
-- D. `Output: java.sql`
+- A. `Output: java.sql:0`
+- B. `Compilation fails due to ambiguous Date`
+- C. `Output: java.base:1`
+- D. `Output: java.base:0`
 
 ---
 
 ## OCP25-J12-040
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-class Test {static void main(){System.out.print(List.of(1));}}
+class Test{static final ScopedValue<String> V=ScopedValue.newInstance();static void main(){ScopedValue.where(V,"A").run(()->{System.out.print(V.get());ScopedValue.where(V,"B").run(()->System.out.print(V.get()));System.out.print(V.get());});System.out.print(":"+V.isBound());}}
 ```
 
 ```sh
@@ -1028,10 +1014,10 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Compilation succeeds; launch fails`
-- B. `Output: null`
-- C. `Compilation fails`
-- D. `Output: [1]`
+- A. `Output: ABA:false`
+- B. `Output: ABB:true`
+- C. `Output: ABA:true`
+- D. `Compilation fails`
 
 ---
 
@@ -1069,22 +1055,11 @@ java -cp out Test
 
 ## OCP25-J12-042
 
-Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)
+Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)
 
 ```java
-import java.util.*;
-import java.util.function.*;
-import java.util.stream.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.*;
-import java.time.*;
-import java.io.*;
-import java.nio.file.*;
-class Test {
-public static void main(String[] args) throws Exception {
-Integer a=null;int n=1;System.out.print(n==1||a>0);
-}
-}
+import module java.base;
+class Test{sealed interface S permits A,B{}record A(int n)implements S{}record B(String s)implements S{}static int f(S s){return switch(s){case A(int n) when n>0->n;case A(int n)->0;case B(String t)->t.length();};}static void main(){System.out.print(Stream.<S>of(new A(3),new A(-2),new B("xy")).mapToInt(Test::f).sum());}}
 ```
 
 ```sh
@@ -1092,10 +1067,10 @@ javac --release 25 -encoding UTF-8 -d out Test.java
 java -cp out Test
 ```
 
-- A. `Output: false`
-- B. `Throws NullPointerException`
-- C. `Compilation fails`
-- D. `Output: true`
+- A. `Output: 3`
+- B. `Output: 5`
+- C. `Output: 7`
+- D. `Compilation fails`
 
 ---
 

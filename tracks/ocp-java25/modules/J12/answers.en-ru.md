@@ -59,19 +59,21 @@ With a named catch parameter the entire example uses syntax supported by both re
 
 ## OCP25-J12-003
 
-**Correct answer: C — Only release 25 compiles.**
+**Correct answer: D — Only release 25 compiles; Output: 12**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L2
-
-**Reference:** JEP456 (https://openjdk.org/jeps/456)
+**Topic:** Unnamed lambda parameter, target typing and stream reduction · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-BiFunction still takes two arguments; unnamed first parameter discards 3, b=4 produces 5. This lambda syntax is final since 22, legal in 25 without preview. C correct; A,D accept standard 21 incorrectly; B denies legal 25.
+Unnamed lambda parameters are final language syntax after Java 21; the target BiFunction supplies parameter types. Each second argument is doubled, then reduced to 12.
+
+Distractors in order (A = `Output: 6`; B = `Compilation fails on release 25`; C = `Both releases compile and print 12`): Skips doubling; rejects legal 25 syntax; incorrectly accepts 21 without preview.
 
 ### Пояснение (Русский)
-BiFunction всё ещё принимает два аргумента; unnamed первый игнорирует 3, b=4 даёт 5. Синтаксис стабилен с 22, допустим в 25 без preview. C верно; A,D ошибочно принимают standard 21; B отвергает 25.
+В Java 21 без preview параметр _ недоступен, в 25 допустим. Целевой BiFunction задаёт типы параметров. Второй аргумент удваивается, затем 2+4+6=12.
 
-**Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "5".
+Правильный ответ — D. Неверные варианты по порядку (A = `Output: 6`; B = `Compilation fails on release 25`; C = `Both releases compile and print 12`): Пропускает удвоение; отвергает допустимый синтаксис 25; ошибочно принимает Java 21 без preview.
+
+**Verification expectation:** Only release 25 compiles; Output: 12. See exact steps in qualification manifest.
 
 ---
 
@@ -238,19 +240,21 @@ Gatherers финализированы в Java 24; release 21 не имеет St
 
 ## OCP25-J12-011
 
-**Correct answer: A — Only release 25 compiles.**
+**Correct answer: A — Only release 25 compiles; Output: [[1, 2], [3, 4], [5]]:5**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L2
-
-**Reference:** JEP485 (https://openjdk.org/jeps/485)
+**Topic:** Gatherer windowFixed, flattening and partial final window · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-The API is missing in release 21, available in 25. windowFixed(2) emits [2,3] and partial [4], so count is 2. A correct; B,C accept 21 incorrectly; D rejects 25. Count is windows, not original elements.
+Fixed windows are disjoint and retain a final partial window. The list sizes sum to five. Gatherers are unavailable in release 21.
+
+Distractors in order (B = `Output: [[1, 2], [3, 4]]:4`; C = `Output: [[1, 2], [2, 3], [3, 4], [4, 5]]:8`; D = `Both releases compile and produce the same output`): Drops tail; uses sliding windows; incorrectly accepts API in 21.
 
 ### Пояснение (Русский)
-API отсутствует в release 21, доступен в 25. windowFixed(2) выдаёт [2,3] и частичное [4], count=2. A верно; B,C ошибочно принимают 21; D отвергает 25. Считаются окна, не исходные элементы.
+Окна fixed не перекрываются; последнее неполное окно сохраняется. Размеры 2+2+1=5. Gatherers отсутствуют в release 21.
 
-**Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "2".
+Правильный ответ — A. Неверные варианты по порядку (B = `Output: [[1, 2], [3, 4]]:4`; C = `Output: [[1, 2], [2, 3], [3, 4], [4, 5]]:8`; D = `Both releases compile and produce the same output`): Теряет хвост; использует скользящие окна; ошибочно принимает API в 21.
+
+**Verification expectation:** Only release 25 compiles; Output: [[1, 2], [3, 4], [5]]:5. See exact steps in qualification manifest.
 
 ---
 
@@ -417,19 +421,21 @@ String templates preview в Java 21 и 22; не стали standard в 25. STR t
 
 ## OCP25-J12-019
 
-**Correct answer: C — Only release 25 compiles.**
+**Correct answer: B — Only release 25 compiles; Output: [1, 2, 3, 4]:1**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L2
-
-**Reference:** 7.5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5)
+**Topic:** Module import, sequenced collection and reversed view · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-Single-module import declarations are final in Java 25 (JEP 511), not standard Java 21. In 25 java.base exports java.util, so List is available and getFirst returns 4. C correct; A,D accept 21 syntax; B rejects legal 25. The getFirst API itself already exists in 21.
+Module import brings public exported java.base types into scope in Java 25. reversed is a view: addFirst on it appends to the original; its last element is the original first. Release 21 rejects module-import syntax.
+
+Distractors in order (A = `Output: [4, 1, 2, 3]:3`; C = `Output: [1, 2, 3]:1`; D = `Both releases compile and produce the same output`): Adds to original front; treats reversed as copy; accepts new syntax in 21.
 
 ### Пояснение (Русский)
-Single-module import declarations стабильны в Java 25 (JEP 511), не standard 21. В 25 java.base экспортирует java.util, List доступен, getFirst=4. C верно; A,D принимают syntax 21; B отвергает 25. Сам getFirst уже существует в 21.
+Module import делает публичные экспортированные типы java.base доступными в Java 25. reversed — представление; addFirst добавляет в конец исходного списка, getLast читает его первый элемент. Release 21 не поддерживает этот импорт.
 
-**Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "4".
+Правильный ответ — B. Неверные варианты по порядку (A = `Output: [4, 1, 2, 3]:3`; C = `Output: [1, 2, 3]:1`; D = `Both releases compile and produce the same output`): Добавляет в начало исходного списка; считает reversed копией; принимает новый синтаксис в 21.
+
+**Verification expectation:** Only release 25 compiles; Output: [1, 2, 3, 4]:1. See exact steps in qualification manifest.
 
 ---
 
@@ -476,55 +482,61 @@ Compact compilation unit неявно импортирует exported public top
 
 ## OCP25-J12-022
 
-**Correct answer: A — Output: 4**
+**Correct answer: C — Output: 4:5:3**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
+**Topic:** Compact source instance fields and overload selection · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-The field n=3 belongs to the implicitly declared class, whose instance is constructed before instance main runs. n+1 prints 4. A correct; B denies fields in compact source; C ignores addition; D wrongly assumes no instance can be constructed.
+A compact source declares an implicit class with instance members. Launcher creates an instance; main increments n. Primitive widening precedes boxing, while Integer matches the second overload exactly.
+
+Distractors in order (A = `Output: 5:5:3`; B = `Output: 3:4:2`; D = `Compilation fails`): Prefers boxing; omits increment; rejects compact instance members.
 
 ### Пояснение (Русский)
-n=3 принадлежит implicitly declared class, экземпляр создаётся до instance main. n+1 печатает 4. A верно; B запрещает поля compact source; C игнорирует сложение; D считает создание экземпляра невозможным.
+Компактный файл задаёт неявный класс с instance-членами. Launcher создаёт экземпляр; main повышает n до 3. int→long выбирается до boxing, Integer точно совпадает со второй перегрузкой.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "4".
+Правильный ответ — C. Неверные варианты по порядку (A = `Output: 5:5:3`; B = `Output: 3:4:2`; D = `Compilation fails`): Предпочитает boxing; пропускает инкремент; отвергает instance-члены.
+
+**Verification expectation:** Output: 4:5:3. See exact steps in qualification manifest.
 
 ---
 
 ## OCP25-J12-023
 
-**Correct answer: B — Output: 6**
+**Correct answer: D — Output: [2, 4]:[1, 3]**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3)
+**Topic:** Compact source implicit imports and stream collector · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-The compact compilation unit can contain multiple member methods. The candidate main invokes the instance helper twice(3), returning 6. B correct; A rejects valid launch; C bans helpers; D ignores multiplication.
+Compact source has implicit java.base module imports, including List and Collectors. partitioningBy separates true (even) and false (odd) elements preserving encounter order.
+
+Distractors in order (A = `Output: [1, 3]:[2, 4]`; B = `Output: [2, 4]:[]`; C = `Compilation fails`): Reverses partitions; loses false partition; requires explicit imports incorrectly.
 
 ### Пояснение (Русский)
-Compact compilation unit может содержать несколько member methods. Candidate main вызывает instance helper twice(3), возвращает 6. B верно; A отклоняет запуск; C запрещает helper; D игнорирует умножение.
+Компактный файл неявно импортирует экспортированные типы java.base, включая List и Collectors. partitioningBy делит элементы по предикату: true — чётные, false — нечётные, порядок сохраняется.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "6".
+Правильный ответ — D. Неверные варианты по порядку (A = `Output: [1, 3]:[2, 4]`; B = `Output: [2, 4]:[]`; C = `Compilation fails`): Меняет группы местами; теряет false; ошибочно требует явные imports.
+
+**Verification expectation:** Output: [2, 4]:[1, 3]. See exact steps in qualification manifest.
 
 ---
 
 ## OCP25-J12-024
 
-**Correct answer: C — Output: A**
+**Correct answer: A — Output: AB:2**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** @IO (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IO.html)
+**Topic:** Compact source field initialization and method reference · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-java.lang.IO is a Java 25 API and java.lang public types are implicitly imported. IO.println writes A followed by a line separator. C correct; A invents null; B denies a candidate instance main; D applies older API availability.
+The instance method reference captures this, not a snapshot of the return value. get runs after append. Supplier is implicitly imported.
+
+Distractors in order (B = `Output: A:2`; C = `Output: AB:1`; D = `Compilation fails`): Captures return snapshot; miscounts length; rejects this or implicit import.
 
 ### Пояснение (Русский)
-java.lang.IO — API Java 25, public types java.lang импортируются неявно. IO.println пишет A и line separator. C верно; A придумывает null; B отрицает candidate instance main; D применяет старую доступность API.
+Instance method reference захватывает this, а не результат get. Вызов get происходит после append. Supplier доступен благодаря неявному импорту.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "A".
+Правильный ответ — A. Неверные варианты по порядку (B = `Output: A:2`; C = `Output: AB:1`; D = `Compilation fails`): Захватывает снимок результата; неверно считает длину; отвергает this или импорт.
+
+**Verification expectation:** Output: AB:2. See exact steps in qualification manifest.
 
 ---
 
@@ -553,19 +565,21 @@ Implicitly declared class compact unit обязан объявить candidate m
 
 ## OCP25-J12-026
 
-**Correct answer: D — Compilation fails**
+**Correct answer: B — Output: SICM**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 8.1.8 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.8)
+**Topic:** Explicit class instance main and static initialization · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-The helper f is not named main, so the implicitly declared class has no candidate main. This violates the compact compilation unit requirement. D correct; A applies ordinary-class validity; B,C invent output despite no launchable source.
+An instance main is a valid entry point in Java 25. Class initialization prints S; construction prints I then C; main prints M.
+
+Distractors in order (A = `Output: SM`; C = `Output: SIMC`; D = `Launch fails`): Skips instance construction; moves main before constructor; applies pre-25 launch rules.
 
 ### Пояснение (Русский)
-Helper f не называется main, implicitly declared class не имеет candidate main. Нарушено требование compact compilation unit. D верно; A применяет допустимость обычного класса; B,C придумывают вывод без launchable source.
+Instance main — допустимая точка входа Java 25. Инициализация класса печатает S, создание экземпляра — I и C, затем main — M.
 
-**Verification expectation:** javac release 25: nonzero exit.
+Правильный ответ — B. Неверные варианты по порядку (A = `Output: SM`; C = `Output: SIMC`; D = `Launch fails`): Пропускает создание объекта; вызывает main до конструктора; применяет старые правила.
+
+**Verification expectation:** Output: SICM. See exact steps in qualification manifest.
 
 ---
 
@@ -594,37 +608,41 @@ Replace `private void main()` with `public static void main(String[] args)`. Com
 
 ## OCP25-J12-028
 
-**Correct answer: B — Output: A**
+**Correct answer: C — Output: A0**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
+**Topic:** Candidate main preference and argument count · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-Java 25 accepts void main with no parameters and protected, package or public access. Here main is static, so no instance is needed. B prints A; A invents null; C,D apply older public String[] requirements.
+When both candidate main forms exist, the String[] parameter form is preferred. Launch without arguments supplies an empty array.
+
+Distractors in order (A = `Output: N`; B = `Output: A1`; D = `Compilation fails`): Prefers no-argument form; counts class name as argument; rejects legal overloads.
 
 ### Пояснение (Русский)
-Java 25 допускает void main без параметров с protected, package или public access. Здесь main static, экземпляр не нужен. B печатает A; A придумывает null; C,D применяют старое требование public String[].
+При наличии обеих допустимых форм main выбирается форма с String[]. Без аргументов запуска массив пуст: A0.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "A".
+Правильный ответ — C. Неверные варианты по порядку (A = `Output: N`; B = `Output: A1`; D = `Compilation fails`): Предпочитает main без аргументов; считает имя класса аргументом; отвергает допустимые перегрузки.
+
+**Verification expectation:** Output: A0. See exact steps in qualification manifest.
 
 ---
 
 ## OCP25-J12-029
 
-**Correct answer: B — Output: 0**
+**Correct answer: D — Output: TB0**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
+**Topic:** Instance main with inherited method and constructor · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-The nonprivate instance void main(String[]) is a candidate. Default no-arg constructor creates an instance; the launcher passes an empty argument array when no arguments are given. B=0; A assumes null; C,D reject legal instance launch.
+The inherited nonprivate String[] main is a candidate and preferred to no-arg main. Launcher constructs Test then invokes the inherited method.
+
+Distractors in order (A = `Output: TN`; B = `Output: B0`; C = `Launch fails`): Prefers no-arg; skips construction; assumes inherited main invalid.
 
 ### Пояснение (Русский)
-Nonprivate instance void main(String[]) — candidate. Default no-arg constructor создаёт экземпляр; launcher передаёт пустой массив без аргументов. B=0; A предполагает null; C,D отклоняют instance launch.
+Унаследованный nonprivate main(String[]) — допустимый кандидат и предпочтительнее main(). Launcher создаёт Test (T), затем вызывает унаследованный метод B0.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "0".
+Правильный ответ — D. Неверные варианты по порядку (A = `Output: TN`; B = `Output: B0`; C = `Launch fails`): Предпочитает main без аргументов; пропускает конструктор; отвергает унаследованный main.
+
+**Verification expectation:** Output: TB0. See exact steps in qualification manifest.
 
 ---
 
@@ -666,19 +684,21 @@ The ordinary class compiles, including its valid instance main. But Test(int) su
 
 ## OCP25-J12-032
 
-**Correct answer: A — Output: S**
+**Correct answer: A — Output: PA3B**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
+**Topic:** Flexible constructor body, local validation and epilogue · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-Static no-arg void main is a candidate and invokes without creating Test. The private constructor is irrelevant to launch. A S correct; B rejects legal class; C incorrectly requires an instance constructor; D invents default output.
+The prologue computes abs and performs static output without accessing the object under construction. The superclass receives 3, then the epilogue runs.
+
+Distractors in order (B = `Output: A3PB`; C = `Output: PA-3B`; D = `Compilation fails`): Moves prologue after super; ignores validation; applies obsolete super-first rule.
 
 ### Пояснение (Русский)
-Static no-arg void main — candidate, вызывается без создания Test. Private constructor не влияет на запуск. A S верно; B отвергает класс; C требует instance constructor; D придумывает default output.
+Пролог вычисляет abs и печатает P, не обращаясь к строящемуся this. super получает 3, затем эпилог печатает B.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "S".
+Правильный ответ — A. Неверные варианты по порядку (B = `Output: A3PB`; C = `Output: PA-3B`; D = `Compilation fails`): Переносит пролог после super; игнорирует abs; применяет старое super-first.
+
+**Verification expectation:** Output: PA3B. See exact steps in qualification manifest.
 
 ---
 
@@ -707,37 +727,41 @@ Instance main — candidate, но launcher требует nonprivate zero-arg co
 
 ## OCP25-J12-034
 
-**Correct answer: B — Compilation succeeds; launch fails**
+**Correct answer: B — Output: PIC4**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
+**Topic:** Flexible constructor delegation and instance initialization · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-int main() is a legal ordinary method but does not meet the candidate main void return requirement. Compile succeeds, launch fails. B correct; A,D assume the launcher executes a nonvoid main; C wrongly requires every class to have a candidate.
+The delegating constructor prologue runs first. this(n) invokes the target constructor, whose implicit super precedes field initialization I and body C. Delegating epilogue sees x=4.
+
+Distractors in order (A = `Output: IPC4`; C = `Output: PIC1`; D = `Compilation fails`): Runs field initializer before prologue; ignores addition; rejects pre-this prologue.
 
 ### Пояснение (Русский)
-int main() — допустимый обычный метод, но не удовлетворяет void return candidate main. Компиляция успешна, запуск падает. B верно; A,D считают launcher вызывающим nonvoid main; C требует candidate от каждого класса.
+Сначала пролог делегирующего конструктора P. this(n) вызывает целевой конструктор: после implicit super инициализируется поле I, тело C прибавляет 3. Эпилог видит x=4.
 
-**Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
+Правильный ответ — B. Неверные варианты по порядку (A = `Output: IPC4`; C = `Output: PIC1`; D = `Compilation fails`): Рано инициализирует поле; игнорирует прибавление; отвергает пролог перед this.
+
+**Verification expectation:** Output: PIC4. See exact steps in qualification manifest.
 
 ---
 
 ## OCP25-J12-035
 
-**Correct answer: C — Output: 2**
+**Correct answer: C — Output: [a, c]:[bb]**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 7.5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5)
+**Topic:** Module import and generic collector target type · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-java.base exports java.util.stream, so the module import makes Stream's simple name available. Stream.of(1,2).count=2; static no-arg main is valid in 25. C correct; A ignores input; B denies a launch candidate; D rejects valid module import.
+java.base module import supplies Map, List, Stream and Collectors. groupingBy uses string length and preserves input order within the downstream lists.
+
+Distractors in order (A = `Output: [a]:[bb]`; B = `Output: [bb]:[a, c]`; D = `Compilation fails`): Loses a member; reverses key lookup; rejects imported types or target typing.
 
 ### Пояснение (Русский)
-java.base экспортирует java.util.stream, module import открывает simple name Stream. Stream.of(1,2).count=2; static no-arg main допустим в 25. C верно; A игнорирует вход; B отрицает candidate; D отвергает module import.
+Module import java.base предоставляет Map, List, Stream, Collectors. groupingBy группирует по длине строки, сохраняя порядок внутри списков.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "2".
+Правильный ответ — C. Неверные варианты по порядку (A = `Output: [a]:[bb]`; B = `Output: [bb]:[a, c]`; D = `Compilation fails`): Теряет элемент; путает ключи; отвергает импортированные типы или target typing.
+
+**Verification expectation:** Output: [a, c]:[bb]. See exact steps in qualification manifest.
 
 ---
 
@@ -807,37 +831,41 @@ Replace `import java.sql.Date;` with `import java.util.Date;`. Compile on 17 / 2
 
 ## OCP25-J12-039
 
-**Correct answer: B — Output: java.base**
+**Correct answer: D — Output: java.base:0**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 6.5.5.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.5.2)
+**Topic:** Single-type import resolves module-import collision · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-The fully qualified name java.util.Date identifies the java.base class directly. No simple-name ambiguity needs resolving; static main prints java.base. B correct; A invents launch failure; C applies ambiguity to qualified access; D chooses java.sql.Date.
+Explicit single-type import of java.util.Date wins over module-import-on-demand candidates. The constructor argument is epoch milliseconds.
+
+Distractors in order (A = `Output: java.sql:0`; B = `Compilation fails due to ambiguous Date`; C = `Output: java.base:1`): Chooses sql.Date; ignores explicit import priority; changes epoch value.
 
 ### Пояснение (Русский)
-Полное имя java.util.Date прямо определяет класс java.base. Не нужно разрешать неоднозначность simple name; static main печатает java.base. B верно; A придумывает launch failure; C применяет ambiguity к qualified access; D выбирает java.sql.Date.
+Явный single-type import java.util.Date имеет приоритет над module import on demand. Конструктор принимает миллисекунды эпохи; getTime возвращает 0.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "java.base".
+Правильный ответ — D. Неверные варианты по порядку (A = `Output: java.sql:0`; B = `Compilation fails due to ambiguous Date`; C = `Output: java.base:1`): Выбирает sql.Date; игнорирует приоритет явного импорта; меняет значение эпохи.
+
+**Verification expectation:** Output: java.base:0. See exact steps in qualification manifest.
 
 ---
 
 ## OCP25-J12-040
 
-**Correct answer: C — Compilation fails**
+**Correct answer: A — Output: ABA:false**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L2
-
-**Reference:** 7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3)
+**Topic:** ScopedValue nested binding and restoration · **Difficulty:** L4 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-An ordinary compilation unit implicitly imports java.lang public types, not every exported java.base package. List is in java.util and no import or qualification is given. C correct; A,B,D assume compilation succeeds. Add import java.util.List or import module java.base.
+The inner dynamic binding shadows A with B, then restores A on exit. After the outer run completes, no binding remains. ScopedValue is final in Java 25.
+
+Distractors in order (B = `Output: ABB:true`; C = `Output: ABA:true`; D = `Compilation fails`): Fails to restore outer binding; leaks binding after outer exit; treats final API as preview.
 
 ### Пояснение (Русский)
-Обычная compilation unit неявно импортирует public types java.lang, не все exported packages java.base. List находится в java.util, import или qualification нет. C верно; A,B,D предполагают компиляцию. Добавьте import java.util.List или import module java.base.
+Внутренняя динамическая привязка временно заменяет A на B. После выхода восстанавливается A, после внешнего run привязка отсутствует. ScopedValue финализирован в Java 25.
 
-**Verification expectation:** javac release 25: nonzero exit.
+Правильный ответ — A. Неверные варианты по порядку (B = `Output: ABB:true`; C = `Output: ABA:true`; D = `Compilation fails`): Не восстанавливает внешнюю привязку; оставляет привязку после выхода; считает финальный API preview.
+
+**Verification expectation:** Output: ABA:false. See exact steps in qualification manifest.
 
 ---
 
@@ -861,19 +889,21 @@ Arguments are evaluated left to right. i++ yields 1 and sets i=2; ++i sets i=3 a
 
 ## OCP25-J12-042
 
-**Correct answer: D — Output: true**
+**Correct answer: B — Output: 5**
 
-**Topic:** Cross-domain combined problems · **Difficulty:** L2
-
-**Reference:** 15.24 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24)
+**Topic:** Cross-topic sealed records, pattern matching and streams · **Difficulty:** L5 · **Reference:** JLS SE 25 (https://docs.oracle.com/javase/specs/jls/se25/html/); Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/)
 
 ### Explanation (English)
-The left operand n==1 is true, so conditional OR never evaluates a>0. Unboxing null would throw only if that operand were evaluated. D correct; A misreads OR, B ignores short-circuiting, C confuses valid unboxing conversion with runtime failure.
+The switch is exhaustive across both permitted records. Guarded positive A yields 3; negative A matches the next case and yields 0; B yields length 2. The stream sums 5.
+
+Distractors in order (A = `Output: 3`; C = `Output: 7`; D = `Compilation fails`): Drops B; treats negative as absolute value; misses exhaustive unguarded cases.
 
 ### Пояснение (Русский)
-Левая часть n==1 истинна, поэтому || не вычисляет a>0. Распаковка null вызвала бы исключение лишь при вычислении этой части. D верно; A неверно вычисляет OR, B игнорирует short-circuit, C смешивает допустимую конверсию с ошибкой выполнения.
+Switch исчерпывает разрешённые records. A(3) проходит guard и даёт 3, A(-2) попадает во второй case и даёт 0, B("xy") даёт длину 2. Сумма 5.
 
-**Verification expectation:** javac release 25: zero exit; java launch: stdout "true".
+Правильный ответ — B. Неверные варианты по порядку (A = `Output: 3`; C = `Output: 7`; D = `Compilation fails`): Теряет B; превращает отрицательное число в модуль; не учитывает исчерпывающие case.
+
+**Verification expectation:** Output: 5. See exact steps in qualification manifest.
 
 ---
 
