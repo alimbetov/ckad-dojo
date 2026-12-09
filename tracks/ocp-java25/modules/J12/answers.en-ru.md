@@ -4,13 +4,15 @@
 
 **Correct answer: A — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-Unnamed variables became final in Java 22; the initializer runs but the variable cannot be read.
+Java 22 finalized unnamed variables, so release 25 permits int _=1 and prints D. Release 21 standard mode rejects the unnamed declaration. A correct; B,C incorrectly accept 21; D incorrectly rejects 25. The comparison is between two release targets, not a claim that the feature first appeared in 25.
 
 ### Пояснение (Русский)
-Unnamed variables стабильны с Java 22; инициализатор выполняется, переменная недоступна для чтения.
+Java 22 финализировала unnamed variables, release 25 допускает int _=1 и печатает D. Standard release 21 отклоняет объявление. A верно; B,C ошибочно принимают 21; D отклоняет 25. Сравниваются два release target, не утверждается первое появление в 25.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "D".
 
@@ -20,13 +22,15 @@ Unnamed variables стабильны с Java 22; инициализатор вы
 
 **Correct answer: B — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-Unnamed catch parameters are final language syntax from Java 22; Java 21 requires preview.
+The catch parameter _ discards the exception binding but does not prevent the catch body from executing; 25 prints C. Java 21 needs preview for this syntax. B correct; A denies final 25 support; C,D incorrectly accept standard 21.
 
 ### Пояснение (Русский)
-Unnamed catch parameters — стабильный синтаксис с Java 22; Java 21 требует preview.
+Catch parameter _ игнорирует binding исключения, но не выполнение catch body; 25 печатает C. Java 21 требует preview для синтаксиса. B верно; A отрицает final support 25; C,D ошибочно принимают standard 21.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "C".
 
@@ -36,13 +40,15 @@ Unnamed catch parameters — стабильный синтаксис с Java 22;
 
 **Correct answer: C — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-An unnamed lambda parameter may discard an input in Java 22+; it does not alter the SAM arity.
+BiFunction still takes two arguments; unnamed first parameter discards 3, b=4 produces 5. This lambda syntax is final since 22, legal in 25 without preview. C correct; A,D accept standard 21 incorrectly; B denies legal 25.
 
 ### Пояснение (Русский)
-Unnamed lambda parameter может игнорировать вход с Java 22; арность SAM не меняется.
+BiFunction всё ещё принимает два аргумента; unnamed первый игнорирует 3, b=4 даёт 5. Синтаксис стабилен с 22, допустим в 25 без preview. C верно; A,D ошибочно принимают standard 21; B отвергает 25.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "5".
 
@@ -52,13 +58,15 @@ Unnamed lambda parameter может игнорировать вход с Java 22
 
 **Correct answer: D — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-Unnamed record component patterns are final since Java 22, whereas named record patterns were already final in Java 21.
+Record patterns are final in 21, but the unnamed component pattern _ is final only from 22. Under release 25 P binds x=1 and ignores y, printing 1. D correct; A,B accept 21 incorrectly; C denies 25. Replacing _ with int y makes the pattern standard 21.
 
 ### Пояснение (Русский)
-Unnamed record patterns стабильны с Java 22; именованные record patterns уже стабильны в Java 21.
+Record patterns стабильны в 21, но unnamed component pattern _ — с 22. В release 25 P связывает x=1, игнорирует y, вывод 1. D верно; A,B ошибочно принимают 21; C отвергает 25. Замена _ на int y делает pattern стандартным в 21.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "1".
 
@@ -68,13 +76,15 @@ Unnamed record patterns стабильны с Java 22; именованные re
 
 **Correct answer: A, C — Neither standard release compiles.; Java 25 allows declaring an unnamed local but not referencing it.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L3
+
+**Reference:** JEP456 (https://openjdk.org/jeps/456)
 
 ### Explanation (English)
-Java 21 standard mode rejects unnamed variables; Java 25 allows declaration but not use of the unnamed variable as an expression.
+In 21 standard mode int _=1 is invalid. In 25 the declaration is legal but the identifier is intentionally unavailable, so print(_) fails. A,C true; B,E confuse an unnamed declaration with a readable local; D assumes preview is unnecessary in 21.
 
 ### Пояснение (Русский)
-Стандартный режим Java 21 отклоняет unnamed variables; Java 25 разрешает объявление, но не использование unnamed variable как выражения.
+В standard 21 int _=1 недопустимо. В 25 объявление допустимо, но имя намеренно недоступно, поэтому print(_) не компилируется. A,C верны; B,E путают unnamed declaration с читаемой local; D считает preview ненужным в 21.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -84,13 +94,15 @@ Java 21 standard mode rejects unnamed variables; Java 25 allows declaration but 
 
 **Correct answer: A — Both releases compile.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP440 (https://openjdk.org/jeps/440)
 
 ### Explanation (English)
-Record patterns were finalized in Java 21 (JEP 440), so named components work in both releases.
+Named record patterns became final in Java 21. Both releases accept P(int a,int b) and deconstruct 1,2, printing 3. A correct; B assumes removal in 25; C assumes the feature first became standard after 21; D rejects both incorrectly.
 
 ### Пояснение (Русский)
-Record patterns финализированы в Java 21 (JEP 440), именованные компоненты работают в обеих версиях.
+Named record patterns стабильны с Java 21. Оба release принимают P(int a,int b), деконструируют 1,2, вывод 3. A верно; B предполагает удаление в 25; C считает финализацию после 21; D отвергает оба.
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "3".
 
@@ -100,13 +112,15 @@ Record patterns финализированы в Java 21 (JEP 440), именов�
 
 **Correct answer: B — Both releases compile.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP441 (https://openjdk.org/jeps/441)
 
 ### Explanation (English)
-Pattern switch with when guards is final in Java 21 (JEP 441).
+Pattern matching for switch with when guards is final from Java 21. The String x matches, length==1 is true and the result is 1 in both releases. B correct; A rejects both; C assumes removal in 25; D assumes 21 lacks standard guards.
 
 ### Пояснение (Русский)
-Pattern switch с when guards стабилен в Java 21 (JEP 441).
+Pattern matching for switch с when guards стабилен с Java 21. String x совпадает, length==1 true, результат 1 в обоих release. B верно; A отвергает оба; C предполагает удаление в 25; D считает standard guards отсутствующими в 21.
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "1".
 
@@ -116,13 +130,15 @@ Pattern switch с when guards стабилен в Java 21 (JEP 441).
 
 **Correct answer: C — Both releases compile.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP431 (https://openjdk.org/jeps/431)
 
 ### Explanation (English)
-Sequenced collection API arrived in Java 21; addFirst is available in both releases.
+Sequenced collections became standard in Java 21. ArrayList implements the sequenced List contract; addFirst(0) inserts before 1, yielding [0,1,2] in both. C correct; A wrongly delays introduction; B denies support; D assumes removal in 25.
 
 ### Пояснение (Русский)
-Sequenced collections появились в Java 21; addFirst доступен в обеих версиях.
+Sequenced collections стандартны с Java 21. ArrayList реализует sequenced List; addFirst(0) вставляет перед 1, [0,1,2] в обоих. C верно; A откладывает появление; B отрицает поддержку; D предполагает удаление в 25.
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "[0, 1, 2]".
 
@@ -132,13 +148,15 @@ Sequenced collections появились в Java 21; addFirst доступен �
 
 **Correct answer: C — Both releases compile.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP444 (https://openjdk.org/jeps/444)
 
 ### Explanation (English)
-Virtual threads are final in Java 21 (JEP 444), not newly introduced in Java 25.
+Virtual threads are final in Java 21. ofVirtual().unstarted creates a virtual thread without starting it; isVirtual is true in both releases. C correct; A wrongly attributes finalization to later Java; B denies support; D assumes removal. Thread kind does not depend on start state.
 
 ### Пояснение (Русский)
-Virtual threads стабильны с Java 21 (JEP 444), а не впервые в Java 25.
+Virtual threads стабильны с Java 21. ofVirtual().unstarted создаёт virtual thread без запуска; isVirtual=true в обоих. C верно; A относит финализацию к поздней Java; B отрицает поддержку; D предполагает удаление. Тип потока не зависит от start state.
 
 **Verification expectation:** javac release 21: zero exit; javac release 25: zero exit; java launch: stdout "true".
 
@@ -148,13 +166,15 @@ Virtual threads стабильны с Java 21 (JEP 444), а не впервые 
 
 **Correct answer: D — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L3
+
+**Reference:** JEP485 (https://openjdk.org/jeps/485)
 
 ### Explanation (English)
-Gatherers are final in Java 24 (JEP 485); Java 21 lacks the API.
+Gatherers were finalized in Java 24; release 21 lacks Stream.gather and Gatherers. In 25 scan starts at 1, emits 1*2=2 and 2*3=6, so [2,6]. D correct; A,B accept the missing API in 21; C wrongly rejects 25.
 
 ### Пояснение (Русский)
-Gatherers стабильны с Java 24 (JEP 485); Java 21 не имеет API.
+Gatherers финализированы в Java 24; release 21 не имеет Stream.gather и Gatherers. В 25 scan начинает с 1, выдаёт 1*2=2 и 2*3=6, [2,6]. D верно; A,B принимают отсутствующий API в 21; C отвергает 25.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "[2, 6]".
 
@@ -164,13 +184,15 @@ Gatherers стабильны с Java 24 (JEP 485); Java 21 не имеет API.
 
 **Correct answer: A — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP485 (https://openjdk.org/jeps/485)
 
 ### Explanation (English)
-The Gatherers API is unavailable under release 21, and produces two fixed windows under 25.
+The API is missing in release 21, available in 25. windowFixed(2) emits [2,3] and partial [4], so count is 2. A correct; B,C accept 21 incorrectly; D rejects 25. Count is windows, not original elements.
 
 ### Пояснение (Русский)
-API Gatherers отсутствует под release 21, а под 25 создаёт два фиксированных окна.
+API отсутствует в release 21, доступен в 25. windowFixed(2) выдаёт [2,3] и частичное [4], count=2. A верно; B,C ошибочно принимают 21; D отвергает 25. Считаются окна, не исходные элементы.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "2".
 
@@ -180,13 +202,15 @@ API Gatherers отсутствует под release 21, а под 25 созда�
 
 **Correct answer: B, D — The output under Java 25 is 6.; Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L3
+
+**Reference:** JEP506 (https://openjdk.org/jeps/506)
 
 ### Explanation (English)
-ScopedValue is final in Java 25; release 21 without preview rejects it. Within the dynamic binding, K.get() returns 3 and multiplication produces 6.
+ScopedValue is final in Java 25, preview in 21 and unavailable under standard release 21. where binds K to 3 for the dynamic extent of run; K.get()*2 prints 6. B,D true; A incorrectly makes a dynamic binding permanent; C treats final API as preview; E treats Java 21 preview as final.
 
 ### Пояснение (Русский)
-ScopedValue стабилен в Java 25; release 21 без preview отклоняет его. В динамической привязке K.get() возвращает 3, умножение даёт 6.
+ScopedValue стабилен в Java 25, preview в 21, недоступен в standard release 21. where связывает K с 3 на dynamic extent run; K.get()*2 печатает 6. B,D верны; A делает dynamic binding постоянной; C считает final API preview; E считает preview 21 стабильным.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "6".
 
@@ -196,13 +220,15 @@ ScopedValue стабилен в Java 25; release 21 без preview отклон�
 
 **Correct answer: B — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L3
+
+**Reference:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Flexible constructor bodies are final in 25; the local computation before super is not standard 21 syntax.
+The local n is initialized before the explicit super invocation, legal in Java 25's flexible constructor body. A receives n+1=3 and prints it. B correct; A applies old grammar to 25; C,D accept the pre-super local declaration under standard 21.
 
 ### Пояснение (Русский)
-Flexible constructor bodies стабильны в 25; вычисление до super не стандартный синтаксис 21.
+Локальная n инициализируется до explicit super, допустимо в flexible constructor body Java 25. A получает n+1=3 и печатает. B верно; A применяет старую грамматику к 25; C,D принимают pre-super local в standard 21.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "3".
 
@@ -212,13 +238,15 @@ Flexible constructor bodies стабильны в 25; вычисление до 
 
 **Correct answer: C — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L3
+
+**Reference:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Java 25 permits eligible own-field simple assignment before super; standard Java 21 does not.
+B.n is an own field without a declaration initializer. Java 25 permits simple early assignment this.n=3; the subsequent superclass constructor does not overwrite it, so prints 3 after construction. C correct; A,D accept old 21 grammar; B wrongly bans all early instance field writes.
 
 ### Пояснение (Русский)
-Java 25 разрешает простое присваивание допустимому собственному полю до super; стандарт 21 нет.
+B.n — собственное поле без declaration initializer. Java 25 допускает простую раннюю запись this.n=3; superclass constructor его не перезаписывает, после создания вывод 3. C верно; A,D принимают старую грамматику 21; B запрещает все ранние записи instance field.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "3".
 
@@ -230,11 +258,13 @@ Java 25 разрешает простое присваивание допуст�
 
 **Topic:** Java 21–25 evolution · **Difficulty:** L4
 
+**Reference:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
+
 ### Explanation (English)
-Standard Java 21 rejects the prologue. Java 25 permits early simple assignment only to eligible own fields without declaration initializers; n has an initializer.
+Java 21 rejects the pre-super statement. Java 25 still forbids early assignment to own fields with declaration initializers; n=1 makes n ineligible. A,C true; B overgeneralizes the exception; D accepts invalid 21 grammar; E predicts output from rejected source. Remove =1 to allow this write in 25.
 
 ### Пояснение (Русский)
-Стандартная Java 21 отклоняет пролог. Java 25 допускает раннее присваивание только подходящим собственным полям без инициализаторов; n имеет инициализатор.
+Java 21 отклоняет pre-super statement. Java 25 всё ещё запрещает раннюю запись в own fields с declaration initializer; n=1 делает n недопустимым. A,C верны; B обобщает исключение; D принимает invalid grammar 21; E предсказывает вывод отклонённого исходника. Удалите =1 для допустимой записи в 25.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -244,13 +274,15 @@ Standard Java 21 rejects the prologue. Java 25 permits early simple assignment o
 
 **Correct answer: A — Neither standard release compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP507 (https://openjdk.org/jeps/507)
 
 ### Explanation (English)
-Generalized primitive selectors remain preview under JEP 507 in Java 25. Standard Java 21 and 25 reject long switch.
+A primitive long selector is not supported in standard Java 21 or 25. Java 25 extends primitive selectors only in the third preview (JEP 507). A correct; B,C,D incorrectly claim at least one standard release accepts this code. A default label does not change selector compatibility.
 
 ### Пояснение (Русский)
-Обобщённые примитивные селекторы остаются preview по JEP 507 в Java 25. Стандартные 21 и 25 отклоняют long switch.
+Primitive long selector не поддерживается standard Java 21 или 25. Java 25 расширяет primitive selectors только в third preview (JEP 507). A верно; B,C,D ошибочно принимают хотя бы один standard release. Default label не меняет совместимость selector.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -260,13 +292,15 @@ Generalized primitive selectors remain preview under JEP 507 in Java 25. Standar
 
 **Correct answer: A — Neither standard release compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP507 (https://openjdk.org/jeps/507)
 
 ### Explanation (English)
-Primitive type patterns require preview in Java 25 and are unavailable in standard Java 21.
+The generalized top-level int pattern with primitive operand requires Java 25 preview. Neither standard target accepts it. A correct; B,C,D claim unsupported standard availability. Ordinary primitive comparisons do not imply primitive pattern support.
 
 ### Пояснение (Русский)
-Primitive type patterns требуют preview в Java 25 и недоступны в стандартном 21.
+Generalized top-level int pattern с primitive operand требует Java 25 preview. Ни один standard target не принимает. A верно; B,C,D утверждают неподдерживаемую standard availability. Обычные сравнения примитивов не означают поддержку primitive pattern.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -276,13 +310,15 @@ Primitive type patterns требуют preview в Java 25 и недоступн�
 
 **Correct answer: B — Neither standard release compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** JEP459 (https://openjdk.org/jeps/459)
 
 ### Explanation (English)
-String templates were preview in Java 21 and 22 and were not finalized in Java 25. Neither standard mode accepts this source.
+String templates were previewed in Java 21 and 22; they did not become standard in 25. The STR template is rejected under both standard release targets. B correct; A,C,D assume at least one standard target accepts preview syntax. Use ordinary concatenation or formatting for stable code.
 
 ### Пояснение (Русский)
-String templates были preview в Java 21 и 22 и не финализированы в 25. Оба стандартных режима отклоняют код.
+String templates preview в Java 21 и 22; не стали standard в 25. STR template отклоняется обоими standard release targets. B верно; A,C,D считают хотя бы один standard target принимающим preview syntax. Для стабильного кода используйте конкатенацию или форматирование.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: nonzero exit.
 
@@ -292,13 +328,15 @@ String templates были preview в Java 21 и 22 и не финализиро�
 
 **Correct answer: C — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** 7.5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5)
 
 ### Explanation (English)
-Module imports are standard in Java 25 (JEP 511), unavailable in standard Java 21.
+Single-module import declarations are final in Java 25 (JEP 511), not standard Java 21. In 25 java.base exports java.util, so List is available and getFirst returns 4. C correct; A,D accept 21 syntax; B rejects legal 25. The getFirst API itself already exists in 21.
 
 ### Пояснение (Русский)
-Module imports стандартны в Java 25 (JEP 511), недоступны в стандартном 21.
+Single-module import declarations стабильны в Java 25 (JEP 511), не standard 21. В 25 java.base экспортирует java.util, List доступен, getFirst=4. C верно; A,D принимают syntax 21; B отвергает 25. Сам getFirst уже существует в 21.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "4".
 
@@ -308,13 +346,15 @@ Module imports стандартны в Java 25 (JEP 511), недоступны �
 
 **Correct answer: D — Only release 25 compiles.**
 
-**Topic:** Java 21–25 evolution · **Difficulty:** L4
+**Topic:** Java 21–25 evolution · **Difficulty:** L2
+
+**Reference:** 7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3)
 
 ### Explanation (English)
-Compact source files and instance main methods became final in Java 25 (JEP 512); the compact source is preview in 21.
+Java 25 finalizes compact source files and instance main methods (JEP 512). The compiler supplies an implicit class with a candidate main; the launcher invokes it and prints OK. D correct; A,B accept standard 21 preview syntax; C denies final 25.
 
 ### Пояснение (Русский)
-Compact source files и instance main стабильны в Java 25 (JEP 512); компактный исходник в 21 — preview.
+Java 25 финализирует compact source files и instance main methods (JEP 512). Компилятор создаёт implicit class с candidate main; launcher вызывает и печатает OK. D верно; A,B принимают preview syntax в standard 21; C отвергает final 25.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "OK".
 
@@ -324,13 +364,15 @@ Compact source files и instance main стабильны в Java 25 (JEP 512); �
 
 **Correct answer: D — Output: 2**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L3
+
+**Reference:** 7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3)
 
 ### Explanation (English)
-Compact source files implicitly import exported java.base types, including List.
+A compact compilation unit implicitly imports exported public top-level java.base types as if import module java.base appeared. List.of(1,2).size is 2 and instance main is a candidate. D correct; A applies ordinary class import rules; B ignores elements; C wrongly rejects valid launch.
 
 ### Пояснение (Русский)
-Compact source files неявно импортируют экспортированные типы java.base, включая List.
+Compact compilation unit неявно импортирует exported public top-level types java.base как import module java.base. List.of(1,2).size=2, instance main — candidate. D верно; A применяет imports обычного класса; B игнорирует элементы; C ошибочно отклоняет запуск.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "2".
 
@@ -340,13 +382,15 @@ Compact source files неявно импортируют экспортиров�
 
 **Correct answer: A — Output: 4**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-A compact source can declare instance fields and instance main reads them after construction.
+The field n=3 belongs to the implicitly declared class, whose instance is constructed before instance main runs. n+1 prints 4. A correct; B denies fields in compact source; C ignores addition; D wrongly assumes no instance can be constructed.
 
 ### Пояснение (Русский)
-Компактный исходник может объявлять поля экземпляра; instance main читает их после конструирования.
+n=3 принадлежит implicitly declared class, экземпляр создаётся до instance main. n+1 печатает 4. A верно; B запрещает поля compact source; C игнорирует сложение; D считает создание экземпляра невозможным.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "4".
 
@@ -356,13 +400,15 @@ A compact source can declare instance fields and instance main reads them after 
 
 **Correct answer: B — Output: 6**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3)
 
 ### Explanation (English)
-A compact source can declare helper methods; instance main invokes them normally.
+The compact compilation unit can contain multiple member methods. The candidate main invokes the instance helper twice(3), returning 6. B correct; A rejects valid launch; C bans helpers; D ignores multiplication.
 
 ### Пояснение (Русский)
-Компактный исходник может объявлять вспомогательные методы; instance main вызывает их обычно.
+Compact compilation unit может содержать несколько member methods. Candidate main вызывает instance helper twice(3), возвращает 6. B верно; A отклоняет запуск; C запрещает helper; D игнорирует умножение.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "6".
 
@@ -372,13 +418,15 @@ A compact source can declare helper methods; instance main invokes them normally
 
 **Correct answer: C — Output: A**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** @IO (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IO.html)
 
 ### Explanation (English)
-Java 25 provides java.lang.IO with line-oriented output. The class is implicitly imported.
+java.lang.IO is a Java 25 API and java.lang public types are implicitly imported. IO.println writes A followed by a line separator. C correct; A invents null; B denies a candidate instance main; D applies older API availability.
 
 ### Пояснение (Русский)
-Java 25 предоставляет java.lang.IO с построчным выводом. Класс неявно импортирован.
+java.lang.IO — API Java 25, public types java.lang импортируются неявно. IO.println пишет A и line separator. C верно; A придумывает null; B отрицает candidate instance main; D применяет старую доступность API.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "A".
 
@@ -388,13 +436,15 @@ Java 25 предоставляет java.lang.IO с построчным выво
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L3
+
+**Reference:** 8.1.8 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.8)
 
 ### Explanation (English)
-A compact source must declare a candidate main; private main is not a candidate.
+An implicitly declared class of a compact unit must itself declare a candidate main. Private void main is not a candidate, so the source fails compilation, not merely launch. C correct; A transfers ordinary-class rules; B,D assume execution.
 
 ### Пояснение (Русский)
-Компактный исходник должен объявлять candidate main; private main не кандидат.
+Implicitly declared class compact unit обязан объявить candidate main. Private void main не candidate, поэтому ошибка компиляции, не только запуска. C верно; A переносит правила обычного класса; B,D предполагают выполнение.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -404,13 +454,15 @@ A compact source must declare a candidate main; private main is not a candidate.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 8.1.8 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.8)
 
 ### Explanation (English)
-The implicitly declared class in a compact compilation unit must declare a candidate main method.
+The helper f is not named main, so the implicitly declared class has no candidate main. This violates the compact compilation unit requirement. D correct; A applies ordinary-class validity; B,C invent output despite no launchable source.
 
 ### Пояснение (Русский)
-Неявный класс compact compilation unit обязан объявить candidate main.
+Helper f не называется main, implicitly declared class не имеет candidate main. Нарушено требование compact compilation unit. D верно; A применяет допустимость обычного класса; B,C придумывают вывод без launchable source.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -420,13 +472,15 @@ The implicitly declared class in a compact compilation unit must declare a candi
 
 **Correct answer: A — Compilation succeeds; launch fails**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L3
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-An ordinary class may declare a private method called main; it compiles, but that method is not a launch candidate.
+An ordinary explicitly declared class need not declare a launchable main, so private void main compiles as an ordinary method. The launcher has no candidate and fails. A correct; B transfers compact-unit restriction; C,D assume execution.
 
 ### Пояснение (Русский)
-Обычный класс может объявить private-метод main; компилируется, но метод не кандидат запуска.
+Обычный явно объявленный класс не обязан иметь launchable main, поэтому private void main компилируется как обычный метод. Launcher не находит candidate и падает. A верно; B переносит ограничение compact unit; C,D предполагают выполнение.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -436,13 +490,15 @@ An ordinary class may declare a private method called main; it compiles, but tha
 
 **Correct answer: B — Output: A**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-Java 25 allows nonprivate static no-argument void main, including protected access.
+Java 25 accepts void main with no parameters and protected, package or public access. Here main is static, so no instance is needed. B prints A; A invents null; C,D apply older public String[] requirements.
 
 ### Пояснение (Русский)
-Java 25 разрешает nonprivate static void main без аргументов, включая protected.
+Java 25 допускает void main без параметров с protected, package или public access. Здесь main static, экземпляр не нужен. B печатает A; A придумывает null; C,D применяют старое требование public String[].
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "A".
 
@@ -452,13 +508,15 @@ Java 25 разрешает nonprivate static void main без аргументо
 
 **Correct answer: B — Output: 0**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-An instance main with String[] is a candidate; no command-line arguments means an empty array.
+The nonprivate instance void main(String[]) is a candidate. Default no-arg constructor creates an instance; the launcher passes an empty argument array when no arguments are given. B=0; A assumes null; C,D reject legal instance launch.
 
 ### Пояснение (Русский)
-Instance main с String[] — кандидат; без аргументов командной строки массив пуст.
+Nonprivate instance void main(String[]) — candidate. Default no-arg constructor создаёт экземпляр; launcher передаёт пустой массив без аргументов. B=0; A предполагает null; C,D отклоняют instance launch.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "0".
 
@@ -470,11 +528,13 @@ Instance main с String[] — кандидат; без аргументов ко
 
 **Topic:** Module imports, compact sources and main · **Difficulty:** L4
 
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
+
 ### Explanation (English)
-Java 25 prefers the candidate accepting String[]; String... is the array parameter form. The selected static method prints A.
+Both declarations are valid candidates, but the Java 25 launch protocol prefers the one-parameter String[] form over a no-arg candidate. String... declares an array parameter, so static main(String...) prints A. A,C true; B reverses priority; D excludes eligible varargs; E rejects legal overloads.
 
 ### Пояснение (Русский)
-Java 25 предпочитает candidate с String[]; String... — массивная форма параметра. Выбранный static метод печатает A.
+Оба объявления — допустимые candidates, но launch protocol Java 25 предпочитает String[] с одним параметром, а не no-arg. String... объявляет массив, static main(String...) печатает A. A,C верны; B меняет приоритет; D исключает varargs; E отвергает перегрузки.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "A".
 
@@ -484,13 +544,15 @@ Java 25 предпочитает candidate с String[]; String... — масси
 
 **Correct answer: D — Compilation succeeds; launch fails**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L3
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-Instance launch needs an accessible zero-argument constructor; declaring only Test(int) prevents construction.
+The ordinary class compiles, including its valid instance main. But Test(int) suppresses a default constructor; no nonprivate zero-argument constructor exists for launcher construction. D correct; A wrongly requires launchability for source validity; B,C assume an instance is supplied automatically.
 
 ### Пояснение (Русский)
-Instance launch требует доступного конструктора без аргументов; только Test(int) препятствует созданию.
+Обычный класс компилируется, instance main корректен. Но Test(int) подавляет default constructor; нет nonprivate zero-argument constructor для launcher. D верно; A требует launchability для компиляции; B,C предполагают автоматическое создание экземпляра.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -500,13 +562,15 @@ Instance launch требует доступного конструктора б�
 
 **Correct answer: A — Output: S**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-Static main requires no instance, so a private constructor does not prevent launch.
+Static no-arg void main is a candidate and invokes without creating Test. The private constructor is irrelevant to launch. A S correct; B rejects legal class; C incorrectly requires an instance constructor; D invents default output.
 
 ### Пояснение (Русский)
-Static main не требует экземпляра; private-конструктор не препятствует запуску.
+Static no-arg void main — candidate, вызывается без создания Test. Private constructor не влияет на запуск. A S верно; B отвергает класс; C требует instance constructor; D придумывает default output.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "S".
 
@@ -516,13 +580,15 @@ Static main не требует экземпляра; private-конструкт
 
 **Correct answer: A — Compilation succeeds; launch fails**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L3
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-An instance main needs a nonprivate no-arg constructor; a private one is not eligible.
+Instance main is a candidate, but launcher construction requires a nonprivate zero-arg constructor. Test() is private, so launch fails after successful compilation. A correct; B confuses ordinary class validity and launch; C,D assume construction succeeds.
 
 ### Пояснение (Русский)
-Instance main требует nonprivate no-arg constructor; private не подходит.
+Instance main — candidate, но launcher требует nonprivate zero-arg constructor. Test() private, запуск падает после компиляции. A верно; B путает допустимость класса и запуск; C,D предполагают успех создания.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -532,13 +598,15 @@ Instance main требует nonprivate no-arg constructor; private не под�
 
 **Correct answer: B — Compilation succeeds; launch fails**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 12.1.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4)
 
 ### Explanation (English)
-A method with nonvoid return is valid ordinary Java but not a candidate main.
+int main() is a legal ordinary method but does not meet the candidate main void return requirement. Compile succeeds, launch fails. B correct; A,D assume the launcher executes a nonvoid main; C wrongly requires every class to have a candidate.
 
 ### Пояснение (Русский)
-Метод с nonvoid результатом допустим в обычном Java, но не candidate main.
+int main() — допустимый обычный метод, но не удовлетворяет void return candidate main. Компиляция успешна, запуск падает. B верно; A,D считают launcher вызывающим nonvoid main; C требует candidate от каждого класса.
 
 **Verification expectation:** javac release 25: zero exit; java launch: nonzero exit.
 
@@ -548,13 +616,15 @@ A method with nonvoid return is valid ordinary Java but not a candidate main.
 
 **Correct answer: C — Output: 2**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 7.5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5)
 
 ### Explanation (English)
-Module import includes exported java.util.stream types; Stream is accessible by simple name.
+java.base exports java.util.stream, so the module import makes Stream's simple name available. Stream.of(1,2).count=2; static no-arg main is valid in 25. C correct; A ignores input; B denies a launch candidate; D rejects valid module import.
 
 ### Пояснение (Русский)
-Module import включает экспортированные java.util.stream типы; Stream доступен по простому имени.
+java.base экспортирует java.util.stream, module import открывает simple name Stream. Stream.of(1,2).count=2; static no-arg main допустим в 25. C верно; A игнорирует вход; B отрицает candidate; D отвергает module import.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "2".
 
@@ -566,11 +636,13 @@ Module import включает экспортированные java.util.stream
 
 **Topic:** Module imports, compact sources and main · **Difficulty:** L4
 
+**Reference:** 7.5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5)
+
 ### Explanation (English)
-java.sql requires java.logging transitively; module import exposes its exported types too.
+A module import also imports public types from exported packages of modules read transitively because of the imported module. java.sql requires transitive java.logging; Logger is defined there. D java.logging; A misses transitive imports; B confuses imported and defining module; C assumes java.lang/java.base ownership.
 
 ### Пояснение (Русский)
-java.sql требует java.logging транзитивно; module import также открывает его экспортированные типы.
+Module import также импортирует public types из exported packages модулей, читаемых транзитивно из-за импортируемого. java.sql requires transitive java.logging; Logger определён там. D java.logging; A игнорирует transitive imports; B путает импортируемый и defining module; C предполагает java.lang/java.base.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "java.logging".
 
@@ -580,13 +652,15 @@ java.sql требует java.logging транзитивно; module import та�
 
 **Correct answer: A, D — Both imported modules make a public Date type available.; Compilation fails.**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L3
+
+**Reference:** 7.5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5)
 
 ### Explanation (English)
-java.base and java.sql both expose a public Date type. The simple name is ambiguous; a single-type import or qualification is needed.
+java.base exposes java.util.Date and java.sql exposes java.sql.Date, both under simple name Date. No single-type import or qualification disambiguates it. A,D true; B,E invent priority rules; C postpones name resolution to runtime.
 
 ### Пояснение (Русский)
-java.base и java.sql открывают public-типы Date. Простое имя неоднозначно; нужен single-type import или квалификация.
+java.base открывает java.util.Date, java.sql — java.sql.Date, оба simple name Date. Нет single-type import или qualification. A,D верны; B,E придумывают правила приоритета; C переносит name resolution на runtime.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
@@ -596,13 +670,15 @@ java.base и java.sql открывают public-типы Date. Простое и
 
 **Correct answer: A — Output: java.sql**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L3
+
+**Reference:** 6.5.5.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.5.1)
 
 ### Explanation (English)
-A single-type import disambiguates the types made available by module imports.
+The explicit single-type import java.sql.Date resolves the simple name despite both module imports. Date.class is defined by java.sql, so A correct. B assumes ambiguity remains; C chooses the other Date; D invents launch failure.
 
 ### Пояснение (Русский)
-Single-type import разрешает неоднозначность типов module imports.
+Явный single-type import java.sql.Date разрешает simple name несмотря на оба module imports. Date.class определён java.sql, A верно. B считает неоднозначность сохранённой; C выбирает другой Date; D придумывает сбой запуска.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "java.sql".
 
@@ -612,13 +688,15 @@ Single-type import разрешает неоднозначность типов 
 
 **Correct answer: B — Output: java.base**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 6.5.5.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.5.2)
 
 ### Explanation (English)
-Fully qualifying the type resolves the ambiguity without adding a single-type import.
+The fully qualified name java.util.Date identifies the java.base class directly. No simple-name ambiguity needs resolving; static main prints java.base. B correct; A invents launch failure; C applies ambiguity to qualified access; D chooses java.sql.Date.
 
 ### Пояснение (Русский)
-Полная квалификация типа устраняет неоднозначность без single-type import.
+Полное имя java.util.Date прямо определяет класс java.base. Не нужно разрешать неоднозначность simple name; static main печатает java.base. B верно; A придумывает launch failure; C применяет ambiguity к qualified access; D выбирает java.sql.Date.
 
 **Verification expectation:** javac release 25: zero exit; java launch: stdout "java.base".
 
@@ -628,13 +706,15 @@ Fully qualifying the type resolves the ambiguity without adding a single-type im
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Module imports, compact sources and main · **Difficulty:** L4
+**Topic:** Module imports, compact sources and main · **Difficulty:** L2
+
+**Reference:** 7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.3)
 
 ### Explanation (English)
-An ordinary class does not implicitly import all java.base exported packages; List needs an import or qualification.
+An ordinary compilation unit implicitly imports java.lang public types, not every exported java.base package. List is in java.util and no import or qualification is given. C correct; A,B,D assume compilation succeeds. Add import java.util.List or import module java.base.
 
 ### Пояснение (Русский)
-Обычный класс не импортирует неявно все экспортированные пакеты java.base; List нужен import или квалификация.
+Обычная compilation unit неявно импортирует public types java.lang, не все exported packages java.base. List находится в java.util, import или qualification нет. C верно; A,B,D предполагают компиляцию. Добавьте import java.util.List или import module java.base.
 
 **Verification expectation:** javac release 25: nonzero exit.
 
