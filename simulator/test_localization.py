@@ -15,7 +15,16 @@ class LocalizationTests(unittest.TestCase):
         cls.translations=load_translations(cls.items)
         cls.q=next(q for q in cls.items if q["id"]=="OCP25-J02-013")
     def test_inventory_and_source_binding(self):
-        self.assertEqual(len(self.translations),91)
+        self.assertEqual(len(self.translations),649)
+        self.assertEqual({q["module"] for q in self.items if q["id"] in self.translations},{f"J{i:02}" for i in range(1,13)})
+        for q in self.items:
+            t=translation_for(q,self.translations)
+            if t:
+                self.assertEqual(t["source_prompt"],q["prompt"])
+                self.assertEqual(t["source_options"],q["options"])
+                self.assertEqual(set(t["options_ru"]),set(q["options"]))
+                self.assertTrue(any("\u0400"<=c<="\u04ff" for c in t["prompt_ru"]))
+                list(paired_parts(q["prompt"],t["prompt_ru"]))
         self.assertEqual(sum(i.startswith("OCP25-J03-") for i in self.translations),90)
         q=self.q;before=revision(q);t=translation_for(q,self.translations)
         self.assertIsNotNone(t);self.assertEqual(t["options_ru"]["A"],"Ошибка компиляции")

@@ -1,7 +1,7 @@
 """Offline Russian draft sidecar; never changes canonical question snapshots."""
 import json
 from bank import TRACK
-from code_display import FENCE,INLINE
+from code_display import FENCE
 
 LEARNING_FORMS={0,*range(6,26),26,29,30,31}
 

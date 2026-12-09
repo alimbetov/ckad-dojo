@@ -76,10 +76,14 @@ def main():
                 expect(page.locator('[data-study-lang="ru"]').first).to_be_visible()
                 expect(page.locator(".code-frame")).to_have_count(1)
                 page.screenshot(path=str(ARTIFACT/"desktop-bilingual-question.png"),full_page=True)
-                lang.select_option("en")
-                # Clear dirty state via a normal save, then resume the original journey.
+                page.set_viewport_size({"width":390,"height":844});check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-bilingual-question.png"),full_page=True)
+                # A normal save preserves language across navigation without resetting the attempt.
                 page.get_by_role("button",name="Clear answer",exact=True).click()
-                expect(page.locator("#learning-language")).to_have_value("en")
+                expect(page.locator("#learning-language")).to_have_value("both")
+                expect(page.locator('[data-study-lang="ru"]').first).to_be_visible()
+                page.locator("#learning-language").select_option("en")
+                page.set_viewport_size({"width":1440,"height":900})
                 page.set_viewport_size({"width":390,"height":844});check_width(page)
                 page.screenshot(path=str(ARTIFACT/"mobile-formatted-java.png"),full_page=True)
                 page.set_viewport_size({"width":1440,"height":900})
