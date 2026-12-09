@@ -65,3 +65,5 @@ A server-issued signed view stamp binds attempt, question index, revision and ti
 ## SIM-R4.6 — browser qualification
 
 A separate Playwright Chromium CI job runs the real local HTTP app against the canonical bank, checks the desktop and 390px mobile viewport, timer movement, 50-question navigator, multi-select client limit, persisted flags/selection and code size, filtered review, final submission, observed timing, bilingual answer review and generated Expert Exam. Screenshots are uploaded as CI evidence. This qualification is separate from the dependency-free unittest suite. To run locally: `python -m pip install playwright==1.51.0`, `python -m playwright install chromium`, `python simulator/qualify_browser.py`. Playwright is a test-only dependency; ordinary use requires only Python 3.12+.
+
+R4.7-RQ1: the browser CI runner is explicitly Ubuntu 24.04 rather than floating ubuntu-latest, following an observed Ubuntu 26.04/Playwright 1.51.0 installation incompatibility. Both simulator CI jobs assert exact candidate checkout (PR head or push SHA). This does not change runtime dependencies or guarantee a passing browser journey.
