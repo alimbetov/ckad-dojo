@@ -1,0 +1,2169 @@
+# J09 — 90 English questions
+
+Java 25 standard mode; select one. Output means stdout. Assume no external interruption or resource exhaustion. Distinguish observations from guaranteed behavior.
+
+## OCP25-J09-001
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->{});System.out.print(t.getState());
+}
+}
+```
+
+- A. `TERMINATED`
+- B. `NEW`
+- C. `RUNNABLE`
+- D. `WAITING`
+
+---
+
+## OCP25-J09-002
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->{});t.start();t.join();System.out.print(t.getState());
+}
+}
+```
+
+- A. `RUNNABLE`
+- B. `WAITING`
+- C. `TERMINATED`
+- D. `NEW`
+
+---
+
+## OCP25-J09-003
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->{});t.start();t.join();t.start();
+}
+}
+```
+
+- A. `No output`
+- B. `InterruptedException`
+- C. `Compilation fails`
+- D. `IllegalThreadStateException`
+
+---
+
+## OCP25-J09-004
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->System.out.print(Thread.currentThread().getName().equals("worker")),"worker");t.run();
+}
+}
+```
+
+- A. `true`
+- B. `Compilation fails`
+- C. `IllegalThreadStateException`
+- D. `false`
+
+---
+
+## OCP25-J09-005
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->System.out.print(Thread.currentThread().getName()),"worker");t.start();t.join();
+}
+}
+```
+
+- A. `worker`
+- B. `main`
+- C. `No output`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-006
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Runnable r=()->System.out.print("R");r.run();r.run();
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `RR`
+- C. `R`
+- D. `IllegalThreadStateException`
+
+---
+
+## OCP25-J09-007
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Runnable r=()->{return 1;};r.run();
+}
+}
+```
+
+- A. `No output`
+- B. `ClassCastException`
+- C. `Compilation fails`
+- D. `1`
+
+---
+
+## OCP25-J09-008
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Callable<Integer> c=()->7;System.out.print(c.call());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `ExecutionException`
+- C. `7`
+- D. `null`
+
+---
+
+## OCP25-J09-009
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Runnable r=()->{throw new IOException();};r.run();
+}
+}
+```
+
+- A. `IOException`
+- B. `No output`
+- C. `ExecutionException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-010
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Callable<Integer> c=()->{throw new IOException("I");};c.call();
+}
+}
+```
+
+- A. `IOException`
+- B. `ExecutionException`
+- C. `No output`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-011
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->{});t.setDaemon(true);System.out.print(t.isDaemon());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `IllegalThreadStateException`
+
+---
+
+## OCP25-J09-012
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->{});t.start();t.join();System.out.print(t.isAlive());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `false`
+- C. `true`
+- D. `IllegalThreadStateException`
+
+---
+
+## OCP25-J09-013
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread.currentThread().interrupt();System.out.print(Thread.interrupted()+":"+Thread.interrupted());
+}
+}
+```
+
+- A. `false:false`
+- B. `InterruptedException`
+- C. `true:false`
+- D. `true:true`
+
+---
+
+## OCP25-J09-014
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted()+":"+Thread.currentThread().isInterrupted());
+}
+}
+```
+
+- A. `true:false`
+- B. `false:false`
+- C. `InterruptedException`
+- D. `true:true`
+
+---
+
+## OCP25-J09-015
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Thread.currentThread().interrupt();try{Thread.sleep(1);}catch(InterruptedException e){System.out.print(Thread.currentThread().isInterrupted());}
+}
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `InterruptedException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-016
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newSingleThreadExecutor()){Future<Integer> f=e.submit(()->42);System.out.print(f.get());}
+}
+}
+```
+
+- A. `42`
+- B. `null`
+- C. `ExecutionException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-017
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newSingleThreadExecutor()){Future<?> f=e.submit((Runnable)()->{});System.out.print(f.get());}
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `null`
+- C. `0`
+- D. `ExecutionException`
+
+---
+
+## OCP25-J09-018
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newSingleThreadExecutor()){Future<String> f=e.submit(()->{},"OK");System.out.print(f.get());}
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `ExecutionException`
+- C. `OK`
+- D. `null`
+
+---
+
+## OCP25-J09-019
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{throw new IOException("I");});try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}
+}
+}
+```
+
+- A. `ExecutionException`
+- B. `InterruptedException`
+- C. `Compilation fails`
+- D. `IOException`
+
+---
+
+## OCP25-J09-020
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+FutureTask<Integer> f=new FutureTask<>(()->1);System.out.print(f.isDone());
+}
+}
+```
+
+- A. `true`
+- B. `CancellationException`
+- C. `Compilation fails`
+- D. `false`
+
+---
+
+## OCP25-J09-021
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+FutureTask<Integer> f=new FutureTask<>(()->1);f.run();f.run();System.out.print(f.get());
+}
+}
+```
+
+- A. `1`
+- B. `2`
+- C. `IllegalThreadStateException`
+- D. `CancellationException`
+
+---
+
+## OCP25-J09-022
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+FutureTask<Integer> f=new FutureTask<>(()->1);f.cancel(false);System.out.print(f.isDone()+":"+f.isCancelled());
+}
+}
+```
+
+- A. `false:false`
+- B. `true:true`
+- C. `true:false`
+- D. `false:true`
+
+---
+
+## OCP25-J09-023
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+FutureTask<Integer> f=new FutureTask<>(()->1);f.cancel(false);f.get();
+}
+}
+```
+
+- A. `InterruptedException`
+- B. `No output`
+- C. `CancellationException`
+- D. `ExecutionException`
+
+---
+
+## OCP25-J09-024
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+FutureTask<Integer> f=new FutureTask<>(()->1);f.get(0,TimeUnit.MILLISECONDS);
+}
+}
+```
+
+- A. `ExecutionException`
+- B. `1`
+- C. `TimeoutException`
+- D. `CancellationException`
+
+---
+
+## OCP25-J09-025
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+FutureTask<Integer> f=new FutureTask<>(()->3);f.run();System.out.print(f.resultNow());
+}
+}
+```
+
+- A. `null`
+- B. `IllegalStateException`
+- C. `Compilation fails`
+- D. `3`
+
+---
+
+## OCP25-J09-026
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+FutureTask<Integer> f=new FutureTask<>(()->3);f.resultNow();
+}
+}
+```
+
+- A. `IllegalStateException`
+- B. `TimeoutException`
+- C. `CancellationException`
+- D. `3`
+
+---
+
+## OCP25-J09-027
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newSingleThreadExecutor()){e.shutdown();System.out.print(e.isShutdown());}
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `RejectedExecutionException`
+
+---
+
+## OCP25-J09-028
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newSingleThreadExecutor()){e.shutdown();e.submit(()->1);}
+}
+}
+```
+
+- A. `No output`
+- B. `RejectedExecutionException`
+- C. `CancellationException`
+- D. `ExecutionException`
+
+---
+
+## OCP25-J09-029
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new AtomicInteger();try(var e=Executors.newSingleThreadExecutor()){e.submit(a::incrementAndGet);}System.out.print(a.get());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `InterruptedException`
+- C. `1`
+- D. `0`
+
+---
+
+## OCP25-J09-030
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newFixedThreadPool(2)){var fs=e.invokeAll(List.<Callable<Integer>>of(()->2,()->1));System.out.print(fs.get(0).get()+":"+fs.get(1).get());}
+}
+}
+```
+
+- A. `1:2`
+- B. `ExecutionException`
+- C. `Compilation fails`
+- D. `2:1`
+
+---
+
+## OCP25-J09-031
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();synchronized(l){System.out.print(Thread.holdsLock(l));}
+}
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `IllegalMonitorStateException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-032
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();synchronized(l){}System.out.print(Thread.holdsLock(l));
+}
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `IllegalMonitorStateException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-033
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();try{synchronized(l){throw new RuntimeException();}}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `false`
+- C. `true`
+- D. `IllegalMonitorStateException`
+
+---
+
+## OCP25-J09-034
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=null;synchronized(l){}
+}
+}
+```
+
+- A. `No output`
+- B. `Compilation fails`
+- C. `NullPointerException`
+- D. `IllegalMonitorStateException`
+
+---
+
+## OCP25-J09-035
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();synchronized(l){synchronized(l){System.out.print(Thread.holdsLock(l));}}
+}
+}
+```
+
+- A. `false`
+- B. `Deadlock guaranteed`
+- C. `Compilation fails`
+- D. `true`
+
+---
+
+## OCP25-J09-036
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();l.notify();
+}
+}
+```
+
+- A. `InterruptedException`
+- B. `No output`
+- C. `Compilation fails`
+- D. `IllegalMonitorStateException`
+
+---
+
+## OCP25-J09-037
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();l.wait(1);
+}
+}
+```
+
+- A. `IllegalMonitorStateException`
+- B. `InterruptedException`
+- C. `No output`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-038
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();synchronized(l){Thread.sleep(1);System.out.print(Thread.holdsLock(l));}
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `IllegalMonitorStateException`
+
+---
+
+## OCP25-J09-039
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+Object l=new Object();synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));}
+}
+}
+```
+
+- A. `IllegalMonitorStateException`
+- B. `Compilation fails`
+- C. `true`
+- D. `false`
+
+---
+
+## OCP25-J09-040
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var l=new ReentrantLock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();}
+}
+}
+```
+
+- A. `2`
+- B. `IllegalMonitorStateException`
+- C. `1`
+- D. `0`
+
+---
+
+## OCP25-J09-041
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var l=new ReentrantLock();l.lock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();l.unlock();}
+}
+}
+```
+
+- A. `1`
+- B. `0`
+- C. `Deadlock guaranteed`
+- D. `2`
+
+---
+
+## OCP25-J09-042
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var l=new ReentrantLock();l.unlock();
+}
+}
+```
+
+- A. `IllegalMonitorStateException`
+- B. `No output`
+- C. `InterruptedException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-043
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var l=new ReentrantLock();boolean ok=l.tryLock();try{System.out.print(ok);}finally{if(ok)l.unlock();}
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `true`
+- C. `false`
+- D. `InterruptedException`
+
+---
+
+## OCP25-J09-044
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new AtomicInteger(2);System.out.print(a.getAndIncrement()+":"+a.get());
+}
+}
+```
+
+- A. `3:2`
+- B. `2:3`
+- C. `3:3`
+- D. `2:2`
+
+---
+
+## OCP25-J09-045
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new AtomicInteger(2);System.out.print(a.incrementAndGet()+":"+a.get());
+}
+}
+```
+
+- A. `2:2`
+- B. `3:2`
+- C. `3:3`
+- D. `2:3`
+
+---
+
+## OCP25-J09-046
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new AtomicInteger(2);System.out.print(a.compareAndSet(2,5)+":"+a.get());
+}
+}
+```
+
+- A. `false:2`
+- B. `true:2`
+- C. `false:5`
+- D. `true:5`
+
+---
+
+## OCP25-J09-047
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new AtomicInteger(2);System.out.print(a.compareAndSet(3,5)+":"+a.get());
+}
+}
+```
+
+- A. `false:2`
+- B. `true:5`
+- C. `false:5`
+- D. `true:2`
+
+---
+
+## OCP25-J09-048
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new AtomicInteger();Runnable r=()->{for(int i=0;i<100;i++)a.incrementAndGet();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(a.get());
+}
+}
+```
+
+- A. `200`
+- B. `100`
+- C. `199`
+- D. `An arbitrary int`
+
+---
+
+## OCP25-J09-049
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static int n;static synchronized void inc(){n++;}
+public static void main(String[] args) throws Exception {
+Runnable r=()->{for(int i=0;i<100;i++)inc();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(n);
+}
+}
+```
+
+- A. `An arbitrary int`
+- B. `200`
+- C. `100`
+- D. `199`
+
+---
+
+## OCP25-J09-050
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new LongAdder();a.add(2);a.increment();System.out.print(a.sum());
+}
+}
+```
+
+- A. `1`
+- B. `Compilation fails`
+- C. `3`
+- D. `2`
+
+---
+
+## OCP25-J09-051
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var m=new ConcurrentHashMap<String,Integer>();m.put("x",null);
+}
+}
+```
+
+- A. `No output`
+- B. `IllegalArgumentException`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J09-052
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var m=new ConcurrentHashMap<String,Integer>();m.put(null,1);
+}
+}
+```
+
+- A. `No output`
+- B. `IllegalArgumentException`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J09-053
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var m=new ConcurrentHashMap<String,Integer>();System.out.print(m.putIfAbsent("x",1)+":"+m.putIfAbsent("x",2)+":"+m.get("x"));
+}
+}
+```
+
+- A. `null:1:1`
+- B. `null:1:2`
+- C. `1:2:2`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J09-054
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent("x",k->null);System.out.print(m.containsKey("x"));
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `false`
+- C. `true`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J09-055
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var m=new ConcurrentHashMap<String,Integer>();m.put("x",1);m.compute("x",(k,v)->null);System.out.print(m.containsKey("x"));
+}
+}
+```
+
+- A. `NullPointerException`
+- B. `Compilation fails`
+- C. `false`
+- D. `true`
+
+---
+
+## OCP25-J09-056
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var m=new ConcurrentHashMap<String,Integer>();m.put("x",1);System.out.print(m.replace("x",2,3)+":"+m.get("x"));
+}
+}
+```
+
+- A. `false:3`
+- B. `true:1`
+- C. `false:1`
+- D. `true:3`
+
+---
+
+## OCP25-J09-057
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new CopyOnWriteArrayList<>(List.of(1,2));var it=a.iterator();a.add(3);var b=new ArrayList<Integer>();it.forEachRemaining(b::add);System.out.print(b);
+}
+}
+```
+
+- A. `[1, 2, 3]`
+- B. `ConcurrentModificationException`
+- C. `Compilation fails`
+- D. `[1, 2]`
+
+---
+
+## OCP25-J09-058
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new CopyOnWriteArrayList<>(List.of(1));var it=a.iterator();it.next();it.remove();
+}
+}
+```
+
+- A. `UnsupportedOperationException`
+- B. `No output`
+- C. `ConcurrentModificationException`
+- D. `IllegalStateException`
+
+---
+
+## OCP25-J09-059
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var a=new CopyOnWriteArrayList<>(List.of(1));System.out.print(a.addIfAbsent(1)+":"+a.size());
+}
+}
+```
+
+- A. `true:1`
+- B. `false:1`
+- C. `true:2`
+- D. `false:2`
+
+---
+
+## OCP25-J09-060
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.offer(1)+":"+q.offer(2));
+}
+}
+```
+
+- A. `IllegalStateException`
+- B. `true:false`
+- C. `true:true`
+- D. `false:false`
+
+---
+
+## OCP25-J09-061
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var q=new ArrayBlockingQueue<Integer>(1);q.add(1);q.add(2);
+}
+}
+```
+
+- A. `InterruptedException`
+- B. `Compilation fails`
+- C. `IllegalStateException`
+- D. `No output`
+
+---
+
+## OCP25-J09-062
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.poll(0,TimeUnit.MILLISECONDS));
+}
+}
+```
+
+- A. `0`
+- B. `TimeoutException`
+- C. `InterruptedException`
+- D. `null`
+
+---
+
+## OCP25-J09-063
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var q=new LinkedBlockingQueue<Integer>();q.put(1);System.out.print(q.take());
+}
+}
+```
+
+- A. `1`
+- B. `null`
+- C. `InterruptedException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-064
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var q=new ConcurrentLinkedQueue<Integer>();q.offer(2);q.offer(1);System.out.print(q.poll()+":"+q.poll());
+}
+}
+```
+
+- A. `2:1`
+- B. `1:2`
+- C. `2:2`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-065
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var q=new PriorityBlockingQueue<Integer>();q.put(2);q.put(1);System.out.print(q.take()+":"+q.take());
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `1:2`
+- C. `2:1`
+- D. `2:2`
+
+---
+
+## OCP25-J09-066
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+":"+t.getState());
+}
+}
+```
+
+- A. `false:NEW`
+- B. `Compilation fails`
+- C. `true:NEW`
+- D. `true:RUNNABLE`
+
+---
+
+## OCP25-J09-067
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.ofPlatform().unstarted(()->{});System.out.print(t.isVirtual());
+}
+}
+```
+
+- A. `true`
+- B. `Compilation fails`
+- C. `UnsupportedOperationException`
+- D. `false`
+
+---
+
+## OCP25-J09-068
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.startVirtualThread(()->System.out.print(Thread.currentThread().isVirtual()));t.join();
+}
+}
+```
+
+- A. `false`
+- B. `No output`
+- C. `Compilation fails`
+- D. `true`
+
+---
+
+## OCP25-J09-069
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isDaemon());
+}
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `Compilation fails`
+- D. `IllegalThreadStateException`
+
+---
+
+## OCP25-J09-070
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.ofVirtual().unstarted(()->{});t.setDaemon(false);
+}
+}
+```
+
+- A. `UnsupportedOperationException`
+- B. `IllegalArgumentException`
+- C. `No output`
+- D. `IllegalThreadStateException`
+
+---
+
+## OCP25-J09-071
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.ofVirtual().unstarted(()->{});t.setPriority(Thread.MAX_PRIORITY);System.out.print(t.getPriority());
+}
+}
+```
+
+- A. `1`
+- B. `IllegalArgumentException`
+- C. `5`
+- D. `10`
+
+---
+
+## OCP25-J09-072
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newVirtualThreadPerTaskExecutor()){var f=e.submit(()->Thread.currentThread().isVirtual());System.out.print(f.get());}
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `RejectedExecutionException`
+- C. `true`
+- D. `false`
+
+---
+
+## OCP25-J09-073
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newVirtualThreadPerTaskExecutor()){var a=e.submit(()->Thread.currentThread());var b=e.submit(()->Thread.currentThread());System.out.print(a.get()==b.get());}
+}
+}
+```
+
+- A. `true`
+- B. `Compilation fails`
+- C. `ExecutionException`
+- D. `false`
+
+---
+
+## OCP25-J09-074
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.ofVirtual().name("v").start(()->System.out.print(Thread.currentThread().getName()));t.join();
+}
+}
+```
+
+- A. `v`
+- B. `main`
+- C. `No output`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J09-075
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var local=new ThreadLocal<Integer>();local.set(7);var t=Thread.startVirtualThread(()->System.out.print(local.get()));t.join();
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `null`
+- C. `7`
+- D. `0`
+
+---
+
+## OCP25-J09-076
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(true).start(()->System.out.print(local.get()));t.join();
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `7`
+- C. `null`
+- D. `0`
+
+---
+
+## OCP25-J09-077
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(false).start(()->System.out.print(local.get()));t.join();
+}
+}
+```
+
+- A. `0`
+- B. `Compilation fails`
+- C. `null`
+- D. `7`
+
+---
+
+## OCP25-J09-078
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var t=Thread.ofVirtual().unstarted(()->{});t.start();t.join();t.start();
+}
+}
+```
+
+- A. `No output`
+- B. `UnsupportedOperationException`
+- C. `Compilation fails`
+- D. `IllegalThreadStateException`
+
+---
+
+## OCP25-J09-079
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static final ScopedValue<String> KEY=ScopedValue.newInstance();
+public static void main(String[] args) throws Exception {
+ScopedValue.where(KEY,"A").run(()->System.out.print(KEY.get()));
+}
+}
+```
+
+- A. `A`
+- B. `null`
+- C. `Compilation fails`
+- D. `NoSuchElementException`
+
+---
+
+## OCP25-J09-080
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static final ScopedValue<String> KEY=ScopedValue.newInstance();
+public static void main(String[] args) throws Exception {
+ScopedValue.where(KEY,"A").run(()->{});System.out.print(KEY.isBound());
+}
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `Compilation fails`
+- D. `NoSuchElementException`
+
+---
+
+## OCP25-J09-081
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static int x;
+public static void main(String[] args) throws Exception {
+Thread t=new Thread(()->x=7);t.start();t.join();System.out.print(x);
+}
+}
+```
+
+- A. `Compilation fails`
+- B. `7`
+- C. `0`
+- D. `Either 0 or 7 is equally permitted after join`
+
+---
+
+## OCP25-J09-082
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static int x;
+public static void main(String[] args) throws Exception {
+x=9;Thread t=new Thread(()->System.out.print(x));t.start();t.join();
+}
+}
+```
+
+- A. `An arbitrary value`
+- B. `Compilation fails`
+- C. `9`
+- D. `0`
+
+---
+
+## OCP25-J09-083
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static int x;
+public static void main(String[] args) throws Exception {
+try(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{x=4;});f.get();System.out.print(x);}
+}
+}
+```
+
+- A. `0`
+- B. `An arbitrary value`
+- C. `Compilation fails`
+- D. `4`
+
+---
+
+## OCP25-J09-084
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static int x;
+public static void main(String[] args) throws Exception {
+var l=new CountDownLatch(1);Thread t=new Thread(()->{x=6;l.countDown();});t.start();l.await();t.join();System.out.print(x);
+}
+}
+```
+
+- A. `0`
+- B. `An arbitrary value`
+- C. `Compilation fails`
+- D. `6`
+
+---
+
+## OCP25-J09-085
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var l=new CountDownLatch(1);l.countDown();l.countDown();System.out.print(l.getCount());
+}
+}
+```
+
+- A. `0`
+- B. `-1`
+- C. `1`
+- D. `IllegalStateException`
+
+---
+
+## OCP25-J09-086
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new Semaphore(1);System.out.print(s.tryAcquire()+":"+s.tryAcquire());s.release();
+}
+}
+```
+
+- A. `IllegalStateException`
+- B. `true:false`
+- C. `true:true`
+- D. `false:false`
+
+---
+
+## OCP25-J09-087
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var s=new Semaphore(0);s.release();System.out.print(s.availablePermits());
+}
+}
+```
+
+- A. `IllegalMonitorStateException`
+- B. `IllegalStateException`
+- C. `1`
+- D. `0`
+
+---
+
+## OCP25-J09-088
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var f=CompletableFuture.completedFuture(2).thenApply(x->x*3);System.out.print(f.join());
+}
+}
+```
+
+- A. `ExecutionException`
+- B. `Compilation fails`
+- C. `6`
+- D. `2`
+
+---
+
+## OCP25-J09-089
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+public static void main(String[] args) throws Exception {
+var f=CompletableFuture.<Integer>failedFuture(new IOException("I"));try{f.join();}catch(CompletionException e){System.out.print(e.getCause().getClass().getSimpleName());}
+}
+}
+```
+
+- A. `ExecutionException`
+- B. `CompletionException`
+- C. `Compilation fails`
+- D. `IOException`
+
+---
+
+## OCP25-J09-090
+
+What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)
+
+```java
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.concurrent.locks.*;
+class Test {
+static volatile int n;
+public static void main(String[] args) throws Exception {
+Runnable r=()->{for(int i=0;i<100;i++)n++;};Thread a=new Thread(r),b=new Thread(r);a.start();b.start();a.join();b.join();System.out.print(n<=200&&n>0);
+}
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `Compilation fails`
+- D. `Deadlock guaranteed`
