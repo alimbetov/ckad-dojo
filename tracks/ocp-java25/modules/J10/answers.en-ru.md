@@ -175,17 +175,21 @@ B: повторная запись того же объекта в один по
 
 ## OCP25-J10-010
 
-**Correct answer: A — 65:66:-1**
+**Correct answer: C — 6:3:2**
 
-**Topic:** Byte and character streams · **Difficulty:** L2 · **Reference:** Java SE 25 StringReader API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/StringReader.html)
+**Topic:** UTF-8 and UTF-16 · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStreamReader.html)
 
 ### Explanation (English)
-Reader.read returns an int representing a UTF-16 code unit, not char. A and B have values 65 and 66; the exhausted reader returns -1. B assumes character formatting; C uses the wrong EOF sentinel; D rejects legal calls.
+UTF-8 uses two bytes for é and four for 😀. Reader yields three UTF-16 units, but the string contains two code points.
+
+Distractors in order (A = `6:2:2`; B = `3:3:2`; D = `6:3:3`): Counts code points as reads; counts UTF-16 units as bytes; counts surrogate halves as code points.
 
 ### Пояснение (Русский)
-Reader.read возвращает int с кодовой единицей UTF-16, не char. A и B имеют значения 65 и 66; исчерпанный reader возвращает -1. B предполагает вывод символов; C использует неверный EOF; D отклоняет допустимые вызовы.
+é занимает два байта UTF-8, 😀 — четыре. Reader возвращает UTF-16 единицы: é и две половины суррогатной пары. Code points всего два.
 
-**Verification expectation:** "65:66:-1"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `6:2:2`; B = `3:3:2`; D = `6:3:3`): Считает code points вместо чтений; путает байты и UTF-16; считает половины пары отдельными code points.
+
+**Verification expectation:** "6:3:2"; normal completion.
 
 ---
 
@@ -305,49 +309,61 @@ readLine распознаёт CRLF как один разделитель, за�
 
 ## OCP25-J10-017
 
-**Correct answer: B — 0:null**
+**Correct answer: D — a:0:b:null**
 
-**Topic:** Buffered streams, readers and writers · **Difficulty:** L2 · **Reference:** Java SE 25 BufferedReader API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
+**Topic:** Line boundaries and EOF · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
 
 ### Explanation (English)
-The leading newline terminates a zero-character line, so length is 0. The next read sees EOF and returns null; concatenation renders 0:null. A incorrectly treats the first result as null; C includes the delimiter in length; D uses the byte-read EOF sentinel.
+CRLF is one terminator. The following LF ends an empty line. The trailing CR terminates b without adding another line.
+
+Distractors in order (A = `a:1:b:null`; B = `a:0:b:`; C = `a:0:null:b`): Counts a separator as content; invents a final empty line; misorders reads.
 
 ### Пояснение (Русский)
-Начальный newline завершает строку без символов, length=0. Следующий read видит EOF и возвращает null; конкатенация даёт 0:null. A ошибочно считает первый результат null; C включает разделитель в длину; D использует EOF от байтового read.
+CRLF — один разделитель. Следующий LF завершает пустую строку длиной 0. Последний CR завершает b, не создавая ещё одну строку. При EOF возвращается null.
 
-**Verification expectation:** "0:null"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `a:1:b:null`; B = `a:0:b:`; C = `a:0:null:b`): Включает разделитель в содержимое; выдумывает последнюю пустую строку; нарушает порядок чтения.
+
+**Verification expectation:** "a:0:b:null"; normal completion.
 
 ---
 
 ## OCP25-J10-018
 
-**Correct answer: C — 2**
+**Correct answer: A — a:[b, c]**
 
-**Topic:** Buffered streams, readers and writers · **Difficulty:** L2 · **Reference:** Java SE 25 BufferedReader API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
+**Topic:** Reader and terminal stream consumption · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
 
 ### Explanation (English)
-lines emits a and b; the final unterminated line still counts. A invents an additional empty line; B rejects a valid source; D drops b because it lacks a final newline.
+The first readLine consumes a. The stream starts at the remaining reader position and toList drains b and c. No assumption about post-stream reader position is needed.
+
+Distractors in order (B = `a:[a, b, c]`; C = `b:[c]`; D = `a:[]`): Restarts the reader; misstates the first read; treats lazy creation as an empty terminal result.
 
 ### Пояснение (Русский)
-lines выдаёт a и b; последняя строка без разделителя тоже учитывается. A добавляет лишнюю пустую строку; B отклоняет допустимый источник; D теряет b без завершающего newline.
+readLine потребляет a. Поток lines начинает с оставшейся позиции, toList собирает b и c. Положение Reader после завершения потока здесь не проверяется.
 
-**Verification expectation:** "2"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `a:[a, b, c]`; C = `b:[c]`; D = `a:[]`): Начинает чтение заново; неверно определяет первую строку; путает ленивое создание потока с пустым результатом.
+
+**Verification expectation:** "a:[b, c]"; normal completion.
 
 ---
 
 ## OCP25-J10-019
 
-**Correct answer: D — a**
+**Correct answer: B — bcbc**
 
-**Topic:** Buffered streams, readers and writers · **Difficulty:** L2 · **Reference:** Java SE 25 BufferedReader API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
+**Topic:** BufferedReader mark/reset · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html)
 
 ### Explanation (English)
-mark(4) records the initial position with a four-character read-ahead limit. One read does not exceed it; reset returns to the initial position and the cast to char prints a. A ignores reset; B advances twice; C assumes the limit was exceeded.
+Mark is after a; two reads stay within the limit of four. Reset returns to b even though the original buffer is smaller.
+
+Distractors in order (A = `bcde`; C = `bcab`; D = `IOException`): Ignores reset; resets to start; confuses buffer size and mark limit.
 
 ### Пояснение (Русский)
-mark(4) сохраняет начальную позицию с лимитом четырёх символов. Одно чтение не превышает лимит; reset возвращает начало, cast в char печатает a. A игнорирует reset; B проходит два символа; C считает лимит превышенным.
+После чтения a mark сохраняет позицию перед b. Два чтения не превышают readAheadLimit=4. reset возвращает к b, даже если исходный буфер меньше лимита.
 
-**Verification expectation:** "a"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `bcde`; C = `bcab`; D = `IOException`): Игнорирует reset; возвращает к началу; путает размер буфера и лимит mark.
+
+**Verification expectation:** "bcbc"; normal completion.
 
 ---
 
@@ -377,17 +393,21 @@ close сбрасывает ожидающий байт; содержимое Byt
 
 ## OCP25-J10-021
 
-**Correct answer: A — A**
+**Correct answer: C — 6:30:0**
 
-**Topic:** Buffered streams, readers and writers · **Difficulty:** L2 · **Reference:** Java SE 25 BufferedOutputStream API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedOutputStream.html)
+**Topic:** Deserialization constructors and transient initialization · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html)
 
 ### Explanation (English)
-Closing the buffered wrapper flushes its pending byte 65 before completing cleanup. The underlying ByteArrayOutputStream can still be inspected; UTF-8 yields A. B ignores close-time flush; C prints the numeric byte; D assumes close invalidates the memory buffer.
+The nonserializable superclass constructor initializes p to 6. D's constructor and initializers do not run. n is restored and transient t is zero.
+
+Distractors in order (A = `20:30:40`; B = `6:8:10`; D = `5:30:9`): Serializes all fields; runs D's constructor; misapplies both classes' initialization.
 
 ### Пояснение (Русский)
-Закрытие buffered wrapper сбрасывает ожидающий байт 65 до завершения очистки. Нижележащий ByteArrayOutputStream можно прочитать; UTF-8 даёт A. B игнорирует flush при close; C печатает число; D считает, что close делает буфер памяти недоступным.
+При десериализации вызывается конструктор первого несериализуемого предка P: p=6. Конструктор и инициализаторы D не исполняются. n восстанавливается из потока, transient t получает 0.
 
-**Verification expectation:** "A"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `20:30:40`; B = `6:8:10`; D = `5:30:9`): Сериализует все поля; запускает конструктор D; неверно применяет инициализацию обоих классов.
+
+**Verification expectation:** "6:30:0"; normal completion.
 
 ---
 
@@ -468,17 +488,21 @@ C: тернарный оператор вычисляет только выбр�
 
 ## OCP25-J10-026
 
-**Correct answer: A — 1.50**
+**Correct answer: D — caught:true**
 
-**Topic:** Buffered streams, readers and writers · **Difficulty:** L2 · **Reference:** Java SE 25 PrintWriter API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintWriter.html)
+**Topic:** PrintWriter and checked I/O errors · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintWriter.html)
 
 ### Explanation (English)
-The explicit US locale uses decimal point. %.2f formats two fractional digits, giving 1.50. B uses decimal comma; C omits required trailing zero; D rejects the locale-aware varargs overload.
+Direct Writer.write propagates IOException. PrintWriter records the failure instead of propagating it; checkError returns true.
+
+Distractors in order (A = `caught:false`; B = `IOException`; C = `Compilation fails`): Ignores error flag; assumes PrintWriter propagates; rejects legal checked exception handling.
 
 ### Пояснение (Русский)
-Явная US-локаль использует точку. %.2f форматирует два дробных знака: 1.50. B использует запятую; C теряет завершающий ноль; D отклоняет locale-aware varargs-перегрузку.
+Прямой вызов Writer.write выбрасывает IOException, которую ловит catch. PrintWriter перехватывает её внутри и устанавливает флаг ошибки. checkError возвращает true.
 
-**Verification expectation:** "1.50"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `caught:false`; B = `IOException`; C = `Compilation fails`): Игнорирует флаг; предполагает проброс IOException из PrintWriter; отвергает корректный catch.
+
+**Verification expectation:** "caught:true"; normal completion.
 
 ---
 
@@ -600,17 +624,21 @@ getName использует индексы от нуля: a=0,b=1,c=2. B выб
 
 ## OCP25-J10-033
 
-**Correct answer: B — true**
+**Correct answer: A — ../b/c:true**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
+**Topic:** Normalize and relativize composition · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-subpath includes begin index 0 and excludes end index 2, yielding a/b. The constructed comparison path is identical on the specified provider. A wrongly requires the paths to exist; C assumes an inclusive end; D assumes a valid range is invalid.
+Normalize produces root/a. Relativize ascends once to root and descends into b/c. Resolve and normalize reconstruct b.
+
+Distractors in order (B = `b/c:true`; C = `../b/c:false`; D = `../../b/c:true`): Skips the ascent; ignores normalization; ascends twice.
 
 ### Пояснение (Русский)
-subpath включает индекс 0, исключает конечный 2, получаем a/b. Путь сравнения идентичен у заданного provider. A ошибочно требует существования путей; C включает конечный индекс; D считает допустимый диапазон недопустимым.
+normalize превращает root/x/../a в root/a. Для перехода к root/b/c нужно подняться один раз и войти в b/c. resolve и normalize восстанавливают b.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `b/c:true`; C = `../b/c:false`; D = `../../b/c:true`): Пропускает подъём; игнорирует normalize; поднимается дважды.
+
+**Verification expectation:** "../b/c:true"; normal completion.
 
 ---
 
@@ -640,17 +668,21 @@ normalize удаляет лексическую пару a/.., оставляя 
 
 ## OCP25-J10-035
 
-**Correct answer: D — true**
+**Correct answer: B — /y/b:/y/c:/x/a/b**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
+**Topic:** Absolute resolve and sibling · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-resolve(String) converts b into a relative path and appends it to a, yielding a/b. D true; A assumes replacement instead of joining; B assumes filesystem access; C incorrectly makes lexical resolution depend on existence.
+An absolute operand replaces the base. Sibling uses the parent. Relative resolve appends to the base.
+
+Distractors in order (A = `/x/a/y/b:/x/a/y/c:/x/a/b`; C = `/y/b:/y/b/c:/x/a/b`; D = `/y/b:/y/c:/x/b`): Appends an absolute path; treats sibling as child; confuses resolve and sibling.
 
 ### Пояснение (Русский)
-resolve(String) превращает b в относительный путь и добавляет к a, получаем a/b. D верно; A предполагает замену вместо объединения; B предполагает файловый доступ; C ошибочно связывает лексическое разрешение с существованием файла.
+Абсолютный аргумент resolve заменяет базу. resolveSibling берёт родителя /y и добавляет c. Относительный resolve добавляет b к /x/a.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `/x/a/y/b:/x/a/y/c:/x/a/b`; C = `/y/b:/y/b/c:/x/a/b`; D = `/y/b:/y/c:/x/b`): Присоединяет абсолютный путь; делает sibling дочерним; путает resolve и resolveSibling.
+
+**Verification expectation:** "/y/b:/y/c:/x/a/b"; normal completion.
 
 ---
 
@@ -680,17 +712,21 @@ A relative argument is appended to p rather than replacing it.
 
 ## OCP25-J10-037
 
-**Correct answer: A — true**
+**Correct answer: C — false:true:false**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
+**Topic:** Lexical normalization and actual existence · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-resolveSibling uses the parent of a/b, namely a, then resolves c against it. The result is a/c. B assumes a/b/c; C assumes the paths must exist; D wrongly requires an existing sibling.
+On Linux actual traversal needs the missing directory. Normalize is lexical and yields f. Path.equals does not normalize implicitly.
+
+Distractors in order (A = `true:true:true`; B = `false:false:false`; D = `true:true:false`): Normalizes implicitly; requires existing parents for normalize; skips a missing component during traversal.
 
 ### Пояснение (Русский)
-resolveSibling использует родителя a/b — a, затем разрешает c относительно него. Результат a/c. B предполагает a/b/c; C требует существования путей; D ошибочно требует существующего sibling.
+В Linux для прохода missing/../f нужен существующий каталог missing. Его нет. normalize работает лексически и получает существующий f. equals не нормализует автоматически.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `true:true:true`; B = `false:false:false`; D = `true:true:false`): Предполагает неявную нормализацию; требует существования для normalize; игнорирует отсутствующий компонент при обращении к ФС.
+
+**Verification expectation:** "false:true:false"; normal completion.
 
 ---
 
@@ -744,33 +780,41 @@ Receiver относительный, аргумент абсолютный. Ст
 
 ## OCP25-J10-040
 
-**Correct answer: C — false**
+**Correct answer: D — false:true:true:false**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
+**Topic:** Component matching versus string prefix · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
 
 ### Explanation (English)
-Path.startsWith compares path components, not character prefixes. The one-component path abc does not start with a component a. A incorrectly depends on file attributes; B assumes disk access; D applies String.startsWith semantics.
+Path compares components, not character prefixes. A relative suffix can match trailing components; an absolute suffix must match the complete path.
+
+Distractors in order (A = `true:true:true:false`; B = `false:true:true:true`; C = `false:false:true:false`): Uses String prefix; drops the root constraint; rejects a valid prefix.
 
 ### Пояснение (Русский)
-Path.startsWith сравнивает компоненты пути, а не префиксы символов. Однокомпонентный путь abc не начинается компонентом a. A ошибочно зависит от атрибутов файла; B предполагает обращение к диску; D применяет семантику String.startsWith.
+Path сравнивает компоненты, не символы. /a/a не совпадает с /a/abc; /a совпадает. Относительный суффикс abc/file подходит. Абсолютный /abc/file не равен полному пути.
 
-**Verification expectation:** "false"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `true:true:true:false`; B = `false:true:true:true`; C = `false:false:true:false`): Использует String.startsWith; игнорирует корень; отвергает допустимый префикс.
+
+**Verification expectation:** "false:true:true:false"; normal completion.
 
 ---
 
 ## OCP25-J10-041
 
-**Correct answer: D — true**
+**Correct answer: A — 1:1:2:true:false**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Path API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html)
+**Topic:** Serialization object handles and reset · **Difficulty:** L5 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html)
 
 ### Explanation (English)
-The final name component of a/b is b, so endsWith on the relative path b succeeds. A incorrectly requires whole-path equality; B incorrectly requires existence; C assumes filesystem access.
+The second write reuses the first handle. Reset discards handles; the third write captures n=2 as a distinct restored object.
+
+Distractors in order (B = `1:2:2:false:false`; C = `2:2:2:true:true`; D = `1:1:1:true:true`): Assumes fresh snapshots every time; makes mutation retroactive; ignores reset.
 
 ### Пояснение (Русский)
-Последний компонент a/b — b, поэтому endsWith для относительного b успешен. A ошибочно требует равенства полных путей; B ошибочно требует существования; C предполагает файловый доступ.
+Первый writeObject записывает n=1 и handle. Второй записывает ссылку на этот handle, а не n=2. reset очищает таблицу ссылок, третий вызов фиксирует n=2. При чтении x==y, но y!=z.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `1:2:2:false:false`; C = `2:2:2:true:true`; D = `1:1:1:true:true`): Предполагает новый снимок каждый раз; меняет записанное состояние задним числом; игнорирует reset.
+
+**Verification expectation:** "1:1:2:true:false"; normal completion.
 
 ---
 
@@ -872,65 +916,81 @@ The Unicode character é occupies two UTF-8 bytes but one UTF-16 code unit. File
 
 ## OCP25-J10-047
 
-**Correct answer: A — FileAlreadyExistsException**
+**Correct answer: B — B:A:AC**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
+**Topic:** Copy collision, replace and append · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-The first createFile atomically creates a new empty file. The second attempts exclusive creation at the same path; it fails with FileAlreadyExistsException under the stated Linux provider. B assumes idempotent creation; C assumes absence; D ignores main's throws clause.
+The first copy fails and retains B. Replacement copies A; append adds C only to b.
+
+Distractors in order (A = `B:A:BC`; C = `A:A:AC`; D = `B:AC:AC`): Fails to replace; assumes the first copy overwrites; aliases two distinct files.
 
 ### Пояснение (Русский)
-Первый createFile атомарно создаёт новый пустой файл. Второй пытается эксклюзивно создать файл по тому же пути; стандартный Linux provider выбрасывает FileAlreadyExistsException. B предполагает идемпотентность; C — отсутствие; D игнорирует throws у main.
+Без REPLACE_EXISTING copy не перезаписывает b: catch читает B. Затем замена записывает A в b. APPEND дописывает C только в b; исходник остаётся A.
 
-**Verification expectation:** "" then FileAlreadyExistsException.
+Правильный ответ — B. Неверные варианты по порядку (A = `B:A:BC`; C = `A:A:AC`; D = `B:AC:AC`): Не выполняет замену; предполагает перезапись при первом copy; считает два файла одним.
+
+**Verification expectation:** "B:A:AC"; normal completion.
 
 ---
 
 ## OCP25-J10-048
 
-**Correct answer: A — true**
+**Correct answer: C — 3:1:true**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
+**Topic:** Shallow directory copy and walk · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-createDirectories creates both a and b as needed, and permits a target that already exists as a directory. Repeating succeeds; isDirectory returns true. B denies the successful creation; C confuses createDirectories with createDirectory; D confuses repeated creation with deleting a nonempty directory.
+Directory copy is shallow, producing an empty directory. walk includes its starting path.
+
+Distractors in order (A = `3:3:true`; B = `2:0:true`; D = `3:1:false`): Assumes recursive copy; excludes roots; treats copied directory as file.
 
 ### Пояснение (Русский)
-createDirectories создаёт a и b при необходимости и допускает уже существующий каталог назначения. Повтор успешен; isDirectory возвращает true. B отрицает создание; C путает createDirectories с createDirectory; D путает повторное создание с удалением непустого каталога.
+Копирование каталога создаёт пустой b без потомков. walk включает стартовый путь: a, sub, f — три; b — один.
 
-**Verification expectation:** "true"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `3:3:true`; B = `2:0:true`; D = `3:1:false`): Предполагает рекурсивное копирование; исключает корни; считает b обычным файлом.
+
+**Verification expectation:** "3:1:true"; normal completion.
 
 ---
 
 ## OCP25-J10-049
 
-**Correct answer: B — NoSuchFileException**
+**Correct answer: D — 3:2**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
+**Topic:** Walk depth and find filtering · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-createDirectory creates only the final directory and requires its parent to exist. In the fresh workspace a is missing, so the Linux provider throws NoSuchFileException. A ignores main's throws; C assumes automatic parent creation; D assumes the target already exists.
+Depth one includes a, sub and f. find at depth two reaches both regular files.
+
+Distractors in order (A = `2:2`; B = `4:2`; C = `3:1`): Excludes root; exceeds maxDepth; excludes a file at maxDepth.
 
 ### Пояснение (Русский)
-createDirectory создаёт только конечный каталог и требует существования родителя. В новой директории a отсутствует, Linux provider выбрасывает NoSuchFileException. A игнорирует throws у main; C предполагает автоматическое создание родителей; D считает цель существующей.
+На глубине 1 walk видит a, sub и f. find с глубиной 2 видит f и g, фильтр выбирает обычные файлы. Граничная глубина включена.
 
-**Verification expectation:** "" then NoSuchFileException.
+Правильный ответ — D. Неверные варианты по порядку (A = `2:2`; B = `4:2`; C = `3:1`): Исключает корень; превышает глубину; исключает файл на граничной глубине.
+
+**Verification expectation:** "3:2"; normal completion.
 
 ---
 
 ## OCP25-J10-050
 
-**Correct answer: C — A:true**
+**Correct answer: A — true:ok:true**
 
-**Topic:** Path and Files · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
+**Topic:** Serialization graph and transient fields · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html)
 
 ### Explanation (English)
-copy creates g containing A while leaving source f intact. Reading g returns A and exists(f) is true. A assumes a missing source/target despite successful operations; B rejects valid APIs; D confuses copy with move.
+Transient ignored is skipped and defaults to null. kept is declared Object but holds a serializable String.
+
+Distractors in order (B = `false:ok:true`; C = `NotSerializableException`; D = `true:null:false`): Runs the initializer on read; judges declared type or transient value; drops a serializable nontransient field.
 
 ### Пояснение (Русский)
-copy создаёт g с A и оставляет источник f. Чтение g даёт A, exists(f)=true. A предполагает отсутствие файла после успешных операций; B отклоняет API; D путает copy с move.
+ignored помечено transient, поэтому значение не записывается; при чтении null. kept объявлено Object, но фактически содержит сериализуемый String, который восстанавливается.
 
-**Verification expectation:** "A:true"; normal completion.
+Правильный ответ — A. Неверные варианты по порядку (B = `false:ok:true`; C = `NotSerializableException`; D = `true:null:false`): Запускает инициализатор при чтении; оценивает объявленный тип или transient-значение; теряет обычное сериализуемое поле.
+
+**Verification expectation:** "true:ok:true"; normal completion.
 
 ---
 
@@ -984,17 +1044,21 @@ copy сохраняет источник; move в данном примере у
 
 ## OCP25-J10-053
 
-**Correct answer: A — false**
+**Correct answer: B — N:true:true:false**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
+**Topic:** Deletion and nonempty directories · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-deleteIfExists returns false when the target is absent. B would mean a deletion occurred; C describes delete rather than deleteIfExists in this fixture; D confuses a missing entry with a null path.
+deleteIfExists suppresses absence, not a nonempty directory failure. Remove f, then a; a repeated deletion returns false.
+
+Distractors in order (A = `false:true:true:false`; C = `N:true:false:false`; D = `N:false:true:true`): Treats nonempty as missing; disallows removal of empty directory; misstates booleans.
 
 ### Пояснение (Русский)
-deleteIfExists возвращает false при отсутствии цели. B означало бы удаление; C описывает delete, а не deleteIfExists в данном примере; D путает отсутствующую запись с null-путём.
+deleteIfExists не подавляет ошибку непустого каталога; catch печатает N. После удаления f каталог пуст, его можно удалить. Повторная попытка для отсутствующего a возвращает false.
 
-**Verification expectation:** "false"; normal completion.
+Правильный ответ — B. Неверные варианты по порядку (A = `false:true:true:false`; C = `N:true:false:false`; D = `N:false:true:true`): Приравнивает непустой каталог к отсутствующему; запрещает удалять пустой каталог; путает результаты удаления.
+
+**Verification expectation:** "N:true:true:false"; normal completion.
 
 ---
 
@@ -1144,17 +1208,21 @@ The predicate now selects a and a/b instead of the regular file.
 
 ## OCP25-J10-060
 
-**Correct answer: B — 2**
+**Correct answer: C — 2:1:used**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 Files API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
+**Topic:** Line boundaries and stream lifecycle · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-The contents have two terminated lines a and b. A final line separator does not itself produce a third empty line. B is correct; C counts a phantom trailing line; D merges the lines; A predicts a missing/error file despite successful write.
+Two lines exist: a and empty. The final separator does not create a third line. The stream has been linked and consumed, so reuse fails.
+
+Distractors in order (A = `3:2:used`; B = `2:1:2`; D = `1:0:used`): Invents an extra line; reuses a consumed stream; drops a genuine empty line.
 
 ### Пояснение (Русский)
-Содержимое имеет две завершённые строки a и b. Конечный разделитель сам по себе не создаёт третью пустую строку. B верно; C считает мнимую третью строку; D объединяет строки; A предполагает отсутствие/ошибку файла после записи.
+Строки две: a и пустая. Последний перевод строки не создаёт третью строку. После filter и терминального count исходный Stream уже использован; повторный count приводит к IllegalStateException.
 
-**Verification expectation:** "2"; normal completion.
+Правильный ответ — C. Неверные варианты по порядку (A = `3:2:used`; B = `2:1:2`; D = `1:0:used`): Добавляет лишнюю строку; повторно использует Stream; теряет реальную пустую строку.
+
+**Verification expectation:** "2:1:used"; normal completion.
 
 ---
 
@@ -1176,17 +1244,21 @@ Files.lines выдаёт a и b отдельно. map преобразует к�
 
 ## OCP25-J10-062
 
-**Correct answer: D — true:3**
+**Correct answer: D — 2:3:2**
 
-**Topic:** File traversal, attributes and resource management · **Difficulty:** L2 · **Reference:** Java SE 25 BasicFileAttributes API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/attribute/BasicFileAttributes.html)
+**Topic:** File attributes and encoded byte length · **Difficulty:** L4 · **Reference:** Java SE 25 API (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html)
 
 ### Explanation (English)
-The written f is a regular file containing three ASCII/UTF-8 bytes. The attributes return true and size 3. A misclassifies f; B ignores written bytes; C assumes an I/O failure despite the setup.
+UTF-8 encodes é in two bytes and A in one. The primitive old was saved before append; the new attributes report three bytes. String.length counts UTF-16 units.
+
+Distractors in order (A = `3:3:2`; B = `1:2:2`; C = `2:3:3`): Changes an already stored primitive; equates bytes with chars; uses file size as string length.
 
 ### Пояснение (Русский)
-Записанный f — regular file с тремя байтами ASCII/UTF-8. Атрибуты дают true и size=3. A неверно классифицирует f; B игнорирует записанные байты; C предполагает I/O-сбой вопреки условиям.
+UTF-8 кодирует é двумя байтами, A одним. Примитив old сохранён до APPEND; новые атрибуты показывают три байта. Строка содержит две UTF-16 единицы.
 
-**Verification expectation:** "true:3"; normal completion.
+Правильный ответ — D. Неверные варианты по порядку (A = `3:3:2`; B = `1:2:2`; C = `2:3:3`): Меняет уже сохранённый примитив; приравнивает байты к символам; использует размер файла вместо String.length.
+
+**Verification expectation:** "2:3:2"; normal completion.
 
 ---
 

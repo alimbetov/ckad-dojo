@@ -212,7 +212,7 @@ D d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b
 
 ## OCP25-J10-010
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -222,15 +222,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-var s=new StringReader("AB");System.out.print(s.read()+":"+s.read()+":"+s.read());
+byte[] b="é😀".getBytes(UTF_8);try(var r=new InputStreamReader(new ByteArrayInputStream(b),UTF_8)){int n=0;while(r.read()!=-1)n++;System.out.print(b.length+":"+n+":"+"é😀".codePointCount(0,"é😀".length()));}
 }
 }
 ```
 
-- A. `65:66:-1`
-- B. `A:B:-1`
-- C. `65:66:0`
-- D. `Compilation fails`
+- A. `6:2:2`
+- B. `3:3:2`
+- C. `6:3:2`
+- D. `6:3:3`
 
 ---
 
@@ -377,7 +377,7 @@ try(var r=new BufferedReader(new StringReader("a\r\nb\nc\r"))){System.out.print(
 
 ## OCP25-J10-017
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -387,21 +387,21 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-try(var r=new BufferedReader(new StringReader("\n"))){System.out.print(r.readLine().length()+":"+r.readLine());}
+try(var r=new BufferedReader(new StringReader("a\r\n\nb\r"))){System.out.print(r.readLine()+":"+r.readLine().length()+":"+r.readLine()+":"+r.readLine());}
 }
 }
 ```
 
-- A. `NullPointerException`
-- B. `0:null`
-- C. `1:null`
-- D. `0:-1`
+- A. `a:1:b:null`
+- B. `a:0:b:`
+- C. `a:0:null:b`
+- D. `a:0:b:null`
 
 ---
 
 ## OCP25-J10-018
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -411,21 +411,21 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-try(var r=new BufferedReader(new StringReader("a\nb"))){System.out.print(r.lines().count());}
+try(var r=new BufferedReader(new StringReader("a\nb\nc"))){String first=r.readLine();var rest=r.lines().toList();System.out.print(first+":"+rest);}
 }
 }
 ```
 
-- A. `3`
-- B. `IOException`
-- C. `2`
-- D. `1`
+- A. `a:[b, c]`
+- B. `a:[a, b, c]`
+- C. `b:[c]`
+- D. `a:[]`
 
 ---
 
 ## OCP25-J10-019
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -435,15 +435,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-try(var r=new BufferedReader(new StringReader("abc"))){r.mark(4);r.read();r.reset();System.out.print((char)r.read());}
+try(var r=new BufferedReader(new StringReader("abcdef"),2)){r.read();r.mark(4);int a=r.read();int b=r.read();r.reset();System.out.print(""+(char)a+(char)b+(char)r.read()+(char)r.read());}
 }
 }
 ```
 
-- A. `b`
-- B. `c`
-- C. `IOException`
-- D. `a`
+- A. `bcde`
+- B. `bcbc`
+- C. `bcab`
+- D. `IOException`
 
 ---
 
@@ -474,7 +474,7 @@ var b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.wri
 
 ## OCP25-J10-021
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -483,16 +483,19 @@ import java.nio.file.attribute.*;
 import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
+static byte[] encode(Object x) throws IOException {var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(x);}return b.toByteArray();}
+static Object decode(byte[] b) throws Exception {try(var i=new ObjectInputStream(new ByteArrayInputStream(b))){return i.readObject();}}
+static class P{int p=5;P(){p++;}}static class D extends P implements Serializable{private static final long serialVersionUID=1L;int n=7;transient int t=9;D(){n++;t++;}}
 public static void main(String[] args) throws Exception {
-var b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);}System.out.print(b.toString(UTF_8));
+var d=new D();d.p=20;d.n=30;d.t=40;var x=(D)decode(encode(d));System.out.print(x.p+":"+x.n+":"+x.t);
 }
 }
 ```
 
-- A. `A`
-- B. `No output`
-- C. `65`
-- D. `IOException`
+- A. `20:30:40`
+- B. `6:8:10`
+- C. `6:30:0`
+- D. `5:30:9`
 
 ---
 
@@ -588,7 +591,7 @@ Console c=null;System.out.print(c==null?"NO":c.readLine());
 
 ## OCP25-J10-026
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -597,16 +600,17 @@ import java.nio.file.attribute.*;
 import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class Bad extends Writer{public void write(char[] c,int o,int n)throws IOException{throw new IOException("fail");}public void flush(){}public void close(){}}
 public static void main(String[] args) throws Exception {
-var w=new StringWriter();try(var p=new PrintWriter(w)){p.printf(Locale.US,"%.2f",1.5);}System.out.print(w);
+Writer w=new Bad();try{w.write("x");}catch(IOException e){System.out.print("caught:");}var p=new PrintWriter(w);p.write("x");System.out.print(p.checkError());
 }
 }
 ```
 
-- A. `1.50`
-- B. `1,50`
-- C. `1.5`
-- D. `Compilation fails`
+- A. `caught:false`
+- B. `IOException`
+- C. `Compilation fails`
+- D. `caught:true`
 
 ---
 
@@ -757,7 +761,7 @@ var p=Path.of("a","b","c");System.out.print(p.getName(1));
 
 ## OCP25-J10-033
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -767,15 +771,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Path.of("a","b","c").subpath(0,2).equals(Path.of("a","b")));
+var a=Path.of("root","x","..","a").normalize();var b=Path.of("root","b","c");var r=a.relativize(b);System.out.print(r+":"+a.resolve(r).normalize().equals(b));
 }
 }
 ```
 
-- A. `The result depends on whether a/b exists`
-- B. `true`
-- C. `false`
-- D. `IllegalArgumentException`
+- A. `../b/c:true`
+- B. `b/c:true`
+- C. `../b/c:false`
+- D. `../../b/c:true`
 
 ---
 
@@ -806,7 +810,7 @@ System.out.print(Path.of("a","..","b").normalize());
 
 ## OCP25-J10-035
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -816,15 +820,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Path.of("a").resolve("b").equals(Path.of("a","b")));
+var a=Path.of("/x/a");var b=a.resolve("/y/b");var c=b.resolveSibling("c");System.out.print(b+":"+c+":"+a.resolve("b"));
 }
 }
 ```
 
-- A. `false`
-- B. `IOException`
-- C. `The result depends on whether b exists`
-- D. `true`
+- A. `/x/a/y/b:/x/a/y/c:/x/a/b`
+- B. `/y/b:/y/c:/x/a/b`
+- C. `/y/b:/y/b/c:/x/a/b`
+- D. `/y/b:/y/c:/x/b`
 
 ---
 
@@ -854,7 +858,7 @@ var p=Path.of("a").toAbsolutePath();var q=Path.of("b").toAbsolutePath();System.o
 
 ## OCP25-J10-037
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -864,15 +868,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Path.of("a","b").resolveSibling("c").equals(Path.of("a","c")));
+Files.writeString(Path.of("f"),"X");var p=Path.of("missing","..","f");var q=p.normalize();System.out.print(Files.exists(p)+":"+Files.exists(q)+":"+p.equals(q));
 }
 }
 ```
 
-- A. `true`
-- B. `false`
-- C. `IOException`
-- D. `The result depends on whether a/c exists`
+- A. `true:true:true`
+- B. `false:false:false`
+- C. `false:true:false`
+- D. `true:true:false`
 
 ---
 
@@ -926,7 +930,7 @@ Path.of("a").relativize(Path.of("b").toAbsolutePath());
 
 ## OCP25-J10-040
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -936,21 +940,21 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Path.of("abc").startsWith("a"));
+var p=Path.of("/a","abc","file");System.out.print(p.startsWith("/a/a")+":"+p.startsWith("/a")+":"+p.endsWith("abc/file")+":"+p.endsWith("/abc/file"));
 }
 }
 ```
 
-- A. `The result depends on whether abc is a directory`
-- B. `IOException`
-- C. `false`
-- D. `true`
+- A. `true:true:true:false`
+- B. `false:true:true:true`
+- C. `false:false:true:false`
+- D. `false:true:true:false`
 
 ---
 
 ## OCP25-J10-041
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -959,16 +963,17 @@ import java.nio.file.attribute.*;
 import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class D implements Serializable{private static final long serialVersionUID=1L;int n=1;}
 public static void main(String[] args) throws Exception {
-System.out.print(Path.of("a","b").endsWith("b"));
+var d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=2;o.writeObject(d);o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){var x=(D)i.readObject();var y=(D)i.readObject();var z=(D)i.readObject();System.out.print(x.n+":"+y.n+":"+z.n+":"+(x==y)+":"+(y==z));}
 }
 }
 ```
 
-- A. `false`
-- B. `The result depends on whether b exists`
-- C. `IOException`
-- D. `true`
+- A. `1:1:2:true:false`
+- B. `1:2:2:false:false`
+- C. `2:2:2:true:true`
+- D. `1:1:1:true:true`
 
 ---
 
@@ -1095,7 +1100,7 @@ var p=Path.of("f");Files.writeString(p,"é",UTF_8);System.out.print(Files.size(p
 
 ## OCP25-J10-047
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -1105,21 +1110,21 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-var p=Path.of("f");Files.createFile(p);Files.createFile(p);
+var a=Path.of("a");var b=Path.of("b");Files.writeString(a,"A");Files.writeString(b,"B");try{Files.copy(a,b);}catch(FileAlreadyExistsException e){System.out.print(Files.readString(b)+":");}Files.copy(a,b,StandardCopyOption.REPLACE_EXISTING);Files.writeString(b,"C",StandardOpenOption.APPEND);System.out.print(Files.readString(a)+":"+Files.readString(b));
 }
 }
 ```
 
-- A. `FileAlreadyExistsException`
-- B. `No output`
-- C. `NoSuchFileException`
-- D. `Compilation fails`
+- A. `B:A:BC`
+- B. `B:A:AC`
+- C. `A:A:AC`
+- D. `B:AC:AC`
 
 ---
 
 ## OCP25-J10-048
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -1129,21 +1134,21 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-var p=Path.of("a","b");Files.createDirectories(p);Files.createDirectories(p);System.out.print(Files.isDirectory(p));
+Files.createDirectories(Path.of("a","sub"));Files.writeString(Path.of("a","sub","f"),"X");Files.copy(Path.of("a"),Path.of("b"));try(var x=Files.walk(Path.of("a"));var y=Files.walk(Path.of("b"))){System.out.print(x.count()+":"+y.count()+":"+Files.isDirectory(Path.of("b")));}
 }
 }
 ```
 
-- A. `true`
-- B. `false`
-- C. `FileAlreadyExistsException`
-- D. `DirectoryNotEmptyException`
+- A. `3:3:true`
+- B. `2:0:true`
+- C. `3:1:true`
+- D. `3:1:false`
 
 ---
 
 ## OCP25-J10-049
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -1153,21 +1158,21 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-Files.createDirectory(Path.of("a","b"));
+Files.createDirectories(Path.of("a","sub"));Files.writeString(Path.of("a","f"),"X");Files.writeString(Path.of("a","sub","g"),"Y");try(var x=Files.walk(Path.of("a"),1);var y=Files.find(Path.of("a"),2,(p,attr)->attr.isRegularFile())){System.out.print(x.count()+":"+y.count());}
 }
 }
 ```
 
-- A. `Compilation fails`
-- B. `NoSuchFileException`
-- C. `No output`
-- D. `FileAlreadyExistsException`
+- A. `2:2`
+- B. `4:2`
+- C. `3:1`
+- D. `3:2`
 
 ---
 
 ## OCP25-J10-050
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -1176,16 +1181,19 @@ import java.nio.file.attribute.*;
 import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
+static byte[] encode(Object x) throws IOException {var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(x);}return b.toByteArray();}
+static Object decode(byte[] b) throws Exception {try(var i=new ObjectInputStream(new ByteArrayInputStream(b))){return i.readObject();}}
+static class D implements Serializable{private static final long serialVersionUID=1L;transient Object ignored=new Object();Object kept="ok";}
 public static void main(String[] args) throws Exception {
-var p=Path.of("f");Files.writeString(p,"A");Files.copy(p,Path.of("g"));System.out.print(Files.readString(Path.of("g"))+":"+Files.exists(p));
+var x=(D)decode(encode(new D()));System.out.print((x.ignored==null)+":"+x.kept+":"+(x.kept instanceof Serializable));
 }
 }
 ```
 
-- A. `NoSuchFileException`
-- B. `Compilation fails`
-- C. `A:true`
-- D. `A:false`
+- A. `true:ok:true`
+- B. `false:ok:true`
+- C. `NotSerializableException`
+- D. `true:null:false`
 
 ---
 
@@ -1239,7 +1247,7 @@ var a=Path.of("a");var b=Path.of("b");Files.writeString(a,"A");Files.move(a,b);S
 
 ## OCP25-J10-053
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -1249,15 +1257,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-System.out.print(Files.deleteIfExists(Path.of("missing")));
+var a=Files.createDirectory(Path.of("a"));var f=Files.createFile(a.resolve("f"));try{Files.deleteIfExists(a);}catch(DirectoryNotEmptyException e){System.out.print("N:");}System.out.print(Files.deleteIfExists(f)+":"+Files.deleteIfExists(a)+":"+Files.deleteIfExists(a));
 }
 }
 ```
 
-- A. `false`
-- B. `true`
-- C. `NoSuchFileException`
-- D. `NullPointerException`
+- A. `false:true:true:false`
+- B. `N:true:true:false`
+- C. `N:true:false:false`
+- D. `N:false:true:true`
 
 ---
 
@@ -1408,7 +1416,7 @@ Files.createDirectories(Path.of("a","b"));Files.createFile(Path.of("a","b","f"))
 
 ## OCP25-J10-060
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -1418,15 +1426,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-var p=Path.of("f");Files.writeString(p,"a\nb\n");System.out.print(Files.readAllLines(p).size());
+var p=Path.of("f");Files.writeString(p,"a\n\n");var list=Files.readAllLines(p);try(var s=Files.lines(p)){System.out.print(list.size()+":"+s.filter(String::isEmpty).count()+":");try{s.count();}catch(IllegalStateException e){System.out.print("used");}}
 }
 }
 ```
 
-- A. `IOException`
-- B. `2`
-- C. `3`
-- D. `1`
+- A. `3:2:used`
+- B. `2:1:2`
+- C. `2:1:used`
+- D. `1:0:used`
 
 ---
 
@@ -1456,7 +1464,7 @@ var p=Path.of("f");Files.writeString(p,"a\nb");try(var s=Files.lines(p)){System.
 
 ## OCP25-J10-062
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)
 
 ```java
 import java.io.*;
@@ -1466,15 +1474,15 @@ import java.util.*;
 import static java.nio.charset.StandardCharsets.*;
 class Test {
 public static void main(String[] args) throws Exception {
-var p=Path.of("f");Files.writeString(p,"abc");var a=Files.readAttributes(p,BasicFileAttributes.class);System.out.print(a.isRegularFile()+":"+a.size());
+var p=Path.of("f");Files.writeString(p,"é",UTF_8);long old=Files.readAttributes(p,BasicFileAttributes.class).size();Files.writeString(p,"A",UTF_8,StandardOpenOption.APPEND);var now=Files.readAttributes(p,BasicFileAttributes.class);System.out.print(old+":"+now.size()+":"+Files.readString(p,UTF_8).length());
 }
 }
 ```
 
-- A. `false:3`
-- B. `true:0`
-- C. `IOException`
-- D. `true:3`
+- A. `3:3:2`
+- B. `1:2:2`
+- C. `2:3:3`
+- D. `2:3:2`
 
 ---
 
