@@ -6,13 +6,13 @@ Authored; runtime and independent review pending. See module guide for sources.
 
 **Correct answer: A, B, E — The output is 1:2.; The first field read resolves through A.; Field hiding is not virtual overriding.**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 15.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1)
 
 ### Explanation (English)
-Field lookup uses compile-time type. Casting changes the type for lookup, not the object. C applies virtual dispatch to fields; D assumes a new object.
+A a selects A.x=1; ((B)a) selects B.x=2 without changing the object. A,B,E true; C uses virtual dispatch for fields; D confuses casting with changing runtime class.
 
 ### Пояснение (Русский)
-Поиск поля использует тип компиляции. Cast меняет тип поиска, не объект. C применяет виртуальный вызов к полям, D предполагает новый объект.
+A a выбирает A.x=1; ((B)a) выбирает B.x=2 без изменения объекта. A,B,E верны; C переносит virtual dispatch на поля; D путает cast со сменой класса.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -22,15 +22,13 @@ Field lookup uses compile-time type. Casting changes the type for lookup, not th
 
 **Correct answer: B — 2**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Instance overriding dispatches on the actual B object, even through an A reference.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A declares f, so lookup succeeds. The actual B object overrides f and returns 2. A rejects legal override; C uses static binding; D invents a default return.
 
 ### Пояснение (Русский)
-Override экземпляра диспетчеризуется по фактическому B даже через ссылку A.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A объявляет f, поиск успешен. Фактический B переопределяет f и возвращает 2. A отвергает override; C использует статическое связывание; D придумывает default.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -40,15 +38,13 @@ Override экземпляра диспетчеризуется по фактич
 
 **Correct answer: C — 1:2**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.4.8.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2)
 
 ### Explanation (English)
-Static methods are hidden, not overridden; the compile-time qualifier type chooses A.f or B.f.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Static methods hide rather than override: a.f resolves A.f=1, ((B)a).f resolves B.f=2. A ignores the cast; B rejects legal hiding; D uses runtime dispatch.
 
 ### Пояснение (Русский)
-Static-методы скрываются, а не переопределяются; тип квалификатора выбирает A.f или B.f.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Static methods скрываются, не переопределяются: a.f — A.f=1, ((B)a).f — B.f=2. A игнорирует cast; B запрещает hiding; D использует runtime dispatch.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -58,15 +54,13 @@ Static-методы скрываются, а не переопределяютс
 
 **Correct answer: C — 1**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.4.8.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1)
 
 ### Explanation (English)
-A private method is not inherited or overridden. A.g invokes A.f; B.f is unrelated.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Private A.f is not inherited or overridden. A.g invokes its own f, returning 1. B.f is independent. A invents default; B rejects legal declarations; D wrongly dispatches private f.
 
 ### Пояснение (Русский)
-Private-метод не наследуется и не переопределяется. A.g вызывает A.f; B.f независим.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Private A.f не наследуется и не переопределяется. A.g вызывает свой f, возвращая 1. B.f независим. A придумывает default; B запрещает объявления; D неверно диспетчеризует private f.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -76,15 +70,13 @@ Private-метод не наследуется и не переопределя�
 
 **Correct answer: D — 2**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-super.f explicitly calls A's implementation, not virtual redispatch to B. Addition yields 2.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+super.f invokes A.f directly and returns 1; B adds 1. A omits addition; B assumes recursion; C rejects a legal super call.
 
 ### Пояснение (Русский)
-super.f явно вызывает реализацию A, не повторную диспетчеризацию B. Сложение даёт 2.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+super.f непосредственно вызывает A.f и возвращает 1; B добавляет 1. A пропускает сложение; B предполагает рекурсию; C отвергает super.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -94,15 +86,13 @@ super.f явно вызывает реализацию A, не повторну�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1)
 
 ### Explanation (English)
-Member lookup uses declared type A, which has no g. Runtime subtype cannot introduce compile-time members.
-All runtime alternatives are invalid because compilation fails.
+Lookup starts at static A, which has no g. B's runtime class cannot expand the compile-time method set. B assumes runtime lookup; C confuses f and g; D invents a cast.
 
 ### Пояснение (Русский)
-Поиск члена использует объявленный A, где нет g. Runtime-подтип не добавляет доступные при компиляции члены.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Поиск начинается со статического A, где нет g. Runtime-класс B не расширяет набор методов на этапе компиляции. B предполагает runtime lookup; C путает f и g; D придумывает cast.
 
 **Verification expectation:** Compilation failure.
 
@@ -112,15 +102,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: B — 3**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5)
 
 ### Explanation (English)
-The downcast is valid and succeeds because the runtime object is B; g is then accessible.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+The A-to-B cast is legal and succeeds for the actual B object. The resulting static type exposes g=3. A rejects the cast; C invents default; D assumes the runtime object is not B.
 
 ### Пояснение (Русский)
-Нисходящий cast допустим и успешен: объект B; g становится доступен.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Cast A→B допустим и успешен для фактического B. Новый статический тип открывает g=3. A отвергает cast; C придумывает default; D считает объект не B.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -130,15 +118,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: B — ClassCastException before any output**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 5.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6)
 
 ### Explanation (English)
-The reference cast is legal at compile time but an actual A object is not a B. It fails before print.
-Normal completion alternatives are invalid; the uncaught exception interrupts execution.
+Narrowing A to B is statically possible, but new A() is not a B. ClassCastException occurs before print. A confuses possible conversion with guaranteed success; C ignores the check; D assumes null.
 
 ### Пояснение (Русский)
-Cast допустим при компиляции, но фактический A не B. Ошибка до вывода.
-Варианты нормального завершения неверны; неперехваченное исключение прерывает исполнение.
+Narrowing A→B статически возможен, но new A() не B. ClassCastException до print. A путает допустимость с гарантией успеха; C игнорирует проверку; D предполагает null.
 
 **Verification expectation:** "" then ClassCastException.
 
@@ -148,15 +134,13 @@ Cast допустим при компиляции, но фактический A
 
 **Correct answer: C — true**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 5.1.6 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6)
 
 ### Explanation (English)
-Casting a null reference to a compatible reference type succeeds and yields null.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A reference cast preserves null; no incompatible object exists. b==null is true. A treats null as a wrong type; B invents dereference; D assumes a cast creates an instance.
 
 ### Пояснение (Русский)
-Cast null-ссылки к совместимому ссылочному типу успешен и даёт null.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Cast ссылочного типа сохраняет null; несовместимого объекта нет. b==null true. A считает null неверным типом; B придумывает разыменование; D считает cast созданием экземпляра.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -166,15 +150,13 @@ Cast null-ссылки к совместимому ссылочному типу
 
 **Correct answer: D — false**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.20.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2)
 
 ### Explanation (English)
-A reference of type A can denote C, making the test legal. The actual B is not C, so false.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Static A may denote C, making instanceof legal. Actual B is not C, so false. A confuses common superclass with membership; B treats instanceof as a throwing cast; C uses initializer rather than static type.
 
 ### Пояснение (Русский)
-Ссылка A может обозначать C, проверка допустима. Фактический B не C, поэтому false.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Статический A может обозначать C, поэтому instanceof допустим. Фактический B не C, false. A путает общий суперкласс с принадлежностью; B считает instanceof выбрасывающим cast; C опирается на инициализатор вместо статического типа.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -184,15 +166,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5)
 
 ### Explanation (English)
-Sibling class types are not cast-convertible directly; the compiler rejects B-to-C cast.
-All runtime alternatives are invalid because compilation fails.
+Sibling classes B and C are disjoint in this single-inheritance hierarchy; direct cast is rejected. B assumes acceptance; C,D predict runtime errors. A cast through A would change compile-time legality, not the actual object.
 
 ### Пояснение (Русский)
-Типы классов-соседей не приводимы напрямую; компилятор запрещает B-to-C.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Соседние классы B и C несовместимы в иерархии одиночного наследования; прямой cast отклоняется. B предполагает успех; C,D предсказывают runtime. Cast через A изменил бы допустимость при компиляции, не объект.
 
 **Verification expectation:** Compilation failure.
 
@@ -202,15 +182,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: A — ClassCastException before any output**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 5.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5)
 
 ### Explanation (English)
-The intermediate A cast makes the second cast statically legal, but the actual B remains incompatible with C.
-Normal completion alternatives are invalid; the uncaught exception interrupts execution.
+The inner B-to-A cast widens; the outer A-to-C cast is a legal narrowing conversion. At runtime the object remains B and fails C's check. B assumes success; C ignores intermediate static type; D assumes null.
 
 ### Пояснение (Русский)
-Промежуточный cast к A делает второй допустимым статически, но фактический B несовместим с C.
-Варианты нормального завершения неверны; неперехваченное исключение прерывает исполнение.
+Внутренний B→A расширяет тип; внешний A→C допустим как narrowing. Runtime-объект остаётся B и не проходит проверку C. B предполагает успех; C игнорирует промежуточный тип; D предполагает null.
 
 **Verification expectation:** "" then ClassCastException.
 
@@ -220,15 +198,13 @@ Normal completion alternatives are invalid; the uncaught exception interrupts ex
 
 **Correct answer: B — AB**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Each invocation dispatches according to that element's actual class; array component type A does not suppress overriding.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A[] holds an A and a B in order. Each f dispatches by actual object, printing A then B. A rejects valid subtype elements; C uses static binding; D assumes all elements are B.
 
 ### Пояснение (Русский)
-Каждый вызов диспетчеризуется по классу элемента; компонентный тип A не отменяет override.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A[] содержит A и B по порядку. Каждый f диспетчеризуется по объекту, вывод AB. A запрещает subtype elements; C использует static binding; D считает все элементы B.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -238,13 +214,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A, B, D — The assignment compiles.; The runtime array type is B[].; ArrayStoreException is thrown.**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L4 · **JLS:** 10.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5)
 
 ### Explanation (English)
-Array covariance permits the declaration and assignment statically; the reified B[] rejects new A at runtime. C is unreachable, E confuses reference type and actual array.
+A[] may reference B[] by covariance. Writing new A() passes static checking but fails reified runtime component checking. A,B,D true; C ignores exception before print; E assumes reference assignment changes array class.
 
 ### Пояснение (Русский)
-Ковариантность допускает объявление и запись статически; reified B[] отклоняет new A при выполнении. C недостижим, E путает тип ссылки и массив.
+A[] может ссылаться на B[] по ковариантности. Запись new A() проходит типизацию, но не runtime-проверку компонента. A,B,D верны; C игнорирует исключение до print; E считает присваивание сменой класса массива.
 
 **Verification expectation:** "" then ArrayStoreException.
 
@@ -254,15 +230,13 @@ Array covariance permits the declaration and assignment statically; the reified 
 
 **Correct answer: D — true**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 10.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5)
 
 ### Explanation (English)
-Null is a valid value in any reference array, including a B[] viewed as A[].
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Null is compatible with any reference array component, including B. The store succeeds and comparison is true. A denies the stored null; B applies a mismatch check to null; C rejects valid covariance.
 
 ### Пояснение (Русский)
-Null допустим в любом ссылочном массиве, включая B[] через A[].
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Null совместим с любым ссылочным компонентом, включая B. Запись успешна, сравнение true. A отрицает null; B применяет проверку несовместимости к null; C отвергает ковариантность.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -272,15 +246,13 @@ Null допустим в любом ссылочном массиве, вклю�
 
 **Correct answer: D — 1:2**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 15.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1)
 
 ### Explanation (English)
-A.f is inherited and its body refers to A.x. The cast selects B.x only at the separate field access.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Inherited A.f reads A.x because its body was compiled in A. B hides that field with a separate x=2, selected by the cast. D 1:2; A uses virtual fields; B ignores cast; C rejects hiding.
 
 ### Пояснение (Русский)
-A.f наследуется, его тело обращается к A.x. Cast выбирает B.x лишь при отдельном чтении поля.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Унаследованный A.f читает A.x, тело скомпилировано в A. B скрывает поле отдельным x=2, выбираемым cast. D 1:2; A применяет виртуальные поля; B игнорирует cast; C запрещает hiding.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -290,15 +262,13 @@ A.f наследуется, его тело обращается к A.x. Cast в
 
 **Correct answer: A — 2**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Inherited g invokes a virtual f on this, so B.f executes, unlike field selection or private method invocation.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+g is inherited from A, but its internal virtual f call dispatches to B.f on this B object. A 2 correct; B treats the lexical class as the runtime receiver; C invents default; D rejects valid inheritance.
 
 ### Пояснение (Русский)
-Унаследованный g вызывает виртуальный f на this, выполняется B.f, в отличие от выбора поля или private.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+g наследуется из A, но внутренний виртуальный f вызывает B.f на этом B. A 2 верно; B считает лексический класс runtime receiver; C придумывает default; D отвергает наследование.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -308,15 +278,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: B — B**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-C inherits the closest implementation B.f. The declared A type controls availability, not virtual target.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+C inherits B.f, the most specific implementation in its class hierarchy. Printing B does not require C to redeclare f. A rejects inheritance; C selects A.f; D invents a C implementation.
 
 ### Пояснение (Русский)
-C наследует ближайшую реализацию B.f. Тип A определяет доступность, не виртуальную цель.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+C наследует B.f, наиболее специфичную реализацию в иерархии. Для вывода B не требуется повторное объявление. A отвергает наследование; C выбирает A.f; D придумывает C.f.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -326,15 +294,13 @@ C наследует ближайшую реализацию B.f. Тип A оп�
 
 **Correct answer: C — 2**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Upcasting changes the static reference type but not object identity or virtual dispatch.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Upcasting B to A changes the static type, not runtime dispatch. f remains overridden by B, returning 2. A invents a failed widening cast; B rejects valid syntax; D assumes cast bypasses override. Only a suitable super call bypasses it.
 
 ### Пояснение (Русский)
-Upcast меняет статический тип ссылки, не идентичность объекта и не виртуальную диспетчеризацию.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Upcast B→A меняет статический тип, не dynamic dispatch. f остаётся переопределён B, возвращает 2. A придумывает сбой widening cast; B отвергает синтаксис; D считает cast обходом override. Для обхода нужен подходящий super-вызов.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -344,15 +310,13 @@ Upcast меняет статический тип ссылки, не идент�
 
 **Correct answer: C — 1**
 
-**Topic:** Inheritance & Polymorphism · **Difficulty:** L3 · **JLS:** 8.2,8.4.8,15.11,15.12
+**Topic:** Inheritance & Polymorphism · **Difficulty:** L2 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-The second assignment changes which object the reference denotes; dispatch now targets A.f.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+a is reassigned to a new A object before the invocation. Runtime dispatch uses that object, so 1. D uses the old B reference; A invents default; B rejects assignment.
 
 ### Пояснение (Русский)
-Второе присваивание меняет объект ссылки; диспетчеризация теперь выбирает A.f.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+a переназначается на новый A до вызова. Dispatch использует этот объект, результат 1. D использует старую B-ссылку; A придумывает default; B отвергает присваивание.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -362,15 +326,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: D — L**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Strict primitive widening wins before boxing or varargs phases.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+int→long is applicable in phase 1 (strict invocation). Boxing to Integer needs phase 2, packing int... phase 3. Phase 1 wins, printing L. A,B choose later phases; C assumes ambiguity.
 
 ### Пояснение (Русский)
-Строгое расширение примитива предшествует boxing и varargs.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+int→long применим на фазе 1 (strict invocation). Boxing Integer — фаза 2, упаковка int... — фаза 3. Побеждает фаза 1, L. A,B выбирают поздние фазы; C предполагает неоднозначность.
 
 **Verification expectation:** "L"; normal completion.
 
@@ -380,15 +342,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A — I**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-Exact reference match Integer is most specific in strict invocation; unboxing is considered later.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Integer argument makes f(Integer) and f(Object) applicable in phase 1; Integer is more specific. f(int) needs unboxing in phase 2. A I correct; B chooses less specific; C chooses later phase; D assumes ambiguity.
 
 ### Пояснение (Русский)
-Точное ссылочное совпадение Integer наиболее специфично на строгой фазе; распаковка позже.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Аргумент Integer делает f(Integer) и f(Object) применимыми на фазе 1; Integer специфичнее. f(int) требует unboxing на фазе 2. A I верно; B выбирает менее специфичный; C — позднюю фазу; D предполагает неоднозначность.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -398,13 +358,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A, C — The output is O.; Reference widening is applicable in strict invocation.**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Object is applicable in the first phase, before loose unboxing. B/D reverse the phases; E confuses runtime value and static applicability.
+Integer→Object widening is strict; unboxing to int is loose. A,C true: f(Object) wins before unboxing is considered. B,D prioritize later phase; E wrongly uses runtime numeric value.
 
 ### Пояснение (Русский)
-Object применим на первой фазе до loose-распаковки. B/D меняют фазы, E путает runtime-значение и статическую применимость.
+Integer→Object widening — strict; unboxing в int — loose. A,C верны: f(Object) побеждает до unboxing. B,D приоритизируют позднюю фазу; E ошибочно использует runtime-значение.
 
 **Verification expectation:** "O"; normal completion.
 
@@ -414,15 +374,13 @@ Object применим на первой фазе до loose-распаковк
 
 **Correct answer: B — I**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Boxing in fixed-arity loose invocation precedes variable-arity applicability.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+No phase-1 overload accepts a single int. Phase 2 boxes to Integer; phase 3 could pack long..., but is not reached. B I correct; A ignores call; C prioritizes varargs; D assumes no applicable method.
 
 ### Пояснение (Русский)
-Упаковка в loose-вызове фиксированной арности предшествует varargs.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Нет phase-1 перегрузки для одного int. Фаза 2 упаковывает Integer; фаза 3 могла бы собрать long..., но не достигается. B I верно; A игнорирует вызов; C приоритизирует varargs; D считает методы неприменимыми.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -432,15 +390,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: C — VIV**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-Zero arguments use varargs; one int selects fixed arity int; an int[] selects the array form.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+f() requires variable arity V; f(1) matches fixed int I in phase 1; f(new int[]{1}) matches the int[] parameter in fixed-arity mode V. C VIV; A assumes all int; B rejects legal calls; D ignores phase priority.
 
 ### Пояснение (Русский)
-Ноль аргументов использует varargs; один int выбирает int; int[] выбирает массивную форму.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+f() требует variable arity V; f(1) совпадает с fixed int I на фазе 1; f(new int[]{1}) подходит int[] в fixed-arity mode V. C VIV; A предполагает везде int; B отвергает вызовы; D игнорирует приоритет фаз.
 
 **Verification expectation:** "VIV"; normal completion.
 
@@ -450,15 +406,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: D — S**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L2 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-String is more specific than Object for null; passing null does not dereference it.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Null is compatible with both reference types, and String is more specific than Object. f(String) prints S without dereferencing it. A selects less specific; B invents dereference; C assumes ambiguity.
 
 ### Пояснение (Русский)
-String более специфичен, чем Object для null; передача null не разыменовывает его.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Null совместим с обоими ссылочными типами, String специфичнее Object. f(String) печатает S без разыменования. A выбирает менее специфичный; B придумывает dereference; C предполагает неоднозначность.
 
 **Verification expectation:** "S"; normal completion.
 
@@ -468,15 +422,13 @@ String более специфичен, чем Object для null; переда�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-Both methods accept null but neither parameter is more specific; ambiguity is compile-time.
-All runtime alternatives are invalid because compilation fails.
+String and Integer are unrelated reference parameter types, both accept null, neither is more specific. Compile-time ambiguity. B assumes arbitrary selection; C,D predict runtime. Cast null to one type to resolve.
 
 ### Пояснение (Русский)
-Оба метода принимают null, но типы несравнимы; неоднозначность при компиляции.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+String и Integer — несвязанные ссылочные параметры, оба принимают null, ни один не специфичнее. Неоднозначность компиляции. B предполагает произвольный выбор; C,D предсказывают runtime. Cast null к одному типу решает проблему.
 
 **Verification expectation:** Compilation failure.
 
@@ -486,15 +438,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: A — S**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L2 · **JLS:** 15.12.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2)
 
 ### Explanation (English)
-The explicit String cast constrains applicable methods and selects f(String).
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+(String)null has static type String; only f(String) is applicable. The body prints S and does not dereference null. B selects incompatible Integer; C ignores cast; D invents dereference.
 
 ### Пояснение (Русский)
-Явный cast к String ограничивает применимые методы и выбирает f(String).
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+(String)null имеет статический String; применим только f(String). Тело печатает S без разыменования. B выбирает несовместимый Integer; C игнорирует cast; D придумывает dereference.
 
 **Verification expectation:** "S"; normal completion.
 
@@ -504,15 +454,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 5.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.3)
 
 ### Explanation (English)
-Invocation conversion does not implicitly narrow an int constant to short, unlike assignment context.
-All runtime alternatives are invalid because compilation fails.
+Invocation conversion does not include implicit narrowing of an int constant to short, unlike certain assignment contexts. f(1) fails. A predicts runtime arithmetic; C assumes assignment conversion; D assumes execution. f((short)1) works.
 
 ### Пояснение (Русский)
-Преобразование вызова не сужает int-константу до short неявно, в отличие от присваивания.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Invocation conversion не включает неявное сужение int-константы до short, в отличие от некоторых assignment contexts. f(1) не компилируется. A предсказывает runtime arithmetic; C переносит assignment conversion; D предполагает выполнение. f((short)1) работает.
 
 **Verification expectation:** Compilation failure.
 
@@ -522,15 +470,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 15.12.2.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5)
 
 ### Explanation (English)
-Each overload is more specific in one parameter only; neither dominates the other for two ints.
-All runtime alternatives are invalid because compilation fails.
+Both overloads apply by strict conversion: one widens the second int, the other the first. Neither is more specific in both parameter positions. C compile-time ambiguity; A,B predict runtime; D assumes tie-breaking by parameter order.
 
 ### Пояснение (Русский)
-Каждая перегрузка более специфична только по одному параметру; ни одна не превосходит другую для двух int.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Обе перегрузки применимы strict: одна расширяет второй int, другая первый. Ни одна не специфичнее по обоим параметрам. C неоднозначность компиляции; A,B предсказывают runtime; D предполагает выбор по порядку параметров.
 
 **Verification expectation:** Compilation failure.
 
@@ -540,15 +486,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: D — AO**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 15.12.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1)
 
 ### Explanation (English)
-Overload lookup through A sees only f(Object). B.f(String) is an overload, not an override of that signature.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+A exposes only f(Object). B's f(String) is an overload, not an override of f(Object). The selected A.f(Object) has no B override; AO. A uses runtime overload selection; B rejects legal widening; C ignores print.
 
 ### Пояснение (Русский)
-Поиск перегрузки через A видит лишь f(Object). B.f(String) — перегрузка, не override этой сигнатуры.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+A открывает только f(Object). B.f(String) — overload, не override f(Object). Выбранный A.f(Object) не переопределён B; AO. A использует runtime-выбор перегрузки; B отвергает widening; C игнорирует print.
 
 **Verification expectation:** "AO"; normal completion.
 
@@ -558,13 +502,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A, B, C — The output is BOBS.; The first signature is A.f(Object).; The first call dispatches to B.f(Object).**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 15.12.4.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4)
 
 ### Explanation (English)
-Declared A selects Object; B overrides it. Casting to B exposes String overload. D is unnecessary for override dispatch, E confuses overload and override.
+First call resolves A.f(Object), then dispatches B.f(Object) printing BO. Cast exposes B.f(String) for the second call, printing BS. A,B,C true; D falsely requires a cast for override; E confuses overload selection with dispatch.
 
 ### Пояснение (Русский)
-Объявленный A выбирает Object; B переопределяет его. Cast к B открывает String. D не нужен для override, E путает overload и override.
+Первый вызов разрешает A.f(Object), затем dispatch B.f(Object), вывод BO. Cast открывает B.f(String) во втором вызове, вывод BS. A,B,C верны; D ошибочно требует cast для override; E путает выбор перегрузки с dispatch.
 
 **Verification expectation:** "BOBS"; normal completion.
 
@@ -574,15 +518,13 @@ Declared A selects Object; B overrides it. Casting to B exposes String overload.
 
 **Correct answer: A — 2**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.5)
 
 ### Explanation (English)
-Covariant reference return Integer is allowed for overriding Number. Runtime dispatch returns 2.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Integer is a subtype of Number, so the override has a covariant return type. a.f dispatches B.f and returns boxed 2. B uses static binding; C rejects valid covariance; D invents cast failure.
 
 ### Пояснение (Русский)
-Ковариантный ссылочный результат Integer допустим вместо Number. Runtime-диспетчеризация возвращает 2.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Integer — подтип Number, override имеет covariant return. a.f вызывает B.f и возвращает 2. B использует static binding; C отвергает covariance; D придумывает cast.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -592,15 +534,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-Primitive returns must match for override; widening return int to long is not covariance.
-All runtime alternatives are invalid because compilation fails.
+Primitive return types must match for overriding; long is not return-type-substitutable for int. B correct; A,C,D assume the invalid declaration compiles. Primitive widening is not return covariance.
 
 ### Пояснение (Русский)
-Примитивные возвращаемые типы должны совпадать при override; расширение int до long не ковариантность.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Примитивные return types при override должны совпадать; long не return-type-substitutable для int. B верно; A,C,D предполагают компиляцию. Primitive widening не является return covariance.
 
 **Verification expectation:** Compilation failure.
 
@@ -610,15 +550,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-Overriding cannot reduce accessibility from public to protected.
-All runtime alternatives are invalid because compilation fails.
+The override cannot reduce public access to protected, even if no call occurs. C correct; A,B postpone the source error to runtime; D assumes unused method is exempt.
 
 ### Пояснение (Русский)
-Override не может уменьшить доступность с public до protected.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Override не может сузить public до protected, даже без вызова. C верно; A,B переносят ошибку на runtime; D считает неиспользуемый метод исключением.
 
 **Verification expectation:** Compilation failure.
 
@@ -628,15 +566,13 @@ Override не может уменьшить доступность с public д�
 
 **Correct answer: C — B**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L2 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-An override may widen accessibility; B.f executes.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Changing protected to public widens access, which is legal. B.f prints B. A wrongly forbids visibility changes; B ignores output; D uses the superclass implementation.
 
 ### Пояснение (Русский)
-Override может расширять доступность; выполняется B.f.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Protected→public расширяет доступ, допустимо. B.f печатает B. A запрещает смену видимости; B игнорирует вывод; D использует реализацию суперкласса.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -646,15 +582,13 @@ Override может расширять доступность; выполняе�
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L2 · **JLS:** 8.4.3.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3)
 
 ### Explanation (English)
-Final instance methods cannot be overridden; same signature is rejected.
-All runtime alternatives are invalid because compilation fails.
+A final instance method cannot be overridden. B declares an override-equivalent signature, causing compile-time error. A assumes unused method is allowed; B,C invent runtime failures.
 
 ### Пояснение (Русский)
-Final instance-методы нельзя переопределять; одинаковая сигнатура запрещена.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Final instance method нельзя переопределять. B объявляет override-equivalent signature, ошибка компиляции. A считает неиспользуемый метод допустимым; B,C придумывают runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -664,15 +598,13 @@ Final instance-методы нельзя переопределять; один�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-An override cannot broaden checked exceptions beyond the overridden declaration; Exception is broader than IOException.
-All runtime alternatives are invalid because compilation fails.
+B's throws Exception is broader than A's IOException, violating checked-exception substitutability. A correct; B assumes unused declaration is allowed; C,D predict exceptions despite invalid source. Narrower or absent checked exceptions are allowed.
 
 ### Пояснение (Русский)
-Override не может расширить проверяемые исключения; Exception шире IOException.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+B throws Exception шире A IOException, нарушение checked-exception substitutability. A верно; B считает неиспользуемое объявление допустимым; C,D предсказывают исключения при недопустимом исходнике. Более узкие или отсутствующие checked exceptions допустимы.
 
 **Verification expectation:** Compilation failure.
 
@@ -682,15 +614,13 @@ Override не может расширить проверяемые исключ�
 
 **Correct answer: B — B**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3)
 
 ### Explanation (English)
-The override may remove a checked exception. With B static type the call requires no handling.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+An override may omit checked exceptions. The call has declared receiver B, whose f declares none; no catch is needed. B prints B. A assumes inherited throws; C uses superclass body; D wrongly requires catch.
 
 ### Пояснение (Русский)
-Override может убрать checked exception. При статическом типе B обработка не требуется.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Override может убрать checked exceptions. Receiver B, его f ничего не объявляет; catch не нужен. B печатает B. A предполагает унаследованный throws; C использует тело A; D ошибочно требует catch.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -700,15 +630,13 @@ Override может убрать checked exception. При статическо�
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Overloading & Overriding · **Difficulty:** L4 · **JLS:** 8.4.8,8.4.9,15.12
+**Topic:** Overloading & Overriding · **Difficulty:** L3 · **JLS:** 8.4.8.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1)
 
 ### Explanation (English)
-A subclass cannot replace an inherited static method with an instance method of the same signature.
-All runtime alternatives are invalid because compilation fails.
+An instance method cannot override a static method with the same signature. B correct; A,D predict runtime; C assumes they coexist as overloads. Static-to-static hiding would be legal subject to other constraints.
 
 ### Пояснение (Русский)
-Подкласс не может заменить унаследованный static-метод instance-методом той же сигнатуры.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Instance method не может переопределить static method с той же сигнатурой. B верно; A,D предсказывают runtime; C считает их перегрузками. Static-to-static hiding допустим при соблюдении других ограничений.
 
 **Verification expectation:** Compilation failure.
 
@@ -718,15 +646,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 8.1.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1)
 
 ### Explanation (English)
-An abstract class cannot be instantiated directly; new requires a concrete class or valid anonymous subclass.
-All runtime alternatives are invalid because compilation fails.
+Abstract classes cannot be instantiated directly, even with no abstract methods. C correct; A,B predict runtime; D assumes an empty class permits construction.
 
 ### Пояснение (Русский)
-Абстрактный класс нельзя создавать напрямую; new требует конкретный класс или допустимый анонимный подкласс.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Abstract class нельзя создать напрямую даже без abstract methods. C верно; A,B предсказывают runtime; D считает пустой класс допустимым для создания.
 
 **Verification expectation:** Compilation failure.
 
@@ -736,15 +662,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: D — AB**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-An abstract superclass can have a constructor; it runs while constructing a concrete subclass.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Abstract A can have constructors used during concrete B construction. Implicit super prints A, B body prints B. D AB; A omits superclass; B reverses order; C confuses direct instantiation with superclass construction.
 
 ### Пояснение (Русский)
-Абстрактный родитель может иметь конструктор; он выполняется при создании конкретного подкласса.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Abstract A может иметь конструкторы для создания конкретного B. Implicit super печатает A, тело B — B. D AB; A пропускает superclass; B меняет порядок; C путает прямое создание с конструктором суперкласса.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -754,15 +678,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 8.1.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1)
 
 ### Explanation (English)
-A concrete subclass must implement inherited abstract methods unless another concrete implementation satisfies them.
-All runtime alternatives are invalid because compilation fails.
+Concrete B inherits abstract f and does not implement it. B must be abstract or supply an implementation. A compile failure; B assumes inherited abstract method can remain; C,D predict runtime.
 
 ### Пояснение (Русский)
-Конкретный подкласс обязан реализовать абстрактные методы, если нет подходящей конкретной реализации.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+Конкретный B наследует abstract f без реализации. B должен быть abstract или реализовать f. A ошибка компиляции; B допускает abstract method в конкретном классе; C,D предсказывают runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -772,15 +694,13 @@ All runtime alternatives are invalid because compilation fails.
 
 **Correct answer: A — 4**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 8.1.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1)
 
 ### Explanation (English)
-An abstract intermediate class may defer implementation; concrete C supplies it.
-The other output alternatives do not follow the stated selection/dispatch rule; the source compiles.
+Abstract B may defer implementation; concrete C supplies int f()=4. A correct; B invents default; C demands implementation in intermediate abstract class; D ignores C.f.
 
 ### Пояснение (Русский)
-Абстрактный промежуточный класс может отложить реализацию; конкретный C предоставляет её.
-Остальные варианты вывода не следуют из указанного правила выбора/диспетчеризации; код компилируется.
+Abstract B может отложить реализацию; concrete C предоставляет int f()=4. A верно; B придумывает default; C требует реализацию в промежуточном abstract class; D игнорирует C.f.
 
 **Verification expectation:** "4"; normal completion.
 
@@ -790,15 +710,13 @@ The other output alternatives do not follow the stated selection/dispatch rule; 
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Abstract Classes & Interfaces · **Difficulty:** L4 · **JLS:** 8.1.1.1,8.4.3,9.3,9.4
+**Topic:** Abstract Classes & Interfaces · **Difficulty:** L2 · **JLS:** 8.4.3.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1)
 
 ### Explanation (English)
-abstract requires a future implementation; final forbids overriding. The modifiers are incompatible.
-All runtime alternatives are invalid because compilation fails.
+abstract requires a future implementation, final forbids overriding; combining them on f is forbidden. B correct; A predicts runtime; C,D assume the illegal declaration is ignored because unused.
 
 ### Пояснение (Русский)
-abstract требует будущей реализации, final запрещает override. Модификаторы несовместимы.
-Все варианты исполнения неверны, поскольку компиляция не проходит.
+abstract требует будущей реализации, final запрещает override; сочетание для f запрещено. B верно; A предсказывает runtime; C,D считают неиспользуемое объявление игнорируемым.
 
 **Verification expectation:** Compilation failure.
 
