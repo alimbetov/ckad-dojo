@@ -1,0 +1,28 @@
+# Exam Simulator v1 — local Python Web UI
+
+Python 3.12+ / SQLite / stdlib HTTP / server-rendered HTML and minimal JavaScript.
+No pip dependencies, accounts, network APIs, Docker or database server.
+
+From repository root:
+
+```sh
+python simulator/app.py
+```
+
+On Windows use `py -3.12 simulator/app.py` if necessary. Open http://127.0.0.1:8765.
+Use --port 8766 to change port; --db PATH to choose storage. Default ~/.cert-dojo/attempts.sqlite3. Ctrl+C stops the server. Localhost only, not a production web service.
+
+## Modes
+Five fixed, nonoverlapping practice forms sampled from the 1000 existing questions, 50 each, 120 minutes. Internal exact-set multi-select scoring. Navigation saves answers and review flags; Save before closing the tab. The server enforces deadlines across restart; unfinished sessions can be resumed. No answers or bilingual rationale rendered before submission. Results show module scores and full EN/RU review. Question snapshots and attempts persist in SQLite.
+
+These forms are **not independent unseen mocks**. No paid-exam readiness approval is implemented or inferred. Scope reconciliation and independent review remain required. Later import a separately administered, qualified reserve of 250 unseen questions; keep it outside this public repository if secrecy matters.
+
+## Architecture
+bank.py imports canonical Markdown (including all three J01 partitions), validates IDs/keys/EN/RU and case coverage, and samples disjoint practice forms. engine.py persists attempt snapshots and exact-set scores. app.py renders the UI. HTML is escaped; loopback binding, Host allowlist, per-process CSRF and no-cache headers are used. The trusted local operator can access the underlying bank/database, so this is not a proctored or tamper-proof exam.
+
+## Tests and audit
+```sh
+python simulator/bank.py
+python -m unittest discover -s simulator -p 'test_*.py' -v
+```
+Audit checks structure only, not semantic correctness, distractor quality or linguistic independence. CI runs these tests. No runtime execution of candidate-submitted Java code.
