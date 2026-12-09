@@ -29,8 +29,19 @@ def question_evidence(items,history):
 
 def state_for(q,events,now):
     stage=0;anchor=None;last_finished=None;state="UNSEEN";due=None;any_answered=False
+    retention_gaps={g:dict(checks=0,correct=0,confirmed=0,blank=0) for g in (*INTERVALS,REFRESH_DAYS)}
+    checked=set();regressions=0
     for e in events:
         ok=e["correct"];conf=e["confidence"]
+        # Count the first eligible outcome per scheduled opportunity, not repeated attempts.
+        if stage and due is not None and e["started"]>=due and (last_finished is None or e["started"]>last_finished):
+            opportunity=(stage,anchor,due)
+            if opportunity not in checked:
+                checked.add(opportunity)
+                gap=INTERVALS[stage-1] if stage<5 else REFRESH_DAYS
+                b=retention_gaps[gap];b["checks"]+=1;b["correct"]+=int(ok)
+                b["confirmed"]+=int(ok and conf=="SURE");b["blank"]+=int(not e["answered"])
+        if stage>=2 and (not ok or conf in ("GUESS","UNSURE")):regressions+=1
         # Any wrong or explicitly uncertain outcome invalidates the familiar-recall chain.
         # A blank response is not evidence of knowledge; after a previous correct it resets the chain.
         if not ok or conf in ("GUESS","UNSURE"):
@@ -57,7 +68,8 @@ def state_for(q,events,now):
                 correct=sum(e["correct"] for e in events),
                 last=events[-1]["finished"] if events else None,
                 first_correct=events[0]["correct"] if events else None,
-                last_confidence=events[-1]["confidence"] if events else None)
+                last_confidence=events[-1]["confidence"] if events else None,
+                retention_gaps=retention_gaps,regressions=regressions)
 
 def calibration(events):
     bins={c:{"correct":0,"total":0} for c in CONFIDENCES};unanswered=0

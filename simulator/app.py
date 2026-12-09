@@ -15,6 +15,7 @@ from generation import MODES,SIZES,EXPERT_LEVELS,configuration,generate,latest_o
 from timing import view_stamp,verify_view,timing_stats
 from mastery import mastery_report,STATES,CONFIDENCES
 from knowledge import load_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
+from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
@@ -110,7 +111,7 @@ def generation_html(items,history,token):
 
 def home(store,token,learning=None,items=(),full_forms=()):
     history=store.history()
-    body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/mastery">Mastery dashboard</a> <a class="btn" href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
+    body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/study">Daily study plan</a> <a class="btn" href="/mastery">Mastery dashboard</a> <a class="btn" href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
     for i in range(1,6):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
@@ -302,7 +303,7 @@ def mastery_page(store,items,query):
     if state!="all" and state not in STATES:raise ValueError("Mastery state")
     if number<1:raise ValueError("Page")
     s=report["summary"]
-    body='<h1>Mastery dashboard</h1><p><a href="/knowledge">Knowledge &amp; paired practice</a> · <a href="/learning">Learning analytics & error journal</a></p><p class="warn">Familiar-question recall evidence only. UNDERSTOOD and RETAINED are operational study labels, not proof of comprehension or transfer. TRANSFERRED and MASTERED are reserved for future qualified evidence. No certification readiness claim.</p>'
+    body='<h1>Mastery dashboard</h1><p><a href="/study">Daily study plan &amp; retention</a> · <a href="/knowledge">Knowledge &amp; paired practice</a> · <a href="/learning">Learning analytics & error journal</a></p><p class="warn">Familiar-question recall evidence only. UNDERSTOOD and RETAINED are operational study labels, not proof of comprehension or transfer. TRANSFERRED and MASTERED are reserved for future qualified evidence. No certification readiness claim.</p>'
     body+=f'<section><h2>Current bank mastery</h2><p>Attempted: {s["attempted"]}/{s["total"]} · Answered at least once: {s["answered"]}/{s["total"]} · Review due: {s["overdue"]}</p><div class="table-scroll"><table><tr><th>State</th><th>Questions</th></tr>'
     for label,n in s["states"].items():
         body+=f'<tr><td>{h(label)}</td><td>{n}/{s["total"]}</td></tr>'
@@ -376,6 +377,43 @@ def knowledge_page(store,items,pairs,token,query):
         if 1<=p<=pages:body+=f'<a href="/knowledge?module={h(selected)}&amp;page={p}">{label}</a>'
     return page("Knowledge & paired practice",body+'</nav></section>')
 
+def study_page(learning,items,pairs,token,query):
+    size=int(query.get("size",["10"])[0]);plan=study_plan(learning,items,pairs,size)
+    retention=retention_report(items,learning.store.history(),learning.store.clock())
+    body='<h1>Daily study plan</h1><p><a href="/mastery">Mastery dashboard</a> · <a href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice guidance only. Current question revisions, completed attempts, and review deadlines determine recommendations; no exam readiness prediction.</p><section><h2>Recommended canonical session</h2><form method="get" action="/study"><label>Question limit <select name="size">'
+    for n in (10,20):body+=f'<option value="{n}"{" selected" if n==size else ""}>{n}</option>'
+    body+='</select></label> <button>Preview</button></form>'
+    if plan["active"]:
+        body+=f'<p>Active session: {plan["active_count"]} questions · <a class="btn" href="/attempt/{h(plan["active"])}">Resume study plan</a></p><p class="muted">Preview below excludes active questions; finish or resume your existing session first.</p>'
+    elif plan["selected"]:
+        body+=f'<form method="post" action="/adaptive">{csrf(token)}{hidden("size",size)}<button>Start study plan</button></form>'
+    else:body+='<p>No eligible canonical questions now.</p>'
+    body+=f'<p>Session budget: {plan["seconds"]//60} min · Questions in active attempts excluded: {plan["busy"]}</p>'
+    body+='<div class="table-scroll"><table><tr><th>Priority</th><th>Ready</th><th>Deferred</th></tr>'
+    for p in PRIORITIES[:-1]:
+        body+=f'<tr><td>{p}</td><td>{plan["eligible"].get(p,0)}</td><td>{plan["deferred"].get(p,0)}</td></tr>'
+    body+='</table></div><p class="muted">Priority cannot bypass a future review deadline. P0 confident wrong; P1 due recall or general review; P2 advanced wrong; P3 uncertain correct; P4 unseen weak-module practice. Earlier eligible items win within priority; module first-attempt accuracy is smoothed, not a mastery score.</p><div class="table-scroll"><table><tr><th>Priority</th><th>Question / module</th><th>Reason</th></tr>'
+    for r in plan["selected"]:body+=f'<tr><td>{r["priority"]}</td><td>{h(r["id"])} · {h(r["level"])}</td><td>{h(r["reason"])}</td></tr>'
+    body+='</table></div></section><section><h2>Optional P5 paired practice</h2><p class="muted">Up to two separate published exercises, not part of the canonical session or independent transfer. Successful confident latest pairs are not recommended again; unsuccessful pairs wait at least one day.</p>'
+    for r in plan["pairs"]:
+        body+=f'<p>{h(r["title"])} · {h(r["source_id"])}</p>'
+        if r["active"]:body+=f'<a href="/attempt/{h(r["active"])}">Resume pair</a>'
+        else:body+=f'<form method="post" action="/transfer">{csrf(token)}{hidden("pair",r["id"])}<button>Start pair</button></form>'
+    if not plan["pairs"]:body+='<p>No eligible paired practice now.</p>'
+    body+='</section><section><h2>Knowledge retention analytics</h2><p class="muted">Current-revision recall evidence. Overdue retained evidence is shown separately. A delayed check counts only the first eligible outcome for each scheduled opportunity; early and overlapping attempts do not count. Correct and explicitly SURE correct are separate. These are observed outcomes, not a predicted forgetting curve.</p>'
+    all_stats=retention.get("ALL")
+    if all_stats:
+        g=all_stats
+        body+=f'<p>Retained: {g["retained"]}/{g["total"]} · Current: {g["fresh_retained"]} · Refresh overdue: {g["overdue_retained"]} · Recall regressions: {g["regressions"]}</p>'
+        body+=f'<p>Due now: {g["due"]} · Next 24 hours: {g["next_24h"]} · Following six days: {g["next_7d"]}</p><div class="table-scroll"><table><tr><th>Interval</th><th>Checks</th><th>Correct</th><th>Confident correct</th><th>Blank</th></tr>'
+        for gap,b in g["gaps"].items():
+            body+=f'<tr><td>{gap} days</td><td>{b["checks"]}</td><td>{b["correct"]}/{b["checks"]}</td><td>{b["confirmed"]}/{b["checks"]}</td><td>{b["blank"]}</td></tr>'
+        body+='</table></div>'
+    body+='<h3>Retention by module</h3><div class="table-scroll"><table><tr><th>Module</th><th>Current retained</th><th>Overdue retained</th><th>Due now</th><th>Delayed correct / checks</th><th>Confident correct</th><th>Regressions</th></tr>'
+    for m,g in sorted(retention.items()):
+        if m!="ALL":body+=f'<tr><td>{h(m)}</td><td>{g["fresh_retained"]}/{g["total"]}</td><td>{g["overdue_retained"]}</td><td>{g["due"]}</td><td>{g["correct"]}/{g["checks"]}</td><td>{g["confirmed"]}/{g["checks"]}</td><td>{g["regressions"]}</td></tr>'
+    return page("Daily study plan",body+'</table></div></section>')
+
 def make_server(store,forms,port=8765,items=None):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
@@ -401,6 +439,7 @@ def make_server(store,forms,port=8765,items=None):
                 if u.path=="/learning":return self.send_html(learning_page(learning,items))
                 if u.path=="/mastery":return self.send_html(mastery_page(store,items,parse_qs(u.query)))
                 if u.path=="/knowledge":return self.send_html(knowledge_page(store,items,pairs,token,parse_qs(u.query)))
+                if u.path=="/study":return self.send_html(study_page(learning,items,pairs,token,parse_qs(u.query)))
                 if not u.path.startswith("/attempt/"):raise KeyError(u.path)
                 a=store.get(u.path.split("/")[-1])
                 if a["finished"] is not None:return self.send_html(results(a,learning,token))
@@ -441,8 +480,11 @@ def make_server(store,forms,port=8765,items=None):
                     qs=generate(items,store.history(),config)
                     return self.redirect("/attempt/"+store.start_generated(mode,qs,config))
                 if self.path=="/adaptive":
-                    qs=learning.select(items,int(f["size"][0]))
-                    return self.redirect("/attempt/"+store.start(0,qs))
+                    size=int(f["size"][0]);cfg=plan_config(size)
+                    active=store.active_generated(PLAN_FORM,cfg)
+                    if active:return self.redirect("/attempt/"+active)
+                    qs=learning.select(items,size)
+                    return self.redirect("/attempt/"+store.start_generated(PLAN_FORM,qs,cfg))
                 if self.path=="/classify":
                     id=f["attempt"][0];learning.classify(id,f["qid"][0],f["category"][0])
                     return self.redirect("/attempt/"+id)

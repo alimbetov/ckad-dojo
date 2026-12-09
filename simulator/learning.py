@@ -78,26 +78,8 @@ class Learning:
                     mastered=sum(c["due"] is None for c in cards),errors=[r for r in rows if not r["correct"]],
                     categories=dict(Counter(r["category"] for r in rows if not r["correct"])),cards=cards,seen=seen)
     def select(self,items,size=10):
-        if size not in (10,20):raise ValueError("Adaptive size")
-        d=self.dashboard(items);now=self.store.clock()
-        by_key={(q["id"],revision(q)):q for q in items}
-        keys={q["id"]:key for key,q in by_key.items()}
-        due=sorted((c for c in d["cards"] if c["due"] is not None and c["due"]<=now),key=lambda c:(c["due"],-c["mistakes"],c["qid"]))
-        chosen=[by_key[c["qid"],c["revision"]] for c in due[:size]]
-        used={q["id"] for q in chosen};blocked={c["qid"] for c in d["cards"] if c["due"] is not None and c["due"]>now}
-        def topic(q):return (q["module"],q.get("topic",q["module"]))
-        counts=Counter(topic(q) for q in chosen)
-        def rank(q):
-            correct,n=d["first"].get(q["module"],(0,0))
-            prior=(correct+1)/(n+2)
-            tc,tn=d["topics"].get(topic(q),(0,0))
-            # Topic accuracy shrunk toward the module prior; diversify equal-risk topics.
-            return ((tc+2*prior)/(tn+2),counts[topic(q)],q["id"])
-        for fresh in (True,False):
-            while len(chosen)<size:
-                pool=[q for q in items if q["id"] not in used and q["id"] not in blocked
-                      and (keys[q["id"]] not in d["seen"])==fresh]
-                if not pool:break
-                q=min(pool,key=rank);chosen.append(q);used.add(q["id"]);counts[topic(q)]+=1
-        if not chosen:raise ValueError("No eligible questions; return when a review is due")
-        return chosen
+        from study import canonical_queue
+        d=self.dashboard(items)
+        plan=canonical_queue(items,self.store.history(),d["cards"],self.store.clock(),size)
+        if not plan["selected"]:raise ValueError("No eligible questions; return when a review is due")
+        return [r["question"] for r in plan["selected"]]
