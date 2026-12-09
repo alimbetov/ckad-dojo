@@ -1,0 +1,2420 @@
+# J06 — English question bank
+
+110 independent complete classes, Java SE 25 without preview. Select one answer; exceptions are uncaught unless stated. Output means stdout. Distinguish guaranteed behavior from implementation observation.
+
+## OCP25-J06-001
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Predicate<Integer> p=x->x>2;System.out.print(p.test(3));
+    }
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `Compilation fails`
+- D. `ClassCastException`
+
+---
+
+## OCP25-J06-002
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Function<Integer,String> f=x->"N"+x;System.out.print(f.apply(2));
+    }
+}
+```
+
+- A. `ClassCastException`
+- B. `N2`
+- C. `2`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-003
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Consumer<String> c=s->s.length();c.accept("abc");System.out.print("D");
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `NullPointerException`
+- C. `D`
+- D. `3D`
+
+---
+
+## OCP25-J06-004
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Consumer<Integer> c=x->x+1;c.accept(2);
+    }
+}
+```
+
+- A. `No output`
+- B. `NullPointerException`
+- C. `Compilation fails`
+- D. `3`
+
+---
+
+## OCP25-J06-005
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Supplier<Integer> s=()->{return 3;};System.out.print(s.get());
+    }
+}
+```
+
+- A. `0`
+- B. `Compilation fails`
+- C. `NullPointerException`
+- D. `3`
+
+---
+
+## OCP25-J06-006
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Function<Integer,Integer> f=x->{x++;};System.out.print(f.apply(1));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `2`
+- C. `1`
+- D. `No output`
+
+---
+
+## OCP25-J06-007
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        BiFunction<Integer,Integer,Integer> f=(var a,var b)->a+b;System.out.print(f.apply(2,3));
+    }
+}
+```
+
+- A. `ClassCastException`
+- B. `5`
+- C. `23`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-008
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        BiFunction<Integer,Integer,Integer> f=(var a,b)->a+b;
+    }
+}
+```
+
+- A. `NullPointerException`
+- B. `Compilation fails`
+- C. `No output`
+- D. `ClassCastException`
+
+---
+
+## OCP25-J06-009
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        BiFunction<Integer,Integer,Integer> f=(Integer a,var b)->a+b;
+    }
+}
+```
+
+- A. `ClassCastException`
+- B. `NullPointerException`
+- C. `Compilation fails`
+- D. `No output`
+
+---
+
+## OCP25-J06-010
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var f=x->x+1;
+    }
+}
+```
+
+- A. `No output`
+- B. `ClassCastException`
+- C. `NullPointerException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-011
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        int n=2;Supplier<Integer> s=()->n+1;System.out.print(s.get());
+    }
+}
+```
+
+- A. `3`
+- B. `2`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-012
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        int n=2;Supplier<Integer> s=()->n+1;n++;System.out.print(s.get());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `3`
+- C. `4`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-013
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        int[] n={2};Supplier<Integer> s=()->++n[0];System.out.print(s.get()+":"+s.get());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `3:4`
+- C. `3:3`
+- D. `2:3`
+
+---
+
+## OCP25-J06-014
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    static int n=2;
+    public static void main(String[] args) {
+        Supplier<Integer> s=()->++n;System.out.print(s.get()+":"+n);
+    }
+}
+```
+
+- A. `2:3`
+- B. `Compilation fails`
+- C. `3:3`
+- D. `3:2`
+
+---
+
+## OCP25-J06-015
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        int x=1;Function<Integer,Integer> f=x->x+1;
+    }
+}
+```
+
+- A. `No output`
+- B. `ClassCastException`
+- C. `NullPointerException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-016
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Predicate<String> p=s->s!=null&&s.length()>0;System.out.print(p.test(null));
+    }
+}
+```
+
+- A. `true`
+- B. `NullPointerException`
+- C. `Compilation fails`
+- D. `false`
+
+---
+
+## OCP25-J06-017
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Predicate<Integer> p=x->x>0;Predicate<Integer> q=x->x%2==0;System.out.print(p.and(q).test(-2));
+    }
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-018
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Function<Integer,Integer> f=x->x+1,g=x->x*2;System.out.print(f.andThen(g).apply(3)+":"+f.compose(g).apply(3));
+    }
+}
+```
+
+- A. `7:7`
+- B. `8:7`
+- C. `7:8`
+- D. `8:8`
+
+---
+
+## OCP25-J06-019
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    @FunctionalInterface interface F{int f();default int g(){return 2;}static int h(){return 3;}}
+    public static void main(String[] args) {
+        F f=()->1;System.out.print(f.f()+f.g()+F.h());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `AbstractMethodError`
+- C. `6`
+- D. `1`
+
+---
+
+## OCP25-J06-020
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    @FunctionalInterface interface F{boolean equals(Object o);int f();}
+    public static void main(String[] args) {
+        F f=()->5;System.out.print(f.f());
+    }
+}
+```
+
+- A. `0`
+- B. `AbstractMethodError`
+- C. `5`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-021
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Function<String,Integer> f=String::length;System.out.print(f.apply("abc"));
+    }
+}
+```
+
+- A. `0`
+- B. `Compilation fails`
+- C. `NullPointerException`
+- D. `3`
+
+---
+
+## OCP25-J06-022
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Supplier<Integer> s="abc"::length;System.out.print(s.get());
+    }
+}
+```
+
+- A. `3`
+- B. `0`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-023
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        String s=null;Supplier<Integer> f=s::length;System.out.print("D");
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `NullPointerException`
+- C. `D`
+- D. `No output; normal completion`
+
+---
+
+## OCP25-J06-024
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        String s=null;Supplier<Integer> f=()->s.length();System.out.print("D");
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `D`
+- C. `NullPointerException`
+- D. `0`
+
+---
+
+## OCP25-J06-025
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Function<String,Integer> f=Integer::parseInt;System.out.print(f.apply("12")+1);
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `NumberFormatException`
+- C. `13`
+- D. `121`
+
+---
+
+## OCP25-J06-026
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        BiFunction<String,String,String> f=String::concat;System.out.print(f.apply("a","b"));
+    }
+}
+```
+
+- A. `ba`
+- B. `Compilation fails`
+- C. `NullPointerException`
+- D. `ab`
+
+---
+
+## OCP25-J06-027
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Supplier<ArrayList<String>> s=ArrayList::new;var a=s.get();var b=s.get();System.out.print(a==b);
+    }
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-028
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        IntFunction<int[]> f=int[]::new;System.out.print(f.apply(4).length);
+    }
+}
+```
+
+- A. `4`
+- B. `0`
+- C. `Compilation fails`
+- D. `NegativeArraySizeException`
+
+---
+
+## OCP25-J06-029
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Function<Integer,String> f=String::valueOf;System.out.print(f.apply(5));
+    }
+}
+```
+
+- A. `ClassCastException`
+- B. `5`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-030
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Consumer<String> c=System.out::print;c.accept("A");
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `NullPointerException`
+- C. `A`
+- D. `No output`
+
+---
+
+## OCP25-J06-031
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var f=String::length;
+    }
+}
+```
+
+- A. `No output`
+- B. `NullPointerException`
+- C. `ClassCastException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-032
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Function<String,Integer> f=String::length;System.out.print(f.apply(null));
+    }
+}
+```
+
+- A. `0`
+- B. `null`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-033
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    static void f(Predicate<String> p){System.out.print(p.test("x"));}
+    public static void main(String[] args) {
+        f(String::isEmpty);
+    }
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-034
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        BiFunction<Integer,Integer,Integer> f=Math::max;System.out.print(f.apply(2,5));
+    }
+}
+```
+
+- A. `ClassCastException`
+- B. `5`
+- C. `2`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-035
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    static class A{String f(){return "A";}}static class B extends A{String f(){return "B";}}
+    public static void main(String[] args) {
+        A a=new B();Supplier<String> f=a::f;System.out.print(f.get());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `NullPointerException`
+- C. `B`
+- D. `A`
+
+---
+
+## OCP25-J06-036
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var s=Stream.of(1,2,3).map(x->{System.out.print(x);return x*2;});System.out.print("D");
+    }
+}
+```
+
+- A. `246D`
+- B. `Compilation fails`
+- C. `D`
+- D. `123D`
+
+---
+
+## OCP25-J06-037
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).filter(x->x>1).map(x->x*2).toList());
+    }
+}
+```
+
+- A. `[2, 4, 6]`
+- B. `[2, 3]`
+- C. `Compilation fails`
+- D. `[4, 6]`
+
+---
+
+## OCP25-J06-038
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of("a","bb","c").map(String::length).distinct().toList());
+    }
+}
+```
+
+- A. `[1, 2]`
+- B. `[1, 2, 1]`
+- C. `[2, 1]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-039
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(3,1,2).sorted().limit(2).toList());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `[1, 2]`
+- C. `[3, 1]`
+- D. `[1, 3]`
+
+---
+
+## OCP25-J06-040
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(3,1,2).limit(2).sorted().toList());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `[1, 3]`
+- C. `[1, 2]`
+- D. `[3, 1]`
+
+---
+
+## OCP25-J06-041
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3,4).skip(2).limit(1).toList());
+    }
+}
+```
+
+- A. `[4]`
+- B. `[3, 4]`
+- C. `[3]`
+- D. `[2]`
+
+---
+
+## OCP25-J06-042
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2).flatMap(x->Stream.of(x,-x)).toList());
+    }
+}
+```
+
+- A. `[1, 2, -1, -2]`
+- B. `[1, 2]`
+- C. `Compilation fails`
+- D. `[1, -1, 2, -2]`
+
+---
+
+## OCP25-J06-043
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).flatMap(x->x==2?null:Stream.of(x)).toList());
+    }
+}
+```
+
+- A. `[1, 3]`
+- B. `NullPointerException`
+- C. `[1, 2, 3]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-044
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).<Integer>mapMulti((x,out)->{out.accept(x);if(x%2==0)out.accept(-x);}).toList());
+    }
+}
+```
+
+- A. `[1, 2, -2, 3]`
+- B. `[1, -1, 2, -2, 3, -3]`
+- C. `[2, -2]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-045
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.iterate(1,n->n<5,n->n+2).toList());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `[1, 3]`
+- C. `[1, 3, 5]`
+- D. `[3, 5]`
+
+---
+
+## OCP25-J06-046
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.generate(()->2).limit(3).toList());
+    }
+}
+```
+
+- A. `Infinite execution`
+- B. `Compilation fails`
+- C. `[2, 2, 2]`
+- D. `[2]`
+
+---
+
+## OCP25-J06-047
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3,1).takeWhile(x->x<3).toList());
+    }
+}
+```
+
+- A. `[1, 2, 1]`
+- B. `[3, 1]`
+- C. `Compilation fails`
+- D. `[1, 2]`
+
+---
+
+## OCP25-J06-048
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3,1).dropWhile(x->x<3).toList());
+    }
+}
+```
+
+- A. `[3]`
+- B. `[1, 2]`
+- C. `Compilation fails`
+- D. `[3, 1]`
+
+---
+
+## OCP25-J06-049
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.<Integer>empty().allMatch(x->false));
+    }
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `NoSuchElementException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-050
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.<Integer>empty().anyMatch(x->true));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `false`
+- C. `true`
+- D. `NoSuchElementException`
+
+---
+
+## OCP25-J06-051
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.<Integer>empty().noneMatch(x->true));
+    }
+}
+```
+
+- A. `NoSuchElementException`
+- B. `Compilation fails`
+- C. `true`
+- D. `false`
+
+---
+
+## OCP25-J06-052
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).anyMatch(x->{System.out.print(x);return x==2;}));
+    }
+}
+```
+
+- A. `2true`
+- B. `12false`
+- C. `12true`
+- D. `123true`
+
+---
+
+## OCP25-J06-053
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var s=Stream.of(1,2);System.out.print(s.count());s.count();
+    }
+}
+```
+
+- A. `2`
+- B. `22`
+- C. `Compilation fails`
+- D. `2 followed by IllegalStateException`
+
+---
+
+## OCP25-J06-054
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(3,1,2).parallel().findFirst().orElse(0));
+    }
+}
+```
+
+- A. `3`
+- B. `1`
+- C. `2`
+- D. `0`
+
+---
+
+## OCP25-J06-055
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var a=new ArrayList<Integer>();Stream.of(3,1,2).parallel().forEachOrdered(a::add);System.out.print(a);
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `[3, 1, 2]`
+- C. `[1, 2, 3]`
+- D. `[2, 1, 3]`
+
+---
+
+## OCP25-J06-056
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var a=Stream.of(1,2).toList();a.add(3);
+    }
+}
+```
+
+- A. `IllegalStateException`
+- B. `UnsupportedOperationException`
+- C. `No output; normal completion`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-057
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of("a",null).toList().get(1)==null);
+    }
+}
+```
+
+- A. `NullPointerException`
+- B. `Compilation fails`
+- C. `true`
+- D. `false`
+
+---
+
+## OCP25-J06-058
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Stream.of((String)null).findFirst();
+    }
+}
+```
+
+- A. `NoSuchElementException`
+- B. `No output; normal completion`
+- C. `Compilation fails`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-059
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.concat(Stream.of(1,2),Stream.of(3)).toList());
+    }
+}
+```
+
+- A. `[1, 2, 3]`
+- B. `[3, 1, 2]`
+- C. `[1, 3, 2]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-060
+
+Which statement is guaranteed by the Java SE 25 API contract? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test { public static void main(String[] args) { System.out.print(Stream.of(1,2,3).peek(x->System.out.print(x)).count()==3); } }
+```
+
+- A. `The exact output must be 123true.`
+- B. `The exact output must be true on every implementation.`
+- C. `Compilation fails`
+- D. `The final boolean is true; preceding peek output is not guaranteed.`
+
+---
+
+## OCP25-J06-061
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of("a","b").collect(Collectors.joining(",","[","]")));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `[a,b]`
+- C. `[a, b]`
+- D. `a,b`
+
+---
+
+## OCP25-J06-062
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.<String>empty().collect(Collectors.joining(",","[","]")));
+    }
+}
+```
+
+- A. `[,] `
+- B. `NullPointerException`
+- C. `[]`
+- D. `An empty string`
+
+---
+
+## OCP25-J06-063
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).reduce(10,Integer::sum));
+    }
+}
+```
+
+- A. `6`
+- B. `10`
+- C. `Compilation fails`
+- D. `16`
+
+---
+
+## OCP25-J06-064
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.<Integer>empty().reduce(0,Integer::sum));
+    }
+}
+```
+
+- A. `null`
+- B. `NoSuchElementException`
+- C. `Compilation fails`
+- D. `0`
+
+---
+
+## OCP25-J06-065
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.<Integer>empty().reduce(Integer::sum).isEmpty());
+    }
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `NoSuchElementException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-066
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).reduce(0,Integer::sum,Integer::sum));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `6`
+- C. `0`
+- D. `3`
+
+---
+
+## OCP25-J06-067
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of("a","bb").reduce(0,(n,s)->n+s.length(),Integer::sum));
+    }
+}
+```
+
+- A. `abb`
+- B. `Compilation fails`
+- C. `3`
+- D. `2`
+
+---
+
+## OCP25-J06-068
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of("a","b","a").collect(Collectors.toSet()).size());
+    }
+}
+```
+
+- A. `1`
+- B. `Compilation fails`
+- C. `2`
+- D. `3`
+
+---
+
+## OCP25-J06-069
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var a=Stream.of(1,2).collect(Collectors.toCollection(ArrayList::new));a.add(3);System.out.print(a);
+    }
+}
+```
+
+- A. `UnsupportedOperationException`
+- B. `[1, 2]`
+- C. `Compilation fails`
+- D. `[1, 2, 3]`
+
+---
+
+## OCP25-J06-070
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Stream.of("a",null).collect(Collectors.toUnmodifiableList());
+    }
+}
+```
+
+- A. `NullPointerException`
+- B. `No output; normal completion`
+- C. `IllegalArgumentException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-071
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of("a","bb").collect(Collectors.toMap(String::length,Function.identity()));System.out.print(m.get(2));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `bb`
+- C. `a`
+- D. `2`
+
+---
+
+## OCP25-J06-072
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Stream.of("a","b").collect(Collectors.toMap(String::length,Function.identity()));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `IllegalStateException`
+- C. `No output; normal completion`
+- D. `IllegalArgumentException`
+
+---
+
+## OCP25-J06-073
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of("a","b").collect(Collectors.toMap(String::length,Function.identity(),(a,b)->a+b));System.out.print(m.get(1));
+    }
+}
+```
+
+- A. `a`
+- B. `IllegalStateException`
+- C. `ab`
+- D. `b`
+
+---
+
+## OCP25-J06-074
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of("b","a").collect(Collectors.toMap(Function.identity(),String::length,(a,b)->a,LinkedHashMap::new));System.out.print(m.keySet());
+    }
+}
+```
+
+- A. `[a, b]`
+- B. `[1]`
+- C. `Compilation fails`
+- D. `[b, a]`
+
+---
+
+## OCP25-J06-075
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of("a","bb","c").collect(Collectors.groupingBy(String::length));System.out.print(m.get(1));
+    }
+}
+```
+
+- A. `[a, c]`
+- B. `[c, a]`
+- C. `[a, bb, c]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-076
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of("a","bb","c").collect(Collectors.groupingBy(String::length,Collectors.counting()));System.out.print(m.get(1));
+    }
+}
+```
+
+- A. `2`
+- B. `1`
+- C. `[a, c]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-077
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of("a","bb","c").collect(Collectors.groupingBy(String::length,Collectors.mapping(String::toUpperCase,Collectors.joining())));System.out.print(m.get(1));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `AC`
+- C. `ac`
+- D. `A,C`
+
+---
+
+## OCP25-J06-078
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of(1,3).collect(Collectors.partitioningBy(x->x%2==0));System.out.print(m.containsKey(true)+":"+m.get(true).size());
+    }
+}
+```
+
+- A. `true:2`
+- B. `NullPointerException`
+- C. `true:0`
+- D. `false:0`
+
+---
+
+## OCP25-J06-079
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of(1,3).collect(Collectors.groupingBy(x->x%2==0));System.out.print(m.containsKey(true));
+    }
+}
+```
+
+- A. `true`
+- B. `NullPointerException`
+- C. `Compilation fails`
+- D. `false`
+
+---
+
+## OCP25-J06-080
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of(1,2).collect(Collectors.groupingBy(x->0,Collectors.filtering(x->x>9,Collectors.toList())));System.out.print(m.get(0));
+    }
+}
+```
+
+- A. `null`
+- B. `[1, 2]`
+- C. `Compilation fails`
+- D. `[]`
+
+---
+
+## OCP25-J06-081
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var m=Stream.of(1,2).filter(x->x>9).collect(Collectors.groupingBy(x->0));System.out.print(m.containsKey(0));
+    }
+}
+```
+
+- A. `false`
+- B. `true`
+- C. `NullPointerException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-082
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).collect(Collectors.teeing(Collectors.summingInt(x->x),Collectors.counting(),(sum,n)->sum+":"+n)));
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `6:3`
+- C. `3:6`
+- D. `6:6`
+
+---
+
+## OCP25-J06-083
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).collect(Collectors.collectingAndThen(Collectors.toList(),List::size)));
+    }
+}
+```
+
+- A. `0`
+- B. `Compilation fails`
+- C. `3`
+- D. `[1, 2, 3]`
+
+---
+
+## OCP25-J06-084
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test { public static void main(String[] args) { var c=Collectors.toList();System.out.print(Stream.of(1,2).parallel().collect(c).size()); } }
+```
+
+- A. `0`
+- B. `IllegalStateException`
+- C. `Compilation fails`
+- D. `2`
+
+---
+
+## OCP25-J06-085
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var a=Stream.of("a","b").collect(StringBuilder::new,StringBuilder::append,StringBuilder::append);System.out.print(a);
+    }
+}
+```
+
+- A. `ba`
+- B. `Compilation fails`
+- C. `ClassCastException`
+- D. `ab`
+
+---
+
+## OCP25-J06-086
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Optional.ofNullable(null).isEmpty());
+    }
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `NullPointerException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-087
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Optional.of(null);
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `NullPointerException`
+- C. `No output; normal completion`
+- D. `NoSuchElementException`
+
+---
+
+## OCP25-J06-088
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Optional.empty().get();
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `NoSuchElementException`
+- C. `null`
+- D. `NullPointerException`
+
+---
+
+## OCP25-J06-089
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    static String fallback(){System.out.print("F");return "B";}
+    public static void main(String[] args) {
+        System.out.print(Optional.of("A").orElse(fallback()));
+    }
+}
+```
+
+- A. `FB`
+- B. `Compilation fails`
+- C. `FA`
+- D. `A`
+
+---
+
+## OCP25-J06-090
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    static String fallback(){System.out.print("F");return "B";}
+    public static void main(String[] args) {
+        System.out.print(Optional.of("A").orElseGet(Test::fallback));
+    }
+}
+```
+
+- A. `FA`
+- B. `FB`
+- C. `Compilation fails`
+- D. `A`
+
+---
+
+## OCP25-J06-091
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Optional.of("a").map(s->(String)null).isEmpty());
+    }
+}
+```
+
+- A. `true`
+- B. `false`
+- C. `NullPointerException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-092
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Optional.of("a").flatMap(s->null);
+    }
+}
+```
+
+- A. `NullPointerException`
+- B. `No output; normal completion`
+- C. `NoSuchElementException`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-093
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Optional.of(3).filter(x->x>4).orElse(9));
+    }
+}
+```
+
+- A. `NoSuchElementException`
+- B. `9`
+- C. `3`
+- D. `0`
+
+---
+
+## OCP25-J06-094
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(Optional.of(1),Optional.<Integer>empty(),Optional.of(2)).flatMap(Optional::stream).toList());
+    }
+}
+```
+
+- A. `[1, null, 2]`
+- B. `Compilation fails`
+- C. `[1, 2]`
+- D. `[Optional[1], Optional[2]]`
+
+---
+
+## OCP25-J06-095
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(IntStream.range(1,4).sum()+":"+IntStream.rangeClosed(1,4).sum());
+    }
+}
+```
+
+- A. `10:10`
+- B. `6:6`
+- C. `Compilation fails`
+- D. `6:10`
+
+---
+
+## OCP25-J06-096
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(IntStream.empty().average().isPresent());
+    }
+}
+```
+
+- A. `true`
+- B. `ArithmeticException`
+- C. `Compilation fails`
+- D. `false`
+
+---
+
+## OCP25-J06-097
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(IntStream.of(1,2,3).boxed().toList());
+    }
+}
+```
+
+- A. `[1, 2, 3]`
+- B. `[1.0, 2.0, 3.0]`
+- C. `Compilation fails`
+- D. `ClassCastException`
+
+---
+
+## OCP25-J06-098
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of("ab","c").mapToInt(String::length).sum());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `3`
+- C. `2`
+- D. `abc`
+
+---
+
+## OCP25-J06-099
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(IntStream.of(Integer.MAX_VALUE,1).sum());
+    }
+}
+```
+
+- A. `ArithmeticException`
+- B. `Compilation fails`
+- C. `-2147483648`
+- D. `2147483648`
+
+---
+
+## OCP25-J06-100
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(IntStream.of(Integer.MAX_VALUE,1).asLongStream().sum());
+    }
+}
+```
+
+- A. `ArithmeticException`
+- B. `Compilation fails`
+- C. `2147483648`
+- D. `-2147483648`
+
+---
+
+## OCP25-J06-101
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList());
+    }
+}
+```
+
+- A. `[[1, 2], [3, 4]]`
+- B. `[[1, 2], [2, 3], [3, 4], [4, 5]]`
+- C. `Compilation fails`
+- D. `[[1, 2], [3, 4], [5]]`
+
+---
+
+## OCP25-J06-102
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(2)).toList());
+    }
+}
+```
+
+- A. `[[1, 2], [2, 3], [3, 4]]`
+- B. `[[1, 2], [3, 4]]`
+- C. `[[1], [2], [3], [4]]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-103
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2).gather(Gatherers.windowSliding(3)).toList());
+    }
+}
+```
+
+- A. `IllegalArgumentException`
+- B. `[[1, 2]]`
+- C. `[]`
+- D. `[[1], [2]]`
+
+---
+
+## OCP25-J06-104
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.<Integer>empty().gather(Gatherers.windowFixed(3)).count());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `0`
+- C. `1`
+- D. `IllegalArgumentException`
+
+---
+
+## OCP25-J06-105
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        Gatherers.windowFixed(0);
+    }
+}
+```
+
+- A. `ArithmeticException`
+- B. `Compilation fails`
+- C. `IllegalArgumentException`
+- D. `No output; normal completion`
+
+---
+
+## OCP25-J06-106
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        var w=Stream.of(1,2).gather(Gatherers.windowFixed(2)).findFirst().orElseThrow();w.add(3);
+    }
+}
+```
+
+- A. `No output; normal completion`
+- B. `Compilation fails`
+- C. `IllegalArgumentException`
+- D. `UnsupportedOperationException`
+
+---
+
+## OCP25-J06-107
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).gather(Gatherers.scan(()->0,Integer::sum)).toList());
+    }
+}
+```
+
+- A. `[1, 3, 6]`
+- B. `[0, 1, 3, 6]`
+- C. `[6]`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-108
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3).gather(Gatherers.fold(()->0,Integer::sum)).toList());
+    }
+}
+```
+
+- A. `[6]`
+- B. `[1, 3, 6]`
+- C. `6`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J06-109
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(3,1,2).gather(Gatherers.mapConcurrent(2,x->x*2)).toList());
+    }
+}
+```
+
+- A. `Compilation fails`
+- B. `[6, 2, 4]`
+- C. `[2, 4, 6]`
+- D. `[6, 4, 2]`
+
+---
+
+## OCP25-J06-110
+
+What is the result of compiling and executing the following complete class? (Select one.)
+
+```java
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+class Test {
+    public static void main(String[] args) {
+        System.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowFixed(2)).mapToInt(List::size).sum());
+    }
+}
+```
+
+- A. `8`
+- B. `Compilation fails`
+- C. `4`
+- D. `2`

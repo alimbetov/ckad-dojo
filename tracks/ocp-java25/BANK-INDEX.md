@@ -7,16 +7,16 @@
 | [J03](modules/J03/README.md) | Classes, constructors, initialization, records, enums | 90 | 90 | 90 |
 | [J04](modules/J04/README.md) | Inheritance, interfaces, sealed classes, polymorphism | 90 | 90 | 90 |
 | [J05](modules/J05/README.md) | Arrays, generics, collections, comparators | 100 | 100 | 0 |
-| J06 | Lambda, streams, collectors, Optional | 110 | 0 | 0 |
+| [J06](modules/J06/README.md) | Lambda, streams, collectors, Optional, Gatherers | 110 | 110 | 0 |
 | J07 | Exceptions and resources | 70 | 0 | 0 |
 | J08 | Date/time, localization, formatting | 70 | 0 | 0 |
 | J09 | Concurrency and virtual threads | 90 | 0 | 0 |
 | J10 | I/O and NIO.2 | 70 | 0 | 0 |
 | J11 | Modules, packaging, other official objectives | 70 | 0 | 0 |
 | J12 | Java 21–25 delta and mixed questions | 80 | 0 | 0 |
-| Total | | 1000 | 440 | 340 |
+| Total | | 1000 | 550 | 340 |
 
-Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 440 canonical bank items.
+Exam 1Z0-831: [Dev.java overview](https://dev.java/learn/java-cert-overview/) confirms 50 questions / 120 minutes / 68%. Exact official objective-by-objective reconciliation remains pending. Previous 10 short diagnostic prompts are legacy warm-up, not part of the 550 canonical bank items.
 
 Separate mock reserve target: 250, authored 0. J01: 30 baseline + 12 advanced/combined + 38 exam-style; difficulty classification of baseline pending. J01 authored target reached; historical exact-SHA JDK25 CI GREEN; independent review pending. All targets provisional pending official objectives.
 
@@ -35,3 +35,5 @@ J04: historical 90-case JDK25 CI GREEN; expanded successor pending. J03–J04 au
 Historical exact-SHA base evidence: J03 [48246737718](https://github.com/alimbetov/ckad-dojo/actions/runs/48246737718) and J04 [48246737871](https://github.com/alimbetov/ckad-dojo/actions/runs/48246737871) GREEN on d3ce7538060e7d456e8277267094465cf86c15c7. Runtime verified column refers to base-question evidence on historical SHA, not new multi-select variants or current-head admission. Current J03/J04 manifests: 101/93 cases, 8 multi-select each; expanded successor pending.
 
 Exact-SHA e1b227bc5165dc4103cdffb8402a8e366efc29d3: all eight J01–J04 runs GREEN; 391 executable cases across 340 question IDs. [J01](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999851), [J02](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999782), [J03](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999870), [J04](https://github.com/alimbetov/ckad-dojo/actions/runs/48246999929). Independent review remains pending. J05 authored 100/100; CI pending.
+
+J06 authored 110/110; base CI pending. Gatherers objective scope provisional; distinguish JDK observations from API guarantees.
