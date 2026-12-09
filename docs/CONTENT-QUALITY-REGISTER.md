@@ -31,3 +31,6 @@ Source bank at 8f3c4fbdca6a74160d27cab8282eef6bfc43b6ac; question-text case-inse
 | J11 (70) | Automatic, unnamed and classpath references exist; no migration or --add-reads or source-file keyword | Migration and mixed module/classpath fixtures |
 
 MyLearn detail extraction remains blocked (page has no readable objective text); official overview verifies only broad domains. No questions replaced in this pass; no independent reviews claimed. Next: inspect complete official objectives and select replacements with executable cases and EN/RU explanations, preserving question inventory and revision isolation.
+
+## QUALITY-R2 editorial progress
+See [QUALITY-R2 register](QUALITY-R2-REGISTER.md): 370/1000 author-reviewed, 740 revised explanations, 385 retained executable cases; independent review remains 0/1000 and final successor CI remains open. Core count unchanged. Expansion is a proposal only.
