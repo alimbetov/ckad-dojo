@@ -25,13 +25,13 @@ Java 21 (1Z0-830) — сравнительная учебная база, не �
 
 ## Educational content standard
 
-This repository is a bilingual study library, not an application-development project. Questions and correct answers are in English; theory and detailed rationales are in English and Russian. See [editorial standard](docs/CONTENT-STANDARD.md).
+This repository is a bilingual study library, not an application-development project. Questions and correct answers are in English; theory and detailed rationales are in English and Russian. See [editorial standard](docs/CONTENT-STANDARD.md) · [Exam Assurance Standard v2.0](docs/EXAM-ASSURANCE.md). OCP25: 1000 study questions + 250 separate mock items (targets, not authored counts).
 
 ## Method
 
 - Diagnostic → objective map → theory → original questions → reproducible labs → error journal → timed mocks → readiness gate.
 - 10 часов в неделю: 6 Java, 3 Kubernetes, 1 повторение SQL. После Java основной трек CKAD; после CKAD — SQL и PL/SQL. Не покупать экзамены заранее без готовности.
-- Internal readiness gate: три разных timed mocks ≥85%, без подсказок, каждый домен ≥80%; для практических экзаменов — проверяемое состояние ресурсов в чистом окружении. Это внутренние критерии, не официальные проходные баллы.
+- Internal readiness gate: пять разных unseen timed mocks ≥90%, без подсказок, каждый достаточно представленный домен ≥85%; целевой результат 96%; для практических экзаменов — проверяемое состояние ресурсов в чистом окружении. Это внутренние критерии, не официальные проходные баллы.
 - Только оригинальные задания и открытые спецификации; никаких exam dumps.
 - Статусы: PLANNED → IN_PROGRESS → PRACTICED → MOCK_READY → EXAM_PASSED. Последний статус только после фактической сдачи.
 

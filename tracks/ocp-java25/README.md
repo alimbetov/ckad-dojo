@@ -5,18 +5,18 @@ Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-profes
 ## Curriculum and sequence
 | ID | Topic | Practice target | Status |
 |---|---|---:|---|
-| [J01](modules/J01/README.md) | Primitives, wrappers, operators, casts, String, text blocks | 30 | Authored (30/30); execution pending |
-| J02 | if, loops, switch expressions and pattern matching | 30 | Planned |
-| J03 | Classes, constructors, initialization, records, enums | 40 | Planned |
-| J04 | Inheritance, interfaces, sealed classes, polymorphism | 40 | Planned |
-| J05 | Arrays, generics, collections, comparators | 40 | Planned |
-| J06 | Lambdas, functional interfaces, streams, collectors, Optional | 50 | Planned |
-| J07 | Exceptions, try-with-resources, suppression | 30 | Planned |
-| J08 | Date/time, localization, number and message formatting | 30 | Planned |
-| J09 | Concurrency, executors, virtual threads, synchronization | 40 | Planned |
-| J10 | I/O, NIO.2, serialization where applicable | 30 | Planned |
-| J11 | Modules, services, packaging; JDBC if in current objectives | 30 | Planned |
-| J12 | Java 21–25 delta and combined mocks | 40 | Planned |
+| [J01](modules/J01/README.md) | Primitives, wrappers, operators, casts, String, text blocks | 80 | Authored (42/80); execution pending |
+| J02 | if, loops, switch expressions and pattern matching | 80 | Planned |
+| J03 | Classes, constructors, initialization, records, enums | 90 | Planned |
+| J04 | Inheritance, interfaces, sealed classes, polymorphism | 90 | Planned |
+| J05 | Arrays, generics, collections, comparators | 100 | Planned |
+| J06 | Lambdas, functional interfaces, streams, collectors, Optional | 110 | Planned |
+| J07 | Exceptions, try-with-resources, suppression | 70 | Planned |
+| J08 | Date/time, localization, number and message formatting | 70 | Planned |
+| J09 | Concurrency, executors, virtual threads, synchronization | 90 | Planned |
+| J10 | I/O, NIO.2, serialization where applicable | 70 | Planned |
+| J11 | Modules, services, packaging; JDBC if in current objectives | 70 | Planned |
+| J12 | Java 21–25 delta and combined mocks | 80 | Planned |
 
 See [bank index](BANK-INDEX.md) for authored counts; other targets are planned. First reconcile each row against Oracle objectives.
 
@@ -32,3 +32,6 @@ java -cp labs Diagnostic
 Run from this track directory. Expected output is documented in diagnostic answers. Use separate snippets for compile-error questions.
 
 [Questions](diagnostic.md) · [Answers](answers.md) · [Java SE 25 docs](https://docs.oracle.com/en/java/javase/25/) · [MyLearn](https://mylearn.oracle.com/)
+
+## Exam assurance
+[Standard v2.0](../../docs/EXAM-ASSURANCE.md): 1000 study items + 250 distinct unseen mock items. Legacy J01 items need reclassification; advanced J01 extension is authored, not runtime verified.

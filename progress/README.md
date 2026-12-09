@@ -9,7 +9,7 @@ Each session record: date, track, objective ID, source/version, minutes, attempt
 | Oracle SQL | No | 0 | 0 | — | Planned |
 | Oracle PL/SQL | No | 0 | 0 | — | Planned |
 
-Review missed questions after 1, 3, 7 and 14 days. Score independently on unseen items. Use three consecutive full mocks with ≥85% and each domain ≥80% as internal readiness criteria. Record actual exam status only after a result.
+Review missed questions after 1, 3, 7 and 14 days. Score independently on unseen items. Use five distinct unseen full mocks with ≥90% each (target ≥96% for OCP25) and each adequately sampled domain ≥85% as internal readiness criteria. Record actual exam status only after a result. [GO/NO-GO](../docs/EXAM-ASSURANCE.md) also requires objective reconciliation, independent review, verification and remediation of guessed answers.
 
 ## R1 backlog
 - [ ] Confirm official objectives and exam versions; create stable objective IDs and coverage matrix for each P0 track.

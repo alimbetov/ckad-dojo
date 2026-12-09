@@ -75,3 +75,6 @@ byte y = n;             // constant expression
 - [Exam overview](https://dev.java/learn/java-cert-overview/)
 
 Status: AUTHORED. Structural check passed: 30 unique matching question/answer IDs, four options each, correct selection cardinality, bilingual explanation sections. Independent technical review and JDK 25 runtime qualification pending.
+
+## Advanced trap extension
+[12 exam-style advanced questions](advanced-questions.en.md) · [Bilingual explanations](advanced-answers.en-ru.md). Attempt separately without hints. J01 has 42 authored items; expanded target 80. Cross-topic items must be aligned with objectives before mock use. JDK 25 qualification pending.
