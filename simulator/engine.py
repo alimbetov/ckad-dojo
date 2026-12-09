@@ -7,6 +7,14 @@ from pathlib import Path
 import secrets
 
 DURATION=120*60
+LEGACY_FORM_COUNT=5
+FULL_BANK_FORM_COUNT=20
+MAX_FORM=LEGACY_FORM_COUNT+FULL_BANK_FORM_COUNT
+
+def form_label(form):
+    if form==0:return "Adaptive"
+    if form<=LEGACY_FORM_COUNT:return f"Form {form}"
+    return f"Full bank {form-LEGACY_FORM_COUNT:02d}"
 CONFIDENCE=("UNSET","SURE","UNSURE","GUESS")
 REVIEW_FILTERS=("all","incomplete","unanswered","partial","complete","flagged","uncertain")
 class StaleAttempt(ValueError):
@@ -29,16 +37,31 @@ class Store:
             if "revision" not in columns:
                 self.db.execute("ALTER TABLE attempt ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
         self.db.commit()
-    def start(self,form,questions):
+    @staticmethod
+    def validate_form(form,questions):
         size=len(questions)
-        if (form not in range(6) or (form==0 and not 1<=size<=20) or (form!=0 and size!=50)
+        if (form not in range(MAX_FORM+1) or (form==0 and not 1<=size<=20) or (form!=0 and size!=50)
                 or len({x["id"] for x in questions})!=size):
             raise ValueError("Invalid practice/adaptive form")
-        t=self.clock();id=secrets.token_urlsafe(18)
+    def _insert(self,form,questions,t):
+        aid=secrets.token_urlsafe(18)
+        self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions) VALUES(?,?,?,?,?)",
+            (aid,form,t,t+(DURATION if form else len(questions)*180),json.dumps(questions,ensure_ascii=False)))
+        return aid
+    def start(self,form,questions):
+        self.validate_form(form,questions)
+        with self.db:return self._insert(form,questions,self.clock())
+    def start_fixed(self,form,questions):
+        """A repeated Start click resumes a live fixed form, not a second timer."""
+        self.validate_form(form,questions)
+        if form==0:raise ValueError("Fixed form required")
         with self.db:
-            self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions) VALUES(?,?,?,?,?)",
-                (id,form,t,t+(DURATION if form else size*180),json.dumps(questions,ensure_ascii=False)))
-        return id
+            self.db.execute("BEGIN IMMEDIATE")
+            now=self.clock()
+            self.db.execute("UPDATE attempt SET finished=deadline WHERE form=? AND finished IS NULL AND deadline<=?",(form,now))
+            row=self.db.execute("SELECT id FROM attempt WHERE form=? AND finished IS NULL ORDER BY started DESC,id LIMIT 1",(form,)).fetchone()
+            if row:return row["id"]
+            return self._insert(form,questions,now)
     def get(self,id):
         row=self.db.execute("SELECT * FROM attempt WHERE id=?",(id,)).fetchone()
         if not row: raise KeyError(id)

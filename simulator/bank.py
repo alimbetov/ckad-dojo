@@ -53,7 +53,9 @@ def load_bank(track=TRACK):
         case_count+=len(cases);items.extend(item(k,q[k],a[k]) for k in sorted(ids))
     return items,case_count
 def audit(items,cases):
+    full=full_bank_forms(items)
     return dict(status="STRUCTURAL_ONLY",questions=len(items),cases=cases,bilingual_pairs=len(items),
+        full_bank_forms=len(full),full_bank_unique_ids=len({q["id"] for f in full for q in f}),
         multi_select=sum(len(x["correct"])>1 for x in items),
         difficulty=dict(Counter(x["level"] for x in items)),
         missing_inline_rule_anchor=[x["id"] for x in items if not x["rule_anchor"]],
@@ -71,6 +73,28 @@ def practice_forms(items):
     assert all(len(f)==50 for f in forms)
     assert len({x["id"] for f in forms for x in f})==250
     return forms
+def full_bank_forms(items):
+    """Twenty disjoint, module-stratified study forms, covering the canonical bank.
+    Order is deterministic by ID and seed; content edits do not move question IDs.
+    These forms overlap the five legacy practice forms and are not unseen mocks.
+    """
+    expected={f"OCP25-J{i:02}-{j:03}" for i,n in enumerate(TARGETS,1) for j in range(1,n+1)}
+    if len(items)!=len(expected) or {q["id"] for q in items}!=expected:
+        raise ValueError("Full bank mode requires all canonical IDs")
+    rng=random.Random(8312502);forms=[[] for _ in range(20)];offset=0
+    for i,n in enumerate(TARGETS,1):
+        module=f"J{i:02}"
+        pool=sorted((q for q in items if q["module"]==module),key=lambda q:q["id"])
+        if len(pool)!=n or any(not q["id"].startswith("OCP25-"+module+"-") for q in pool):
+            raise ValueError("Full bank module inventory: "+module)
+        rng.shuffle(pool)
+        for j,q in enumerate(pool):forms[(offset+j)%20].append(q)
+        offset=(offset+len(pool))%20
+    for form in forms:rng.shuffle(form)
+    if any(len(f)!=50 for f in forms) or {q["id"] for f in forms for q in f}!=expected:
+        raise ValueError("Full bank partition")
+    return forms
+
 if __name__=="__main__":
     items,cases=load_bank()
     print(json.dumps(audit(items,cases),ensure_ascii=False,indent=2))

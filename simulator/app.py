@@ -7,9 +7,10 @@ from html import escape
 import secrets
 import time
 from pathlib import Path
-from bank import load_bank,practice_forms
-from engine import Store,score,review_summary,review_rows,REVIEW_FILTERS,StaleAttempt
-from learning import Learning,CATEGORIES
+from bank import load_bank,practice_forms,full_bank_forms,TARGETS
+from engine import Store,score,review_summary,review_rows,REVIEW_FILTERS,StaleAttempt,form_label,LEGACY_FORM_COUNT
+from learning import Learning,CATEGORIES,revision
+from coverage_stats import bank_coverage
 from datetime import datetime
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
@@ -78,11 +79,37 @@ def prompt_html(text):
     return "".join(out)
 def hidden(k,v):return f'<input type="hidden" name="{h(k)}" value="{h(v)}">'
 def csrf(token):return hidden("csrf",token)
-def home(store,token,learning=None,items=()):
+def coverage_html(c):
+    body=f'<section><h2>Current bank coverage</h2><p>Assigned: {c["assigned"]}/{c["total"]} · Finalized: {c["finalized"]}/{c["total"]} · Answered: {c["answered"]}/{c["total"]} · Correct at least once: {c["correct"]}/{c["total"]} · Correct and sure at least once: {c["confident"]}/{c["total"]}</p>'
+    body+='<p class="muted">Counts are unique current question revisions across modes. Active selections do not count as answered until finalization. Correct once and self-reported confidence do not establish mastery.</p><div class="table-scroll"><table><tr><th>Module</th><th>Assigned</th><th>Answered</th><th>Correct once</th><th>Correct &amp; sure</th></tr>'
+    for m,g in sorted(c["modules"].items()):
+        body+=f'<tr><td>{h(m)}</td><td>{g["assigned"]}/{g["total"]}</td><td>{g["answered"]}/{g["total"]}</td><td>{g["correct"]}/{g["total"]}</td><td>{g["confident"]}/{g["total"]}</td></tr>'
+    return body+'</table></div></section>'
+
+def home(store,token,learning=None,items=(),full_forms=()):
+    history=store.history()
     body='<h1>OCP Java 25 — Exam Simulator</h1><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
     for i in range(1,6):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
+    if full_forms:
+        body+='<section><h2>Full bank marathon</h2><p>20 disjoint study forms × 50 questions = all 1,000 questions. Each form has 120 minutes. The five legacy forms overlap this bank; none are independent mock exams.</p><div class="table-scroll"><table><tr><th>Form</th><th>Current content status</th><th>Action</th></tr>'
+        for j,form in enumerate(full_forms,LEGACY_FORM_COUNT+1):
+            attempts=[a for a in history if a["form"]==j]
+            active=next((a for a in attempts if a["finished"] is None),None)
+            current=[(q["id"],revision(q)) for q in form]
+            finished=next((a for a in attempts if a["finished"] is not None and [(q["id"],revision(q)) for q in a["questions"]]==current),None)
+            if active is not None:
+                old=[(q["id"],revision(q)) for q in active["questions"]]!=current
+                status="In progress — previous content" if old else "In progress"
+                action=f'<a class="btn" href="/attempt/{active["id"]}">Resume</a>'
+            else:
+                status=f'Completed — {score(finished)["correct"]}/50' if finished else "Updated — not completed" if attempts else "Not started"
+                action=f'<form method="post" action="/start">{csrf(token)}{hidden("form",j)}<button>{"Retake" if finished else "Start"}</button></form>'
+            body+=f'<tr><td>{h(form_label(j))}</td><td>{h(status)}</td><td>{action}</td></tr>'
+        body+='</table></div></section>'
+    if items:
+        body+=coverage_html(bank_coverage(items,history))
     if learning is not None:
         d=learning.dashboard(items)
         body+=f'<section><h2>Adaptive learning</h2><p>Due: {d["due"]} · Scheduled: {d["scheduled"]} · Review cycle completed: {d["mastered"]}</p>'
@@ -90,9 +117,9 @@ def home(store,token,learning=None,items=()):
             body+=f'<form method="post" action="/adaptive" style="display:inline-block;margin:5px">{csrf(token)}{hidden("size",n)}<button>Adaptive {n} questions</button></form>'
         body+='<p><a href="/learning">Learning analytics & error journal</a></p></section>'
     body+='<section><h2>Attempt history</h2>'
-    for a in store.history():
+    for a in history:
         url=f'/attempt/{a["id"]}'
-        name=f'Form {a["form"]}' if a["form"] else "Adaptive"
+        name=form_label(a["form"])
         total=len(a["questions"])
         if a["finished"] is None:
             status=review_summary(a)
@@ -144,7 +171,7 @@ def revision_field(a):
 
 def question(a,index,token,now):
     q=a["questions"][index];selected=a["answers"].get(str(index),[])
-    total=len(a["questions"]);name=f'Form {a["form"]}' if a["form"] else "Adaptive"
+    total=len(a["questions"]);name=form_label(a["form"])
     url=f'/attempt/{a["id"]}';count=len(q["correct"])
     body=exam_header(a,f'{name} — Question {index+1}/{total}',now)
     body+=f'<form id="exam-form" data-answer-count="{count}" method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("index",index)}<div class="workspace"><section aria-label="Current question">'
@@ -236,6 +263,7 @@ def learning_page(learning,items):
 
 def make_server(store,forms,port=8765,items=None):
     items=items if items is not None else [q for form in forms for q in form]
+    full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     learning=Learning(store)
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
@@ -253,7 +281,7 @@ def make_server(store,forms,port=8765,items=None):
             if not self.allowed():return self.send_html(page("Forbidden","Forbidden"),403)
             u=urlparse(self.path)
             try:
-                if u.path=="/":return self.send_html(home(store,token,learning,items))
+                if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms))
                 if u.path=="/learning":return self.send_html(learning_page(learning,items))
                 if not u.path.startswith("/attempt/"):raise KeyError(u.path)
                 a=store.get(u.path.split("/")[-1])
@@ -282,8 +310,9 @@ def make_server(store,forms,port=8765,items=None):
                     return self.redirect("/attempt/"+id)
                 if self.path=="/start":
                     i=int(f["form"][0])
-                    if not 1<=i<=5:raise ValueError("Form")
-                    return self.redirect("/attempt/"+store.start(i,forms[i-1]))
+                    available=list(forms)+full_forms
+                    if not 1<=i<=len(available):raise ValueError("Form")
+                    return self.redirect("/attempt/"+store.start_fixed(i,available[i-1]))
                 if not self.path.startswith("/attempt/"):raise KeyError("Path")
                 id=self.path.split("/")[-1];a=store.get(id)
                 if a["finished"] is not None:return self.redirect("/attempt/"+id)
