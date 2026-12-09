@@ -1,0 +1,3 @@
+# J03 editorial review
+
+90/90 author-reviewed; baseline bce78181708d17416ec91cbf3d4acefb65127613. Original keys, stems, source and 101 qualification cases preserved. Structural comparison PASS. 19 distractors changed; 8 multi-select. All bilingual explanations rewritten with individual rationale and JLS 25 references. Difficulty {"L1":4,"L2":31,"L3":41,"L4":14}. Q071–090 address early construction context, including explicit versus implicit super, own fields without declaration initializers, blank finals, forbidden reads and nested invocations. Java 21 comparisons use javac25 --release 21 where specified in the existing manifest, not a separate Java 21 toolchain. Independent review and exact-SHA successor CI pending. No official objective completeness claim.

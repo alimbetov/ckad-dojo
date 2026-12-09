@@ -98,7 +98,7 @@ class Test {
 - A. `Compilation fails`
 - B. `4`
 - C. `0`
-- D. `NullPointerException`
+- D. `The static method implicitly reads x from a new A instance`
 
 ---
 
@@ -178,7 +178,7 @@ class Test {
 
 - A. `1`
 - B. `2`
-- C. `Ambiguous runtime call`
+- C. `The return type is used to choose the overload at runtime`
 - D. `Compilation fails`
 
 ---
@@ -197,7 +197,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `The two overloads differ because varargs is not an array type`
 - C. `ArrayIndexOutOfBoundsException`
 - D. `NullPointerException`
 
@@ -277,7 +277,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The constructor is valid because the only call passes true`
 - B. `1`
 - C. `0`
 - D. `Compilation fails`
@@ -627,7 +627,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `A default no-argument constructor is still generated`
 - C. `0`
 - D. `IllegalArgumentException`
 
@@ -691,7 +691,7 @@ class Test {
 - A. `0`
 - B. `IllegalArgumentException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The implicit superclass constructor call is omitted`
 
 ---
 
@@ -751,7 +751,7 @@ class Test {
 
 - A. `Compilation fails`
 - B. `StackOverflowError`
-- C. `No output`
+- C. `The cycle is allowed because the constructors are overloaded`
 - D. `1`
 
 ---
@@ -771,7 +771,7 @@ class Test {
 
 - A. `IllegalStateException`
 - B. `Compilation fails`
-- C. `No output`
+- C. `Java 25 permits both this() and super() in one constructor body`
 - D. `1`
 
 ---
@@ -1131,7 +1131,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `The explicit assignment replaces the implicit component assignment`
 - B. `IllegalStateException`
 - C. `Compilation fails`
 - D. `2`
@@ -1194,7 +1194,7 @@ class Test {
 - A. `IllegalStateException`
 - B. `Compilation fails`
 - C. `0`
-- D. `No output`
+- D. `The canonical constructor is called implicitly with x=0`
 
 ---
 
@@ -1211,7 +1211,7 @@ class Test {
 }
 ```
 
-- A. `No output`
+- A. `Additional instance fields are permitted if initialized inline`
 - B. `Compilation fails`
 - C. `1`
 - D. `2`
@@ -1562,7 +1562,7 @@ class Test {
 - A. `1`
 - B. `2`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The early write is legal because x is not final`
 
 ---
 
@@ -1581,7 +1581,7 @@ class Test {
 ```
 
 - A. `0`
-- B. `No output`
+- B. `The read is allowed because x has a default value`
 - C. `NullPointerException`
 - D. `Compilation fails`
 
@@ -1602,7 +1602,7 @@ class Test {
 ```
 
 - A. `Compilation fails`
-- B. `No output`
+- B. `Both assignments are allowed because x was assigned first`
 - C. `2`
 - D. `3`
 
@@ -1625,7 +1625,7 @@ class Test {
 - A. `Compilation fails`
 - B. `2`
 - C. `0`
-- D. `No output`
+- D. `Compound assignment is permitted because x belongs to B`
 
 ---
 
@@ -1645,7 +1645,7 @@ class Test {
 
 - A. `2`
 - B. `Compilation fails`
-- C. `No output`
+- C. `An inherited field is eligible if it has no initializer`
 - D. `0`
 
 ---
@@ -1667,7 +1667,7 @@ class Test {
 - A. `NullPointerException`
 - B. `StackOverflowError`
 - C. `Compilation fails`
-- D. `No output`
+- D. `The early method call is permitted because f has an empty body`
 
 ---
 
@@ -1773,7 +1773,7 @@ class Test {
 - A. `IllegalStateException`
 - B. `StackOverflowError`
 - C. `Compilation fails`
-- D. `No output`
+- D. `A constant true condition permits a nested super() call`
 
 ---
 
@@ -1794,7 +1794,7 @@ class Test {
 - A. `IllegalStateException`
 - B. `NullPointerException`
 - C. `Compilation fails`
-- D. `No output`
+- D. `A bare return is legal anywhere in a constructor`
 
 ---
 

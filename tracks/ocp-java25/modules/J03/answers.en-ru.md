@@ -73,10 +73,10 @@ Parameter x shadows the field. x++ changes 8 to 9; this.x explicitly reads field
 **Topic:** Classes, Fields, Methods · **Difficulty:** L2 · **JLS:** 6.5.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1)
 
 ### Explanation (English)
-A static method has no implicit current A instance; unqualified instance field x is illegal. B assumes an object exists; C uses a default instead of a source error; D predicts runtime dereference. Use an explicit A receiver or a nonstatic method.
+A static method has no implicit current A instance; unqualified instance field x is illegal. B assumes an object exists; C uses a default instead of a source error; D invents implicit object creation. Use an explicit A receiver or a nonstatic method.
 
 ### Пояснение (Русский)
-Static-метод не имеет неявного экземпляра A; неквалифицированное instance-поле x недопустимо. B предполагает наличие объекта; C подставляет default вместо ошибки исходника; D предсказывает runtime. Нужен явный receiver A или нестатический метод.
+Static-метод не имеет неявного экземпляра A; неквалифицированное instance-поле x недопустимо. B предполагает наличие объекта; C подставляет default вместо ошибки исходника; D придумывает неявное создание объекта. Нужен явный receiver A или нестатический метод.
 
 **Verification expectation:** Compilation failure.
 
@@ -137,10 +137,10 @@ x — instance field; a.x требует ненулевого объекта. a=
 **Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2)
 
 ### Explanation (English)
-Return type is not part of the method signature used for overloading. Both declarations have signature f(), so compilation fails before invocation. A,B assume a return type selects a method; C postpones the declaration conflict to runtime.
+Return type is not part of the method signature used for overloading. Both declarations have signature f(), so compilation fails before invocation. A,B assume a return type selects a method; C incorrectly uses runtime return-type overload selection.
 
 ### Пояснение (Русский)
-Тип результата не входит в сигнатуру для перегрузки. Оба объявления имеют f(), поэтому ошибка компиляции до вызова. A,B предполагают выбор по return type; C переносит конфликт объявлений на runtime.
+Тип результата не входит в сигнатуру для перегрузки. Оба объявления имеют f(), поэтому ошибка компиляции до вызова. A,B предполагают выбор по return type; C ошибочно предполагает runtime-выбор по return type.
 
 **Verification expectation:** Compilation failure.
 
@@ -153,10 +153,10 @@ Return type is not part of the method signature used for overloading. Both decla
 **Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 8.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1)
 
 ### Explanation (English)
-A variable-arity int... parameter has declared array type int[]. Both methods have the same signature f(int[]). A correct; B assumes distinct overloads; C,D predict runtime errors despite invalid declarations.
+A variable-arity int... parameter has declared array type int[]. Both methods have the same signature f(int[]). A correct; B incorrectly treats varargs as a distinct parameter type; C,D predict runtime errors despite invalid declarations.
 
 ### Пояснение (Русский)
-Параметр int... имеет объявленный тип int[]. Оба метода имеют сигнатуру f(int[]). A верно; B предполагает разные перегрузки; C,D предсказывают runtime при недопустимых объявлениях.
+Параметр int... имеет объявленный тип int[]. Оба метода имеют сигнатуру f(int[]). A верно; B ошибочно считает varargs отдельным типом параметра; C,D предсказывают runtime при недопустимых объявлениях.
 
 **Verification expectation:** Compilation failure.
 
@@ -217,7 +217,7 @@ final запрещает переназначать b, не менять объ�
 **Topic:** Classes, Fields, Methods · **Difficulty:** L3 · **JLS:** 16.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9)
 
 ### Explanation (English)
-A blank final instance field must be definitely assigned when every constructor completes normally. The false branch leaves n unassigned, even if this call passes true. D correct; A,B assume call-site argument repairs the constructor; C assumes default assignment satisfies the blank-final rule.
+A blank final instance field must be definitely assigned when every constructor completes normally. The false branch leaves n unassigned, even if this call passes true. D correct; A,B assume the call-site argument repairs the constructor; C assumes default assignment satisfies the blank-final rule.
 
 ### Пояснение (Русский)
 Blank final поле должно быть definitely assigned при любом нормальном завершении конструктора. Ветка false оставляет n неназначенным, даже если вызов передаёт true. D верно; A,B считают аргумент исправлением конструктора; C считает default достаточным для blank final.
@@ -585,10 +585,10 @@ this(2) сначала вызывает A(int), вывод 2. После воз�
 **Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7.1)
 
 ### Explanation (English)
-The constructor chain cycles A()→A(int)→A(). Direct or indirect recursive alternate constructor invocation is a compile-time error. A correct; B predicts stack overflow instead; C,D assume execution occurs.
+The constructor chain cycles A()→A(int)→A(). Direct or indirect recursive alternate constructor invocation is a compile-time error. A correct; B predicts stack overflow instead; C wrongly treats overloading as an exception to cycle detection; D assumes execution.
 
 ### Пояснение (Русский)
-Цепочка зациклена A()→A(int)→A(). Прямое или косвенное рекурсивное this-вызов конструктора запрещён при компиляции. A верно; B предсказывает stack overflow; C,D предполагают выполнение.
+Цепочка зациклена A()→A(int)→A(). Прямое или косвенное рекурсивное this-вызов конструктора запрещён при компиляции. A верно; B предсказывает stack overflow; C считает перегрузку исключением из запрета цикла; D предполагает выполнение.
 
 **Verification expectation:** Compilation failure.
 
@@ -889,10 +889,10 @@ In a compact canonical constructor x denotes the implicit parameter. Math.abs ch
 **Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.10.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2)
 
 ### Explanation (English)
-A compact constructor may normalize parameters but must not explicitly assign component fields. this.x=x is a source error; implicit assignments occur at normal completion. A,D assume execution; B postpones rejection to runtime. A normal explicit canonical constructor can assign this.x.
+A compact constructor may normalize parameters but must not explicitly assign component fields. this.x=x is a source error; implicit assignments occur at normal completion. A assumes explicit assignment replaces implicit assignment; D assumes execution; B postpones rejection to runtime. A normal explicit canonical constructor can assign this.x.
 
 ### Пояснение (Русский)
-Compact constructor может нормализовать параметры, но не может явно присваивать component fields. this.x=x — ошибка исходника; неявные записи при нормальном завершении. A,D предполагают выполнение; B переносит отказ на runtime. Обычный explicit canonical constructor может присвоить this.x.
+Compact constructor может нормализовать параметры, но не может явно присваивать component fields. this.x=x — ошибка исходника; неявные записи при нормальном завершении. A предполагает замену неявной записи явной; D предполагает выполнение; B переносит отказ на runtime. Обычный explicit canonical constructor может присвоить this.x.
 
 **Verification expectation:** Compilation failure.
 
@@ -937,10 +937,10 @@ Noncanonical no-arg constructor делегирует this(3) в canonical constr
 **Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.10.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4)
 
 ### Explanation (English)
-Every noncanonical record constructor must contain an alternate constructor invocation. R() lacks this(...), so compilation fails. A predicts runtime; C assumes default initialization; D assumes normal completion. Java 25 allows a prologue but still requires delegation.
+Every noncanonical record constructor must contain an alternate constructor invocation. R() lacks this(...), so compilation fails. A predicts runtime; C assumes default initialization; D invents implicit canonical delegation. Java 25 allows a prologue but still requires delegation.
 
 ### Пояснение (Русский)
-Каждый noncanonical record constructor должен содержать alternate constructor invocation. У R() нет this(...), ошибка компиляции. A предсказывает runtime; C предполагает default; D предполагает нормальное завершение. Java 25 разрешает prologue, но делегирование обязательно.
+Каждый noncanonical record constructor должен содержать alternate constructor invocation. У R() нет this(...), ошибка компиляции. A предсказывает runtime; C предполагает default; D придумывает неявное canonical delegation. Java 25 разрешает prologue, но делегирование обязательно.
 
 **Verification expectation:** Compilation failure.
 
@@ -953,10 +953,10 @@ Every noncanonical record constructor must contain an alternate constructor invo
 **Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.2)
 
 ### Explanation (English)
-A record body cannot declare additional instance fields; its instance state is represented by components. int y=1 violates this constraint. B correct; A,C,D assume the declaration is accepted. A static field would be legal.
+A record body cannot declare additional instance fields; its instance state is represented by components. int y=1 violates this constraint. B correct; A invents an initializer exception; C,D assume execution. A static field would be legal.
 
 ### Пояснение (Русский)
-Тело record не может объявлять дополнительные instance fields; состояние экземпляра представлено компонентами. int y=1 нарушает правило. B верно; A,C,D предполагают допустимость объявления. Static field допустим.
+Тело record не может объявлять дополнительные instance fields; состояние экземпляра представлено компонентами. int y=1 нарушает правило. B верно; A придумывает исключение для initializer; C,D предполагают выполнение. Static field допустим.
 
 **Verification expectation:** Compilation failure.
 
@@ -1225,10 +1225,10 @@ Blank final поле B можно присвоить через this.x=n в earl
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Early assignment is limited to own instance fields without a declaration initializer. x already declares =1, so x=2 before super is forbidden. C correct; A,B assume the write executes and argue about overwrite; D assumes normal completion. Removing =1 would permit the simple early assignment in Java 25.
+Early assignment is limited to own instance fields without a declaration initializer. x already declares =1, so x=2 before super is forbidden. C correct; A,B assume the write executes and argue about overwrite; D ignores the declaration initializer restriction. Removing =1 would permit the simple early assignment in Java 25.
 
 ### Пояснение (Русский)
-Ранняя запись ограничена собственными instance fields без declaration initializer. У x объявлено =1, x=2 до super запрещено. C верно; A,B предполагают выполнение и спорят о перезаписи; D предполагает успех. Удаление =1 разрешило бы простую раннюю запись в Java 25.
+Ранняя запись ограничена собственными instance fields без declaration initializer. У x объявлено =1, x=2 до super запрещено. C верно; A,B предполагают выполнение и спорят о перезаписи; D игнорирует ограничение declaration initializer. Удаление =1 разрешило бы простую раннюю запись в Java 25.
 
 **Verification expectation:** Compilation failure.
 
@@ -1241,10 +1241,10 @@ Early assignment is limited to own instance fields without a declaration initial
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 6.5.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1)
 
 ### Explanation (English)
-The prologue may assign an eligible field but may not read the current object's instance field. print(x) reads x, so compilation fails even though default 0 exists. A assumes default can be read; B assumes the call is skipped; C predicts runtime. The restriction is on the source access.
+The prologue may assign an eligible field but may not read the current object's instance field. print(x) reads x, so compilation fails even though default 0 exists. A assumes default can be read; B confuses default initialization with permission to read; C predicts runtime. The restriction is on the source access.
 
 ### Пояснение (Русский)
-Prologue может присваивать допустимое поле, но не читать instance field текущего объекта. print(x) читает x, ошибка компиляции несмотря на default 0. A считает default доступным; B предполагает пропуск вызова; C предсказывает runtime. Ограничение касается доступа в исходнике.
+Prologue может присваивать допустимое поле, но не читать instance field текущего объекта. print(x) читает x, ошибка компиляции несмотря на default 0. A считает default доступным; B путает default initialization с разрешением чтения; C предсказывает runtime. Ограничение касается доступа в исходнике.
 
 **Verification expectation:** Compilation failure.
 
@@ -1257,10 +1257,10 @@ Prologue может присваивать допустимое поле, но �
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 15.14.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2)
 
 ### Explanation (English)
-x=2 is a permitted simple early assignment, but x++ reads the old field value as well as writing a new one. Early reading is forbidden. A correct; B,C,D assume valid execution. Definite assignment does not relax the early-context restriction.
+x=2 is a permitted simple early assignment, but x++ reads the old field value as well as writing a new one. Early reading is forbidden. A correct; B confuses definite assignment with early access permission; C,D assume execution. Definite assignment does not relax the early-context restriction.
 
 ### Пояснение (Русский)
-x=2 — допустимая простая ранняя запись, но x++ читает старое значение и записывает новое. Раннее чтение запрещено. A верно; B,C,D предполагают выполнение. Definite assignment не ослабляет ограничение early context.
+x=2 — допустимая простая ранняя запись, но x++ читает старое значение и записывает новое. Раннее чтение запрещено. A верно; B путает definite assignment с разрешением раннего доступа; C,D предполагают выполнение. Definite assignment не ослабляет ограничение early context.
 
 **Verification expectation:** Compilation failure.
 
@@ -1273,10 +1273,10 @@ x=2 — допустимая простая ранняя запись, но x++ 
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 15.26.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2)
 
 ### Explanation (English)
-Compound assignment x+=2 requires reading x and then storing a result. The early context allows only the eligible simple assignment, not read-modify-write. A correct; B,C,D assume runtime behavior for invalid source. x=2 would be legal.
+Compound assignment x+=2 requires reading x and then storing a result. The early context allows only the eligible simple assignment, not read-modify-write. A correct; B,C assume execution; D ignores the read performed by compound assignment. x=2 would be legal.
 
 ### Пояснение (Русский)
-Compound assignment x+=2 требует чтения x и записи результата. Early context разрешает допустимую простую запись, не read-modify-write. A верно; B,C,D предполагают runtime недопустимого исходника. x=2 допустимо.
+Compound assignment x+=2 требует чтения x и записи результата. Early context разрешает допустимую простую запись, не read-modify-write. A верно; B,C предполагают выполнение; D игнорирует чтение при compound assignment. x=2 допустимо.
 
 **Verification expectation:** Compilation failure.
 
@@ -1289,10 +1289,10 @@ Compound assignment x+=2 требует чтения x и записи резу�
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 6.5.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1)
 
 ### Explanation (English)
-The field x is declared in superclass A, not B. The early-write exception covers fields declared in the class under construction whose constructor contains the prologue, not inherited fields. B correct; A,C,D assume the write executes. Move it after super().
+The field x is declared in superclass A, not B. The early-write exception covers fields declared in the class under construction whose constructor contains the prologue, not inherited fields. B correct; A,D assume the write executes; C ignores the declaring-class restriction. Move it after super().
 
 ### Пояснение (Русский)
-Поле x объявлено в A, не B. Исключение для ранней записи касается полей, объявленных в классе конструктора с prologue, не inherited fields. B верно; A,C,D предполагают выполнение записи. Перенесите её после super().
+Поле x объявлено в A, не B. Исключение для ранней записи касается полей, объявленных в классе конструктора с prologue, не inherited fields. B верно; A,D предполагают выполнение записи; C игнорирует ограничение declaring class. Перенесите её после super().
 
 **Verification expectation:** Compilation failure.
 
@@ -1385,10 +1385,10 @@ Passing this to print would expose the current object from the early constructio
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-An explicit constructor invocation is a special top-level part of the constructor body, not an arbitrary statement that can be nested in if. Java 25 permits statements before it, not conditional placement inside a nested statement. C correct; A,B,D assume runtime.
+An explicit constructor invocation is a special top-level part of the constructor body, not an arbitrary statement that can be nested in if. Java 25 permits statements before it, not conditional placement inside a nested statement. C correct; A,B assume runtime; D incorrectly treats constant conditions as a grammar exception.
 
 ### Пояснение (Русский)
-Explicit constructor invocation — особая часть тела верхнего уровня, не произвольный statement внутри if. Java 25 разрешает statements до вызова, не условное размещение во вложенном statement. C верно; A,B,D предполагают runtime.
+Explicit constructor invocation — особая часть тела верхнего уровня, не произвольный statement внутри if. Java 25 разрешает statements до вызова, не условное размещение во вложенном statement. C верно; A,B предполагают runtime; D считает constant condition исключением грамматики.
 
 **Verification expectation:** Compilation failure.
 
@@ -1401,10 +1401,10 @@ Explicit constructor invocation — особая часть тела верхн�
 **Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 14.17 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17)
 
 ### Explanation (English)
-A return statement targeting the constructor is forbidden in its early construction context. Unlike throwing, it would attempt normal completion without the required constructor invocation. C correct; A,B,D predict runtime; bare return after super is legal subject to definite assignment.
+A return statement targeting the constructor is forbidden in its early construction context. Unlike throwing, it would attempt normal completion without the required constructor invocation. C correct; A,B predict runtime; D ignores the early-context return restriction; bare return after super is legal subject to definite assignment.
 
 ### Пояснение (Русский)
-Return, завершающий конструктор, запрещён в early construction context. В отличие от throw он пытался бы нормально завершить без обязательного вызова конструктора. C верно; A,B,D предсказывают runtime; bare return после super допустим с учётом definite assignment.
+Return, завершающий конструктор, запрещён в early construction context. В отличие от throw он пытался бы нормально завершить без обязательного вызова конструктора. C верно; A,B предсказывают runtime; D игнорирует запрет return в early context; bare return после super допустим с учётом definite assignment.
 
 **Verification expectation:** Compilation failure.
 
