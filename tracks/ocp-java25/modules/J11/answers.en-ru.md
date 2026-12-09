@@ -90,49 +90,61 @@ Every named module implicitly requires java.base unless explicitly declared. Str
 
 ## OCP25-J11-005
 
-**Correct answer: A — Output: 7**
+**Correct answer: A — Output: 9**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
+**Topic:** Transitive readability with qualified export · **Difficulty:** L5 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-An explicit plain requires java.base is legal; it is redundant with the implicit dependency. app also requires lib and lib exports p, so the output is 7. B mistakes redundancy for duplication; C ignores the resolvable graph; D ignores f's return.
+app reads mid and transitively lib; the qualified export permits app, and q is exported. Both calls succeed.
+
+Distractors in order (B = `Compilation fails`; C = `Module resolution fails`; D = `Output: 7`): Ignores transitive readability or export; invents missing modules; omits Marker.
 
 ### Пояснение (Русский)
-Явный обычный requires java.base допустим, он избыточен относительно неявной зависимости. app также требует lib, lib экспортирует p, вывод 7. B путает избыточность с дублем; C игнорирует разрешимый граф; D игнорирует return f.
+app читает mid и через requires transitive — lib. Qualified exports разрешает p именно app, q экспортирован. Сумма 7+2.
 
-**Verification expectation:** javac: zero exit; java: stdout "7".
+Правильный ответ — A. Неверные варианты по порядку (B = `Compilation fails`; C = `Module resolution fails`; D = `Output: 7`): Игнорирует транзитивное чтение или экспорт; придумывает отсутствующий модуль; пропускает Marker.
+
+**Verification expectation:** Output: 9. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-006
 
-**Correct answer: D — Compilation fails**
+**Correct answer: B — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
+**Topic:** Readability is not accessibility · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-app repeats requires lib in its descriptor. A module name may not occur in multiple requires directives. D is the compile-time failure; A and B assume the invalid descriptor compiles; C treats module-source-path as classpath. Remove one directive.
+app reads lib transitively, but p is exported only to mid. Readability cannot override a qualified export.
+
+Distractors in order (A = `Output: 7`; C = `Module resolution fails at launch`; D = `Output: 0`): Ignores export; defers compile-time access check; changes method result.
 
 ### Пояснение (Русский)
-app повторяет requires lib в descriptor. Имя модуля нельзя указывать в нескольких requires. D — ошибка компиляции; A и B предполагают успешную компиляцию недопустимого descriptor; C трактует module-source-path как classpath. Удалите дубль.
+app транзитивно читает lib, но пакет p экспортирован только mid. Readability не отменяет ограничение qualified exports.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — B. Неверные варианты по порядку (A = `Output: 7`; C = `Module resolution fails at launch`; D = `Output: 0`): Игнорирует экспорт; переносит проверку доступа на запуск; меняет результат метода.
+
+**Verification expectation:** Compilation fails. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-007
 
-**Correct answer: C — Compilation fails**
+**Correct answer: C — Output: 7**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
+**Topic:** Non-transitive requires and add-reads · **Difficulty:** L5 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-lib contains duplicate exports p directives. The compiler rejects repeated exports of the same package. C is correct; A and D defer or ignore this source-level restriction; B assumes the descriptor is not compiled. One exports p is sufficient.
+lib is resolved through mid. Explicit add-reads at both compile and run time grants app readability, and p is exported.
+
+Distractors in order (A = `Compilation fails`; B = `Launch fails for unreadable lib`; D = `Output: 0`): Ignores compile-time flag; ignores runtime flag; changes returned value.
 
 ### Пояснение (Русский)
-lib содержит повторные exports p. Компилятор отклоняет повторный экспорт одного пакета. C верно; A и D откладывают или игнорируют ограничение исходника; B считает descriptor некомпилируемым как часть проекта. Достаточно одного exports p.
+lib разрешён как зависимость mid. add-reads на этапе компиляции и запуска добавляет чтение app→lib. p экспортирован, вызов доступен.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — C. Неверные варианты по порядку (A = `Compilation fails`; B = `Launch fails for unreadable lib`; D = `Output: 0`): Игнорирует флаг javac; игнорирует флаг java; меняет возвращаемое значение.
+
+**Verification expectation:** Output: 7. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
@@ -154,97 +166,121 @@ lib требует app, app требует lib — цикл requires. javac от
 
 ## OCP25-J11-009
 
-**Correct answer: A — Compilation fails**
+**Correct answer: D — Output: 9**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
+**Topic:** Opens allows deep reflection without ordinary export · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-lib requires itself, an invalid self-dependency. A is correct; B and C assume the descriptor is valid until runtime; D ignores the named-module compilation. No requires directive is needed for access within the same module.
+The code has no direct reference to p.Api. Qualified opens permits deep reflection by app, including private static fields.
+
+Distractors in order (A = `Compilation fails`; B = `InaccessibleObjectException`; C = `Output: 7`): Requires ordinary export for Class.forName; ignores opens; reads the wrong member.
 
 ### Пояснение (Русский)
-lib требует сам себя — недопустимая самозависимость. A верно; B,C считают descriptor допустимым до runtime; D игнорирует компиляцию named module. Для доступа внутри собственного модуля requires не нужен.
+Код не использует тип p.Api напрямую, а загружает его по имени. opens p to app позволяет глубокую рефлексию и доступ к private static полю.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — D. Неверные варианты по порядку (A = `Compilation fails`; B = `InaccessibleObjectException`; C = `Output: 7`): Требует exports для Class.forName; игнорирует opens; читает другой член.
+
+**Verification expectation:** Output: 9. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-010
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A — Output: 7:X**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.1)
+**Topic:** Exports does not open private members · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-app requires missing, which is not observable in the supplied source path or standard modules. Compilation rejects the missing required dependency. D correct; A,B defer resolution too late; C ignores the descriptor. An unused required dependency still must be observable.
+Export permits public Api.value, but not deep reflection into private fields. setAccessible throws InaccessibleObjectException, caught here.
+
+Distractors in order (B = `Output: 7:`; C = `Compilation fails`; D = `Module resolution fails`): Treats export as opens; rejects ordinary public access; invents resolution failure.
 
 ### Пояснение (Русский)
-app требует missing, который отсутствует в доступном source path и стандартных модулях. Компиляция отклоняет отсутствующую обязательную зависимость. D верно; A,B откладывают resolution слишком поздно; C игнорирует descriptor. Даже неиспользуемая requires-зависимость должна быть наблюдаема.
+exports разрешает публичный вызов Api.value, но не глубокую рефлексию private-поля. setAccessible выбрасывает InaccessibleObjectException, catch печатает X.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — A. Неверные варианты по порядку (B = `Output: 7:`; C = `Compilation fails`; D = `Module resolution fails`): Приравнивает exports к opens; запрещает публичный доступ; придумывает ошибку resolution.
+
+**Verification expectation:** Output: 7:X. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-011
 
-**Correct answer: C — Compilation fails**
+**Correct answer: B — Output: false**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
+**Topic:** Compile-time optional module absent at runtime · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-lib exports absent, but no such package is declared in lib. C correct: the export is invalid at compile time, even if app never refers to it. A,D incorrectly postpone or ignore checking; B treats module-info as unused text.
+requires static requires lib at compile time but does not require it at runtime. With only out/app on the module path, lib is absent.
+
+Distractors in order (A = `Output: true`; C = `Compilation fails`; D = `Module resolution fails`): Forces optional module resolution; ignores compile path; treats static as ordinary requires.
 
 ### Пояснение (Русский)
-lib экспортирует absent, но такого пакета в lib нет. C верно: экспорт недопустим при компиляции, даже если app не обращается к нему. A,D откладывают или игнорируют проверку; B считает module-info неиспользуемым текстом.
+requires static требует lib при компиляции, но не при запуске. На module path указан только out/app, поэтому lib отсутствует.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — B. Неверные варианты по порядку (A = `Output: true`; C = `Compilation fails`; D = `Module resolution fails`): Принудительно разрешает optional модуль; игнорирует путь компиляции; считает static обычным requires.
+
+**Verification expectation:** Output: false. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-012
 
-**Correct answer: B — Output: lib**
+**Correct answer: C — Output: true:7**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
+**Topic:** Optional dependency explicitly resolved · **Difficulty:** L5 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-p.Api is defined in lib; calling getModule on its Class object returns that defining module, whose name is lib. A confuses module name with a package name; C ignores valid accessibility; D ignores the provided modules.
+add-modules makes lib a root at runtime. The static requires edge gives readability once lib is resolved; p is exported.
+
+Distractors in order (A = `Output: false:7`; B = `NoClassDefFoundError`; D = `Compilation fails`): Denies resolved module; ignores explicit root; denies compile-time availability.
 
 ### Пояснение (Русский)
-p.Api определён в lib; getModule у Class возвращает определяющий модуль с именем lib. A путает имя модуля с именем пакета; C игнорирует допустимый доступ; D игнорирует предоставленные модули.
+add-modules добавляет lib как корень разрешения. При разрешённом lib requires static обеспечивает чтение; p экспортирован.
 
-**Verification expectation:** javac: zero exit; java: stdout "lib".
+Правильный ответ — C. Неверные варианты по порядку (A = `Output: false:7`; B = `NoClassDefFoundError`; D = `Compilation fails`): Отрицает разрешённый модуль; игнорирует явный корень; отрицает доступность при компиляции.
+
+**Verification expectation:** Output: true:7. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-013
 
-**Correct answer: A — Output: true**
+**Correct answer: D — Module resolution fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
+**Topic:** Runtime mandatory dependency missing · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-Main is compiled under app's descriptor and launched via -m app/a.Main, so its module is named. A true; B,C ignore the valid build and launch; D assumes classpath/unnamed semantics.
+Ordinary requires is mandatory during resolution even when main never references lib. With no lib on the runtime path, launch fails before main.
+
+Distractors in order (A = `Output: start`; B = `Compilation fails`; C = `NoClassDefFoundError after start`): Ignores requires; ignores compile-time availability; defers resolution to class loading.
 
 ### Пояснение (Русский)
-Main скомпилирован под descriptor app и запущен через -m app/a.Main, поэтому модуль named. A верно; B,C игнорируют корректную сборку и запуск; D предполагает classpath/unnamed-семантику.
+Обычный requires обязателен при resolution, даже если main не использует lib. На runtime-пути lib нет: запуск завершается до main.
 
-**Verification expectation:** javac: zero exit; java: stdout "true".
+Правильный ответ — D. Неверные варианты по порядку (A = `Output: start`; B = `Compilation fails`; C = `NoClassDefFoundError after start`): Игнорирует requires; игнорирует доступность при компиляции; переносит resolution на загрузку класса.
+
+**Verification expectation:** Module resolution fails. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-014
 
-**Correct answer: D — Output: true**
+**Correct answer: A — Output: 7**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
+**Topic:** Qualified export overridden for one consumer · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-canRead tests the read edge from the receiver module to the argument. app explicitly requires lib, so it returns true. A,B ignore the valid graph; C assumes the reverse direction or absence of a read edge.
+The explicit add-exports flags grant app ordinary access at compile and runtime; requires supplies readability.
+
+Distractors in order (B = `Compilation fails`; C = `IllegalAccessError`; D = `Output: 0`): Ignores javac flag; ignores java flag; changes literal.
 
 ### Пояснение (Русский)
-canRead проверяет read edge от модуля receiver к аргументу. app явно требует lib, поэтому true. A,B игнорируют корректный граф; C предполагает обратное направление или отсутствие read edge.
+Флаги add-exports предоставляют app обычный доступ при компиляции и запуске. requires даёт readability.
 
-**Verification expectation:** javac: zero exit; java: stdout "true".
+Правильный ответ — A. Неверные варианты по порядку (B = `Compilation fails`; C = `IllegalAccessError`; D = `Output: 0`): Игнорирует флаг javac; игнорирует флаг java; меняет литерал.
+
+**Verification expectation:** Output: 7. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
@@ -330,33 +366,41 @@ Descriptor экспортирует p, не q. Exports действует на �
 
 ## OCP25-J11-019
 
-**Correct answer: C — Output: 7**
+**Correct answer: B — Output: 7**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
+**Topic:** Protected access through subclass receiver across modules · **Difficulty:** L5 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-lib exports both p and q and app requires lib. The public q.Hidden.f is accessible and returns 7. A,D ignore the valid graph/access; B changes the actual return value.
+The package is exported and app reads lib. Cross-package protected access is legal within a subclass through a receiver of that subclass type.
+
+Distractors in order (A = `Compilation fails`; C = `IllegalAccessError`; D = `Output: 0`): Treats protected as package-private; invents runtime denial; uses default field value.
 
 ### Пояснение (Русский)
-lib экспортирует p и q, app требует lib. Public q.Hidden.f доступен и возвращает 7. A,D игнорируют корректный граф и доступ; B меняет фактический return.
+Пакет экспортирован, app читает lib. Из другого пакета protected-поле доступно внутри наследника через receiver типа этого наследника (Main).
 
-**Verification expectation:** javac: zero exit; java: stdout "7".
+Правильный ответ — B. Неверные варианты по порядку (A = `Compilation fails`; C = `IllegalAccessError`; D = `Output: 0`): Считает protected package-private; придумывает runtime-отказ; использует значение по умолчанию.
+
+**Verification expectation:** Output: 7. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-020
 
-**Correct answer: B — Output: app**
+**Correct answer: C — Compilation fails**
 
-**Topic:** JPMS fundamentals · **Difficulty:** L2 · **Reference:** Java SE 25 java.lang.Module (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html)
+**Topic:** Protected receiver restriction despite exported package · **Difficulty:** L5 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-The descriptor belongs to app because Main is defined there. getDescriptor().name() returns app, not the package a. A confuses module name with package name; C,D wrongly reject the valid modular launch.
+Outside p, subclass code cannot access the protected instance field through an arbitrary Base-typed receiver, even if the actual object is Main.
+
+Distractors in order (A = `Output: 7`; B = `IllegalAccessError at launch`; D = `Output: 0`): Uses runtime receiver type; defers compile error to launch; changes initialization.
 
 ### Пояснение (Русский)
-Descriptor принадлежит app, поскольку Main определён там. getDescriptor().name() возвращает app, не пакет a. A путает имя модуля с пакетом; C,D ошибочно отклоняют допустимый запуск.
+Вне пакета p наследник не может читать protected-поле через произвольную ссылку типа Base, даже если runtime-объект Main. Проверка проводится по статическому типу.
 
-**Verification expectation:** javac: zero exit; java: stdout "app".
+Правильный ответ — C. Неверные варианты по порядку (A = `Output: 7`; B = `IllegalAccessError at launch`; D = `Output: 0`): Использует runtime-тип receiver; переносит compile error на запуск; меняет инициализацию.
+
+**Verification expectation:** Compilation fails. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
@@ -442,17 +486,21 @@ open module lib открывает пакеты для reflection, но не э�
 
 ## OCP25-J11-025
 
-**Correct answer: A — Compilation fails**
+**Correct answer: D — Output: true:9**
 
-**Topic:** Exports, opens, transitive and static · **Difficulty:** L2 · **Reference:** JLS 7.7.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.2)
+**Topic:** Open module and absence of exports · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-The open modifier already opens all packages. An explicit opens directive inside an open module is forbidden. A correct; B,C wrongly assume redundant opens is legal; D ignores the descriptor. Explicit exports remain allowed.
+An open module opens all packages for deep reflection; it need not export them. trySetAccessible succeeds and reading the field returns 9.
+
+Distractors in order (A = `Output: false:9`; B = `Compilation fails`; C = `IllegalAccessException`): Denies openness; requires an export for reflective lookup; ignores successful accessibility.
 
 ### Пояснение (Русский)
-Модификатор open уже открывает все пакеты. Явная opens внутри open module запрещена. A верно; B,C считают повторное opens допустимым; D игнорирует descriptor. Явные exports при этом разрешены.
+open module открывает все пакеты для глубокой рефлексии, даже без exports. trySetAccessible успешно включает доступ, затем читается 9.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — D. Неверные варианты по порядку (A = `Output: false:9`; B = `Compilation fails`; C = `IllegalAccessException`): Отрицает opens; требует exports для рефлексивного поиска; игнорирует успешное включение доступа.
+
+**Verification expectation:** Output: true:9. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
@@ -866,49 +914,61 @@ reload очищает кэш loader; следующий findFirst создаёт
 
 ## OCP25-J11-047
 
-**Correct answer: C — Compilation fails**
+**Correct answer: A — Output: P**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L2 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
+**Topic:** Service provider not exported and no direct requires · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-The provides directive names impl.Missing, which is not declared in the supplied provider module. javac cannot resolve the provider type. C correct; A assumes automatic class generation; B,D wrongly postpone the missing source type to runtime.
+app declares uses, provider declares provides and has a public constructor. Service binding can resolve provider; its implementation package need not be exported.
+
+Distractors in order (B = `Compilation fails`; C = `ServiceConfigurationError`; D = `NoSuchElementException`): Requires export of implementation; rejects valid provider; ignores service binding.
 
 ### Пояснение (Русский)
-Provides именует impl.Missing, которого нет в provider-модуле. javac не разрешает тип provider. C верно; A предполагает автоматическую генерацию класса; B,D откладывают отсутствующий тип до runtime.
+app объявляет uses, provider — provides, реализация имеет public-конструктор. Service binding разрешает provider; экспорт impl и прямой requires provider не нужны.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — A. Неверные варианты по порядку (B = `Compilation fails`; C = `ServiceConfigurationError`; D = `NoSuchElementException`): Требует экспорт реализации; отвергает корректный provider; игнорирует service binding.
+
+**Verification expectation:** Output: P. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-048
 
-**Correct answer: B — Compilation fails**
+**Correct answer: B — Output: X**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L2 · **Reference:** JLS 7.7.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.3)
+**Topic:** Named module service use declaration required · **Difficulty:** L4 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-The descriptor repeats uses api.S. Multiple uses directives for the same service are forbidden, so B correct. A,C assume the duplicate is checked only at runtime or accepted; D assumes ServiceLoader normalizes invalid source.
+A named caller module must declare uses for ServiceLoader.load. Resolving the provider explicitly does not substitute for uses; the call throws ServiceConfigurationError.
+
+Distractors in order (A = `No output`; C = `Compilation fails`; D = `Module resolution fails`): Assumes uses optional; treats as compile error; confuses service use with resolution.
 
 ### Пояснение (Русский)
-Descriptor повторяет uses api.S. Несколько uses для одного сервиса запрещены, B верно. A,C предполагают runtime-проверку или принятие дубля; D считает ServiceLoader нормализатором недопустимого исходника.
+Именованный модуль-потребитель должен объявить uses. Даже явное разрешение provider не заменяет uses. ServiceLoader.load выбрасывает ServiceConfigurationError, catch печатает X.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — B. Неверные варианты по порядку (A = `No output`; C = `Compilation fails`; D = `Module resolution fails`): Считает uses необязательным; переносит на компиляцию; путает использование сервиса и resolution.
+
+**Verification expectation:** Output: X. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 
 ## OCP25-J11-049
 
-**Correct answer: A — Compilation fails**
+**Correct answer: C — Output: F**
 
-**Topic:** Services and ServiceLoader · **Difficulty:** L2 · **Reference:** JLS 7.7.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7.4)
+**Topic:** Service provider factory in named module · **Difficulty:** L5 · **Reference:** JLS SE 25 §6.6, §7.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7); ServiceLoader (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html)
 
 ### Explanation (English)
-Two separate provides directives name the same service. The descriptor must use one directive with a comma-separated list of distinct provider classes when multiple providers are needed. A correct; B,D assume duplicate directives are valid; C invents automatic repair.
+In an explicit named module, a provider class may expose a public static no-argument provider method returning the service type. It need not implement S itself or expose a public constructor.
+
+Distractors in order (A = `Compilation fails`; B = `ServiceConfigurationError`; D = `NoSuchElementException`): Requires direct implementation; ignores valid factory; ignores provider discovery.
 
 ### Пояснение (Русский)
-Две отдельные provides именуют один сервис. Для нескольких provider нужна одна директива со списком разных классов через запятую. A верно; B,D считают дубли допустимыми; C придумывает автоматическое исправление.
+В явном named module provider-класс может иметь public static provider() без аргументов, возвращающий тип сервиса. Сам класс не обязан реализовывать S или иметь публичный конструктор.
 
-**Verification expectation:** javac: nonzero exit.
+Правильный ответ — C. Неверные варианты по порядку (A = `Compilation fails`; B = `ServiceConfigurationError`; D = `NoSuchElementException`): Требует прямую реализацию; игнорирует корректную фабрику; игнорирует обнаружение provider.
+
+**Verification expectation:** Output: F. See the exact commands and exit expectations in the qualification manifest.
 
 ---
 

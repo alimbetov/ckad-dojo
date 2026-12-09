@@ -174,49 +174,114 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-005
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
 ```java
-module lib {exports p;}
+module lib {exports p to app;}
 ```
 
 **src/lib/p/Api.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
+```
+
+**src/mid/module-info.java**
+
+```java
+module mid {requires transitive lib; exports q;}
+```
+
+**src/mid/q/Marker.java**
+
+```java
+package q; public class Marker {public static int value(){return 2;}}
 ```
 
 **src/app/module-info.java**
 
 ```java
-module app {requires java.base; requires lib;}
+module app {requires mid;}
 ```
 
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value()+q.Marker.value());}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,lib
+javac --release 25 --module-source-path src -d out -m app,mid,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Output: 7`
+- A. `Output: 9`
 - B. `Compilation fails`
 - C. `Module resolution fails`
-- D. `Output: 0`
+- D. `Output: 7`
 
 ---
 
 ## OCP25-J11-006
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
+
+**src/lib/module-info.java**
+
+```java
+module lib {exports p to mid;}
+```
+
+**src/lib/p/Api.java**
+
+```java
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
+```
+
+**src/mid/module-info.java**
+
+```java
+module mid {requires transitive lib; exports q;}
+```
+
+**src/mid/q/Marker.java**
+
+```java
+package q; public class Marker {public static int value(){return 2;}}
+```
+
+**src/app/module-info.java**
+
+```java
+module app {requires mid;}
+```
+
+**src/app/a/Main.java**
+
+```java
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}
+```
+
+Commands:
+
+```sh
+javac --release 25 --module-source-path src -d out -m app,mid,lib
+```
+
+- A. `Output: 7`
+- B. `Compilation fails`
+- C. `Module resolution fails at launch`
+- D. `Output: 0`
+
+---
+
+## OCP25-J11-007
+
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -227,74 +292,44 @@ module lib {exports p;}
 **src/lib/p/Api.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
+```
+
+**src/mid/module-info.java**
+
+```java
+module mid {requires lib; exports q;}
+```
+
+**src/mid/q/Marker.java**
+
+```java
+package q; public class Marker {public static int value(){return 2;}}
 ```
 
 **src/app/module-info.java**
 
 ```java
-module app {requires lib; requires lib;}
+module app {requires mid;}
 ```
 
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {}}
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
+javac --release 25 --module-source-path src -d out -m app,mid,lib --add-reads app=lib
+java --module-path out --add-reads app=lib -m app/a.Main
 ```
 
-- A. `Compilation succeeds`
-- B. `The code throws at runtime`
-- C. `The module descriptor is ignored`
-- D. `Compilation fails`
-
----
-
-## OCP25-J11-007
-
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
-
-**src/lib/module-info.java**
-
-```java
-module lib {exports p; exports p;}
-```
-
-**src/lib/p/Api.java**
-
-```java
-package p; public class Api {public static int f(){return 7;}}
-```
-
-**src/app/module-info.java**
-
-```java
-module app {requires lib;}
-```
-
-**src/app/a/Main.java**
-
-```java
-package a; public class Main {public static void main(String[] args) throws Exception {}}
-```
-
-Commands (fresh Linux JDK 25 workspace):
-
-```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
-```
-
-- A. `The code throws at runtime`
-- B. `The module descriptor is ignored`
-- C. `Compilation fails`
-- D. `Compilation succeeds`
+- A. `Compilation fails`
+- B. `Launch fails for unreadable lib`
+- C. `Output: 7`
+- D. `Output: 0`
 
 ---
 
@@ -342,18 +377,18 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-009
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
 ```java
-module lib {requires lib; exports p;}
+module lib {opens p to app;}
 ```
 
 **src/lib/p/Api.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
 ```
 
 **src/app/module-info.java**
@@ -365,10 +400,10 @@ module app {requires lib;}
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {}}
+package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName("p.Api");var f=c.getDeclaredField("secret");f.setAccessible(true);System.out.print(f.getInt(null));}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
@@ -376,15 +411,15 @@ java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
-- B. `Compilation succeeds`
-- C. `The code throws at runtime`
-- D. `The module descriptor is ignored`
+- B. `InaccessibleObjectException`
+- C. `Output: 7`
+- D. `Output: 9`
 
 ---
 
 ## OCP25-J11-010
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -395,49 +430,7 @@ module lib {exports p;}
 **src/lib/p/Api.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
-```
-
-**src/app/module-info.java**
-
-```java
-module app {requires missing;}
-```
-
-**src/app/a/Main.java**
-
-```java
-package a; public class Main {public static void main(String[] args) throws Exception {}}
-```
-
-Commands (fresh Linux JDK 25 workspace):
-
-```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
-```
-
-- A. `Compilation succeeds`
-- B. `The code throws at runtime`
-- C. `The module descriptor is ignored`
-- D. `Compilation fails`
-
----
-
-## OCP25-J11-011
-
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
-
-**src/lib/module-info.java**
-
-```java
-module lib {exports absent;}
-```
-
-**src/lib/p/Api.java**
-
-```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
 ```
 
 **src/app/module-info.java**
@@ -449,68 +442,26 @@ module app {requires lib;}
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {}}
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value()+":");try{var f=p.Api.class.getDeclaredField("secret");f.setAccessible(true);}catch(java.lang.reflect.InaccessibleObjectException e){System.out.print("X");}}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `The code throws at runtime`
-- B. `The module descriptor is ignored`
-- C. `Compilation fails`
-- D. `Compilation succeeds`
-
----
-
-## OCP25-J11-012
-
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
-
-**src/lib/module-info.java**
-
-```java
-module lib {exports p;}
-```
-
-**src/lib/p/Api.java**
-
-```java
-package p; public class Api {public static int f(){return 7;}}
-```
-
-**src/app/module-info.java**
-
-```java
-module app {requires lib;}
-```
-
-**src/app/a/Main.java**
-
-```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.class.getModule().getName());}}
-```
-
-Commands (fresh Linux JDK 25 workspace):
-
-```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
-```
-
-- A. `Output: p`
-- B. `Output: lib`
+- A. `Output: 7:X`
+- B. `Output: 7:`
 - C. `Compilation fails`
 - D. `Module resolution fails`
 
 ---
 
-## OCP25-J11-013
+## OCP25-J11-011
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -521,7 +472,91 @@ module lib {exports p;}
 **src/lib/p/Api.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
+```
+
+**src/app/module-info.java**
+
+```java
+module app {requires static lib;}
+```
+
+**src/app/a/Main.java**
+
+```java
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule("lib").isPresent());}}
+```
+
+Commands:
+
+```sh
+javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out/app -m app/a.Main
+```
+
+- A. `Output: true`
+- B. `Output: false`
+- C. `Compilation fails`
+- D. `Module resolution fails`
+
+---
+
+## OCP25-J11-012
+
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
+
+**src/lib/module-info.java**
+
+```java
+module lib {exports p;}
+```
+
+**src/lib/p/Api.java**
+
+```java
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
+```
+
+**src/app/module-info.java**
+
+```java
+module app {requires static lib;}
+```
+
+**src/app/a/Main.java**
+
+```java
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule("lib").isPresent()+":"+p.Api.value());}}
+```
+
+Commands:
+
+```sh
+javac --release 25 --module-source-path src -d out -m app,lib
+java --module-path out --add-modules lib -m app/a.Main
+```
+
+- A. `Output: false:7`
+- B. `NoClassDefFoundError`
+- C. `Output: true:7`
+- D. `Compilation fails`
+
+---
+
+## OCP25-J11-013
+
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
+
+**src/lib/module-info.java**
+
+```java
+module lib {exports p;}
+```
+
+**src/lib/p/Api.java**
+
+```java
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
 ```
 
 **src/app/module-info.java**
@@ -533,37 +568,37 @@ module app {requires lib;}
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(Main.class.getModule().isNamed());}}
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print("start");}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
+java --module-path out/app -m app/a.Main
 ```
 
-- A. `Output: true`
+- A. `Output: start`
 - B. `Compilation fails`
-- C. `Module resolution fails`
-- D. `Output: false`
+- C. `NoClassDefFoundError after start`
+- D. `Module resolution fails`
 
 ---
 
 ## OCP25-J11-014
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
 ```java
-module lib {exports p;}
+module lib {}
 ```
 
 **src/lib/p/Api.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Api {public static int value(){return 7;} private static int secret=9;}
 ```
 
 **src/app/module-info.java**
@@ -575,20 +610,20 @@ module app {requires lib;}
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(Main.class.getModule().canRead(p.Api.class.getModule()));}}
+package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
+javac --release 25 --module-source-path src -d out -m app,lib --add-exports lib/p=app
+java --module-path out --add-exports lib/p=app -m app/a.Main
 ```
 
-- A. `Compilation fails`
-- B. `Module resolution fails`
-- C. `Output: false`
-- D. `Output: true`
+- A. `Output: 7`
+- B. `Compilation fails`
+- C. `IllegalAccessError`
+- D. `Output: 0`
 
 ---
 
@@ -768,55 +803,7 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-019
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
-
-**src/lib/module-info.java**
-
-```java
-module lib {exports p; exports q;}
-```
-
-**src/lib/p/Api.java**
-
-```java
-package p; public class Api {public static int f(){return 7;}}
-```
-
-**src/app/module-info.java**
-
-```java
-module app {requires lib;}
-```
-
-**src/app/a/Main.java**
-
-```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(q.Hidden.f());}}
-```
-
-**src/lib/q/Hidden.java**
-
-```java
-package q; public class Hidden {public static int f(){return 7;}}
-```
-
-Commands (fresh Linux JDK 25 workspace):
-
-```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
-```
-
-- A. `Module resolution fails`
-- B. `Output: 0`
-- C. `Output: 7`
-- D. `Compilation fails`
-
----
-
-## OCP25-J11-020
-
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
@@ -824,10 +811,10 @@ Compile the supplied modules, then launch only if compilation succeeds. Which re
 module lib {exports p;}
 ```
 
-**src/lib/p/Api.java**
+**src/lib/p/Base.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Base {protected int n=7;}
 ```
 
 **src/app/module-info.java**
@@ -839,20 +826,61 @@ module app {requires lib;}
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(Main.class.getModule().getDescriptor().name());}}
+package a; public class Main extends p.Base {int f(Main x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Output: a`
-- B. `Output: app`
+- A. `Compilation fails`
+- B. `Output: 7`
+- C. `IllegalAccessError`
+- D. `Output: 0`
+
+---
+
+## OCP25-J11-020
+
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
+
+**src/lib/module-info.java**
+
+```java
+module lib {exports p;}
+```
+
+**src/lib/p/Base.java**
+
+```java
+package p; public class Base {protected int n=7;}
+```
+
+**src/app/module-info.java**
+
+```java
+module app {requires lib;}
+```
+
+**src/app/a/Main.java**
+
+```java
+package a; public class Main extends p.Base {int f(p.Base x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}
+```
+
+Commands:
+
+```sh
+javac --release 25 --module-source-path src -d out -m app,lib
+```
+
+- A. `Output: 7`
+- B. `IllegalAccessError at launch`
 - C. `Compilation fails`
-- D. `Module resolution fails`
+- D. `Output: 0`
 
 ---
 
@@ -1027,18 +1055,18 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-025
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
 **src/lib/module-info.java**
 
 ```java
-open module lib {opens p;}
+open module lib {}
 ```
 
 **src/lib/p/Api.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package p; public class Api {private static int secret=9;}
 ```
 
 **src/app/module-info.java**
@@ -1050,20 +1078,20 @@ module app {requires lib;}
 **src/app/a/Main.java**
 
 ```java
-package a; public class Main {public static void main(String[] args) throws Exception {}}
+package a; public class Main {public static void main(String[] args) throws Exception {var f=Class.forName("p.Api").getDeclaredField("secret");System.out.print(f.trySetAccessible()+":"+f.getInt(null));}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
 javac --release 25 --module-source-path src -d out -m app,lib
 java --module-path out -m app/a.Main
 ```
 
-- A. `Compilation fails`
-- B. `Compilation succeeds`
-- C. `The code throws at runtime`
-- D. `The module descriptor is ignored`
+- A. `Output: false:9`
+- B. `Compilation fails`
+- C. `IllegalAccessException`
+- D. `Output: true:9`
 
 ---
 
@@ -2129,163 +2157,163 @@ java --module-path out -m app/a.Main
 
 ## OCP25-J11-047
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
-**src/api/module-info.java**
+**src/spi/module-info.java**
 
 ```java
-module api {exports api;}
+module spi {exports s;}
 ```
 
-**src/api/api/S.java**
+**src/spi/s/S.java**
 
 ```java
-package api; public interface S {int n();}
+package s; public interface S {String name();}
 ```
 
 **src/provider/module-info.java**
 
 ```java
-module provider {requires api; provides api.S with impl.Missing;} 
+module provider {requires spi; provides s.S with impl.P;}
 ```
 
-**src/provider/impl/Provider.java**
+**src/provider/impl/P.java**
 
 ```java
-package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}
+package impl; public class P implements s.S {public P(){} public String name(){return "P";}}
 ```
 
 **src/app/module-info.java**
 
 ```java
-module app {requires api; uses api.S;}
+module app {requires spi; uses s.S;}
 ```
 
 **src/app/a/Main.java**
 
 ```java
-package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}
+package a; public class Main {public static void main(String[] args) throws Exception {var s=java.util.ServiceLoader.load(s.S.class).findFirst().orElseThrow();System.out.print(s.name());}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,api,provider
+javac --release 25 --module-source-path src -d out -m app,spi,provider
 java --module-path out -m app/a.Main
 ```
 
-- A. `ServiceLoader always repairs the descriptor`
-- B. `Only a runtime error is possible`
-- C. `Compilation fails`
-- D. `Compilation succeeds`
+- A. `Output: P`
+- B. `Compilation fails`
+- C. `ServiceConfigurationError`
+- D. `NoSuchElementException`
 
 ---
 
 ## OCP25-J11-048
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
-**src/api/module-info.java**
+**src/spi/module-info.java**
 
 ```java
-module api {exports api;}
+module spi {exports s;}
 ```
 
-**src/api/api/S.java**
+**src/spi/s/S.java**
 
 ```java
-package api; public interface S {int n();}
+package s; public interface S {String name();}
 ```
 
 **src/provider/module-info.java**
 
 ```java
-module provider {requires api; provides api.S with impl.Provider;}
+module provider {requires spi; provides s.S with impl.P;}
 ```
 
-**src/provider/impl/Provider.java**
+**src/provider/impl/P.java**
 
 ```java
-package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}
+package impl; public class P implements s.S {public P(){} public String name(){return "P";}}
 ```
 
 **src/app/module-info.java**
 
 ```java
-module app {requires api; uses api.S; uses api.S;}
+module app {requires spi; }
 ```
 
 **src/app/a/Main.java**
 
 ```java
-package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}
+package a; public class Main {public static void main(String[] args) throws Exception {try{java.util.ServiceLoader.load(s.S.class);}catch(java.util.ServiceConfigurationError e){System.out.print("X");}}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,api,provider
-java --module-path out -m app/a.Main
+javac --release 25 --module-source-path src -d out -m app,spi,provider
+java --module-path out --add-modules provider -m app/a.Main
 ```
 
-- A. `Only a runtime error is possible`
-- B. `Compilation fails`
-- C. `Compilation succeeds`
-- D. `ServiceLoader always repairs the descriptor`
+- A. `No output`
+- B. `Output: X`
+- C. `Compilation fails`
+- D. `Module resolution fails`
 
 ---
 
 ## OCP25-J11-049
 
-Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)
+In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)
 
-**src/api/module-info.java**
+**src/spi/module-info.java**
 
 ```java
-module api {exports api;}
+module spi {exports s;}
 ```
 
-**src/api/api/S.java**
+**src/spi/s/S.java**
 
 ```java
-package api; public interface S {int n();}
+package s; public interface S {String name();}
 ```
 
 **src/provider/module-info.java**
 
 ```java
-module provider {requires api; provides api.S with impl.Provider; provides api.S with impl.Provider;}
+module provider {requires spi; provides s.S with impl.P;}
 ```
 
-**src/provider/impl/Provider.java**
+**src/provider/impl/P.java**
 
 ```java
-package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}
+package impl; public class P {private P(){} public static s.S provider(){return ()->"F";}}
 ```
 
 **src/app/module-info.java**
 
 ```java
-module app {requires api; uses api.S;}
+module app {requires spi; uses s.S;}
 ```
 
 **src/app/a/Main.java**
 
 ```java
-package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}
+package a; public class Main {public static void main(String[] args) throws Exception {var s=java.util.ServiceLoader.load(s.S.class).findFirst().orElseThrow();System.out.print(s.name());}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,api,provider
+javac --release 25 --module-source-path src -d out -m app,spi,provider
 java --module-path out -m app/a.Main
 ```
 
 - A. `Compilation fails`
-- B. `Compilation succeeds`
-- C. `ServiceLoader always repairs the descriptor`
-- D. `Only a runtime error is possible`
+- B. `ServiceConfigurationError`
+- C. `Output: F`
+- D. `NoSuchElementException`
 
 ---
 
