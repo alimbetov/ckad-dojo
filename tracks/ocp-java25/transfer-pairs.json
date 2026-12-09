@@ -1,0 +1,417 @@
+{
+  "schema": 1,
+  "classification": "PUBLISHED_PAIRED_PRACTICE",
+  "entries": [
+    {
+      "id": "TRANSFER-J05-004",
+      "concept": "ARRAY-STORE",
+      "title": "Reified array store checks",
+      "source_id": "OCP25-J05-004",
+      "source_snapshot": {
+        "prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new String[2];a[0]=42;\n    }\n}\n```",
+        "options": {
+          "A": "The assignment to a compiles.",
+          "B": "The array store succeeds.",
+          "C": "The runtime array type is String[].",
+          "D": "ArrayStoreException is thrown.",
+          "E": "ClassCastException is thrown."
+        },
+        "correct": [
+          "A",
+          "C",
+          "D"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J05-004",
+        "questionId": "OCP25-J05-004",
+        "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new String[2];a[0]=42;\n    }\n}",
+        "stdout": "",
+        "exception": "ArrayStoreException"
+      },
+      "variant_case": {
+        "id": "OCP25-J05-004-V1",
+        "questionId": "OCP25-J05-004",
+        "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new String[2];a[0]=\"x\";System.out.print(a[0]);\n    }\n}",
+        "stdout": "x",
+        "exception": null
+      },
+      "options": {
+        "A": "Output: \"x\"",
+        "B": "Compilation fails",
+        "C": "ArrayStoreException",
+        "D": "42"
+      },
+      "correct": [
+        "A"
+      ],
+      "en": "A String is permitted in the runtime String[]; print reads x.",
+      "ru": "Фактический тип String[] допускает строку; выводится x."
+    },
+    {
+      "id": "TRANSFER-J05-042",
+      "concept": "PECS-NULL",
+      "title": "Upper-bounded wildcard and null insertion",
+      "source_id": "OCP25-J05-042",
+      "source_snapshot": {
+        "prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(1);\n    }\n}\n```",
+        "options": {
+          "A": "The original add fails compilation.",
+          "B": "The actual ArrayList<Integer> initializer makes add(1) legal.",
+          "C": "Reading as Number is allowed.",
+          "D": "Replacing add(1) with add(null) compiles.",
+          "E": "The wildcard guarantees an immutable collection."
+        },
+        "correct": [
+          "A",
+          "C",
+          "D"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J05-042",
+        "questionId": "OCP25-J05-042",
+        "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(1);\n    }\n}",
+        "stdout": null,
+        "exception": null
+      },
+      "variant_case": {
+        "id": "OCP25-J05-042-V1",
+        "questionId": "OCP25-J05-042",
+        "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(null);System.out.print(a.size());\n    }\n}",
+        "stdout": "1",
+        "exception": null
+      },
+      "options": {
+        "A": "Compilation fails",
+        "B": "Output: \"1\"",
+        "C": "0",
+        "D": "UnsupportedOperationException"
+      },
+      "correct": [
+        "B"
+      ],
+      "en": "The unknown captured subtype accepts null. The mutable ArrayList receives one element.",
+      "ru": "Неизвестный захваченный подтип допускает null. В изменяемый ArrayList добавляется один элемент."
+    },
+    {
+      "id": "TRANSFER-J05-052",
+      "concept": "CAPTURE-HELPER",
+      "title": "Generic helper captures one type",
+      "source_id": "OCP25-J05-052",
+      "source_snapshot": {
+        "prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));a.set(0,a.get(0));\n    }\n}\n```",
+        "options": {
+          "A": "The original set compiles because the same list is used.",
+          "B": "The original code fails compilation.",
+          "C": "A generic helper can capture the unknown type once.",
+          "D": "The failure must be a ClassCastException.",
+          "E": "The wildcard does not make the ArrayList immutable."
+        },
+        "correct": [
+          "B",
+          "C",
+          "E"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J05-052",
+        "questionId": "OCP25-J05-052",
+        "code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));a.set(0,a.get(0));\n    }\n}",
+        "stdout": null,
+        "exception": null
+      },
+      "variant_case": {
+        "id": "OCP25-J05-052-V1",
+        "questionId": "OCP25-J05-052",
+        "code": "import java.util.*;\nclass Test { static <T> void fix(List<T> x){x.set(0,x.get(0));}\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));fix(a);System.out.print(a);\n    }\n}",
+        "stdout": "[1]",
+        "exception": null
+      },
+      "options": {
+        "A": "Compilation fails",
+        "B": "ClassCastException",
+        "C": "Output: \"[1]\"",
+        "D": "[]"
+      },
+      "correct": [
+        "C"
+      ],
+      "en": "The helper captures T once; read and write use the same T, leaving [1].",
+      "ru": "Helper фиксирует T один раз; чтение и запись используют один T, список остаётся [1]."
+    },
+    {
+      "id": "TRANSFER-J06-012",
+      "concept": "EFFECTIVELY-FINAL",
+      "title": "Effectively final local capture",
+      "source_id": "OCP25-J06-012",
+      "source_snapshot": {
+        "prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        int n=2;Supplier<Integer> s=()->n+1;n++;System.out.print(s.get());\n    }\n}\n```",
+        "options": {
+          "A": "The code prints 3.",
+          "B": "The source fails compilation.",
+          "C": "The later increment makes n non-effectively-final.",
+          "D": "The lambda captures a mutable local by reference.",
+          "E": "Removing n++ makes the code compile."
+        },
+        "correct": [
+          "B",
+          "C",
+          "E"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J06-012",
+        "questionId": "OCP25-J06-012",
+        "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        int n=2;Supplier<Integer> s=()->n+1;n++;System.out.print(s.get());\n    }\n}",
+        "stdout": null,
+        "exception": null
+      },
+      "variant_case": {
+        "id": "OCP25-J06-012-V1",
+        "questionId": "OCP25-J06-012",
+        "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        int n=2;Supplier<Integer> s=()->n+1;System.out.print(s.get());\n    }\n}",
+        "stdout": "3",
+        "exception": null
+      },
+      "options": {
+        "A": "Compilation fails",
+        "B": "2",
+        "C": "4",
+        "D": "Output: \"3\""
+      },
+      "correct": [
+        "D"
+      ],
+      "en": "Without increment, n is effectively final. The supplier returns 3.",
+      "ru": "Без инкремента n effectively final; Supplier возвращает 3."
+    },
+    {
+      "id": "TRANSFER-J06-023",
+      "concept": "BOUND-REFERENCE",
+      "title": "Receiver evaluation timing",
+      "source_id": "OCP25-J06-023",
+      "source_snapshot": {
+        "prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        String s=null;Supplier<Integer> f=s::length;System.out.print(\"D\");\n    }\n}\n```",
+        "options": {
+          "A": "The source compiles.",
+          "B": "The output is D.",
+          "C": "The bound reference creation throws NullPointerException.",
+          "D": "Replacing s::length with ()->s.length() defers dereference.",
+          "E": "A bound reference always delays receiver evaluation until get()."
+        },
+        "correct": [
+          "A",
+          "C",
+          "D"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J06-023",
+        "questionId": "OCP25-J06-023",
+        "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        String s=null;Supplier<Integer> f=s::length;System.out.print(\"D\");\n    }\n}",
+        "stdout": "",
+        "exception": "NullPointerException"
+      },
+      "variant_case": {
+        "id": "OCP25-J06-023-V1",
+        "questionId": "OCP25-J06-023",
+        "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        String s=null;Supplier<Integer> f=()->s.length();System.out.print(\"D\");\n    }\n}",
+        "stdout": "D",
+        "exception": null
+      },
+      "options": {
+        "A": "Output: \"D\"",
+        "B": "Compilation fails",
+        "C": "NullPointerException before print",
+        "D": "No output"
+      },
+      "correct": [
+        "A"
+      ],
+      "en": "The lambda creation does not dereference s; the body is never invoked.",
+      "ru": "Создание lambda не разыменовывает s; тело не вызывается."
+    },
+    {
+      "id": "TRANSFER-J06-072",
+      "concept": "COLLECTOR-MERGE",
+      "title": "Duplicate keys and merge function",
+      "source_id": "OCP25-J06-072",
+      "source_snapshot": {
+        "prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity()));\n    }\n}\n```",
+        "options": {
+          "A": "The code compiles.",
+          "B": "The collector silently keeps the first value.",
+          "C": "The two keys collide.",
+          "D": "IllegalStateException is thrown.",
+          "E": "The collector silently keeps the last value."
+        },
+        "correct": [
+          "A",
+          "C",
+          "D"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J06-072",
+        "questionId": "OCP25-J06-072",
+        "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity()));\n    }\n}",
+        "stdout": "",
+        "exception": "IllegalStateException"
+      },
+      "variant_case": {
+        "id": "OCP25-J06-072-V1",
+        "questionId": "OCP25-J06-072",
+        "code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nclass Test {\n    public static void main(String[] args) {\n        Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(x,y)->x+y));\n    }\n}",
+        "stdout": "",
+        "exception": null
+      },
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "IllegalStateException",
+        "D": "ab"
+      },
+      "correct": [
+        "B"
+      ],
+      "en": "The merge function resolves the duplicate key. The map is not printed.",
+      "ru": "Merge function разрешает дубликат ключа. Map не выводится."
+    },
+    {
+      "id": "TRANSFER-J08-003",
+      "concept": "DATE-CLAMP",
+      "title": "Month arithmetic and intermediate adjustment",
+      "source_id": "OCP25-J08-003",
+      "source_snapshot": {
+        "prompt": "Which two statements are correct about the code? (Choose two.)\n\n```java\nimport java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalDate.of(2024,1,31).plusMonths(1).plusMonths(1));\n}\n}\n```",
+        "options": {
+          "A": "LocalDate mutates in place.",
+          "B": "Chained and single two-month additions always agree.",
+          "C": "The output is 2024-03-29.",
+          "D": "The output is 2024-03-31.",
+          "E": "The first plusMonths clamps to February 29."
+        },
+        "correct": [
+          "C",
+          "E"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J08-003",
+        "questionId": "OCP25-J08-003",
+        "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalDate.of(2024,1,31).plusMonths(1).plusMonths(1));\n}\n}",
+        "stdout": "2024-03-29",
+        "exception": null
+      },
+      "variant_case": {
+        "id": "OCP25-J08-003-V1",
+        "questionId": "OCP25-J08-003",
+        "code": "import java.time.*;\nimport java.time.format.*;\nimport java.time.temporal.*;\nimport java.text.*;\nimport java.util.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(LocalDate.of(2024,1,31).plusMonths(2));\n}\n}",
+        "stdout": "2024-03-31",
+        "exception": null
+      },
+      "options": {
+        "A": "2024-03-29",
+        "B": "2024-02-29",
+        "C": "Output: \"2024-03-31\"",
+        "D": "DateTimeException"
+      },
+      "correct": [
+        "C"
+      ],
+      "en": "A single plusMonths(2) targets March directly, which has day 31.",
+      "ru": "Один plusMonths(2) сразу переходит в март, где есть 31-е число."
+    },
+    {
+      "id": "TRANSFER-J09-024",
+      "concept": "FUTURE-TIMEOUT",
+      "title": "Timeout does not cancel a future",
+      "source_id": "OCP25-J09-024",
+      "source_snapshot": {
+        "prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.get(0,TimeUnit.MILLISECONDS);\n}\n}\n```",
+        "options": {
+          "A": "get returns null.",
+          "B": "TimeoutException is thrown.",
+          "C": "The timeout cancels the Future automatically.",
+          "D": "The task runs because get starts it.",
+          "E": "The unstarted FutureTask has no completed result."
+        },
+        "correct": [
+          "B",
+          "E"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J09-024",
+        "questionId": "OCP25-J09-024",
+        "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.get(0,TimeUnit.MILLISECONDS);\n}\n}",
+        "stdout": "",
+        "exception": "TimeoutException"
+      },
+      "variant_case": {
+        "id": "OCP25-J09-024-V1",
+        "questionId": "OCP25-J09-024",
+        "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);try{f.get(0,TimeUnit.MILLISECONDS);}catch(TimeoutException e){System.out.print(f.isCancelled());}\n}\n}",
+        "stdout": "false",
+        "exception": null
+      },
+      "options": {
+        "A": "true",
+        "B": "Compilation fails",
+        "C": "TimeoutException escapes",
+        "D": "Output: \"false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "en": "The timeout is caught and does not cancel the unstarted FutureTask.",
+      "ru": "Таймаут перехвачен и не отменяет незапущенный FutureTask."
+    },
+    {
+      "id": "TRANSFER-J10-020",
+      "concept": "BUFFER-CLOSE",
+      "title": "Buffered close flushes pending bytes",
+      "source_id": "OCP25-J10-020",
+      "source_snapshot": {
+        "prompt": "Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+\":\");w.flush();System.out.print(b.size());}\n}\n}\n```",
+        "options": {
+          "A": "The output is 0:1.",
+          "B": "write(65) always bypasses buffering.",
+          "C": "flush transfers the pending byte to the underlying stream.",
+          "D": "flush closes the underlying stream.",
+          "E": "The underlying size must remain zero after flush."
+        },
+        "correct": [
+          "A",
+          "C"
+        ]
+      },
+      "source_case": {
+        "id": "OCP25-J10-020",
+        "questionId": "OCP25-J10-020",
+        "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+\":\");w.flush();System.out.print(b.size());}\n}\n}",
+        "stdout": "0:1",
+        "exception": null
+      },
+      "variant_case": {
+        "id": "OCP25-J10-020-PAIR-R44",
+        "questionId": "OCP25-J10-020",
+        "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+\":\");w.close();System.out.print(b.size());}\n}\n}",
+        "stdout": "0:1",
+        "exception": null
+      },
+      "options": {
+        "A": "Output: \"0:1\"",
+        "B": "0:0",
+        "C": "1:1",
+        "D": "IOException before second print"
+      },
+      "correct": [
+        "A"
+      ],
+      "en": "Close flushes the buffered byte; ByteArrayOutputStream size remains accessible.",
+      "ru": "Close сбрасывает байт; размер ByteArrayOutputStream остаётся доступен."
+    }
+  ]
+}
