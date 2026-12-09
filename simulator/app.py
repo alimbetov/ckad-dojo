@@ -13,6 +13,7 @@ from learning import Learning,CATEGORIES,revision
 from coverage_stats import bank_coverage
 from generation import MODES,SIZES,EXPERT_LEVELS,configuration,generate,latest_outcomes
 from timing import view_stamp,verify_view,timing_stats
+from mastery import mastery_report,STATES,CONFIDENCES
 from datetime import datetime
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
@@ -108,7 +109,7 @@ def generation_html(items,history,token):
 
 def home(store,token,learning=None,items=(),full_forms=()):
     history=store.history()
-    body='<h1>OCP Java 25 — Exam Simulator</h1><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
+    body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/mastery">Mastery dashboard</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
     for i in range(1,6):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
@@ -270,7 +271,7 @@ def results(a,learning=None,token=""):
     return page("Exam results",body+'</section>')
 def learning_page(learning,items):
     d=learning.dashboard(items)
-    body=f'<h1>Learning analytics</h1><section><h2>Review queue</h2><p>Due now: {d["due"]} · Scheduled: {d["scheduled"]} · Completed cycles: {d["mastered"]}</p><p class="muted">1 → 3 → 7 → 14 days between successful due reviews. A wrong answer resets the cycle. Wrong, guessed and unsure answers are scheduled for review; a guessed correct answer still scores as correct. Completion is not certification readiness.</p></section><section><h2>Module accuracy — current revisions</h2><table><tr><th>Module</th><th>First attempt</th><th>All attempts</th></tr>'
+    body=f'<h1>Learning analytics</h1><p><a href="/mastery">Mastery dashboard & confidence calibration</a></p><section><h2>Review queue</h2><p>Due now: {d["due"]} · Scheduled: {d["scheduled"]} · Completed cycles: {d["mastered"]}</p><p class="muted">1 → 3 → 7 → 14 days between successful due reviews. A wrong answer resets the cycle. Wrong, guessed and unsure answers are scheduled for review; a guessed correct answer still scores as correct. Completion is not certification readiness.</p></section><section><h2>Module accuracy — current revisions</h2><table><tr><th>Module</th><th>First attempt</th><th>All attempts</th></tr>'
     for m in sorted(d["stats"]):
         n,t=d["stats"][m];n1,t1=d["first"][m]
         body+=f'<tr><td>{h(m)}</td><td>{n1}/{t1} ({100*n1/t1:.0f}%)</td><td>{n}/{t} ({100*n/t:.0f}%)</td></tr>'
@@ -290,6 +291,54 @@ def learning_page(learning,items):
     for x in d["errors"][:100]:
         body+=f'<p><a href="/attempt/{h(x["attempt"])}">{h(x["qid"])}</a> · {h(x["topic"])} · {h(x["category"])} · {"Answered" if x["answered"] else "Unanswered"}<br>Rule: {h(x.get("rule") or "Unmapped — review required")}</p>'
     return page("Learning analytics",body+'</section>')
+
+def mastery_page(store,items,query):
+    report=mastery_report(items,store.history(),store.clock())
+    module=query.get("module",["all"])[0];state=query.get("state",["all"])[0]
+    number=int(query.get("page",["1"])[0])
+    if module!="all" and module not in report["modules"]:raise ValueError("Module")
+    if state!="all" and state not in STATES:raise ValueError("Mastery state")
+    if number<1:raise ValueError("Page")
+    s=report["summary"]
+    body='<h1>Mastery dashboard</h1><p><a href="/learning">Learning analytics & error journal</a></p><p class="warn">Familiar-question recall evidence only. UNDERSTOOD and RETAINED are operational study labels, not proof of comprehension or transfer. TRANSFERRED and MASTERED are reserved for future qualified evidence. No certification readiness claim.</p>'
+    body+=f'<section><h2>Current bank mastery</h2><p>Attempted: {s["attempted"]}/{s["total"]} · Answered at least once: {s["answered"]}/{s["total"]} · Review due: {s["overdue"]}</p><div class="table-scroll"><table><tr><th>State</th><th>Questions</th></tr>'
+    for label,n in s["states"].items():
+        body+=f'<tr><td>{h(label)}</td><td>{n}/{s["total"]}</td></tr>'
+    body+='</table></div><p class="muted">Two confident correct attempts separated by at least one day establish UNDERSTOOD; five confident correct attempts separated by 1, 3, 7 and 14 days establish RETAINED. Wrong or uncertain responses reset the chain. Missing confidence cannot advance it. Retained evidence becomes due for refresh after 30 days, not a new mastery claim.</p></section>'
+    body+='<section><h2>Module mastery</h2><div class="table-scroll"><table><tr><th>Module</th><th>Attempted</th><th>First correct</th><th>Learning</th><th>Understood</th><th>Retained</th><th>Due</th></tr>'
+    for m,g in sorted(report["modules"].items()):
+        body+=f'<tr><td><a href="/mastery?module={h(m)}">{h(m)}</a></td><td>{g["attempted"]}/{g["total"]}</td><td>{g["first_correct"]}/{g["first_total"]}</td><td>{g["states"]["LEARNING"]}</td><td>{g["states"]["UNDERSTOOD"]}</td><td>{g["states"]["RETAINED"]}</td><td>{g["overdue"]}</td></tr>'
+    body+='</table></div><p class="muted">0/0 means no completed first attempts.</p></section><section><h2>Topic mastery</h2><div class="table-scroll"><table><tr><th>Module</th><th>Topic</th><th>Attempted</th><th>First correct</th><th>Understood</th><th>Retained</th><th>Due</th></tr>'
+    for (m,t),g in sorted(report["topics"].items()):
+        if module!="all" and m!=module:continue
+        body+=f'<tr><td>{h(m)}</td><td>{h(t)}</td><td>{g["attempted"]}/{g["total"]}</td><td>{g["first_correct"]}/{g["first_total"]}</td><td>{g["states"]["UNDERSTOOD"]}</td><td>{g["states"]["RETAINED"]}</td><td>{g["overdue"]}</td></tr>'
+    body+='</table></div></section><section><h2>Confidence calibration</h2><p class="muted">Observed accuracy by self-reported confidence, not probability calibration. Blank answers are excluded from confidence bins and reported separately. First finalized attempt per current question and all finalized attempts are separate.</p>'
+    for key,label in (("first","First attempts"),("all","All attempts")):
+        c=report[key]
+        body+=f'<h3>{label}</h3><p>Confidence recorded: {c["recorded"]}/{c["answered"]} answered · Unanswered: {c["unanswered"]} · Confident wrong: {c["confident_wrong"]} · Uncertain correct: {c["uncertain_correct"]}</p><div class="table-scroll"><table><tr><th>Confidence</th><th>Correct / answered</th><th>Observed accuracy</th></tr>'
+        for conf in CONFIDENCES:
+            b=c["bins"][conf];n,t=b["correct"],b["total"]
+            pct=f"{100*n/t:.1f}%" if t else "No samples"
+            body+=f'<tr><td>{h(conf)}</td><td>{n}/{t}</td><td>{pct}</td></tr>'
+        body+='</table></div>'
+    body+='</section><section><h2>Question evidence</h2><form method="get" action="/mastery"><label>Module <select name="module">'
+    for m in ["all",*sorted(report["modules"])]:
+        body+=f'<option value="{h(m)}"{" selected" if m==module else ""}>{h(m)}</option>'
+    body+='</select></label> <label>State <select name="state">'
+    for st in ("all",*STATES):
+        body+=f'<option value="{st}"{" selected" if st==state else ""}>{st}</option>'
+    body+='</select></label> <button>Filter</button></form>'
+    rows=[r for r in report["rows"] if (module=="all" or r["module"]==module) and (state=="all" or r["state"]==state)]
+    pages=max(1,(len(rows)+49)//50)
+    if number>pages:raise ValueError("Page")
+    body+=f'<p>{len(rows)} questions · Page {number}/{pages}</p><div class="table-scroll"><table><tr><th>ID</th><th>State</th><th>Correct / attempts</th><th>Recall chain</th><th>Next review</th></tr>'
+    for r in rows[(number-1)*50:number*50]:
+        due=datetime.fromtimestamp(r["due"]).astimezone().strftime("%Y-%m-%d %H:%M") if r["due"] is not None else "—"
+        body+=f'<tr><td>{h(r["id"])}</td><td>{h(r["state"])}</td><td>{r["correct"]}/{r["attempts"]}</td><td>{r["stage"]}/5</td><td>{h(due)}{" (due)" if r["overdue"] else ""}</td></tr>'
+    body+='</table></div><nav class="filters" aria-label="Question evidence pages">'
+    for p,label in ((number-1,"Previous"),(number+1,"Next")):
+        if 1<=p<=pages:body+=f'<a href="/mastery?module={h(module)}&amp;state={h(state)}&amp;page={p}">{label}</a>'
+    return page("Mastery dashboard",body+'</nav></section>')
 
 def make_server(store,forms,port=8765,items=None):
     items=items if items is not None else [q for form in forms for q in form]
@@ -313,6 +362,7 @@ def make_server(store,forms,port=8765,items=None):
             try:
                 if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms))
                 if u.path=="/learning":return self.send_html(learning_page(learning,items))
+                if u.path=="/mastery":return self.send_html(mastery_page(store,items,parse_qs(u.query)))
                 if not u.path.startswith("/attempt/"):raise KeyError(u.path)
                 a=store.get(u.path.split("/")[-1])
                 if a["finished"] is not None:return self.send_html(results(a,learning,token))
