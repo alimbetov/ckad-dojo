@@ -18,6 +18,7 @@ from knowledge import load_pairs,reference_graph,pair_report,configuration as pa
 from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
 from code_display import FENCE,block_html,inline_html
+from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
 CSS+="""
@@ -57,6 +58,12 @@ main{max-width:1400px}
 .explanation{line-height:1.65;overflow-wrap:anywhere}
 .explanation p{margin:8px 0 13px}
 .explanation h4{margin:18px 0 8px;color:#334155}
+.language-toolbar{margin:10px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.language-toolbar select{font:inherit;padding:5px 8px}
+.study-ru{color:#24344e}.study-ru[lang=ru]{line-height:1.55}
+.option-text{min-width:0;overflow-wrap:anywhere}
+.option-text [data-study-lang]{display:block}
+.translation-note{font-size:13px;color:#56657b}
 .exam-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:20px}
 .exam-actions .right{display:flex;gap:8px;flex-wrap:wrap}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
@@ -125,12 +132,14 @@ def generation_html(items,history,token):
         body+=f'<button>{"Start / Resume "+label}</button></form>'
     return body+'<p class="muted">2m 24s per question (50 = 120 min). Mistakes mode may contain fewer than requested questions; no unrelated filler. No paid-exam readiness claim.</p></section>'
 
-def home(store,token,learning=None,items=(),full_forms=()):
+def home(store,token,learning=None,items=(),full_forms=(),translations=None):
     history=store.history()
     body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/study">Daily study plan</a> <a class="btn" href="/mastery">Mastery dashboard</a> <a class="btn" href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
     for i in range(1,6):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
+    if items:
+        body+=f'<section><h2>Learning Mode — EN / RU / EN + RU</h2><p>Russian question translations: {len(translations or {})}/{len(items)}. Draft translations are for study, not official exam wording. Full bank marathon, Module Exam, Mistakes and adaptive learning support language selection; unavailable translations fall back to English. Legacy practice forms, Expert and Random Balanced remain English-only.</p></section>'
     if full_forms:
         body+='<section><h2>Full bank marathon</h2><p>20 disjoint study forms × 50 questions = all 1,000 questions. Each form has 120 minutes. The five legacy forms overlap this bank; none are independent mock exams.</p><div class="table-scroll"><table><tr><th>Form</th><th>Current content status</th><th>Action</th></tr>'
         for j,form in enumerate(full_forms,LEGACY_FORM_COUNT+1):
@@ -180,6 +189,20 @@ document.addEventListener("fullscreenchange",()=>{full.textContent=document.full
 const font=document.getElementById("code-size");if(font){try{const v=sessionStorage.getItem("dojo-code-font");if(["12","14","16","18"].includes(v))font.value=v;}catch(e){}
 function resize(){document.documentElement.style.setProperty("--code-font",font.value+"px");try{sessionStorage.setItem("dojo-code-font",font.value);}catch(e){}}
 font.addEventListener("change",resize);resize();}
+const language=document.getElementById("learning-language");
+if(language){
+const allowed=["en","ru","both"];
+try{const saved=localStorage.getItem("dojo-learning-language");if(allowed.includes(saved))language.value=saved;}catch(e){}
+function applyLanguage(){
+const mode=language.value;
+for(const node of document.querySelectorAll("[data-study-lang]")){
+const lang=node.dataset.studyLang;
+node.hidden=lang==="missing"?mode==="en":lang==="en-fallback"?false:mode!=="both"&&mode!==lang;
+}
+try{localStorage.setItem("dojo-learning-language",mode);}catch(e){}
+}
+language.addEventListener("change",applyLanguage);applyLanguage();
+}
 const form=document.getElementById("exam-form");if(form){let dirty=false,submitting=false;
 form.addEventListener("change",()=>{dirty=true;});form.addEventListener("submit",()=>{submitting=true;});
 window.addEventListener("beforeunload",e=>{if(dirty&&!submitting&&clock&&!clock.classList.contains("expired")){e.preventDefault();e.returnValue="";}});
@@ -209,18 +232,47 @@ def exam_header(a,heading,now):
 def revision_field(a):
     return hidden("revision",a["revision"])
 
-def question(a,index,token,now):
+def language_span(text,lang,block=False,visible=True):
+    tag="div" if block else "span"
+    actual="ru" if lang in ("ru","missing") else "en"
+    return f'<{tag} data-study-lang="{lang}" lang="{actual}" class="study-{actual}"{"" if visible else " hidden"}>{text}</{tag}>'
+
+def localized_prompt(q,t):
+    if not t:return language_span(prompt_html(q["prompt"]),"en-fallback",True)
+    out=[]
+    for kind,x,y in paired_parts(q["prompt"],t["prompt_ru"]):
+        if kind=="code":out.append(block_html(y,x,q["prompt"]+"\n"+t["prompt_ru"]))
+        else:
+            if x.strip():out.append(language_span(prompt_html(x),"en",True))
+            if y.strip():out.append(language_span(prompt_html(y),"ru",True,False))
+    return "".join(out)
+
+def localized_option(v,ru):
+    if ru==v:return h(v)
+    return language_span(h(v),"en")+language_span(h(ru),"ru",visible=False)
+
+def question(a,index,token,now,translations=None):
     q=a["questions"][index];selected=a["answers"].get(str(index),[])
     total=len(a["questions"]);name=form_label(a["form"])
     if a.get("generation",{}).get("modules"):name+=" — "+", ".join(a["generation"]["modules"])
     url=f'/attempt/{a["id"]}';count=len(q["correct"])
     body=exam_header(a,f'{name} — Question {index+1}/{total}',now)
+    learning_mode=a["form"] in LEARNING_FORMS
+    t=translation_for(q,translations) if learning_mode else None
+    if learning_mode:
+        body+='<div class="language-toolbar"><strong>Learning Mode</strong><label>Language / Язык <select id="learning-language"><option value="en">EN</option><option value="ru">RU</option><option value="both">EN + RU</option></select></label>'
+        if t:
+            if t["status"]=="DRAFT_TRANSLATION":body+='<span class="translation-note">RU draft · перевод ожидает независимой проверки</span>'
+        else:
+            body+=language_span("Русский перевод пока недоступен. Показан английский оригинал.","missing",visible=False)
+        body+='</div>'
     body+=f'<form id="exam-form" data-answer-count="{count}" method="post" action="{url}">{csrf(token)}{revision_field(a)}{hidden("index",index)}{hidden("view_stamp",view_stamp(a,index,now,token))}<div class="workspace"><section aria-label="Current question">'
     body+='<div class="bar"><strong>Question '+str(index+1)+'</strong><label>Code size <select id="code-size"><option>12</option><option selected>14</option><option>16</option><option>18</option></select></label></div>'
-    body+=f'<p class="muted">Choose {count} answer{"s" if count!=1 else ""}. <span id="selection-count" aria-live="polite">{len(selected)} / {count} selected</span></p>{prompt_html(q["prompt"])}'
+    body+=f'<p class="muted">Choose {count} answer{"s" if count!=1 else ""}. <span id="selection-count" aria-live="polite">{len(selected)} / {count} selected</span></p>'
+    body+=localized_prompt(q,t) if learning_mode else prompt_html(q["prompt"])
     for k,v in q["options"].items():
         typ="radio" if count==1 else "checkbox";checked=" checked" if k in selected else ""
-        body+=f'<label class="option"><input type="{typ}" name="choice" value="{h(k)}"{checked}><span>{h(k)}. {h(v)}</span></label>'
+        body+=f'<label class="option"><input type="{typ}" name="choice" value="{h(k)}"{checked}><span class="option-text">{h(k)}. {localized_option(v,t["options_ru"][k]) if t else h(v)}</span></label>'
     body+=f'<p><label><input type="checkbox" name="flag" value="1"{" checked" if index in a["flags"] else ""}> Mark for review</label></p>'
     body+='<p><label>Confidence <select name="confidence">'
     current=a.get("confidence",{}).get(str(index),"UNSET")
@@ -438,6 +490,7 @@ def make_server(store,forms,port=8765,items=None):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_pairs(items)
+    translations=load_translations(items)
     learning=Learning(store)
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
@@ -455,7 +508,7 @@ def make_server(store,forms,port=8765,items=None):
             if not self.allowed():return self.send_html(page("Forbidden","Forbidden"),403)
             u=urlparse(self.path)
             try:
-                if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms))
+                if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms,translations))
                 if u.path=="/learning":return self.send_html(learning_page(learning,items))
                 if u.path=="/mastery":return self.send_html(mastery_page(store,items,parse_qs(u.query)))
                 if u.path=="/knowledge":return self.send_html(knowledge_page(store,items,pairs,token,parse_qs(u.query)))
@@ -468,7 +521,7 @@ def make_server(store,forms,port=8765,items=None):
                     return self.send_html(review_page(a,token,store.clock(),query.get("filter",["all"])[0]))
                 i=int(query.get("q",[str(a["position"])])[0])
                 if not 0<=i<len(a["questions"]):raise ValueError("Index")
-                self.send_html(question(a,i,token,store.clock()))
+                self.send_html(question(a,i,token,store.clock(),translations))
             except KeyError:self.send_html(page("Not found","Attempt not found"),404)
             except ValueError:self.send_html(page("Bad request","Invalid question"),400)
         def do_POST(self):
