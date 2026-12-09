@@ -726,13 +726,13 @@ incrementAndGet атомарно прибавляет один и возвращ
 
 **Correct answer: D — true:5**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 AtomicInteger (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
-CAS succeeds because expected 2 matches the current value, installing 5.
+The current value 2 matches expected 2, so compareAndSet atomically stores 5 and returns true. A assumes failed comparison; B assumes success without update; C assumes failure with update. The subsequent get observes 5.
 
 ### Пояснение (Русский)
-CAS успешен: ожидаемое 2 совпадает с текущим, записывается 5.
+Текущее 2 совпадает с ожидаемым 2, compareAndSet атомарно записывает 5 и возвращает true. A предполагает неудачное сравнение; B — успех без записи; C — неудачу с записью. Последующий get наблюдает 5.
 
 **Verification expectation:** "true:5"; normal completion.
 
@@ -742,13 +742,13 @@ CAS успешен: ожидаемое 2 совпадает с текущим, �
 
 **Correct answer: A — false:2**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 AtomicInteger (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
-CAS fails without updating when the expected value does not match.
+Expected 3 does not match current 2. compareAndSet returns false and performs no update, so get returns 2. B ignores the mismatch; C assumes a failed CAS still writes; D assumes successful comparison without writing.
 
 ### Пояснение (Русский)
-CAS не обновляет значение при несовпадении ожидаемого.
+Ожидаемое 3 не совпадает с текущим 2. compareAndSet возвращает false без записи, get=2. B игнорирует несовпадение; C предполагает запись при неуспешном CAS; D предполагает успех без записи.
 
 **Verification expectation:** "false:2"; normal completion.
 
@@ -758,13 +758,13 @@ CAS не обновляет значение при несовпадении о�
 
 **Correct answer: A, C, E — Both joins complete before the final read.; The output is 200.; Each incrementAndGet is atomic.**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** Java SE 25 AtomicInteger (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
 
 ### Explanation (English)
-AtomicInteger increments are atomic, so all 200 updates contribute; joins wait and establish visibility. No additional lock is needed for individual increment operations.
+Two threads perform 100 atomic incrementAndGet calls each on the same object. Every call contributes one update; both joins finish before the final read. A,C,E true. B invents an extra lock requirement for individual atomic increments; D applies a non-atomic read-modify-write race to an atomic operation. Scheduling changes order, not the final sum.
 
 ### Пояснение (Русский)
-Инкременты AtomicInteger атомарны, все 200 обновлений учитываются; join ждёт и устанавливает видимость. Для отдельных инкрементов дополнительный lock не нужен.
+Два потока выполняют по 100 атомарных incrementAndGet одного объекта. Каждый вызов добавляет одно обновление; оба join завершаются до финального чтения. A,C,E верны. B придумывает дополнительное требование lock для отдельных инкрементов; D переносит гонку неатомарного read-modify-write на атомарную операцию. Планирование меняет порядок, не итоговую сумму.
 
 **Verification expectation:** "200"; normal completion.
 
@@ -774,13 +774,13 @@ AtomicInteger increments are atomic, so all 200 updates contribute; joins wait a
 
 **Correct answer: B — 200**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS17.4.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5)
 
 ### Explanation (English)
-Both calls lock the same class monitor; increments are mutually exclusive, joins publish results.
+inc is static synchronized, so both callers acquire the same Test.class monitor. The n++ operations are mutually exclusive; 200 increments complete, and join publishes them to main. A wrongly demands volatile despite monitor mutual exclusion and join publication; C,D assume lost updates despite common locking. Synchronizing different objects would not give this protection.
 
 ### Пояснение (Русский)
-Оба вызова захватывают монитор одного класса; инкременты взаимно исключены, join публикует результат.
+inc — static synchronized, оба вызывающих захватывают один монитор Test.class. Операции n++ взаимно исключены; 200 инкрементов завершаются, join публикует их main. A ошибочно требует volatile вопреки monitor mutual exclusion и публикации join; C,D предполагают потерю обновлений вопреки общему lock. Синхронизация разных объектов не дала бы такой защиты.
 
 **Verification expectation:** "200"; normal completion.
 
@@ -790,13 +790,13 @@ Both calls lock the same class monitor; increments are mutually exclusive, joins
 
 **Correct answer: C — 3**
 
-**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L4 · **Reference:** JLS 17; java.util.concurrent.locks and atomic
+**Topic:** Synchronization, Locks and Atomic Types · **Difficulty:** L2 · **Reference:** Java SE 25 LongAdder (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html)
 
 ### Explanation (English)
-With no concurrent updates, sum reflects completed additions. Concurrent sum is not an atomic snapshot.
+The add(2) and increment calls complete before sum is evaluated in the same thread; the total is 3. A omits add; D omits increment; B rejects valid methods. Under concurrent updates sum is not a linearizable snapshot, but no concurrent updates occur here.
 
 ### Пояснение (Русский)
-Без конкурентных обновлений sum отражает завершённые прибавления; конкурентный sum не атомарный снимок.
+add(2) и increment завершаются до sum в том же потоке; итог 3. A пропускает add; D — increment; B отклоняет методы. При конкурентных обновлениях sum не линеаризуемый снимок, но здесь их нет.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -806,13 +806,13 @@ With no concurrent updates, sum reflects completed additions. Concurrent sum is 
 
 **Correct answer: D — NullPointerException**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L2 · **Reference:** Java SE 25 ConcurrentHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
 
 ### Explanation (English)
-ConcurrentHashMap disallows null values.
+ConcurrentHashMap forbids null values. The type system allows the null reference as an Integer argument, but put rejects it at runtime with NullPointerException. A applies HashMap behavior; B names the wrong exception; C confuses direct put with computeIfAbsent returning null.
 
 ### Пояснение (Русский)
-ConcurrentHashMap запрещает null-значения.
+ConcurrentHashMap запрещает null-значения. Типизация допускает null как аргумент Integer, но put отклоняет его при выполнении через NullPointerException. A применяет поведение HashMap; B называет другой тип; C путает прямой put с computeIfAbsent, возвращающим null.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -822,13 +822,13 @@ ConcurrentHashMap запрещает null-значения.
 
 **Correct answer: D — NullPointerException**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L2 · **Reference:** Java SE 25 ConcurrentHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
 
 ### Explanation (English)
-ConcurrentHashMap disallows null keys as well.
+The map also forbids null keys, even though null is assignment-compatible with String. put throws NullPointerException. A assumes HashMap-like null-key support; B names the wrong exception; C invents an exception to the null-key prohibition.
 
 ### Пояснение (Русский)
-ConcurrentHashMap также запрещает null-ключи.
+Map также запрещает null-ключи, хотя null совместим с String по присваиванию. put выбрасывает NullPointerException. A предполагает поддержку null как в HashMap; B называет другой тип; C придумывает исключение из запрета null-ключей.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -838,13 +838,13 @@ ConcurrentHashMap также запрещает null-ключи.
 
 **Correct answer: A — null:1:1**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L3 · **Reference:** Java SE 25 ConcurrentHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
 
 ### Explanation (English)
-putIfAbsent inserts once, returns the prior mapping on later calls, and does not overwrite it.
+First putIfAbsent installs x=1 and returns null because no prior mapping exists. The second returns existing 1 without replacing it; get reads 1. B assumes replacement; C returns new rather than previous values; D confuses a null absence sentinel with inserting a null value.
 
 ### Пояснение (Русский)
-putIfAbsent вставляет один раз, затем возвращает прежнее отображение и не заменяет.
+Первый putIfAbsent устанавливает x=1 и возвращает null, поскольку прежнего отображения нет. Второй возвращает существующее 1 без замены; get читает 1. B предполагает замену; C возвращает новые значения вместо прежних; D путает null-маркер отсутствия с записью null.
 
 **Verification expectation:** "null:1:1"; normal completion.
 
@@ -854,13 +854,13 @@ putIfAbsent вставляет один раз, затем возвращает 
 
 **Correct answer: B — false**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L3 · **Reference:** Java SE 25 ConcurrentHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
 
 ### Explanation (English)
-A null mapping function result means no mapping is recorded.
+For absent x the mapping function returns null. computeIfAbsent interprets this as no mapping to install, so containsKey is false. A rejects a compatible lambda; C assumes a null mapping is stored; D applies direct put(null value) behavior to the compute contract.
 
 ### Пояснение (Русский)
-Null-результат mapping function означает отсутствие записи.
+Для отсутствующего x mapping function возвращает null. computeIfAbsent трактует это как отсутствие отображения для установки, containsKey=false. A отклоняет совместимую lambda; C предполагает хранение null; D переносит поведение прямого put(null value) на контракт compute.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -870,13 +870,13 @@ Null-результат mapping function означает отсутствие �
 
 **Correct answer: C — false**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L3 · **Reference:** Java SE 25 ConcurrentHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
 
 ### Explanation (English)
-A null compute result removes the mapping.
+x initially maps to 1. compute passes the existing value to the remapping function; a null result removes the mapping. containsKey is false. A assumes direct put semantics; B rejects the compatible BiFunction; D assumes no change or a stored null value.
 
 ### Пояснение (Русский)
-Null-результат compute удаляет отображение.
+x первоначально отображён в 1. compute передаёт существующее значение remapping function; null-результат удаляет отображение. containsKey=false. A предполагает семантику прямого put; B отклоняет BiFunction; D предполагает отсутствие изменений или запись null.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -886,13 +886,13 @@ Null-результат compute удаляет отображение.
 
 **Correct answer: C — false:1**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L3 · **Reference:** Java SE 25 ConcurrentHashMap (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
 
 ### Explanation (English)
-Conditional replace fails because expected value 2 does not match 1.
+The conditional replace(key,old,new) checks current value 1 against expected 2. The mismatch prevents update and returns false; get still reads 1. A writes despite failed comparison; B reports success without a matching old value; D ignores the mismatch entirely.
 
 ### Пояснение (Русский)
-Условный replace не проходит: ожидаемое 2 не совпадает с 1.
+Условный replace(key,old,new) сравнивает текущее 1 с ожидаемым 2. Несовпадение запрещает запись, возвращается false, get=1. A пишет при неуспехе; B сообщает успех без совпадения; D полностью игнорирует несовпадение.
 
 **Verification expectation:** "false:1"; normal completion.
 
@@ -902,13 +902,13 @@ Conditional replace fails because expected value 2 does not match 1.
 
 **Correct answer: A, D — The iterator observes a creation-time snapshot.; The output is [1, 2].**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** Java SE 25 CopyOnWriteArrayList (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html)
 
 ### Explanation (English)
-CopyOnWriteArrayList iterators use a snapshot and do not reflect later changes. Their mutation operations are unsupported. The source list contains 3 but the iterator does not.
+The iterator is created while the backing array contains [1,2]. add(3) publishes a new array for the list, while the iterator keeps its original snapshot; forEachRemaining copies only 1,2. A,D true; B assumes fail-fast behavior; C incorrectly allows iterator removal; E assumes live-view semantics.
 
 ### Пояснение (Русский)
-Итераторы CopyOnWriteArrayList используют снимок и не отражают поздние изменения. Их мутации не поддерживаются. Исходный список содержит 3, итератор — нет.
+Итератор создан при массиве [1,2]. add(3) публикует новый массив для списка, итератор сохраняет прежний snapshot; forEachRemaining копирует только 1,2. A,D верны; B предполагает fail-fast; C ошибочно допускает iterator removal; E предполагает live view.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -918,13 +918,13 @@ CopyOnWriteArrayList iterators use a snapshot and do not reflect later changes. 
 
 **Correct answer: A — UnsupportedOperationException**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L3 · **Reference:** Java SE 25 CopyOnWriteArrayList (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html)
 
 ### Explanation (English)
-Snapshot iterator mutators are unsupported.
+Even after a successful next, this snapshot iterator does not support remove. It throws UnsupportedOperationException. B assumes ordinary mutable iterator semantics; C expects fail-fast without a concurrent modification; D confuses the unsupported operation with a missing prior next.
 
 ### Пояснение (Русский)
-Мутации через snapshot-итератор не поддерживаются.
+Даже после успешного next snapshot-итератор не поддерживает remove. Возникает UnsupportedOperationException. B предполагает обычный mutable iterator; C ожидает fail-fast без изменения; D путает неподдерживаемую операцию с отсутствием предшествующего next.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -934,13 +934,13 @@ Snapshot iterator mutators are unsupported.
 
 **Correct answer: B — false:1**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L2 · **Reference:** Java SE 25 CopyOnWriteArrayList (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html)
 
 ### Explanation (English)
-addIfAbsent leaves an equal existing element untouched.
+addIfAbsent checks equality against existing elements. Integer 1 is already present, so it does not append and returns false; size stays 1. A reports success despite no addition; C adds a duplicate; D grows the list while reporting failure.
 
 ### Пояснение (Русский)
-addIfAbsent не изменяет уже существующий равный элемент.
+addIfAbsent проверяет равенство существующим элементам. Integer 1 уже есть, добавления нет, возвращается false, size=1. A сообщает успех без добавления; C добавляет дубль; D увеличивает список при сообщении неуспеха.
 
 **Verification expectation:** "false:1"; normal completion.
 
@@ -950,13 +950,13 @@ addIfAbsent не изменяет уже существующий равный �
 
 **Correct answer: B — true:false**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L3 · **Reference:** Java SE 25 ArrayBlockingQueue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html)
 
 ### Explanation (English)
-Nonblocking offer reports false when bounded capacity is exhausted.
+Capacity is one. The first offer inserts 1 and returns true. The second sees full capacity and returns false without blocking. A describes add on a full queue; C ignores the capacity; D assumes even the empty queue rejects insertion.
 
 ### Пояснение (Русский)
-Неблокирующий offer возвращает false при исчерпании ёмкости.
+Ёмкость один. Первый offer добавляет 1 и возвращает true. Второй видит заполнение и возвращает false без блокировки. A описывает add при заполнении; C игнорирует ёмкость; D считает, что даже пустая очередь отклоняет вставку.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -966,13 +966,13 @@ Nonblocking offer reports false when bounded capacity is exhausted.
 
 **Correct answer: C — IllegalStateException**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L2 · **Reference:** Java SE 25 ArrayBlockingQueue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html)
 
 ### Explanation (English)
-Unlike offer, add throws when the bounded queue is full.
+The first add fills the only slot. Unlike offer, add reports full capacity by throwing IllegalStateException; it does not wait. A describes interruptible put; B rejects legal calls; D assumes silent rejection.
 
 ### Пояснение (Русский)
-В отличие от offer, add выбрасывает исключение при заполненной очереди.
+Первый add заполняет единственное место. В отличие от offer, add сообщает о заполнении через IllegalStateException, не ждёт. A описывает interruptible put; B отклоняет допустимые вызовы; D предполагает молчаливый отказ.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -982,13 +982,13 @@ Unlike offer, add throws when the bounded queue is full.
 
 **Correct answer: D — null**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L3 · **Reference:** Java SE 25 BlockingQueue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html)
 
 ### Explanation (English)
-Timed poll returns null if no element is available within the time budget.
+The empty queue has no element. Timed poll with zero timeout returns null if unavailable; it does not throw TimeoutException. A confuses zero-timeout poll with blocking take; B transfers Future.get timeout behavior to poll; C assumes an external interrupt contrary to the premise.
 
 ### Пояснение (Русский)
-Timed poll возвращает null, если элемент не появился за отведённое время.
+В пустой очереди нет элемента. Timed poll с нулевым таймаутом возвращает null, не выбрасывает TimeoutException. A путает poll с нулевым таймаутом и блокирующий take; B переносит таймаут Future.get на poll; C предполагает внешнее прерывание вопреки условиям.
 
 **Verification expectation:** "null"; normal completion.
 
@@ -998,13 +998,13 @@ Timed poll возвращает null, если элемент не появил�
 
 **Correct answer: A — 1**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L2 · **Reference:** Java SE 25 LinkedBlockingQueue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html)
 
 ### Explanation (English)
-put enqueues an element; take removes it or waits when empty.
+put inserts 1 into the available queue. take removes and returns that element without needing another producer. B confuses take with empty poll; C assumes an interrupt contrary to the premise; D ignores the declared throws Exception.
 
 ### Пояснение (Русский)
-put добавляет элемент; take удаляет его или ждёт при пустоте.
+put вставляет 1 в доступную очередь. take извлекает этот элемент без другого producer. B путает take с empty poll; C предполагает прерывание вопреки условиям; D игнорирует throws Exception.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -1014,13 +1014,13 @@ put добавляет элемент; take удаляет его или ждё�
 
 **Correct answer: A — 2:1**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L2 · **Reference:** Java SE 25 ConcurrentLinkedQueue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentLinkedQueue.html)
 
 ### Explanation (English)
-ConcurrentLinkedQueue is FIFO, not a priority queue.
+This queue is FIFO: 2 is offered first, then 1. Each poll removes the head, so outputs are 2 and 1. B applies priority ordering; C treats poll as peek; D invents an empty result despite the completed offers.
 
 ### Пояснение (Русский)
-ConcurrentLinkedQueue — FIFO, не приоритетная очередь.
+Очередь FIFO: сначала offer(2), затем offer(1). Каждый poll удаляет голову, результаты 2 и 1. B применяет приоритетный порядок; C трактует poll как peek; D придумывает пустой результат после завершённых offer.
 
 **Verification expectation:** "2:1"; normal completion.
 
@@ -1030,13 +1030,13 @@ ConcurrentLinkedQueue — FIFO, не приоритетная очередь.
 
 **Correct answer: B — 1:2**
 
-**Topic:** Concurrent collections · **Difficulty:** L4 · **Reference:** ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue
+**Topic:** Concurrent collections · **Difficulty:** L2 · **Reference:** Java SE 25 PriorityBlockingQueue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/PriorityBlockingQueue.html)
 
 ### Explanation (English)
-PriorityBlockingQueue removes by priority (natural order here), not FIFO insertion order.
+Without a comparator, natural ordering of Integer controls priority. The least element 1 is taken first, then 2. C applies FIFO insertion order; D assumes take does not remove; A ignores the valid API and throws declaration.
 
 ### Пояснение (Русский)
-PriorityBlockingQueue удаляет по приоритету (здесь естественный порядок), не FIFO.
+Без comparator естественный порядок Integer задаёт приоритет. Сначала извлекается наименьший 1, затем 2. C применяет FIFO; D считает take не удаляющим; A игнорирует API и throws.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -1046,13 +1046,13 @@ PriorityBlockingQueue удаляет по приоритету (здесь ес�
 
 **Correct answer: C — true:NEW**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-The virtual-thread builder creates an unstarted virtual thread in NEW state.
+ofVirtual().unstarted creates a virtual Thread but does not schedule it. isVirtual=true and state=NEW. A confuses platform and virtual builders; B assumes Java 25 lacks the API; D confuses unstarted with start.
 
 ### Пояснение (Русский)
-Builder создаёт незапущенный виртуальный поток в NEW.
+ofVirtual().unstarted создаёт virtual Thread без запуска. isVirtual=true, state=NEW. A путает platform и virtual builder; B считает API отсутствующим в Java 25; D путает unstarted со start.
 
 **Verification expectation:** "true:NEW"; normal completion.
 
@@ -1062,13 +1062,13 @@ Builder создаёт незапущенный виртуальный пото�
 
 **Correct answer: D — false**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L1 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-A platform-thread builder produces a non-virtual thread.
+ofPlatform explicitly constructs a platform-thread builder; its unstarted result is not virtual. A ignores the selected builder; B conflates the builder-selected thread kind with carrier identity; C invents an unsupported-operation failure.
 
 ### Пояснение (Русский)
-Builder платформенного потока создаёт невиртуальный поток.
+ofPlatform явно выбирает builder platform thread; его unstarted-результат не virtual. A игнорирует выбор builder; B путает выбранный builder тип потока с carrier identity; C придумывает UnsupportedOperationException.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1078,13 +1078,13 @@ Builder платформенного потока создаёт невирту�
 
 **Correct answer: D — true**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-startVirtualThread starts a virtual thread; its task observes that identity.
+startVirtualThread starts a virtual thread for the task. Inside the lambda, currentThread identifies the virtual thread, not its platform carrier; join waits for completion. D true; A confuses carrier and virtual identity; B ignores the completed task; C assumes preview is required.
 
 ### Пояснение (Русский)
-startVirtualThread запускает виртуальный поток; задача наблюдает его идентичность.
+startVirtualThread запускает virtual thread для задачи. Внутри lambda currentThread обозначает virtual thread, не его platform carrier; join ждёт. D true; A путает carrier и identity; B игнорирует выполненную задачу; C предполагает preview.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1094,13 +1094,13 @@ startVirtualThread запускает виртуальный поток; зад�
 
 **Correct answer: B, E — The virtual thread is a daemon.; The rule applies even before start.**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Virtual threads are always daemon, independent of carrier or lifecycle state. setDaemon(false) is prohibited. Platform threads have different rules.
+Virtual threads are always daemon, even before start. B,E true; A ignores the stable API; C wrongly transfers platform-thread setDaemon flexibility to virtual threads; D incorrectly makes daemon status depend on carriers.
 
 ### Пояснение (Русский)
-Виртуальные потоки всегда daemon, независимо от carrier и состояния жизненного цикла. setDaemon(false) запрещён. У platform threads другие правила.
+Virtual threads всегда daemon, даже до start. B,E верны; A игнорирует стабильный API; C переносит гибкость setDaemon platform thread на virtual thread; D ошибочно связывает daemon-статус с carrier.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1110,13 +1110,13 @@ Virtual threads are always daemon, independent of carrier or lifecycle state. se
 
 **Correct answer: B — IllegalArgumentException**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L3 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Virtual threads cannot be made non-daemon.
+Virtual thread daemon status cannot become false. setDaemon(false) throws the specified IllegalArgumentException even before start. A names the wrong exception; C assumes ignored setter; D applies the live-platform-thread lifecycle restriction rather than the virtual-thread rule.
 
 ### Пояснение (Русский)
-Виртуальный поток нельзя сделать non-daemon.
+Daemon-статус virtual thread не может стать false. setDaemon(false) выбрасывает указанный IllegalArgumentException даже до start. A называет другой тип; C предполагает игнорирование setter; D применяет lifecycle-ограничение живого platform thread вместо правила virtual thread.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -1126,13 +1126,13 @@ Virtual threads cannot be made non-daemon.
 
 **Correct answer: C — 5**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Virtual-thread priority is fixed at NORM_PRIORITY; setting a valid priority has no effect.
+Virtual-thread priority is fixed at Thread.NORM_PRIORITY=5. MAX_PRIORITY is a valid argument but changing priority has no effect. A expects minimum; B assumes a valid value is rejected; D applies platform-thread priority changes.
 
 ### Пояснение (Русский)
-Приоритет виртуального потока фиксирован NORM_PRIORITY; допустимая установка не действует.
+Приоритет virtual thread фиксирован Thread.NORM_PRIORITY=5. MAX_PRIORITY — допустимый аргумент, но изменение не действует. A ожидает минимум; B считает допустимое значение отклонённым; D применяет изменение приоритета platform thread.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -1142,13 +1142,13 @@ Virtual-thread priority is fixed at NORM_PRIORITY; setting a valid priority has 
 
 **Correct answer: C — true**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Executors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html)
 
 ### Explanation (English)
-This executor uses a new virtual thread for each task.
+newVirtualThreadPerTaskExecutor starts a virtual thread for each submitted task. The Callable observes currentThread.isVirtual=true; get retrieves that value. A assumes API unavailable; B assumes shutdown despite a fresh executor; D confuses virtual task with carrier.
 
 ### Пояснение (Русский)
-Этот executor использует новый виртуальный поток для каждой задачи.
+newVirtualThreadPerTaskExecutor запускает virtual thread для каждой задачи. Callable наблюдает currentThread.isVirtual=true, get получает значение. A считает API отсутствующим; B предполагает shutdown свежего executor; D путает virtual task и carrier.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1158,13 +1158,13 @@ This executor uses a new virtual thread for each task.
 
 **Correct answer: D — false**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L3 · **Reference:** Java SE 25 Executors (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html)
 
 ### Explanation (English)
-Per-task execution creates distinct virtual Thread objects; carrier reuse does not change identity.
+The per-task executor creates distinct virtual Thread objects for the two submissions. The futures retain those references; == is false even if a platform carrier is reused. A assumes pooling of virtual Thread objects; B incorrectly makes virtual Thread identity depend on carrier reuse; C invents task failure.
 
 ### Пояснение (Русский)
-Per-task execution создаёт разные объекты Thread; повторное использование carrier не меняет identity.
+Per-task executor создаёт разные объекты virtual Thread для двух задач. Future сохраняют ссылки; == false даже при повторном использовании carrier. A предполагает пул объектов virtual Thread; B ошибочно связывает identity virtual Thread с повторным использованием carrier; C придумывает сбой задачи.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1174,13 +1174,13 @@ Per-task execution создаёт разные объекты Thread; повто
 
 **Correct answer: A — v**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-A virtual thread can have an explicit name independent of its carrier.
+The builder sets the virtual thread's name to v and start runs the task in that thread. currentThread().getName returns v; join waits. B would describe caller execution; C ignores the task; D assumes virtual threads cannot be named.
 
 ### Пояснение (Русский)
-Виртуальный поток может иметь явное имя независимо от carrier.
+Builder устанавливает имя virtual thread v, start выполняет задачу в нём. currentThread().getName возвращает v, join ждёт. B описывает выполнение вызывающим; C игнорирует задачу; D считает virtual thread безымянным по необходимости.
 
 **Verification expectation:** "v"; normal completion.
 
@@ -1190,13 +1190,13 @@ A virtual thread can have an explicit name independent of its carrier.
 
 **Correct answer: B — null**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L3 · **Reference:** Java SE 25 ThreadLocal (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html)
 
 ### Explanation (English)
-Ordinary ThreadLocal is per-thread; a new virtual thread does not inherit the caller's value.
+ThreadLocal.set stores 7 for main only. A newly started virtual thread has its own ThreadLocal mapping; the default initialValue is null. The Integer result is printed as an object, so the text is null. A assumes unboxing, but print(Object) is selected before unboxing is considered; C assumes inheritance; D assumes primitive default zero.
 
 ### Пояснение (Русский)
-Обычный ThreadLocal принадлежит потоку; новый виртуальный поток не наследует значение вызывающего.
+ThreadLocal.set хранит 7 только для main. Новый virtual thread имеет собственное отображение ThreadLocal; initialValue по умолчанию null. Integer печатается как объект, текст null. A предполагает unboxing, но print(Object) выбирается до рассмотрения распаковки; C предполагает наследование; D предполагает primitive default zero.
 
 **Verification expectation:** "null"; normal completion.
 
@@ -1206,13 +1206,13 @@ Ordinary ThreadLocal is per-thread; a new virtual thread does not inherit the ca
 
 **Correct answer: B — 7**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L3 · **Reference:** Java SE 25 InheritableThreadLocal (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InheritableThreadLocal.html)
 
 ### Explanation (English)
-Explicit inheritance enables a child's copy of the parent's inheritable thread-local value.
+The main thread stores 7 in an InheritableThreadLocal. The builder explicitly enables inheritance when creating the child; the default childValue passes the parent value, so get returns 7. A assumes null or unboxing despite the inherited Integer value; C ignores inheritance; D assumes primitive zero. Inheritable does not mean a live shared mapping.
 
 ### Пояснение (Русский)
-Явное наследование даёт дочернему потоку копию inheritable thread-local родителя.
+Main хранит 7 в InheritableThreadLocal. Builder явно включает наследование при создании child; childValue по умолчанию передаёт значение родителя, get=7. A предполагает null или распаковку вопреки унаследованному Integer; C игнорирует наследование; D предполагает primitive zero. Inheritable не означает общее живое отображение.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -1222,13 +1222,13 @@ Explicit inheritance enables a child's copy of the parent's inheritable thread-l
 
 **Correct answer: C — null**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L3 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-Builder can disable inheritable thread-local propagation.
+The builder disables inheritance of inheritable thread-local values. The child has no inherited mapping; the default initialValue is null, printed as text. A assumes primitive zero; B assumes unboxing rather than the earlier-applicable print(Object) overload; D ignores disabled inheritance.
 
 ### Пояснение (Русский)
-Builder может отключить распространение inheritable thread-local.
+Builder отключает наследование inheritable thread-local. У child нет унаследованного отображения; initialValue по умолчанию null, печатается текст. A предполагает primitive zero; B предполагает unboxing вместо раньше применимой print(Object); D игнорирует отключение наследования.
 
 **Verification expectation:** "null"; normal completion.
 
@@ -1238,13 +1238,13 @@ Builder может отключить распространение inheritable
 
 **Correct answer: D — IllegalThreadStateException**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L2 · **Reference:** Java SE 25 Thread (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html)
 
 ### Explanation (English)
-The single-start lifecycle rule applies to virtual threads too.
+The one-start rule also applies to virtual threads. After start and join, t is terminated; starting the same object again throws IllegalThreadStateException. A assumes reuse; B names the wrong failure; C mistakes lifecycle checking for compilation.
 
 ### Пояснение (Русский)
-Правило однократного запуска действует и для виртуальных потоков.
+Правило одного start действует и для virtual threads. После start и join t завершён; повторный start того же объекта выбрасывает IllegalThreadStateException. A предполагает повторное использование; B называет другой тип; C путает lifecycle-проверку с компиляцией.
 
 **Verification expectation:** "" then IllegalThreadStateException.
 
@@ -1254,13 +1254,13 @@ The single-start lifecycle rule applies to virtual threads too.
 
 **Correct answer: B, D — The output is A.; The binding is accessible inside the run scope.**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Java SE 25 ScopedValue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html)
 
 ### Explanation (English)
-ScopedValue is standard in Java 25. The binding is available in its dynamic extent and is removed on exit. Java 21 offered it only as preview.
+where binds KEY to A for the dynamic extent of run. Inside the lambda KEY.get returns A. B,D true. A incorrectly requires preview in 25; C incorrectly treats Java 21 preview as final; E incorrectly extends the binding beyond scope exit. ScopedValue is final in Java 25, JEP 506.
 
 ### Пояснение (Русский)
-ScopedValue стандартен в Java 25. Привязка доступна в динамической области и снимается при выходе. В Java 21 это только preview.
+where связывает KEY с A на динамическую область run. Внутри lambda KEY.get возвращает A. B,D верны. A ошибочно требует preview в 25; C считает preview Java 21 стабильным; E ошибочно продлевает привязку после выхода. ScopedValue стабилен в Java 25, JEP 506.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1270,13 +1270,13 @@ ScopedValue стандартен в Java 25. Привязка доступна �
 
 **Correct answer: A — false**
 
-**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L4 · **Reference:** Thread.Builder, Executors, JEP 444/491/506
+**Topic:** Virtual threads and Java 21–25 · **Difficulty:** L3 · **Reference:** Java SE 25 ScopedValue (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html)
 
 ### Explanation (English)
-A scoped binding ends when the run scope exits; outside it the key is unbound.
+The run scope completes; its binding is removed, and there is no outer binding for KEY in this fixture. isBound returns false. B assumes persistent assignment; C treats a final Java 25 API as unavailable; D confuses isBound with get on an unbound key.
 
 ### Пояснение (Русский)
-Scoped binding заканчивается при выходе из run; снаружи ключ не привязан.
+Область run завершается; привязка снимается, внешней привязки KEY в примере нет. isBound=false. B предполагает постоянное присваивание; C считает стабильный Java 25 API недоступным; D путает isBound с get для несвязанного ключа.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1286,13 +1286,13 @@ Scoped binding заканчивается при выходе из run; снар
 
 **Correct answer: B, E — The worker's actions happen-before successful join return.; The output is 7.**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L4 · **Reference:** JLS17.4.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5)
 
 ### Explanation (English)
-The worker's write happens-before successful join return under JLS 17.4.5. With no other writes, the read sees 7. No volatile is necessary for this publication pattern.
+The worker writes x=7. Successful join establishes a happens-before edge from all its actions to main's subsequent read; with no competing writes main sees 7. B,E true; A demands unnecessary volatile; C confuses visibility with atomic increment; D denies join's publication guarantee.
 
 ### Пояснение (Русский)
-Запись worker happens-before успешного возврата join согласно JLS 17.4.5. При отсутствии других записей чтение видит 7. Volatile для такой публикации не требуется.
+Worker пишет x=7. Успешный join устанавливает happens-before от всех его действий к последующему чтению main; без конкурирующих записей main видит 7. B,E верны; A требует лишний volatile; C путает видимость с атомарным инкрементом; D отрицает гарантию публикации join.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -1302,13 +1302,13 @@ The worker's write happens-before successful join return under JLS 17.4.5. With 
 
 **Correct answer: C — 9**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L4 · **Reference:** JLS17.4.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5)
 
 ### Explanation (English)
-Actions before start happen-before actions in the started thread.
+main writes x=9 before t.start. A call to start happens-before every action in the started thread, and program order connects the write to start. Thus worker reads 9. A,D ignore safe publication; B wrongly rejects access to the static field. No volatile is needed for this one-way publication.
 
 ### Пояснение (Русский)
-Действия до start happen-before действиям запущенного потока.
+Main пишет x=9 до t.start. Вызов start happens-before всех действий запущенного потока, program order соединяет запись со start. Worker читает 9. A,D игнорируют безопасную публикацию; B отклоняет доступ к static field. Volatile для этой односторонней публикации не нужен.
 
 **Verification expectation:** "9"; normal completion.
 
@@ -1318,13 +1318,13 @@ Actions before start happen-before actions in the started thread.
 
 **Correct answer: D — 4**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L4 · **Reference:** Java SE 25 Future (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html)
 
 ### Explanation (English)
-Task actions happen-before actions after successful Future.get in another thread.
+The task writes x=4 before it completes. Future.get returning successfully establishes a memory-consistency edge from task actions to subsequent caller actions. main therefore reads 4. A,B ignore that edge; C rejects a legal Runnable block and declared checked exceptions. This is not a guarantee for a read performed before get.
 
 ### Пояснение (Русский)
-Действия задачи happen-before действиям после успешного Future.get в другом потоке.
+Задача пишет x=4 до завершения. Успешный Future.get устанавливает memory-consistency edge от действий задачи к последующим действиям вызывающего. Main читает 4. A,B игнорируют edge; C отклоняет допустимый Runnable-блок и throws. Для чтения до get такой гарантии нет.
 
 **Verification expectation:** "4"; normal completion.
 
@@ -1334,13 +1334,13 @@ Task actions happen-before actions after successful Future.get in another thread
 
 **Correct answer: B, D — The output is 6.; The write before countDown is visible after successful await.**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L4 · **Reference:** Java SE 25 CountDownLatch (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html)
 
 ### Explanation (English)
-The latch establishes a happens-before edge for actions before countDown to actions after await; join also provides publication here. await alone need not wait for thread termination.
+Worker writes x=6 then countDown. Actions before countDown happen-before actions after successful await; join also publishes termination here. B,D true. A demands unnecessary volatile; C confuses latch release with full thread termination; E wrongly treats a one-shot latch as resettable. Removing join here would still publish x through await.
 
 ### Пояснение (Русский)
-Latch устанавливает happens-before для действий до countDown и после await; join здесь также публикует результат. Один await не обязан ждать завершения потока.
+Worker пишет x=6, затем countDown. Действия до countDown happen-before действий после успешного await; join здесь дополнительно публикует завершение. B,D верны. A требует лишний volatile; C путает освобождение latch с завершением потока; E считает одноразовый latch сбрасываемым. Без join x всё равно публиковался бы через await.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1350,13 +1350,13 @@ Latch устанавливает happens-before для действий до cou
 
 **Correct answer: A — 0**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L2 · **Reference:** Java SE 25 CountDownLatch (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html)
 
 ### Explanation (English)
-A latch count never becomes negative and cannot be reset.
+Count starts at 1. The first countDown reduces it to zero; subsequent calls have no effect. A correct; B assumes negative count; C ignores the first decrement; D assumes extra countDown is prohibited. A CountDownLatch cannot be reset.
 
 ### Пояснение (Русский)
-Счётчик latch не становится отрицательным и не сбрасывается.
+Счётчик начинается с 1. Первый countDown уменьшает до нуля; дальнейшие вызовы не действуют. A верно; B предполагает отрицательный счётчик; C игнорирует первое уменьшение; D считает лишний countDown запрещённым. CountDownLatch не сбрасывается.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -1366,13 +1366,13 @@ A latch count never becomes negative and cannot be reset.
 
 **Correct answer: B — true:false**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L3 · **Reference:** Java SE 25 Semaphore (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html)
 
 ### Explanation (English)
-One available permit is acquired first; the second nonblocking attempt fails.
+One permit is available. The first tryAcquire succeeds and consumes it; the second immediately fails. The later release restores one permit but does not affect the already printed true:false. A assumes lock-ownership checks; C assumes unlimited acquisition; D ignores the available first permit.
 
 ### Пояснение (Русский)
-Первый вызов захватывает единственное разрешение; второй неблокирующий вызов не проходит.
+Доступно одно разрешение. Первый tryAcquire успешен и потребляет его; второй сразу неуспешен. Последующий release восстанавливает разрешение, но не меняет уже выведенное true:false. A предполагает ownership-проверку; C считает захват неограниченным; D игнорирует первое разрешение.
 
 **Verification expectation:** "true:false"; normal completion.
 
@@ -1382,13 +1382,13 @@ One available permit is acquired first; the second nonblocking attempt fails.
 
 **Correct answer: C — 1**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L3 · **Reference:** Java SE 25 Semaphore (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html)
 
 ### Explanation (English)
-Semaphore release does not require ownership; permits may be released by a different thread.
+Unlike ReentrantLock, Semaphore permits are not owned by particular threads. release increases the permit count even without a matching acquire in the caller. C=1; A applies monitor ownership rules; B assumes unmatched release is forbidden; D ignores the increment. Applications must maintain their own permit-balance discipline.
 
 ### Пояснение (Русский)
-Semaphore release не требует владения; разрешение может освободить другой поток.
+В отличие от ReentrantLock, разрешения Semaphore не принадлежат конкретным потокам. release увеличивает счётчик даже без соответствующего acquire у вызывающего. C=1; A применяет monitor ownership; B считает unmatched release запрещённым; D игнорирует увеличение. Приложение само соблюдает баланс разрешений.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -1398,13 +1398,13 @@ Semaphore release не требует владения; разрешение м�
 
 **Correct answer: C — 6**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L2 · **Reference:** Java SE 25 CompletableFuture (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html)
 
 ### Explanation (English)
-thenApply transforms the successful result; join returns the transformed value.
+completedFuture supplies 2. thenApply transforms successful completion into 2*3=6, producing another future. join returns 6. A confuses join with checked get failure; B rejects a valid lambda; D ignores the transformation.
 
 ### Пояснение (Русский)
-thenApply преобразует успешный результат; join возвращает преобразованное значение.
+completedFuture предоставляет 2. thenApply преобразует успешное завершение в 2*3=6, создавая другой future. join возвращает 6. A путает join с checked-сбоем get; B отклоняет lambda; D игнорирует преобразование.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1414,13 +1414,13 @@ thenApply преобразует успешный результат; join во�
 
 **Correct answer: D — IOException**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L3 · **Reference:** Java SE 25 CompletableFuture (https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html)
 
 ### Explanation (English)
-join throws unchecked CompletionException for failed completion; cause is the task failure.
+failedFuture records IOException as the exceptional completion. join throws CompletionException; catch handles that wrapper and prints its cause's simple name IOException. A describes get's wrapper; B prints the caught wrapper instead of its cause; C rejects a valid generic static call.
 
 ### Пояснение (Русский)
-join выбрасывает непроверяемое CompletionException при сбое; cause — исходный сбой.
+failedFuture сохраняет IOException как exceptional completion. join выбрасывает CompletionException; catch обрабатывает обёртку и печатает простое имя cause IOException. A описывает обёртку get; B печатает саму обёртку вместо cause; C отклоняет generic static-вызов.
 
 **Verification expectation:** "IOException"; normal completion.
 
@@ -1430,12 +1430,12 @@ join выбрасывает непроверяемое CompletionException пр�
 
 **Correct answer: A, C, D — The printed invariant is true.; Lost updates are possible.; A final value of 200 is possible but not guaranteed.**
 
-**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS 17.4.5; CountDownLatch, CyclicBarrier, Semaphore, CompletableFuture
+**Topic:** Expert concurrency traps · **Difficulty:** L5 · **Reference:** JLS17.4.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5)
 
 ### Explanation (English)
-Each volatile read/write is ordered, but n++ combines a read, addition and write. Interleavings can overwrite increments; sequential execution can produce 200. The test asserts a bound, not a precise racy result.
+Each volatile n++ reads n, adds one, and writes it back; the read and write are separate synchronization actions, not one atomic update. Two threads can read the same value and overwrite each other's increments. Each write is one greater than a previously read value, with at most 200 increment writes and no overflow, so after both joins the final value is positive and at most 200. Serial execution can produce 200. A,C,D true; B confuses volatile visibility/ordering with atomicity; E assumes one particular interleaving. Example: both read 0, both write 1, so two increments contributed only one. One passing probe checks the bound, not all interleavings or absence of lost updates.
 
 ### Пояснение (Русский)
-Отдельные volatile read/write упорядочены, но n++ объединяет чтение, сложение и запись. Чередования могут терять обновления; последовательное выполнение даёт 200. Тест проверяет границу, не точный результат гонки.
+Каждый volatile n++ читает n, прибавляет единицу и записывает назад; чтение и запись — отдельные synchronization actions, не одно атомарное обновление. Два потока могут прочитать одно значение и перезаписать инкременты друг друга. Каждая запись на единицу больше прочитанного значения, всего не более 200 записей и без переполнения, поэтому после обоих join итог положителен и не превышает 200. Последовательное выполнение может дать 200. A,C,D верны; B путает видимость/упорядочивание volatile с атомарностью; E предполагает одно чередование. Например: оба читают 0, оба пишут 1, два инкремента дали лишь единицу. Один успешный тест проверяет границу, не все interleaving и не отсутствие потерь.
 
 **Verification expectation:** "true"; normal completion.

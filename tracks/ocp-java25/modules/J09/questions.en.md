@@ -1178,7 +1178,7 @@ Runnable r=()->{for(int i=0;i<100;i++)inc();};Thread x=new Thread(r),y=new Threa
 }
 ```
 
-- A. `An arbitrary int`
+- A. `The final result is not guaranteed because n is not volatile`
 - B. `200`
 - C. `100`
 - D. `199`
@@ -1228,7 +1228,7 @@ var m=new ConcurrentHashMap<String,Integer>();m.put("x",null);
 
 - A. `No output`
 - B. `IllegalArgumentException`
-- C. `Compilation fails`
+- C. `The call returns null and does not add a mapping`
 - D. `NullPointerException`
 
 ---
@@ -1252,7 +1252,7 @@ var m=new ConcurrentHashMap<String,Integer>();m.put(null,1);
 
 - A. `No output`
 - B. `IllegalArgumentException`
-- C. `Compilation fails`
+- C. `The null key is accepted only when its value is nonnull`
 - D. `NullPointerException`
 
 ---
@@ -1491,7 +1491,7 @@ var q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.poll(0,TimeUnit.MILL
 }
 ```
 
-- A. `0`
+- A. `The call blocks until another thread inserts an element`
 - B. `TimeoutException`
 - C. `InterruptedException`
 - D. `null`
@@ -1542,7 +1542,7 @@ var q=new ConcurrentLinkedQueue<Integer>();q.offer(2);q.offer(1);System.out.prin
 - A. `2:1`
 - B. `1:2`
 - C. `2:2`
-- D. `Compilation fails`
+- D. `null:2`
 
 ---
 
@@ -1612,7 +1612,7 @@ var t=Thread.ofPlatform().unstarted(()->{});System.out.print(t.isVirtual());
 ```
 
 - A. `true`
-- B. `Compilation fails`
+- B. `The result depends on the current carrier thread`
 - C. `UnsupportedOperationException`
 - D. `false`
 
@@ -1757,7 +1757,7 @@ try(var e=Executors.newVirtualThreadPerTaskExecutor()){var a=e.submit(()->Thread
 ```
 
 - A. `true`
-- B. `Compilation fails`
+- B. `The result depends on whether the same carrier is reused`
 - C. `ExecutionException`
 - D. `false`
 
@@ -1804,7 +1804,7 @@ var local=new ThreadLocal<Integer>();local.set(7);var t=Thread.startVirtualThrea
 }
 ```
 
-- A. `Compilation fails`
+- A. `NullPointerException`
 - B. `null`
 - C. `7`
 - D. `0`
@@ -1828,7 +1828,7 @@ var local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirt
 }
 ```
 
-- A. `Compilation fails`
+- A. `NullPointerException`
 - B. `7`
 - C. `null`
 - D. `0`
@@ -1853,7 +1853,7 @@ var local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirt
 ```
 
 - A. `0`
-- B. `Compilation fails`
+- B. `NullPointerException`
 - C. `null`
 - D. `7`
 
@@ -1978,7 +1978,7 @@ x=9;Thread t=new Thread(()->System.out.print(x));t.start();t.join();
 }
 ```
 
-- A. `An arbitrary value`
+- A. `Either 0 or 9 is permitted`
 - B. `Compilation fails`
 - C. `9`
 - D. `0`
@@ -2004,7 +2004,7 @@ try(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{x=4;});f.get(
 ```
 
 - A. `0`
-- B. `An arbitrary value`
+- B. `Either 0 or 4 is permitted`
 - C. `Compilation fails`
 - D. `4`
 
