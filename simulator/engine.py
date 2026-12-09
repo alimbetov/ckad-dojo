@@ -11,7 +11,7 @@ DURATION=120*60
 LEGACY_FORM_COUNT=5
 FULL_BANK_FORM_COUNT=20
 MAX_FORM=LEGACY_FORM_COUNT+FULL_BANK_FORM_COUNT
-GENERATED_LABELS={26:"Module Exam",27:"Expert Exam",28:"Random Balanced Exam",29:"Mistakes & Guesses Exam"}
+GENERATED_LABELS={26:"Module Exam",27:"Expert Exam",28:"Random Balanced Exam",29:"Mistakes & Guesses Exam",30:"Paired Practice"}
 
 def form_label(form):
     if form in GENERATED_LABELS:return GENERATED_LABELS[form]
@@ -48,7 +48,7 @@ class Store:
     def validate_form(form,questions):
         size=len(questions)
         valid=(form==0 and 1<=size<=20) or (1<=form<=MAX_FORM and size==50) or (
-            form in GENERATED_LABELS and (size in (10,20,50) or form==29 and 1<=size<=50))
+            form in GENERATED_LABELS and form!=30 and (size in (10,20,50) or form==29 and 1<=size<=50)) or (form==30 and size==1)
         if not valid or len({x["id"] for x in questions})!=size:
             raise ValueError("Invalid practice/adaptive form")
     def _insert(self,form,questions,t,generation=None):
@@ -82,9 +82,11 @@ class Store:
         return row["id"] if row else None
     def start_generated(self,form,questions,config):
         self.validate_form(form,questions)
-        expected={"module":26,"expert":27,"balanced":28,"mistakes":29}
-        if expected.get(config.get("mode"))!=form or config.get("size") not in (10,20,50):
+        expected={"module":26,"expert":27,"balanced":28,"mistakes":29,"transfer":30}
+        if expected.get(config.get("mode"))!=form or config.get("size") not in ((1,) if form==30 else (10,20,50)):
             raise ValueError("Generated configuration required")
+        if form==30 and (config.get("classification")!="PUBLISHED_PAIRED_PRACTICE" or config.get("variant_id")!=questions[0]["id"]):
+            raise ValueError("Paired practice configuration required")
         if len(questions)>config["size"] or (form!=29 and len(questions)!=config["size"]):
             raise ValueError("Generated size mismatch")
         with self.db:

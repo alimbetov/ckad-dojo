@@ -28,7 +28,7 @@ class Learning:
         if "rule" not in {r[1] for r in self.db.execute("PRAGMA table_info(learning_event)")}:
             with self.db:self.db.execute("ALTER TABLE learning_event ADD COLUMN rule TEXT NOT NULL DEFAULT ''")
     def sync(self):
-        completed=[a for a in self.store.history() if a["finished"] is not None]
+        completed=[a for a in self.store.history() if a["finished"] is not None and a["form"]!=30]
         for a in sorted(completed,key=lambda x:(x["finished"],x["id"])):
             with self.db:
                 inserted=self.db.execute("INSERT OR IGNORE INTO learning_ingested VALUES(?)",(a["id"],))

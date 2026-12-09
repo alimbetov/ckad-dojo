@@ -14,6 +14,7 @@ from coverage_stats import bank_coverage
 from generation import MODES,SIZES,EXPERT_LEVELS,configuration,generate,latest_outcomes
 from timing import view_stamp,verify_view,timing_stats
 from mastery import mastery_report,STATES,CONFIDENCES
+from knowledge import load_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
 from datetime import datetime
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
@@ -109,7 +110,7 @@ def generation_html(items,history,token):
 
 def home(store,token,learning=None,items=(),full_forms=()):
     history=store.history()
-    body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/mastery">Mastery dashboard</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
+    body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/mastery">Mastery dashboard</a> <a class="btn" href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
     for i in range(1,6):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
@@ -256,13 +257,14 @@ def results(a,learning=None,token=""):
         for k,label in (("pass_reference","68% reference (34/50)"),("internal_target","90% internal target (45/50)"),("stretch_target","96% stretch target (48/50)")):
             body+=f'<p>{label}: <strong>{"Reached" if s["threshold"][k] else "Not reached"}</strong></p>'
         body+='<p class="muted">Practice score comparison only. A correct guess is not evidence of transferable knowledge; no independent readiness claim.</p>'
+    if a["form"]==TRANSFER_FORM:body+='<p class="warn">Published paired practice only. No independent transfer or mastery promotion.</p><p><a href="/knowledge">Return to paired practice</a></p>'
     body+='</section><section><h2>Answer review — EN/RU</h2>'
     for i,x in enumerate(s["details"],1):
         q=x["question"];body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>{prompt_html(q["prompt"])}'
         for k,v in q["options"].items():body+=f'<p>{h(k)}. {h(v)}</p>'
         timing_text=f'{x["observed_seconds"]:.1f}s' if x["observed_seconds"] is not None else "Not recorded"
         body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))} · Confidence: {h(x["confidence"])} · Observed time: {timing_text}</p><h3>Explanation (English)</h3><pre>{h(q["en"])}</pre><h3>Пояснение (Русский)</h3><pre>{h(q["ru"])}</pre>'
-        if learning is not None and not x["correct"]:
+        if learning is not None and a["form"]!=TRANSFER_FORM and not x["correct"]:
             category=learning.category(a["id"],q["id"])
             body+=f'<form method="post" action="/classify">{csrf(token)}{hidden("attempt",a["id"])}{hidden("qid",q["id"])}<label>Error category <select name="category">'
             for c in CATEGORIES:body+=f'<option value="{h(c)}"{" selected" if c==category else ""}>{h(c)}</option>'
@@ -300,7 +302,7 @@ def mastery_page(store,items,query):
     if state!="all" and state not in STATES:raise ValueError("Mastery state")
     if number<1:raise ValueError("Page")
     s=report["summary"]
-    body='<h1>Mastery dashboard</h1><p><a href="/learning">Learning analytics & error journal</a></p><p class="warn">Familiar-question recall evidence only. UNDERSTOOD and RETAINED are operational study labels, not proof of comprehension or transfer. TRANSFERRED and MASTERED are reserved for future qualified evidence. No certification readiness claim.</p>'
+    body='<h1>Mastery dashboard</h1><p><a href="/knowledge">Knowledge &amp; paired practice</a> · <a href="/learning">Learning analytics & error journal</a></p><p class="warn">Familiar-question recall evidence only. UNDERSTOOD and RETAINED are operational study labels, not proof of comprehension or transfer. TRANSFERRED and MASTERED are reserved for future qualified evidence. No certification readiness claim.</p>'
     body+=f'<section><h2>Current bank mastery</h2><p>Attempted: {s["attempted"]}/{s["total"]} · Answered at least once: {s["answered"]}/{s["total"]} · Review due: {s["overdue"]}</p><div class="table-scroll"><table><tr><th>State</th><th>Questions</th></tr>'
     for label,n in s["states"].items():
         body+=f'<tr><td>{h(label)}</td><td>{n}/{s["total"]}</td></tr>'
@@ -340,9 +342,44 @@ def mastery_page(store,items,query):
         if 1<=p<=pages:body+=f'<a href="/mastery?module={h(module)}&amp;state={h(state)}&amp;page={p}">{label}</a>'
     return page("Mastery dashboard",body+'</nav></section>')
 
+def knowledge_page(store,items,pairs,token,query):
+    history=store.history();now=store.clock()
+    report=mastery_report(items,history,now)
+    graph=reference_graph(items,report)
+    rows=pair_report(pairs,items,history,now)
+    selected=query.get("module",["all"])[0];number=int(query.get("page",["1"])[0])
+    if selected!="all" and selected not in report["modules"]:raise ValueError("Module")
+    if number<1:raise ValueError("Page")
+    mapped=sum(len(g["ids"]) for g in graph if g["reference"])
+    body=f'<h1>Knowledge &amp; paired practice</h1><p><a href="/mastery">Mastery dashboard</a></p><p class="warn">Reference links are a citation index, not proof that questions test the same rule. Explicit paired exercises use existing published Java fixtures; they are not unseen transfer or independent exam evidence.</p><section><h2>Explicit paired exercises</h2><p>{len(rows)} published variants · source must have a finalized answered attempt. The original bank and exam scores are unchanged.</p><div class="table-scroll"><table><tr><th>Concept / source</th><th>Source state</th><th>Pair result</th><th>Action</th></tr>'
+    for r in rows:
+        if selected!="all" and r["module"]!=selected:continue
+        if r["active"]:action=f'<a href="/attempt/{h(r["active"])}">Resume pair</a>'
+        elif r["eligible"]:action=f'<form method="post" action="/transfer">{csrf(token)}{hidden("pair",r["id"])}<button>Start pair</button></form>'
+        else:action="Answer source first"
+        label=f'{r["correct"]}/{r["attempts"]} · {"First confident pair" if r["first_confident_pair"] else "Practice only"}'
+        if r["latest_attempt"]:label+=f' · <a href="/attempt/{h(r["latest_attempt"])}">Latest result</a>'
+        body+=f'<tr><td>{h(r["title"])}<br>{h(r["source_id"])}<br>{h(r["case_id"])}</td><td>{h(r["source_state"])}</td><td>{label}</td><td>{action}</td></tr>'
+    body+='</table></div><p class="muted">First confident pair means the first pair attempt was correct and SURE and the latest source outcome before it began was correct and SURE. Repeats do not create first-attempt evidence. This is familiar material, not TRANSFERRED or MASTERED.</p></section>'
+    body+=f'<section><h2>Rule reference graph</h2><p>Reference mapped: {mapped}/{len(items)} · Unmapped: {len(items)-mapped} · Reference groups: {len(graph)}</p><form method="get" action="/knowledge"><label>Module <select name="module">'
+    for m in ["all",*sorted(report["modules"])]:
+        body+=f'<option value="{h(m)}"{" selected" if m==selected else ""}>{h(m)}</option>'
+    body+='</select></label> <button>Filter</button></form>'
+    groups=[g for g in graph if selected=="all" or g["module"]==selected]
+    pages=max(1,(len(groups)+19)//20)
+    if number>pages:raise ValueError("Page")
+    body+=f'<p>{len(groups)} groups · Page {number}/{pages}</p><div class="table-scroll"><table><tr><th>Module / topic</th><th>Reference</th><th>Question IDs</th><th>Answered / retained</th></tr>'
+    for g in groups[(number-1)*20:number*20]:
+        body+=f'<tr><td>{h(g["module"])} · {h(g["topic"])}</td><td>{h(g["reference"] or "Unmapped")}</td><td>{h(", ".join(g["ids"]))}</td><td>{g["answered"]}/{len(g["ids"])} · {g["retained"]} retained</td></tr>'
+    body+='</table></div><nav class="filters" aria-label="Reference graph pages">'
+    for p,label in ((number-1,"Previous"),(number+1,"Next")):
+        if 1<=p<=pages:body+=f'<a href="/knowledge?module={h(selected)}&amp;page={p}">{label}</a>'
+    return page("Knowledge & paired practice",body+'</nav></section>')
+
 def make_server(store,forms,port=8765,items=None):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
+    pairs=load_pairs(items)
     learning=Learning(store)
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
@@ -363,6 +400,7 @@ def make_server(store,forms,port=8765,items=None):
                 if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms))
                 if u.path=="/learning":return self.send_html(learning_page(learning,items))
                 if u.path=="/mastery":return self.send_html(mastery_page(store,items,parse_qs(u.query)))
+                if u.path=="/knowledge":return self.send_html(knowledge_page(store,items,pairs,token,parse_qs(u.query)))
                 if not u.path.startswith("/attempt/"):raise KeyError(u.path)
                 a=store.get(u.path.split("/")[-1])
                 if a["finished"] is not None:return self.send_html(results(a,learning,token))
@@ -382,6 +420,14 @@ def make_server(store,forms,port=8765,items=None):
                 f=parse_qs(self.rfile.read(n).decode("utf-8"))
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
+                if self.path=="/transfer":
+                    pair=pairs[f["pair"][0]]
+                    config=pair_configuration(pair)
+                    active=store.active_generated(TRANSFER_FORM,config)
+                    if active:return self.redirect("/attempt/"+active)
+                    row=pair_report({pair["id"]:pair},items,store.history(),store.clock())[0]
+                    if not row["eligible"]:raise ValueError("Answer source first")
+                    return self.redirect("/attempt/"+store.start_generated(TRANSFER_FORM,[pair["variant"]],config))
                 if self.path=="/generate":
                     config=configuration(f["mode"][0],int(f["size"][0]),f.get("modules",[]),items)
                     mode=MODES[config["mode"]]
