@@ -556,7 +556,7 @@ def study_page(learning,items,pairs,token,query):
         if m!="ALL":body+=f'<tr><td>{h(m)}</td><td>{g["fresh_retained"]}/{g["total"]}</td><td>{g["overdue_retained"]}</td><td>{g["due"]}</td><td>{g["correct"]}/{g["checks"]}</td><td>{g["confirmed"]}/{g["checks"]}</td><td>{g["regressions"]}</td></tr>'
     return learning_ui_page("Daily study plan",body+'</table></div></section>')
 
-def make_server(store,forms,port=8765,items=None):
+def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_pairs(items)
@@ -661,13 +661,16 @@ def make_server(store,forms,port=8765,items=None):
                 self.send_html(page("Attempt changed",f'<p class="warn">This page is stale. Your submission was not applied. <a href="{h(self.path)}">Reload the latest saved attempt</a>.</p>'),409)
             except (KeyError,ValueError,UnicodeError):
                 self.send_html(page("Invalid submission",'<p>Invalid request or too many selections. <a href="/">Return home</a> and resume your attempt.</p>'),400)
-    return HTTPServer(("127.0.0.1",port),Handler)
+    # Only the explicitly opted-in isolated container network uses all interfaces.
+    # Host allowlist remains unchanged; the proxy must rewrite Host to localhost.
+    return HTTPServer(("0.0.0.0" if private_proxy_network else "127.0.0.1",port),Handler)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");args=p.parse_args()
     items,cases=load_bank();forms=practice_forms(items)
     args.db.parent.mkdir(parents=True,exist_ok=True);store=Store(args.db)
-    server=make_server(store,forms,args.port,items)
-    print(f"Loaded {len(items)} study questions / {cases} cases. Open http://127.0.0.1:{server.server_port}",flush=True)
+    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network)
+    location="Private reverse-proxy backend (do not expose directly)" if args.private_proxy_network else f"Open http://127.0.0.1:{server.server_port}"
+    print(f"Loaded {len(items)} study questions / {cases} cases. {location}",flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:server.server_close();store.close()

@@ -103,3 +103,7 @@ Full bank marathon, Module Exam, Mistakes & Guesses, adaptive and paired practic
 EN uses English chrome; RU and EN + RU use Russian core question and review controls. The browser updates only explicitly selected chrome text nodes, never question/code/choice nodes; no request or timer restart on switch. Home, results and dashboards also expose the language selector and translate core headings/actions. Both explanation languages remain visible after submission. Some explanatory paragraphs, dynamic metrics and accessibility/status strings remain English. Existing English-only practice/expert/balanced forms are unchanged.
 
 Run `python simulator/audit_localization.py` for complete source binding and rendering inventory (1000+9 items, 4147 options). CI uploads simulator-localization-audit.json. Structural qualification does not constitute independent semantic review; all translations are DRAFT_TRANSLATION. No canonical prompt, key or executable fixture changes.
+
+## Personal web deployment
+
+See [deploy/ocp/README.md](../deploy/ocp/README.md) for isolated Docker Compose, password-protected Nginx, loopback/SSH or optional host HTTPS and consistent SQLite backup. Local startup remains unchanged. This is single-user deployment only; no public backend port or per-user accounts. Actual deployment qualification pending.

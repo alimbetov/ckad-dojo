@@ -1,0 +1,53 @@
+name: OCP personal web qualification
+on:
+  push:
+    branches: [main, feat/certification-dojo-r0]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OCP_SMOKE_PASSWORD: disposable-ci-only-password
+    defaults:
+      run:
+        working-directory: deploy/ocp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact candidate
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Create disposable test credentials
+        run: |
+          mkdir -p auth
+          chmod 700 auth
+          printf '%s\n' "$OCP_SMOKE_PASSWORD" | docker run --rm -i --entrypoint htpasswd httpd:2.4-alpine -niB ocp > auth/users.htpasswd
+          chmod 644 auth/users.htpasswd
+          docker compose config --quiet
+      - name: Build and start
+        run: docker compose up --build -d --wait
+      - name: Verify isolated backend and authenticated proxy
+        run: |
+          test -z "$(docker compose port app 8765 2>/dev/null || true)"
+          test "$(docker compose port proxy 8080)" = "127.0.0.1:8080"
+          python3 smoke.py start
+      - name: Verify consistent backup
+        run: |
+          docker compose exec -T app python simulator/backup_sqlite.py /data/attempts.sqlite3 /data/ci-backup.sqlite3
+          docker compose exec -T app python -c 'import sqlite3; d=sqlite3.connect("/data/ci-backup.sqlite3"); assert d.execute("select count(*) from attempt").fetchone()[0]==1'
+      - name: Recreate containers without deleting data
+        run: |
+          docker compose down
+          docker compose up -d --wait
+          python3 smoke.py resume
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          docker compose logs --no-color
+          docker compose down -v
