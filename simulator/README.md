@@ -29,3 +29,11 @@ Audit checks structure only, not semantic correctness, distractor quality or lin
 
 ## Adaptive learning
 See [FA.08-R1](ADAPTIVE.md). Existing SQLite databases are migrated automatically. First-attempt accuracy and repeated practice are shown separately. All adaptive sessions are practice-only.
+
+## Exam Simulator R2 — exam session experience
+
+- Start any of the five 50-question practice forms; 120-minute server deadline, no pause.
+- Choose the required number of answers and optionally record confidence (Sure / Unsure / Guess). Save or navigate; resume opens the most recently saved destination. Unsaved edits in a closed tab are not persisted.
+- Review before submission: complete, partial, unanswered, flagged and confidence status. Partial multi-select does not count as complete. Return to any question while time remains. Explicit final confirmation is required; timeout finalizes automatically on next request.
+- Results show reference thresholds 34/50 (68%), 45/50 (90%) and 48/50 (96%) for full practice forms, module accuracy, correct guesses, correct-but-unsure answers and EN/RU review. Adaptive attempts do not show these exam thresholds.
+- Existing SQLite files migrate in place; old attempts have unknown confidence and position zero. No keys or explanations in active review pages. All results remain practice-only. Independent reserve and readiness admission are separate future work.
