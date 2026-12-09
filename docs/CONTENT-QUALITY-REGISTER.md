@@ -34,3 +34,6 @@ MyLearn detail extraction remains blocked (page has no readable objective text);
 
 ## QUALITY-R2 editorial progress
 See [QUALITY-R2 register](QUALITY-R2-REGISTER.md): 370/1000 author-reviewed, 740 revised explanations, 385 retained executable cases; independent review remains 0/1000 and final successor CI remains open. Core count unchanged. Expansion is a proposal only.
+
+## QUALITY-R3 partial progress
+See [QUALITY-R3 register](QUALITY-R3-REGISTER.md): 580/1000 author-reviewed, 1160 rewritten explanations, 614 preserved executable cases. J03/J04 still open. Independent review and final successor acceptance pending.
