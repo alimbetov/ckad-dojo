@@ -2420,28 +2420,33 @@ java -cp app.jar Test
 
 ## OCP25-J11-054
 
-Given the files and commands shown, which statement is correct? (Select one.)
+Given the files and command in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)
 
-**Test.java**
+**Main.java**
 
 ```java
-public class Test {public static void main(String[] args){System.out.print("OK");}}
+class Main {public static void main(String[] args){System.out.print(Helper.value());}}
 ```
 
-Commands (fresh Linux JDK 25 workspace):
+**Helper.java**
+
+```java
+class Helper {static int value(){return 8;}}
+```
+
+Commands:
 
 ```sh
-javac --release 25 -d out Test.java
-jar --create --file app.jar --main-class Test -C out .
-jar --list --file app.jar
+java Main.java
 ```
 
-- A. `jar --list executes Test.`
-- B. `jar --list resolves JPMS dependencies.`
-- C. `jar --list creates a runtime image.`
-- D. `jar --list displays archive entries.`
+- A. `The launcher prints 8 without a prior javac command.`
+- B. `The launcher requires Helper.class to exist first.`
+- C. `The launcher compiles Main.java but does not resolve Helper.java.`
+- D. `The launcher creates a runnable JAR.`
 
 ---
+
 
 ## OCP25-J11-055
 
@@ -2556,45 +2561,33 @@ jdeps --module-path out --module app
 
 ## OCP25-J11-058
 
-Given the files and commands shown, which statement is correct? (Select one.)
+Given the files and command in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)
 
-**src/lib/module-info.java**
-
-```java
-module lib {exports p;}
-```
-
-**src/lib/p/Api.java**
+**app/Main.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+package app; public class Main {public static void main(String[] args){System.out.print(util.Helper.value()+":"+args[0]);}}
 ```
 
-**src/app/module-info.java**
+**util/Helper.java**
 
 ```java
-module app {requires lib;}
+package util; public class Helper {public static int value(){return 9;}}
 ```
 
-**src/app/a/Main.java**
-
-```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}
-```
-
-Commands (fresh Linux JDK 25 workspace):
+Commands:
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-jdeps --module-path out --print-module-deps --module app
+java app/Main.java X
 ```
 
-- A. `The command downloads missing dependencies.`
-- B. `The command executes app/a.Main.`
-- C. `The command produces a JAR containing all classes.`
-- D. `The dependency output can inform jlink --add-modules.`
+- A. `The source launcher cannot resolve classes in other packages.`
+- B. `The program prints 9:X.`
+- C. `The argument X is interpreted as a source filename.`
+- D. `A module descriptor is required.`
 
 ---
+
 
 ## OCP25-J11-059
 
@@ -2641,43 +2634,28 @@ image/bin/java -m app/a.Main
 
 ## OCP25-J11-060
 
-Given the files and commands shown, which statement is correct? (Select one.)
+Given these files in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)
 
-**src/lib/module-info.java**
-
-```java
-module lib {exports p;}
-```
-
-**src/lib/p/Api.java**
+**Main.java**
 
 ```java
-package p; public class Api {public static int f(){return 7;}}
+class Main {public static void main(String[] args){System.out.print(Helper.value());}}
 ```
 
-**src/app/module-info.java**
+**Helper.java**
 
 ```java
-module app {requires lib;}
+class Helper {static int value(){int _=1;return 8;}}
 ```
-
-**src/app/a/Main.java**
-
-```java
-package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}
-```
-
-Commands (fresh Linux JDK 25 workspace):
 
 ```sh
-javac --release 25 --module-source-path src -d out -m app,lib
-java --module-path out -m app/a.Main
+java --source 21 Main.java
 ```
 
-- A. `-m adds an exports directive.`
-- B. `The -m option launches a named module and main class.`
-- C. `-m extracts a JAR.`
-- D. `-m compiles source files.`
+- A. `The program prints 8 because the runtime is Java 25.`
+- B. `The launcher ignores --source for dependent source files.`
+- C. `Compilation during source launch fails because unnamed variables are not standard in source level 21.`
+- D. `The program prints 21.`
 
 ---
 

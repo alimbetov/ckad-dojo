@@ -16,8 +16,8 @@
   {
     "id": "OCP25-J10-003",
     "questionId": "OCP25-J10-003",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2,3});System.out.print(s.skip(2)+\":\"+s.read());\n}\n}",
-    "stdout": "2:3",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=8;transient int t=4;static int s=3;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}D.s=9;try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.n+\":\"+r.t+\":\"+D.s);}\n}\n}",
+    "stdout": "8:0:9",
     "exception": null
   },
   {
@@ -37,29 +37,29 @@
   {
     "id": "OCP25-J10-006",
     "questionId": "OCP25-J10-006",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayOutputStream();s.write(257);System.out.print(s.toByteArray()[0]);\n}\n}",
-    "stdout": "1",
+    "code": "import java.io.*;\nclass Test {\nstatic class P {int p=2;} static class D extends P implements Serializable {private static final long serialVersionUID=1L;int n=6;}\npublic static void main(String[] args) throws Exception {\nD d=new D();d.p=10;d.n=11;var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.p+\":\"+r.n);}\n}\n}",
+    "stdout": "2:11",
     "exception": null
   },
   {
     "id": "OCP25-J10-007",
     "questionId": "OCP25-J10-007",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayOutputStream();s.write(65);byte[] b=s.toByteArray();b[0]=66;System.out.print(s.toString(UTF_8));\n}\n}",
-    "stdout": "A",
-    "exception": null
+    "code": "import java.io.*;\nclass Test {\nstatic class P {P(int n){}} static class D extends P implements Serializable {private static final long serialVersionUID=1L;D(){super(1);}}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){i.readObject();}\n}\n}",
+    "stdout": "",
+    "exception": "InvalidClassException"
   },
   {
     "id": "OCP25-J10-008",
     "questionId": "OCP25-J10-008",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayOutputStream();s.write(65);s.reset();s.write(66);System.out.print(s.toString(UTF_8));\n}\n}",
-    "stdout": "B",
-    "exception": null
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;Object value=new Object();}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}\n}\n}",
+    "stdout": "",
+    "exception": "NotSerializableException"
   },
   {
     "id": "OCP25-J10-009",
     "questionId": "OCP25-J10-009",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ByteArrayInputStream(new byte[]{1,2,3});var b=new ByteArrayOutputStream();System.out.print(a.transferTo(b)+\":\"+b.size());\n}\n}",
-    "stdout": "3:3",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}",
+    "stdout": "4:4:true",
     "exception": null
   },
   {
@@ -86,15 +86,15 @@
   {
     "id": "OCP25-J10-013",
     "questionId": "OCP25-J10-013",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar w=new StringWriter();w.write(65);w.append(\"BC\");System.out.print(w.toString());\n}\n}",
-    "stdout": "ABC",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}",
+    "stdout": "4:9:false",
     "exception": null
   },
   {
     "id": "OCP25-J10-014",
     "questionId": "OCP25-J10-014",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar w=new StringWriter();w.append((CharSequence)null);System.out.print(w);\n}\n}",
-    "stdout": "null",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=71L;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(ObjectStreamClass.lookup(D.class).getSerialVersionUID());\n}\n}",
+    "stdout": "71",
     "exception": null
   },
   {
@@ -156,22 +156,22 @@
   {
     "id": "OCP25-J10-023",
     "questionId": "OCP25-J10-023",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_16BE)){w.write(\"A\");}System.out.print(b.size());\n}\n}",
-    "stdout": "2",
-    "exception": null
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(\"A\");}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){Integer n=(Integer)i.readObject();System.out.print(n);}\n}\n}",
+    "stdout": "",
+    "exception": "ClassCastException"
   },
   {
     "id": "OCP25-J10-024",
     "questionId": "OCP25-J10-024",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar w=new StringWriter();try(var b=new BufferedWriter(w)){b.write(\"A\");b.newLine();}System.out.print(w.toString().equals(\"A\"+System.lineSeparator()));\n}\n}",
-    "stdout": "true",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Console.class.getMethod(\"readPassword\").getReturnType().getSimpleName()+\":\"+Console.class.getMethod(\"readLine\").getReturnType().getSimpleName());\n}\n}",
+    "stdout": "char[]:String",
     "exception": null
   },
   {
     "id": "OCP25-J10-025",
     "questionId": "OCP25-J10-025",
-    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar w=new StringWriter();try(var p=new PrintWriter(w)){p.print(65);}System.out.print(w);\n}\n}",
-    "stdout": "65",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nConsole c=null;System.out.print(c==null?\"NO\":c.readLine());\n}\n}",
+    "stdout": "NO",
     "exception": null
   },
   {

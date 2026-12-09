@@ -978,19 +978,20 @@ javac компилирует класс, jar упаковывает, но --main
 
 ## OCP25-J11-054
 
-**Correct answer: D — jar --list displays archive entries.**
+**Correct answer: A — The launcher prints 8 without a prior javac command.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L1 · **Reference:** Java SE 25 jar (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html)
+**Topic:** Multi-file source launch · **Difficulty:** L3 · **Reference:** JEP 458 (https://openjdk.org/jeps/458)
 
 ### Explanation (English)
-jar --list enumerates archive contents such as Test.class. It does not load or execute the main method. D correct; A confuses listing with launch; B with dependency analysis; C with runtime linking.
+Source launch locates Helper.java in the source tree and compiles it as needed. B/C apply a single-file-only model; D confuses source launch with packaging.
 
 ### Пояснение (Русский)
-jar --list перечисляет содержимое архива, например Test.class. Main не загружается и не выполняется. D верно; A путает listing с запуском; B — с анализом зависимостей; C — с runtime linking.
+Source launcher находит Helper.java в дереве исходников и компилирует по необходимости. B/C ошибочно ограничивают запуск одним исходником, D путает запуск с упаковкой.
 
-**Verification expectation:** javac: zero exit; jar: zero exit; jar: contains "Test.class".
+**Verification expectation:** "8".
 
 ---
+
 
 ## OCP25-J11-055
 
@@ -1050,19 +1051,20 @@ jdeps анализирует зависимости скомпилированн
 
 ## OCP25-J11-058
 
-**Correct answer: D — The dependency output can inform jlink --add-modules.**
+**Correct answer: B — The program prints 9:X.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L3 · **Reference:** Java SE 25 jdeps (https://docs.oracle.com/en/java/javase/25/docs/specs/man/jdeps.html)
+**Topic:** Multi-file source launch · **Difficulty:** L4 · **Reference:** JEP 458 (https://openjdk.org/jeps/458)
 
 ### Explanation (English)
---print-module-deps prints the module dependency list; it can help choose roots for jlink, but is not a universal proof of every dynamic dependency. D correct; A assumes a dependency downloader; B assumes execution; C confuses analysis with packaging.
+The initial file's package and location establish the source root; util/Helper.java is found there. X is a program argument. A/D impose nonexistent package/module restrictions; C misinterprets arguments after the source file.
 
 ### Пояснение (Русский)
---print-module-deps печатает список зависимостей модулей; он помогает выбрать roots для jlink, но не доказывает все динамические зависимости. D верно; A предполагает загрузку зависимостей; B — выполнение; C путает анализ с упаковкой.
+Пакет и расположение первого файла определяют корень исходников; util/Helper.java находится в нём. X передаётся приложению. A/D вводят несуществующие ограничения пакетов и модулей, C неверно трактует аргумент после имени файла.
 
-**Verification expectation:** javac: zero exit; jdeps: contains "lib".
+**Verification expectation:** "9:X".
 
 ---
+
 
 ## OCP25-J11-059
 
@@ -1082,17 +1084,17 @@ jlink разрешает app и обязательные модули, вклю�
 
 ## OCP25-J11-060
 
-**Correct answer: B — The -m option launches a named module and main class.**
+**Correct answer: C — Compilation during source launch fails because unnamed variables are not standard in source level 21.**
 
-**Topic:** JAR, modular JAR, jlink, jdeps · **Difficulty:** L2 · **Reference:** Java SE 25 java (https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html)
+**Topic:** Multi-file source launch · **Difficulty:** L4 · **Reference:** JDK 25 java command (https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html), JEP 456
 
 ### Explanation (English)
-java --module-path out -m app/a.Main selects the named module app and its entry class a.Main. B correct; A describes --add-exports; C describes jar extraction; D describes javac or source-file launching, not this modular class launch.
+C: the launcher uses source level 21 for compilation, so the unnamed local variable in Helper.java is not legal in standard mode. A confuses the host runtime with source level; B ignores the compilation restriction; D treats the version as output. With --source 25 the two files compile and print 8.
 
 ### Пояснение (Русский)
-java --module-path out -m app/a.Main выбирает named module app и entry class a.Main. B верно; A описывает --add-exports; C — извлечение jar; D — javac или source-file launch, не этот запуск модульного класса.
+C: launcher применяет source level 21 при компиляции, поэтому безымянная локальная переменная Helper.java недопустима в стандартном режиме. A путает JVM и уровень исходника, B игнорирует ограничение компиляции, D воспринимает версию как вывод. С --source 25 оба файла компилируются и печатают 8.
 
-**Verification expectation:** javac: zero exit; java: stdout "7".
+**Verification expectation:** source 21 fails; source 25 prints 8.
 
 ---
 

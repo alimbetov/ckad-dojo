@@ -53,27 +53,25 @@ var s=new ByteArrayInputStream(new byte[]{1,2});System.out.print(s.read(new byte
 
 ## OCP25-J10-003
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class D implements Serializable {private static final long serialVersionUID=1L;int n=8;transient int t=4;static int s=3;}
 public static void main(String[] args) throws Exception {
-var s=new ByteArrayInputStream(new byte[]{1,2,3});System.out.print(s.skip(2)+":"+s.read());
+D d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}D.s=9;try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.n+":"+r.t+":"+D.s);}
 }
 }
 ```
 
-- A. `2:2`
-- B. `3:-1`
-- C. `0:1`
-- D. `2:3`
+- A. `8:4:3`
+- B. `8:0:9`
+- C. `8:0:3`
+- D. `0:0:9`
 
 ---
+
 
 ## OCP25-J10-004
 
@@ -126,99 +124,91 @@ var s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.rea
 
 ## OCP25-J10-006
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class P {int p=2;} static class D extends P implements Serializable {private static final long serialVersionUID=1L;int n=6;}
 public static void main(String[] args) throws Exception {
-var s=new ByteArrayOutputStream();s.write(257);System.out.print(s.toByteArray()[0]);
+D d=new D();d.p=10;d.n=11;var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.p+":"+r.n);}
 }
 }
 ```
 
-- A. `0`
-- B. `1`
-- C. `257`
-- D. `-1`
+- A. `10:11`
+- B. `2:6`
+- C. `2:11`
+- D. `0:11`
 
 ---
+
 
 ## OCP25-J10-007
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class P {P(int n){}} static class D extends P implements Serializable {private static final long serialVersionUID=1L;D(){super(1);}}
 public static void main(String[] args) throws Exception {
-var s=new ByteArrayOutputStream();s.write(65);byte[] b=s.toByteArray();b[0]=66;System.out.print(s.toString(UTF_8));
+D d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){i.readObject();}
 }
 }
 ```
 
-- A. `65`
-- B. `AB`
-- C. `A`
-- D. `B`
+- A. `Compilation fails`
+- B. `NotSerializableException`
+- C. `Normal completion`
+- D. `InvalidClassException`
 
 ---
+
 
 ## OCP25-J10-008
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class D implements Serializable {private static final long serialVersionUID=1L;Object value=new Object();}
 public static void main(String[] args) throws Exception {
-var s=new ByteArrayOutputStream();s.write(65);s.reset();s.write(66);System.out.print(s.toString(UTF_8));
+D d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}
 }
 }
 ```
 
-- A. `A`
-- B. `IOException`
-- C. `B`
-- D. `AB`
+- A. `NotSerializableException`
+- B. `Compilation fails`
+- C. `Normal completion`
+- D. `ClassNotFoundException`
 
 ---
+
 
 ## OCP25-J10-009
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}
 public static void main(String[] args) throws Exception {
-var a=new ByteArrayInputStream(new byte[]{1,2,3});var b=new ByteArrayOutputStream();System.out.print(a.transferTo(b)+":"+b.size());
+D d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+":"+y.n+":"+(x==y));}
 }
 }
 ```
 
-- A. `1:3`
-- B. `3:0`
-- C. `Compilation fails`
-- D. `3:3`
+- A. `4:9:false`
+- B. `4:4:true`
+- C. `4:9:true`
+- D. `9:9:true`
 
 ---
+
 
 ## OCP25-J10-010
 
@@ -294,51 +284,47 @@ var s=new StringReader("A");s.close();s.read();
 
 ## OCP25-J10-013
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}
 public static void main(String[] args) throws Exception {
-var w=new StringWriter();w.write(65);w.append("BC");System.out.print(w.toString());
+D d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+":"+y.n+":"+(x==y));}
 }
 }
 ```
 
-- A. `BC`
-- B. `Compilation fails`
-- C. `ABC`
-- D. `65BC`
+- A. `4:4:true`
+- B. `9:9:true`
+- C. `4:9:false`
+- D. `4:9:true`
 
 ---
+
 
 ## OCP25-J10-014
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+static class D implements Serializable {private static final long serialVersionUID=71L;}
 public static void main(String[] args) throws Exception {
-var w=new StringWriter();w.append((CharSequence)null);System.out.print(w);
+System.out.print(ObjectStreamClass.lookup(D.class).getSerialVersionUID());
 }
 }
 ```
 
-- A. `No output`
-- B. `NullPointerException`
+- A. `1`
+- B. `0`
 - C. `Compilation fails`
-- D. `null`
+- D. `71`
 
 ---
+
 
 ## OCP25-J10-015
 
@@ -536,75 +522,69 @@ var b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_8)){w.w
 
 ## OCP25-J10-023
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+
 public static void main(String[] args) throws Exception {
-var b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_16BE)){w.write("A");}System.out.print(b.size());
+var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject("A");}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){Integer n=(Integer)i.readObject();System.out.print(n);}
 }
 }
 ```
 
-- A. `4`
-- B. `IOException`
-- C. `2`
-- D. `1`
+- A. `ClassCastException`
+- B. `ClassNotFoundException`
+- C. `Compilation fails`
+- D. `A`
 
 ---
+
 
 ## OCP25-J10-024
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+
 public static void main(String[] args) throws Exception {
-var w=new StringWriter();try(var b=new BufferedWriter(w)){b.write("A");b.newLine();}System.out.print(w.toString().equals("A"+System.lineSeparator()));
+System.out.print(Console.class.getMethod("readPassword").getReturnType().getSimpleName()+":"+Console.class.getMethod("readLine").getReturnType().getSimpleName());
 }
 }
 ```
 
-- A. `The result depends on the platform line separator`
-- B. `IOException`
-- C. `true`
-- D. `false`
+- A. `String:String`
+- B. `char[]:String`
+- C. `char[]:char[]`
+- D. `Compilation fails`
 
 ---
+
 
 ## OCP25-J10-025
 
-What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)
+What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.
 
 ```java
 import java.io.*;
-import java.nio.file.*;
-import java.nio.file.attribute.*;
-import java.util.*;
-import static java.nio.charset.StandardCharsets.*;
 class Test {
+
 public static void main(String[] args) throws Exception {
-var w=new StringWriter();try(var p=new PrintWriter(w)){p.print(65);}System.out.print(w);
+Console c=null;System.out.print(c==null?"NO":c.readLine());
 }
 }
 ```
 
-- A. `A`
-- B. `No output`
-- C. `IOException`
-- D. `65`
+- A. `NullPointerException`
+- B. `Compilation fails`
+- C. `NO`
+- D. `null`
 
 ---
+
 
 ## OCP25-J10-026
 

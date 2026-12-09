@@ -70,10 +70,10 @@ What is the result of compiling and executing the following code? (Select one.)
 int n=1;int x=switch(n){case 1:yield 10;case 2:yield 20;};System.out.print(x);
 ```
 
-- A. `The switch expression compiles because n has the known value 1`
+- A. `Compilation fails`
 - B. `20`
 - C. `10`
-- D. `Compilation fails`
+- D. `The switch expression compiles because n has the known value 1`
 
 ---
 
@@ -190,10 +190,10 @@ What is the result of compiling and executing the following code? (Select one.)
 final int a=1,b=1+0;switch(1){case a:break;case b:break;}
 ```
 
-- A. `ArithmeticException`
+- A. `Compilation fails`
 - B. `MatchException`
 - C. `Distinct constant variable names make the labels valid`
-- D. `Compilation fails`
+- D. `ArithmeticException`
 
 ---
 
@@ -222,8 +222,8 @@ byte b=1;switch(b){case 128:break;default:System.out.print("D");}
 
 - A. `D`
 - B. `No output`
-- C. `The case is accepted because an unreachable label need not be type-compatible`
-- D. `Compilation fails`
+- C. `Compilation fails`
+- D. `The case is accepted because an unreachable label need not be type-compatible`
 
 ---
 
@@ -250,10 +250,10 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=switch(1){case 1->{break;}default->2;};System.out.print(x);
 ```
 
-- A. `0`
+- A. `Compilation fails`
 - B. `2`
 - C. `break exits the expression without requiring a result`
-- D. `Compilation fails`
+- D. `0`
 
 ---
 
@@ -311,10 +311,10 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="abc";if(o instanceof String s&&s.length()>2)System.out.print(s.length());
 ```
 
-- A. `2`
+- A. `3`
 - B. `Compilation fails`
 - C. `No output`
-- D. `3`
+- D. `2`
 
 ---
 
@@ -342,10 +342,10 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="abc";if(!(o instanceof String s))throw new IllegalArgumentException();System.out.print(s.toUpperCase());
 ```
 
-- A. `abc`
+- A. `ABC`
 - B. `Compilation fails`
 - C. `IllegalArgumentException`
-- D. `ABC`
+- D. `abc`
 
 ---
 
@@ -374,8 +374,8 @@ Object o="abc";if(!(o instanceof String s)||s.isEmpty())System.out.print("N");el
 
 - A. `N`
 - B. `Compilation fails`
-- C. `No output`
-- D. `abc`
+- C. `abc`
+- D. `No output`
 
 ---
 
@@ -432,10 +432,10 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="abcd";int x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};System.out.print(x);
 ```
 
-- A. `2`
+- A. `1`
 - B. `Compilation fails`
 - C. `3`
-- D. `1`
+- D. `2`
 
 ---
 
@@ -493,10 +493,10 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o="a";int x=switch(o){case String s when true->1;case String s->2;default->3;};System.out.print(x);
 ```
 
-- A. `1`
+- A. `Compilation fails`
 - B. `3`
 - C. `2`
-- D. `Compilation fails`
+- D. `1`
 
 ---
 
@@ -523,10 +523,10 @@ What is the result of compiling and executing the following code? (Select one.)
 Object o=1;int x=switch(o){case String s->1;case Object a->2;default->3;};System.out.print(x);
 ```
 
-- A. `3`
+- A. `Compilation fails`
 - B. `1`
 - C. `2`
-- D. `Compilation fails`
+- D. `3`
 
 ---
 
@@ -556,8 +556,8 @@ Object o=null;int x=switch(o){case null->0;case Object a->1;};System.out.print(x
 
 - A. `1`
 - B. `Compilation fails`
-- C. `NullPointerException`
-- D. `0`
+- C. `0`
+- D. `NullPointerException`
 
 ---
 
@@ -584,10 +584,10 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x,int y){} Object o=new P(2,3);if(o instanceof P(int a,int b))System.out.print(a+b);
 ```
 
-- A. `23`
+- A. `5`
 - B. `No output`
 - C. `Compilation fails`
-- D. `5`
+- D. `23`
 
 ---
 
@@ -645,10 +645,10 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(String s){}record R(P p){}Object o=new R(null);if(o instanceof R(P(var s)))System.out.print("Y");else System.out.print("N");
 ```
 
-- A. `Compilation fails`
+- A. `N`
 - B. `Y`
 - C. `NullPointerException`
-- D. `N`
+- D. `Compilation fails`
 
 ---
 
@@ -677,8 +677,8 @@ record P(int x,int y){}Object o=new P(1,2);if(o instanceof P(int a,int a))System
 
 - A. `1`
 - B. `The repeated variable name requires both component values to be equal`
-- C. `2`
-- D. `Compilation fails`
+- C. `Compilation fails`
+- D. `2`
 
 ---
 
@@ -705,10 +705,10 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x,int y){}Object o=new P(1,2);int n=switch(o){case P(int x,int y) when x>y->1;case P(int x,int y)->2;default->3;};System.out.print(n);
 ```
 
-- A. `Compilation fails`
+- A. `2`
 - B. `3`
 - C. `1`
-- D. `2`
+- D. `Compilation fails`
 
 ---
 
@@ -735,10 +735,10 @@ What is the result of compiling and executing the following code? (Select one.)
 record P(int x){public int x(){throw new IllegalStateException();}}Object o=new P(1);if(o instanceof P(int x))System.out.print(x);
 ```
 
-- A. `1`
+- A. `MatchException before any output`
 - B. `No output`
 - C. `IllegalStateException`
-- D. `MatchException before any output`
+- D. `1`
 
 ---
 
@@ -765,10 +765,10 @@ What is the result of compiling and executing the following code? (Select one.)
 int x=0;if(false)x=1;else x=2;System.out.print(x);
 ```
 
-- A. `Compilation fails`
+- A. `2`
 - B. `0`
 - C. `1`
-- D. `2`
+- D. `Compilation fails`
 
 ---
 
@@ -795,10 +795,10 @@ What is the result of compiling and executing the following code? (Select one.)
 final boolean b=false;for(;b;){System.out.print("X");}System.out.print("Y");
 ```
 
-- A. `Y`
+- A. `Compilation fails`
 - B. `X`
 - C. `XY`
-- D. `Compilation fails`
+- D. `Y`
 
 ---
 

@@ -84,15 +84,15 @@ A switch-expression rule block cannot complete normally without a value. Local d
 
 ## OCP25-J02-005
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A — Compilation fails**
 
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 14.11.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1)
 
 ### Explanation (English)
-Switch expressions require exhaustive coverage. Cases 1 and 2 cannot cover int; the initializer n=1 does not relax that rule. D correct; A incorrectly uses the initializer to establish exhaustiveness; B,C assume execution before source checking. Add default->0 or the equivalent colon group.
+Switch expressions require exhaustive coverage. Cases 1 and 2 cannot cover int; the initializer n=1 does not relax that rule. A correct; D incorrectly uses the initializer to establish exhaustiveness; B,C assume execution before source checking. Add default->0 or the equivalent colon group.
 
 ### Пояснение (Русский)
-Switch expression требует exhaustiveness. Cases 1 и 2 не покрывают int; инициализатор n=1 не ослабляет правило. D верно; A ошибочно использует инициализатор для exhaustiveness; B,C предполагают выполнение до проверки исходника. Добавьте default->0 либо эквивалентную colon group.
+Switch expression требует exhaustiveness. Cases 1 и 2 не покрывают int; инициализатор n=1 не ослабляет правило. A верно; D ошибочно использует инициализатор для exhaustiveness; B,C предполагают выполнение до проверки исходника. Добавьте default->0 либо эквивалентную colon group.
 
 **Verification expectation:** Compilation failure.
 
@@ -212,15 +212,15 @@ Integer — допустимый традиционный selector, но null б
 
 ## OCP25-J02-013
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A — Compilation fails**
 
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-Both final int constant expressions evaluate to 1. Duplicate case values are forbidden regardless of distinct names. D correct; A,B predict runtime exceptions; C confuses different names with different constant values. Changing b to 2 removes the collision.
+Both final int constant expressions evaluate to 1. Duplicate case values are forbidden regardless of distinct names. A correct; D,B predict runtime exceptions; C confuses different names with different constant values. Changing b to 2 removes the collision.
 
 ### Пояснение (Русский)
-Обе final int константы равны 1. Повтор case value запрещён независимо от разных имён. D верно; A,B предсказывают runtime; C путает разные имена и разные значения констант. Замена b на 2 устраняет конфликт.
+Обе final int константы равны 1. Повтор case value запрещён независимо от разных имён. A верно; D,B предсказывают runtime; C путает разные имена и разные значения констант. Замена b на 2 устраняет конфликт.
 
 **Verification expectation:** Compilation failure.
 
@@ -244,15 +244,15 @@ a не final, значит не constant variable, даже если effectively
 
 ## OCP25-J02-015
 
-**Correct answer: D — Compilation fails**
+**Correct answer: C — Compilation fails**
 
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-The constant 128 cannot be assigned to byte using constant narrowing. The case label must be compatible with the selector type, so D. A,B assume unreachable label accepted; C wrongly exempts unreachable case constants from compatibility checks. Widen the selector to int or change the constant.
+The constant 128 cannot be assigned to byte using constant narrowing. The case label must be compatible with the selector type, so C. A,B assume unreachable label accepted; D wrongly exempts unreachable case constants from compatibility checks. Widen the selector to int or change the constant.
 
 ### Пояснение (Русский)
-Константа 128 не представима в byte при constant narrowing. Case label должна быть совместима с selector, D. A,B предполагают принятие недостижимой метки; C ошибочно исключает недостижимые case constants из проверки совместимости. Расширьте selector до int или измените константу.
+Константа 128 не представима в byte при constant narrowing. Case label должна быть совместима с selector, C. A,B предполагают принятие недостижимой метки; D ошибочно исключает недостижимые case constants из проверки совместимости. Расширьте selector до int или измените константу.
 
 **Verification expectation:** Compilation failure.
 
@@ -276,15 +276,15 @@ In a switch statement an expression rule must be a statement expression (e.g. in
 
 ## OCP25-J02-017
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A — Compilation fails**
 
 **Difficulty:** L3 · **Topic:** switch · **JLS / JEP:** 14.15 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15)
 
 ### Explanation (English)
-A break cannot transfer control through a switch expression; it does not yield a result. D correct; A invents zero; B assumes default after break; C assumes a value can be omitted. Replace break with yield a suitable int.
+A break cannot transfer control through a switch expression; it does not yield a result. A correct; D invents zero; B assumes default after break; C assumes a value can be omitted. Replace break with yield a suitable int.
 
 ### Пояснение (Русский)
-Break не может передать управление через switch expression и не возвращает значение. D верно; A придумывает 0; B предполагает default после break; C считает отсутствие значения допустимым. Замените break на yield с int.
+Break не может передать управление через switch expression и не возвращает значение. A верно; D придумывает 0; B предполагает default после break; C считает отсутствие значения допустимым. Замените break на yield с int.
 
 **Verification expectation:** Compilation failure.
 
@@ -340,15 +340,15 @@ The static E type has constants A and B; only A is covered. A,C true: adding B m
 
 ## OCP25-J02-021
 
-**Correct answer: D — 3**
+**Correct answer: A — 3**
 
 **Difficulty:** L2 · **Topic:** pattern · **JLS / JEP:** 6.3.1.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.1)
 
 ### Explanation (English)
-Successful instanceof matches abc as String and introduces s on the RHS of && and in the true branch. Length is 3, which exceeds 2, so D. A prints threshold; B denies flow scope; C assumes guard fails.
+Successful instanceof matches abc as String and introduces s on the RHS of && and in the true branch. Length is 3, which exceeds 2, so A. D prints threshold; B denies flow scope; C assumes guard fails.
 
 ### Пояснение (Русский)
-Успешный instanceof сопоставляет abc со String, вводит s справа от && и в true branch. Длина 3 больше 2, D. A печатает порог; B отрицает flow scope; C считает guard ложным.
+Успешный instanceof сопоставляет abc со String, вводит s справа от && и в true branch. Длина 3 больше 2, A. D печатает порог; B отрицает flow scope; C считает guard ложным.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -372,15 +372,15 @@ RHS || вычисляется при ложном pattern, где s не вве�
 
 ## OCP25-J02-023
 
-**Correct answer: D — ABC**
+**Correct answer: A — ABC**
 
 **Difficulty:** L3 · **Topic:** pattern · **JLS / JEP:** 6.3.2.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2)
 
 ### Explanation (English)
-If the negated match is true, throw prevents normal completion of that path. Reaching the next statement establishes that the original pattern matched. s=abc; toUpperCase yields ABC. A ignores transformation; B denies post-if flow scope; C assumes failed match.
+If the negated match is true, throw prevents normal completion of that path. Reaching the next statement establishes that the original pattern matched. s=abc; toUpperCase yields ABC. D ignores transformation; B denies post-if flow scope; C assumes failed match.
 
 ### Пояснение (Русский)
-Если отрицательный match истинен, throw исключает нормальное завершение пути. Достижение следующего statement гарантирует исходный match. s=abc; toUpperCase даёт ABC. A игнорирует преобразование; B отрицает post-if flow scope; C предполагает неуспешный match.
+Если отрицательный match истинен, throw исключает нормальное завершение пути. Достижение следующего statement гарантирует исходный match. s=abc; toUpperCase даёт ABC. D игнорирует преобразование; B отрицает post-if flow scope; C предполагает неуспешный match.
 
 **Verification expectation:** "ABC"; normal completion.
 
@@ -404,15 +404,15 @@ The nonmatching path prints N and can complete normally, so reaching later print
 
 ## OCP25-J02-025
 
-**Correct answer: D — abc**
+**Correct answer: C — abc**
 
 **Difficulty:** L4 · **Topic:** pattern · **JLS / JEP:** 6.3.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.2)
 
 ### Explanation (English)
-The left negated pattern is false when o matches String, introducing s in the RHS of ||. s.isEmpty is false too; the entire condition is false and else sees s. D abc; A wrongly takes true branch; B ignores flow scope through negation; C omits else.
+The left negated pattern is false when o matches String, introducing s in the RHS of ||. s.isEmpty is false too; the entire condition is false and else sees s. C abc; A wrongly takes true branch; B ignores flow scope through negation; D omits else.
 
 ### Пояснение (Русский)
-Левый отрицательный pattern ложен при match String, вводя s в RHS ||. s.isEmpty тоже false; всё условие false, else видит s. D abc; A ошибочно выбирает true branch; B игнорирует scope через отрицание; C пропускает else.
+Левый отрицательный pattern ложен при match String, вводя s в RHS ||. s.isEmpty тоже false; всё условие false, else видит s. C abc; A ошибочно выбирает true branch; B игнорирует scope через отрицание; D пропускает else.
 
 **Verification expectation:** "abc"; normal completion.
 
@@ -468,15 +468,15 @@ Pattern variable s не является implicit final. s+="b" присваив
 
 ## OCP25-J02-029
 
-**Correct answer: D — 1**
+**Correct answer: A — 1**
 
 **Difficulty:** L3 · **Topic:** pattern · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-The first String pattern matches abcd and its nonconstant guard length>3 is true. The later String pattern is not dominated by this guarded label. D=1; A ignores successful first match; B assumes any guard dominates; C selects default.
+The first String pattern matches abcd and its nonconstant guard length>3 is true. The later String pattern is not dominated by this guarded label. A=1; D ignores successful first match; B assumes any guard dominates; C selects default.
 
 ### Пояснение (Русский)
-Первый String pattern совпадает abcd, nonconstant guard length>3 истинен. Поздний String не доминируется guarded label. D=1; A игнорирует первый match; B считает любой guard доминирующим; C выбирает default.
+Первый String pattern совпадает abcd, nonconstant guard length>3 истинен. Поздний String не доминируется guarded label. A=1; D игнорирует первый match; B считает любой guard доминирующим; C выбирает default.
 
 **Verification expectation:** "1"; normal completion.
 
@@ -532,15 +532,15 @@ The earlier unguarded String matches every String accepted by the later guarded 
 
 ## OCP25-J02-033
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A — Compilation fails**
 
 **Difficulty:** L3 · **Topic:** pattern · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-A guard that is the constant expression true is treated as unguarded for dominance. The second String is therefore dominated. D correct; A,B,C assume execution. A nonconstant guard would not have that dominance effect.
+A guard that is the constant expression true is treated as unguarded for dominance. The second String is therefore dominated. A correct; D,B,C assume execution. A nonconstant guard would not have that dominance effect.
 
 ### Пояснение (Русский)
-Guard с constant expression true рассматривается как unguarded при dominance. Второй String dominated. D верно; A,B,C предполагают выполнение. Неконстантный guard не имел бы такого эффекта.
+Guard с constant expression true рассматривается как unguarded при dominance. Второй String dominated. A верно; D,B,C предполагают выполнение. Неконстантный guard не имел бы такого эффекта.
 
 **Verification expectation:** Compilation failure.
 
@@ -564,15 +564,15 @@ Guard с constant expression false прямо запрещён. Компилят
 
 ## OCP25-J02-035
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A — Compilation fails**
 
 **Difficulty:** L3 · **Topic:** pattern · **JLS / JEP:** 14.11.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1)
 
 ### Explanation (English)
-The unconditional Object pattern covers every nonnull value of selector type Object, and default is another match-all label. Both cannot coexist. D correct; A,B,C assume valid execution. Remove default; null still requires explicit case null.
+The unconditional Object pattern covers every nonnull value of selector type Object, and default is another match-all label. Both cannot coexist. A correct; D,B,C assume valid execution. Remove default; null still requires explicit case null.
 
 ### Пояснение (Русский)
-Unconditional Object pattern покрывает все ненулевые значения selector Object, default — другая match-all label. Оба не могут сосуществовать. D верно; A,B,C предполагают выполнение. Удалите default; для null нужен явный case null.
+Unconditional Object pattern покрывает все ненулевые значения selector Object, default — другая match-all label. Оба не могут сосуществовать. A верно; D,B,C предполагают выполнение. Удалите default; для null нужен явный case null.
 
 **Verification expectation:** Compilation failure.
 
@@ -596,15 +596,15 @@ Unconditional Object pattern даёт exhaustive type coverage, но не обр
 
 ## OCP25-J02-037
 
-**Correct answer: D — 0**
+**Correct answer: C — 0**
 
 **Difficulty:** L2 · **Topic:** pattern · **JLS / JEP:** 14.11.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2)
 
 ### Explanation (English)
-case null matches the actual null selector and yields 0; Object covers remaining nonnull values. D correct; A uses the Object case for null; B wrongly requires default; C ignores explicit null label.
+case null matches the actual null selector and yields 0; Object covers remaining nonnull values. C correct; A uses the Object case for null; B wrongly requires default; D ignores explicit null label.
 
 ### Пояснение (Русский)
-case null совпадает с null-selector и выдаёт 0; Object покрывает остальные nonnull. D верно; A использует Object case для null; B требует default; C игнорирует явную метку null.
+case null совпадает с null-selector и выдаёт 0; Object покрывает остальные nonnull. C верно; A использует Object case для null; B требует default; D игнорирует явную метку null.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -628,15 +628,15 @@ Enhanced switch statement с pattern labels и selector Object обязан бы
 
 ## OCP25-J02-039
 
-**Correct answer: D — 5**
+**Correct answer: A — 5**
 
 **Difficulty:** L2 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-Nonnull P is deconstructed by its component accessors; int patterns bind a=2,b=3. Addition is numeric 5. D correct; A uses concatenation; B assumes nonmatch; C rejects legal record pattern.
+Nonnull P is deconstructed by its component accessors; int patterns bind a=2,b=3. Addition is numeric 5. A correct; D uses concatenation; B assumes nonmatch; C rejects legal record pattern.
 
 ### Пояснение (Русский)
-Nonnull P деконструируется через component accessors; int patterns связывают a=2,b=3. Числовая сумма 5. D верно; A использует конкатенацию; B предполагает nonmatch; C отвергает record pattern.
+Nonnull P деконструируется через component accessors; int patterns связывают a=2,b=3. Числовая сумма 5. A верно; D использует конкатенацию; B предполагает nonmatch; C отвергает record pattern.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -692,15 +692,15 @@ The component type is Object, so nested String is not unconditional for it. Null
 
 ## OCP25-J02-043
 
-**Correct answer: D — N**
+**Correct answer: A — N**
 
 **Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-Outer R matches, but its p component is null. No record pattern matches null, so the nested P(var s) fails before deconstruction and else prints N. D correct; A rejects legal nesting; B confuses record pattern with unconditional type pattern; C assumes nonmatch is a dereference.
+Outer R matches, but its p component is null. No record pattern matches null, so the nested P(var s) fails before deconstruction and else prints N. A correct; D rejects legal nesting; B confuses record pattern with unconditional type pattern; C assumes nonmatch is a dereference.
 
 ### Пояснение (Русский)
-Внешний R совпадает, но p=null. Ни один record pattern не совпадает с null, nested P(var s) неуспешен до деконструкции, else печатает N. D верно; A отвергает вложенность; B путает record pattern с unconditional type pattern; C считает nonmatch разыменованием.
+Внешний R совпадает, но p=null. Ни один record pattern не совпадает с null, nested P(var s) неуспешен до деконструкции, else печатает N. A верно; D отвергает вложенность; B путает record pattern с unconditional type pattern; C считает nonmatch разыменованием.
 
 **Verification expectation:** "N"; normal completion.
 
@@ -724,15 +724,15 @@ P имеет два компонента, pattern содержит один. Н�
 
 ## OCP25-J02-045
 
-**Correct answer: D — Compilation fails**
+**Correct answer: C — Compilation fails**
 
 **Difficulty:** L2 · **Topic:** record · **JLS / JEP:** 6.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4)
 
 ### Explanation (English)
-Both nested patterns declare variable a in overlapping scope. Duplicate declaration is forbidden; repeating a does not constrain equality of components. D correct; A,C assume execution; B confuses a variable declaration with an equality constraint. Rename the second variable and compare explicitly in a guard or condition.
+Both nested patterns declare variable a in overlapping scope. Duplicate declaration is forbidden; repeating a does not constrain equality of components. C correct; A,D assume execution; B confuses a variable declaration with an equality constraint. Rename the second variable and compare explicitly in a guard or condition.
 
 ### Пояснение (Русский)
-Оба вложенных pattern объявляют a в пересекающемся scope. Повтор объявления запрещён; повтор a не проверяет равенство компонентов. D верно; A,C предполагают выполнение; B путает объявление переменной с ограничением равенства. Переименуйте вторую переменную и сравните явно в guard или условии.
+Оба вложенных pattern объявляют a в пересекающемся scope. Повтор объявления запрещён; повтор a не проверяет равенство компонентов. C верно; A,D предполагают выполнение; B путает объявление переменной с ограничением равенства. Переименуйте вторую переменную и сравните явно в guard или условии.
 
 **Verification expectation:** Compilation failure.
 
@@ -756,15 +756,15 @@ Record-pattern inference использует статический Box<String>
 
 ## OCP25-J02-047
 
-**Correct answer: D — 2**
+**Correct answer: A — 2**
 
 **Difficulty:** L3 · **Topic:** record · **JLS / JEP:** 14.11.1.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2)
 
 ### Explanation (English)
-First P pattern binds x=1,y=2, but x>y is false. Matching continues to the next unguarded P, yielding 2. D correct; A assumes dominance from nonconstant guard; B jumps to default; C ignores guard.
+First P pattern binds x=1,y=2, but x>y is false. Matching continues to the next unguarded P, yielding 2. A correct; D assumes dominance from nonconstant guard; B jumps to default; C ignores guard.
 
 ### Пояснение (Русский)
-Первый P связывает x=1,y=2, но x>y false. Поиск продолжается к следующему unguarded P, результат 2. D верно; A предполагает dominance от nonconstant guard; B переходит сразу к default; C игнорирует guard.
+Первый P связывает x=1,y=2, но x>y false. Поиск продолжается к следующему unguarded P, результат 2. A верно; D предполагает dominance от nonconstant guard; B переходит сразу к default; C игнорирует guard.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -788,15 +788,15 @@ Selector — ненулевой P. Nested String unconditional для String-к�
 
 ## OCP25-J02-049
 
-**Correct answer: D — MatchException before any output**
+**Correct answer: A — MatchException before any output**
 
 **Difficulty:** L4 · **Topic:** record · **JLS / JEP:** 14.30.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2)
 
 ### Explanation (English)
-Record deconstruction invokes accessor x(); it throws IllegalStateException. The matching operation wraps that failure in MatchException with the original cause. D correct; A assumes direct field read; B treats exceptional accessor as normal nonmatch; C ignores the specified wrapper.
+Record deconstruction invokes accessor x(); it throws IllegalStateException. The matching operation wraps that failure in MatchException with the original cause. A correct; D assumes direct field read; B treats exceptional accessor as normal nonmatch; C ignores the specified wrapper.
 
 ### Пояснение (Русский)
-Деконструкция record вызывает accessor x(); он выбрасывает IllegalStateException. Matching оборачивает сбой в MatchException с исходным cause. D верно; A предполагает прямое чтение поля; B трактует исключение accessor как обычный nonmatch; C игнорирует wrapper.
+Деконструкция record вызывает accessor x(); он выбрасывает IllegalStateException. Matching оборачивает сбой в MatchException с исходным cause. A верно; D предполагает прямое чтение поля; B трактует исключение accessor как обычный nonmatch; C игнорирует wrapper.
 
 **Verification expectation:** "" then MatchException.
 
@@ -820,15 +820,15 @@ Without preview, the primitive component pattern must be compatible under standa
 
 ## OCP25-J02-051
 
-**Correct answer: D — 2**
+**Correct answer: A — 2**
 
 **Difficulty:** L2 · **Topic:** flow · **JLS / JEP:** 14.22 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22)
 
 ### Explanation (English)
-Reachability deliberately permits the body of if(false) despite the constant condition. Runtime selects else, assigning x=2. D correct; A transfers while(false) rules; B ignores assignment; C selects then.
+Reachability deliberately permits the body of if(false) despite the constant condition. Runtime selects else, assigning x=2. A correct; D transfers while(false) rules; B ignores assignment; C selects then.
 
 ### Пояснение (Русский)
-Reachability специально допускает тело if(false) несмотря на constant condition. Runtime выбирает else, x=2. D верно; A переносит правила while(false); B игнорирует запись; C выбирает then.
+Reachability специально допускает тело if(false) несмотря на constant condition. Runtime выбирает else, x=2. A верно; D переносит правила while(false); B игнорирует запись; C выбирает then.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -852,15 +852,15 @@ The constant false while condition makes its body unreachable by JLS reachabilit
 
 ## OCP25-J02-053
 
-**Correct answer: D — Compilation fails**
+**Correct answer: A — Compilation fails**
 
 **Difficulty:** L3 · **Topic:** flow · **JLS / JEP:** 14.22 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22)
 
 ### Explanation (English)
-final boolean b=false is a constant variable, so the for condition is constant false and the loop body is unreachable. D correct; A,B,C predict outputs from invalid source. Removing final changes reachability analysis, even if b remains effectively final.
+final boolean b=false is a constant variable, so the for condition is constant false and the loop body is unreachable. A correct; D,B,C predict outputs from invalid source. Removing final changes reachability analysis, even if b remains effectively final.
 
 ### Пояснение (Русский)
-final boolean b=false — constant variable, for condition constant false, тело unreachable. D верно; A,B,C предсказывают вывод invalid source. Удаление final меняет reachability, даже если b effectively final.
+final boolean b=false — constant variable, for condition constant false, тело unreachable. A верно; D,B,C предсказывают вывод invalid source. Удаление final меняет reachability, даже если b effectively final.
 
 **Verification expectation:** Compilation failure.
 
