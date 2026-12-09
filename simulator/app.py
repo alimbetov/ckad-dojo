@@ -17,6 +17,7 @@ from mastery import mastery_report,STATES,CONFIDENCES
 from knowledge import load_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
 from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
+from code_display import format_java
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
 CSS+="""
@@ -40,7 +41,12 @@ main{max-width:1400px}
 .workspace .nav button.current{outline-offset:2px}
 .code-frame{margin:12px 0;border:1px solid #d9e0eb;border-radius:7px;overflow:hidden;background:#f2f4f8}
 .code-label{font:12px ui-monospace,monospace;color:#56657b;padding:7px 12px;border-bottom:1px solid #d9e0eb}
-.code-frame pre{margin:0;white-space:pre;overflow-x:auto;overflow-wrap:normal;border-radius:0;font-size:var(--code-font,14px);line-height:1.55}
+.code-frame pre{margin:0;white-space:pre;overflow-x:auto;overflow-wrap:normal;border-radius:0;font-size:var(--code-font,14px);line-height:1.65;font-family:Consolas,"Liberation Mono",ui-monospace,monospace}
+.code-label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.code-original-toggle{font:12px system-ui,sans-serif;display:flex;align-items:center;gap:5px;cursor:pointer}
+.code-frame .source-original{display:none}
+.code-frame:has(.code-original-toggle input:checked) .source-formatted{display:none}
+.code-frame:has(.code-original-toggle input:checked) .source-original{display:block}
 .exam-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:20px}
 .exam-actions .right{display:flex;gap:8px;flex-wrap:wrap}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
@@ -66,7 +72,7 @@ def h(x):return escape(str(x),quote=True)
 def page(title,body):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar"><a href="/">CERT DOJO / OCP25</a><span class="muted">LOCAL PRACTICE</span></div>'+body+'</main></body></html>'
 def prompt_html(text):
-    """Render fenced source verbatim, escaping HTML and labeling file/command blocks."""
+    """Render Java presentation whitespace only; always preserve escaped original source."""
     fence=re.compile(r"^\x60\x60\x60([A-Za-z0-9_.+-]*)[ \t]*\n([\s\S]*?)\n\x60\x60\x60[ \t]*(?=\n|$)",re.M)
     def prose(s):
         if not s.strip():return ""
@@ -80,7 +86,11 @@ def prompt_html(text):
     for match in fence.finditer(text):
         out.append(prose(text[last:match.start()]))
         lang=match[1] or "code"
-        out.append(f'<div class="code-frame"><div class="code-label">{h(lang)}</div><pre tabindex="0"><code>{h(match[2])}</code></pre></div>')
+        original=match[2];formatted=format_java(original) if lang.lower()=="java" else original
+        if formatted!=original:
+            out.append(f'<div class="code-frame"><div class="code-label"><span>{h(lang)} · formatted view</span><label class="code-original-toggle"><input type="checkbox"> Original source</label></div><pre class="source-formatted" tabindex="0"><code>{h(formatted)}</code></pre><pre class="source-original" tabindex="0"><code>{h(original)}</code></pre></div>')
+        else:
+            out.append(f'<div class="code-frame"><div class="code-label">{h(lang)}</div><pre tabindex="0"><code>{h(original)}</code></pre></div>')
         last=match.end()
     out.append(prose(text[last:]))
     return "".join(out)
