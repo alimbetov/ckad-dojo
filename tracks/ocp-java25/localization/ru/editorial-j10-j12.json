@@ -1,0 +1,1478 @@
+{
+  "schema": 1,
+  "status": "DRAFT_TRANSLATION",
+  "entries": {
+    "OCP25-J10-001": {
+      "source_prompt": "Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{-1,0,127});System.out.print(s.read()+\":\"+s.read()+\":\"+s.read()+\":\"+s.read());\n}\n}\n```",
+      "source_options": {
+        "A": "A byte with value -1 is always EOF.",
+        "B": "The last read returns -1.",
+        "C": "read() represents unsigned bytes as int.",
+        "D": "read() returns byte.",
+        "E": "The first read returns 255."
+      },
+      "prompt_ru": "Какие три утверждения верны? (Выберите три ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{-1,0,127});System.out.print(s.read()+\":\"+s.read()+\":\"+s.read()+\":\"+s.read());\n}\n}\n```",
+      "options_ru": {
+        "A": "Байт со значением -1 всегда является EOF.",
+        "B": "Последний read возвращает -1.",
+        "C": "read() представляет беззнаковые байты как int.",
+        "D": "read() возвращает byte.",
+        "E": "Первый read возвращает 255."
+      }
+    },
+    "OCP25-J10-005": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.read());\n}\n}\n```",
+      "source_options": {
+        "A": "The output is 1.",
+        "B": "close necessarily invalidates every InputStream.",
+        "C": "ByteArrayInputStream.close has no effect.",
+        "D": "The next read must return EOF.",
+        "E": "The source fails compilation."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.read());\n}\n}\n```",
+      "options_ru": {
+        "A": "Выводится 1.",
+        "B": "close обязательно делает недействительным любой InputStream.",
+        "C": "ByteArrayInputStream.close не оказывает действия.",
+        "D": "Следующий read обязан вернуть EOF.",
+        "E": "Исходный код не компилируется."
+      }
+    },
+    "OCP25-J10-009": {
+      "source_prompt": "What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.\n\n```java\nimport java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}\n```",
+      "source_options": {
+        "A": "4:9:false",
+        "B": "4:4:true",
+        "C": "4:9:true",
+        "D": "9:9:true"
+      },
+      "prompt_ru": "Каков результат компиляции и выполнения на JDK 25? (Выберите один ответ.) Все сериализованные данные создаются локально этой программой.\n\n```java\nimport java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}\n```",
+      "options_ru": {
+        "A": "4:9:false",
+        "B": "4:4:true",
+        "C": "4:9:true",
+        "D": "9:9:true"
+      }
+    },
+    "OCP25-J10-013": {
+      "source_prompt": "What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.\n\n```java\nimport java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}\n```",
+      "source_options": {
+        "A": "4:4:true",
+        "B": "9:9:true",
+        "C": "4:9:false",
+        "D": "4:9:true"
+      },
+      "prompt_ru": "Каков результат компиляции и выполнения на JDK 25? (Выберите один ответ.) Все сериализованные данные создаются локально этой программой.\n\n```java\nimport java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}\n```",
+      "options_ru": {
+        "A": "4:4:true",
+        "B": "9:9:true",
+        "C": "4:9:false",
+        "D": "4:9:true"
+      }
+    },
+    "OCP25-J10-016": {
+      "source_prompt": "Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\nb\\nc\\r\"))){System.out.print(r.readLine()+r.readLine()+r.readLine()+\":\"+r.readLine());}\n}\n}\n```",
+      "source_options": {
+        "A": "The output is abc:null.",
+        "B": "CR, LF and CRLF are recognized line separators.",
+        "C": "EOF with no remaining characters returns null.",
+        "D": "EOF is represented by an empty string.",
+        "E": "readLine preserves CRLF in each returned line."
+      },
+      "prompt_ru": "Какие три утверждения верны? (Выберите три ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\nb\\nc\\r\"))){System.out.print(r.readLine()+r.readLine()+r.readLine()+\":\"+r.readLine());}\n}\n}\n```",
+      "options_ru": {
+        "A": "Выводится abc:null.",
+        "B": "CR, LF и CRLF распознаются как разделители строк.",
+        "C": "EOF при отсутствии оставшихся символов возвращает null.",
+        "D": "EOF представлен пустой строкой.",
+        "E": "readLine сохраняет CRLF в каждой возвращаемой строке."
+      }
+    },
+    "OCP25-J10-017": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\n\\nb\\r\"))){System.out.print(r.readLine()+\":\"+r.readLine().length()+\":\"+r.readLine()+\":\"+r.readLine());}\n}\n}\n```",
+      "source_options": {
+        "A": "a:1:b:null",
+        "B": "a:0:b:",
+        "C": "a:0:null:b",
+        "D": "a:0:b:null"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\n\\nb\\r\"))){System.out.print(r.readLine()+\":\"+r.readLine().length()+\":\"+r.readLine()+\":\"+r.readLine());}\n}\n}\n```",
+      "options_ru": {
+        "A": "a:1:b:null",
+        "B": "a:0:b:",
+        "C": "a:0:null:b",
+        "D": "a:0:b:null"
+      }
+    },
+    "OCP25-J10-018": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\nb\\nc\"))){String first=r.readLine();var rest=r.lines().toList();System.out.print(first+\":\"+rest);}\n}\n}\n```",
+      "source_options": {
+        "A": "a:[b, c]",
+        "B": "a:[a, b, c]",
+        "C": "b:[c]",
+        "D": "a:[]"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\nb\\nc\"))){String first=r.readLine();var rest=r.lines().toList();System.out.print(first+\":\"+rest);}\n}\n}\n```",
+      "options_ru": {
+        "A": "a:[b, c]",
+        "B": "a:[a, b, c]",
+        "C": "b:[c]",
+        "D": "a:[]"
+      }
+    },
+    "OCP25-J10-019": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"abcdef\"),2)){r.read();r.mark(4);int a=r.read();int b=r.read();r.reset();System.out.print(\"\"+(char)a+(char)b+(char)r.read()+(char)r.read());}\n}\n}\n```",
+      "source_options": {
+        "A": "bcde",
+        "B": "bcbc",
+        "C": "bcab",
+        "D": "IOException"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"abcdef\"),2)){r.read();r.mark(4);int a=r.read();int b=r.read();r.reset();System.out.print(\"\"+(char)a+(char)b+(char)r.read()+(char)r.read());}\n}\n}\n```",
+      "options_ru": {
+        "A": "bcde",
+        "B": "bcbc",
+        "C": "bcab",
+        "D": "IOException"
+      }
+    },
+    "OCP25-J10-020": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+\":\");w.flush();System.out.print(b.size());}\n}\n}\n```",
+      "source_options": {
+        "A": "The output is 0:1.",
+        "B": "write(65) always bypasses buffering.",
+        "C": "flush transfers the pending byte to the underlying stream.",
+        "D": "flush closes the underlying stream.",
+        "E": "The underlying size must remain zero after flush."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+\":\");w.flush();System.out.print(b.size());}\n}\n}\n```",
+      "options_ru": {
+        "A": "Выводится 0:1.",
+        "B": "write(65) всегда обходит буферизацию.",
+        "C": "flush передаёт ожидающий байт нижележащему потоку.",
+        "D": "flush закрывает нижележащий поток.",
+        "E": "Размер нижележащего потока обязан оставаться нулевым после flush."
+      }
+    },
+    "OCP25-J10-024": {
+      "source_prompt": "What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.\n\n```java\nimport java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Console.class.getMethod(\"readPassword\").getReturnType().getSimpleName()+\":\"+Console.class.getMethod(\"readLine\").getReturnType().getSimpleName());\n}\n}\n```",
+      "source_options": {
+        "A": "String:String",
+        "B": "char[]:String",
+        "C": "char[]:char[]",
+        "D": "Compilation fails"
+      },
+      "prompt_ru": "Каков результат компиляции и выполнения на JDK 25? (Выберите один ответ.) Все сериализованные данные создаются локально этой программой.\n\n```java\nimport java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Console.class.getMethod(\"readPassword\").getReturnType().getSimpleName()+\":\"+Console.class.getMethod(\"readLine\").getReturnType().getSimpleName());\n}\n}\n```",
+      "options_ru": {
+        "A": "String:String",
+        "B": "char[]:String",
+        "C": "char[]:char[]",
+        "D": "Ошибка компиляции"
+      }
+    },
+    "OCP25-J10-026": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic class Bad extends Writer{public void write(char[] c,int o,int n)throws IOException{throw new IOException(\"fail\");}public void flush(){}public void close(){}}\npublic static void main(String[] args) throws Exception {\nWriter w=new Bad();try{w.write(\"x\");}catch(IOException e){System.out.print(\"caught:\");}var p=new PrintWriter(w);p.write(\"x\");System.out.print(p.checkError());\n}\n}\n```",
+      "source_options": {
+        "A": "caught:false",
+        "B": "IOException",
+        "C": "Compilation fails",
+        "D": "caught:true"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic class Bad extends Writer{public void write(char[] c,int o,int n)throws IOException{throw new IOException(\"fail\");}public void flush(){}public void close(){}}\npublic static void main(String[] args) throws Exception {\nWriter w=new Bad();try{w.write(\"x\");}catch(IOException e){System.out.print(\"caught:\");}var p=new PrintWriter(w);p.write(\"x\");System.out.print(p.checkError());\n}\n}\n```",
+      "options_ru": {
+        "A": "caught:false",
+        "B": "IOException",
+        "C": "Ошибка компиляции",
+        "D": "caught:true"
+      }
+    },
+    "OCP25-J10-031": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\",\"b\",\"c.txt\");System.out.print(p.getNameCount()+\":\"+p.getFileName());\n}\n}\n```",
+      "source_options": {
+        "A": "3:c.txt",
+        "B": "2:c.txt",
+        "C": "3:b",
+        "D": "3:a"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\",\"b\",\"c.txt\");System.out.print(p.getNameCount()+\":\"+p.getFileName());\n}\n}\n```",
+      "options_ru": {
+        "A": "3:c.txt",
+        "B": "2:c.txt",
+        "C": "3:b",
+        "D": "3:a"
+      }
+    },
+    "OCP25-J10-033": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"root\",\"x\",\"..\",\"a\").normalize();var b=Path.of(\"root\",\"b\",\"c\");var r=a.relativize(b);System.out.print(r+\":\"+a.resolve(r).normalize().equals(b));\n}\n}\n```",
+      "source_options": {
+        "A": "../b/c:true",
+        "B": "b/c:true",
+        "C": "../b/c:false",
+        "D": "../../b/c:true"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"root\",\"x\",\"..\",\"a\").normalize();var b=Path.of(\"root\",\"b\",\"c\");var r=a.relativize(b);System.out.print(r+\":\"+a.resolve(r).normalize().equals(b));\n}\n}\n```",
+      "options_ru": {
+        "A": "../b/c:true",
+        "B": "b/c:true",
+        "C": "../b/c:false",
+        "D": "../../b/c:true"
+      }
+    },
+    "OCP25-J10-034": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Path.of(\"a\",\"..\",\"b\").normalize());\n}\n}\n```",
+      "source_options": {
+        "A": "normalize returns an absolute path.",
+        "B": "The result is b.",
+        "C": "normalize verifies that a exists.",
+        "D": "normalize resolves symbolic links.",
+        "E": "normalize performs lexical simplification."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Path.of(\"a\",\"..\",\"b\").normalize());\n}\n}\n```",
+      "options_ru": {
+        "A": "normalize возвращает абсолютный путь.",
+        "B": "Результат — b.",
+        "C": "normalize проверяет существование a.",
+        "D": "normalize разрешает символические ссылки.",
+        "E": "normalize выполняет лексическое упрощение пути."
+      }
+    },
+    "OCP25-J10-035": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"/x/a\");var b=a.resolve(\"/y/b\");var c=b.resolveSibling(\"c\");System.out.print(b+\":\"+c+\":\"+a.resolve(\"b\"));\n}\n}\n```",
+      "source_options": {
+        "A": "/x/a/y/b:/x/a/y/c:/x/a/b",
+        "B": "/y/b:/y/c:/x/a/b",
+        "C": "/y/b:/y/b/c:/x/a/b",
+        "D": "/y/b:/y/c:/x/b"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"/x/a\");var b=a.resolve(\"/y/b\");var c=b.resolveSibling(\"c\");System.out.print(b+\":\"+c+\":\"+a.resolve(\"b\"));\n}\n}\n```",
+      "options_ru": {
+        "A": "/x/a/y/b:/x/a/y/c:/x/a/b",
+        "B": "/y/b:/y/c:/x/a/b",
+        "C": "/y/b:/y/b/c:/x/a/b",
+        "D": "/y/b:/y/c:/x/b"
+      }
+    },
+    "OCP25-J10-041": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic class D implements Serializable{private static final long serialVersionUID=1L;int n=1;}\npublic static void main(String[] args) throws Exception {\nvar d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=2;o.writeObject(d);o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){var x=(D)i.readObject();var y=(D)i.readObject();var z=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+z.n+\":\"+(x==y)+\":\"+(y==z));}\n}\n}\n```",
+      "source_options": {
+        "A": "1:1:2:true:false",
+        "B": "1:2:2:false:false",
+        "C": "2:2:2:true:true",
+        "D": "1:1:1:true:true"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic class D implements Serializable{private static final long serialVersionUID=1L;int n=1;}\npublic static void main(String[] args) throws Exception {\nvar d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=2;o.writeObject(d);o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){var x=(D)i.readObject();var y=(D)i.readObject();var z=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+z.n+\":\"+(x==y)+\":\"+(y==z));}\n}\n}\n```",
+      "options_ru": {
+        "A": "1:1:2:true:false",
+        "B": "1:2:2:false:false",
+        "C": "2:2:2:true:true",
+        "D": "1:1:1:true:true"
+      }
+    },
+    "OCP25-J10-042": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\",\".\",\"b\");System.out.print(p.equals(p.normalize()));\n}\n}\n```",
+      "source_options": {
+        "A": "false",
+        "B": "true",
+        "C": "IOException",
+        "D": "The result depends on whether a/b exists"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\",\".\",\"b\");System.out.print(p.equals(p.normalize()));\n}\n}\n```",
+      "options_ru": {
+        "A": "false",
+        "B": "true",
+        "C": "IOException",
+        "D": "Результат зависит от существования a/b"
+      }
+    },
+    "OCP25-J10-046": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"é\",UTF_8);System.out.print(Files.size(p)+\":\"+Files.readString(p,UTF_8).length());\n}\n}\n```",
+      "source_options": {
+        "A": "Files.size counts Unicode characters.",
+        "B": "UTF-8 encoding of é occupies two bytes.",
+        "C": "String.length reports two for this character.",
+        "D": "The file has zero bytes until another flush.",
+        "E": "The output is 2:1."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"é\",UTF_8);System.out.print(Files.size(p)+\":\"+Files.readString(p,UTF_8).length());\n}\n}\n```",
+      "options_ru": {
+        "A": "Files.size считает символы Unicode.",
+        "B": "Кодировка é в UTF-8 занимает два байта.",
+        "C": "String.length возвращает два для этого символа.",
+        "D": "Файл имеет нулевой размер до следующего flush.",
+        "E": "Выводится 2:1."
+      }
+    },
+    "OCP25-J10-048": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"sub\"));Files.writeString(Path.of(\"a\",\"sub\",\"f\"),\"X\");Files.copy(Path.of(\"a\"),Path.of(\"b\"));try(var x=Files.walk(Path.of(\"a\"));var y=Files.walk(Path.of(\"b\"))){System.out.print(x.count()+\":\"+y.count()+\":\"+Files.isDirectory(Path.of(\"b\")));}\n}\n}\n```",
+      "source_options": {
+        "A": "3:3:true",
+        "B": "2:0:true",
+        "C": "3:1:true",
+        "D": "3:1:false"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"sub\"));Files.writeString(Path.of(\"a\",\"sub\",\"f\"),\"X\");Files.copy(Path.of(\"a\"),Path.of(\"b\"));try(var x=Files.walk(Path.of(\"a\"));var y=Files.walk(Path.of(\"b\"))){System.out.print(x.count()+\":\"+y.count()+\":\"+Files.isDirectory(Path.of(\"b\")));}\n}\n}\n```",
+      "options_ru": {
+        "A": "3:3:true",
+        "B": "2:0:true",
+        "C": "3:1:true",
+        "D": "3:1:false"
+      }
+    },
+    "OCP25-J10-050": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic byte[] encode(Object x) throws IOException {var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(x);}return b.toByteArray();}\nstatic Object decode(byte[] b) throws Exception {try(var i=new ObjectInputStream(new ByteArrayInputStream(b))){return i.readObject();}}\nstatic class D implements Serializable{private static final long serialVersionUID=1L;transient Object ignored=new Object();Object kept=\"ok\";}\npublic static void main(String[] args) throws Exception {\nvar x=(D)decode(encode(new D()));System.out.print((x.ignored==null)+\":\"+x.kept+\":\"+(x.kept instanceof Serializable));\n}\n}\n```",
+      "source_options": {
+        "A": "true:ok:true",
+        "B": "false:ok:true",
+        "C": "NotSerializableException",
+        "D": "true:null:false"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic byte[] encode(Object x) throws IOException {var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(x);}return b.toByteArray();}\nstatic Object decode(byte[] b) throws Exception {try(var i=new ObjectInputStream(new ByteArrayInputStream(b))){return i.readObject();}}\nstatic class D implements Serializable{private static final long serialVersionUID=1L;transient Object ignored=new Object();Object kept=\"ok\";}\npublic static void main(String[] args) throws Exception {\nvar x=(D)decode(encode(new D()));System.out.print((x.ignored==null)+\":\"+x.kept+\":\"+(x.kept instanceof Serializable));\n}\n}\n```",
+      "options_ru": {
+        "A": "true:ok:true",
+        "B": "false:ok:true",
+        "C": "NotSerializableException",
+        "D": "true:null:false"
+      }
+    },
+    "OCP25-J10-052": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"a\");var b=Path.of(\"b\");Files.writeString(a,\"A\");Files.move(a,b);System.out.print(Files.exists(a)+\":\"+Files.readString(b));\n}\n}\n```",
+      "source_options": {
+        "A": "true:A",
+        "B": "false:B",
+        "C": "IOException",
+        "D": "false:A"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"a\");var b=Path.of(\"b\");Files.writeString(a,\"A\");Files.move(a,b);System.out.print(Files.exists(a)+\":\"+Files.readString(b));\n}\n}\n```",
+      "options_ru": {
+        "A": "true:A",
+        "B": "false:B",
+        "C": "IOException",
+        "D": "false:A"
+      }
+    },
+    "OCP25-J10-053": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Files.createDirectory(Path.of(\"a\"));var f=Files.createFile(a.resolve(\"f\"));try{Files.deleteIfExists(a);}catch(DirectoryNotEmptyException e){System.out.print(\"N:\");}System.out.print(Files.deleteIfExists(f)+\":\"+Files.deleteIfExists(a)+\":\"+Files.deleteIfExists(a));\n}\n}\n```",
+      "source_options": {
+        "A": "false:true:true:false",
+        "B": "N:true:true:false",
+        "C": "N:true:false:false",
+        "D": "N:false:true:true"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Files.createDirectory(Path.of(\"a\"));var f=Files.createFile(a.resolve(\"f\"));try{Files.deleteIfExists(a);}catch(DirectoryNotEmptyException e){System.out.print(\"N:\");}System.out.print(Files.deleteIfExists(f)+\":\"+Files.deleteIfExists(a)+\":\"+Files.deleteIfExists(a));\n}\n}\n```",
+      "options_ru": {
+        "A": "false:true:true:false",
+        "B": "N:true:true:false",
+        "C": "N:true:false:false",
+        "D": "N:false:true:true"
+      }
+    },
+    "OCP25-J10-058": {
+      "source_prompt": "Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.walk(Path.of(\"a\"),1)){System.out.print(s.count());}\n}\n}\n```",
+      "source_options": {
+        "A": "maxDepth 1 includes direct children.",
+        "B": "The starting path is excluded.",
+        "C": "The output is 2.",
+        "D": "The deepest file is included.",
+        "E": "Depth zero denotes the starting path."
+      },
+      "prompt_ru": "Какие три утверждения верны? (Выберите три ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.walk(Path.of(\"a\"),1)){System.out.print(s.count());}\n}\n}\n```",
+      "options_ru": {
+        "A": "maxDepth 1 включает непосредственных потомков.",
+        "B": "Начальный путь исключён.",
+        "C": "Выводится 2.",
+        "D": "Самый глубокий файл включён.",
+        "E": "Глубина ноль обозначает начальный путь."
+      }
+    },
+    "OCP25-J10-060": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\n\\n\");var list=Files.readAllLines(p);try(var s=Files.lines(p)){System.out.print(list.size()+\":\"+s.filter(String::isEmpty).count()+\":\");try{s.count();}catch(IllegalStateException e){System.out.print(\"used\");}}\n}\n}\n```",
+      "source_options": {
+        "A": "3:2:used",
+        "B": "2:1:2",
+        "C": "2:1:used",
+        "D": "1:0:used"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? Предположите успешный ввод-вывод, кроме намеренно проверяемых ошибок; сериализованные данные созданы локально. (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\n\\n\");var list=Files.readAllLines(p);try(var s=Files.lines(p)){System.out.print(list.size()+\":\"+s.filter(String::isEmpty).count()+\":\");try{s.count();}catch(IllegalStateException e){System.out.print(\"used\");}}\n}\n}\n```",
+      "options_ru": {
+        "A": "3:2:used",
+        "B": "2:1:2",
+        "C": "2:1:used",
+        "D": "1:0:used"
+      }
+    },
+    "OCP25-J10-061": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\nb\");try(var s=Files.lines(p)){System.out.print(s.map(String::toUpperCase).toList());}\n}\n}\n```",
+      "source_options": {
+        "A": "[AB]",
+        "B": "IOException",
+        "C": "[A, B]",
+        "D": "[a, b]"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\nb\");try(var s=Files.lines(p)){System.out.print(s.map(String::toUpperCase).toList());}\n}\n}\n```",
+      "options_ru": {
+        "A": "[AB]",
+        "B": "IOException",
+        "C": "[A, B]",
+        "D": "[a, b]"
+      }
+    },
+    "OCP25-J10-064": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.copy(Path.of(\"a\"),Path.of(\"c\"));System.out.print(Files.isDirectory(Path.of(\"c\"))+\":\"+Files.exists(Path.of(\"c\",\"b\")));\n}\n}\n```",
+      "source_options": {
+        "A": "The target c is a regular file.",
+        "B": "The output is true:false.",
+        "C": "copy recursively copies all descendants.",
+        "D": "A copied directory is initially empty in this example.",
+        "E": "copy must fail for every directory."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Предположите стандартный провайдер файловой системы Linux и новый каталог, доступный для записи.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.copy(Path.of(\"a\"),Path.of(\"c\"));System.out.print(Files.isDirectory(Path.of(\"c\"))+\":\"+Files.exists(Path.of(\"c\",\"b\")));\n}\n}\n```",
+      "options_ru": {
+        "A": "Целевой c является обычным файлом.",
+        "B": "Выводится true:false.",
+        "C": "copy рекурсивно копирует всех потомков.",
+        "D": "Скопированный каталог изначально пуст в этом примере.",
+        "E": "copy обязан завершаться ошибкой для любого каталога."
+      }
+    },
+    "OCP25-J10-065": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"x\");System.out.print(Files.isSameFile(p,Path.of(\".\",\"f\")));\n}\n}\n```",
+      "source_options": {
+        "A": "The result is true only if both Path objects are the same reference",
+        "B": "true",
+        "C": "false",
+        "D": "NoSuchFileException"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"x\");System.out.print(Files.isSameFile(p,Path.of(\".\",\"f\")));\n}\n}\n```",
+      "options_ru": {
+        "A": "Результат true только тогда, когда оба объекта Path — одна и та же ссылка",
+        "B": "true",
+        "C": "false",
+        "D": "NoSuchFileException"
+      }
+    },
+    "OCP25-J10-069": {
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");try(var s=Files.lines(p)){s.count();s.count();}\n}\n}\n```",
+      "source_options": {
+        "A": "IllegalStateException",
+        "B": "No output",
+        "C": "IOException",
+        "D": "The second count returns zero"
+      },
+      "prompt_ru": "Каков результат на JDK 25 со стандартным провайдером файловой системы Linux в новом рабочем каталоге, доступном для записи? (Выберите один ответ.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");try(var s=Files.lines(p)){s.count();s.count();}\n}\n}\n```",
+      "options_ru": {
+        "A": "IllegalStateException",
+        "B": "Нет вывода",
+        "C": "IOException",
+        "D": "Второй count возвращает ноль"
+      }
+    },
+    "OCP25-J11-002": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "Readability and package exports are separate.",
+        "B": "The JVM grants ordinary access because Api is public.",
+        "C": "The descriptor is ignored.",
+        "D": "Compilation fails.",
+        "E": "requires lib automatically exports p."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Читаемость модулей и экспорт пакетов — отдельные механизмы.",
+        "B": "JVM предоставляет обычный доступ, поскольку Api является public.",
+        "C": "Дескриптор игнорируется.",
+        "D": "Ошибка компиляции.",
+        "E": "requires lib автоматически экспортирует p."
+      }
+    },
+    "OCP25-J11-004": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(String.class.getModule().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "The code cannot use String without an import.",
+        "B": "The output is java.base.",
+        "C": "String belongs to module app.",
+        "D": "Every named module must explicitly declare requires java.base.",
+        "E": "Named modules implicitly require java.base."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(String.class.getModule().getName());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Код не может использовать String без import.",
+        "B": "Выводится java.base.",
+        "C": "String принадлежит модулю app.",
+        "D": "Каждый именованный модуль должен явно объявлять requires java.base.",
+        "E": "Именованные модули неявно требуют java.base."
+      }
+    },
+    "OCP25-J11-006": {
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to mid;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires transitive lib; exports q;}\n```\n\n**src/mid/q/Marker.java**\n\n```java\npackage q; public class Marker {public static int value(){return 2;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\n```",
+      "source_options": {
+        "A": "Output: 7",
+        "B": "Compilation fails",
+        "C": "Module resolution fails at launch",
+        "D": "Output: 0"
+      },
+      "prompt_ru": "В новом изолированном рабочем окружении JDK 25 выполните указанные команды по порядку, остановившись при ошибке компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to mid;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires transitive lib; exports q;}\n```\n\n**src/mid/q/Marker.java**\n\n```java\npackage q; public class Marker {public static int value(){return 2;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}\n```\n\nКоманды:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\n```",
+      "options_ru": {
+        "A": "Вывод: 7",
+        "B": "Ошибка компиляции",
+        "C": "Ошибка разрешения модулей при запуске",
+        "D": "Вывод: 0"
+      }
+    },
+    "OCP25-J11-007": {
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires lib; exports q;}\n```\n\n**src/mid/q/Marker.java**\n\n```java\npackage q; public class Marker {public static int value(){return 2;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib --add-reads app=lib\njava --module-path out --add-reads app=lib -m app/a.Main\n```",
+      "source_options": {
+        "A": "Compilation fails",
+        "B": "Launch fails for unreadable lib",
+        "C": "Output: 7",
+        "D": "Output: 0"
+      },
+      "prompt_ru": "В новом изолированном рабочем окружении JDK 25 выполните указанные команды по порядку, остановившись при ошибке компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires lib; exports q;}\n```\n\n**src/mid/q/Marker.java**\n\n```java\npackage q; public class Marker {public static int value(){return 2;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}\n```\n\nКоманды:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib --add-reads app=lib\njava --module-path out --add-reads app=lib -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Ошибка компиляции",
+        "B": "Ошибка запуска из-за недоступного для чтения модуля lib",
+        "C": "Вывод: 7",
+        "D": "Вывод: 0"
+      }
+    },
+    "OCP25-J11-013": {
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(\"start\");}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out/app -m app/a.Main\n```",
+      "source_options": {
+        "A": "Output: start",
+        "B": "Compilation fails",
+        "C": "NoClassDefFoundError after start",
+        "D": "Module resolution fails"
+      },
+      "prompt_ru": "В новом изолированном рабочем окружении JDK 25 выполните указанные команды по порядку, остановившись при ошибке компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(\"start\");}}\n```\n\nКоманды:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out/app -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Вывод: start",
+        "B": "Ошибка компиляции",
+        "C": "NoClassDefFoundError после start",
+        "D": "Ошибка разрешения модулей"
+      }
+    },
+    "OCP25-J11-020": {
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Base.java**\n\n```java\npackage p; public class Base {protected int n=7;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main extends p.Base {int f(p.Base x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\n```",
+      "source_options": {
+        "A": "Output: 7",
+        "B": "IllegalAccessError at launch",
+        "C": "Compilation fails",
+        "D": "Output: 0"
+      },
+      "prompt_ru": "В новом изолированном рабочем окружении JDK 25 выполните указанные команды по порядку, остановившись при ошибке компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Base.java**\n\n```java\npackage p; public class Base {protected int n=7;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main extends p.Base {int f(p.Base x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}\n```\n\nКоманды:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\n```",
+      "options_ru": {
+        "A": "Вывод: 7",
+        "B": "IllegalAccessError при запуске",
+        "C": "Ошибка компиляции",
+        "D": "Вывод: 0"
+      }
+    },
+    "OCP25-J11-021": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to app;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "A qualified export exposes p to every named module.",
+        "B": "The export is specifically granted to app.",
+        "C": "The app module need not read lib.",
+        "D": "The class Api must become package-private.",
+        "E": "The output is 7."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to app;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Квалифицированный экспорт открывает p каждому именованному модулю.",
+        "B": "Экспорт предоставляется специально для app.",
+        "C": "Модулю app не нужно читать lib.",
+        "D": "Класс Api должен стать package-private.",
+        "E": "Выводится 7."
+      }
+    },
+    "OCP25-J11-026": {
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int n=7;public static int f(){return n;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "exports p authorizes every private reflective access.",
+        "B": "trySetAccessible can report failure without throwing for this access restriction.",
+        "C": "Deep reflection would require an appropriate opens directive or runtime override.",
+        "D": "Public Api automatically exposes its private field.",
+        "E": "The output is false."
+      },
+      "prompt_ru": "Какие три утверждения верны? (Выберите три ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int n=7;public static int f(){return n;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "exports p разрешает любой рефлексивный доступ к private-членам.",
+        "B": "trySetAccessible может сообщить о неудаче без исключения при этом ограничении доступа.",
+        "C": "Глубокая рефлексия потребовала бы подходящей директивы opens или переопределения при запуске.",
+        "D": "Публичный Api автоматически открывает своё private-поле.",
+        "E": "Выводится false."
+      }
+    },
+    "OCP25-J11-031": {
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires lib; exports q;}\n```\n\n**src/mid/q/Mid.java**\n\n```java\npackage q; public class Mid {public static int f(){return p.Api.f();}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "Output: 7",
+        "B": "Runtime access alone fixes the code",
+        "C": "Compilation fails",
+        "D": "Compilation succeeds"
+      },
+      "prompt_ru": "Скомпилируйте предоставленные модули, затем выполните запуск только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires lib; exports q;}\n```\n\n**src/mid/q/Mid.java**\n\n```java\npackage q; public class Mid {public static int f(){return p.Api.f();}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Вывод: 7",
+        "B": "Одного доступа во время выполнения достаточно для исправления кода",
+        "C": "Ошибка компиляции",
+        "D": "Компиляция успешна"
+      }
+    },
+    "OCP25-J11-032": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires transitive lib; exports q;}\n```\n\n**src/mid/q/Mid.java**\n\n```java\npackage q; public class Mid {public static int f(){return p.Api.f();}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "requires transitive lib propagates readability through mid.",
+        "B": "exports q alone is sufficient to expose lib.",
+        "C": "The code only succeeds on the classpath.",
+        "D": "The output is 7.",
+        "E": "app must explicitly require lib in all cases."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires transitive lib; exports q;}\n```\n\n**src/mid/q/Mid.java**\n\n```java\npackage q; public class Mid {public static int f(){return p.Api.f();}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "requires transitive lib распространяет читаемость через mid.",
+        "B": "Одного exports q достаточно для открытия lib.",
+        "C": "Код успешно работает только в classpath.",
+        "D": "Выводится 7.",
+        "E": "app должен явно требовать lib во всех случаях."
+      }
+    },
+    "OCP25-J11-036": {
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "Provider package impl must be exported.",
+        "B": "The consumer declares uses api.S.",
+        "C": "The provider declares provides api.S with impl.Provider.",
+        "D": "App must directly require provider.",
+        "E": "The output is 7."
+      },
+      "prompt_ru": "Какие три утверждения верны? (Выберите три ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Пакет провайдера impl должен быть экспортирован.",
+        "B": "Потребитель объявляет uses api.S.",
+        "C": "Провайдер объявляет provides api.S with impl.Provider.",
+        "D": "App должен непосредственно требовать provider.",
+        "E": "Выводится 7."
+      }
+    },
+    "OCP25-J11-039": {
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {private Provider(){}public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "ServiceLoader always repairs the descriptor",
+        "B": "Only a runtime error is possible",
+        "C": "Compilation fails",
+        "D": "Compilation succeeds"
+      },
+      "prompt_ru": "Скомпилируйте предоставленные модули, затем выполните запуск только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {private Provider(){}public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "ServiceLoader всегда исправляет дескриптор",
+        "B": "Возможна только ошибка во время выполнения",
+        "C": "Ошибка компиляции",
+        "D": "Компиляция успешна"
+      }
+    },
+    "OCP25-J11-040": {
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider {public Provider(){}public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "Only a runtime error is possible",
+        "B": "Compilation fails",
+        "C": "Compilation succeeds",
+        "D": "ServiceLoader always repairs the descriptor"
+      },
+      "prompt_ru": "Скомпилируйте предоставленные модули, затем выполните запуск только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider {public Provider(){}public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Возможна только ошибка во время выполнения",
+        "B": "Ошибка компиляции",
+        "C": "Компиляция успешна",
+        "D": "ServiceLoader всегда исправляет дескриптор"
+      }
+    },
+    "OCP25-J11-042": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider {public static String provider(){return \"x\";}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "ServiceLoader automatically converts String to api.S.",
+        "B": "The provider method return type must be assignable to api.S.",
+        "C": "The invalid provider is silently accepted at compilation.",
+        "D": "Compilation fails.",
+        "E": "The provider method may return any unrelated type."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider {public static String provider(){return \"x\";}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "ServiceLoader автоматически преобразует String в api.S.",
+        "B": "Тип результата метода провайдера должен быть присваиваемым api.S.",
+        "C": "Недопустимый провайдер молча принимается при компиляции.",
+        "D": "Ошибка компиляции.",
+        "E": "Метод провайдера может возвращать любой несвязанный тип."
+      }
+    },
+    "OCP25-J11-044": {
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().findFirst().orElseThrow().type().getSimpleName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "Provider package must be exported",
+        "B": "Output: Provider",
+        "C": "Compilation fails",
+        "D": "Output: S"
+      },
+      "prompt_ru": "Скомпилируйте предоставленные модули, затем выполните запуск только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().findFirst().orElseThrow().type().getSimpleName());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Пакет провайдера должен быть экспортирован",
+        "B": "Вывод: Provider",
+        "C": "Ошибка компиляции",
+        "D": "Вывод: S"
+      }
+    },
+    "OCP25-J11-050": {
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().getClass().getModule().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "source_options": {
+        "A": "Compilation fails",
+        "B": "Output: api",
+        "C": "Provider package must be exported",
+        "D": "Output: provider"
+      },
+      "prompt_ru": "Скомпилируйте предоставленные модули, затем выполните запуск только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().getClass().getModule().getName());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "options_ru": {
+        "A": "Ошибка компиляции",
+        "B": "Вывод: api",
+        "C": "Пакет провайдера должен быть экспортирован",
+        "D": "Вывод: provider"
+      }
+    },
+    "OCP25-J11-051": {
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar --main-class Test -C out .\njava -jar app.jar\n```",
+      "source_options": {
+        "A": "java -jar requires a classpath argument.",
+        "B": "The archive cannot contain class files.",
+        "C": "The JAR runs and prints OK.",
+        "D": "A module-info.java file is mandatory."
+      },
+      "prompt_ru": "Какое утверждение верно для представленных файлов и команд? (Выберите один ответ.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar --main-class Test -C out .\njava -jar app.jar\n```",
+      "options_ru": {
+        "A": "java -jar требует аргумент classpath.",
+        "B": "Архив не может содержать class-файлы.",
+        "C": "JAR запускается и выводит OK.",
+        "D": "Файл module-info.java обязателен."
+      }
+    },
+    "OCP25-J11-052": {
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar -C out .\njava -jar app.jar\n```",
+      "source_options": {
+        "A": "A JAR without module-info cannot be compiled.",
+        "B": "The launch fails because no main manifest attribute is set.",
+        "C": "The launch automatically chooses Test.",
+        "D": "javac creates the main manifest."
+      },
+      "prompt_ru": "Какое утверждение верно для представленных файлов и команд? (Выберите один ответ.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar -C out .\njava -jar app.jar\n```",
+      "options_ru": {
+        "A": "JAR без module-info нельзя скомпилировать.",
+        "B": "Запуск завершается ошибкой, поскольку не задан главный атрибут манифеста.",
+        "C": "Запуск автоматически выбирает Test.",
+        "D": "javac создаёт главный манифест."
+      }
+    },
+    "OCP25-J11-053": {
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar --main-class Test -C out .\njava -cp app.jar Test\n```",
+      "source_options": {
+        "A": "Classpath launch prints OK.",
+        "B": "Classpath launch requires module-info.",
+        "C": "The Main-Class attribute prevents -cp.",
+        "D": "The command runs jar instead of Test."
+      },
+      "prompt_ru": "Какое утверждение верно для представленных файлов и команд? (Выберите один ответ.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar --main-class Test -C out .\njava -cp app.jar Test\n```",
+      "options_ru": {
+        "A": "Запуск через classpath выводит OK.",
+        "B": "Запуск через classpath требует module-info.",
+        "C": "Атрибут Main-Class препятствует использованию -cp.",
+        "D": "Команда запускает jar вместо Test."
+      }
+    },
+    "OCP25-J11-054": {
+      "source_prompt": "Given the files and command in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)\n\n**Main.java**\n\n```java\nclass Main {public static void main(String[] args){System.out.print(Helper.value());}}\n```\n\n**Helper.java**\n\n```java\nclass Helper {static int value(){return 8;}}\n```\n\nCommands:\n\n```sh\njava Main.java\n```",
+      "source_options": {
+        "A": "The launcher prints 8 without a prior javac command.",
+        "B": "The launcher requires Helper.class to exist first.",
+        "C": "The launcher compiles Main.java but does not resolve Helper.java.",
+        "D": "The launcher creates a runnable JAR."
+      },
+      "prompt_ru": "Какое утверждение верно для указанных файлов и команды в новом рабочем окружении Linux с JDK 25 без предварительно скомпилированных классов? (Выберите один ответ.)\n\n**Main.java**\n\n```java\nclass Main {public static void main(String[] args){System.out.print(Helper.value());}}\n```\n\n**Helper.java**\n\n```java\nclass Helper {static int value(){return 8;}}\n```\n\nКоманды:\n\n```sh\njava Main.java\n```",
+      "options_ru": {
+        "A": "Launcher выводит 8 без предварительной команды javac.",
+        "B": "Launcher требует предварительного существования Helper.class.",
+        "C": "Launcher компилирует Main.java, но не разрешает Helper.java.",
+        "D": "Launcher создаёт исполняемый JAR."
+      }
+    },
+    "OCP25-J11-055": {
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njar --create --file lib.jar -C out/lib .\njar --describe-module --file lib.jar\n```",
+      "source_options": {
+        "A": "The descriptor cannot contain exports.",
+        "B": "The JAR tool only displays manifest attributes.",
+        "C": "The descriptor reports exports p.",
+        "D": "The JAR is necessarily unnamed."
+      },
+      "prompt_ru": "Какое утверждение верно для представленных файлов и команд? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njar --create --file lib.jar -C out/lib .\njar --describe-module --file lib.jar\n```",
+      "options_ru": {
+        "A": "Дескриптор не может содержать exports.",
+        "B": "Утилита JAR выводит только атрибуты манифеста.",
+        "C": "Дескриптор сообщает exports p.",
+        "D": "JAR обязательно является неименованным."
+      }
+    },
+    "OCP25-J11-056": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**p/A.java**\n\n```java\npackage p; public class A {}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out p/A.java\njar --create --file sample-lib-1.0.jar -C out .\njar --describe-module --file sample-lib-1.0.jar\n```",
+      "source_options": {
+        "A": "Every JAR automatically becomes an explicit named module.",
+        "B": "The same JAR on the classpath belongs to an unnamed module.",
+        "C": "A Main-Class attribute is necessary for an automatic module.",
+        "D": "jar --describe-module executes its classes.",
+        "E": "The JAR can be an automatic module on the module path."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n**p/A.java**\n\n```java\npackage p; public class A {}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out p/A.java\njar --create --file sample-lib-1.0.jar -C out .\njar --describe-module --file sample-lib-1.0.jar\n```",
+      "options_ru": {
+        "A": "Каждый JAR автоматически становится явным именованным модулем.",
+        "B": "Тот же JAR в classpath принадлежит неименованному модулю.",
+        "C": "Атрибут Main-Class необходим для автоматического модуля.",
+        "D": "jar --describe-module выполняет его классы.",
+        "E": "JAR может быть автоматическим модулем на module path."
+      }
+    },
+    "OCP25-J11-057": {
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njdeps --module-path out --module app\n```",
+      "source_options": {
+        "A": "jdeps analyzes class/module dependencies.",
+        "B": "jdeps creates a custom runtime image.",
+        "C": "jdeps launches app/a.Main.",
+        "D": "jdeps compiles module-info.java."
+      },
+      "prompt_ru": "Какое утверждение верно для представленных файлов и команд? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njdeps --module-path out --module app\n```",
+      "options_ru": {
+        "A": "jdeps анализирует зависимости классов и модулей.",
+        "B": "jdeps создаёт пользовательский образ среды выполнения.",
+        "C": "jdeps запускает app/a.Main.",
+        "D": "jdeps компилирует module-info.java."
+      }
+    },
+    "OCP25-J11-058": {
+      "source_prompt": "Given the files and command in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)\n\n**app/Main.java**\n\n```java\npackage app; public class Main {public static void main(String[] args){System.out.print(util.Helper.value()+\":\"+args[0]);}}\n```\n\n**util/Helper.java**\n\n```java\npackage util; public class Helper {public static int value(){return 9;}}\n```\n\nCommands:\n\n```sh\njava app/Main.java X\n```",
+      "source_options": {
+        "A": "The source launcher cannot resolve classes in other packages.",
+        "B": "The program prints 9:X.",
+        "C": "The argument X is interpreted as a source filename.",
+        "D": "A module descriptor is required."
+      },
+      "prompt_ru": "Какое утверждение верно для указанных файлов и команды в новом рабочем окружении Linux с JDK 25 без предварительно скомпилированных классов? (Выберите один ответ.)\n\n**app/Main.java**\n\n```java\npackage app; public class Main {public static void main(String[] args){System.out.print(util.Helper.value()+\":\"+args[0]);}}\n```\n\n**util/Helper.java**\n\n```java\npackage util; public class Helper {public static int value(){return 9;}}\n```\n\nКоманды:\n\n```sh\njava app/Main.java X\n```",
+      "options_ru": {
+        "A": "Launcher исходного кода не может разрешать классы в других пакетах.",
+        "B": "Программа выводит 9:X.",
+        "C": "Аргумент X интерпретируется как имя исходного файла.",
+        "D": "Требуется дескриптор модуля."
+      }
+    },
+    "OCP25-J11-059": {
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njlink --module-path out --add-modules app --output image\nimage/bin/java -m app/a.Main\n```",
+      "source_options": {
+        "A": "jlink never includes java.base.",
+        "B": "The image requires a separate full JDK to launch the linked app.",
+        "C": "jlink builds an image including the application's resolved dependencies.",
+        "D": "jlink only creates a source archive."
+      },
+      "prompt_ru": "Какое утверждение верно для представленных файлов и команд? (Выберите один ответ.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njlink --module-path out --add-modules app --output image\nimage/bin/java -m app/a.Main\n```",
+      "options_ru": {
+        "A": "jlink никогда не включает java.base.",
+        "B": "Образ требует отдельного полного JDK для запуска связанного приложения.",
+        "C": "jlink строит образ, включающий разрешённые зависимости приложения.",
+        "D": "jlink создаёт только архив исходников."
+      }
+    },
+    "OCP25-J11-060": {
+      "source_prompt": "Given these files in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)\n\n**Main.java**\n\n```java\nclass Main {public static void main(String[] args){System.out.print(Helper.value());}}\n```\n\n**Helper.java**\n\n```java\nclass Helper {static int value(){int _=1;return 8;}}\n```\n\n```sh\njava --source 21 Main.java\n```",
+      "source_options": {
+        "A": "The program prints 8 because the runtime is Java 25.",
+        "B": "The launcher ignores --source for dependent source files.",
+        "C": "Compilation during source launch fails because unnamed variables are not standard in source level 21.",
+        "D": "The program prints 21."
+      },
+      "prompt_ru": "Какое утверждение верно для этих файлов в новом рабочем окружении Linux с JDK 25 без предварительно скомпилированных классов? (Выберите один ответ.)\n\n**Main.java**\n\n```java\nclass Main {public static void main(String[] args){System.out.print(Helper.value());}}\n```\n\n**Helper.java**\n\n```java\nclass Helper {static int value(){int _=1;return 8;}}\n```\n\n```sh\njava --source 21 Main.java\n```",
+      "options_ru": {
+        "A": "Программа выводит 8, поскольку среда выполнения — Java 25.",
+        "B": "Launcher игнорирует --source для зависимых исходных файлов.",
+        "C": "Компиляция при запуске исходника завершается ошибкой, поскольку безымянные переменные не являются стандартными на уровне исходного кода 21.",
+        "D": "Программа выводит 21."
+      }
+    },
+    "OCP25-J11-067": {
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Connection.class.getMethod(\"setAutoCommit\",boolean.class).getReturnType().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Throws SQLException",
+        "B": "Output: int",
+        "C": "Output: void",
+        "D": "Compilation fails"
+      },
+      "prompt_ru": "Какое утверждение верно? (Выберите один ответ.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Connection.class.getMethod(\"setAutoCommit\",boolean.class).getReturnType().getName());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Выбрасывается SQLException",
+        "B": "Вывод: int",
+        "C": "Вывод: void",
+        "D": "Ошибка компиляции"
+      }
+    },
+    "OCP25-J11-068": {
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeQuery\",String.class).getReturnType().getSimpleName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: int",
+        "B": "Output: ResultSet",
+        "C": "Compilation fails",
+        "D": "Throws SQLException"
+      },
+      "prompt_ru": "Какое утверждение верно? (Выберите один ответ.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeQuery\",String.class).getReturnType().getSimpleName());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: int",
+        "B": "Вывод: ResultSet",
+        "C": "Ошибка компиляции",
+        "D": "Выбрасывается SQLException"
+      }
+    },
+    "OCP25-J11-069": {
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeUpdate\",String.class).getReturnType().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: int",
+        "B": "Compilation fails",
+        "C": "Throws SQLException",
+        "D": "Output: 0"
+      },
+      "prompt_ru": "Какое утверждение верно? (Выберите один ответ.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeUpdate\",String.class).getReturnType().getName());}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: int",
+        "B": "Ошибка компиляции",
+        "C": "Выбрасывается SQLException",
+        "D": "Вывод: 0"
+      }
+    },
+    "OCP25-J11-070": {
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Compilation fails",
+        "B": "Returns null",
+        "C": "Returns a live connection",
+        "D": "Throws SQLException"
+      },
+      "prompt_ru": "Какое утверждение верно? (Выберите один ответ.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");}}\n```\n\nКоманды (новое рабочее окружение Linux с JDK 25):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Ошибка компиляции",
+        "B": "Возвращается null",
+        "C": "Возвращается действующее соединение",
+        "D": "Выбрасывается SQLException"
+      }
+    },
+    "OCP25-J12-003": {
+      "source_prompt": "Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)\n\n```java\nimport java.util.function.*;import java.util.stream.*;\nclass Test{public static void main(String[] args){BiFunction<Integer,Integer,Integer> f=(_,b)->b*2;System.out.print(Stream.of(1,2,3).map(n->f.apply(100,n)).reduce(0,Integer::sum));}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: 6",
+        "B": "Compilation fails on release 25",
+        "C": "Both releases compile and print 12",
+        "D": "Only release 25 compiles; Output: 12"
+      },
+      "prompt_ru": "Оцените компиляцию для каждого релиза независимо (без preview), затем запустите класс релиза 25 только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n```java\nimport java.util.function.*;import java.util.stream.*;\nclass Test{public static void main(String[] args){BiFunction<Integer,Integer,Integer> f=(_,b)->b*2;System.out.print(Stream.of(1,2,3).map(n->f.apply(100,n)).reduce(0,Integer::sum));}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: 6",
+        "B": "Ошибка компиляции для релиза 25",
+        "C": "Оба релиза компилируются и выводят 12",
+        "D": "Компиляция проходит только для релиза 25; вывод: 12"
+      }
+    },
+    "OCP25-J12-005": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint _=1;System.out.print(_);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "source_options": {
+        "A": "Neither standard release compiles.",
+        "B": "Java 25 allows reading _ as an ordinary local.",
+        "C": "Java 25 allows declaring an unnamed local but not referencing it.",
+        "D": "Java 21 without preview accepts the unnamed declaration.",
+        "E": "The code must print 1 on Java 25."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сравните стандартные режимы --release 21 и 25 без preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint _=1;System.out.print(_);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "options_ru": {
+        "A": "Компиляция не проходит ни для одного стандартного релиза.",
+        "B": "Java 25 позволяет читать _ как обычную локальную переменную.",
+        "C": "Java 25 позволяет объявить безымянную локальную переменную, но не обращаться к ней.",
+        "D": "Java 21 без preview принимает безымянное объявление.",
+        "E": "Код обязан вывести 1 на Java 25."
+      }
+    },
+    "OCP25-J12-011": {
+      "source_prompt": "Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)\n\n```java\nimport java.util.stream.*;\nclass Test{public static void main(String[] args){var w=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList();System.out.print(w+\":\"+w.stream().mapToInt(java.util.List::size).sum());}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Only release 25 compiles; Output: [[1, 2], [3, 4], [5]]:5",
+        "B": "Output: [[1, 2], [3, 4]]:4",
+        "C": "Output: [[1, 2], [2, 3], [3, 4], [4, 5]]:8",
+        "D": "Both releases compile and produce the same output"
+      },
+      "prompt_ru": "Оцените компиляцию для каждого релиза независимо (без preview), затем запустите класс релиза 25 только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n```java\nimport java.util.stream.*;\nclass Test{public static void main(String[] args){var w=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList();System.out.print(w+\":\"+w.stream().mapToInt(java.util.List::size).sum());}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Компиляция проходит только для релиза 25; вывод: [[1, 2], [3, 4], [5]]:5",
+        "B": "Вывод: [[1, 2], [3, 4]]:4",
+        "C": "Вывод: [[1, 2], [2, 3], [3, 4], [4, 5]]:8",
+        "D": "Оба релиза компилируются и дают одинаковый вывод"
+      }
+    },
+    "OCP25-J12-012": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<Integer> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,3).run(()->System.out.print(K.get()*2));\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "source_options": {
+        "A": "The binding is shared globally forever.",
+        "B": "The output under Java 25 is 6.",
+        "C": "The code requires preview in Java 25.",
+        "D": "Only release 25 compiles.",
+        "E": "ScopedValue is final in standard Java 21."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сравните стандартные режимы --release 21 и 25 без preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<Integer> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,3).run(()->System.out.print(K.get()*2));\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "options_ru": {
+        "A": "Привязка глобально разделяется навсегда.",
+        "B": "Вывод в Java 25 — 6.",
+        "C": "Код требует preview в Java 25.",
+        "D": "Компиляция проходит только для релиза 25.",
+        "E": "ScopedValue окончательно стандартизирован в Java 21."
+      }
+    },
+    "OCP25-J12-015": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){}}static class B extends A{int n=1;B(){n=2;super();}}\npublic static void main(String[] args) throws Exception {\nnew B();\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "source_options": {
+        "A": "Neither standard release compiles.",
+        "B": "Any own field can be assigned before super in Java 25.",
+        "C": "A declaration initializer makes this early assignment illegal.",
+        "D": "Java 21 allows the constructor prologue.",
+        "E": "The code prints 2."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сравните стандартные режимы --release 21 и 25 без preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){}}static class B extends A{int n=1;B(){n=2;super();}}\npublic static void main(String[] args) throws Exception {\nnew B();\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "options_ru": {
+        "A": "Компиляция не проходит ни для одного стандартного релиза.",
+        "B": "Любому собственному полю можно присваивать значение до super в Java 25.",
+        "C": "Инициализатор при объявлении делает это раннее присваивание недопустимым.",
+        "D": "Java 21 допускает пролог конструктора.",
+        "E": "Код выводит 2."
+      }
+    },
+    "OCP25-J12-019": {
+      "source_prompt": "Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)\n\n```java\nimport module java.base;\nclass Test{public static void main(String[] args){var a=new ArrayList<>(List.of(1,2,3));var r=a.reversed();r.addFirst(4);System.out.print(a+\":\"+r.getLast());}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: [4, 1, 2, 3]:3",
+        "B": "Only release 25 compiles; Output: [1, 2, 3, 4]:1",
+        "C": "Output: [1, 2, 3]:1",
+        "D": "Both releases compile and produce the same output"
+      },
+      "prompt_ru": "Оцените компиляцию для каждого релиза независимо (без preview), затем запустите класс релиза 25 только при успешной компиляции. Какой результат верен? (Выберите один ответ.)\n\n```java\nimport module java.base;\nclass Test{public static void main(String[] args){var a=new ArrayList<>(List.of(1,2,3));var r=a.reversed();r.addFirst(4);System.out.print(a+\":\"+r.getLast());}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: [4, 1, 2, 3]:3",
+        "B": "Компиляция проходит только для релиза 25; вывод: [1, 2, 3, 4]:1",
+        "C": "Вывод: [1, 2, 3]:1",
+        "D": "Оба релиза компилируются и дают одинаковый вывод"
+      }
+    },
+    "OCP25-J12-023": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nList<Integer> values=List.of(1,2,3,4);\nvoid main(){var m=values.stream().collect(Collectors.partitioningBy(n->n%2==0));System.out.print(m.get(true)+\":\"+m.get(false));}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: [1, 3]:[2, 4]",
+        "B": "Output: [2, 4]:[]",
+        "C": "Compilation fails",
+        "D": "Output: [2, 4]:[1, 3]"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами на JDK 25 без preview. Что произойдёт? (Выберите один ответ.)\n\n```java\nList<Integer> values=List.of(1,2,3,4);\nvoid main(){var m=values.stream().collect(Collectors.partitioningBy(n->n%2==0));System.out.print(m.get(true)+\":\"+m.get(false));}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: [1, 3]:[2, 4]",
+        "B": "Вывод: [2, 4]:[]",
+        "C": "Ошибка компиляции",
+        "D": "Вывод: [2, 4]:[1, 3]"
+      }
+    },
+    "OCP25-J12-026": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Test{static{System.out.print(\"S\");}{System.out.print(\"I\");}Test(){System.out.print(\"C\");}void main(){System.out.print(\"M\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: SM",
+        "B": "Output: SICM",
+        "C": "Output: SIMC",
+        "D": "Launch fails"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами на JDK 25 без preview. Что произойдёт? (Выберите один ответ.)\n\n```java\nclass Test{static{System.out.print(\"S\");}{System.out.print(\"I\");}Test(){System.out.print(\"C\");}void main(){System.out.print(\"M\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: SM",
+        "B": "Вывод: SICM",
+        "C": "Вывод: SIMC",
+        "D": "Ошибка запуска"
+      }
+    },
+    "OCP25-J12-029": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Base{void main(String[] args){System.out.print(\"B\"+args.length);}}class Test extends Base{Test(){System.out.print(\"T\");}void main(){System.out.print(\"N\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: TN",
+        "B": "Output: B0",
+        "C": "Launch fails",
+        "D": "Output: TB0"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами на JDK 25 без preview. Что произойдёт? (Выберите один ответ.)\n\n```java\nclass Base{void main(String[] args){System.out.print(\"B\"+args.length);}}class Test extends Base{Test(){System.out.print(\"T\");}void main(){System.out.print(\"N\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: TN",
+        "B": "Вывод: B0",
+        "C": "Ошибка запуска",
+        "D": "Вывод: TB0"
+      }
+    },
+    "OCP25-J12-030": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nclass Test {void main(){System.out.print(\"N\");} static void main(String... args){System.out.print(\"A\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "The output is A.",
+        "B": "A no-argument instance main always wins.",
+        "C": "A String[] candidate has priority over a no-argument candidate.",
+        "D": "Varargs is not eligible as a main signature.",
+        "E": "The code fails compilation."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n```java\nclass Test {void main(){System.out.print(\"N\");} static void main(String... args){System.out.print(\"A\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Выводится A.",
+        "B": "Экземплярный main без аргументов всегда имеет приоритет.",
+        "C": "Кандидат String[] имеет приоритет над кандидатом без аргументов.",
+        "D": "Varargs не подходит в качестве сигнатуры main.",
+        "E": "Код не компилируется."
+      }
+    },
+    "OCP25-J12-035": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nimport module java.base;\nclass Test{static void main(){Map<Integer,List<String>> m=Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length));System.out.print(m.get(1)+\":\"+m.get(2));}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: [a]:[bb]",
+        "B": "Output: [bb]:[a, c]",
+        "C": "Output: [a, c]:[bb]",
+        "D": "Compilation fails"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами на JDK 25 без preview. Что произойдёт? (Выберите один ответ.)\n\n```java\nimport module java.base;\nclass Test{static void main(){Map<Integer,List<String>> m=Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length));System.out.print(m.get(1)+\":\"+m.get(2));}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: [a]:[bb]",
+        "B": "Вывод: [bb]:[a, c]",
+        "C": "Вывод: [a, c]:[bb]",
+        "D": "Ошибка компиляции"
+      }
+    },
+    "OCP25-J12-036": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport module java.sql;\nclass Test {static void main(){System.out.print(Logger.class.getModule().getName());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Compilation fails",
+        "B": "Output: java.sql",
+        "C": "Output: java.base",
+        "D": "Output: java.logging"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport module java.sql;\nclass Test {static void main(){System.out.print(Logger.class.getModule().getName());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Ошибка компиляции",
+        "B": "Вывод: java.sql",
+        "C": "Вывод: java.base",
+        "D": "Вывод: java.logging"
+      }
+    },
+    "OCP25-J12-037": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport module java.base; import module java.sql;\nclass Test {static void main(){Date d=null;}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Both imported modules make a public Date type available.",
+        "B": "The compiler automatically chooses java.util.Date.",
+        "C": "An ambiguous type name is resolved at runtime.",
+        "D": "Compilation fails.",
+        "E": "The compiler selects the most recently imported module."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n```java\nimport module java.base; import module java.sql;\nclass Test {static void main(){Date d=null;}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Оба импортированных модуля делают доступным публичный тип Date.",
+        "B": "Компилятор автоматически выбирает java.util.Date.",
+        "C": "Неоднозначное имя типа разрешается во время выполнения.",
+        "D": "Ошибка компиляции.",
+        "E": "Компилятор выбирает последний импортированный модуль."
+      }
+    },
+    "OCP25-J12-038": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport module java.base; import module java.sql; import java.sql.Date;\nclass Test {static void main(){System.out.print(Date.class.getModule().getName());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: java.sql",
+        "B": "Compilation fails",
+        "C": "Output: java.base",
+        "D": "Compilation succeeds; launch fails"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport module java.base; import module java.sql; import java.sql.Date;\nclass Test {static void main(){System.out.print(Date.class.getModule().getName());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: java.sql",
+        "B": "Ошибка компиляции",
+        "C": "Вывод: java.base",
+        "D": "Компиляция успешна; запуск завершается ошибкой"
+      }
+    },
+    "OCP25-J12-039": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nimport module java.base;import module java.sql;import java.util.Date;\nclass Test{static void main(){Date d=new Date(0);System.out.print(d.getClass().getModule().getName()+\":\"+d.getTime());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: java.sql:0",
+        "B": "Compilation fails due to ambiguous Date",
+        "C": "Output: java.base:1",
+        "D": "Output: java.base:0"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами на JDK 25 без preview. Что произойдёт? (Выберите один ответ.)\n\n```java\nimport module java.base;import module java.sql;import java.util.Date;\nclass Test{static void main(){Date d=new Date(0);System.out.print(d.getClass().getModule().getName()+\":\"+d.getTime());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: java.sql:0",
+        "B": "Ошибка компиляции из-за неоднозначного Date",
+        "C": "Вывод: java.base:1",
+        "D": "Вывод: java.base:0"
+      }
+    },
+    "OCP25-J12-040": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Test{static final ScopedValue<String> V=ScopedValue.newInstance();static void main(){ScopedValue.where(V,\"A\").run(()->{System.out.print(V.get());ScopedValue.where(V,\"B\").run(()->System.out.print(V.get()));System.out.print(V.get());});System.out.print(\":\"+V.isBound());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: ABA:false",
+        "B": "Output: ABB:true",
+        "C": "Output: ABA:true",
+        "D": "Compilation fails"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами на JDK 25 без preview. Что произойдёт? (Выберите один ответ.)\n\n```java\nclass Test{static final ScopedValue<String> V=ScopedValue.newInstance();static void main(){ScopedValue.where(V,\"A\").run(()->{System.out.print(V.get());ScopedValue.where(V,\"B\").run(()->System.out.print(V.get()));System.out.print(V.get());});System.out.print(\":\"+V.isBound());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: ABA:false",
+        "B": "Вывод: ABB:true",
+        "C": "Вывод: ABA:true",
+        "D": "Ошибка компиляции"
+      }
+    },
+    "OCP25-J12-041": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint i=1;var a=List.of(i++,++i);System.out.print(a+\":\"+i);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: [2, 3]:3",
+        "B": "Compilation fails",
+        "C": "Output: [1, 3]:3",
+        "D": "Output: [1, 2]:2"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint i=1;var a=List.of(i++,++i);System.out.print(a+\":\"+i);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: [2, 3]:3",
+        "B": "Ошибка компиляции",
+        "C": "Вывод: [1, 3]:3",
+        "D": "Вывод: [1, 2]:2"
+      }
+    },
+    "OCP25-J12-048": {
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{int f(Object o){return 1;}}static class B extends A{int f(Object o){return 2;}int f(String s){return 3;}}\npublic static void main(String[] args) throws Exception {\nA a=new B();Function<String,Integer> f=a::f;System.out.print(f.apply(\"x\"));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Runtime overriding selects B.f(Object).",
+        "B": "Method references disable overriding.",
+        "C": "The output is 2.",
+        "D": "The target method is B.f(String).",
+        "E": "The declared receiver type controls overload selection."
+      },
+      "prompt_ru": "Какие три утверждения верны? (Выберите три ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{int f(Object o){return 1;}}static class B extends A{int f(Object o){return 2;}int f(String s){return 3;}}\npublic static void main(String[] args) throws Exception {\nA a=new B();Function<String,Integer> f=a::f;System.out.print(f.apply(\"x\"));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Переопределение во время выполнения выбирает B.f(Object).",
+        "B": "Ссылки на методы отключают переопределение.",
+        "C": "Выводится 2.",
+        "D": "Целевой метод — B.f(String).",
+        "E": "Объявленный тип получателя определяет выбор перегрузки."
+      }
+    },
+    "OCP25-J12-051": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic <T> T id(T x){return x;}\npublic static void main(String[] args) throws Exception {\nvar x=id(1);x=2.5;\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Throws ClassCastException",
+        "B": "The inferred type widens to Number on reassignment.",
+        "C": "Compilation fails",
+        "D": "Output: 2.5"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic <T> T id(T x){return x;}\npublic static void main(String[] args) throws Exception {\nvar x=id(1);x=2.5;\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Выбрасывается ClassCastException",
+        "B": "Выведенный тип расширяется до Number при переприсваивании.",
+        "C": "Ошибка компиляции",
+        "D": "Вывод: 2.5"
+      }
+    },
+    "OCP25-J12-053": {
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<? super Integer> a=new ArrayList<Number>();a.add(1);System.out.print(a.stream().mapToInt(x->x.intValue()).sum());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "The program returns 1.",
+        "B": "The wildcard disappears after calling stream.",
+        "C": "Compilation fails.",
+        "D": "The stream guarantees elements statically typed Number.",
+        "E": "Reading a lower-bounded wildcard does not expose Number.intValue."
+      },
+      "prompt_ru": "Какие два утверждения верны? (Выберите два ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<? super Integer> a=new ArrayList<Number>();a.add(1);System.out.print(a.stream().mapToInt(x->x.intValue()).sum());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Программа возвращает 1.",
+        "B": "Wildcard исчезает после вызова stream.",
+        "C": "Ошибка компиляции.",
+        "D": "Поток гарантирует элементы со статическим типом Number.",
+        "E": "Чтение wildcard с нижней границей не предоставляет доступ к Number.intValue."
+      }
+    },
+    "OCP25-J12-054": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<String> a=new ArrayList<>();List raw=a;raw.add(1);System.out.print(a.stream().map(String::length).toList());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Throws ClassCastException",
+        "B": "The raw add is rejected because a was declared List<String>.",
+        "C": "Output: [1]",
+        "D": "Throws ArrayStoreException"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<String> a=new ArrayList<>();List raw=a;raw.add(1);System.out.print(a.stream().map(String::length).toList());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Выбрасывается ClassCastException",
+        "B": "Вызов add через raw-тип отклоняется, поскольку a объявлена как List<String>.",
+        "C": "Вывод: [1]",
+        "D": "Выбрасывается ArrayStoreException"
+      }
+    },
+    "OCP25-J12-057": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));var b=List.copyOf(a);a.add(3);System.out.print(Stream.concat(a.stream(),b.stream()).count());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: 4",
+        "B": "copyOf also freezes the mutable source list.",
+        "C": "Output: 5",
+        "D": "Output: 6"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));var b=List.copyOf(a);a.add(3);System.out.print(Stream.concat(a.stream(),b.stream()).count());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: 4",
+        "B": "copyOf также делает исходный изменяемый список неизменяемым.",
+        "C": "Вывод: 5",
+        "D": "Вывод: 6"
+      }
+    },
+    "OCP25-J12-058": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new HashMap<String,Integer>();m.put(\"a\",null);System.out.print(Optional.ofNullable(m.getOrDefault(\"a\",9)).orElse(3));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: 9",
+        "B": "Output: null",
+        "C": "ofNullable rejects the mapped null value.",
+        "D": "Output: 3"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new HashMap<String,Integer>();m.put(\"a\",null);System.out.print(Optional.ofNullable(m.getOrDefault(\"a\",9)).orElse(3));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: 9",
+        "B": "Вывод: null",
+        "C": "ofNullable отклоняет отображённое значение null.",
+        "D": "Вывод: 3"
+      }
+    },
+    "OCP25-J12-062": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=null;Supplier<Integer> f=s::length;System.out.print(Optional.of(4).orElseGet(f));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Compilation fails",
+        "B": "The receiver is checked only when Supplier.get executes.",
+        "C": "Throws NullPointerException",
+        "D": "Output: 4"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=null;Supplier<Integer> f=s::length;System.out.print(Optional.of(4).orElseGet(f));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Ошибка компиляции",
+        "B": "Получатель проверяется только при выполнении Supplier.get.",
+        "C": "Выбрасывается NullPointerException",
+        "D": "Вывод: 4"
+      }
+    },
+    "OCP25-J12-065": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Stream.of(\"x\",null).toList();System.out.print(Optional.ofNullable(a.get(1)).orElse(\"z\"));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: z",
+        "B": "Throws NullPointerException",
+        "C": "Output: null",
+        "D": "Reading index 1 is unsupported because toList is unmodifiable."
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Stream.of(\"x\",null).toList();System.out.print(Optional.ofNullable(a.get(1)).orElse(\"z\"));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: z",
+        "B": "Выбрасывается NullPointerException",
+        "C": "Вывод: null",
+        "D": "Чтение индекса 1 не поддерживается, поскольку toList возвращает неизменяемый список."
+      }
+    },
+    "OCP25-J12-066": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nStream.of(\"x\",null).collect(Collectors.toUnmodifiableList());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "The collector silently drops the null element.",
+        "B": "Throws NullPointerException",
+        "C": "Compilation fails",
+        "D": "Throws UnsupportedOperationException"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nStream.of(\"x\",null).collect(Collectors.toUnmodifiableList());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Collector молча удаляет элемент null.",
+        "B": "Выбрасывается NullPointerException",
+        "C": "Ошибка компиляции",
+        "D": "Выбрасывается UnsupportedOperationException"
+      }
+    },
+    "OCP25-J12-069": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class R implements AutoCloseable{public void close(){throw new IllegalStateException(\"C\");}}\npublic static void main(String[] args) throws Exception {\ntry(R r=new R()){Optional.empty().orElseThrow();}catch(Exception e){System.out.print(e.getClass().getSimpleName()+\":\"+e.getSuppressed()[0].getMessage());}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: IllegalStateException:C",
+        "B": "Throws IllegalStateException",
+        "C": "Compilation fails",
+        "D": "Output: NoSuchElementException:C"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class R implements AutoCloseable{public void close(){throw new IllegalStateException(\"C\");}}\npublic static void main(String[] args) throws Exception {\ntry(R r=new R()){Optional.empty().orElseThrow();}catch(Exception e){System.out.print(e.getClass().getSimpleName()+\":\"+e.getSuppressed()[0].getMessage());}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: IllegalStateException:C",
+        "B": "Выбрасывается IllegalStateException",
+        "C": "Ошибка компиляции",
+        "D": "Вывод: NoSuchElementException:C"
+      }
+    },
+    "OCP25-J12-072": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\nb\\na\");try(var s=Files.lines(p)){System.out.print(s.distinct().sorted().collect(Collectors.joining()));}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: aab",
+        "B": "Compilation fails",
+        "C": "Output: ab",
+        "D": "Output: aba"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\nb\\na\");try(var s=Files.lines(p)){System.out.print(s.distinct().sorted().collect(Collectors.joining()));}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: aab",
+        "B": "Ошибка компиляции",
+        "C": "Вывод: ab",
+        "D": "Вывод: aba"
+      }
+    },
+    "OCP25-J12-073": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar dates=Stream.of(LocalDate.of(2024,1,31),LocalDate.of(2024,2,29)).map(x->x.plusMonths(1)).toList();System.out.print(dates);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Output: [2024-01-31, 2024-02-29]",
+        "B": "Throws DateTimeException",
+        "C": "Output: [2024-02-29, 2024-03-29]",
+        "D": "Output: [2024-02-29, 2024-03-31]"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar dates=Stream.of(LocalDate.of(2024,1,31),LocalDate.of(2024,2,29)).map(x->x.plusMonths(1)).toList();System.out.print(dates);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Вывод: [2024-01-31, 2024-02-29]",
+        "B": "Выбрасывается DateTimeException",
+        "C": "Вывод: [2024-02-29, 2024-03-29]",
+        "D": "Вывод: [2024-02-29, 2024-03-31]"
+      }
+    },
+    "OCP25-J12-078": {
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->Optional.<Integer>empty().orElseThrow());try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "Throws NoSuchElementException",
+        "B": "The submitted lambda must catch ExecutionException itself.",
+        "C": "Output: NoSuchElementException",
+        "D": "Output: ExecutionException"
+      },
+      "prompt_ru": "Выполните компиляцию и только при её успехе запустите программу указанными командами. Что произойдёт на JDK 25? (Выберите один ответ.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->Optional.<Integer>empty().orElseThrow());try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Выбрасывается NoSuchElementException",
+        "B": "Отправленная лямбда должна сама перехватить ExecutionException.",
+        "C": "Вывод: NoSuchElementException",
+        "D": "Вывод: ExecutionException"
+      }
+    },
+    "OCP25-J12-080": {
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<String> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,\"A\").run(()->{Supplier<String> s=K::get;ScopedValue.where(K,\"B\").run(()->System.out.print(s.get()));System.out.print(s.get());});\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "source_options": {
+        "A": "The output is BA.",
+        "B": "The method reference permanently captures the value A.",
+        "C": "The reference captures the ScopedValue key.",
+        "D": "The outer binding is restored after the inner scope exits.",
+        "E": "The inner binding remains B after the inner scope exits."
+      },
+      "prompt_ru": "Какие три утверждения верны? (Выберите три ответа.) Сначала выполните компиляцию; запуск, где применимо, выполняйте только при успешной компиляции.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<String> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,\"A\").run(()->{Supplier<String> s=K::get;ScopedValue.where(K,\"B\").run(()->System.out.print(s.get()));System.out.print(s.get());});\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "options_ru": {
+        "A": "Выводится BA.",
+        "B": "Ссылка на метод навсегда захватывает значение A.",
+        "C": "Ссылка захватывает ключ ScopedValue.",
+        "D": "Внешняя привязка восстанавливается после выхода из внутренней области.",
+        "E": "Внутренняя привязка остаётся B после выхода из внутренней области."
+      }
+    }
+  }
+}

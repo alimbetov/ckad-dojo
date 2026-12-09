@@ -15,7 +15,7 @@ class LocalizationTests(unittest.TestCase):
         cls.translations=load_translations(cls.items)
         cls.q=next(q for q in cls.items if q["id"]=="OCP25-J02-013")
     def test_inventory_and_source_binding(self):
-        self.assertEqual(len(self.translations),911)
+        self.assertEqual(len(self.translations),1000)
         self.assertEqual({q["module"] for q in self.items if q["id"] in self.translations},{f"J{i:02}" for i in range(1,13)})
         for q in self.items:
             t=translation_for(q,self.translations)
@@ -48,11 +48,11 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(s.get(aid),a)
             finally:s.close()
     def test_fallback(self):
-        q=next(q for q in self.items if q["id"] not in self.translations)
+        q=self.q
         with tempfile.TemporaryDirectory() as tmp:
             s=Store(Path(tmp)/"db",lambda:1000)
             try:
-                html=question(s.get(s.start(0,[q])),0,"token",1000,self.translations)
+                html=question(s.get(s.start(0,[q])),0,"token",1000,{})
                 self.assertIn("Русский перевод пока недоступен",html)
                 self.assertIn('data-study-lang="en-fallback"',html)
             finally:s.close()
