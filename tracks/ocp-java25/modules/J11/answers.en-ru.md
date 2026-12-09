@@ -9,8 +9,16 @@
 ### Explanation (English)
 app requires lib, so app reads lib; lib exports p, so public Api and f are accessible. Compilation and launch succeed, printing 7. B ignores both access conditions; C ignores the supplied module path; D changes f's literal return value.
 
+Try changing `exports p;` to `exports p to app;`. Predict the result first.
+
+The qualified export names app, which is the module making the call. app already reads lib, and Api.f is public. Both checks succeed and f returns 7.
+
 ### Пояснение (Русский)
-app требует lib, поэтому читает lib; lib экспортирует p, поэтому public Api и f доступны. Компиляция и запуск успешны, вывод 7. B игнорирует оба условия доступа; C игнорирует заданный module path; D меняет литеральный результат f.
+Проверь доступ с двух сторон. В app строка requires lib делает модуль lib читаемым. В lib строка exports p делает публичный класс Api в пакете p доступным из app. Публичный метод f() возвращает 7, ответ A. Обе проверки компиляции проходят (B), модуль lib есть на указанном пути запуска (C), а тело метода явно возвращает 7 (D).
+
+Замени `exports p;` на `exports p to app;` и предскажи результат.
+
+Адресный экспорт разрешает доступ именно модулю app. Этот модуль уже читает lib, а класс Api и метод f объявлены public. Вызов разрешён и возвращает 7.
 
 **Verification expectation:** javac: zero exit; java: stdout "7".
 
@@ -25,8 +33,16 @@ app требует lib, поэтому читает lib; lib экспортир�
 ### Explanation (English)
 requires supplies readability but lib has no exports p. A and D are true: public type visibility alone does not cross the module boundary. B ignores package accessibility; C ignores modular compilation; E falsely treats requires as an export.
 
+Try changing `module lib {}` to `module lib { exports p; }`. Predict the result first.
+
+The added directive makes package p accessible to app at compile time. The existing requires lib establishes readability. Now Main can call the public Api.f and print 7.
+
 ### Пояснение (Русский)
-requires обеспечивает readability, но lib не экспортирует p. A,D верны: одной public-видимости недостаточно для пересечения границы модуля. B игнорирует доступность пакета; C игнорирует модульную компиляцию; E ошибочно считает requires экспортом.
+В app уже есть requires lib, но в lib отсутствует exports p. Поэтому исходник Main не может обратиться к p.Api. Верны A и D. Одного public у класса недостаточно (B). Компилятор учитывает module-info.java (C). Директиву экспорта задаёт владелец пакета, а requires со стороны потребителя её не создаёт (E).
+
+Замени `module lib {}` на `module lib { exports p; }` и предскажи результат.
+
+Директива exports открывает публичные типы пакета p для обычного обращения из app. Связь чтения уже задаёт requires lib. Теперь Main может вызвать публичный Api.f и напечатать 7.
 
 **Verification expectation:** javac: nonzero exit.
 

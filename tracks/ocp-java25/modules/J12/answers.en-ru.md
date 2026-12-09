@@ -11,8 +11,16 @@
 ### Explanation (English)
 Java 22 finalized unnamed variables, so release 25 permits int _=1 and prints D. Release 21 standard mode rejects the unnamed declaration. A correct; B,C incorrectly accept 21; D incorrectly rejects 25. The comparison is between two release targets, not a claim that the feature first appeared in 25.
 
+Try changing `System.out.print("D");` to `System.out.print(_);`. Predict the result first.
+
+On release 25, the declaration is legal but an unnamed variable cannot be read by writing _. On standard release 21, the declaration itself is already invalid. Both compilation attempts fail, for different reasons.
+
 ### Пояснение (Русский)
-Java 22 финализировала unnamed variables, release 25 допускает int _=1 и печатает D. Standard release 21 отклоняет объявление. A верно; B,C ошибочно принимают 21; D отклоняет 25. Сравниваются два release target, не утверждается первое появление в 25.
+Здесь _ означает, что у переменной нет имени для последующих обращений. В стандартном режиме Java 25 объявление допустимо, а print печатает D. В режиме Java 21 без preview объявление отклоняется. Ответ A. Варианты B и C ошибочно допускают режим 21, а D отклоняет работающий режим 25. Возможность стала стандартной в Java 22.
+
+Замени `System.out.print("D");` на `System.out.print(_);` и предскажи результат.
+
+В режиме 25 объявлять безымянную переменную можно, но прочитать её через _ нельзя. В стандартном режиме 21 ошибка возникает уже в объявлении. Обе компиляции завершаются ошибкой по разным причинам.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "D".
 
@@ -29,8 +37,16 @@ Java 22 финализировала unnamed variables, release 25 допуск�
 ### Explanation (English)
 The catch parameter _ discards the exception binding but does not prevent the catch body from executing; 25 prints C. Java 21 needs preview for this syntax. B correct; A denies final 25 support; C,D incorrectly accept standard 21.
 
+Try changing `catch(RuntimeException _)` to `catch(RuntimeException ex)`. Predict the result first.
+
+With a named catch parameter the entire example uses syntax supported by both releases. The catch handles the exception and prints C when the program is run.
+
 ### Пояснение (Русский)
-Catch parameter _ игнорирует binding исключения, но не выполнение catch body; 25 печатает C. Java 21 требует preview для синтаксиса. B верно; A отрицает final support 25; C,D ошибочно принимают standard 21.
+Смотри отдельно на тип исключения и на имя параметра catch. Тип RuntimeException подходит, поэтому в Java 25 обработчик выполняется и печатает C. Знак _ позволяет не давать пойманному исключению имя. В стандартном режиме Java 21 такой синтаксис не компилируется. Ответ B. Вариант A исключает рабочий режим 25, а C и D ошибочно допускают режим 21.
+
+Замени `catch(RuntimeException _)` на `catch(RuntimeException ex)` и предскажи результат.
+
+У параметра catch теперь есть имя ex. Эту форму поддерживают обе версии языка. Код компилируется в обоих режимах, а при запуске обработчик печатает C.
 
 **Verification expectation:** javac release 21: nonzero exit; javac release 25: zero exit; java launch: stdout "C".
 

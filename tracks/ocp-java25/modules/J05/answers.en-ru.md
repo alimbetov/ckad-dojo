@@ -715,8 +715,16 @@ null совместим с любым захваченным ссылочным 
 ### Explanation (English)
 The declared lower bound is Integer. The captured list might be List<Integer>, so Double cannot safely be added even though this initializer is ArrayList<Number>. C correct; A,B predict runtime; D assumes initializer decides static access.
 
+Try changing `a.add(2.5);` to `a.add(2);System.out.print(a.size());`. Predict the result first.
+
+The literal 2 boxes to Integer. A list whose element type is Integer or a supertype can accept that value. The only insertion succeeds, giving size 1. The original 2.5 boxes to Double, which lacks this guarantee.
+
 ### Пояснение (Русский)
-Объявленная lower bound — Integer. Capture мог бы быть List<Integer>, поэтому Double нельзя безопасно добавить, хотя инициализатор ArrayList<Number>. C верно; A,B предсказывают runtime; D считает инициализатор определяющим статический доступ.
+Представь, что за ссылкой List<? super Integer> оказался List<Integer>. Это допустимо. Тогда добавление 2.5 положило бы Double в список целых чисел. Компилятор должен обеспечивать безопасность для любого разрешённого списка и отклоняет вызов add. Ответ C. Исключения A и B возникают при выполнении, а программа до него не доходит. В D опираются на new ArrayList<Number>(), хотя для проверки вызова важен объявленный тип ссылки.
+
+Замени `a.add(2.5);` на `a.add(2);System.out.print(a.size());` и предскажи результат.
+
+Литерал 2 упаковывается в Integer. Список с нижней границей ? super Integer гарантированно принимает Integer. Добавился один элемент. Исходное 2.5 упаковывается в Double, для которого такой гарантии нет.
 
 **Verification expectation:** Compilation failure.
 
@@ -731,8 +739,16 @@ The declared lower bound is Integer. The captured list might be List<Integer>, s
 ### Explanation (English)
 ? super Integer permits insertion of Integer, but a get may retrieve some other Object from a List<Number> or List<Object>. Its upper bound is Object; assigning directly to Integer is invalid. D correct; A assumes type is known from this insertion; B,C predict runtime before compilation.
 
+Try changing `Integer n=a.get(0);` to `Object n=a.get(0);System.out.print(n);`. Predict the result first.
+
+The declared list type guarantees that get can be assigned to Object. Here the retrieved object is the Integer inserted earlier, so print writes 1. What a particular object contains and what the type checker can prove are separate questions.
+
 ### Пояснение (Русский)
-? super Integer разрешает вставку Integer, но get может получить другой Object из List<Number> или List<Object>. Upper bound — Object; прямое присваивание Integer недопустимо. D верно; A считает тип известным по этой вставке; B,C предсказывают runtime до компиляции.
+Проверь две операции отдельно. Записать 1 можно, поскольку список гарантированно принимает Integer. Читать сложнее: за той же ссылкой мог оказаться List<Object> с элементами другого типа. Поэтому результат get(0) можно без приведения присвоить Object, а присвоить Integer здесь нельзя. Ответ D. Компилятор не выводит тип элемента из предыдущего add (A). До исключений B или C выполнение не доходит.
+
+Замени `Integer n=a.get(0);` на `Object n=a.get(0);System.out.print(n);` и предскажи результат.
+
+Для результата get здесь гарантирован тип Object. В этом запуске внутри лежит только что добавленный Integer, поэтому print выводит 1. На экзамене проверь отдельно, какой тип разрешает компилятор и какой объект действительно лежит в списке.
 
 **Verification expectation:** Compilation failure.
 

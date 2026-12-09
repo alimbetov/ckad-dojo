@@ -11,8 +11,16 @@ Sources: JLS SE 25 and JEP links in README.md. Authored; independent review and 
 ### Explanation (English)
 Selector 2 enters case 2, adding 2; colon fall-through then adds 3 at case 3. break exits switch before default. D=5. A assumes arrow rules; B rejects valid colon syntax; C assumes default runs after break.
 
+Try changing `case 2:x+=2;` to `case 2:x+=2;break;`. Predict the result first.
+
+Execution enters case 2 with x equal to 0. The addition gives 2 and the new break exits the switch before case 3 can add another 3.
+
 ### Пояснение (Русский)
-Selector 2 входит в case 2, добавляет 2; colon fall-through добавляет 3 в case 3. break выходит до default. D=5. A предполагает arrow rules; B отвергает colon syntax; C считает default выполняемым после break.
+Мысленно поставь палец на case 2. Здесь x меняется с 0 на 2. После этой строки нет break, поэтому выполнение продолжается в case 3 и x становится 5. Затем break выводит из switch. Ответ D. Чтобы получить 2 (A), нужен более ранний выход. Синтаксис с двоеточиями допустим (B), а до присваивания 9 (C) управление не доходит.
+
+Замени `case 2:x+=2;` на `case 2:x+=2;break;` и предскажи результат.
+
+Начни со строки case 2 при x = 0. После прибавления x равен 2. Новый break выводит управление из switch раньше, чем case 3 успеет прибавить ещё 3.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -27,8 +35,16 @@ Selector 2 входит в case 2, добавляет 2; colon fall-through до
 ### Explanation (English)
 Arrow rule case 2 executes x=2 and terminates the switch normally without fall-through. B correct; A selects default; C sums adjacent rules; D selects case 3. Replacing arrows with colon groups requires explicit breaks to preserve behavior.
 
+Try changing `switch(2)` to `switch(7)`. Predict the result first.
+
+No numbered label matches 7. The default arrow assigns 9 and control continues at print. Arrow rules execute just the selected arm.
+
 ### Пояснение (Русский)
-Arrow rule case 2 выполняет x=2 и завершает switch без fall-through. B верно; A выбирает default; C суммирует соседние правила; D выбирает case 3. Замена стрелок на colon groups требует break для сохранения поведения.
+Значение в switch равно 2. Ветвь case 2 со стрелкой присваивает x значение 2 и заканчивается. Ответ B. Ветвь default (A) нужна, только если ни одна метка не совпала. Для 5 (C) пришлось бы выполнить соседнюю ветвь, а 3 (D) — результат другой ветви.
+
+Замени `switch(2)` на `switch(7)` и предскажи результат.
+
+Для 7 нет подходящей числовой метки. Выполняется ветвь default со значением 9, затем управление переходит к print. У ветвей со стрелками продолжения в соседней ветви нет.
 
 **Verification expectation:** "2"; normal completion.
 

@@ -15,10 +15,16 @@ Both operands are int. Integer division truncates toward zero. B would require a
 
 Contrast 7 / 2.0: the promoted double operands produce 3.5, whereas assigning 7 / 2 to double only widens the already truncated 3.
 
-### Пояснение (Русский)
-Оба операнда int. Целочисленное деление отбрасывает дробную часть по направлению к нулю. B требует вещественного операнда; C предполагает округление, а не усечение; D неверен: выражение корректно.
+Try changing `7 / 2` to `(double) (7 / 2)`. Predict the result first.
 
-Сравните 7 / 2.0: продвижение до double даёт 3.5; присваивание 7 / 2 в double лишь расширяет уже усечённое 3.
+Inside the parentheses both operands are integers, so dividing gives 3. The cast then converts 3 to 3.0. To obtain 3.5, move the cast to the dividend: (double) 7 / 2.
+
+### Пояснение (Русский)
+7 и 2 имеют тип int. Сначала Java делит эти два целых числа и отбрасывает дробную часть. Затем println получает уже готовую тройку. Ответ A. Вариант B получился бы при 7 / 2.0, вариант C требует округления вверх. Для D в этой строке нет ошибки компиляции.
+
+Замени `7 / 2` на `(double) (7 / 2)` и предскажи результат.
+
+Сначала вычисли выражение в скобках. Оба числа целые, поэтому 7 / 2 даёт 3. Приведение превращает эту тройку в 3.0. Если перенести приведение на первое число, (double) 7 / 2 даст 3.5.
 
 ---
 
@@ -55,10 +61,16 @@ Binary numeric promotion converts b to int; the result is int, and the nonconsta
 
 Even final byte b=100 would change the outcome: b+1 would be a representable constant expression, so byte c=b+1 would compile.
 
-### Пояснение (Русский)
-При бинарном числовом продвижении b преобразуется в int; результат int, а неконстантное выражение нельзя неявно сузить до byte. A/B предполагают успешное присваивание; D путает ошибку компиляции с исключением.
+Try changing `byte b = 100;` to `final byte b = 100;`. Predict the result first.
 
-Даже final byte b=100 изменил бы результат: b+1 стало бы представимой константой, поэтому byte c=b+1 компилировалось бы.
+A final byte initialized with a constant is a constant variable. Now b + 1 is an int constant expression whose value 101 fits in byte. The assignment compiles. The same reasoning would reject 128.
+
+### Пояснение (Русский)
+Для сложения Java расширяет значение b до int. Результат b + 1 тоже имеет тип int. Хотя человек видит значение 101, переменная b здесь может меняться, поэтому компилятор не разрешает автоматически записать сумму в byte. Ответ C. Ни 101 (A), ни −101 (B) не будут напечатаны. До исключения из D дело тоже не дойдёт.
+
+Замени `byte b = 100;` на `final byte b = 100;` и предскажи результат.
+
+Теперь компилятор знает значение b как константу. Выражение b + 1 по-прежнему имеет тип int, но его значение 101 известно заранее и помещается в byte. Поэтому присваивание разрешено. Для 128 это условие уже не выполнится.
 
 ---
 

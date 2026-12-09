@@ -11,8 +11,16 @@ Authored; runtime and independent review pending. See module guide for sources.
 ### Explanation (English)
 A a selects A.x=1; ((B)a) selects B.x=2 without changing the object. A,B,E true; C uses virtual dispatch for fields; D confuses casting with changing runtime class.
 
+Try changing `A a=new B()` to `B a=new B()`. Predict the result first.
+
+Both field accesses now have B as the compile-time type. Each reads B.x, initialized to 2. Only the type written on the variable changed. The allocated object was a B in both versions.
+
 ### Пояснение (Русский)
-A a выбирает A.x=1; ((B)a) выбирает B.x=2 без изменения объекта. A,B,E верны; C переносит virtual dispatch на поля; D путает cast со сменой класса.
+В объекте B есть два отдельных поля с именем x. Для a.x компилятор видит тип A и выбирает A.x, равное 1. После приведения ((B)a) компилятор видит тип B и выбирает B.x, равное 2. Поэтому верны A, B и E. Вариант C переносит правило вызова переопределённых методов на поля. Вариант D приписывает приведению создание или изменение объекта.
+
+Замени `A a=new B()` на `B a=new B()` и предскажи результат.
+
+У обоих выражений слева от .x теперь тип B. Оба обращения читают поле B.x со значением 2. Объект и прежде создавался через new B(). Изменился тип переменной, через которую читают первое поле.
 
 **Verification expectation:** "1:2"; normal completion.
 
@@ -27,8 +35,16 @@ A a выбирает A.x=1; ((B)a) выбирает B.x=2 без изменен�
 ### Explanation (English)
 A declares f, so lookup succeeds. The actual B object overrides f and returns 2. A rejects legal override; C uses static binding; D invents a default return.
 
+Try changing `a.f()` to `((A)a).f()`. Predict the result first.
+
+The cast leaves the receiver pointing to the same B. The call is to an overridable instance method, so B.f runs and returns 2. Compare this with the field reads in the previous question.
+
 ### Пояснение (Русский)
-A объявляет f, поиск успешен. Фактический B переопределяет f и возвращает 2. A отвергает override; C использует статическое связывание; D придумывает default.
+Разбери вызов в два шага. Компилятор видит переменную типа A и находит в A метод f(), так что вызов допустим (исключаем A). При выполнении ссылка ведёт к объекту B, чей метод возвращает 2. Верный вариант B. Значение 1 (C) вернуло бы тело A.f, а 0 (D) не возвращает ни один метод.
+
+Замени `a.f()` на `((A)a).f()` и предскажи результат.
+
+После приведения ссылка указывает на тот же объект B. Метод f переопределён, и при вызове выполняется тело B.f. Поэтому результат равен 2. Сравни с выбором поля в предыдущем задании.
 
 **Verification expectation:** "2"; normal completion.
 

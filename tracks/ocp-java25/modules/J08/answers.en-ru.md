@@ -27,8 +27,16 @@ Authored; verification pending.
 ### Explanation (English)
 Adding a month changes January to February. February 2023 has 28 days, so day 31 is adjusted to 28. A retains the invalid day; B confuses arithmetic with strict factory validation; D uses overflow arithmetic.
 
+Try changing `LocalDate.of(2023,1,31)` to `LocalDate.of(2024,1,31)`. Predict the result first.
+
+Keep the month operation fixed and change only the year. February 2024 has 29 days. Day 31 does not fit, so plusMonths uses day 29.
+
 ### Пояснение (Русский)
-Добавление месяца меняет январь на февраль. В феврале 2023 28 дней, поэтому 31 корректируется до 28. A сохраняет недопустимый день; B путает арифметику со строгой фабрикой; D переносит лишние дни в март.
+От 31 января отсчитай один календарный месяц. Целевой месяц — февраль 2023 года, где последний день — 28-е. Метод plusMonths выбирает этот день. Ответ C. 31 февраля (A) не существует. Исключение (B) вызвала бы попытка создать такую дату напрямую через LocalDate.of. Лишние дни в март (D) при этой операции не переносятся.
+
+Замени `LocalDate.of(2023,1,31)` на `LocalDate.of(2024,1,31)` и предскажи результат.
+
+Операция та же, изменился год. В феврале 2024 года 29 дней. Числа 31 в этом месяце нет, поэтому plusMonths выбирает последнее допустимое число, 29.
 
 **Verification expectation:** "2023-02-28"; normal completion.
 
@@ -43,8 +51,16 @@ Adding a month changes January to February. February 2023 has 28 days, so day 31
 ### Explanation (English)
 First addition returns February 29; the second starts from that new date, yielding March 29. C and E follow. A ignores immutability; B overlooks intermediate adjustment; D is the result of one plusMonths(2) call instead.
 
+Try changing `.plusMonths(1).plusMonths(1)` to `.plusMonths(2)`. Predict the result first.
+
+A single addition targets March directly; March has a day 31. The original chain produces February 29 in its first step, and its next step starts from that 29. Write the intermediate date whenever calls are chained.
+
 ### Пояснение (Русский)
-Первое прибавление возвращает 29 февраля; второе начинает с новой даты и получает 29 марта. C и E верны. A игнорирует неизменяемость; B не учитывает промежуточную коррекцию; D — результат одного вызова plusMonths(2).
+Выпиши обе промежуточные даты. Первый вызов даёт 29 февраля 2024 года. Второй начинает с этого 29-го числа и даёт 29 марта. Верны C и E. Каждый вызов возвращает новое значение даты (ошибка A). Один вызов plusMonths(2) сразу пришёл бы к 31 марта, поэтому B и D неверны для исходной цепочки.
+
+Замени `.plusMonths(1).plusMonths(1)` на `.plusMonths(2)` и предскажи результат.
+
+Один вызов сразу переходит из января в март, где число 31 существует. В исходной цепочке сначала получается 29 февраля, и второй вызов отсчитывает месяц уже от 29-го числа. Для цепочки полезно выписывать дату после каждого вызова.
 
 **Verification expectation:** "2024-03-29"; normal completion.
 

@@ -1360,13 +1360,16 @@ Why the other options are wrong:
 - B — The close method explicitly throws and catch prints its message.
 - D — The handler covers the actual thrown type.
 
-### Пояснение (Русский)
-Пустое тело успешно завершается, затем S.close выбрасывает IOException с сообщением I. Окружающий catch покрывает checked exception неявного close и печатает I.
+Try changing `try(S s=new S()){}` to `try(S s=new S()){System.out.print("T");}`. Predict the result first.
 
-Почему остальные варианты неверны:
-- A — Checked exception из close обработано.
-- B — Close явно выбрасывает исключение, catch печатает сообщение.
-- D — Обработчик покрывает фактический тип исключения.
+First the body prints T. Leaving the try closes s. Its close method throws IOException with message I, and the catch prints that message. Follow the body, close, and handler in that order.
+
+### Пояснение (Русский)
+Даже из пустого тела try нужно выйти и закрыть ресурс. Метод S.close() выбрасывает IOException с сообщением I. Обработчик catch(IOException e) перехватывает исключение и печатает сообщение, поэтому ответ C. Проверяемое исключение обработано, код компилируется (A). Вывод есть (B), и исключение не выходит за пределы обработчика (D).
+
+Замени `try(S s=new S()){}` на `try(S s=new S()){System.out.print("T");}` и предскажи результат.
+
+Сначала тело try печатает T. При выходе вызывается close(), который выбрасывает IOException с сообщением I. Это сообщение печатает catch. Получаются два символа подряд, TI.
 
 **Verification expectation:** "I"; normal completion.
 
@@ -1381,8 +1384,16 @@ Why the other options are wrong:
 ### Explanation (English)
 Exception checking uses the declared resource type AutoCloseable, whose close signature declares Exception. B and E are correct: main neither catches nor declares that checked type. A incorrectly uses the implementation's narrowed signature; C predicts runtime execution despite compilation failure; D confuses the explicit declared type with runtime type inference. Declaring S s instead would remove the checked close obligation here.
 
+Try changing `AutoCloseable s=new S()` to `var s=new S()`. Predict the result first.
+
+var infers S from new S(). The signature S.close() declares no checked exception and the method body is empty. Compilation succeeds, the resource closes, and nothing is printed.
+
 ### Пояснение (Русский)
-Проверка исключений использует объявленный тип AutoCloseable, чей close объявляет Exception. B и E верны: main не ловит и не объявляет checked-тип. A ошибочно использует суженную сигнатуру реализации; C предсказывает выполнение при ошибке компиляции; D путает явный объявленный тип с выводом типа по runtime. Объявление S s здесь устранило бы checked-требование.
+Посмотри на тип переменной s в заголовке try. Это AutoCloseable, а его метод close() объявляет throws Exception. Компилятор проверяет неявный вызов close() по этой сигнатуре. В main нет ни подходящего catch, ни throws, поэтому верны B и E. Пустое тело S.close() не снимает эту обязанность (A). Вариант C предсказывает ошибку при запуске, хотя компиляция уже прервётся. В D пропущен явно указанный тип переменной.
+
+Замени `AutoCloseable s=new S()` на `var s=new S()` и предскажи результат.
+
+По выражению new S() компилятор выводит для s тип S. В объявлении S.close() нет проверяемого исключения, а тело метода пустое. Код компилируется, ресурс закрывается, вывода нет.
 
 **Verification expectation:** Compilation failure.
 

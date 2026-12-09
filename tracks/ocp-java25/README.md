@@ -2,6 +2,8 @@
 
 Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-professional-1z0-831/105037/161532/270890). The official exam identity and format are confirmed by [Dev.java](https://dev.java/learn/java-cert-overview/); detailed MyLearn objectives were not retrievable and remain pending. This is a provisional learning map, not an official syllabus. Use JDK 25 without preview features by default; mark preview exercises separately.
 
+[Начать подготовку на русском — 24 задания с изменением одной строки](START-RU.md)
+
 ## Curriculum and sequence
 | ID | Topic | Practice target | Status |
 |---|---|---:|---|

@@ -1131,8 +1131,16 @@ Constant-specific class body A переопределяет f, возвраща�
 ### Explanation (English)
 Java 25 permits a constructor prologue before explicit super. Computing local k=n*2 does not access the object under construction. super receives 6 and prints it. A applies Java 21's first-statement rule; B assumes default; D ignores multiplication. Standard Java 21 rejects this source.
 
+Try changing `super(k);` to `super(n);`. Predict the result first.
+
+The local calculation still assigns 6 to k. Read the actual argument at the call site: super receives n, whose value is still 3. The superclass constructor prints that argument.
+
 ### Пояснение (Русский)
-Java 25 разрешает prologue до explicit super. Вычисление локальной k=n*2 не использует создаваемый объект. super получает и печатает 6. A применяет правило первого statement Java 21; B предполагает default; D игнорирует умножение. Standard Java 21 отклоняет исходник.
+Подставь 3 вместо n. Первая строка конструктора B вычисляет k = 6, вторая передаёт эту шестёрку в конструктор A, который её печатает. Ответ C. В Java 25 такое вычисление перед super разрешено, поскольку использует параметр и локальную переменную. В режиме Java 21 без preview этот код отклоняется, отсюда ошибка при выборе A. Ноль (B) нигде не передаётся, а 3 (D) — исходный параметр до умножения.
+
+Замени `super(k);` на `super(n);` и предскажи результат.
+
+Локальная переменная k получила 6. Посмотри, какое имя теперь стоит в скобках у super. Это n, в котором по-прежнему 3. Именно его напечатает конструктор родителя.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1147,8 +1155,16 @@ Java 25 разрешает prologue до explicit super. Вычисление л
 ### Explanation (English)
 The prologue checks n before the explicit superclass constructor invocation. For -1 it completes abruptly by throwing IllegalArgumentException; A() is never invoked, so there is no A output. A assumes super always precedes validation; B applies the pre-25 restriction; D ignores throw. Java 21 rejects this placement.
 
+Try changing `new B(-1)` to `new B(0)`. Predict the result first.
+
+The guard tests n < 0. With zero, the throw is skipped and the superclass constructor runs once. With −1, execution stops before reaching super().
+
 ### Пояснение (Русский)
-Prologue проверяет n до explicit superclass invocation. Для -1 аварийно завершается IllegalArgumentException; A() не вызывается, вывода A нет. A предполагает super до проверки; B применяет старое ограничение; D игнорирует throw. Java 21 отклоняет расположение.
+Начни с new B(-1). Проверка n < 0 сразу выбрасывает IllegalArgumentException. Управление не доходит до super(), поэтому конструктор A не успевает напечатать ни одного символа. Ответ C. Варианты A и D предполагают вызов родителя. В Java 25 проверка аргумента перед super() допустима, поэтому вариант B отпадает. В стандартном режиме Java 21 такой порядок строк отклоняется.
+
+Замени `new B(-1)` на `new B(0)` и предскажи результат.
+
+Проверка n < 0 при нуле ложна. Код проходит дальше до super(), и конструктор родителя печатает A один раз. При исходном −1 выполнение обрывается раньше.
 
 **Verification expectation:** "" then IllegalArgumentException.
 

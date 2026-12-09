@@ -11,8 +11,16 @@ Authored; verification pending.
 ### Explanation (English)
 A newly constructed, unstarted thread is NEW. A requires completed execution, C requires start, D requires a waiting action by a live thread. Constructor alone does not schedule work.
 
+Try changing `Thread t=new Thread(()->{})` to `Thread t=Thread.ofVirtual().unstarted(()->{})`. Predict the result first.
+
+The factory builds a virtual thread and leaves it unstarted. getState() asks about its lifecycle. Both the original platform thread and this virtual thread are NEW at this point.
+
 ### Пояснение (Русский)
-Новый незапущенный поток — NEW. A требует завершения, C — start, D — ожидания живого потока. Конструктор сам не планирует работу.
+Нашёлся конструктор Thread, а вызова start() нет. Поток создан и находится в состоянии NEW, ответ B. Для TERMINATED (A) он должен был успеть завершиться, для RUNNABLE (C) — хотя бы запуститься, а для WAITING (D) — начать выполнение и перейти к ожиданию.
+
+Замени `Thread t=new Thread(()->{})` на `Thread t=Thread.ofVirtual().unstarted(()->{})` и предскажи результат.
+
+Фабрика создала виртуальный поток, но запуск ещё не запрошен. getState() показывает этап жизни потока. Сразу после создания и обычный, и этот виртуальный поток находятся в NEW.
 
 **Verification expectation:** "NEW"; normal completion.
 
@@ -27,8 +35,16 @@ A newly constructed, unstarted thread is NEW. A requires completed execution, C 
 ### Explanation (English)
 start launches the task, and untimed join on this started thread returns after termination. C correct; A,B describe live states; D describes the state before start. A terminated Thread cannot be restarted.
 
+Try changing `t.join();System.out.print(t.getState());` to `t.join();System.out.print(t.isAlive());`. Predict the result first.
+
+The no-timeout join returns normally after t has finished. The state at that point is TERMINATED and isAlive() returns false. The call to join is what makes this observation reliable.
+
 ### Пояснение (Русский)
-start запускает задачу, join без таймаута для запущенного потока возвращается после завершения. C верно; A,B — состояния живого потока; D — до start. Завершённый Thread не перезапускается.
+Сначала start() запускает t. Затем основной поток вызывает t.join() без тайм-аута и ждёт завершения t. Только после нормального возврата из join() читается состояние. Оно равно TERMINATED, ответ C. RUNNABLE (A) и WAITING (B) относятся к живому потоку. NEW (D) было до start().
+
+Замени `t.join();System.out.print(t.getState());` на `t.join();System.out.print(t.isAlive());` и предскажи результат.
+
+После нормального возврата из join() без тайм-аута поток t уже завершился. Его состояние TERMINATED, а isAlive() возвращает false. Именно ожидание в join() позволяет дать однозначный ответ.
 
 **Verification expectation:** "TERMINATED"; normal completion.
 

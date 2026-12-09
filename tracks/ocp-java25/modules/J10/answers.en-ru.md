@@ -9,8 +9,16 @@
 ### Explanation (English)
 The signed byte -1 stores bits FF; read widens the unsigned value to int 255. The following reads give 0,127, then -1 for EOF. B,C,E true; A confuses stored data with EOF; D incorrectly uses byte as the return type.
 
+Try changing `new byte[]{-1,0,127}` to `new byte[]{-128,0,127}`. Predict the result first.
+
+The first stored byte has bit pattern 10000000. read() widens its unsigned value to the int 128. The next two reads produce 0 and 127. Only the fourth call sees the end and returns −1.
+
 ### Пояснение (Русский)
-Signed byte -1 хранит биты FF; read возвращает unsigned-значение 255 как int. Затем 0,127 и -1 на EOF. B,C,E верны; A путает данные с EOF; D ошибочно считает результат типом byte.
+Раздели четыре чтения на три байта данных и одно чтение после конца потока. Биты первого байта — 11111111. Метод read() возвращает их в int как 255. Следом придут 0 и 127, а только потом служебное значение −1. Верны B, C и E. В A смешаны байт из массива и признак конца потока. В D указан неверный тип результата.
+
+Замени `new byte[]{-1,0,127}` на `new byte[]{-128,0,127}` и предскажи результат.
+
+Первый байт имеет биты 10000000. Метод read() возвращает их как беззнаковое значение 128 типа int. Следующие чтения дают 0 и 127. Только четвёртое чтение достигает конца потока и возвращает −1.
 
 **Verification expectation:** "255:0:127:-1"; normal completion.
 
@@ -25,8 +33,16 @@ Signed byte -1 хранит биты FF; read возвращает unsigned-зн
 ### Explanation (English)
 The array has room for five bytes but only two remain in the source. The bulk read consumes both and returns 2; the next single read returns -1. A assumes zero is EOF; B assumes only one byte is read; D confuses capacity with count.
 
+Try changing `new byte[5]` to `new byte[1]`. Predict the result first.
+
+The buffer now holds one byte. The bulk read consumes the first byte and returns a count of 1. The subsequent single-byte read returns the value of the remaining byte, 2.
+
 ### Пояснение (Русский)
-Массив вмещает пять байтов, но в источнике осталось два. Блочное чтение потребляет оба и возвращает 2; следующее чтение даёт -1. A считает EOF нулём; B предполагает чтение только байта; D путает ёмкость с количеством.
+В первом вызове аргумент — буфер на пять байтов. В потоке всего два байта, и ByteArrayInputStream копирует оба. Первое напечатанное число 2 означает количество. Второй вызов уже достиг конца и возвращает −1. Ответ C. Ноль (A) мог бы быть значением байта данных. Вариант B пропускает чтение второго байта в буфер. Пять (D) — вместимость, а не число прочитанных байтов.
+
+Замени `new byte[5]` на `new byte[1]` и предскажи результат.
+
+Буфер вмещает один байт. Первое чтение забирает этот байт и возвращает количество прочитанного, 1. Второе чтение без аргументов возвращает значение оставшегося байта, 2.
 
 **Verification expectation:** "2:-1"; normal completion.
 

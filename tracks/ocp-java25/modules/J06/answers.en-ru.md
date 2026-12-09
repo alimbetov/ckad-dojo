@@ -1035,8 +1035,16 @@ Reduce с identity на пустом stream возвращает сам identity
 ### Explanation (English)
 The no-identity overload returns Optional<Integer>. Empty input has no reduced value, so the Optional is empty and isEmpty returns true. B assumes an implicit numeric identity; C confuses isEmpty with get; D rejects the overload.
 
+Try changing `Stream.<Integer>empty()` to `Stream.of(0)`. Predict the result first.
+
+This reduction has no identity argument. A one-element stream yields an Optional containing its only element, even when that element is zero. An Optional containing zero reports false for isEmpty().
+
 ### Пояснение (Русский)
-Перегрузка без identity возвращает Optional<Integer>. У пустого входа нет результата редукции, Optional пуст и isEmpty=true. B предполагает неявный числовой identity; C путает isEmpty с get; D отвергает перегрузку.
+У reduce(Integer::sum) нет начального значения. Когда поток пуст, складывать нечего и метод возвращает пустой Optional. У него isEmpty() даёт true, ответ A. Ноль автоматически не подставляется (B). Проверка isEmpty() безопасна для пустого результата (C). Такая перегрузка reduce существует (D).
+
+Замени `Stream.<Integer>empty()` на `Stream.of(0)` и предскажи результат.
+
+У этой свёртки нет начального значения. Если в потоке один элемент, результат содержит именно его, даже когда это ноль. У Optional со значением 0 метод isEmpty() возвращает false.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1051,8 +1059,16 @@ The no-identity overload returns Optional<Integer>. Empty input has no reduced v
 ### Explanation (English)
 The identity 0 is neutral for sum, and accumulator and combiner are both addition, satisfying compatibility. Values reduce to 6. A rejects a legal three-argument overload; C ignores all inputs; D counts elements rather than adding.
 
+Try changing `Stream.of(1,2,3)` to `Stream.<Integer>empty()`. Predict the result first.
+
+This overload takes an identity of 0. With no input elements the accumulator performs no additions, and reduce returns the identity itself. That is why the result can be printed directly as an Integer.
+
 ### Пояснение (Русский)
-Identity 0 нейтрален для суммы, accumulator и combiner — сложение, совместимость соблюдена. Значения дают 6. A отвергает трёхаргументную перегрузку; C игнорирует вход; D считает элементы вместо сложения.
+Начни с 0 и по очереди прибавь элементы потока: после 1 сумма равна 1, после 2 — 3, после 3 — 6. Ответ B. У этой перегрузки три аргумента (A): начальное значение, функция добавления элемента и функция объединения частичных сумм. Ноль (C) был лишь началом вычисления, а три (D) — количеством элементов.
+
+Замени `Stream.of(1,2,3)` на `Stream.<Integer>empty()` и предскажи результат.
+
+В этой перегрузке первый аргумент 0 задаёт начальное значение. В пустом потоке прибавлять нечего. reduce возвращает сам ноль, а результат имеет тип Integer.
 
 **Verification expectation:** "6"; normal completion.
 
