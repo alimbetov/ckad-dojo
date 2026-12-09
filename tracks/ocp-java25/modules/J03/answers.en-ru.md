@@ -726,15 +726,13 @@ The explicit (int[])null matches the array parameter in fixed-arity mode. No emp
 
 **Correct answer: D — 0**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 6.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1)
 
 ### Explanation (English)
-Both simple names refer to the parameter. The instance field stays at its default zero.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Both occurrences of x in x=x refer to the parameter, which shadows the field. The field retains its default 0. A assumes this.x=x; B rejects legal self-assignment; C invents null.
 
 ### Пояснение (Русский)
-Оба простых имени относятся к параметру. Поле остаётся равным нулю по умолчанию.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Оба x в x=x — параметр, затеняющий поле. Поле сохраняет default 0. A предполагает this.x=x; B запрещает допустимое самоприсваивание; C придумывает null.
 
 **Verification expectation:** "0"; normal completion.
 
@@ -744,15 +742,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A — 3**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 16.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9)
 
 ### Explanation (English)
-The delegated constructor assigns the blank final field; the no-arg constructor need not assign it again.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+A() delegates to A(int), which definitely assigns the blank final x to 3. The delegating constructor need not assign it again. B ignores delegation; C wrongly requires assignment in every body; D invents runtime validation.
 
 ### Пояснение (Русский)
-Делегированный конструктор присваивает пустое final-поле; конструктору без аргументов не нужно повторять присваивание.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+A() делегирует A(int), который definitely assigns blank final x=3. Делегирующий конструктор не обязан присваивать повторно. B игнорирует делегирование; C требует запись в каждом теле; D придумывает runtime-проверку.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -762,13 +758,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A, B, D — The source fails compilation.; The int constructor assigns x.; The path attempts two assignments to x.**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L4 · **JLS:** 16.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9)
 
 ### Explanation (English)
-The delegated constructor assigns blank final x; a second write is forbidden. C treats final as per-constructor; E confuses compile-time with runtime.
+After this(3), x is already definitely assigned, not definitely unassigned. x=4 is an illegal second assignment on the same path. A,B,D true; C misunderstands final across delegation; E predicts runtime for a source error.
 
 ### Пояснение (Русский)
-Делегированный конструктор присваивает blank final x; вторая запись запрещена. C трактует final отдельно для каждого конструктора; E путает compile-time и runtime.
+После this(3) x уже definitely assigned, не definitely unassigned. x=4 — недопустимая вторая запись на одном пути. A,B,D верны; C неверно понимает final при делегировании; E предсказывает runtime при ошибке исходника.
 
 **Verification expectation:** Compilation failure.
 
@@ -778,15 +774,13 @@ The delegated constructor assigns blank final x; a second write is forbidden. C 
 
 **Correct answer: B — D**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 14.17 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17)
 
 ### Explanation (English)
-A bare return is allowed in a constructor after implicit superclass invocation; new completes normally.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+A constructor may use bare return in its epilogue. Implicit super() has already executed; no blank final remains unassigned. main prints D after normal construction. A invents failure; C confuses bare return with return of a value; D assumes main also returns.
 
 ### Пояснение (Русский)
-Пустой return допустим в конструкторе после неявного вызова родителя; new завершается нормально.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Конструктор может использовать return без значения в epilogue. Implicit super() уже выполнен; нет неназначенных blank final. main печатает D после нормального создания. A придумывает сбой; C путает return без значения с возвратом значения; D предполагает выход и из main.
 
 **Verification expectation:** "D"; normal completion.
 
@@ -796,15 +790,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Constructors, this, super · **Difficulty:** L3 · **JLS:** 8.8,12.5
+**Topic:** Constructors, this, super · **Difficulty:** L2 · **JLS:** 14.17 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17)
 
 ### Explanation (English)
-Constructors cannot return a value; a bare return differs from return expression.
-All runtime outcomes are invalid because compilation fails.
+A constructor has no result type and cannot return a value. return 1 is rejected. A,D assume invalid source executes; B invents runtime validation. Bare return in the epilogue would be legal here.
 
 ### Пояснение (Русский)
-Конструктор не может возвращать значение; пустой return отличается от return с выражением.
-Все варианты результата выполнения неверны: код не компилируется.
+Конструктор не имеет типа результата и не может вернуть значение. return 1 отклоняется. A,D предполагают выполнение недопустимого исходника; B придумывает runtime-проверку. Return без значения в epilogue здесь допустим.
 
 **Verification expectation:** Compilation failure.
 
@@ -814,15 +806,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: D — 2:A**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L1 · **JLS:** 8.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3)
 
 ### Explanation (English)
-Record components generate public accessors with component names, not getX-style names.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The record declares component fields and corresponding public accessors x() and s(). The canonical constructor initializes them from 2 and A. D correct; A,C assume defaults after construction; B rejects generated accessors.
 
 ### Пояснение (Русский)
-Компоненты record создают public-accessors с именами компонентов, не getX.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Record объявляет component fields и public accessors x(), s(). Canonical constructor инициализирует их 2 и A. D верно; A,C предполагают defaults после создания; B отвергает сгенерированные accessors.
 
 **Verification expectation:** "2:A"; normal completion.
 
@@ -832,15 +822,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — true**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3)
 
 ### Explanation (English)
-Generated record equality compares component values for the same record type, not reference identity.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Implicit record equals compares the same record class and corresponding component values. Both int components equal 2, so true despite distinct objects. A applies reference identity; B rejects generated equals; C invents null.
 
 ### Пояснение (Русский)
-Сгенерированное равенство record сравнивает компоненты одного типа record, а не ссылки.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Неявный record equals сравнивает класс record и значения компонентов. Оба int равны 2, true несмотря на разные объекты. A применяет reference identity; B отвергает generated equals; C придумывает null.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -850,15 +838,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A — false**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3)
 
 ### Explanation (English)
-Record equality uses component equality; arrays retain identity-based equals. Two distinct arrays are unequal.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Record equality for reference components uses their equals semantics. Arrays inherit Object.equals (identity), so distinct int[] objects are unequal despite identical contents. A correct; B assumes deep array comparison; C rejects array components; D invents null.
 
 ### Пояснение (Русский)
-Record использует равенство компонентов; массивы сохраняют equals по идентичности. Разные массивы не равны.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Record equality ссылочных компонентов использует их equals. Массивы наследуют Object.equals (identity), разные int[] неравны при одинаковом содержимом. A верно; B предполагает deep comparison; C запрещает array components; D придумывает null.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -868,15 +854,13 @@ Record использует равенство компонентов; масс�
 
 **Correct answer: B — AB**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3)
 
 ### Explanation (English)
-Record fields are final references, not deeply immutable objects. The accessor returns the mutable component.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The component reference is final but points to a mutable StringBuilder. Accessor b() exposes that reference, and append mutates its contents to AB. A invents runtime validation; C assumes defensive copying; D confuses shallow finality with deep immutability.
 
 ### Пояснение (Русский)
-Поля record — final-ссылки, не глубоко неизменяемые объекты. Accessor возвращает изменяемый компонент.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Ссылка компонента final, но указывает на изменяемый StringBuilder. Accessor b() отдаёт ссылку, append меняет содержимое на AB. A придумывает runtime-проверку; C предполагает defensive copy; D путает shallow finality с deep immutability.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -886,13 +870,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A, B — The output is 3.; The implicit parameter x is normalized before field assignment.**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.10.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2)
 
 ### Explanation (English)
-Compact constructors can modify parameters, followed by implicit final component assignment. C is forbidden, D contradicts final, E ignores normalization.
+In a compact canonical constructor x denotes the implicit parameter. Math.abs changes -3 to 3; the compiler assigns the component field after the body. A,B true; C wrongly requires explicit field assignment; D confuses parameter mutation with field mutation; E ignores normalization.
 
 ### Пояснение (Русский)
-Компактный конструктор может изменить параметр, затем выполняется неявное присваивание final-компонента. C запрещено, D противоречит final, E игнорирует нормализацию.
+В compact canonical constructor x — неявный параметр. Math.abs меняет -3 на 3; компилятор присваивает поле компонента после тела. A,B верны; C ошибочно требует явную запись поля; D путает изменение параметра и поля; E игнорирует нормализацию.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -902,15 +886,13 @@ Compact constructors can modify parameters, followed by implicit final component
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.10.4.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2)
 
 ### Explanation (English)
-A compact canonical constructor cannot explicitly assign component fields; the compiler performs implicit assignment afterward.
-All runtime outcomes are invalid because compilation fails.
+A compact constructor may normalize parameters but must not explicitly assign component fields. this.x=x is a source error; implicit assignments occur at normal completion. A,D assume execution; B postpones rejection to runtime. A normal explicit canonical constructor can assign this.x.
 
 ### Пояснение (Русский)
-Компактный канонический конструктор не может явно присваивать поля компонентов; компилятор присваивает их после тела.
-Все варианты результата выполнения неверны: код не компилируется.
+Compact constructor может нормализовать параметры, но не может явно присваивать component fields. this.x=x — ошибка исходника; неявные записи при нормальном завершении. A,D предполагают выполнение; B переносит отказ на runtime. Обычный explicit canonical constructor может присвоить this.x.
 
 **Verification expectation:** Compilation failure.
 
@@ -920,15 +902,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: D — 3**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.4.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.1)
 
 ### Explanation (English)
-An explicit canonical constructor must assign components itself; assigning x+1 is legal.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+This is a normal explicit canonical constructor, not a compact one. It assigns the field exactly once from x+1=3. D correct; A ignores addition; B assumes default; C incorrectly transfers the compact-constructor assignment restriction.
 
 ### Пояснение (Русский)
-Явный канонический конструктор присваивает компоненты самостоятельно; x+1 допустимо.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Это обычный explicit canonical constructor, не compact. Он присваивает поле один раз значением x+1=3. D верно; A игнорирует сложение; B предполагает default; C ошибочно переносит ограничение compact constructor.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -938,15 +918,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A — 3**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4)
 
 ### Explanation (English)
-Noncanonical constructor delegates to the canonical constructor via this(3).
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The noncanonical no-arg constructor delegates via this(3) to the canonical constructor. The component x is initialized to 3; accessor reads 3. B assumes default; C rejects valid delegation; D invents null.
 
 ### Пояснение (Русский)
-Неканонический конструктор делегирует каноническому через this(3).
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Noncanonical no-arg constructor делегирует this(3) в canonical constructor. Компонент x=3, accessor читает 3. B предполагает default; C отвергает делегирование; D придумывает null.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -956,15 +934,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.10.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4)
 
 ### Explanation (English)
-A noncanonical record constructor must delegate to another record constructor, ultimately canonical.
-All runtime outcomes are invalid because compilation fails.
+Every noncanonical record constructor must contain an alternate constructor invocation. R() lacks this(...), so compilation fails. A predicts runtime; C assumes default initialization; D assumes normal completion. Java 25 allows a prologue but still requires delegation.
 
 ### Пояснение (Русский)
-Неканонический конструктор record обязан делегировать другому конструктору, в итоге каноническому.
-Все варианты результата выполнения неверны: код не компилируется.
+Каждый noncanonical record constructor должен содержать alternate constructor invocation. У R() нет this(...), ошибка компиляции. A предсказывает runtime; C предполагает default; D предполагает нормальное завершение. Java 25 разрешает prologue, но делегирование обязательно.
 
 **Verification expectation:** Compilation failure.
 
@@ -974,15 +950,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.2)
 
 ### Explanation (English)
-A record may not declare extra instance fields; static fields are permitted.
-All runtime outcomes are invalid because compilation fails.
+A record body cannot declare additional instance fields; its instance state is represented by components. int y=1 violates this constraint. B correct; A,C,D assume the declaration is accepted. A static field would be legal.
 
 ### Пояснение (Русский)
-Record не может объявлять дополнительные поля экземпляра; static-поля разрешены.
-Все варианты результата выполнения неверны: код не компилируется.
+Тело record не может объявлять дополнительные instance fields; состояние экземпляра представлено компонентами. int y=1 нарушает правило. B верно; A,C,D предполагают допустимость объявления. Static field допустим.
 
 **Verification expectation:** Compilation failure.
 
@@ -992,15 +966,13 @@ Record не может объявлять дополнительные поля 
 
 **Correct answer: C — 3**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.2)
 
 ### Explanation (English)
-Static members are permitted in a record, and the accessor provides the instance component.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Static fields are permitted in a record body. R.y=1 and new R(2).x()=2; integer addition yields 3. A ignores y; B overgeneralizes the ban on instance fields; D ignores x.
 
 ### Пояснение (Русский)
-Static-члены record разрешены, accessor возвращает компонент экземпляра.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Static fields разрешены в record. R.y=1, new R(2).x()=2; int-сложение даёт 3. A игнорирует y; B обобщает запрет instance fields; D игнорирует x.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1010,15 +982,13 @@ Static-члены record разрешены, accessor возвращает ко�
 
 **Correct answer: D — 6**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3)
 
 ### Explanation (English)
-A record can explicitly declare a compatible public accessor. The simple name x reads the component field.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+An explicit public accessor may replace the generated one if it meets signature constraints. Its body reads field x=3 and doubles it, returning 6 without changing the field. A assumes generated behavior; B rejects legal accessor; C confuses field read x with recursive x().
 
 ### Пояснение (Русский)
-Record может явно объявить совместимый public-accessor. Простое имя x читает поле компонента.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Явный public accessor заменяет generated при соблюдении сигнатуры. Тело читает поле x=3 и удваивает до 6 без изменения поля. A предполагает generated behavior; B отвергает accessor; C путает чтение x с рекурсивным x().
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1028,15 +998,13 @@ Record может явно объявить совместимый public-access
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.10.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3)
 
 ### Explanation (English)
-An explicit record accessor must be public, even when the record itself is package-private.
-All runtime outcomes are invalid because compilation fails.
+A record component accessor must be public. The package-access x() violates that requirement even if main never invokes it. A correct; B,C assume compilation; D predicts linkage rather than the source error.
 
 ### Пояснение (Русский)
-Явный accessor record обязан быть public даже при package-private record.
-Все варианты результата выполнения неверны: код не компилируется.
+Accessor компонента record обязан быть public. Package-access x() нарушает правило, даже если main его не вызывает. A верно; B,C предполагают компиляцию; D предсказывает linkage вместо ошибки исходника.
 
 **Verification expectation:** Compilation failure.
 
@@ -1046,15 +1014,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A — true**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L1 · **JLS:** 8.10 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10)
 
 ### Explanation (English)
-Every record directly extends java.lang.Record; a plain instanceof test is legal.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Every record class directly extends java.lang.Record. The nonnull R instance satisfies instanceof Record. B denies the superclass relationship; C rejects a valid test; D confuses instanceof with a cast.
 
 ### Пояснение (Русский)
-Каждый record напрямую наследует java.lang.Record; обычная проверка instanceof допустима.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Каждый record напрямую наследует java.lang.Record. Ненулевой R удовлетворяет instanceof Record. B отрицает наследование; C отвергает допустимый тест; D путает instanceof с cast.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1064,15 +1030,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: B — 1:3**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L1 · **JLS:** 8.9.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3)
 
 ### Explanation (English)
-Ordinal starts at zero in declaration order; values returns all three constants.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Enum constants have zero-based ordinals in declaration order A=0,B=1,C=2. values returns all three. B 1:3 correct; C uses one-based indexing; D omits one constant; A rejects generated API.
 
 ### Пояснение (Русский)
-ordinal начинается с нуля по порядку объявления; values возвращает все три константы.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Enum constants имеют ordinal от нуля в порядке объявления A=0,B=1,C=2. values возвращает все три. B 1:3 верно; C использует индексы с единицы; D пропускает константу; A отвергает generated API.
 
 **Verification expectation:** "1:3"; normal completion.
 
@@ -1082,15 +1046,13 @@ ordinal начинается с нуля по порядку объявлени�
 
 **Correct answer: C — IllegalArgumentException before any output**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.9.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3)
 
 ### Explanation (English)
-Enum.valueOf uses the exact case-sensitive declared name; lowercase a is absent.
-Normal output alternatives are invalid because the uncaught exception prevents normal completion.
+valueOf requires an exact case-sensitive constant name. Lowercase a does not match A or B, so IllegalArgumentException occurs before print. A assumes dynamic creation; B describes null input; D assumes case-insensitive matching.
 
 ### Пояснение (Русский)
-Enum.valueOf использует точное имя с учётом регистра; a отсутствует.
-Варианты нормального вывода неверны: неперехваченное исключение препятствует нормальному завершению.
+valueOf требует точное регистрозависимое имя константы. a не совпадает с A или B, IllegalArgumentException до print. A предполагает динамическое создание; B описывает null-аргумент; D предполагает игнорирование регистра.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -1100,15 +1062,13 @@ Enum.valueOf использует точное имя с учётом регис
 
 **Correct answer: D — 2**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.9.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2)
 
 ### Explanation (English)
-Each constant invokes the enum constructor with its own argument; B stores 2.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Each enum constant is constructed with its own argument. E.B invokes E(2), assigning final n=2. D correct; A reads A's argument; B assumes default; C rejects legal enum constructor parameters.
 
 ### Пояснение (Русский)
-Каждая константа вызывает конструктор enum со своим аргументом; B хранит 2.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Каждая enum constant создаётся со своим аргументом. E.B вызывает E(2), final n=2. D верно; A читает аргумент A; B предполагает default; C отвергает параметры enum constructor.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1118,15 +1078,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L2 · **JLS:** 8.9.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2)
 
 ### Explanation (English)
-An enum constructor cannot be public or protected; implicit or explicit private access is allowed.
-All runtime outcomes are invalid because compilation fails.
+Enum constructors cannot be public or protected; the declaration public E() is illegal. D correct; A,B assume successful compilation; C postpones access restriction to runtime. Omit the modifier or use private.
 
 ### Пояснение (Русский)
-Конструктор enum не может быть public или protected; допустим неявный или явный private.
-Все варианты результата выполнения неверны: код не компилируется.
+Enum constructors не могут быть public или protected; public E() недопустим. D верно; A,B предполагают компиляцию; C переносит ограничение на runtime. Уберите модификатор или используйте private.
 
 **Verification expectation:** Compilation failure.
 
@@ -1136,15 +1094,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A — A**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3)
 
 ### Explanation (English)
-values returns a fresh array; changing an array slot does not change enum constants or later values arrays.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+values returns an array of constants in declaration order; changing one returned array does not alter the enum's constants or a subsequent values result. A correct; B assumes a shared mutable array; C invents null; D rejects an ordinary array element assignment.
 
 ### Пояснение (Русский)
-values возвращает новый массив; изменение ячейки не меняет константы или последующие массивы.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+values возвращает массив констант в порядке объявления; изменение возвращённого массива не меняет константы enum или следующий результат values. A верно; B предполагает общий mutable array; C придумывает null; D отвергает обычную запись элемента.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1154,15 +1110,13 @@ values возвращает новый массив; изменение ячей
 
 **Correct answer: B — 2:1**
 
-**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9,8.10
+**Topic:** Records and Enums · **Difficulty:** L3 · **JLS:** 8.9.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1)
 
 ### Explanation (English)
-A has a constant-specific class body overriding f; B inherits the default implementation.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+A's constant-specific class body overrides f, returning 2. B uses the enum class implementation returning 1. Virtual dispatch yields 2:1. A rejects constant-specific bodies; C ignores override; D applies A's override to B.
 
 ### Пояснение (Русский)
-У A собственное тело класса константы с override f; B наследует реализацию по умолчанию.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Constant-specific class body A переопределяет f, возвращая 2. B использует реализацию enum с 1. Virtual dispatch даёт 2:1. A запрещает constant-specific body; C игнорирует override; D переносит override A на B.
 
 **Verification expectation:** "2:1"; normal completion.
 
@@ -1172,15 +1126,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — 6**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Java 25 permits local computation before explicit super; k is a local, not instance state. Java 21 standard rejects this ordering.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Java 25 permits a constructor prologue before explicit super. Computing local k=n*2 does not access the object under construction. super receives 6 and prints it. A applies Java 21's first-statement rule; B assumes default; D ignores multiplication. Standard Java 21 rejects this source.
 
 ### Пояснение (Русский)
-Java 25 допускает локальное вычисление до явного super; k локальная переменная, не состояние экземпляра. Java 21 без preview отклоняет порядок.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Java 25 разрешает prologue до explicit super. Вычисление локальной k=n*2 не использует создаваемый объект. super получает и печатает 6. A применяет правило первого statement Java 21; B предполагает default; D игнорирует умножение. Standard Java 21 отклоняет исходник.
 
 **Verification expectation:** "6"; normal completion.
 
@@ -1190,15 +1142,13 @@ Java 25 допускает локальное вычисление до явно
 
 **Correct answer: C — IllegalArgumentException before any output**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-Prologue validates n and throws before superclass invocation. No A output occurs.
-Normal output alternatives are invalid because the uncaught exception prevents normal completion.
+The prologue checks n before the explicit superclass constructor invocation. For -1 it completes abruptly by throwing IllegalArgumentException; A() is never invoked, so there is no A output. A assumes super always precedes validation; B applies the pre-25 restriction; D ignores throw. Java 21 rejects this placement.
 
 ### Пояснение (Русский)
-Пролог проверяет n и выбрасывает исключение до родительского вызова. A не выводится.
-Варианты нормального вывода неверны: неперехваченное исключение препятствует нормальному завершению.
+Prologue проверяет n до explicit superclass invocation. Для -1 аварийно завершается IllegalArgumentException; A() не вызывается, вывода A нет. A предполагает super до проверки; B применяет старое ограничение; D игнорирует throw. Java 21 отклоняет расположение.
 
 **Verification expectation:** "" then IllegalArgumentException.
 
@@ -1208,15 +1158,13 @@ Normal output alternatives are invalid because the uncaught exception prevents n
 
 **Correct answer: D — BAC**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-A static print in the prologue is legal. The order is prologue B, superclass A, epilogue C.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The prologue calls static print via System.out and emits B; then explicit super() emits A; the epilogue emits C. D BAC correct. A uses the old superclass-first assumption; B moves super after the epilogue; C applies Java 21 grammar. No current-instance reference is needed in the prologue.
 
 ### Пояснение (Русский)
-Static-вывод в прологе разрешён. Порядок: пролог B, родитель A, эпилог C.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Prologue вызывает print через System.out и выводит B; explicit super() — A; epilogue — C. D BAC верно. A предполагает старый superclass-first порядок; B переносит super после epilogue; C применяет грамматику Java 21. Prologue не использует текущий экземпляр.
 
 **Verification expectation:** "BAC"; normal completion.
 
@@ -1226,15 +1174,13 @@ Static-вывод в прологе разрешён. Порядок: проло
 
 **Correct answer: A — AB**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-With no explicit invocation the constructor has an empty prologue and implicit super() first, even in Java 25.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Without explicit this/super, the constructor has an empty prologue and implicit super() before its epilogue. Output AB in Java 21 and 25. B assumes Java 25 moves implicit super after statements; C omits superclass construction; D rejects legal implicit invocation.
 
 ### Пояснение (Русский)
-Без явного вызова пролог пуст, implicit super() идёт первым даже в Java 25.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Без explicit this/super конструктор имеет пустой prologue и implicit super() до epilogue. Вывод AB в Java 21 и 25. B считает, что Java 25 переносит implicit super после statements; C пропускает superclass; D отвергает неявный вызов.
 
 **Verification expectation:** "AB"; normal completion.
 
@@ -1244,13 +1190,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: A, B — The source compiles in standard Java 25.; The superclass virtual call prints 7.**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Own-field simple assignment without a declaration initializer is legal before super in Java 25; virtual call sees 7. Java 21 rejects it, no initializer resets it, and inherited fields are ineligible.
+B's own x has no declaration initializer; a simple assignment in early construction context is permitted. x=7 precedes A(), whose virtual f dispatches to B.f and reads 7. A,B true; C applies this Java 25 feature to standard Java 21; D invents a later initializer; E incorrectly permits inherited fields. Default initialization occurs before the prologue.
 
 ### Пояснение (Русский)
-Простое присваивание собственному полю без инициализатора допустимо до super в Java 25; виртуальный вызов видит 7. Java 21 отклоняет, сбрасывающего инициализатора нет, унаследованные поля недопустимы.
+Собственное x класса B без declaration initializer можно присвоить простой записью в early construction context. x=7 до A(), виртуальный f вызывает B.f и читает 7. A,B верны; C переносит Java 25 на standard Java 21; D придумывает поздний initializer; E разрешает inherited fields. Default initialization происходит до prologue.
 
 **Verification expectation:** "7"; normal completion.
 
@@ -1260,15 +1206,13 @@ Own-field simple assignment without a declaration initializer is legal before su
 
 **Correct answer: B — 9**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 16.9 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9)
 
 ### Explanation (English)
-A blank final field of B may be initialized by simple assignment in the prologue; this.x is allowed as that LHS.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+A blank final field declared by B can be assigned by this.x=n in the early construction context. The reference to this is restricted to the permitted assignment target, not an escaping object. A's virtual call observes 9. B correct; A invents runtime failure; C ignores early assignment; D applies Java 21 rules. Definite assignment remains required.
 
 ### Пояснение (Русский)
-Пустое final-поле B можно инициализировать простым присваиванием в прологе; this.x допустим слева.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Blank final поле B можно присвоить через this.x=n в early construction context. this используется только как разрешённая цель записи, не escaping object. Виртуальный вызов A наблюдает 9. B верно; A придумывает сбой; C игнорирует раннюю запись; D применяет Java 21. Definite assignment остаётся обязательным.
 
 **Verification expectation:** "9"; normal completion.
 
@@ -1278,15 +1222,13 @@ Other outcomes do not follow the stated rule; compilation succeeds and execution
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Early assignment is forbidden to a field with a declaration initializer. The compiler prevents conflicting initialization.
-All runtime outcomes are invalid because compilation fails.
+Early assignment is limited to own instance fields without a declaration initializer. x already declares =1, so x=2 before super is forbidden. C correct; A,B assume the write executes and argue about overwrite; D assumes normal completion. Removing =1 would permit the simple early assignment in Java 25.
 
 ### Пояснение (Русский)
-Раннее присваивание полю с инициализатором объявления запрещено. Компилятор предотвращает конфликт инициализации.
-Все варианты результата выполнения неверны: код не компилируется.
+Ранняя запись ограничена собственными instance fields без declaration initializer. У x объявлено =1, x=2 до super запрещено. C верно; A,B предполагают выполнение и спорят о перезаписи; D предполагает успех. Удаление =1 разрешило бы простую раннюю запись в Java 25.
 
 **Verification expectation:** Compilation failure.
 
@@ -1296,15 +1238,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: D — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 6.5.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1)
 
 ### Explanation (English)
-Early construction context cannot read an instance field of the current object, even one without initializer.
-All runtime outcomes are invalid because compilation fails.
+The prologue may assign an eligible field but may not read the current object's instance field. print(x) reads x, so compilation fails even though default 0 exists. A assumes default can be read; B assumes the call is skipped; C predicts runtime. The restriction is on the source access.
 
 ### Пояснение (Русский)
-Early construction context не может читать поле создаваемого экземпляра, даже без инициализатора.
-Все варианты результата выполнения неверны: код не компилируется.
+Prologue может присваивать допустимое поле, но не читать instance field текущего объекта. print(x) читает x, ошибка компиляции несмотря на default 0. A считает default доступным; B предполагает пропуск вызова; C предсказывает runtime. Ограничение касается доступа в исходнике.
 
 **Verification expectation:** Compilation failure.
 
@@ -1314,15 +1254,13 @@ Early construction context не может читать поле создава�
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 15.14.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2)
 
 ### Explanation (English)
-Increment reads and writes the field; early simple assignment permission does not permit x++.
-All runtime outcomes are invalid because compilation fails.
+x=2 is a permitted simple early assignment, but x++ reads the old field value as well as writing a new one. Early reading is forbidden. A correct; B,C,D assume valid execution. Definite assignment does not relax the early-context restriction.
 
 ### Пояснение (Русский)
-Инкремент читает и пишет поле; разрешение простого раннего присваивания не разрешает x++.
-Все варианты результата выполнения неверны: код не компилируется.
+x=2 — допустимая простая ранняя запись, но x++ читает старое значение и записывает новое. Раннее чтение запрещено. A верно; B,C,D предполагают выполнение. Definite assignment не ослабляет ограничение early context.
 
 **Verification expectation:** Compilation failure.
 
@@ -1332,15 +1270,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: A — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 15.26.2 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2)
 
 ### Explanation (English)
-Compound assignment reads the previous field value; it is forbidden in early construction context.
-All runtime outcomes are invalid because compilation fails.
+Compound assignment x+=2 requires reading x and then storing a result. The early context allows only the eligible simple assignment, not read-modify-write. A correct; B,C,D assume runtime behavior for invalid source. x=2 would be legal.
 
 ### Пояснение (Русский)
-Составное присваивание читает прежнее значение поля; это запрещено в early construction context.
-Все варианты результата выполнения неверны: код не компилируется.
+Compound assignment x+=2 требует чтения x и записи результата. Early context разрешает допустимую простую запись, не read-modify-write. A верно; B,C,D предполагают runtime недопустимого исходника. x=2 допустимо.
 
 **Verification expectation:** Compilation failure.
 
@@ -1350,15 +1286,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 6.5.6.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1)
 
 ### Explanation (English)
-Early assignment may target own declared fields, not inherited instance fields. A.x belongs to A.
-All runtime outcomes are invalid because compilation fails.
+The field x is declared in superclass A, not B. The early-write exception covers fields declared in the class under construction whose constructor contains the prologue, not inherited fields. B correct; A,C,D assume the write executes. Move it after super().
 
 ### Пояснение (Русский)
-Раннее присваивание допускается собственным полям, не унаследованным. A.x принадлежит A.
-Все варианты результата выполнения неверны: код не компилируется.
+Поле x объявлено в A, не B. Исключение для ранней записи касается полей, объявленных в классе конструктора с prologue, не inherited fields. B верно; A,C,D предполагают выполнение записи. Перенесите её после super().
 
 **Verification expectation:** Compilation failure.
 
@@ -1368,15 +1302,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 6.5.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.7.1)
 
 ### Explanation (English)
-Calling an instance method on the current object in the prologue is forbidden even if the body is empty.
-All runtime outcomes are invalid because compilation fails.
+Unqualified instance method f() would invoke a method on the current B object before superclass construction. Such access is forbidden in early construction context, even for an empty body. C correct; A,B predict runtime; D assumes empty method makes access legal.
 
 ### Пояснение (Русский)
-Вызов метода создаваемого объекта в прологе запрещён даже при пустом теле.
-Все варианты результата выполнения неверны: код не компилируется.
+Неквалифицированный instance method f() вызвал бы метод текущего B до superclass construction. Early construction context запрещает такой доступ даже с пустым телом. C верно; A,B предсказывают runtime; D считает пустое тело оправданием.
 
 **Verification expectation:** Compilation failure.
 
@@ -1386,15 +1318,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: D — 4**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L2 · **JLS:** 8.8.7.1 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7.1)
 
 ### Explanation (English)
-A static helper is permitted in explicit constructor invocation arguments; it does not access the instance.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+The argument to super is an early construction context, but f is static and needs no current B receiver. f returns 4, A(int) prints 4. D correct; A assumes default; B overgeneralizes early-context restrictions; C invents null. This form also works in Java 21.
 
 ### Пояснение (Русский)
-Static helper допустим в аргументах явного вызова конструктора; он не обращается к экземпляру.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Аргумент super — early construction context, но f static и не требует текущего B. f возвращает 4, A(int) печатает 4. D верно; A предполагает default; B обобщает запрет; C придумывает null. Форма работает и в Java 21.
 
 **Verification expectation:** "4"; normal completion.
 
@@ -1404,13 +1334,13 @@ Static helper допустим в аргументах явного вызова
 
 **Correct answer: A, B, D — The source fails compilation.; The super(x) argument is in early construction context.; Replacing super(x) with super(3) removes the forbidden read.**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Invocation arguments are early construction context. Prior assignment does not permit reading x. The literal removes the forbidden read. C confuses writing and reading; E assumes invalid source executes.
+Although x=3 is an allowed early write, super(x) reads that field in the early construction context, including invocation arguments. A,B,D true; C incorrectly treats prior assignment as permission to read; E predicts execution of invalid source. super(3) or a local n=3 avoids the forbidden field read.
 
 ### Пояснение (Русский)
-Аргументы вызова — early construction context. Предыдущее присваивание не разрешает чтение x. Литерал устраняет запрещённое чтение. C путает запись и чтение; E предполагает выполнение некорректного кода.
+Хотя x=3 — разрешённая ранняя запись, super(x) читает поле в early context, включающем аргументы вызова. A,B,D верны; C считает предварительное присваивание разрешением чтения; E предсказывает выполнение недопустимого исходника. super(3) или локальная n=3 исключают запрещённое чтение поля.
 
 **Verification expectation:** Compilation failure.
 
@@ -1420,15 +1350,13 @@ Invocation arguments are early construction context. Prior assignment does not p
 
 **Correct answer: A — 2**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-Static fields are not fields of the object under construction; incrementing B.x is legal.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Static x belongs to the class, not the object under construction. x++ in the prologue is legal and increments 1 to 2 before super. A correct; B ignores increment; C incorrectly applies instance-field read restriction to static fields; D invents runtime failure.
 
 ### Пояснение (Русский)
-Static-поля не являются полями создаваемого объекта; инкремент B.x разрешён.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Static x принадлежит классу, не создаваемому объекту. x++ в prologue допустим, увеличивает 1 до 2 до super. A верно; B игнорирует инкремент; C переносит запрет чтения instance field на static; D придумывает сбой.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1438,15 +1366,13 @@ Static-поля не являются полями создаваемого об
 
 **Correct answer: B — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 15.8.3 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.8.3)
 
 ### Explanation (English)
-Publishing or reading this as a value in early construction context is forbidden. Only narrow own-field assignment qualification is permitted.
-All runtime outcomes are invalid because compilation fails.
+Passing this to print would expose the current object from the early construction context, outside the narrow permitted field-assignment target. Compilation fails. A,D confuse this with null; C assumes execution. After super, using this as an argument is allowed.
 
 ### Пояснение (Русский)
-Публиковать или читать this как значение в early construction context запрещено. Допустим лишь ограниченный квалификатор раннего присваивания.
-Все варианты результата выполнения неверны: код не компилируется.
+Передача this в print раскрывает текущий объект из early context вне узкого разрешения цели присваивания поля. Ошибка компиляции. A,D путают this с null; C предполагает выполнение. После super передача this допустима.
 
 **Verification expectation:** Compilation failure.
 
@@ -1456,15 +1382,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 8.8.7 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7)
 
 ### Explanation (English)
-An explicit constructor invocation is a special top-level constructor-body element, not an if substatement.
-All runtime outcomes are invalid because compilation fails.
+An explicit constructor invocation is a special top-level part of the constructor body, not an arbitrary statement that can be nested in if. Java 25 permits statements before it, not conditional placement inside a nested statement. C correct; A,B,D assume runtime.
 
 ### Пояснение (Русский)
-Явный вызов конструктора — специальный элемент верхнего уровня тела, не подинструкция if.
-Все варианты результата выполнения неверны: код не компилируется.
+Explicit constructor invocation — особая часть тела верхнего уровня, не произвольный statement внутри if. Java 25 разрешает statements до вызова, не условное размещение во вложенном statement. C верно; A,B,D предполагают runtime.
 
 **Verification expectation:** Compilation failure.
 
@@ -1474,15 +1398,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: C — Compilation fails**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L3 · **JLS:** 14.17 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17)
 
 ### Explanation (English)
-A constructor prologue cannot return before constructor invocation. Throwing is allowed, but a normal return is not.
-All runtime outcomes are invalid because compilation fails.
+A return statement targeting the constructor is forbidden in its early construction context. Unlike throwing, it would attempt normal completion without the required constructor invocation. C correct; A,B,D predict runtime; bare return after super is legal subject to definite assignment.
 
 ### Пояснение (Русский)
-Пролог не может выполнять return до вызова конструктора. Throw разрешён, нормальный return нет.
-Все варианты результата выполнения неверны: код не компилируется.
+Return, завершающий конструктор, запрещён в early construction context. В отличие от throw он пытался бы нормально завершить без обязательного вызова конструктора. C верно; A,B,D предсказывают runtime; bare return после super допустим с учётом definite assignment.
 
 **Verification expectation:** Compilation failure.
 
@@ -1492,15 +1414,13 @@ All runtime outcomes are invalid because compilation fails.
 
 **Correct answer: D — 5**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.10.4 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4)
 
 ### Explanation (English)
-Java 25 allows a noncanonical record constructor prologue before this(...); it still delegates to canonical construction.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Java 25 permits a prologue in a noncanonical record constructor before its required this invocation. Parsing "5" yields local n=5, this(n) invokes canonical R(int), accessor returns 5. D correct; A assumes default; B applies the Java 21 rule; C assumes valid decimal parsing fails. No instance access is needed.
 
 ### Пояснение (Русский)
-Java 25 допускает пролог неканонического конструктора record перед this(...); делегирование каноническому сохраняется.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Java 25 разрешает prologue в noncanonical record constructor до обязательного this-вызова. Парсинг "5" даёт n=5, this(n) вызывает canonical R(int), accessor возвращает 5. D верно; A предполагает default; B применяет Java 21; C считает допустимый parsing ошибкой. Доступ к экземпляру не нужен.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -1510,14 +1430,12 @@ Java 25 допускает пролог неканонического конс�
 
 **Correct answer: A — 34**
 
-**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 8.8.7,8.8.7.1,12.5; JEP 513
+**Topic:** Java 25 Flexible Constructor Bodies · **Difficulty:** L4 · **JLS:** 12.5 (https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5)
 
 ### Explanation (English)
-The prologue local remains in scope through the invocation and epilogue. Super prints 3, then epilogue prints 4.
-Other outcomes do not follow the stated rule; compilation succeeds and execution produces the stated output.
+Local n=3 is initialized in the prologue and remains in scope in the epilogue. super(n) prints 3; after return n+1 prints 4, giving 34. B reverses execution; C omits the epilogue; D assumes n loses scope or applies Java 21 grammar. Java 25 prologue and epilogue share the constructor block scope.
 
 ### Пояснение (Русский)
-Локальная переменная пролога остаётся в области вызова и эпилога. Super выводит 3, затем эпилог 4.
-Остальные результаты не следуют из указанного правила; код компилируется и выдаёт указанный результат.
+Локальная n=3 инициализируется в prologue и остаётся в scope epilogue. super(n) печатает 3; после возврата n+1 печатает 4, итог 34. B обращает порядок; C пропускает epilogue; D считает n вне scope или применяет Java 21. Prologue и epilogue используют область блока конструктора.
 
 **Verification expectation:** "34"; normal completion.
