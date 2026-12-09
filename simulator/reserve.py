@@ -72,6 +72,10 @@ def shape(text):
 
 def documents(items,track=TRACK):
     docs=[dict(id=q["id"],prompt=q["prompt"],code=code_blocks(q),content=content_digest(q)) for q in items]
+    for q in items:
+        # Bind the published explanations too; exposed worked changes can be there.
+        docs.append(dict(id="RATIONALE:"+q["id"],prompt=q["en"]+"\n"+q["ru"],
+                         code=FENCE.findall(q["en"]+"\n"+q["ru"]),content=None))
     for p in load_pairs(items,track).values():
         q=p["variant"]
         docs.append(dict(id=q["id"],prompt=q["prompt"],code=code_blocks(q),content=content_digest(q)))
@@ -86,7 +90,10 @@ def documents(items,track=TRACK):
             files=c.get("files")
             if isinstance(files,dict):
                 bodies=[v for v in files.values() if isinstance(v,str)]
-                if bodies:docs.append(dict(id="FILES:"+c["id"],prompt="",code=bodies,content=None))
+                if bodies:
+                    # Exact match on a complete multi-file fixture, not a common module-info fragment.
+                    docs.append(dict(id="FILES:"+c["id"],prompt="",code=["\n".join(v for _,v in sorted(files.items()) if isinstance(v,str))],
+                                     components=bodies if len(bodies)>1 else [],content=None))
     require(len({d["id"] for d in docs})==len(docs),"Duplicate comparison identity")
     return sorted(docs,key=lambda d:d["id"])
 
@@ -127,7 +134,9 @@ def _profile(d):
     return dict(id=d["id"],prompt=digest(ps) if ps else None,content=d["content"],
         code_exact={digest(c) for c in codes if c},
         sets=[("prompt",shingles(ps))]+[("code",shingles(c)) for c in codes]+
-             [("shape",shingles(shape(c))) for c in d["code"]])
+             [("shape",shingles(shape(c))) for c in d["code"]]+
+             [("code",shingles(tokens(c))) for c in d.get("components",[])]+
+             [("shape",shingles(shape(c))) for c in d.get("components",[])])
 
 def _compare(a,b):
     exact=[]
@@ -202,7 +211,15 @@ def preflight(package,study_docs,report,receipt,ledger,trusted_receipt_sha256,tr
 def external_json(path):
     p=Path(path).resolve()
     require(not p.is_relative_to(ROOT),"Reserve/custody files must be outside repository")
-    return json.loads(p.read_text(encoding="utf-8"))
+    def unique(pairs):
+        result={}
+        for k,v in pairs:
+            require(k not in result,"Duplicate JSON object key")
+            result[k]=v
+        return result
+    def invalid_constant(_):
+        raise ValueError("Non-finite JSON value")
+    return json.loads(p.read_text(encoding="utf-8"),object_pairs_hook=unique,parse_constant=invalid_constant)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
