@@ -1,7 +1,7 @@
 """Explicit reference index and manifest-bound published paired practice."""
 import json
 from collections import defaultdict
-from bank import TRACK
+from bank import TRACK,TARGETS
 from learning import revision
 from mastery import mastery_report,question_evidence
 
@@ -15,7 +15,9 @@ def load_pairs(items,track=TRACK):
     cases={};pairs={};source_ids=set();concepts=set()
     for e in data["entries"]:
         q=byid.get(e["source_id"])
-        if q is None:continue
+        if q is None:
+            if len(items)==sum(TARGETS):raise ValueError("Unknown canonical source: "+e["source_id"])
+            continue
         if e["id"] in pairs or e["source_id"] in source_ids or e["concept"] in concepts:
             raise ValueError("Duplicate transfer identity")
         source_ids.add(e["source_id"]);concepts.add(e["concept"])

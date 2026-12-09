@@ -177,6 +177,35 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status,200);self.assertIn("Attempted: 10/1000",body)
         self.assertIn("10 questions · Page 1/1",body)
         self.assertIn("Unanswered: 10",body);self.assertNotIn("Explanation (English)</h3>",body)
+    def test_paired_practice_http(self):
+        from knowledge import load_pairs
+        pair=load_pairs(self.items)["TRANSFER-J05-004"]
+        token=self.token();data={"csrf":token,"pair":pair["id"]}
+        status,_,body=self.request("GET","/knowledge")
+        self.assertEqual(status,200);self.assertIn("9 published variants",body)
+        self.assertIn("Study source",body);self.assertNotIn(pair["variant"]["ru"],body)
+        self.assertEqual(self.request("POST","/transfer",data)[0],400)
+        status,h,_=self.request("POST","/pair-source",data)
+        self.assertEqual(status,303);source=h["Location"]
+        self.assertEqual(self.request("POST","/pair-source",data)[1]["Location"],source)
+        _,_,body=self.request("GET",source)
+        self.assertEqual(self.request("POST",source,{"csrf":token,"revision":self.revision(body),"index":0,"choice":pair["source"]["correct"],"confidence":"SURE","review":1})[0],303)
+        _,_,body=self.request("GET",source+"?review=1")
+        self.assertEqual(self.request("POST",source,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
+        self.now+=1
+        status,h,_=self.request("POST","/transfer",data)
+        self.assertEqual(status,303);path=h["Location"]
+        self.assertEqual(self.request("POST","/transfer",data)[1]["Location"],path)
+        _,_,body=self.request("GET",path)
+        self.assertIn("Paired Practice",body);self.assertNotIn("Explanation (English)</h3>",body)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,"choice":pair["variant"]["correct"],"confidence":"SURE","review":1})[0],303)
+        _,_,body=self.request("GET",path+"?review=1")
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
+        _,_,body=self.request("GET",path)
+        self.assertIn("Result — 1/1",body);self.assertIn("Published paired practice only",body)
+        self.assertNotIn("68% reference",body)
+        self.assertIn("First confident pair",self.request("GET","/knowledge")[2])
+        self.assertIn("Attempted: 1/1000",self.request("GET","/mastery")[2])
     def test_host_and_csrf(self):
         self.assertEqual(self.request("GET","/",host="example.com")[0],403)
         self.assertEqual(self.request("POST","/adaptive",{"csrf":"wrong","size":10})[0],403)

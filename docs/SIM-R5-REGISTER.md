@@ -18,3 +18,5 @@ Operational recall states are not proof of understanding. Promotion to UNDERSTOO
 ## R5.4–5.5 published paired practice pilot
 
 Nine curated concept links use existing JDK 25 cases, without changing canonical inventory. Reference index is exact metadata grouping only; no inferred prerequisite/equivalence edges. Separate form 30, revision-pinned manifest and history, eligible after source answered, first-pair evidence separate from repeats. Because these variants are public and sometimes discussed in original explanations, no TRANSFERRED/MASTERED promotion and no independent reserve credit. Runtime qualification and expansion to independently authored novel tasks remain open. R5.1–5.3 predecessor CI was still running at inspection.
+
+R5.4–5.5 qualification: direct source study and idempotent resume, manifest/revision validation, reference coverage, separate scoring/coverage/learning, first-attempt evidence, HTTP end-to-end pair, mobile reference graph screenshot. Actual successor CI pending; no local execution claimed. Nine paired exercises are not a 250-question independent reserve. R5.5 remains a pilot, not independent transfer qualification.

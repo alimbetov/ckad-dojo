@@ -356,7 +356,7 @@ def knowledge_page(store,items,pairs,token,query):
         if selected!="all" and r["module"]!=selected:continue
         if r["active"]:action=f'<a href="/attempt/{h(r["active"])}">Resume pair</a>'
         elif r["eligible"]:action=f'<form method="post" action="/transfer">{csrf(token)}{hidden("pair",r["id"])}<button>Start pair</button></form>'
-        else:action="Answer source first"
+        else:action=f'<form method="post" action="/pair-source">{csrf(token)}{hidden("pair",r["id"])}<button>Study source</button></form>'
         label=f'{r["correct"]}/{r["attempts"]} · {"First confident pair" if r["first_confident_pair"] else "Practice only"}'
         if r["latest_attempt"]:label+=f' · <a href="/attempt/{h(r["latest_attempt"])}">Latest result</a>'
         body+=f'<tr><td>{h(r["title"])}<br>{h(r["source_id"])}<br>{h(r["case_id"])}</td><td>{h(r["source_state"])}</td><td>{label}</td><td>{action}</td></tr>'
@@ -420,6 +420,11 @@ def make_server(store,forms,port=8765,items=None):
                 f=parse_qs(self.rfile.read(n).decode("utf-8"))
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
+                if self.path=="/pair-source":
+                    source=pairs[f["pair"][0]]["source"]
+                    active=next((a["id"] for a in store.history() if a["form"]==0 and a["finished"] is None and len(a["questions"])==1
+                                 and a["questions"][0]["id"]==source["id"] and revision(a["questions"][0])==revision(source)),None)
+                    return self.redirect("/attempt/"+(active or store.start(0,[source])))
                 if self.path=="/transfer":
                     pair=pairs[f["pair"][0]]
                     config=pair_configuration(pair)
