@@ -6,7 +6,7 @@ Target: [1Z0-831](https://mylearn.oracle.com/ou/exam/java-se-25-developer-profes
 | ID | Topic | Practice target | Status |
 |---|---|---:|---|
 | [J01](modules/J01/README.md) | Primitives, wrappers, operators, casts, String, text blocks | 80 | Authored (80/80); execution pending |
-| J02 | if, loops, switch expressions and pattern matching | 80 | Planned |
+| [J02](modules/J02/README.md) | if, loops, switch expressions and pattern matching | 80 | Authored (80/80); execution pending |
 | J03 | Classes, constructors, initialization, records, enums | 90 | Planned |
 | J04 | Inheritance, interfaces, sealed classes, polymorphism | 90 | Planned |
 | J05 | Arrays, generics, collections, comparators | 100 | Planned |
