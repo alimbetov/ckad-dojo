@@ -1,0 +1,2 @@
+# Normalized knowledge corpus
+413 source cards in 15 batches. Source language is preserved: explanation_source is not an independently translated bilingual lesson. This corpus is not part of the executable Spring question bank. Source references are pinned to commit and blob. Optional fields remain empty when absent. Examples are source excerpts, not qualified runnable labs. Do not claim exam readiness or pedagogical acceptance from normalization.
