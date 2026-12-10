@@ -4748,6 +4748,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-037",
+      "module": "S02",
+      "topic": "REQUIRED transaction participation",
+      "prompt": {
+        "en": "An external caller invokes a proxied service method with REQUIRED. In one scenario a compatible transaction already exists; in another none exists. Both use the same transaction manager. What does REQUIRED do?",
+        "ru": "Внешний caller вызывает проксированный service method с REQUIRED. В одном сценарии совместимая транзакция уже существует, в другом — нет. Используется один transaction manager. Что делает REQUIRED?"
+      },
+      "options": {
+        "en": [
+          "Always starts an independent physical transaction",
+          "Always runs without a physical transaction",
+          "Joins the existing transaction or starts one if absent",
+          "Rejects a call without an existing transaction"
+        ],
+        "ru": [
+          "Всегда начинает независимую физическую транзакцию",
+          "Всегда выполняется без физической транзакции",
+          "Присоединяется к существующей транзакции либо начинает её при отсутствии",
+          "Отклоняет вызов без существующей транзакции"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "REQUIRED is a propagation policy: use the current compatible transaction if present; otherwise start one.",
+          "reasoning": "The interceptor decides at the boundary. Joining creates a participating logical scope, not a second independent physical transaction. A new transaction is required only when the compatible transaction is absent.",
+          "example": "Test a separately proxied REQUIRED method both inside and outside a caller transaction, verifying commit and rollback behavior against a real database.",
+          "options": [
+            "Describes REQUIRES_NEW.",
+            "Does not describe REQUIRED.",
+            "Correct: participation or new transaction.",
+            "Describes MANDATORY."
+          ],
+          "transfer": "If a participating REQUIRED scope marks the shared transaction rollback-only and the outer scope attempts commit, can the earlier inner work commit independently? No; the shared transaction rolls back, and an unexpected rollback can be reported."
+        },
+        "ru": {
+          "rule": "REQUIRED — политика propagation: использовать существующую совместимую транзакцию при наличии, иначе начать новую.",
+          "reasoning": "Interceptor принимает решение на границе. Присоединение создаёт участвующий logical scope, не вторую независимую физическую транзакцию. Новая требуется лишь при отсутствии совместимой транзакции.",
+          "example": "Проверьте отдельный проксированный REQUIRED method внутри и вне транзакции caller, включая commit и rollback на реальной БД.",
+          "options": [
+            "Описывает REQUIRES_NEW.",
+            "Не описывает REQUIRED.",
+            "Верно: участие либо новая транзакция.",
+            "Описывает MANDATORY."
+          ],
+          "transfer": "Если участвующий REQUIRED scope пометил общую транзакцию rollback-only, а outer пытается выполнить commit, может ли внутренняя работа зафиксироваться отдельно? Нет; общая транзакция откатывается, возможно сообщение о неожиданном rollback."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation-required",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C004"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-038",
+      "module": "S02",
+      "topic": "Read model projection",
+      "prompt": {
+        "en": "A catalog endpoint needs only product id and name. Its query can select those fields directly, and the API must not expose a mutable entity aggregate. Which design is most appropriate?",
+        "ru": "Catalog endpoint нужны только id и name товара. Запрос может выбирать эти поля напрямую, а API не должен раскрывать mutable entity aggregate. Какой дизайн подходит?"
+      },
+      "options": {
+        "en": [
+          "Return the entire entity and rely on callers to ignore extra properties",
+          "Use an explicit DTO or suitable closed projection selecting the required attributes",
+          "Mark every association EAGER",
+          "Use a raw List and cast elements in the controller"
+        ],
+        "ru": [
+          "Возвращать всю entity и надеяться, что caller проигнорирует лишние поля",
+          "Использовать явный DTO либо подходящую closed projection с выборкой нужных атрибутов",
+          "Пометить все associations EAGER",
+          "Использовать raw List и cast в controller"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Projections define a dedicated read shape. Explicit selected attributes or suitable closed projections can reduce unnecessary data retrieval and separate API contracts from entity models.",
+          "reasoning": "The endpoint requires two values, not entity lifecycle operations. A narrow DTO projection expresses that requirement. Actual SQL depends on the query and projection form; verify selected columns instead of assuming every projection is optimized.",
+          "example": "Use a JPQL constructor expression for ProductSummary(id,name) and verify the actual SQL select list.",
+          "options": [
+            "Exposes unnecessary entity state.",
+            "Correct: narrow read model.",
+            "EAGER may load more data, not less.",
+            "Raw typing discards type safety."
+          ],
+          "transfer": "Does every interface projection guarantee only two SQL columns? No; open or nested projections and provider behavior may require additional data."
+        },
+        "ru": {
+          "rule": "Projections задают отдельную структуру чтения. Явная выборка атрибутов либо подходящая closed projection может сократить лишнюю загрузку и отделить API-контракт от entity model.",
+          "reasoning": "Endpoint требует два значения, не lifecycle operations entity. Узкая DTO projection выражает это требование. Фактический SQL зависит от запроса и формы projection; проверяйте выбираемые столбцы, не предполагая оптимизацию любой projection.",
+          "example": "Используйте JPQL constructor expression для ProductSummary(id,name) и проверьте фактический список SQL SELECT.",
+          "options": [
+            "Раскрывает лишнее состояние entity.",
+            "Верно: узкая read model.",
+            "EAGER может загружать больше данных.",
+            "Raw typing убирает type safety."
+          ],
+          "transfer": "Гарантирует ли любая interface projection только два SQL-столбца? Нет; open или nested projections и поведение provider могут потребовать дополнительные данные."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#projections",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C027"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-027",
+      "module": "S01",
+      "topic": "Cache hit skips target method",
+      "prompt": {
+        "en": "A public @Cacheable method is invoked through its configured Spring caching proxy. Its condition is true, and the selected cache contains a valid value for the computed key. There is no custom interceptor overriding normal caching behavior. What happens?",
+        "ru": "Public @Cacheable method вызывается через настроенный Spring caching proxy. Condition истинно, выбранный кеш содержит действующее значение вычисленного ключа. Custom interceptor, меняющий обычное поведение кеширования, отсутствует. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "The target always executes before checking the cache",
+          "The entry must be removed on every hit",
+          "The target executes only to verify the cached result",
+          "The cached value is returned without invoking the target method"
+        ],
+        "ru": [
+          "Target всегда выполняется до проверки кеша",
+          "Запись обязательно удаляется при каждом hit",
+          "Target выполняется лишь для проверки кешированного результата",
+          "Кешированное значение возвращается без вызова target method"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Under normal cacheable hit semantics, the interceptor returns a matching cached result and skips the target invocation.",
+          "reasoning": "Key calculation and cache lookup happen at the interception boundary. On a valid hit, expensive target work is unnecessary. Any target side effects also do not execute, which makes this inappropriate for commands requiring side effects on every invocation.",
+          "example": "Invoke the same key twice through the proxy and assert a single target invocation using an invocation counter; isolate the test cache.",
+          "options": [
+            "Reverses hit semantics.",
+            "Cacheable does not imply eviction on hit.",
+            "No target validation is required by the stated contract.",
+            "Correct: returns cached result and skips target."
+          ],
+          "transfer": "If the condition evaluates false, must the existing cached result be returned? No; the caching operation is bypassed and the target executes."
+        },
+        "ru": {
+          "rule": "При обычной семантике cacheable hit interceptor возвращает соответствующий кешированный результат и пропускает вызов target.",
+          "reasoning": "Вычисление ключа и lookup происходят на границе interception. При действующем hit дорогая работа target не нужна. Side effects target также не выполняются, поэтому механизм не подходит командам, требующим side effects при каждом вызове.",
+          "example": "Вызовите одинаковый ключ дважды через proxy и проверьте один вызов target с помощью invocation counter; изолируйте тестовый кеш.",
+          "options": [
+            "Меняет hit semantics местами.",
+            "Cacheable не подразумевает eviction при hit.",
+            "Указанный контракт не требует target validation.",
+            "Верно: возвращает кешированный результат и пропускает target."
+          ],
+          "transfer": "Если condition ложно, обязательно ли возвращать существующий кешированный результат? Нет; caching operation обходится, target выполняется."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-cacheable",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C002"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
