@@ -18,9 +18,19 @@ jobs:
           java-version: '25'
       - name: Verify J01 executable cases
         run: python3 tools/qualify_j01.py
+      - name: Execute Expert transfer checks on JDK 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          java -version
+          java tracks/ocp-java25/expert/qualification/j01/TransferChecks.java | tee j01-transfer-report.txt
+          grep -Fx 'Total: 20' j01-transfer-report.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: j01-qualification-report
-          path: j01-qualification-report.json
+          path: |
+            j01-qualification-report.json
+            j01-transfer-report.txt
           if-no-files-found: warn
