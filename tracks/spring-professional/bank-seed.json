@@ -3068,6 +3068,246 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-020",
+      "module": "S02",
+      "topic": "Transactional proxy and self-invocation",
+      "prompt": {
+        "en": "A Spring-managed service has a nontransactional public outer() method that calls this.update(). update() is public and annotated @Transactional. Proxy-based transaction management is configured; there is no existing transaction or weaving. What happens at the internal call?",
+        "ru": "Spring-managed сервис имеет нетранзакционный public outer(), вызывающий this.update(). Update() — public и аннотирован @Transactional. Настроено proxy-based управление транзакциями; существующей транзакции и weaving нет. Что происходит при внутреннем вызове?"
+      },
+      "options": {
+        "en": [
+          "A transaction always starts because update is public",
+          "A new proxy is constructed automatically",
+          "The call bypasses transaction advice; the annotation alone does not start a transaction",
+          "The Java call is forbidden"
+        ],
+        "ru": [
+          "Транзакция всегда начинается, поскольку update public",
+          "Автоматически создаётся новый proxy",
+          "Вызов обходит transaction advice; сама аннотация не начинает транзакцию",
+          "Java-вызов запрещён"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "In proxy mode, a call must pass through the transactional proxy to apply its interceptor.",
+          "reasoning": "The target calls itself directly. No new interception occurs, so with no existing transaction the annotated internal call does not establish one.",
+          "example": "Extract update into a separately injected transactional collaborator and invoke through its proxy.",
+          "options": [
+            "Public visibility does not fix self-invocation.",
+            "A direct Java call does not create a proxy.",
+            "Correct: the proxy boundary is bypassed.",
+            "Self-invocation is legal Java."
+          ],
+          "transfer": "If outer() is itself transactional and invoked through the proxy, the inner direct call executes within the existing transaction, but its own propagation annotation is not separately intercepted."
+        },
+        "ru": {
+          "rule": "В proxy mode вызов должен пройти через transactional proxy для применения interceptor.",
+          "reasoning": "Target вызывает себя напрямую. Нового interception нет, поэтому при отсутствии существующей транзакции аннотированный внутренний вызов её не устанавливает.",
+          "example": "Вынесите update в отдельный внедряемый transactional-компонент и вызывайте через proxy.",
+          "options": [
+            "Public visibility не исправляет self-invocation.",
+            "Прямой Java-вызов не создаёт proxy.",
+            "Верно: proxy boundary обходится.",
+            "Self-invocation допустим в Java."
+          ],
+          "transfer": "Если outer() сам transactional и вызван через proxy, внутренний прямой вызов выполняется в существующей транзакции, но его собственная propagation-аннотация отдельно не перехватывается."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction-declarative-annotations",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C001"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-021",
+      "module": "S02",
+      "topic": "JPA cascade PERSIST versus REMOVE",
+      "prompt": {
+        "en": "A managed Parent has a relationship to an existing managed Child with cascade=PERSIST only, orphanRemoval=false. The application invokes em.remove(parent). Does this mapping alone propagate the remove operation to child?",
+        "ru": "Managed Parent связан с существующим managed Child с cascade=PERSIST, orphanRemoval=false. Приложение вызывает em.remove(parent). Распространяет ли сама эта настройка remove на child?"
+      },
+      "options": {
+        "en": [
+          "No, PERSIST does not cascade REMOVE",
+          "Yes, every cascade includes REMOVE",
+          "Yes, because the child is managed",
+          "No, because a managed parent cannot be removed"
+        ],
+        "ru": [
+          "Нет, PERSIST не распространяет REMOVE",
+          "Да, любой cascade включает REMOVE",
+          "Да, поскольку child managed",
+          "Нет, поскольку managed parent нельзя удалить"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Cascade settings select which entity lifecycle operations propagate across an association. PERSIST and REMOVE are distinct.",
+          "reasoning": "The mapping enables only propagation of persist. The explicit remove on parent does not, by that setting alone, request child removal. Database constraints or database-level cascades are separate considerations.",
+          "example": "Choose cascade options based on ownership and lifecycle; do not use ALL mechanically on shared reference entities.",
+          "options": [
+            "Correct: REMOVE is not configured.",
+            "CascadeType.PERSIST is not CascadeType.ALL.",
+            "Managed state does not imply cascading all operations.",
+            "Managed entities can be removed."
+          ],
+          "transfer": "If CascadeType.REMOVE is added, the entity remove operation propagates to the child under the stated mapping; successful database deletion still depends on constraints."
+        },
+        "ru": {
+          "rule": "Cascade задаёт, какие lifecycle operations распространяются по связи. PERSIST и REMOVE различны.",
+          "reasoning": "Mapping включает только распространение persist. Явный remove родителя сам по этой настройке не запрашивает удаление child. Ограничения БД и каскады на уровне БД — отдельные аспекты.",
+          "example": "Выбирайте cascade по ownership и lifecycle; не применяйте ALL механически к общим справочным entity.",
+          "options": [
+            "Верно: REMOVE не настроен.",
+            "CascadeType.PERSIST не CascadeType.ALL.",
+            "Managed state не означает cascade всех операций.",
+            "Managed entity можно удалить."
+          ],
+          "transfer": "Если добавить CascadeType.REMOVE, remove распространяется на child согласно mapping; успешное удаление из БД по-прежнему зависит от ограничений."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/CascadeType.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C010"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-022",
+      "module": "S02",
+      "topic": "Owning side of bidirectional association",
+      "prompt": {
+        "en": "In a bidirectional JPA association, Order.lines is @OneToMany(mappedBy=\"order\") and OrderLine.order is @ManyToOne @JoinColumn(name=\"order_id\"). Which side owns the relationship mapping?",
+        "ru": "В двунаправленной связи JPA Order.lines — @OneToMany(mappedBy=\"order\"), OrderLine.order — @ManyToOne @JoinColumn(name=\"order_id\"). Какая сторона владеет mapping связи?"
+      },
+      "options": {
+        "en": [
+          "Order.lines because Order is the aggregate root",
+          "Both sides independently own the same foreign key",
+          "Neither side; JPA chooses at flush time",
+          "OrderLine.order, because mappedBy marks the inverse side"
+        ],
+        "ru": [
+          "Order.lines, поскольку Order — aggregate root",
+          "Обе стороны независимо владеют одним foreign key",
+          "Ни одна; JPA выбирает при flush",
+          "OrderLine.order, поскольку mappedBy обозначает inverse side"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "In this mapping the many-to-one side owns the foreign-key relationship; mappedBy identifies its inverse collection.",
+          "reasoning": "The order_id join column is defined by OrderLine.order. Updating only the inverse collection does not reliably establish the owning-side change. Keep both Java sides synchronized.",
+          "example": "Implement addLine(line) to add to lines and call line.setOrder(this), keeping both sides consistent.",
+          "options": [
+            "Domain aggregate ownership is distinct from JPA mapping ownership.",
+            "mappedBy prevents two independent owning mappings here.",
+            "The annotations define ownership before flush.",
+            "Correct: the join-column side owns this association."
+          ],
+          "transfer": "Does mappedBy automatically update the other Java reference when a collection is changed? No; application code should maintain both sides."
+        },
+        "ru": {
+          "rule": "В данном mapping many-to-one сторона владеет foreign-key связью; mappedBy обозначает inverse collection.",
+          "reasoning": "Join column order_id определён в OrderLine.order. Обновление только inverse collection не гарантирует изменение owning side. Поддерживайте согласованность обеих Java-сторон.",
+          "example": "Реализуйте addLine(line), добавляющий в lines и вызывающий line.setOrder(this), согласуя обе стороны.",
+          "options": [
+            "Ownership агрегата отличается от ownership JPA mapping.",
+            "mappedBy исключает здесь два независимых owning mapping.",
+            "Аннотации определяют ownership до flush.",
+            "Верно: сторона join column владеет связью."
+          ],
+          "transfer": "Обновляет ли mappedBy автоматически другую Java-ссылку при изменении коллекции? Нет; приложение должно поддерживать обе стороны."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/OneToMany.html#mappedBy--",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C012"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-006",
+      "module": "S03",
+      "topic": "DELETE success without body",
+      "prompt": {
+        "en": "A Spring MVC DELETE handler successfully deletes a resource and returns no representation. The API contract explicitly calls for HTTP 204. Which return expression directly expresses that contract?",
+        "ru": "Spring MVC DELETE handler успешно удаляет ресурс и не возвращает представление. API-контракт явно требует HTTP 204. Какое возвращаемое выражение напрямую выражает этот контракт?"
+      },
+      "options": {
+        "en": [
+          "ResponseEntity.ok().build()",
+          "ResponseEntity.noContent().build()",
+          "ResponseEntity.notFound().build()",
+          "ResponseEntity.accepted().build()"
+        ],
+        "ru": [
+          "ResponseEntity.ok().build()",
+          "ResponseEntity.noContent().build()",
+          "ResponseEntity.notFound().build()",
+          "ResponseEntity.accepted().build()"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ResponseEntity.noContent() constructs a response with HTTP 204; such a response does not contain message content.",
+          "reasoning": "The operation already completed successfully and the explicit contract requires no representation. noContent().build() selects the intended status without a body.",
+          "example": "@DeleteMapping(\"/{id}\") can return ResponseEntity<Void> after the service successfully completes deletion.",
+          "options": [
+            "Returns 200, not 204.",
+            "Correct: returns 204 No Content.",
+            "Returns 404, not the stated successful result.",
+            "Returns 202, which denotes acceptance rather than the required completed response."
+          ],
+          "transfer": "If the API instead returns a JSON deletion receipt, use a status allowing response content, such as 200, rather than 204."
+        },
+        "ru": {
+          "rule": "ResponseEntity.noContent() создаёт ответ HTTP 204; такой ответ не содержит message content.",
+          "reasoning": "Операция уже успешно завершена, явный контракт не требует представления. noContent().build() выбирает нужный статус без тела.",
+          "example": "@DeleteMapping(\"/{id}\") может возвращать ResponseEntity<Void> после успешного завершения удаления сервисом.",
+          "options": [
+            "Возвращает 200, не 204.",
+            "Верно: возвращает 204 No Content.",
+            "Возвращает 404, не указанный успешный результат.",
+            "Возвращает 202, обозначающий принятие, а не требуемый ответ завершённой операции."
+          ],
+          "transfer": "Если API возвращает JSON-подтверждение удаления, используйте статус, допускающий content, например 200, а не 204."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/http/ResponseEntity.html#noContent--",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B02-C006"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
