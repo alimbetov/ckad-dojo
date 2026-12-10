@@ -1748,6 +1748,246 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-008",
+      "module": "S02",
+      "topic": "NESTED savepoint vs independent commit",
+      "prompt": {
+        "en": "A JDBC transaction manager supports NESTED via savepoints. A proxied outer transaction inserts A; an inner NESTED scope inserts B and completes normally. The outer scope later rolls back. No independent transactions are involved. Which rows remain committed from these operations?",
+        "ru": "JDBC transaction manager поддерживает NESTED через savepoint. Внешняя транзакция через proxy вставляет A; внутренний NESTED scope вставляет B и нормально завершается. Затем внешний scope откатывается. Независимых транзакций нет. Какие строки этих операций останутся зафиксированными?"
+      },
+      "options": {
+        "en": [
+          "Only B",
+          "Neither A nor B",
+          "Both A and B",
+          "Only A"
+        ],
+        "ru": [
+          "Только B",
+          "Ни A, ни B",
+          "Обе A и B",
+          "Только A"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "NESTED typically uses a savepoint inside the same physical JDBC transaction. Completion of a nested scope is not an independent commit.",
+          "reasoning": "Both inserts belong to one physical transaction. Even if the nested scope completes normally, outer rollback undoes both changes.",
+          "example": "Use NESTED for partial rollback within a supported JDBC transaction, not for an audit record that must survive outer rollback.",
+          "options": [
+            "Confuses savepoint completion with independent commit.",
+            "Correct: both writes share the rolled-back transaction.",
+            "Normal nested completion cannot commit the outer transaction.",
+            "The outer insert also rolls back."
+          ],
+          "transfer": "Replace NESTED with REQUIRES_NEW and assume B commits successfully in its own transaction without conflicting locks: B can survive outer rollback, whereas A is undone."
+        },
+        "ru": {
+          "rule": "NESTED обычно использует savepoint внутри той же физической JDBC-транзакции. Завершение вложенного scope не является независимым commit.",
+          "reasoning": "Обе вставки относятся к одной физической транзакции. Даже если вложенный scope нормально завершился, внешний rollback отменяет оба изменения.",
+          "example": "Используйте NESTED для частичного отката внутри поддерживаемой JDBC-транзакции, а не для аудита, который должен пережить внешний rollback.",
+          "options": [
+            "Путает завершение savepoint с независимым commit.",
+            "Верно: обе записи относятся к откатываемой транзакции.",
+            "Нормальное завершение вложенного scope не фиксирует внешнюю транзакцию.",
+            "Внешняя вставка тоже откатывается."
+          ],
+          "transfer": "Замените NESTED на REQUIRES_NEW и предположите успешный независимый commit B без конфликтующих блокировок: B может пережить внешний rollback, A откатится."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation-nested",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C010"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-009",
+      "module": "S02",
+      "topic": "MANDATORY transaction boundary",
+      "prompt": {
+        "en": "A public method on a Spring-managed transactional proxy uses Propagation.MANDATORY. A nontransactional caller invokes it with no active transaction. What happens before the target business method runs?",
+        "ru": "Публичный метод управляемого Spring transactional proxy использует Propagation.MANDATORY. Нетранзакционный caller вызывает его без активной транзакции. Что происходит до выполнения бизнес-метода target?"
+      },
+      "options": {
+        "en": [
+          "A new transaction is opened",
+          "The method runs without a transaction",
+          "A JDBC savepoint is created",
+          "An IllegalTransactionStateException is raised"
+        ],
+        "ru": [
+          "Открывается новая транзакция",
+          "Метод выполняется без транзакции",
+          "Создаётся JDBC savepoint",
+          "Возникает IllegalTransactionStateException"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MANDATORY requires an existing transaction; unlike REQUIRED it does not create one when absent.",
+          "reasoning": "The interceptor checks the transaction state before invoking the target. Because there is no active transaction, the requirement fails and the target body is not entered.",
+          "example": "Use MANDATORY for a collaborator whose updates must participate in a caller-owned transaction.",
+          "options": [
+            "REQUIRED would create one when absent.",
+            "SUPPORTS can run without a transaction.",
+            "A savepoint requires an existing physical transaction.",
+            "Correct: transaction participation is mandatory."
+          ],
+          "transfer": "If the caller has an active transaction on the relevant manager, MANDATORY participates instead of rejecting the call."
+        },
+        "ru": {
+          "rule": "MANDATORY требует существующую транзакцию; в отличие от REQUIRED не создаёт её при отсутствии.",
+          "reasoning": "Interceptor проверяет состояние транзакции до вызова target. Активной транзакции нет, требование нарушено, тело target не выполняется.",
+          "example": "Используйте MANDATORY для компонента, изменения которого должны участвовать в транзакции вызывающего кода.",
+          "options": [
+            "REQUIRED создал бы транзакцию при отсутствии.",
+            "SUPPORTS может выполняться без транзакции.",
+            "Savepoint требует существующую физическую транзакцию.",
+            "Верно: участие в транзакции обязательно."
+          ],
+          "transfer": "Если caller имеет активную транзакцию соответствующего менеджера, MANDATORY участвует в ней вместо отклонения вызова."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/transaction/annotation/Propagation.html#MANDATORY",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C012"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-010",
+      "module": "S02",
+      "topic": "EAGER does not imply a SQL join",
+      "prompt": {
+        "en": "A JPA query loads twenty Orders with an EAGER customer association. The provider fulfills eager loading through additional selects rather than a join. Is this behavior consistent with the fetch contract?",
+        "ru": "JPA-запрос загружает двадцать Order со связью customer, объявленной EAGER. Provider выполняет eager loading дополнительными SELECT вместо JOIN. Соответствует ли это контракту fetch?"
+      },
+      "options": {
+        "en": [
+          "No, EAGER requires exactly one SQL statement",
+          "No, EAGER guarantees a join",
+          "Yes, EAGER specifies fetching, not an exact SQL query plan",
+          "Yes, because EAGER permits the provider to ignore loading completely"
+        ],
+        "ru": [
+          "Нет, EAGER требует ровно один SQL-оператор",
+          "Нет, EAGER гарантирует JOIN",
+          "Да, EAGER задаёт загрузку, а не точный SQL-план",
+          "Да, потому что EAGER разрешает полностью игнорировать загрузку"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JPA EAGER requires eager fetching of the association, but does not require one specific SQL strategy.",
+          "reasoning": "The provider can satisfy eager fetching with joins or separate selects. Depending on identities, caching and batching, repeated selects can produce N+1 behavior.",
+          "example": "Measure actual query counts and consider query-specific JOIN FETCH or an entity graph for the required read model.",
+          "options": [
+            "SQL statement count is not specified by EAGER.",
+            "JOIN is one possible strategy, not a requirement.",
+            "Correct: fetch semantics and SQL plan differ.",
+            "EAGER is a fetching requirement, not permission to ignore fetching."
+          ],
+          "transfer": "Does replacing EAGER with LAZY guarantee zero additional selects? No: accessing unloaded associations may still trigger queries; measure actual access patterns."
+        },
+        "ru": {
+          "rule": "JPA EAGER требует eager fetching связи, но не предписывает единственную SQL-стратегию.",
+          "reasoning": "Provider может выполнить eager fetching через JOIN или отдельные SELECT. В зависимости от идентичности, кеша и batching повторные SELECT могут создать N+1.",
+          "example": "Измеряйте реальное число запросов и рассмотрите JOIN FETCH или entity graph для необходимой модели чтения.",
+          "options": [
+            "Количество SQL-операторов не определяется EAGER.",
+            "JOIN — возможная стратегия, не требование.",
+            "Верно: fetch-семантика отличается от SQL-плана.",
+            "EAGER требует загрузку, а не разрешает её игнорировать."
+          ],
+          "transfer": "Гарантирует ли замена EAGER на LAZY отсутствие дополнительных SELECT? Нет: обращение к незагруженным связям может инициировать запросы; измеряйте фактический доступ."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/FetchType.html#EAGER",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C013"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-015",
+      "module": "S01",
+      "topic": "Expiration after write vs access",
+      "prompt": {
+        "en": "Two Caffeine caches use a five-minute expiration policy: A uses expireAfterWrite, B uses expireAfterAccess. Both keys are written at minute 0 and read at minute 4; no updates or other accesses occur. At minute 6, which key remains logically unexpired under these policies?",
+        "ru": "Два Caffeine cache используют expiration пять минут: A — expireAfterWrite, B — expireAfterAccess. Оба ключа записаны на минуте 0 и прочитаны на минуте 4; обновлений и иных обращений нет. На минуте 6 какой ключ логически ещё не истёк по этим политикам?"
+      },
+      "options": {
+        "en": [
+          "Only B",
+          "Only A",
+          "Both",
+          "Neither"
+        ],
+        "ru": [
+          "Только B",
+          "Только A",
+          "Оба",
+          "Ни один"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Write-based expiration measures age since creation or replacement; access-based expiration measures time since the last qualifying read or write.",
+          "reasoning": "A expires at minute 5 because reading does not reset its write age. B's read at minute 4 resets its access age; its deadline is minute 9.",
+          "example": "Choose write-based expiry to bound staleness from the last write; choose access-based expiry for idle-entry retention. Expiration is not identical to immediate physical cleanup.",
+          "options": [
+            "Correct: B's last qualifying access is two minutes old.",
+            "Reverses the expiration rules.",
+            "A has exceeded its write-based lifetime.",
+            "B has not exceeded its access-based lifetime."
+          ],
+          "transfer": "If both entries are replaced at minute 4, both policies restart their relevant clocks and both are unexpired at minute 6, assuming no other eviction."
+        },
+        "ru": {
+          "rule": "Write-based expiration измеряет возраст с создания или замены; access-based expiration измеряет время с последнего учитываемого чтения или записи.",
+          "reasoning": "A истекает на минуте 5, поскольку чтение не сбрасывает write age. Чтение B на минуте 4 сбрасывает access age; его граница — минута 9.",
+          "example": "Выбирайте write-based expiry для ограничения устаревания с последней записи; access-based — для удержания используемых записей. Expiration не равен немедленной физической очистке.",
+          "options": [
+            "Верно: последнее учитываемое обращение к B было две минуты назад.",
+            "Меняет правила expiration местами.",
+            "A превысил write-based срок.",
+            "B не превысил access-based срок."
+          ],
+          "transfer": "Если обе записи заменены на минуте 4, обе политики перезапускают соответствующие таймеры, и на минуте 6 обе записи не истекли при отсутствии иного eviction."
+        }
+      },
+      "reference": "https://github.com/ben-manes/caffeine/wiki/Eviction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C012"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
