@@ -2168,6 +2168,126 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-013",
+      "module": "S02",
+      "topic": "Orphan removal vs cascading remove",
+      "prompt": {
+        "en": "A managed Order has a bidirectional @OneToMany relationship to privately owned OrderLine entities with orphanRemoval=true. The application removes an existing managed line from the collection, synchronizes both sides, and flushes successfully. The Order itself is not removed. What happens to the removed line?",
+        "ru": "Управляемый Order имеет двунаправленную связь @OneToMany с принадлежащими ему OrderLine, где orphanRemoval=true. Приложение удаляет существующий managed line из коллекции, синхронизирует обе стороны и успешно выполняет flush. Сам Order не удаляется. Что происходит с удалённым line?"
+      },
+      "options": {
+        "en": [
+          "It is only detached from the persistence context",
+          "It remains in the database because the parent was not removed",
+          "Its deletion is scheduled through orphan removal",
+          "The parent Order must also be deleted"
+        ],
+        "ru": [
+          "Он только отсоединяется от persistence context",
+          "Он остаётся в БД, поскольку родитель не удалён",
+          "Его удаление выполняется через orphan removal",
+          "Родительский Order тоже должен быть удалён"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "For a privately owned managed child, orphanRemoval applies when the relationship to the parent is removed. CascadeType.REMOVE instead propagates a remove operation on the parent.",
+          "reasoning": "Removing the line from the relationship makes it an orphan. With the stated mapping and synchronized association, orphan removal causes the child entity to be removed at flush; deleting the parent is not required. A successful flush is not yet proof of transaction commit.",
+          "example": "Use an Order.removeLine helper to keep both association sides consistent; enable orphanRemoval only when the child lifecycle belongs to the aggregate.",
+          "options": [
+            "Detachment is not removal.",
+            "This would confuse orphanRemoval with cascading parent removal.",
+            "Correct: removal of the relationship triggers child deletion.",
+            "Removing a child does not require removing its parent."
+          ],
+          "transfer": "If the mapping has only CascadeType.REMOVE and orphanRemoval=false, does removing the line from the collection alone request entity deletion? No; cascading REMOVE applies to a remove operation on the parent. The relationship change must also satisfy database constraints."
+        },
+        "ru": {
+          "rule": "Для управляемого дочернего объекта, принадлежащего родителю, orphanRemoval применяется при разрыве связи с родителем. CascadeType.REMOVE распространяет операцию remove родителя.",
+          "reasoning": "Удаление line из связи делает его orphan. При указанном mapping и синхронизированной связи orphan removal приводит к удалению дочернего entity при flush; удалять родителя не требуется. Успешный flush ещё не подтверждает commit.",
+          "example": "Используйте Order.removeLine для согласования обеих сторон связи; включайте orphanRemoval только когда жизненный цикл дочернего объекта принадлежит агрегату.",
+          "options": [
+            "Detachment не является удалением.",
+            "Здесь orphanRemoval ошибочно отождествляется с каскадным удалением родителя.",
+            "Верно: разрыв связи инициирует удаление дочернего объекта.",
+            "Удаление дочернего объекта не требует удаления родителя."
+          ],
+          "transfer": "Если mapping содержит только CascadeType.REMOVE и orphanRemoval=false, запрашивает ли удаление line из коллекции удаление entity? Нет: cascading REMOVE распространяет remove родителя. Изменение связи также должно удовлетворять ограничениям БД."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/OneToMany.html#orphanRemoval--",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C011"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-017",
+      "module": "S01",
+      "topic": "Concurrent cache misses and stampede",
+      "prompt": {
+        "en": "A service caches the result of a costly product lookup for a single key. The entry expires. Twenty concurrent requests all observe the miss before any loader completes. The cache-aside implementation has no per-key coordination. What is the main risk?",
+        "ru": "Сервис кеширует результат дорогого поиска продукта для одного ключа. Запись истекает. Двадцать конкурентных запросов видят cache miss до завершения первого loader. Cache-aside не координирует загрузку по ключу. Каков основной риск?"
+      },
+      "options": {
+        "en": [
+          "TTL forces all but one request to wait",
+          "Multiple requests reload the same value concurrently, overloading the backing service",
+          "Each request receives a different physical Redis namespace",
+          "The expired value is guaranteed to remain available"
+        ],
+        "ru": [
+          "TTL заставляет все запросы, кроме одного, ждать",
+          "Несколько запросов одновременно загружают одно значение, перегружая backing service",
+          "Каждый запрос получает отдельный физический Redis namespace",
+          "Истёкшее значение гарантированно остаётся доступным"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Cache stampede occurs when concurrent cache misses trigger redundant loading of the same value. Expiration alone does not implement single-flight coordination.",
+          "reasoning": "All requests see the missing entry before any one of them populates it. With no coordination, each can invoke the expensive loader. The resulting burst can increase database load and latency.",
+          "example": "Consider @Cacheable(sync=true) where the cache provider supports synchronized loading; for multiple JVMs, assess whether coordination is local or distributed, and design failure handling.",
+          "options": [
+            "TTL determines expiration, not mutual exclusion.",
+            "Correct: duplicate concurrent loading is the stampede mechanism.",
+            "A miss does not change key namespace.",
+            "Expiration does not guarantee stale-value availability."
+          ],
+          "transfer": "Does adding random TTL jitter guarantee that concurrent requests for the same expired key are coalesced? No. Jitter spreads expiration across keys, but does not by itself coordinate loads for one key."
+        },
+        "ru": {
+          "rule": "Cache stampede возникает, когда конкурентные cache miss запускают избыточную загрузку одного значения. Expiration сам по себе не обеспечивает single-flight координацию.",
+          "reasoning": "Все запросы видят отсутствие записи до её заполнения одним из них. Без координации каждый может вызвать дорогой loader. Такой всплеск повышает нагрузку на БД и latency.",
+          "example": "Рассмотрите @Cacheable(sync=true), если cache provider поддерживает синхронизированную загрузку; для нескольких JVM определите, локальна ли координация или распределена, и предусмотрите обработку отказов.",
+          "options": [
+            "TTL определяет истечение, а не взаимное исключение.",
+            "Верно: конкурентная повторная загрузка является механизмом stampede.",
+            "Cache miss не меняет namespace ключа.",
+            "Expiration не гарантирует доступность устаревшего значения."
+          ],
+          "transfer": "Гарантирует ли случайный TTL jitter объединение конкурентных запросов к одному истёкшему ключу? Нет. Jitter распределяет истечение разных ключей, но сам не координирует загрузки одного ключа."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-cacheable-synchronized",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C009"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
