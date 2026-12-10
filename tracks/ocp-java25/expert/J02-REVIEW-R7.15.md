@@ -1,0 +1,2 @@
+# R7.15 targeted transfer review
+Baseline 877c14b3d14231fe5500e8a1da6d8e9de07d4097. Compared canonical English prompts with EN/RU transfer pairs J02-001–008. J02-002 incorrectly predicted success with duplicated case 3; corrected both languages to compilation failure, with a separate repaired variant. Other seven pairs had no identified mismatch on author re-reading. Total previously reviewed 30 plus 8 = 38/80 transfer pairs. Independent semantic review remains open.

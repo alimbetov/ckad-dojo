@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J04-021": {
+      "en": {
+        "theory": "Strict fixed-arity invocation allows primitive widening but not boxing. Only if no method applies does resolution advance to loose invocation, then variable arity.",
+        "rule": "Strict widening before boxing",
+        "reasoning": "f(1) has an int argument. f(long) is applicable immediately; f(Integer) needs boxing, and int... needs packing. The first phase selects L.",
+        "distractors": {
+          "A": "Boxing belongs to a later phase.",
+          "B": "Packing varargs belongs to a later phase.",
+          "C": "The strict phase yields a unique method.",
+          "D": "Correct: widening selects long."
+        },
+        "example": "```java\nclass F{static String f(long n){return \"L\";}static String f(Integer n){return \"I\";}}\nSystem.out.print(F.f(2)); // L\n```",
+        "transfer": {
+          "question": "Remove f(long x). What prints?",
+          "answer": "I: loose invocation boxes int before varargs packing is considered."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Strict fixed-arity допускает primitive widening, но не boxing. Только при отсутствии применимых методов выбирается loose invocation, затем variable arity.",
+        "rule": "Strict widening раньше boxing",
+        "reasoning": "f(1) имеет аргумент int. f(long) применим сразу; f(Integer) требует boxing, int... требует упаковки. Первая фаза выбирает L.",
+        "distractors": {
+          "A": "Boxing относится к более поздней фазе.",
+          "B": "Упаковка varargs относится к более поздней фазе.",
+          "C": "Strict phase даёт единственный метод.",
+          "D": "Верно: widening выбирает long."
+        },
+        "example": "```java\nclass F{static String f(long n){return \"L\";}static String f(Integer n){return \"I\";}}\nSystem.out.print(F.f(2)); // L\n```",
+        "transfer": {
+          "question": "Удалите f(long x). Что выводится?",
+          "answer": "I: loose invocation упаковывает int до рассмотрения varargs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-022": {
+      "en": {
+        "theory": "Integer-to-Integer identity and Integer-to-Object widening are strict conversions; Integer-to-int unboxing is loose.",
+        "rule": "Exact reference match precedes unboxing",
+        "reasoning": "The static argument type is Integer. f(Integer) and f(Object) are applicable in phase one, with Integer more specific. The primitive overload is not considered in this phase.",
+        "distractors": {
+          "A": "Correct: exact reference overload.",
+          "B": "Object is less specific.",
+          "C": "Unboxing belongs to a later phase.",
+          "D": "There is a unique most-specific candidate."
+        },
+        "example": "```java\nclass F{static String f(Integer x){return \"I\";}static String f(int x){return \"P\";}}\nInteger x=null;System.out.print(F.f(x)); // I\n```",
+        "transfer": {
+          "question": "Replace Integer n=1 with int n=1. What prints?",
+          "answer": "P: int identity is strict; the reference overloads require boxing."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Identity Integer→Integer и widening Integer→Object — strict conversions; unboxing Integer→int — loose.",
+        "rule": "Точное ссылочное совпадение раньше unboxing",
+        "reasoning": "Статический тип аргумента Integer. f(Integer) и f(Object) применимы на первой фазе, Integer специфичнее. Примитивная перегрузка в этой фазе не рассматривается.",
+        "distractors": {
+          "A": "Верно: точная ссылочная перегрузка.",
+          "B": "Object менее специфичен.",
+          "C": "Unboxing относится к поздней фазе.",
+          "D": "Есть единственный наиболее специфичный кандидат."
+        },
+        "example": "```java\nclass F{static String f(Integer x){return \"I\";}static String f(int x){return \"P\";}}\nInteger x=null;System.out.print(F.f(x)); // I\n```",
+        "transfer": {
+          "question": "Замените Integer n=1 на int n=1. Что выводится?",
+          "answer": "P: identity int относится к strict; ссылочные перегрузки требуют boxing."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J04-023": {
+      "en": {
+        "theory": "The applicability phase has priority over the conversion that seems intuitively closest. Reference widening is strict; unboxing is loose.",
+        "rule": "Reference widening wins over unboxing",
+        "reasoning": "Integer n is a reference. f(Object) accepts it through widening in phase one; f(int) would need phase two. The call prints O.",
+        "distractors": {
+          "A": "Correct: O.",
+          "B": "The int overload is not reached.",
+          "C": "Correct: reference widening is strict.",
+          "D": "Unboxing does not outrank strict invocation.",
+          "E": "The numeric value does not select the signature."
+        },
+        "example": "```java\nclass F{static String f(Object x){return \"O\";}static String f(int x){return \"P\";}}\nInteger n=null;System.out.print(F.f(n)); // O\n```",
+        "transfer": {
+          "question": "Set Integer n=null in the original. What prints?",
+          "answer": "O; the selected Object overload does not unbox or dereference n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Фаза применимости имеет приоритет над интуитивно близким преобразованием. Reference widening — strict; unboxing — loose.",
+        "rule": "Reference widening побеждает unboxing",
+        "reasoning": "Integer n — ссылка. f(Object) принимает её через widening на первой фазе; f(int) потребовал бы вторую фазу. Вывод O.",
+        "distractors": {
+          "A": "Верно: O.",
+          "B": "Перегрузка int не достигается.",
+          "C": "Верно: reference widening является strict.",
+          "D": "Unboxing не имеет приоритета над strict invocation.",
+          "E": "Числовое значение не выбирает сигнатуру."
+        },
+        "example": "```java\nclass F{static String f(Object x){return \"O\";}static String f(int x){return \"P\";}}\nInteger n=null;System.out.print(F.f(n)); // O\n```",
+        "transfer": {
+          "question": "Задайте Integer n=null в исходнике. Что выводится?",
+          "answer": "O; выбранная перегрузка Object не распаковывает и не разыменовывает n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-024": {
+      "en": {
+        "theory": "A single primitive argument cannot match a long[] parameter directly. Boxing to Integer is loose fixed arity and precedes constructing a varargs array.",
+        "rule": "Boxing before variable arity",
+        "reasoning": "For f(1), strict invocation finds no candidate. Loose invocation boxes to Integer and selects I. Packing into long[] would only occur in phase three.",
+        "distractors": {
+          "A": "The call executes.",
+          "B": "Correct: I.",
+          "C": "Varargs packing is considered later.",
+          "D": "A loose candidate exists."
+        },
+        "example": "```java\nclass F{static String f(Integer n){return \"I\";}static String f(long... n){return \"V\";}}\nSystem.out.print(F.f(1L)); // V\n```",
+        "transfer": {
+          "question": "Replace f(1) with f(new long[]{1}). What prints?",
+          "answer": "V: the array matches the declared parameter in fixed-arity mode."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Один примитивный аргумент не подходит напрямую long[]. Boxing в Integer относится к loose fixed arity и предшествует созданию varargs-массива.",
+        "rule": "Boxing раньше variable arity",
+        "reasoning": "Для f(1) strict invocation не находит кандидатов. Loose invocation упаковывает в Integer и выбирает I. Упаковка в long[] возможна только на третьей фазе.",
+        "distractors": {
+          "A": "Вызов выполняется.",
+          "B": "Верно: I.",
+          "C": "Varargs packing рассматривается позже.",
+          "D": "Есть loose-кандидат."
+        },
+        "example": "```java\nclass F{static String f(Integer n){return \"I\";}static String f(long... n){return \"V\";}}\nSystem.out.print(F.f(1L)); // V\n```",
+        "transfer": {
+          "question": "Замените f(1) на f(new long[]{1}). Что выводится?",
+          "answer": "V: массив совпадает с объявленным параметром в fixed-arity mode."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-025": {
+      "en": {
+        "theory": "A varargs declaration has an array parameter. A matching array argument is applicable without packing; zero arguments require variable arity.",
+        "rule": "Varargs fixed versus variable arity",
+        "reasoning": "f() selects int... with an empty array; f(1) selects fixed int; f(new int[]{1}) selects int... as fixed int[]. Output VIV.",
+        "distractors": {
+          "A": "Fixed int cannot accept zero arguments or an int array.",
+          "B": "All calls have applicable methods.",
+          "C": "Correct: VIV.",
+          "D": "The scalar call selects fixed int first."
+        },
+        "example": "```java\nclass F{static int f(int... n){return n.length;}}\nSystem.out.print(F.f()+\":\"+F.f(4,5)); // 0:2\n```",
+        "transfer": {
+          "question": "Remove f(int x). What prints?",
+          "answer": "VVV; the scalar argument is now packed into a one-element array."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Varargs-объявление имеет параметр-массив. Подходящий массив применим без упаковки; ноль аргументов требует variable arity.",
+        "rule": "Varargs: fixed и variable arity",
+        "reasoning": "f() выбирает int... с пустым массивом; f(1) выбирает fixed int; f(new int[]{1}) выбирает int... как fixed int[]. Вывод VIV.",
+        "distractors": {
+          "A": "Fixed int не принимает ноль аргументов или int-массив.",
+          "B": "Все вызовы имеют применимые методы.",
+          "C": "Верно: VIV.",
+          "D": "Скалярный вызов сначала выбирает fixed int."
+        },
+        "example": "```java\nclass F{static int f(int... n){return n.length;}}\nSystem.out.print(F.f()+\":\"+F.f(4,5)); // 0:2\n```",
+        "transfer": {
+          "question": "Удалите f(int x). Что выводится?",
+          "answer": "VVV; скалярный аргумент теперь упаковывается в одноэлементный массив."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-026": {
+      "en": {
+        "theory": "Type inference makes the generic overload applicable to various arguments, but it does not automatically outrank applicable more-specific non-generic declarations.",
+        "rule": "Generic and concrete overload specificity",
+        "reasoning": "For Number n, f(Number) wins. For Object o, only generic f(T) applies. For int 1, boxing permits Integer, which is selected as most specific.",
+        "distractors": {
+          "A": "Overload selection does not inspect runtime argument classes.",
+          "B": "Object cannot implicitly narrow to Number.",
+          "C": "Generic inference does not always win.",
+          "D": "Correct: N:G:I."
+        },
+        "example": "```java\nclass F{static <T> String f(T t){return \"G\";}static String f(Number n){return \"N\";}}\nObject o=1;System.out.print(F.f(o)+\":\"+F.f((Number)o)); // G:N\n```",
+        "transfer": {
+          "question": "Change Number n=1 to Integer n=1, leaving Object o=n. What prints?",
+          "answer": "I:G:I: only the first argument's static type changes."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Type inference делает generic overload применимой к разным аргументам, но не даёт ей автоматический приоритет над более специфичными non-generic объявлениями.",
+        "rule": "Специфичность generic и concrete overload",
+        "reasoning": "Для Number n побеждает f(Number). Для Object o применима только generic f(T). Для int 1 boxing допускает Integer, выбираемый как наиболее специфичный.",
+        "distractors": {
+          "A": "Overload не проверяет runtime-классы аргументов.",
+          "B": "Object не сужается неявно до Number.",
+          "C": "Generic inference не всегда побеждает.",
+          "D": "Верно: N:G:I."
+        },
+        "example": "```java\nclass F{static <T> String f(T t){return \"G\";}static String f(Number n){return \"N\";}}\nObject o=1;System.out.print(F.f(o)+\":\"+F.f((Number)o)); // G:N\n```",
+        "transfer": {
+          "question": "Замените Number n=1 на Integer n=1, оставив Object o=n. Что выводится?",
+          "answer": "I:G:I: меняется только статический тип первого аргумента."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J04-027": {
+      "en": {
+        "theory": "The null literal is convertible to every reference type. Two applicable unrelated reference parameters cannot be ordered by subtype specificity.",
+        "rule": "Unrelated overload ambiguity",
+        "reasoning": "String and Integer both accept null. Neither is more specific than the other, and declaration order is not a tie breaker.",
+        "distractors": {
+          "A": "Correct: compile-time ambiguity.",
+          "B": "Declaration order does not resolve it.",
+          "C": "No runtime execution occurs.",
+          "D": "No runtime validation occurs."
+        },
+        "example": "```java\nclass F{static String f(String s){return \"S\";}static String f(Integer n){return \"I\";}}\nSystem.out.print(F.f((Integer)null)); // I\n```",
+        "transfer": {
+          "question": "Change f(null) to f((String)null). Does it compile?",
+          "answer": "Yes: only f(String) applies; its empty body completes normally."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Литерал null преобразуется к любому ссылочному типу. Два применимых несвязанных ссылочных параметра не упорядочиваются по специфичности подтипов.",
+        "rule": "Неоднозначность несвязанных перегрузок",
+        "reasoning": "String и Integer принимают null. Ни один не специфичнее другого, порядок объявлений не разрешает неоднозначность.",
+        "distractors": {
+          "A": "Верно: неоднозначность компиляции.",
+          "B": "Порядок объявлений её не разрешает.",
+          "C": "Runtime-выполнения нет.",
+          "D": "Runtime-валидации нет."
+        },
+        "example": "```java\nclass F{static String f(String s){return \"S\";}static String f(Integer n){return \"I\";}}\nSystem.out.print(F.f((Integer)null)); // I\n```",
+        "transfer": {
+          "question": "Замените f(null) на f((String)null). Компилируется ли?",
+          "answer": "Да: применима только f(String); её пустое тело нормально завершается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J04-028": {
+      "en": {
+        "theory": "String... declares a String[] parameter. Explicit String[] null matches it in fixed arity; a String scalar can instead match Object in the first phase.",
+        "rule": "Explicit null varargs array",
+        "reasoning": "The first cast selects the more-specific String[] parameter and passes null, yielding N. The Object cast selects O. The String scalar matches Object before packing can be considered.",
+        "distractors": {
+          "A": "Correct: N:O:O.",
+          "B": "The first argument is a null array, not a one-element array.",
+          "C": "The last call is resolved before variable arity.",
+          "D": "The Object cast excludes String[] applicability."
+        },
+        "example": "```java\nclass F{static int f(String... s){return s==null?-1:s.length;}}\nSystem.out.print(F.f((String[])null)+\":\"+F.f((String)null)); // -1:1\n```",
+        "transfer": {
+          "question": "Replace the last argument \"x\" with new String[]{\"x\"}. What prints?",
+          "answer": "N:O:V1; the last call now matches String[] directly."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "String... объявляет параметр String[]. Явный String[] null подходит в fixed arity; скаляр String может подходить Object уже на первой фазе.",
+        "rule": "Явный null varargs-массив",
+        "reasoning": "Первый cast выбирает более специфичный String[] и передаёт null, результат N. Cast Object выбирает O. Скаляр String подходит Object до рассмотрения упаковки.",
+        "distractors": {
+          "A": "Верно: N:O:O.",
+          "B": "Первый аргумент — null-массив, не массив с одним элементом.",
+          "C": "Последний вызов разрешается до variable arity.",
+          "D": "Cast Object исключает применимость String[]."
+        },
+        "example": "```java\nclass F{static int f(String... s){return s==null?-1:s.length;}}\nSystem.out.print(F.f((String[])null)+\":\"+F.f((String)null)); // -1:1\n```",
+        "transfer": {
+          "question": "Замените последний аргумент \"x\" на new String[]{\"x\"}. Что выводится?",
+          "answer": "N:O:V1; последний вызов теперь напрямую подходит String[]."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-029": {
+      "en": {
+        "theory": "An int constant representable as short may be assigned to a short variable by assignment conversion. Method invocation does not generally permit this implicit narrowing.",
+        "rule": "Assignment narrowing is not invocation conversion",
+        "reasoning": "The literal 1 has type int. The only parameter is short, and invocation conversion cannot narrow int to short implicitly.",
+        "distractors": {
+          "A": "No runtime arithmetic executes.",
+          "B": "Correct: compile-time failure.",
+          "C": "The source cannot invoke f as written.",
+          "D": "This confuses assignment with invocation."
+        },
+        "example": "```java\nclass F{static void f(short n){System.out.print(n);}}\nshort n=1;F.f(n); // 1\n```",
+        "transfer": {
+          "question": "Change f(1) to f((short)1). What prints?",
+          "answer": "S: the explicit cast supplies the required short type."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.3"
+      },
+      "ru": {
+        "theory": "Int-константу, представимую как short, можно присвоить short-переменной через assignment conversion. Вызов метода не допускает такого неявного сужения.",
+        "rule": "Assignment narrowing не является invocation conversion",
+        "reasoning": "Литерал 1 имеет тип int. Единственный параметр short, invocation conversion не может неявно сузить int до short.",
+        "distractors": {
+          "A": "Runtime-арифметика не выполняется.",
+          "B": "Верно: ошибка компиляции.",
+          "C": "Исходник не может вызвать f в таком виде.",
+          "D": "Путает assignment с invocation."
+        },
+        "example": "```java\nclass F{static void f(short n){System.out.print(n);}}\nshort n=1;F.f(n); // 1\n```",
+        "transfer": {
+          "question": "Замените f(1) на f((short)1). Что выводится?",
+          "answer": "S: явный cast предоставляет требуемый тип short."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.3"
+      }
+    },
+    "OCP25-J04-030": {
+      "en": {
+        "theory": "A unique most-specific method is required among applicable candidates. An exact match in one position does not automatically outrank another exact match elsewhere.",
+        "rule": "Specificity compares all parameters",
+        "reasoning": "Both (int,long) and (long,int) accept (int,int) through strict invocation. Each is narrower in one position and wider in the other; neither wins.",
+        "distractors": {
+          "A": "No runtime argument validation occurs.",
+          "B": "No runtime dereference occurs.",
+          "C": "Correct: ambiguous invocation.",
+          "D": "There is no first-argument tie breaker."
+        },
+        "example": "```java\nclass F{static String f(int a,long b){return \"A\";}static String f(long a,int b){return \"B\";}}\nSystem.out.print(F.f(1,1L)); // A\n```",
+        "transfer": {
+          "question": "Change f(1,1) to f(1L,1). Does it compile?",
+          "answer": "Yes: only f(long,int) is applicable; its body is empty."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Среди применимых кандидатов необходим единственный наиболее специфичный метод. Точное совпадение одной позиции не имеет автоматического приоритета над точным совпадением другой.",
+        "rule": "Специфичность учитывает все параметры",
+        "reasoning": "Обе (int,long) и (long,int) принимают (int,int) через strict invocation. Каждая уже в одной позиции и шире в другой; победителя нет.",
+        "distractors": {
+          "A": "Runtime-валидация аргументов не выполняется.",
+          "B": "Runtime-разыменования нет.",
+          "C": "Верно: неоднозначный вызов.",
+          "D": "Правила приоритета первого аргумента нет."
+        },
+        "example": "```java\nclass F{static String f(int a,long b){return \"A\";}static String f(long a,int b){return \"B\";}}\nSystem.out.print(F.f(1,1L)); // A\n```",
+        "transfer": {
+          "question": "Замените f(1,1) на f(1L,1). Компилируется ли?",
+          "answer": "Да: применима только f(long,int); тело пустое."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    }
+  }
+}
