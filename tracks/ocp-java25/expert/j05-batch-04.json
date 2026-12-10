@@ -1,0 +1,874 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J05-053": {
+      "en": {
+        "theory": "A generic helper binds the unknown wildcard element type to a single T.",
+        "rule": "Capture helper",
+        "reasoning": "fix captures T; get and set use that same type. Replacing element 1 with itself preserves [1].",
+        "distractors": {
+          "A": "Correct: [1].",
+          "B": "set does not remove elements.",
+          "C": "Capture inference is valid.",
+          "D": "The ArrayList copy is mutable."
+        },
+        "example": "```java\nstatic <T> void fix(List<T> a){T x=a.get(0);a.set(0,x);}\n```",
+        "transfer": {
+          "question": "Replace the ArrayList copy with List.of(1). What happens?",
+          "answer": "Compilation succeeds; set throws UnsupportedOperationException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Generic helper связывает неизвестный тип wildcard с одним T.",
+        "rule": "Capture helper",
+        "reasoning": "fix захватывает T; get и set используют этот тип. Замена 1 на себя сохраняет [1].",
+        "distractors": {
+          "A": "Верно: [1].",
+          "B": "set не удаляет элементы.",
+          "C": "Capture inference допустим.",
+          "D": "Копия ArrayList изменяема."
+        },
+        "example": "```java\nstatic <T> void fix(List<T> a){T x=a.get(0);a.set(0,x);}\n```",
+        "transfer": {
+          "question": "Замените копию ArrayList на List.of(1). Что произойдёт?",
+          "answer": "Компиляция успешна; set вызывает UnsupportedOperationException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-054": {
+      "en": {
+        "theory": "An upper-bounded wildcard cannot generally be assigned to a lower-bounded wildcard. The declared types must establish containment.",
+        "rule": "Wildcard containment",
+        "reasoning": "a could denote List<Double>, which cannot accept Integer. The assignment to b is rejected.",
+        "distractors": {
+          "A": "No array store occurs.",
+          "B": "Correct: incompatible types.",
+          "C": "The initializer does not narrow a's declared type.",
+          "D": "No cast is reached."
+        },
+        "example": "```java\nList<Integer> a=new ArrayList<>();List<? extends Number> p=a;List<? super Integer> c=a;\n```",
+        "transfer": {
+          "question": "Change the declaration of a to List<Integer>. Does b=a compile?",
+          "answer": "Yes: Integer itself satisfies the lower bound."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1"
+      },
+      "ru": {
+        "theory": "Upper-bounded wildcard в общем случае нельзя присвоить lower-bounded wildcard. Объявленные типы должны устанавливать containment.",
+        "rule": "Содержание wildcard",
+        "reasoning": "a могла бы обозначать List<Double>, не принимающий Integer. Присваивание b отклоняется.",
+        "distractors": {
+          "A": "Записи в массив нет.",
+          "B": "Верно: несовместимые типы.",
+          "C": "Initializer не сужает объявленный тип a.",
+          "D": "Cast не достигается."
+        },
+        "example": "```java\nList<Integer> a=new ArrayList<>();List<? extends Number> p=a;List<? super Integer> c=a;\n```",
+        "transfer": {
+          "question": "Измените объявление a на List<Integer>. Компилируется ли b=a?",
+          "answer": "Да: Integer удовлетворяет lower bound."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1"
+      }
+    },
+    "OCP25-J05-055": {
+      "en": {
+        "theory": "A class-first intersection bound requires the inferred type to satisfy both the class and interface constraints.",
+        "rule": "Intersection bound inference",
+        "reasoning": "Both arguments box to Integer, which extends Number and implements Comparable<Integer>. Integer.compareTo(3) for 2 returns -1.",
+        "distractors": {
+          "A": "Reverses operand order.",
+          "B": "Integer satisfies both bounds; Number itself need not implement Comparable.",
+          "C": "Correct: -1.",
+          "D": "Same type does not mean equal values."
+        },
+        "example": "```java\nstatic <T extends Number & Comparable<T>> int cmp(T a,T b){return a.compareTo(b);}\n```",
+        "transfer": {
+          "question": "Change cmp(2,3) to cmp(2,3.0). Does it compile?",
+          "answer": "No: Integer and Double cannot satisfy a common T implementing Comparable<T> here."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4"
+      },
+      "ru": {
+        "theory": "Intersection bound с классом первым требует удовлетворения ограничениям класса и интерфейса.",
+        "rule": "Inference intersection bound",
+        "reasoning": "Оба аргумента упаковываются в Integer, наследующий Number и реализующий Comparable<Integer>. Integer.compareTo(3) для 2 возвращает -1.",
+        "distractors": {
+          "A": "Обращает порядок операндов.",
+          "B": "Integer удовлетворяет обеим границам; сам Number не обязан реализовывать Comparable.",
+          "C": "Верно: -1.",
+          "D": "Одинаковый тип не означает равные значения."
+        },
+        "example": "```java\nstatic <T extends Number & Comparable<T>> int cmp(T a,T b){return a.compareTo(b);}\n```",
+        "transfer": {
+          "question": "Замените cmp(2,3) на cmp(2,3.0). Компилируется ли?",
+          "answer": "Нет: Integer и Double здесь не удовлетворяют общему T, реализующему Comparable<T>."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4"
+      }
+    },
+    "OCP25-J05-056": {
+      "en": {
+        "theory": "A List<? extends Number> supplies a Number; a List<? super Number> can accept any Number.",
+        "rule": "Fixed producer and consumer bounds",
+        "reasoning": "The source yields Integer 3 as Number. Object is a supertype of Number, so the mutable destination accepts the value.",
+        "distractors": {
+          "A": "Wildcard compatibility makes the call legal.",
+          "B": "No narrowing cast is needed.",
+          "C": "Correct: [3].",
+          "D": "add inserts the element."
+        },
+        "example": "```java\nList<? super Number> d=new ArrayList<Object>();d.add(1);d.add(2.5);\n```",
+        "transfer": {
+          "question": "Change the source to List.of(2.5). What prints?",
+          "answer": "[2.5]; Double also satisfies Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "List<? extends Number> отдаёт Number; List<? super Number> принимает любой Number.",
+        "rule": "Фиксированные producer и consumer bounds",
+        "reasoning": "Источник отдаёт Integer 3 как Number. Object — супертип Number, поэтому изменяемая цель принимает значение.",
+        "distractors": {
+          "A": "Wildcard compatibility разрешает вызов.",
+          "B": "Narrowing cast не нужен.",
+          "C": "Верно: [3].",
+          "D": "add вставляет элемент."
+        },
+        "example": "```java\nList<? super Number> d=new ArrayList<Object>();d.add(1);d.add(2.5);\n```",
+        "transfer": {
+          "question": "Замените источник на List.of(2.5). Что выводится?",
+          "answer": "[2.5]; Double также удовлетворяет Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-057": {
+      "en": {
+        "theory": "A non-generic method's fixed wildcard bounds apply regardless of the actual source contents.",
+        "rule": "Consumer bound cannot be narrowed by caller",
+        "reasoning": "List<Integer> cannot consume arbitrary Number objects, so it fails the declared destination constraint.",
+        "distractors": {
+          "A": "Source values do not narrow the declared method contract.",
+          "B": "No cast executes.",
+          "C": "No mutation executes.",
+          "D": "Correct: compilation fails."
+        },
+        "example": "```java\nstatic <T> void copy(List<? extends T> s,List<? super T> d){d.add(s.get(0));}\n```",
+        "transfer": {
+          "question": "Replace the fixed-bound method by the generic helper in the example. Does the original call compile?",
+          "answer": "Yes: T can be Integer, and the mutable destination accepts it."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1"
+      },
+      "ru": {
+        "theory": "Фиксированные wildcard bounds негeneric метода применяются независимо от фактического содержимого источника.",
+        "rule": "Consumer bound не сужается вызывающим кодом",
+        "reasoning": "List<Integer> не может принимать произвольные Number, поэтому не удовлетворяет объявленному ограничению назначения.",
+        "distractors": {
+          "A": "Значения источника не сужают объявленный контракт метода.",
+          "B": "Cast не выполняется.",
+          "C": "Мутация не выполняется.",
+          "D": "Верно: ошибка компиляции."
+        },
+        "example": "```java\nstatic <T> void copy(List<? extends T> s,List<? super T> d){d.add(s.get(0));}\n```",
+        "transfer": {
+          "question": "Замените метод с фиксированными границами generic helper из примера. Компилируется ли исходный вызов?",
+          "answer": "Да: T может быть Integer, изменяемая цель его принимает."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1"
+      }
+    },
+    "OCP25-J05-058": {
+      "en": {
+        "theory": "Collections.copy overwrites existing destination elements; it does not append or allocate missing slots.",
+        "rule": "Collections.copy replaces slots",
+        "reasoning": "The destination has two elements. Each is replaced by the corresponding source element, leaving [1, 2].",
+        "distractors": {
+          "A": "Correct: [1, 2].",
+          "B": "Confuses copy with addAll.",
+          "C": "Integer fits Number through PECS.",
+          "D": "The destination has sufficient size."
+        },
+        "example": "```java\nvar d=new ArrayList<Number>(List.of(0,0,9));Collections.copy(d,List.of(1,2)); // [1,2,9]\n```",
+        "transfer": {
+          "question": "Add a third initial destination element 9. What prints?",
+          "answer": "[1, 2, 9]; only the first two slots are replaced."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html"
+      },
+      "ru": {
+        "theory": "Collections.copy перезаписывает существующие элементы назначения; не добавляет и не выделяет недостающие слоты.",
+        "rule": "Collections.copy заменяет слоты",
+        "reasoning": "Назначение содержит два элемента. Каждый заменяется соответствующим элементом источника, остаётся [1, 2].",
+        "distractors": {
+          "A": "Верно: [1, 2].",
+          "B": "Путает copy с addAll.",
+          "C": "Integer подходит Number через PECS.",
+          "D": "Размер назначения достаточен."
+        },
+        "example": "```java\nvar d=new ArrayList<Number>(List.of(0,0,9));Collections.copy(d,List.of(1,2)); // [1,2,9]\n```",
+        "transfer": {
+          "question": "Добавьте третий исходный элемент назначения 9. Что выводится?",
+          "answer": "[1, 2, 9]; заменяются только первые два слота."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html"
+      }
+    },
+    "OCP25-J05-059": {
+      "en": {
+        "theory": "Collections.copy requires destination size >= source size. Reserved capacity does not create elements.",
+        "rule": "Size versus capacity",
+        "reasoning": "Generic bounds allow Integer into Number, but the empty destination has no index 0 to replace.",
+        "distractors": {
+          "A": "Correct: the call compiles.",
+          "B": "copy is not append.",
+          "C": "No automatic resizing occurs.",
+          "D": "Correct: IndexOutOfBoundsException.",
+          "E": "The type bounds permit the transfer."
+        },
+        "example": "```java\nvar d=new ArrayList<Number>(10);System.out.print(d.size()); // 0\n```",
+        "transfer": {
+          "question": "Change the initializer to new ArrayList<Number>(List.of(0)) and print dst after copy.",
+          "answer": "[1]; one existing slot is enough."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html"
+      },
+      "ru": {
+        "theory": "Collections.copy требует size назначения >= size источника. Зарезервированная capacity не создаёт элементы.",
+        "rule": "Размер и capacity",
+        "reasoning": "Generic bounds допускают Integer в Number, но у пустого назначения нет индекса 0 для замены.",
+        "distractors": {
+          "A": "Верно: вызов компилируется.",
+          "B": "copy не append.",
+          "C": "Автоматического расширения нет.",
+          "D": "Верно: IndexOutOfBoundsException.",
+          "E": "Границы типов разрешают перенос."
+        },
+        "example": "```java\nvar d=new ArrayList<Number>(10);System.out.print(d.size()); // 0\n```",
+        "transfer": {
+          "question": "Замените initializer на new ArrayList<Number>(List.of(0)) и выведите dst после copy.",
+          "answer": "[1]; одного существующего слота достаточно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html"
+      }
+    },
+    "OCP25-J05-060": {
+      "en": {
+        "theory": "A legal argument type does not guarantee that a collection implementation supports the operation.",
+        "rule": "Type safety versus mutability",
+        "reasoning": "null is assignable to the capture, but List.of rejects all structural modification through add.",
+        "distractors": {
+          "A": "No cast occurs.",
+          "B": "Correct: UnsupportedOperationException.",
+          "C": "The operation does not complete normally.",
+          "D": "Null is statically compatible."
+        },
+        "example": "```java\nList<? extends Number> a=new ArrayList<Integer>();a.add(null); // legal\n```",
+        "transfer": {
+          "question": "Replace List.of(1) with new ArrayList<>(List.of(1)) and print a.size() after add.",
+          "answer": "2; the mutable copy permits null and growth."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "Допустимый тип аргумента не гарантирует поддержку операции реализацией коллекции.",
+        "rule": "Type safety и изменяемость",
+        "reasoning": "null присваиваем capture, но List.of не поддерживает структурную модификацию через add.",
+        "distractors": {
+          "A": "Cast отсутствует.",
+          "B": "Верно: UnsupportedOperationException.",
+          "C": "Операция не завершается нормально.",
+          "D": "Null статически совместим."
+        },
+        "example": "```java\nList<? extends Number> a=new ArrayList<Integer>();a.add(null); // legal\n```",
+        "transfer": {
+          "question": "Замените List.of(1) на new ArrayList<>(List.of(1)) и выведите a.size() после add.",
+          "answer": "2; изменяемая копия допускает null и рост."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-061": {
+      "en": {
+        "theory": "An int argument selects remove(int) in strict invocation before boxing could make remove(Object) applicable.",
+        "rule": "Index removal",
+        "reasoning": "Index 1 holds 2. Removing it leaves the two occurrences of 1.",
+        "distractors": {
+          "A": "Would remove the last 1 instead.",
+          "B": "The index overload is valid.",
+          "C": "Correct: [1, 1].",
+          "D": "Would remove the first value 1."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(10,20));System.out.print(a.remove(0)); // 10\n```",
+        "transfer": {
+          "question": "Replace remove(1) with remove(2). What prints?",
+          "answer": "[1, 2]; index 2 contains the final 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html"
+      },
+      "ru": {
+        "theory": "Аргумент int выбирает remove(int) на strict invocation до boxing для remove(Object).",
+        "rule": "Удаление по индексу",
+        "reasoning": "Индекс 1 содержит 2. Его удаление оставляет два значения 1.",
+        "distractors": {
+          "A": "Удалило бы последнюю 1.",
+          "B": "Индексная перегрузка допустима.",
+          "C": "Верно: [1, 1].",
+          "D": "Удалило бы первое значение 1."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(10,20));System.out.print(a.remove(0)); // 10\n```",
+        "transfer": {
+          "question": "Замените remove(1) на remove(2). Что выводится?",
+          "answer": "[1, 2]; индекс 2 содержит последнюю 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html"
+      }
+    },
+    "OCP25-J05-062": {
+      "en": {
+        "theory": "An Integer reference can widen to Object in strict invocation, before unboxing for remove(int).",
+        "rule": "Value removal",
+        "reasoning": "remove(Object) removes the first equal value 1, preserving 2 followed by the second 1.",
+        "distractors": {
+          "A": "Uses the index overload instead.",
+          "B": "Would remove the last occurrence.",
+          "C": "The first phase selects a unique method.",
+          "D": "Correct: [2, 1]."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(5,6));System.out.print(a.remove(Integer.valueOf(5))); // true\n```",
+        "transfer": {
+          "question": "Replace Integer.valueOf(1) with Integer.valueOf(9). What prints?",
+          "answer": "[1, 2, 1]; no equal element exists."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html"
+      },
+      "ru": {
+        "theory": "Ссылка Integer расширяется до Object на strict invocation до unboxing для remove(int).",
+        "rule": "Удаление по значению",
+        "reasoning": "remove(Object) удаляет первое равное значение 1, сохраняя 2 и вторую 1.",
+        "distractors": {
+          "A": "Использует индексную перегрузку.",
+          "B": "Удалило бы последнее совпадение.",
+          "C": "Первая фаза выбирает единственный метод.",
+          "D": "Верно: [2, 1]."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(5,6));System.out.print(a.remove(Integer.valueOf(5))); // true\n```",
+        "transfer": {
+          "question": "Замените Integer.valueOf(1) на Integer.valueOf(9). Что выводится?",
+          "answer": "[1, 2, 1]; равного элемента нет."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayList.html"
+      }
+    },
+    "OCP25-J05-063": {
+      "en": {
+        "theory": "List.of returns an unmodifiable list, including prohibition of replacement via set.",
+        "rule": "Unmodifiable factory list",
+        "reasoning": "The String replacement is type-correct, but set is unsupported.",
+        "distractors": {
+          "A": "Correct: UnsupportedOperationException.",
+          "B": "The invocation throws.",
+          "C": "Fixed size is not the same as unmodifiable.",
+          "D": "Wrong exception type."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(\"a\",\"b\"));a.set(0,\"c\"); // [c,b]\n```",
+        "transfer": {
+          "question": "Replace List.of with Arrays.asList and print a after set.",
+          "answer": "[c, b]; this fixed-size view supports replacement."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "List.of возвращает unmodifiable list, включая запрет замены через set.",
+        "rule": "Unmodifiable factory list",
+        "reasoning": "Замена String типобезопасна, но set не поддерживается.",
+        "distractors": {
+          "A": "Верно: UnsupportedOperationException.",
+          "B": "Вызов выбрасывает исключение.",
+          "C": "Fixed size не равен unmodifiable.",
+          "D": "Неверный тип исключения."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(\"a\",\"b\"));a.set(0,\"c\"); // [c,b]\n```",
+        "transfer": {
+          "question": "Замените List.of на Arrays.asList и выведите a после set.",
+          "answer": "[c, b]; этот fixed-size view поддерживает замену."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-064": {
+      "en": {
+        "theory": "Arrays.asList wraps an array with a fixed-size list. Replacement is supported, but growing the list is not.",
+        "rule": "Fixed-size backed view",
+        "reasoning": "add would increase size and is unsupported by the view.",
+        "distractors": {
+          "A": "Correct: UnsupportedOperationException.",
+          "B": "The call throws rather than completing normally.",
+          "C": "The backing array cannot resize.",
+          "D": "Wrong exception type."
+        },
+        "example": "```java\nString[] s={\"a\",\"b\"};var a=Arrays.asList(s);a.set(0,\"z\");System.out.print(s[0]); // z\n```",
+        "transfer": {
+          "question": "Replace add(\"c\") with set(1,\"c\") and print a.",
+          "answer": "[a, c]; replacement keeps the same size."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      },
+      "ru": {
+        "theory": "Arrays.asList оборачивает массив списком фиксированного размера. Замена поддерживается, рост списка — нет.",
+        "rule": "Fixed-size backed view",
+        "reasoning": "add увеличил бы размер и не поддерживается view.",
+        "distractors": {
+          "A": "Верно: UnsupportedOperationException.",
+          "B": "Вызов выбрасывает исключение вместо нормального завершения.",
+          "C": "Backing array не меняет размер.",
+          "D": "Неверный тип исключения."
+        },
+        "example": "```java\nString[] s={\"a\",\"b\"};var a=Arrays.asList(s);a.set(0,\"z\");System.out.print(s[0]); // z\n```",
+        "transfer": {
+          "question": "Замените add(\"c\") на set(1,\"c\") и выведите a.",
+          "answer": "[a, c]; замена сохраняет размер."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      }
+    },
+    "OCP25-J05-065": {
+      "en": {
+        "theory": "subList(from,to) represents the half-open range [from,to) as a backed view.",
+        "rule": "Backed subList range",
+        "reasoning": "Indices 1 and 2 contain 2 and 3. Clearing the view removes these elements from the parent, leaving 1.",
+        "distractors": {
+          "A": "The ArrayList view supports clear.",
+          "B": "Correct: [1].",
+          "C": "The view is not detached.",
+          "D": "Only the selected range is cleared."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2,3));a.subList(0,1).clear(); // [2,3]\n```",
+        "transfer": {
+          "question": "Change subList(1,3) to subList(0,2). What prints?",
+          "answer": "[3]; indices 0 and 1 are removed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "subList(from,to) представляет полуоткрытый диапазон [from,to) как backed view.",
+        "rule": "Диапазон backed subList",
+        "reasoning": "Индексы 1 и 2 содержат 2 и 3. Очистка view удаляет их из родителя, оставляя 1.",
+        "distractors": {
+          "A": "View ArrayList поддерживает clear.",
+          "B": "Верно: [1].",
+          "C": "View не является отдельной копией.",
+          "D": "Очищается лишь выбранный диапазон."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2,3));a.subList(0,1).clear(); // [2,3]\n```",
+        "transfer": {
+          "question": "Замените subList(1,3) на subList(0,2). Что выводится?",
+          "answer": "[3]; удаляются индексы 0 и 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-066": {
+      "en": {
+        "theory": "Collections.unmodifiableList blocks writes through the wrapper but reflects changes in the backing list.",
+        "rule": "Unmodifiable view is not snapshot",
+        "reasoning": "The add via a is legal and b observes the updated list. A direct b.add would be rejected.",
+        "distractors": {
+          "A": "The wrapper reads through to a.",
+          "B": "Correct: [1, 2].",
+          "C": "Correct: backing mutations are visible.",
+          "D": "Correct: b.add throws UnsupportedOperationException.",
+          "E": "The original list remains mutable."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1));var b=Collections.unmodifiableList(a);a.set(0,7);System.out.print(b); // [7]\n```",
+        "transfer": {
+          "question": "Replace unmodifiableList(a) with List.copyOf(a). What prints?",
+          "answer": "[1]; the copy does not reflect subsequent additions to a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html"
+      },
+      "ru": {
+        "theory": "Collections.unmodifiableList блокирует запись через wrapper, но отражает изменения backing list.",
+        "rule": "Unmodifiable view не snapshot",
+        "reasoning": "add через a допустим, b видит обновлённый список. Прямой b.add был бы отклонён.",
+        "distractors": {
+          "A": "Wrapper читает данные a.",
+          "B": "Верно: [1, 2].",
+          "C": "Верно: backing mutations видны.",
+          "D": "Верно: b.add вызывает UnsupportedOperationException.",
+          "E": "Исходный список остаётся изменяемым."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1));var b=Collections.unmodifiableList(a);a.set(0,7);System.out.print(b); // [7]\n```",
+        "transfer": {
+          "question": "Замените unmodifiableList(a) на List.copyOf(a). Что выводится?",
+          "answer": "[1]; копия не отражает последующие добавления в a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html"
+      }
+    },
+    "OCP25-J05-067": {
+      "en": {
+        "theory": "List.copyOf returns an unmodifiable list whose structure does not reflect later changes to a mutable source; element objects are not deep-copied.",
+        "rule": "Unmodifiable shallow snapshot",
+        "reasoning": "b contains the one element present at copying time. a remains mutable, but its later addition does not change b.",
+        "distractors": {
+          "A": "Assumes a backed view.",
+          "B": "The source a can still grow.",
+          "C": "Inference is valid.",
+          "D": "Correct: [1]."
+        },
+        "example": "```java\nvar x=new StringBuilder(\"a\");var a=new ArrayList<>(List.of(x));var b=List.copyOf(a);x.append(\"b\");System.out.print(b); // [ab]\n```",
+        "transfer": {
+          "question": "Replace a.add(2) with a.set(0,9). What prints?",
+          "answer": "[1]; replacement in the source does not replace the copied reference."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "List.copyOf возвращает unmodifiable list, структура которого не отражает дальнейшие изменения mutable источника; объекты элементов не копируются глубоко.",
+        "rule": "Unmodifiable поверхностный snapshot",
+        "reasoning": "b содержит один элемент на момент копирования. a остаётся изменяемым, но последующее добавление не меняет b.",
+        "distractors": {
+          "A": "Предполагает backed view.",
+          "B": "Источник a может расти.",
+          "C": "Inference допустим.",
+          "D": "Верно: [1]."
+        },
+        "example": "```java\nvar x=new StringBuilder(\"a\");var a=new ArrayList<>(List.of(x));var b=List.copyOf(a);x.append(\"b\");System.out.print(b); // [ab]\n```",
+        "transfer": {
+          "question": "Замените a.add(2) на a.set(0,9). Что выводится?",
+          "answer": "[1]; замена в источнике не заменяет скопированную ссылку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-068": {
+      "en": {
+        "theory": "List.of rejects null elements at runtime even when the invocation is well-typed.",
+        "rule": "Factory null rejection",
+        "reasoning": "The null literal fits String, but the factory rejects it with NullPointerException.",
+        "distractors": {
+          "A": "The factory throws.",
+          "B": "Wrong exception for null.",
+          "C": "The invocation compiles.",
+          "D": "Correct: NullPointerException."
+        },
+        "example": "```java\nvar a=Arrays.asList(\"a\",null);System.out.print(a.size()); // 2\n```",
+        "transfer": {
+          "question": "Use Arrays.asList(\"a\",null) instead and print a.size().",
+          "answer": "2; this factory permits null elements."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "List.of отклоняет null-элементы в runtime даже при корректно типизированном вызове.",
+        "rule": "Запрет null фабрикой",
+        "reasoning": "Литерал null подходит String, но фабрика отклоняет его с NullPointerException.",
+        "distractors": {
+          "A": "Фабрика выбрасывает исключение.",
+          "B": "Неверное исключение для null.",
+          "C": "Вызов компилируется.",
+          "D": "Верно: NullPointerException."
+        },
+        "example": "```java\nvar a=Arrays.asList(\"a\",null);System.out.print(a.size()); // 2\n```",
+        "transfer": {
+          "question": "Используйте Arrays.asList(\"a\",null) и выведите a.size().",
+          "answer": "2; эта фабрика допускает null-элементы."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-069": {
+      "en": {
+        "theory": "Set.of rejects duplicate elements during construction, unlike insertion into HashSet.",
+        "rule": "Duplicate rejection by Set.of",
+        "reasoning": "The two boxed Integers are equal. The factory throws IllegalArgumentException.",
+        "distractors": {
+          "A": "Correct: IllegalArgumentException.",
+          "B": "The factory does not silently deduplicate.",
+          "C": "Neither value is null.",
+          "D": "The call is well-typed."
+        },
+        "example": "```java\nvar a=new HashSet<>(List.of(1,1));System.out.print(a.size()); // 1\n```",
+        "transfer": {
+          "question": "Change Set.of(1,1) to Set.of(1,2) and print size.",
+          "answer": "2; both values are distinct."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html"
+      },
+      "ru": {
+        "theory": "Set.of отклоняет дубли при создании, в отличие от вставки в HashSet.",
+        "rule": "Запрет дублей в Set.of",
+        "reasoning": "Два упакованных Integer равны. Фабрика выбрасывает IllegalArgumentException.",
+        "distractors": {
+          "A": "Верно: IllegalArgumentException.",
+          "B": "Фабрика не удаляет дубли молча.",
+          "C": "Ни одно значение не null.",
+          "D": "Вызов корректно типизирован."
+        },
+        "example": "```java\nvar a=new HashSet<>(List.of(1,1));System.out.print(a.size()); // 1\n```",
+        "transfer": {
+          "question": "Замените Set.of(1,1) на Set.of(1,2) и выведите size.",
+          "answer": "2; значения различны."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Set.html"
+      }
+    },
+    "OCP25-J05-070": {
+      "en": {
+        "theory": "HashSet keeps at most one element per equality class, using hashCode and equals consistently.",
+        "rule": "Set equality and size",
+        "reasoning": "Repeated 1 is equal to the existing 1, while 2 is distinct. Two elements remain.",
+        "distractors": {
+          "A": "The collection constructor is valid.",
+          "B": "Correct: 2.",
+          "C": "Duplicates do not increase size.",
+          "D": "Distinct 2 is retained."
+        },
+        "example": "```java\nvar a=new HashSet<Integer>();System.out.print(a.add(1)+\":\"+a.add(1)); // true:false\n```",
+        "transfer": {
+          "question": "Replace List.of(1,1,2) with List.of(1,1,1). What prints?",
+          "answer": "1; all values are equal."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html"
+      },
+      "ru": {
+        "theory": "HashSet хранит максимум один элемент класса эквивалентности, согласованно используя hashCode и equals.",
+        "rule": "Равенство в Set и size",
+        "reasoning": "Повторная 1 равна существующей 1, а 2 отличается. Остаются два элемента.",
+        "distractors": {
+          "A": "Конструктор коллекции допустим.",
+          "B": "Верно: 2.",
+          "C": "Дубли не увеличивают size.",
+          "D": "Отличающееся 2 сохраняется."
+        },
+        "example": "```java\nvar a=new HashSet<Integer>();System.out.print(a.add(1)+\":\"+a.add(1)); // true:false\n```",
+        "transfer": {
+          "question": "Замените List.of(1,1,2) на List.of(1,1,1). Что выводится?",
+          "answer": "1; все значения равны."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashSet.html"
+      }
+    },
+    "OCP25-J05-071": {
+      "en": {
+        "theory": "LinkedHashSet preserves encounter order of ordinary insertion; adding an already present element does not move it.",
+        "rule": "Insertion order of LinkedHashSet",
+        "reasoning": "3 then 1 are inserted, the repeated 3 has no effect, and 2 is appended.",
+        "distractors": {
+          "A": "A set cannot retain the duplicate.",
+          "B": "The constructor is valid.",
+          "C": "Correct: [3, 1, 2].",
+          "D": "Assumes natural sorting instead of insertion order."
+        },
+        "example": "```java\nvar a=new LinkedHashSet<>(List.of(3,1,2));a.remove(3);a.add(3);System.out.print(a); // [1,2,3]\n```",
+        "transfer": {
+          "question": "After construction call a.remove(3);a.add(3);. What prints?",
+          "answer": "[1, 2, 3]; a removed element inserted again appears last."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html"
+      },
+      "ru": {
+        "theory": "LinkedHashSet сохраняет encounter order обычной вставки; добавление существующего элемента не перемещает его.",
+        "rule": "Порядок вставки LinkedHashSet",
+        "reasoning": "Вставляются 3 и 1, повторная 3 не меняет множество, затем добавляется 2.",
+        "distractors": {
+          "A": "Set не сохраняет дубль.",
+          "B": "Конструктор допустим.",
+          "C": "Верно: [3, 1, 2].",
+          "D": "Предполагает естественную сортировку вместо порядка вставки."
+        },
+        "example": "```java\nvar a=new LinkedHashSet<>(List.of(3,1,2));a.remove(3);a.add(3);System.out.print(a); // [1,2,3]\n```",
+        "transfer": {
+          "question": "После создания вызовите a.remove(3);a.add(3);. Что выводится?",
+          "answer": "[1, 2, 3]; удалённый и вновь вставленный элемент становится последним."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html"
+      }
+    },
+    "OCP25-J05-072": {
+      "en": {
+        "theory": "TreeSet uses natural ordering when no comparator is supplied; encounter order follows sorted order.",
+        "rule": "TreeSet natural ordering",
+        "reasoning": "Integers compare numerically, so iteration visits 1,2,3.",
+        "distractors": {
+          "A": "Requires reversed ordering.",
+          "B": "The constructor is valid.",
+          "C": "Correct: [1, 2, 3].",
+          "D": "Confuses insertion order with sorted order."
+        },
+        "example": "```java\nvar a=new TreeSet<Integer>(Comparator.reverseOrder());a.addAll(List.of(3,1,2));System.out.print(a); // [3,2,1]\n```",
+        "transfer": {
+          "question": "Construct with Comparator.reverseOrder() and then addAll the original elements. What prints?",
+          "answer": "[3, 2, 1]; the explicit comparator reverses natural order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      },
+      "ru": {
+        "theory": "TreeSet использует natural ordering без comparator; encounter order соответствует сортировке.",
+        "rule": "Естественная сортировка TreeSet",
+        "reasoning": "Integer сравниваются численно, обход идёт 1,2,3.",
+        "distractors": {
+          "A": "Требует обратной сортировки.",
+          "B": "Конструктор допустим.",
+          "C": "Верно: [1, 2, 3].",
+          "D": "Путает порядок вставки с сортировкой."
+        },
+        "example": "```java\nvar a=new TreeSet<Integer>(Comparator.reverseOrder());a.addAll(List.of(3,1,2));System.out.print(a); // [3,2,1]\n```",
+        "transfer": {
+          "question": "Создайте с Comparator.reverseOrder(), затем addAll исходные элементы. Что выводится?",
+          "answer": "[3, 2, 1]; явный comparator обращает natural order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      }
+    },
+    "OCP25-J05-073": {
+      "en": {
+        "theory": "put associates the new value and returns the previous value, or null if no prior value existed.",
+        "rule": "Map.put returns old value",
+        "reasoning": "The second put changes x from 1 to 2, returns 1, and the following get returns 2.",
+        "distractors": {
+          "A": "Returns the new value rather than the old one.",
+          "B": "There was a prior mapping.",
+          "C": "Both calls are valid.",
+          "D": "Correct: 1:2."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();System.out.print(m.put(\"x\",1)); // null\n```",
+        "transfer": {
+          "question": "Remove the initial m.put(\"x\",1). What prints?",
+          "answer": "null:2; the second put now inserts a previously absent key."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "put связывает новое значение и возвращает предыдущее либо null при отсутствии прежнего значения.",
+        "rule": "Map.put возвращает старое значение",
+        "reasoning": "Второй put меняет x с 1 на 2, возвращает 1, последующий get возвращает 2.",
+        "distractors": {
+          "A": "Возвращает новое вместо старого.",
+          "B": "Прежнее отображение существовало.",
+          "C": "Оба вызова допустимы.",
+          "D": "Верно: 1:2."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();System.out.print(m.put(\"x\",1)); // null\n```",
+        "transfer": {
+          "question": "Удалите начальный m.put(\"x\",1). Что выводится?",
+          "answer": "null:2; второй put теперь вставляет отсутствовавший ключ."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    "OCP25-J05-074": {
+      "en": {
+        "theory": "getOrDefault returns the mapped value when a mapping exists, including null for a null-permitting map.",
+        "rule": "Present null versus absent key",
+        "reasoning": "HashMap contains x mapped to null. print(Object) is selected for the Integer reference without unboxing, so null prints.",
+        "distractors": {
+          "A": "Correct: null.",
+          "B": "A present null is not an absent mapping.",
+          "C": "No primitive default applies.",
+          "D": "No unboxing occurs in this invocation."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"x\",null);System.out.print(m.containsKey(\"x\")); // true\n```",
+        "transfer": {
+          "question": "Assign m.getOrDefault(\"x\",9) to int n before printing. What happens?",
+          "answer": "NullPointerException; assignment to int requires unboxing null."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "getOrDefault возвращает связанное значение при наличии отображения, включая null для map с поддержкой null.",
+        "rule": "Существующий null и отсутствующий ключ",
+        "reasoning": "HashMap содержит x со значением null. Для ссылки Integer выбирается print(Object) без unboxing, выводится null.",
+        "distractors": {
+          "A": "Верно: null.",
+          "B": "Существующий null не отсутствие отображения.",
+          "C": "Primitive default не применяется.",
+          "D": "Unboxing в этом вызове нет."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"x\",null);System.out.print(m.containsKey(\"x\")); // true\n```",
+        "transfer": {
+          "question": "Присвойте m.getOrDefault(\"x\",9) переменной int n перед выводом. Что произойдёт?",
+          "answer": "NullPointerException; присваивание int требует unboxing null."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    "OCP25-J05-075": {
+      "en": {
+        "theory": "putIfAbsent associates a value when the key is absent or currently mapped to null.",
+        "rule": "putIfAbsent treats null as replaceable",
+        "reasoning": "The current value for x is null, so putIfAbsent stores 3 and get returns 3.",
+        "distractors": {
+          "A": "HashMap permits null values.",
+          "B": "Correct: 3.",
+          "C": "A null mapping is eligible for replacement.",
+          "D": "No primitive default applies."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"x\",7);m.putIfAbsent(\"x\",3);System.out.print(m.get(\"x\")); // 7\n```",
+        "transfer": {
+          "question": "Change the first put to m.put(\"x\",7). What prints?",
+          "answer": "7; a non-null existing mapping is preserved."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "putIfAbsent связывает значение, когда ключ отсутствует или связан с null.",
+        "rule": "putIfAbsent допускает замену null",
+        "reasoning": "Текущее значение x равно null, поэтому putIfAbsent сохраняет 3, get возвращает 3.",
+        "distractors": {
+          "A": "HashMap допускает null.",
+          "B": "Верно: 3.",
+          "C": "Null mapping допускает замену.",
+          "D": "Primitive default не применяется."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"x\",7);m.putIfAbsent(\"x\",3);System.out.print(m.get(\"x\")); // 7\n```",
+        "transfer": {
+          "question": "Замените первый put на m.put(\"x\",7). Что выводится?",
+          "answer": "7; существующее ненулевое отображение сохраняется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    "OCP25-J05-076": {
+      "en": {
+        "theory": "computeIfPresent invokes its function only for an existing non-null value; a null function result removes the mapping.",
+        "rule": "Null remapping result removes key",
+        "reasoning": "The function runs for x=1 and returns null, so x is removed and containsKey returns false.",
+        "distractors": {
+          "A": "The lambda is valid.",
+          "B": "Correct: false.",
+          "C": "The key is removed, not mapped to null.",
+          "D": "Null is a removal signal here."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"x\",1);m.computeIfPresent(\"x\",(k,v)->v+1);System.out.print(m.get(\"x\")); // 2\n```",
+        "transfer": {
+          "question": "Change the first put to m.put(\"x\",null), retaining the original computeIfPresent. What prints?",
+          "answer": "true; the function is not called for a null value, and the null mapping remains."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "computeIfPresent вызывает функцию только при существующем ненулевом значении; null-результат удаляет отображение.",
+        "rule": "Null remapping result удаляет ключ",
+        "reasoning": "Функция выполняется для x=1 и возвращает null, поэтому x удаляется, containsKey возвращает false.",
+        "distractors": {
+          "A": "Lambda допустима.",
+          "B": "Верно: false.",
+          "C": "Ключ удаляется, не связывается с null.",
+          "D": "Null здесь сигнал удаления."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"x\",1);m.computeIfPresent(\"x\",(k,v)->v+1);System.out.print(m.get(\"x\")); // 2\n```",
+        "transfer": {
+          "question": "Замените первый put на m.put(\"x\",null), сохранив исходный computeIfPresent. Что выводится?",
+          "answer": "true; функция не вызывается для null, отображение с null сохраняется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    }
+  }
+}
