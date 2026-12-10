@@ -1988,6 +1988,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-011",
+      "module": "S02",
+      "topic": "NEVER rejects existing transactions",
+      "prompt": {
+        "en": "A proxied method uses Propagation.NEVER. It is called while the relevant transaction manager has an active transaction. What happens at the invocation boundary?",
+        "ru": "Проксированный метод использует Propagation.NEVER. Он вызван при активной транзакции соответствующего transaction manager. Что происходит на границе вызова?"
+      },
+      "options": {
+        "en": [
+          "The existing transaction is suspended",
+          "IllegalTransactionStateException before the target runs",
+          "The method joins the active transaction",
+          "A savepoint is created"
+        ],
+        "ru": [
+          "Существующая транзакция приостанавливается",
+          "IllegalTransactionStateException до выполнения target",
+          "Метод присоединяется к активной транзакции",
+          "Создаётся savepoint"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "NEVER forbids execution with an existing transaction; NOT_SUPPORTED instead requests suspension.",
+          "reasoning": "The interceptor detects the active transaction and rejects the call before invoking the target method. No new transaction or savepoint is created by NEVER.",
+          "example": "Use NEVER when running inside a transaction would violate a service contract; invoke the collaborator through its proxy.",
+          "options": [
+            "Describes NOT_SUPPORTED, not NEVER.",
+            "Correct: the active transaction violates the propagation contract.",
+            "REQUIRED or SUPPORTS may participate; NEVER may not.",
+            "NESTED can use savepoints with a suitable manager."
+          ],
+          "transfer": "With NOT_SUPPORTED and a manager that supports suspension, the existing transaction is suspended while the target runs without a transaction."
+        },
+        "ru": {
+          "rule": "NEVER запрещает выполнение при существующей транзакции; NOT_SUPPORTED вместо этого запрашивает её приостановку.",
+          "reasoning": "Interceptor обнаруживает активную транзакцию и отклоняет вызов до выполнения target. NEVER не создаёт новую транзакцию или savepoint.",
+          "example": "Используйте NEVER, когда выполнение внутри транзакции нарушает контракт сервиса; вызывайте компонент через proxy.",
+          "options": [
+            "Описывает NOT_SUPPORTED, а не NEVER.",
+            "Верно: активная транзакция нарушает контракт propagation.",
+            "REQUIRED или SUPPORTS могут участвовать; NEVER не может.",
+            "NESTED может использовать savepoint при подходящем менеджере."
+          ],
+          "transfer": "При NOT_SUPPORTED и поддержке приостановки менеджером существующая транзакция приостанавливается, а target выполняется без транзакции."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/transaction/annotation/Propagation.html#NEVER",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C014"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-012",
+      "module": "S02",
+      "topic": "Optimistic locking and stale writer",
+      "prompt": {
+        "en": "Two independent transactions load the same versioned Order with @Version=4. The first commits an update, advancing the version to 5. The second then attempts to flush a conflicting update based on version 4. Assume ordinary JPA version checking. What is expected?",
+        "ru": "Две независимые транзакции загружают один Order с @Version=4. Первая фиксирует обновление, увеличивая версию до 5. Вторая затем пытается выполнить flush конфликтующего обновления на основе версии 4. Предполагается обычная проверка версии JPA. Что ожидается?"
+      },
+      "options": {
+        "en": [
+          "Both writes always succeed",
+          "The second writer automatically merges business intent",
+          "The stale update is rejected by optimistic locking",
+          "The version automatically resets to 4"
+        ],
+        "ru": [
+          "Обе записи всегда успешны",
+          "Второй writer автоматически объединяет бизнес-намерения",
+          "Устаревшее обновление отклоняется optimistic locking",
+          "Версия автоматически сбрасывается до 4"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A version attribute allows JPA to detect conflicting updates instead of silently overwriting changes based on stale state.",
+          "reasoning": "A typical SQL update matches both primary key and the old version. Once the first update has committed version 5, the second update with expected version 4 cannot match. An optimistic-lock failure is reported, with exact timing depending on provider and operation.",
+          "example": "Typical update predicate: WHERE id=? AND version=?; handle conflict by rejecting the command or explicitly retrying after re-reading and validating current business state.",
+          "options": [
+            "Ignores the version conflict.",
+            "Version checks detect conflicts, not business-level merge semantics.",
+            "Correct: stale state is rejected.",
+            "Resetting the version is not the conflict-resolution contract."
+          ],
+          "transfer": "Does @Version alone guarantee uniqueness of an unrelated business key? No: use a database uniqueness constraint or another appropriate invariant mechanism."
+        },
+        "ru": {
+          "rule": "Атрибут версии позволяет JPA обнаруживать конфликтующие обновления вместо незаметной перезаписи изменений на основе устаревшего состояния.",
+          "reasoning": "Типичный SQL UPDATE проверяет primary key и прежнюю версию. После фиксации первой записи с версией 5 второй UPDATE с ожидаемой версией 4 не совпадает. Сообщается об optimistic-lock конфликте; точный момент зависит от provider и операции.",
+          "example": "Типичный предикат UPDATE: WHERE id=? AND version=?; при конфликте отклоните команду или явно повторите её после перечитывания и проверки актуального бизнес-состояния.",
+          "options": [
+            "Игнорирует конфликт версий.",
+            "Проверка версии обнаруживает конфликт, а не объединяет бизнес-операции.",
+            "Верно: устаревшее состояние отклоняется.",
+            "Сброс версии не является контрактом разрешения конфликта."
+          ],
+          "transfer": "Гарантирует ли @Version уникальность другого бизнес-ключа? Нет: используйте ограничение уникальности БД или другой подходящий механизм инварианта."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/Version.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C016"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-016",
+      "module": "S01",
+      "topic": "Redis cache key namespace",
+      "prompt": {
+        "en": "Two applications share a Redis instance and logical database. Both cache products under the identical physical key product:42, but the value schemas differ. No namespace prefix is used. What is the main risk?",
+        "ru": "Два приложения используют один Redis instance и одну logical database. Оба кешируют продукты по одинаковому физическому ключу product:42, но схемы значений различаются. Namespace prefix отсутствует. Каков основной риск?"
+      },
+      "options": {
+        "en": [
+          "One application can overwrite or read the other's incompatible cached value",
+          "Redis isolates keys automatically by Java class",
+          "Different value schemas prevent key collisions",
+          "Redis guarantees type-safe deserialization for each service"
+        ],
+        "ru": [
+          "Одно приложение может перезаписать или прочитать несовместимое кешированное значение другого",
+          "Redis автоматически изолирует ключи по Java-классу",
+          "Разные схемы значений предотвращают коллизии ключей",
+          "Redis гарантирует type-safe десериализацию каждого сервиса"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Redis identifies a value by its key within the selected database. Application type names or value schemas do not automatically create separate key namespaces.",
+          "reasoning": "Both writes address the same key. A later write may replace the earlier value; a subsequent reader may see a payload belonging to the other application, leading to wrong data or deserialization failure.",
+          "example": "Use explicit prefixes such as catalog:v1:product:42 and sales:v2:product:42; separately configure authorization and retention.",
+          "options": [
+            "Correct: shared physical identity causes cross-application collision.",
+            "Redis does not inspect Java class identity to namespace keys.",
+            "Schemas are not part of the key unless explicitly encoded.",
+            "Serialization compatibility is the application's responsibility."
+          ],
+          "transfer": "Does a key prefix enforce access control against a client allowed to read all keys? No. Prefixes organize identity; permissions must be enforced separately."
+        },
+        "ru": {
+          "rule": "Redis идентифицирует значение по ключу в выбранной базе. Имена типов приложений и схемы значений автоматически не создают отдельные пространства ключей.",
+          "reasoning": "Обе записи обращаются к одному ключу. Более поздняя запись может заменить предыдущую; следующий reader может увидеть payload другого приложения, что приводит к неверным данным или ошибке десериализации.",
+          "example": "Используйте явные префиксы catalog:v1:product:42 и sales:v2:product:42; отдельно настройте авторизацию и retention.",
+          "options": [
+            "Верно: общий физический ключ вызывает межсервисную коллизию.",
+            "Redis не анализирует Java-класс для namespace.",
+            "Схемы не входят в ключ без явного кодирования.",
+            "Совместимость сериализации — ответственность приложения."
+          ],
+          "transfer": "Обеспечивает ли префикс контроль доступа против клиента, которому разрешено чтение всех ключей? Нет. Префикс организует идентичность; права обеспечиваются отдельно."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/redis/docs/2.7.18/reference/html/#redis:support:cache",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C016"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
