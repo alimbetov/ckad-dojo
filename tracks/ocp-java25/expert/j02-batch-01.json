@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-001": {
+      "en": {
+        "theory": "A traditional switch statement selects an entry label once. Colon statement groups may continue into subsequent groups until abrupt completion or the end of the block.",
+        "rule": "Colon labels permit fall-through",
+        "reasoning": "Selector 2 enters case 2 with x=0. x+=2 gives 2. Without break, case 3 executes x+=3, giving 5. Its break exits the switch before default.",
+        "distractors": {
+          "A": "Stops at the next label despite no break.",
+          "B": "Colon groups are valid Java.",
+          "C": "The break prevents reaching default.",
+          "D": "Correct: both additions execute."
+        },
+        "example": "```java\nint x=0;\nswitch(2){case 2:x+=2;break;case 3:x+=3;}\nSystem.out.print(x); // 2\n```",
+        "transfer": {
+          "question": "Remove only the break in case 3 in the original. What prints?",
+          "answer": "9: execution falls through into default, which overwrites x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      },
+      "ru": {
+        "theory": "Традиционный switch statement один раз выбирает входную метку. Группы с двоеточиями могут продолжаться в следующих группах до прерывания или конца блока.",
+        "rule": "Метки с двоеточием допускают fall-through",
+        "reasoning": "Selector 2 входит в case 2 с x=0. x+=2 даёт 2. Без break выполняется case 3: x+=3 даёт 5. Его break выходит из switch до default.",
+        "distractors": {
+          "A": "Останавливается на следующей метке без break.",
+          "B": "Группы с двоеточием допустимы.",
+          "C": "Break не позволяет дойти до default.",
+          "D": "Верно: выполняются оба сложения."
+        },
+        "example": "```java\nint x=0;\nswitch(2){case 2:x+=2;break;case 3:x+=3;}\nSystem.out.print(x); // 2\n```",
+        "transfer": {
+          "question": "Удалите только break в case 3 исходника. Что выведется?",
+          "answer": "9: выполнение продолжается в default, который перезаписывает x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      }
+    },
+    "OCP25-J02-002": {
+      "en": {
+        "theory": "A switch statement with arrow rules executes the selected rule only. A following rule is not entered on normal completion.",
+        "rule": "Arrow rules do not fall through",
+        "reasoning": "The selector 2 matches case 2. The assignment x=2 runs; the switch completes normally. Neither case 3 nor default executes.",
+        "distractors": {
+          "A": "Default is not selected when case 2 matches.",
+          "B": "Correct: only case 2 executes.",
+          "C": "Combines adjacent rules as though they were colon groups.",
+          "D": "Selects the wrong rule."
+        },
+        "example": "```java\nint x=0;\nswitch(7){case 2->x=2;default->x=9;}\nSystem.out.print(x); // 9\n```",
+        "transfer": {
+          "question": "If case 2 becomes case 2,3 -> x=2, what happens for selector 3?",
+          "answer": "It prints 2: either constant selects the same rule."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      },
+      "ru": {
+        "theory": "Switch statement с правилами-стрелками выполняет только выбранное правило. При нормальном завершении перехода к следующему правилу нет.",
+        "rule": "Правила со стрелкой не имеют fall-through",
+        "reasoning": "Selector 2 совпадает с case 2. Выполняется x=2; switch нормально завершается. Ни case 3, ни default не выполняются.",
+        "distractors": {
+          "A": "Default не выбирается при совпадении case 2.",
+          "B": "Верно: выполняется только case 2.",
+          "C": "Объединяет соседние правила как группы с двоеточием.",
+          "D": "Выбирает неверное правило."
+        },
+        "example": "```java\nint x=0;\nswitch(7){case 2->x=2;default->x=9;}\nSystem.out.print(x); // 9\n```",
+        "transfer": {
+          "question": "Если case 2 заменить на case 2,3 -> x=2, что произойдёт при selector 3?",
+          "answer": "Вывод 2: обе константы выбирают одно правило."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      }
+    },
+    "OCP25-J02-003": {
+      "en": {
+        "theory": "A switch expression yields a value. An arrow expression can supply it directly, but an arrow block uses yield for a normal result; throw may instead complete abruptly.",
+        "rule": "yield supplies a switch expression result",
+        "reasoning": "case 1 is selected. The block declares a=2, evaluates a*3=6 and yields 6 to the enclosing switch expression. x receives 6.",
+        "distractors": {
+          "A": "Uses a without multiplying by 3.",
+          "B": "Default does not match this selector.",
+          "C": "yield is legal within a switch expression block.",
+          "D": "Correct: the yielded product is assigned."
+        },
+        "example": "```java\nint x=switch(1){case 1->2*3;default->0;};\n```",
+        "transfer": {
+          "question": "Replace yield a*3 with throw new IllegalStateException(). Does the switch expression compile?",
+          "answer": "Yes, default supplies a value and the selected block completes abruptly; execution throws instead of assigning x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28"
+      },
+      "ru": {
+        "theory": "Switch expression возвращает значение. Выражение после стрелки передаёт его напрямую, а блок использует yield для нормального результата; throw может завершить выполнение исключением.",
+        "rule": "yield передаёт результат switch expression",
+        "reasoning": "Выбран case 1. Блок объявляет a=2, вычисляет a*3=6 и передаёт 6 внешнему switch expression через yield. x получает 6.",
+        "distractors": {
+          "A": "Использует a без умножения на 3.",
+          "B": "Default не соответствует selector.",
+          "C": "yield допустим внутри блока switch expression.",
+          "D": "Верно: присваивается результат умножения."
+        },
+        "example": "```java\nint x=switch(1){case 1->2*3;default->0;};\n```",
+        "transfer": {
+          "question": "Замените yield a*3 на throw new IllegalStateException(). Компилируется ли switch expression?",
+          "answer": "Да, default даёт значение, выбранный блок завершается исключением; вместо присваивания x возникает исключение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28"
+      }
+    },
+    "OCP25-J02-004": {
+      "en": {
+        "theory": "A rule block in a switch expression must not complete normally. Every path either transfers a result with yield or completes abruptly, such as by throwing.",
+        "rule": "No implicit result from a Java block",
+        "reasoning": "The case 1 block only declares a variable and reaches its closing brace. There is no yielded value and normal completion is possible, so compilation fails.",
+        "distractors": {
+          "A": "Java does not use the last local declaration as a block result.",
+          "B": "Correct: this rule block can complete normally.",
+          "C": "The value 2 is not supplied to the switch.",
+          "D": "A valid default cannot repair an invalid rule."
+        },
+        "example": "```java\nint x=switch(1){case 1->{int a=2;yield a;}default->0;};\n```",
+        "transfer": {
+          "question": "If case 1 is changed to {throw new IllegalArgumentException();}, does it compile?",
+          "answer": "Yes: that rule cannot complete normally, and default provides a result expression."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1"
+      },
+      "ru": {
+        "theory": "Блок правила switch expression не должен нормально завершаться без результата. Каждый путь либо передаёт значение через yield, либо завершается прерыванием, например throw.",
+        "rule": "Блок Java не имеет неявного результата",
+        "reasoning": "Блок case 1 только объявляет переменную и достигает закрывающей скобки. Значение не передано, нормальное завершение возможно, поэтому компиляция отклоняется.",
+        "distractors": {
+          "A": "Java не считает последнее объявление результатом блока.",
+          "B": "Верно: этот блок может завершиться нормально.",
+          "C": "Значение 2 не передано в switch.",
+          "D": "Допустимый default не исправляет ошибочный rule."
+        },
+        "example": "```java\nint x=switch(1){case 1->{int a=2;yield a;}default->0;};\n```",
+        "transfer": {
+          "question": "Если case 1 заменить на {throw new IllegalArgumentException();}, компилируется ли код?",
+          "answer": "Да: правило не может завершиться нормально, а default предоставляет выражение результата."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1"
+      }
+    },
+    "OCP25-J02-005": {
+      "en": {
+        "theory": "Switch expressions require exhaustive label coverage under the language rules. A local variable's current initializer is not a substitute for an exhaustive int switch.",
+        "rule": "Switch expression exhaustiveness",
+        "reasoning": "Cases 1 and 2 cover only two int values. The compiler cannot accept this switch expression without additional exhaustive coverage; n=1 does not remove the requirement.",
+        "distractors": {
+          "A": "Correct: the expression is not exhaustive.",
+          "B": "Assumes execution of invalid source.",
+          "C": "Would be the result after an exhaustive repair.",
+          "D": "Confuses a current value with coverage of the selector type."
+        },
+        "example": "```java\nint n=1;\nint x=switch(n){case 1:yield 10;case 2:yield 20;default:yield 0;};\n```",
+        "transfer": {
+          "question": "Would declaring final int n=1 alone fix the original?",
+          "answer": "No; the switch expression must still be exhaustive."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      },
+      "ru": {
+        "theory": "Switch expression требует исчерпывающего покрытия метками по правилам языка. Текущий инициализатор локальной переменной не заменяет исчерпывающее покрытие int.",
+        "rule": "Исчерпывающее покрытие switch expression",
+        "reasoning": "Case 1 и 2 покрывают только два значения int. Компилятор не принимает switch expression без дополнительного исчерпывающего покрытия; n=1 не снимает требование.",
+        "distractors": {
+          "A": "Верно: expression не исчерпывающий.",
+          "B": "Предполагает выполнение недопустимого исходника.",
+          "C": "Это был бы результат после исправления покрытия.",
+          "D": "Путает текущее значение с покрытием типа selector."
+        },
+        "example": "```java\nint n=1;\nint x=switch(n){case 1:yield 10;case 2:yield 20;default:yield 0;};\n```",
+        "transfer": {
+          "question": "Исправит ли исходник только объявление final int n=1?",
+          "answer": "Нет; switch expression всё равно должен быть исчерпывающим."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      }
+    },
+    "OCP25-J02-006": {
+      "en": {
+        "theory": "A traditional int switch statement need not be exhaustive. If no label applies and there is no default, it completes normally without executing a group.",
+        "rule": "Traditional switch statement can have no match",
+        "reasoning": "Selector 8 does not match case 1. No statements inside the switch run, leaving x=0.",
+        "distractors": {
+          "A": "The only case does not match 8.",
+          "B": "Exhaustiveness is not required for this traditional statement.",
+          "C": "Correct: x keeps its original value.",
+          "D": "MatchException is not the ordinary no-match result here."
+        },
+        "example": "```java\nint x=0;\nswitch(8){case 1:x=1;break;default:x=9;}\nSystem.out.print(x); // 9\n```",
+        "transfer": {
+          "question": "What if selector becomes 1 in the original?",
+          "answer": "1; case 1 executes and break exits the statement."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.2"
+      },
+      "ru": {
+        "theory": "Традиционный int switch statement не обязан быть исчерпывающим. Если метки не совпадают и default отсутствует, он нормально завершается без выполнения группы.",
+        "rule": "Традиционный switch statement допускает отсутствие совпадения",
+        "reasoning": "Selector 8 не совпадает с case 1. Операторы внутри switch не выполняются, x остаётся 0.",
+        "distractors": {
+          "A": "Единственный case не совпадает с 8.",
+          "B": "Исчерпывающее покрытие не требуется для этого традиционного statement.",
+          "C": "Верно: x сохраняет исходное значение.",
+          "D": "MatchException не является обычным результатом отсутствия совпадения здесь."
+        },
+        "example": "```java\nint x=0;\nswitch(8){case 1:x=1;break;default:x=9;}\nSystem.out.print(x); // 9\n```",
+        "transfer": {
+          "question": "Что если selector в исходнике станет 1?",
+          "answer": "1; case 1 выполняется, break выходит из statement."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.2"
+      }
+    },
+    "OCP25-J02-007": {
+      "en": {
+        "theory": "Colon groups in switch expressions can fall through. Changing the selector variable after selection does not restart matching; yield exits the expression with a result.",
+        "rule": "Selector evaluated once; yield terminates expression",
+        "reasoning": "n=2 selects case 2. n++ updates n to 3; control falls directly into case 3, where n*2 yields 6. The final print uses x=6,n=3.",
+        "distractors": {
+          "A": "Ignores n++ and subsequent fall-through.",
+          "B": "Incorrectly continues to default after yield.",
+          "C": "Colon groups and yield are permitted in this expression.",
+          "D": "Correct: result 6, variable 3."
+        },
+        "example": "```java\nint n=2;\nint x=switch(n){case 2:n+=10;case 3:yield n*2;default:yield 0;};\nSystem.out.print(x+\":\"+n); // 24:12\n```",
+        "transfer": {
+          "question": "Change only n++ to n=8. What prints?",
+          "answer": "16:8: the selector is not evaluated again, so execution still falls into case 3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2"
+      },
+      "ru": {
+        "theory": "Группы с двоеточиями в switch expression допускают fall-through. Изменение переменной selector после выбора не запускает повторное сопоставление; yield завершает expression с результатом.",
+        "rule": "Selector вычисляется один раз; yield завершает expression",
+        "reasoning": "n=2 выбирает case 2. n++ меняет n на 3; управление непосредственно переходит в case 3, где n*2 даёт 6 через yield. Итоговый print использует x=6,n=3.",
+        "distractors": {
+          "A": "Игнорирует n++ и последующий fall-through.",
+          "B": "Ошибочно продолжает в default после yield.",
+          "C": "Группы с двоеточиями и yield допустимы в expression.",
+          "D": "Верно: результат 6, переменная 3."
+        },
+        "example": "```java\nint n=2;\nint x=switch(n){case 2:n+=10;case 3:yield n*2;default:yield 0;};\nSystem.out.print(x+\":\"+n); // 24:12\n```",
+        "transfer": {
+          "question": "Замените только n++ на n=8. Что выведется?",
+          "answer": "16:8: selector не вычисляется повторно, поэтому выполнение всё равно переходит в case 3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2"
+      }
+    },
+    "OCP25-J02-008": {
+      "en": {
+        "theory": "A switch block contains either arrow rules or colon-labeled statement groups, not a mixture in the same block. Nested switches may independently choose their own style.",
+        "rule": "Uniform switch block grammar",
+        "reasoning": "case 1 uses an arrow rule and default uses a colon group. The grammar fails before control flow or result values can matter.",
+        "distractors": {
+          "A": "Supplying values does not permit mixed syntax.",
+          "B": "Correct: the switch block is grammatically invalid.",
+          "C": "No valid execution produces 2.",
+          "D": "No valid execution produces 3."
+        },
+        "example": "```java\nint x=switch(1){case 1->2;default->3;};\n```",
+        "transfer": {
+          "question": "Repair the original using only colon groups. What is x?",
+          "answer": "case 1:yield 2;default:yield 3; gives x=2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Switch block содержит либо правила со стрелками, либо группы с двоеточиями, но не смесь в одном блоке. Вложенные switch независимо выбирают свой стиль.",
+        "rule": "Единообразная грамматика switch block",
+        "reasoning": "case 1 использует стрелку, default — группу с двоеточием. Грамматика нарушена до анализа выполнения или значений результата.",
+        "distractors": {
+          "A": "Наличие значений не разрешает смешанный синтаксис.",
+          "B": "Верно: switch block грамматически недопустим.",
+          "C": "Допустимого выполнения с результатом 2 нет.",
+          "D": "Допустимого выполнения с результатом 3 нет."
+        },
+        "example": "```java\nint x=switch(1){case 1->2;default->3;};\n```",
+        "transfer": {
+          "question": "Исправьте исходник, используя только группы с двоеточием. Чему равно x?",
+          "answer": "case 1:yield 2;default:yield 3; даёт x=2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    }
+  }
+}
