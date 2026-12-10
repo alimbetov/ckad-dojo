@@ -2408,6 +2408,126 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-015",
+      "module": "S02",
+      "topic": "Persistence context identity",
+      "prompt": {
+        "en": "Within one open EntityManager and active transaction, two find(Order.class,42L) calls successfully retrieve the same existing row. No clear, detach or removal occurs between calls. What does reference equality of the returned managed entities imply?",
+        "ru": "В одном открытом EntityManager и активной транзакции два вызова find(Order.class,42L) успешно получают одну существующую строку. Между вызовами нет clear, detach или remove. Что верно о ссылочном равенстве возвращённых managed entity?"
+      },
+      "options": {
+        "en": [
+          "The references must differ because each find creates a new entity",
+          "The persistence context guarantees that no SQL can ever execute on the second call",
+          "Both references designate the same managed entity instance",
+          "Reference identity is guaranteed across all EntityManagers"
+        ],
+        "ru": [
+          "Ссылки обязаны различаться, поскольку каждый find создаёт entity",
+          "Persistence context гарантирует отсутствие любого SQL при втором вызове",
+          "Обе ссылки обозначают один managed entity instance",
+          "Идентичность ссылок гарантируется во всех EntityManager"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A persistence context maintains one managed instance per persistent entity identity.",
+          "reasoning": "Both calls address Order with the same primary key in the same persistence context. The second find returns the managed entity already associated with that identity. This identity guarantee is not a universal guarantee about SQL execution in other operations or contexts.",
+          "example": "Order a=em.find(Order.class,42L); Order b=em.find(Order.class,42L); assert a==b; // assuming an existing entity",
+          "options": [
+            "Would violate persistence-context identity.",
+            "Overstates the guarantee: identity and SQL execution are different concerns.",
+            "Correct: one managed identity in this context.",
+            "A different persistence context can manage a different Java object."
+          ],
+          "transfer": "If em.clear() runs between calls, is the old reference still guaranteed identical to the newly loaded entity? No: clear detaches the first object, so the prior managed-identity guarantee no longer applies."
+        },
+        "ru": {
+          "rule": "Persistence context поддерживает один управляемый экземпляр на persistent entity identity.",
+          "reasoning": "Оба вызова обращаются к Order с одинаковым primary key в одном persistence context. Второй find возвращает managed entity, уже связанный с этой идентичностью. Это не универсальная гарантия отсутствия SQL для иных операций или контекстов.",
+          "example": "Order a=em.find(Order.class,42L); Order b=em.find(Order.class,42L); assert a==b; // при существующей entity",
+          "options": [
+            "Нарушило бы идентичность persistence context.",
+            "Преувеличивает гарантию: идентичность и выполнение SQL — разные аспекты.",
+            "Верно: одна managed identity в данном контексте.",
+            "Другой persistence context может управлять другим Java-объектом."
+          ],
+          "transfer": "Если между вызовами выполнить em.clear(), гарантировано ли равенство старой ссылки новой entity? Нет: clear отсоединяет первый объект, поэтому прежняя гарантия managed identity больше не действует."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C001"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-019",
+      "module": "S01",
+      "topic": "Tenant-aware cache keys",
+      "prompt": {
+        "en": "A multi-tenant service reads product(tenantId, productId). Its cache key is only productId. Tenant A and B each have product 42 with different prices. Tenant A fills the cache first; B calls the same proxied method. No other cache isolation exists. Which risk is present?",
+        "ru": "Multi-tenant сервис читает product(tenantId, productId). Ключ кеша — только productId. У tenant A и B есть продукт 42 с разными ценами. Tenant A первым заполняет кеш; B вызывает тот же проксированный метод. Другой изоляции кеша нет. Какой риск возникает?"
+      },
+      "options": {
+        "en": [
+          "Spring automatically adds tenantId even when a custom key omits it",
+          "B may receive A's cached data because the keys collide",
+          "Different tenant IDs always produce different keys regardless of expression",
+          "A smaller TTL prevents all cross-tenant reads"
+        ],
+        "ru": [
+          "Spring автоматически добавляет tenantId даже при его отсутствии в custom key",
+          "B может получить кешированные данные A из-за коллизии ключей",
+          "Разные tenant ID всегда создают разные ключи независимо от выражения",
+          "Меньший TTL предотвращает все межтенантные чтения"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A cache key must represent every input dimension that changes the cached result, including tenant identity when data is tenant-specific.",
+          "reasoning": "Both requests resolve the same physical cache key 42. B can hit the value loaded for A, causing incorrect pricing or cross-tenant disclosure. The cache key is an identity contract; authorization remains a separate control.",
+          "example": "Use an unambiguous composite tenantId/productId key, for example a custom KeyGenerator returning an immutable composite key with correct equals/hashCode; ensure its serialized representation preserves both fields.",
+          "options": [
+            "The explicit key expression controls key generation.",
+            "Correct: incomplete identity permits an incorrect cache hit.",
+            "Omitted parameters cannot distinguish otherwise identical generated keys.",
+            "TTL limits lifetime, not identity collisions."
+          ],
+          "transfer": "If locale also changes the returned description, is tenantId/productId sufficient? No: include locale in the result identity or use a separately isolated cache, while retaining authorization checks."
+        },
+        "ru": {
+          "rule": "Ключ кеша должен представлять все входные измерения, меняющие результат, включая tenant identity для tenant-specific данных.",
+          "reasoning": "Оба запроса получают одинаковый физический ключ 42. B может получить значение, загруженное для A, что ведёт к неверной цене или раскрытию данных другого tenant. Cache key — контракт идентичности; авторизация остаётся отдельным контролем.",
+          "example": "Используйте однозначный составной ключ tenantId/productId, например custom KeyGenerator с неизменяемым составным ключом и корректными equals/hashCode; обеспечьте сохранение обоих полей при сериализации.",
+          "options": [
+            "Явное key expression управляет генерацией ключа.",
+            "Верно: неполная идентичность допускает неверный cache hit.",
+            "Пропущенные параметры не различают одинаковые сгенерированные ключи.",
+            "TTL ограничивает срок жизни, не коллизии идентичности."
+          ],
+          "transfer": "Если locale также меняет возвращаемое описание, достаточно ли tenantId/productId? Нет: включите locale в идентичность результата или используйте отдельно изолированный кеш, сохраняя проверку авторизации."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-cacheable-key",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C006"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }

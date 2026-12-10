@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-013": {
+      "en": {
+        "theory": "A compact constructor may mutate a referenced object before implicit assignment of component fields. A final reference prohibits reassignment, not mutation of its referent.",
+        "rule": "Record components do not guarantee deep immutability",
+        "reasoning": "The caller's builder starts A. R's compact constructor appends B and then stores the same reference. The caller appends C. The accessor returns ABC and reference equality is true.",
+        "distractors": {
+          "A": "Assumes the constructor stores a separate snapshot.",
+          "B": "The content is ABC, but there is no new builder.",
+          "C": "Mutating a final reference's referent is legal.",
+          "D": "Correct: same builder, with both mutations."
+        },
+        "example": "```java\nrecord R(StringBuilder b){ R{b=new StringBuilder(b);} }\nvar b=new StringBuilder(\"A\");var r=new R(b);b.append(\"C\");System.out.print(r.b()); // A\n```",
+        "transfer": {
+          "question": "Change the compact constructor to R{b=new StringBuilder(b);b.append(\"B\");}. What does the original print produce?",
+          "answer": "AB:false. The copied builder receives B, while C changes only the caller's builder."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      },
+      "ru": {
+        "theory": "Compact constructor может изменить объект по ссылке до неявного присваивания полей компонентов. Final-ссылка запрещает переприсваивание, но не мутацию объекта.",
+        "rule": "Компоненты record не гарантируют глубокую неизменяемость",
+        "reasoning": "Builder вызывающего кода сначала A. Compact constructor R добавляет B, затем сохраняет ту же ссылку. Caller добавляет C. Accessor возвращает ABC, равенство ссылок истинно.",
+        "distractors": {
+          "A": "Предполагает сохранение отдельного снимка.",
+          "B": "Содержимое ABC, но новый builder не создаётся.",
+          "C": "Мутация объекта по final-ссылке допустима.",
+          "D": "Верно: один builder с обеими мутациями."
+        },
+        "example": "```java\nrecord R(StringBuilder b){ R{b=new StringBuilder(b);} }\nvar b=new StringBuilder(\"A\");var r=new R(b);b.append(\"C\");System.out.print(r.b()); // A\n```",
+        "transfer": {
+          "question": "Замените compact constructor на R{b=new StringBuilder(b);b.append(\"B\");}. Что выведет исходный print?",
+          "answer": "AB:false. Копия получает B, а C меняет только builder вызывающего кода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      }
+    },
+    "OCP25-J03-014": {
+      "en": {
+        "theory": "A blank final instance field must be definitely assigned at each normal constructor exit. The compiler checks the constructor's paths, not only the arguments seen at one call site.",
+        "rule": "Blank final definite assignment",
+        "reasoning": "When b is false, the constructor reaches its closing brace without assigning n. That violates definite assignment even though main passes true. The class cannot compile.",
+        "distractors": {
+          "A": "One call site cannot repair the invalid constructor.",
+          "B": "There is no execution of the rejected source.",
+          "C": "The default field value is not a definite assignment of a blank final.",
+          "D": "Correct: an unassigned normal exit exists."
+        },
+        "example": "```java\nclass A{final int n;A(boolean b){if(b)n=1;else n=0;}}\nSystem.out.print(new A(false).n); // 0\n```",
+        "transfer": {
+          "question": "Replace the missing else branch by else throw new IllegalArgumentException();. Does the constructor compile?",
+          "answer": "Yes. The false path completes abruptly; every normal exit assigns n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      },
+      "ru": {
+        "theory": "Blank final поле экземпляра должно быть definitely assigned на каждом нормальном выходе из конструктора. Компилятор проверяет пути конструктора, а не только аргументы одного вызова.",
+        "rule": "Definite assignment для blank final",
+        "reasoning": "При b=false конструктор достигает закрывающей скобки без присваивания n. Это нарушает definite assignment, хотя main передаёт true. Класс не компилируется.",
+        "distractors": {
+          "A": "Один call site не исправляет недопустимый конструктор.",
+          "B": "Отклонённый исходник не выполняется.",
+          "C": "Default-значение поля не считается definite assignment blank final.",
+          "D": "Верно: существует нормальный выход без присваивания."
+        },
+        "example": "```java\nclass A{final int n;A(boolean b){if(b)n=1;else n=0;}}\nSystem.out.print(new A(false).n); // 0\n```",
+        "transfer": {
+          "question": "Добавьте отсутствующую ветвь else throw new IllegalArgumentException();. Компилируется ли конструктор?",
+          "answer": "Да. Путь false завершается исключением; каждый нормальный выход присваивает n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      }
+    },
+    "OCP25-J03-015": {
+      "en": {
+        "theory": "A constant variable is final, of primitive or String type, and initialized by a constant expression. Reading a constant variable does not trigger initialization of its declaring class; reading a nonconstant static field does.",
+        "rule": "Constant field access and class initialization",
+        "reasoning": "A.C is a constant int and prints 3 without initializing A. A.B has wrapper type Integer, so it is not a constant variable. Its first read triggers A's static block, printing I, then prints 4.",
+        "distractors": {
+          "A": "Correct: constant access, initialization, wrapper value.",
+          "B": "Incorrectly initializes A at the first constant access.",
+          "C": "Ignores active use of the nonconstant field B.",
+          "D": "The field initializer supplies 4 before the read completes."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}static final String S=\"ok\";}\nSystem.out.print(A.S); // ok\n```",
+        "transfer": {
+          "question": "Change B's declaration to static final int B=4. What prints?",
+          "answer": "34: both reads are constant-variable accesses and neither triggers A's initialization."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      },
+      "ru": {
+        "theory": "Constant variable — final переменная примитивного типа или String, инициализированная константным выражением. Чтение такой переменной не запускает инициализацию объявившего класса; чтение неконстантного static-поля запускает.",
+        "rule": "Чтение константного поля и инициализация класса",
+        "reasoning": "A.C — константный int, печатает 3 без инициализации A. A.B имеет тип Integer, поэтому не constant variable. Первое чтение запускает static block A: I, затем печатается 4.",
+        "distractors": {
+          "A": "Верно: чтение константы, инициализация, значение обёртки.",
+          "B": "Ошибочно инициализирует A при первом чтении константы.",
+          "C": "Игнорирует активное использование неконстантного B.",
+          "D": "Инициализатор поля задаёт 4 до завершения чтения."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}static final String S=\"ok\";}\nSystem.out.print(A.S); // ok\n```",
+        "transfer": {
+          "question": "Замените объявление B на static final int B=4. Что выводится?",
+          "answer": "34: оба чтения обращаются к constant variable и не запускают инициализацию A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      }
+    },
+    "OCP25-J03-016": {
+      "en": {
+        "theory": "For this ordinary constructor sequence, class initialization precedes first active use; each object then executes instance initializers before its constructor body. Static initialization does not repeat for subsequent instances of the same initialized class.",
+        "rule": "Class initialization once, instance initialization per object",
+        "reasoning": "First new A prints S from static initialization, then I and C. Second new A executes only I and C. Concatenated output is SICIC.",
+        "distractors": {
+          "A": "Correct: one S, two IC sequences.",
+          "B": "Incorrectly repeats class initialization.",
+          "C": "Reverses ordering and loses an instance initializer.",
+          "D": "Omits initialization at first active use."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"S\");}{System.out.print(\"I\");}A(){System.out.print(\"C\");}}\nnew A(); // SIC\n```",
+        "transfer": {
+          "question": "Add a third new A() after the two original allocations. What is the total output?",
+          "answer": "SICICIC: class initialization remains once, instance initialization and constructor repeat."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "В данной обычной цепочке конструирования инициализация класса предшествует первому активному использованию; каждый объект затем выполняет instance initializers до тела конструктора. Static initialization не повторяется для следующих объектов уже инициализированного класса.",
+        "rule": "Инициализация класса один раз, экземпляра — для каждого объекта",
+        "reasoning": "Первый new A печатает S из static initialization, затем I и C. Второй new A выполняет только I и C. Общий вывод SICIC.",
+        "distractors": {
+          "A": "Верно: один S, две последовательности IC.",
+          "B": "Ошибочно повторяет инициализацию класса.",
+          "C": "Меняет порядок и теряет instance initializer.",
+          "D": "Пропускает инициализацию при первом активном использовании."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"S\");}{System.out.print(\"I\");}A(){System.out.print(\"C\");}}\nnew A(); // SIC\n```",
+        "transfer": {
+          "question": "Добавьте третий new A() после двух исходных созданий. Каков общий вывод?",
+          "answer": "SICICIC: инициализация класса по-прежнему одна, инициализация экземпляра и конструктор повторяются."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    }
+  }
+}
