@@ -2528,6 +2528,306 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-016",
+      "module": "S02",
+      "topic": "Refresh discards pending entity changes",
+      "prompt": {
+        "en": "A managed Order has database status NEW. Within an active transaction its Java status is changed to PAID, but no flush occurs. EntityManager.refresh(order) succeeds and reloads the unchanged database row. What is order.getStatus() afterward?",
+        "ru": "Managed Order имеет статус NEW в БД. В активной транзакции Java-статус изменён на PAID, но flush не выполняется. EntityManager.refresh(order) успешно перечитывает неизменённую строку БД. Что возвращает order.getStatus() после этого?"
+      },
+      "options": {
+        "en": [
+          "PAID, because managed changes always override refresh",
+          "null, because refresh detaches the entity",
+          "NEW, because refresh overwrites the managed state from the database",
+          "PAID, because refresh commits the transaction"
+        ],
+        "ru": [
+          "PAID, поскольку managed changes всегда имеют приоритет над refresh",
+          "null, поскольку refresh отсоединяет entity",
+          "NEW, поскольку refresh перезаписывает managed state из БД",
+          "PAID, поскольку refresh фиксирует транзакцию"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Refresh reloads the managed entity from the database, overwriting its current in-memory state, including unflushed changes.",
+          "reasoning": "The stated row still contains NEW. Refresh replaces the local PAID state with that database value. The entity remains managed, and refresh does not itself commit.",
+          "example": "order.setStatus(NEW); // example initial state\n// reload with em.refresh(order) when a database-side change must be observed; intentionally discard unsaved local edits.",
+          "options": [
+            "Refresh explicitly overwrites local state.",
+            "Refresh does not detach the entity.",
+            "Correct: database state is reloaded.",
+            "Refresh is not commit."
+          ],
+          "transfer": "If the database row visible to refresh already contains PAID after a successful flush, what value is loaded? PAID, assuming no other visible database modification."
+        },
+        "ru": {
+          "rule": "Refresh перечитывает managed entity из БД, перезаписывая её текущее состояние в памяти, включая изменения без flush.",
+          "reasoning": "В указанной строке всё ещё NEW. Refresh заменяет локальный PAID значением из БД. Entity остаётся managed, refresh сам по себе не выполняет commit.",
+          "example": "order.setStatus(NEW); // пример начального состояния\n// em.refresh(order) перечитывает изменения БД; учитывайте потерю несохранённых локальных правок.",
+          "options": [
+            "Refresh явно перезаписывает локальное состояние.",
+            "Refresh не отсоединяет entity.",
+            "Верно: перечитывается состояние БД.",
+            "Refresh не является commit."
+          ],
+          "transfer": "Если видимая refresh строка уже содержит PAID после успешного flush, какое значение загрузится? PAID при отсутствии другого видимого изменения БД."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html#refresh-java.lang.Object-",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C009"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-017",
+      "module": "S02",
+      "topic": "Persist preserves object identity",
+      "prompt": {
+        "en": "An application creates a new Order instance o and calls em.persist(o) in an active transaction. The mapping is valid and persistence succeeds. Which statement about o is correct?",
+        "ru": "Приложение создаёт новый Order o и вызывает em.persist(o) в активной транзакции. Mapping корректен, persist успешен. Что верно для o?"
+      },
+      "options": {
+        "en": [
+          "The same instance becomes managed",
+          "persist returns a different managed instance and leaves o detached",
+          "o remains new until the transaction commits",
+          "persist necessarily commits immediately"
+        ],
+        "ru": [
+          "Тот же экземпляр становится managed",
+          "persist возвращает другой managed instance, оставляя o detached",
+          "o остаётся new до commit",
+          "persist обязательно немедленно фиксирует транзакцию"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Persist makes a new entity managed. The original object identity is preserved; insertion may happen before or at flush depending on the mapping and provider.",
+          "reasoning": "After persist, o is the managed object. Further changes can participate in dirty checking while o remains managed. SQL timing is distinct from the lifecycle transition.",
+          "example": "Order o=new Order(); em.persist(o); assert em.contains(o); // within the active persistence context",
+          "options": [
+            "Correct: persist manages the supplied new entity.",
+            "Confuses persist with merge of a detached instance.",
+            "The lifecycle transition is not delayed until commit.",
+            "Persist does not commit the transaction."
+          ],
+          "transfer": "If o is subsequently detached via em.detach(o), will changes to it still be automatically tracked? No; it is no longer managed."
+        },
+        "ru": {
+          "rule": "Persist переводит new entity в managed. Идентичность исходного объекта сохраняется; вставка возможна до или при flush в зависимости от mapping и provider.",
+          "reasoning": "После persist объект o управляется. Дальнейшие изменения могут отслеживаться dirty checking, пока o managed. Момент SQL отличается от перехода lifecycle.",
+          "example": "Order o=new Order(); em.persist(o); assert em.contains(o); // внутри активного persistence context",
+          "options": [
+            "Верно: persist управляет переданной new entity.",
+            "Путает persist с merge detached instance.",
+            "Переход lifecycle не отложен до commit.",
+            "Persist не фиксирует транзакцию."
+          ],
+          "transfer": "Если затем выполнить em.detach(o), будут ли дальнейшие изменения автоматически отслеживаться? Нет; объект больше не managed."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html#persist-java.lang.Object-",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C003"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-020",
+      "module": "S01",
+      "topic": "Cache proxy boundary and self-invocation",
+      "prompt": {
+        "en": "A Spring service has public @Cacheable(\"products\") Product load(long id). Another method on the same target calls this.load(42). Standard proxy-based caching is enabled, with no AspectJ weaving. What happens to this internal invocation?",
+        "ru": "Spring service имеет public @Cacheable(\"products\") Product load(long id). Другой метод того же target вызывает this.load(42). Включено стандартное proxy-based кеширование без AspectJ weaving. Что происходит с внутренним вызовом?"
+      },
+      "options": {
+        "en": [
+          "The call always uses the caching interceptor because load is public",
+          "The cache entry is automatically invalidated",
+          "The call fails because cached methods cannot be called internally",
+          "The internal call bypasses the caching interceptor"
+        ],
+        "ru": [
+          "Вызов всегда использует caching interceptor, поскольку load public",
+          "Cache entry автоматически инвалидируется",
+          "Вызов завершается ошибкой, поскольку кешируемые методы нельзя вызывать изнутри",
+          "Внутренний вызов обходит caching interceptor"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "In proxy mode, caching advice is applied when a call crosses the Spring proxy. Ordinary this.method() invokes the target directly.",
+          "reasoning": "The outer call may have entered the proxy, but its target's call to this.load does not cross that proxy again. The load body executes without cache lookup or storage by the caching advice for this call.",
+          "example": "Move the cacheable operation into a separate Spring-managed collaborator and call its injected proxy; avoid unnecessary self-proxy coupling.",
+          "options": [
+            "Public visibility alone does not intercept self-invocation.",
+            "Self-invocation is not an eviction operation.",
+            "The Java method call is legal.",
+            "Correct: the proxy boundary is bypassed."
+          ],
+          "transfer": "If the caller instead invokes the cacheable method on a different properly proxied bean, can caching advice apply? Yes, assuming the method is eligible and caching configuration is active."
+        },
+        "ru": {
+          "rule": "В proxy mode caching advice применяется при прохождении вызова через Spring proxy. Обычный this.method() вызывает target напрямую.",
+          "reasoning": "Внешний вызов мог пройти proxy, но this.load внутри target не пересекает этот proxy повторно. Тело load выполняется без cache lookup или storage со стороны caching advice этого вызова.",
+          "example": "Перенесите кешируемую операцию в отдельный Spring-managed компонент и вызывайте его injected proxy; избегайте лишней связи с self-proxy.",
+          "options": [
+            "Одной public visibility недостаточно для self-invocation interception.",
+            "Self-invocation не является eviction.",
+            "Java-вызов метода допустим.",
+            "Верно: proxy boundary обходится."
+          ],
+          "transfer": "Если caller вызывает cacheable method другого корректно проксированного bean, может ли caching advice примениться? Да, если метод подходит для advice и кеширование активно."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-enable",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C007"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-004",
+      "module": "S03",
+      "topic": "Request body media type and conversion",
+      "prompt": {
+        "en": "A Spring MVC endpoint takes @RequestBody CreateOrder request and consumes application/json. Jackson JSON conversion is configured. A client sends a body containing valid JSON but declares Content-Type: text/plain. No custom text converter or alternate mapping exists. What is the expected result?",
+        "ru": "Spring MVC endpoint принимает @RequestBody CreateOrder request и consumes application/json. Настроено Jackson JSON conversion. Клиент отправляет валидный JSON, но указывает Content-Type: text/plain. Custom text converter и альтернативный mapping отсутствуют. Каков ожидаемый результат?"
+      },
+      "options": {
+        "en": [
+          "The server must sniff the body and deserialize JSON anyway",
+          "HTTP 415 Unsupported Media Type",
+          "HTTP 406 Not Acceptable because Accept is missing",
+          "HTTP 200 with a null request object"
+        ],
+        "ru": [
+          "Сервер обязан распознать JSON по содержимому и десериализовать его",
+          "HTTP 415 Unsupported Media Type",
+          "HTTP 406 Not Acceptable из-за отсутствия Accept",
+          "HTTP 200 с null request object"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Request Content-Type describes the request representation. MVC consumes conditions and HttpMessageConverters use the declared media type; Accept concerns response negotiation.",
+          "reasoning": "The endpoint explicitly consumes application/json. text/plain does not satisfy that request mapping condition, so the request is rejected as an unsupported media type before normal DTO deserialization.",
+          "example": "@PostMapping(consumes=\"application/json\") with @RequestBody DTO: send Content-Type: application/json and use a compatible JSON converter.",
+          "options": [
+            "Valid JSON bytes do not override an incompatible declared media type.",
+            "Correct: request media type is unsupported.",
+            "406 concerns response representation, not this request media type mismatch.",
+            "The incompatible request is not normal successful DTO binding."
+          ],
+          "transfer": "If Content-Type is corrected to application/json but the JSON syntax is malformed, what is the typical result under default MVC exception handling? HTTP 400 from request-body conversion failure."
+        },
+        "ru": {
+          "rule": "Content-Type описывает представление запроса. MVC consumes conditions и HttpMessageConverters учитывают заявленный media type; Accept относится к согласованию ответа.",
+          "reasoning": "Endpoint явно consumes application/json. text/plain не удовлетворяет условию mapping, поэтому запрос отклоняется как unsupported media type до обычной десериализации DTO.",
+          "example": "@PostMapping(consumes=\"application/json\") с @RequestBody DTO: передавайте Content-Type: application/json и используйте совместимый JSON converter.",
+          "options": [
+            "Валидные JSON-байты не отменяют несовместимый заявленный media type.",
+            "Верно: media type запроса не поддерживается.",
+            "406 относится к представлению ответа, а не этому несовпадению media type запроса.",
+            "Несовместимый запрос не является успешным DTO binding."
+          ],
+          "transfer": "Если Content-Type исправлен на application/json, но синтаксис JSON неверен, каков типичный результат default MVC exception handling? HTTP 400 из-за ошибки преобразования request body."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/web.html#mvc-ann-requestbody",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B02-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S06-004",
+      "module": "S06",
+      "topic": "Boot application package and component discovery",
+      "prompt": {
+        "en": "A Spring Boot 2.5 application has @SpringBootApplication on com.example.app.Main. A @Service class is in sibling package com.example.billing. No additional scan or import is configured. What is the likely result of autowiring this service by type?",
+        "ru": "Spring Boot 2.5 приложение имеет @SpringBootApplication на com.example.app.Main. Класс @Service находится в соседнем пакете com.example.billing. Дополнительный scan или import не настроен. Каков вероятный результат autowiring этого сервиса по типу?"
+      },
+      "options": {
+        "en": [
+          "The service is not discovered by the default component scan",
+          "All packages on the classpath are scanned automatically",
+          "Only packages lexicographically before app are scanned",
+          "The service is registered automatically because it has a public constructor"
+        ],
+        "ru": [
+          "Сервис не обнаружен default component scan",
+          "Все пакеты classpath сканируются автоматически",
+          "Сканируются только пакеты лексикографически перед app",
+          "Сервис автоматически зарегистрирован из-за public constructor"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The default component scan associated with SpringBootApplication starts from the package of the application class and scans its descendants.",
+          "reasoning": "com.example.billing is not a descendant of com.example.app. Without explicit registration or expanded scanning, the service is absent from that scan; a required dependency on it can cause context initialization failure.",
+          "example": "Place Main in com.example or explicitly configure scanBasePackages where appropriate. Entity and repository discovery can require their own configuration.",
+          "options": [
+            "Correct: sibling packages are outside this default scan.",
+            "Default scanning is not an unrestricted classpath scan.",
+            "Lexicographic order does not define package scope.",
+            "Constructor visibility does not register a bean definition."
+          ],
+          "transfer": "If Main is moved to com.example, does default component scanning cover both app and billing? Yes, assuming ordinary scanning filters and no exclusions."
+        },
+        "ru": {
+          "rule": "Default component scan, связанный со SpringBootApplication, начинается с пакета application class и сканирует его подпакеты.",
+          "reasoning": "com.example.billing не является подпакетом com.example.app. Без явной регистрации или расширенного scan сервис не обнаружен; обязательная зависимость от него может привести к ошибке инициализации контекста.",
+          "example": "Поместите Main в com.example или явно настройте scanBasePackages. Поиск entity и repository может требовать отдельной настройки.",
+          "options": [
+            "Верно: соседние пакеты вне default scan.",
+            "Default scan не сканирует весь classpath без ограничений.",
+            "Лексикографический порядок не определяет scope пакетов.",
+            "Видимость конструктора не регистрирует bean definition."
+          ],
+          "transfer": "Если Main перемещён в com.example, охватывает ли default component scan app и billing? Да, при обычных scan filters и отсутствии исключений."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.15/reference/html/using.html#using.structuring-your-code",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-BOOT-B01-C003"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
