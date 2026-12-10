@@ -4928,6 +4928,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-039",
+      "module": "S02",
+      "topic": "Page versus Slice query cost",
+      "prompt": {
+        "en": "A product search endpoint needs 20 items and a flag indicating whether a next chunk exists. It does not need the total number of matching rows. The repository uses ordinary Spring Data JPA pagination. Which return abstraction best expresses this requirement without requiring total-count information?",
+        "ru": "Endpoint поиска товаров требует 20 элементов и флаг наличия следующей порции. Общее число подходящих строк не требуется. Repository использует обычную pagination Spring Data JPA. Какой return abstraction лучше выражает требование без обязательного total count?"
+      },
+      "options": {
+        "en": [
+          "Page<Product> because it always avoids a count query",
+          "Slice<Product> because it can determine whether another chunk exists without requiring a total count",
+          "List<Product> because it automatically reports hasNext()",
+          "Optional<Product> because it represents an arbitrary chunk"
+        ],
+        "ru": [
+          "Page<Product>, поскольку он всегда избегает count query",
+          "Slice<Product>, поскольку он может определить наличие следующей порции без обязательного total count",
+          "List<Product>, поскольку он автоматически сообщает hasNext()",
+          "Optional<Product>, поскольку он представляет произвольную порцию"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Page exposes total element and page counts. Slice exposes navigation information without requiring totals.",
+          "reasoning": "Slice can fetch one extra element to determine hasNext. Page typically obtains totals using a count query, although optimizations may skip the count in some cases. Neither abstraction guarantees a particular SQL plan.",
+          "example": "Declare Slice<ProductSummary> findByActiveTrue(Pageable pageable); use deterministic ordering, then verify actual SQL and hasNext behavior on the last chunk.",
+          "options": [
+            "Page includes totals and may require a count query.",
+            "Correct: Slice matches the navigation-only requirement.",
+            "List has no hasNext metadata.",
+            "Optional represents at most one value."
+          ],
+          "transfer": "Does switching to Slice eliminate the cost of a large OFFSET? No; keyset pagination or another query strategy may still be needed."
+        },
+        "ru": {
+          "rule": "Page предоставляет общее число элементов и страниц. Slice предоставляет информацию навигации без обязательных totals.",
+          "reasoning": "Slice может получить один дополнительный элемент для определения hasNext. Page обычно получает totals через count query, хотя оптимизации иногда позволяют её пропустить. Ни одна абстракция не гарантирует конкретный SQL plan.",
+          "example": "Объявите Slice<ProductSummary> findByActiveTrue(Pageable pageable); задайте детерминированную сортировку и проверьте фактический SQL и hasNext на последней порции.",
+          "options": [
+            "Page включает totals и может требовать count query.",
+            "Верно: Slice соответствует требованию навигации.",
+            "List не содержит hasNext metadata.",
+            "Optional представляет максимум одно значение."
+          ],
+          "transfer": "Устраняет ли переход на Slice стоимость большого OFFSET? Нет; может потребоваться keyset pagination либо другая стратегия запроса."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#repositories.special-parameters",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C028"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-028",
+      "module": "S01",
+      "topic": "Cache outage and origin load",
+      "prompt": {
+        "en": "Ten replicas normally serve most product reads from shared Redis. During a Redis outage all replicas fall back to PostgreSQL, which was sized for the normal miss rate. Which risk should be tested before enabling this fail-open policy?",
+        "ru": "Десять реплик обычно обслуживают большинство чтений товаров из общего Redis. При отказе Redis все реплики переходят на PostgreSQL, рассчитанный на обычную частоту cache misses. Какой риск необходимо проверить до включения fail-open policy?"
+      },
+      "options": {
+        "en": [
+          "Redis failure necessarily corrupts committed SQL rows",
+          "A cache outage always reduces database demand",
+          "Each replica automatically receives a separate database capacity reservation",
+          "The aggregate uncached load may overwhelm the database and cause cascading failure"
+        ],
+        "ru": [
+          "Отказ Redis обязательно повреждает committed SQL rows",
+          "Отказ кеша всегда снижает нагрузку на БД",
+          "Каждая реплика автоматически получает отдельный резерв мощности БД",
+          "Суммарная некешированная нагрузка может перегрузить БД и вызвать каскадный отказ"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A cache fallback changes the traffic reaching the origin. Cache availability and origin capacity are separate reliability concerns.",
+          "reasoning": "The normal database load reflects only misses and writes. When every node bypasses cache, aggregate demand can exceed connection, CPU or I/O capacity. Increased latency can amplify concurrency and retries. Admission control and bounded retries should be sized for this failure mode.",
+          "example": "Run a controlled Redis outage test under representative load. Measure database pool saturation, error rates and tail latency with bounded fallback concurrency.",
+          "options": [
+            "Cache unavailability does not imply committed row corruption.",
+            "Miss traffic can increase substantially.",
+            "No such reservation is guaranteed.",
+            "Correct: fallback can overload the origin."
+          ],
+          "transfer": "Does a larger Redis timeout alone prevent the cascade? No; it can increase waiting and resource occupancy, and does not establish a database admission limit."
+        },
+        "ru": {
+          "rule": "Cache fallback меняет трафик, достигающий origin. Доступность кеша и мощность origin — разные аспекты надёжности.",
+          "reasoning": "Обычная нагрузка БД отражает misses и writes. Когда каждый узел обходит кеш, суммарный спрос может превысить мощность connections, CPU или I/O. Рост задержек усиливает concurrency и retries. Admission control и ограниченные retries следует рассчитывать на этот сценарий.",
+          "example": "Проведите контролируемый тест отказа Redis под репрезентативной нагрузкой. Измерьте насыщение DB pool, частоту ошибок и tail latency при ограниченной concurrency fallback.",
+          "options": [
+            "Недоступность кеша не означает повреждение committed rows.",
+            "Miss traffic может существенно увеличиться.",
+            "Такой резерв не гарантируется.",
+            "Верно: fallback может перегрузить origin."
+          ],
+          "transfer": "Предотвращает ли один увеличенный Redis timeout каскад? Нет; он может увеличить ожидание и занятость ресурсов, не устанавливая admission limit БД."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/cache/interceptor/CacheErrorHandler.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C019"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-040",
+      "module": "S02",
+      "topic": "Self-invocation and propagation change",
+      "prompt": {
+        "en": "With Spring proxy-based transaction management, an externally invoked public outer() method starts a REQUIRED transaction. Its body calls this.inner(), where public inner() is annotated REQUIRES_NEW. Both methods use the same manager, and no AspectJ weaving, self-proxy call or programmatic transaction is involved. What happens?",
+        "ru": "При Spring proxy-based transaction management внешний вызов public outer() начинает REQUIRED transaction. Внутри вызывается this.inner(), где public inner() помечен REQUIRES_NEW. Оба используют один manager, без AspectJ weaving, вызова через self-proxy или программной транзакции. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "The inner always suspends outer and begins a new transaction",
+          "The JVM rejects this.inner() because propagation differs",
+          "The internal call bypasses the proxy, so REQUIRES_NEW is not applied at that boundary",
+          "The outer transaction is automatically committed before inner"
+        ],
+        "ru": [
+          "Inner всегда приостанавливает outer и начинает новую транзакцию",
+          "JVM отклоняет this.inner(), поскольку propagation отличается",
+          "Внутренний вызов обходит proxy, поэтому REQUIRES_NEW на этой границе не применяется",
+          "Outer transaction автоматически фиксируется до inner"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Proxy-mode transaction advice intercepts calls crossing the proxy. A direct call on this does not create another intercepted boundary.",
+          "reasoning": "The external outer call is advised, but the target's this.inner call is ordinary Java dispatch. It executes in the already active outer transaction unless another explicit transactional mechanism intervenes. The annotation alone does not suspend the caller.",
+          "example": "Move inner to a separate injected Spring bean and test that its independent commit survives an intentional outer rollback; qualify database connection pool sizing.",
+          "options": [
+            "Requires a separate intercepted REQUIRES_NEW boundary.",
+            "Annotation differences do not make a Java call illegal.",
+            "Correct: no second proxy interception.",
+            "Self-invocation does not commit the outer transaction."
+          ],
+          "transfer": "If inner is called through a separately injected proxy with REQUIRES_NEW support, can its committed change survive outer rollback? Yes; it uses an independent physical transaction under the stated assumptions."
+        },
+        "ru": {
+          "rule": "Transaction advice в proxy-mode перехватывает вызовы через proxy. Прямой вызов this не создаёт другую перехватываемую границу.",
+          "reasoning": "Внешний outer call перехвачен, но this.inner внутри target — обычный Java dispatch. Он выполняется в уже активной outer transaction, если не вмешивается другой явный транзакционный механизм. Одна аннотация не приостанавливает caller.",
+          "example": "Перенесите inner в отдельный injected Spring bean и проверьте, что его независимый commit переживает намеренный rollback outer; проверьте размер DB connection pool.",
+          "options": [
+            "Требует отдельной перехваченной границы REQUIRES_NEW.",
+            "Различие аннотаций не делает Java-вызов недопустимым.",
+            "Верно: второго proxy interception нет.",
+            "Self-invocation не фиксирует outer transaction."
+          ],
+          "transfer": "Если inner вызывается через отдельно внедрённый proxy с поддержкой REQUIRES_NEW, может ли его committed change пережить outer rollback? Да; при указанных условиях используется независимая физическая транзакция."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction-declarative-annotations",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C015"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
