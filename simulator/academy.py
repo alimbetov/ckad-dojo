@@ -7,7 +7,8 @@ import time
 import json
 from pathlib import Path
 from catalog import TRACKS, spring_seed
-from profile_store import profiles, open_ocp_store
+from profile_store import profiles, open_ocp_store, database_path
+from spring_practice import SpringPractice
 from learning import Learning
 from expert_explanation import validate_expert
 
@@ -26,6 +27,7 @@ class Academy:
         self.root=Path(root)
         self.sessions={}
         self.stores={}
+        self.spring_stores={}
         self.names=profiles()
         self.seed=spring_seed()
     def session(self,header):
@@ -47,6 +49,12 @@ class Academy:
                 store=open_ocp_store(self.root,profile)
                 self.stores[profile]=(store,Learning(store))
             s.store,s.learning=self.stores[profile]
+        elif track=="spring-professional":
+            if profile not in self.spring_stores:
+                path=database_path(self.root,profile,track)
+                path.parent.mkdir(parents=True,exist_ok=True)
+                self.spring_stores[profile]=SpringPractice(path)
+            s.store=self.spring_stores[profile]
         self.sessions[s.sid]=s
         return s
     def cookie(self,s):
@@ -68,23 +76,46 @@ class Academy:
         body+='</select></label><label> Track / Экзамен <select name="track">'
         for k,t in TRACKS.items():body+=f'<option value="{escape(k)}">{escape(k+" "+t.exam+" "+t.state)}</option>'
         return page("Academy",body+'</select></label><button>Continue / Продолжить</button></form>')
-    def spring_page(self,page,session):
-        body='<h1>Spring Professional — Draft / Черновик</h1><p>Six draft questions; not an exam. No readiness claim.</p><p><a href="/academy">Switch profile / track</a></p>'
-        for q in self.seed:
-            body+='<section><h2>'+escape(q["id"])+'</h2>'
-            for lang in ("en","ru"):
-                body+='<p>'+escape(q["prompt"][lang])+'</p><ol>'
-                for opt in q["options"][lang]:body+='<li>'+escape(opt)+'</li>'
-                body+='</ol><details><summary>Study explanation / Учебный разбор</summary>'
-                e=q["explanation"][lang]
-                body+='<p>'+escape(e["rule"])+'</p><ol>'
-                for opt in e["options"]:body+='<li>'+escape(opt)+'</li>'
-                body+='</ol><p>'+escape(e["transfer"])+'</p></details>'
+    def spring_page(self,page,session,path="/"):
+        store=session.store
+        csrf='<input type="hidden" name="csrf" value="'+escape(session.csrf)+'">'
+        body='<h1>Spring Professional — Draft practice / Учебный черновик</h1><p>Not an official mock or readiness assessment.</p>'
+        if path=="/":
+            body+='<form method="post" action="/spring/start">'+csrf+'<button>Start / Resume practice</button></form>'
+            for a in store.history():body+='<p><a href="/spring/attempt/'+escape(a["id"])+'">'+escape(a["id"])+'</a> — '+("Finished" if a["finished"] else "Active")+'</p>'
+            return page("Spring practice",body)
+        if not path.startswith("/spring/attempt/"):raise KeyError(path)
+        a=store.get(path.split("/")[-1])
+        if a["finished"]:
+            body+='<h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'
+        else:body+='<form method="post" action="'+escape(path)+'">'+csrf+'<input type="hidden" name="revision" value="'+str(a["revision"])+'">'
+        for i,q in enumerate(a["questions"]):
+            body+='<section><h2>'+escape(q["id"])+'</h2><p>'+escape(q["prompt"]["en"])+'</p><p>'+escape(q["prompt"]["ru"])+'</p>'
+            for k,opt in enumerate(q["options"]["en"]):
+                label=escape(opt)+" / "+escape(q["options"]["ru"][k])
+                if a["finished"]:body+='<p>'+label+'</p>'
+                else:body+='<label class="option"><input type="radio" required name="q'+str(i)+'" value="'+str(k)+'">'+label+'</label>'
+            if a["finished"]:
+                body+='<p>Correct / Верно: '+escape(", ".join(q["options"]["en"][k] for k in q["correct"]))+'</p>'
+                for lang in ("en","ru"):
+                    e=q["explanation"][lang]
+                    body+='<p>'+escape(e["rule"])+'</p><ol>'
+                    for opt in e["options"]:body+='<li>'+escape(opt)+'</li>'
+                    body+='</ol><p>'+escape(e["transfer"])+'</p>'
+                body+='<p>'+escape(q["reference"])+'</p>'
             body+='</section>'
-        return page("Spring draft",body)
+        if not a["finished"]:body+='<button>Submit / Завершить</button></form>'
+        return page("Spring practice",body)
+    def spring_post(self,session,path,f):
+        if path=="/spring/start":return "/spring/attempt/"+session.store.start(self.seed)
+        if not path.startswith("/spring/attempt/"):raise KeyError(path)
+        aid=path.split("/")[-1]
+        session.store.finish(aid,int(f["revision"][0]),f)
+        return path
     def close(self):
         for store,_ in self.stores.values():store.close()
-        self.stores.clear();self.sessions.clear()
+        for store in self.spring_stores.values():store.close()
+        self.spring_stores.clear();self.stores.clear();self.sessions.clear()
 
 def expert_html(q,render):
     entry=q.get("expert")

@@ -596,8 +596,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if ctx is None:return self.redirect("/academy")
             store,learning,token,session=ctx
             if session is not None and session.track!="ocp-java25":
-                if urlparse(self.path).path!="/":return self.send_html(page("Not found","Track route unavailable"),404)
-                return self.send_html(academy.spring_page(page,session))
+                try:return self.send_html(academy.spring_page(page,session,urlparse(self.path).path))
+                except KeyError:return self.send_html(page("Not found","Track route unavailable"),404)
             u=urlparse(self.path)
             try:
                 if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms,translations))
@@ -628,9 +628,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                     self.send_response(303);self.send_header("Location","/");self.send_header("Set-Cookie",academy.cookie(new));self.end_headers();return
                 if ctx is None:return self.send_html(page("Forbidden","Select a profile"),403)
                 store,learning,token,session=ctx
-                if session is not None and session.track!="ocp-java25":return self.send_html(page("Forbidden","Draft track is read-only"),403)
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
+                if session is not None and session.track=="spring-professional":return self.redirect(academy.spring_post(session,self.path,f))
                 if self.path=="/pair-source":
                     source=pairs[f["pair"][0]]["source"]
                     active=next((a["id"] for a in store.history() if a["form"]==0 and a["finished"] is None and len(a["questions"])==1
