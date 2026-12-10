@@ -5108,6 +5108,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-041",
+      "module": "S02",
+      "topic": "SimpleJpaRepository base implementation",
+      "prompt": {
+        "en": "A repository extends JpaRepository<Order,Long> and uses the standard Spring Data JPA configuration, without a custom repository base class. Which implementation normally supplies inherited save and findById behavior?",
+        "ru": "Repository наследует JpaRepository<Order,Long> и использует стандартную конфигурацию Spring Data JPA без custom repository base class. Какая реализация обычно предоставляет унаследованные save и findById?"
+      },
+      "options": {
+        "en": [
+          "The controller class",
+          "SimpleJpaRepository",
+          "A generated SQL class from javac",
+          "The Order entity itself"
+        ],
+        "ru": [
+          "Класс controller",
+          "SimpleJpaRepository",
+          "SQL-класс, созданный javac",
+          "Сама entity Order"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SimpleJpaRepository is the standard JPA repository base implementation; the repository proxy dispatches inherited CRUD operations to the base implementation.",
+          "reasoning": "Under the stated default configuration, the repository factory creates a proxy and composes its base behavior. EntityManager operations are performed by the repository implementation, not by the entity or compiler.",
+          "example": "Inspect repository factory configuration before assuming the base implementation in a customized project.",
+          "options": [
+            "The controller is a caller, not the base implementation.",
+            "Correct: standard JPA base implementation.",
+            "javac does not generate repository SQL classes.",
+            "The entity represents persistent state, not repository implementation."
+          ],
+          "transfer": "Can a configured custom repository base class change this answer? Yes; the question explicitly assumes the default configuration."
+        },
+        "ru": {
+          "rule": "SimpleJpaRepository — стандартная базовая реализация JPA repository; repository proxy делегирует унаследованные CRUD-операции базовой реализации.",
+          "reasoning": "При указанной стандартной конфигурации repository factory создаёт proxy и формирует его базовое поведение. EntityManager operations выполняет repository implementation, не entity и не компилятор.",
+          "example": "Проверьте конфигурацию repository factory перед предположением о базовой реализации в кастомизированном проекте.",
+          "options": [
+            "Controller — caller, не базовая реализация.",
+            "Верно: стандартная базовая реализация JPA.",
+            "javac не генерирует SQL-классы repository.",
+            "Entity представляет persistent state, не реализацию repository."
+          ],
+          "transfer": "Может ли configured custom repository base class изменить ответ? Да; вопрос явно предполагает стандартную конфигурацию."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/api/org/springframework/data/jpa/repository/support/SimpleJpaRepository.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C020"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-042",
+      "module": "S02",
+      "topic": "Derived query method design",
+      "prompt": {
+        "en": "An application needs an ordinary repository query for active products in one category. The predicate is stable, simple and expressible using mapped attributes. Which approach is most direct before introducing more complex query infrastructure?",
+        "ru": "Приложению нужен обычный repository query для активных товаров одной категории. Предикат стабилен, прост и выражается через mapped attributes. Какой подход наиболее прямой до внедрения сложной query infrastructure?"
+      },
+      "options": {
+        "en": [
+          "Create a separate persistence unit per category",
+          "Fetch all rows and filter in the controller",
+          "Declare a derived method such as findByCategoryIdAndActiveTrue, assuming these property paths are valid",
+          "Use native SQL for every query because derived queries cannot filter boolean attributes"
+        ],
+        "ru": [
+          "Создать отдельный persistence unit для каждой категории",
+          "Загрузить все строки и фильтровать в controller",
+          "Объявить derived method, например findByCategoryIdAndActiveTrue при допустимых путях свойств",
+          "Использовать native SQL для каждого запроса, поскольку derived queries не фильтруют boolean-атрибуты"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Derived queries are suitable for short, readable, stable predicates expressible using the supported method-name grammar and entity properties.",
+          "reasoning": "The method name expresses category equality and the active flag. Spring Data parses the property paths and predicate keywords; the actual query is executed through the repository infrastructure. For complex dynamic conditions, a specification or explicit query may be easier to maintain.",
+          "example": "Test derived query property paths at context startup and verify results with representative fixtures.",
+          "options": [
+            "Unnecessary persistence configuration.",
+            "Overfetching shifts filtering outside the database.",
+            "Correct: a readable derived predicate fits the stated requirement.",
+            "Boolean True is a supported derived-query keyword."
+          ],
+          "transfer": "If five optional filters create dozens of combinations, must every combination have a derived method? No; consider composable specifications or an explicit dynamic query."
+        },
+        "ru": {
+          "rule": "Derived queries подходят для коротких, читаемых, стабильных предикатов, выражаемых поддерживаемой грамматикой имени метода и свойствами entity.",
+          "reasoning": "Имя метода выражает равенство category и флаг active. Spring Data разбирает пути свойств и ключевые слова предиката; запрос выполняется repository infrastructure. Для сложных динамических условий удобнее specification или явный запрос.",
+          "example": "Проверьте пути свойств derived query при запуске context и результаты на репрезентативных fixtures.",
+          "options": [
+            "Избыточная persistence configuration.",
+            "Overfetching переносит фильтрацию за пределы БД.",
+            "Верно: читаемый derived predicate соответствует требованию.",
+            "Boolean True — поддерживаемое ключевое слово derived query."
+          ],
+          "transfer": "Если пять необязательных фильтров создают десятки комбинаций, нужен ли derived method для каждой? Нет; рассмотрите композицию specifications либо явный dynamic query."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#jpa.query-methods.query-creation",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C022"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-029",
+      "module": "S01",
+      "topic": "Redis TTL versus freshness guarantee",
+      "prompt": {
+        "en": "A Redis-backed Spring cache uses a fixed 60-second TTL from entry creation, with no TTL refresh on reads. A database update occurs 10 seconds after an entry is cached, and no invalidation or replacement occurs. What does the TTL guarantee under normal expiration behavior?",
+        "ru": "Redis-backed Spring cache использует фиксированный TTL 60 секунд от создания записи без обновления TTL при чтении. Обновление БД происходит через 10 секунд после кеширования, invalidation или замены нет. Что гарантирует TTL при обычном expiration behavior?"
+      },
+      "options": {
+        "en": [
+          "The cache automatically detects the database update at commit",
+          "Every subsequent read returns the current database value",
+          "The entry is refreshed by the database exactly at expiration",
+          "The entry ceases to be eligible after its expiration deadline; reads before then may still be stale"
+        ],
+        "ru": [
+          "Кеш автоматически обнаруживает обновление БД при commit",
+          "Каждое последующее чтение возвращает текущее значение БД",
+          "Запись обновляется из БД точно в момент expiration",
+          "Запись перестаёт быть доступной после deadline expiration; чтения до него могут быть устаревшими"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "TTL controls expiration eligibility, not automatic synchronization with the database or proactive refresh.",
+          "reasoning": "The old value can be served for approximately 50 more seconds after the database update under these assumptions. Once expired, it cannot be returned as a valid hit, but a subsequent cache miss must still be handled by the application. TTL alone does not enforce strict read-after-write consistency.",
+          "example": "Test a cache entry with a short controlled TTL and a database change before expiration; measure stale reads and the first miss.",
+          "options": [
+            "TTL is not a commit listener.",
+            "A stale hit is possible before expiration.",
+            "Expiration does not itself load the database.",
+            "Correct: expiration bounds eligibility, not immediate freshness."
+          ],
+          "transfer": "Does an explicit eviction after a successful database commit improve freshness? Yes, but failure handling and concurrent cache fills still need qualification."
+        },
+        "ru": {
+          "rule": "TTL управляет сроком доступности записи, а не автоматической синхронизацией с БД или proactive refresh.",
+          "reasoning": "При этих условиях старое значение может возвращаться ещё примерно 50 секунд после обновления БД. После expiration оно не может возвращаться как действующий hit, но последующий miss обрабатывает приложение. Один TTL не обеспечивает строгую read-after-write consistency.",
+          "example": "Проверьте запись с коротким контролируемым TTL и изменением БД до expiration; измерьте stale reads и первый miss.",
+          "options": [
+            "TTL не является commit listener.",
+            "До expiration возможен stale hit.",
+            "Expiration сам не загружает БД.",
+            "Верно: expiration ограничивает доступность, не мгновенную свежесть."
+          ],
+          "transfer": "Улучшает ли явная eviction после успешного commit БД свежесть? Да, но обработка отказов и конкурентные cache fills всё ещё требуют квалификации."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/redis/docs/2.7.18/reference/html/#redis:cache",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C015"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
