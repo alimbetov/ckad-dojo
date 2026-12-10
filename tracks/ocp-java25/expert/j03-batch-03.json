@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-010": {
+      "en": {
+        "theory": "A variable-arity formal parameter int... has type int[]. Method signatures use parameter types, so f(int...) and f(int[]) cannot be declared together in one class.",
+        "rule": "Varargs has an array parameter type",
+        "reasoning": "Both declarations have signature f(int[]). The compiler rejects the duplicate before the invocation f(1) can be resolved.",
+        "distractors": {
+          "A": "Correct: duplicate signature.",
+          "B": "Varargs is represented by an array parameter type.",
+          "C": "No array access executes.",
+          "D": "No runtime invocation occurs."
+        },
+        "example": "```java\nclass A { void f(int... x){System.out.print(x.length);} }\nnew A().f(1,2); // 2\n```",
+        "transfer": {
+          "question": "Delete only the varargs declaration. Does new A().f(1) compile?",
+          "answer": "No: the remaining fixed-arity method expects int[], not int."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1"
+      },
+      "ru": {
+        "theory": "Формальный параметр переменной арности int... имеет тип int[]. Сигнатуры используют типы параметров, поэтому f(int...) и f(int[]) нельзя объявить вместе в одном классе.",
+        "rule": "Varargs имеет тип параметра-массива",
+        "reasoning": "Оба объявления имеют сигнатуру f(int[]). Компилятор отклоняет повтор до разрешения вызова f(1).",
+        "distractors": {
+          "A": "Верно: повтор сигнатуры.",
+          "B": "Varargs представлен типом параметра-массива.",
+          "C": "Доступ к массиву не выполняется.",
+          "D": "Runtime-вызова нет."
+        },
+        "example": "```java\nclass A { void f(int... x){System.out.print(x.length);} }\nnew A().f(1,2); // 2\n```",
+        "transfer": {
+          "question": "Удалите только varargs-объявление. Компилируется ли new A().f(1)?",
+          "answer": "Нет: оставшийся метод фиксированной арности ожидает int[], не int."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1"
+      }
+    },
+    "OCP25-J03-011": {
+      "en": {
+        "theory": "An anonymous inner class can capture an effectively final method parameter and access its enclosing instance through QualifiedThis. These are distinct bindings.",
+        "rule": "Captured parameter and live enclosing field",
+        "reasoning": "x belongs to the anonymous object and equals 2. Unqualified n resolves to captured parameter 3. Test.this.n reads the current outer field 7, not its original 4. The sum is 12.",
+        "distractors": {
+          "A": "Uses the original outer field value 4.",
+          "B": "Omits part of the expression or confuses shadowing.",
+          "C": "Correct: 2+3+7=12.",
+          "D": "Effectively final parameter capture is legal."
+        },
+        "example": "```java\nclass Outer { int n=4; java.util.function.IntSupplier make(int n){return new java.util.function.IntSupplier(){public int getAsInt(){return n+Outer.this.n;}};} }\nvar o=new Outer(); var f=o.make(3);o.n=7;System.out.print(f.getAsInt()); // 10\n```",
+        "transfer": {
+          "question": "In the original, remove t.n=7. What prints?",
+          "answer": "9: 2+3+4."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+      },
+      "ru": {
+        "theory": "Anonymous inner class может захватить effectively final параметр метода и обратиться к внешнему экземпляру через QualifiedThis. Это разные привязки.",
+        "rule": "Захваченный параметр и актуальное поле внешнего объекта",
+        "reasoning": "x принадлежит анонимному объекту и равен 2. Неквалифицированный n разрешается в захваченный параметр 3. Test.this.n читает актуальное внешнее поле 7, не исходное 4. Сумма 12.",
+        "distractors": {
+          "A": "Использует исходное внешнее поле 4.",
+          "B": "Пропускает часть выражения или путает shadowing.",
+          "C": "Верно: 2+3+7=12.",
+          "D": "Захват effectively final параметра допустим."
+        },
+        "example": "```java\nclass Outer { int n=4; java.util.function.IntSupplier make(int n){return new java.util.function.IntSupplier(){public int getAsInt(){return n+Outer.this.n;}};} }\nvar o=new Outer(); var f=o.make(3);o.n=7;System.out.print(f.getAsInt()); // 10\n```",
+        "transfer": {
+          "question": "В исходнике удалите t.n=7. Что выводится?",
+          "answer": "9: 2+3+4."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+      }
+    },
+    "OCP25-J03-012": {
+      "en": {
+        "theory": "Java passes argument values by value. A reference argument copies the reference, not the object. Reassigning a parameter cannot reassign the caller's variable.",
+        "rule": "Pass-by-value reference and object mutation",
+        "reasoning": "Both b variables initially reference the same builder A. append mutates that object to AB. Reassigning the parameter to C creates a different object and affects only the parameter. Caller prints AB.",
+        "distractors": {
+          "A": "Correct: the original builder was mutated.",
+          "B": "Parameter assignment does not change the caller variable.",
+          "C": "Correct: the reference value is copied.",
+          "D": "The builder is shared, not privately copied.",
+          "E": "C is reachable via the reassigned parameter, not the caller variable."
+        },
+        "example": "```java\nclass A { void f(StringBuilder b){b=new StringBuilder(\"C\");b.append(\"D\");} }\nvar b=new StringBuilder(\"A\");new A().f(b);System.out.print(b); // A\n```",
+        "transfer": {
+          "question": "Move b=new StringBuilder(\"C\") before append(\"B\") in the original. What prints?",
+          "answer": "A: append now mutates the new local builder CB, leaving the caller's object unchanged."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2"
+      },
+      "ru": {
+        "theory": "Java передаёт значения аргументов по значению. Ссылочный аргумент копирует ссылку, не объект. Переприсваивание параметра не меняет переменную caller.",
+        "rule": "Передача ссылки по значению и мутация объекта",
+        "reasoning": "Обе b сначала ссылаются на один builder A. Append изменяет объект до AB. Переприсваивание параметра на C создаёт другой объект и меняет только параметр. Caller печатает AB.",
+        "distractors": {
+          "A": "Верно: исходный builder изменён.",
+          "B": "Присваивание параметра не меняет переменную caller.",
+          "C": "Верно: копируется значение ссылки.",
+          "D": "Builder общий, не отдельная копия.",
+          "E": "C доступен через переназначенный параметр, не переменную caller."
+        },
+        "example": "```java\nclass A { void f(StringBuilder b){b=new StringBuilder(\"C\");b.append(\"D\");} }\nvar b=new StringBuilder(\"A\");new A().f(b);System.out.print(b); // A\n```",
+        "transfer": {
+          "question": "Перенесите b=new StringBuilder(\"C\") перед append(\"B\") в исходнике. Что выводится?",
+          "answer": "A: append изменяет новый локальный builder CB, оставляя объект caller неизменным."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2"
+      }
+    }
+  }
+}
