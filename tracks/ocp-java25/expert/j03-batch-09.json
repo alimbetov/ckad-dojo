@@ -1,0 +1,548 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-061": {
+      "en": {
+        "theory": "Records prohibit extra instance fields, not static fields. Static state belongs to the class.",
+        "rule": "Static fields in records",
+        "reasoning": "R.y is 1; x() returns 2. Both operands are int, so addition gives 3.",
+        "distractors": {
+          "A": "Omits y.",
+          "B": "Static fields are permitted.",
+          "C": "Correct: 1+2.",
+          "D": "Omits x."
+        },
+        "example": "```java\nrecord R(int x){static int y=4;}\nSystem.out.print(R.y+new R(2).x()); // 6\n```",
+        "transfer": {
+          "question": "Change static int y=1 to int y=1. Does it compile?",
+          "answer": "No: an extra instance field is prohibited."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.2"
+      },
+      "ru": {
+        "theory": "Record запрещает дополнительные поля экземпляра, но не static-поля. Static-состояние принадлежит классу.",
+        "rule": "Static-поля record",
+        "reasoning": "R.y равно 1; x() возвращает 2. Оба операнда int, сумма 3.",
+        "distractors": {
+          "A": "Пропущено y.",
+          "B": "Static-поля допустимы.",
+          "C": "Верно: 1+2.",
+          "D": "Пропущено x."
+        },
+        "example": "```java\nrecord R(int x){static int y=4;}\nSystem.out.print(R.y+new R(2).x()); // 6\n```",
+        "transfer": {
+          "question": "Замените static int y=1 на int y=1. Компилируется ли?",
+          "answer": "Нет: дополнительное поле экземпляра запрещено."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.2"
+      }
+    },
+    "OCP25-J03-062": {
+      "en": {
+        "theory": "An explicit accessor must satisfy the record accessor signature requirements. Reading x refers to the field; invoking x() calls the method.",
+        "rule": "Explicit accessor versus stored component",
+        "reasoning": "The field is 3. The custom public accessor returns x*2=6; it does not mutate x or invoke itself.",
+        "distractors": {
+          "A": "Assumes implicit accessor behavior.",
+          "B": "The explicit public accessor is valid.",
+          "C": "A field read is not recursive invocation.",
+          "D": "Correct: 6."
+        },
+        "example": "```java\nrecord R(int x){public int x(){return this.x+1;}}\nSystem.out.print(new R(3).x()); // 4\n```",
+        "transfer": {
+          "question": "Replace return x*2 with return x()*2. What happens?",
+          "answer": "Recursive invocation eventually throws StackOverflowError."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      },
+      "ru": {
+        "theory": "Явный accessor должен соблюдать требования сигнатуры. Чтение x обращается к полю; x() вызывает метод.",
+        "rule": "Явный accessor и сохранённый компонент",
+        "reasoning": "Поле равно 3. Явный public accessor возвращает x*2=6, не меняя поле и не вызывая себя.",
+        "distractors": {
+          "A": "Предполагает поведение неявного accessor.",
+          "B": "Явный public accessor допустим.",
+          "C": "Чтение поля не является рекурсией.",
+          "D": "Верно: 6."
+        },
+        "example": "```java\nrecord R(int x){public int x(){return this.x+1;}}\nSystem.out.print(new R(3).x()); // 4\n```",
+        "transfer": {
+          "question": "Замените return x*2 на return x()*2. Что произойдёт?",
+          "answer": "Рекурсивный вызов в итоге вызывает StackOverflowError."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      }
+    },
+    "OCP25-J03-063": {
+      "en": {
+        "theory": "A record component accessor must be public even if the record class itself has narrower accessibility.",
+        "rule": "Accessor visibility",
+        "reasoning": "The explicit x() has package access. That violates the accessor declaration requirements whether or not it is called.",
+        "distractors": {
+          "A": "Correct: invalid accessor visibility.",
+          "B": "No valid execution occurs.",
+          "C": "The original main has no print.",
+          "D": "The error is at compilation, not linkage."
+        },
+        "example": "```java\nrecord R(int x){public int x(){return x;}}\nnew R(1);\n```",
+        "transfer": {
+          "question": "Add public to the original accessor. What happens?",
+          "answer": "Compilation succeeds; main completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      },
+      "ru": {
+        "theory": "Accessor компонента должен быть public, даже если сам record имеет более узкую доступность.",
+        "rule": "Видимость accessor",
+        "reasoning": "Явный x() имеет package access. Это нарушает требования к объявлению независимо от факта вызова.",
+        "distractors": {
+          "A": "Верно: неверная видимость accessor.",
+          "B": "Допустимого выполнения нет.",
+          "C": "В исходном main нет print.",
+          "D": "Ошибка компиляции, не linkage."
+        },
+        "example": "```java\nrecord R(int x){public int x(){return x;}}\nnew R(1);\n```",
+        "transfer": {
+          "question": "Добавьте public к исходному accessor. Что произойдёт?",
+          "answer": "Компиляция успешна; main завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      }
+    },
+    "OCP25-J03-064": {
+      "en": {
+        "theory": "Every record class directly extends java.lang.Record and is implicitly final. A non-null instance is therefore an instance of Record.",
+        "rule": "Record superclass",
+        "reasoning": "new R(1) creates a non-null R. The reference type test succeeds and prints true.",
+        "distractors": {
+          "A": "Correct: R extends Record.",
+          "B": "Denies the superclass relationship.",
+          "C": "The type test is legal.",
+          "D": "instanceof is not a failing cast."
+        },
+        "example": "```java\nrecord R(int x){}\nObject o=new R(1);System.out.print(o instanceof Record); // true\n```",
+        "transfer": {
+          "question": "Replace new R(1) with (R)null. What prints?",
+          "answer": "false: instanceof does not match null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      },
+      "ru": {
+        "theory": "Каждый record непосредственно наследует java.lang.Record и неявно final. Ненулевой экземпляр является экземпляром Record.",
+        "rule": "Суперкласс record",
+        "reasoning": "new R(1) создаёт ненулевой R. Проверка ссылочного типа успешна, вывод true.",
+        "distractors": {
+          "A": "Верно: R наследует Record.",
+          "B": "Отрицает наследование.",
+          "C": "Проверка типа допустима.",
+          "D": "instanceof не является неудачным cast."
+        },
+        "example": "```java\nrecord R(int x){}\nObject o=new R(1);System.out.print(o instanceof Record); // true\n```",
+        "transfer": {
+          "question": "Замените new R(1) на (R)null. Что выводится?",
+          "answer": "false: instanceof не совпадает с null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      }
+    },
+    "OCP25-J03-065": {
+      "en": {
+        "theory": "ordinal is zero-based in declaration order. The generated values() returns all declared constants in that order.",
+        "rule": "Enum ordinal and values",
+        "reasoning": "B is at index 1; the array contains A,B,C, so its length is 3.",
+        "distractors": {
+          "A": "Both methods are available.",
+          "B": "Correct: 1:3.",
+          "C": "Uses one-based ordinals.",
+          "D": "Omits a constant."
+        },
+        "example": "```java\nenum E{X,Y}\nSystem.out.print(E.Y.ordinal()); // 1\n```",
+        "transfer": {
+          "question": "Insert Z before A in the original enum. What prints?",
+          "answer": "2:4; ordinal is not a stable persistent identifier."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3"
+      },
+      "ru": {
+        "theory": "ordinal начинается с нуля в порядке объявления. Сгенерированный values() возвращает все константы в этом порядке.",
+        "rule": "Enum ordinal и values",
+        "reasoning": "B находится на позиции 1; массив содержит A,B,C, его длина 3.",
+        "distractors": {
+          "A": "Оба метода доступны.",
+          "B": "Верно: 1:3.",
+          "C": "Использует ordinal с единицы.",
+          "D": "Пропущена константа."
+        },
+        "example": "```java\nenum E{X,Y}\nSystem.out.print(E.Y.ordinal()); // 1\n```",
+        "transfer": {
+          "question": "Вставьте Z перед A в исходном enum. Что выводится?",
+          "answer": "2:4; ordinal не является стабильным идентификатором хранения."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3"
+      }
+    },
+    "OCP25-J03-066": {
+      "en": {
+        "theory": "The generated valueOf(String) resolves the exact declared name, not a case-insensitive spelling or toString result.",
+        "rule": "Enum valueOf exact name",
+        "reasoning": "There is no constant named a. valueOf throws IllegalArgumentException while evaluating the print argument.",
+        "distractors": {
+          "A": "No constant is created dynamically.",
+          "B": "Null input would cause NPE, but a is non-null.",
+          "C": "Correct: exact name lookup fails.",
+          "D": "Lookup is case-sensitive."
+        },
+        "example": "```java\nenum E{A,B}\nSystem.out.print(E.valueOf(\"A\")==E.A); // true\n```",
+        "transfer": {
+          "question": "Replace \"a\" with null. Which exception occurs?",
+          "answer": "NullPointerException: the name argument is null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3"
+      },
+      "ru": {
+        "theory": "Сгенерированный valueOf(String) ищет точное объявленное имя, не игнорирует регистр и не использует результат toString.",
+        "rule": "Точное имя в enum valueOf",
+        "reasoning": "Константы a нет. valueOf вызывает IllegalArgumentException при вычислении аргумента print.",
+        "distractors": {
+          "A": "Константа динамически не создаётся.",
+          "B": "Null вызвал бы NPE, но a не null.",
+          "C": "Верно: поиск точного имени неуспешен.",
+          "D": "Поиск регистрозависимый."
+        },
+        "example": "```java\nenum E{A,B}\nSystem.out.print(E.valueOf(\"A\")==E.A); // true\n```",
+        "transfer": {
+          "question": "Замените \"a\" на null. Какое исключение возникает?",
+          "answer": "NullPointerException: аргумент имени равен null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3"
+      }
+    },
+    "OCP25-J03-067": {
+      "en": {
+        "theory": "Each enum constant invokes a constructor with its own argument list during class initialization. Instance fields belong to each constant.",
+        "rule": "Enum constructor arguments",
+        "reasoning": "A stores 1; B stores 2. E.B.n reads B's initialized final field.",
+        "distractors": {
+          "A": "Reads A's value.",
+          "B": "Ignores constructor assignment.",
+          "C": "Enum constructors may take parameters.",
+          "D": "Correct: B stores 2."
+        },
+        "example": "```java\nenum E{A(4),B(7);final int n;E(int n){this.n=n;}}\nSystem.out.print(E.A.n+E.B.n); // 11\n```",
+        "transfer": {
+          "question": "Change B(2) to B(9). What prints?",
+          "answer": "9: the constant B uses its own constructor argument."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2"
+      },
+      "ru": {
+        "theory": "Каждая enum-константа вызывает конструктор со своими аргументами при инициализации класса. Поля экземпляра принадлежат каждой константе.",
+        "rule": "Аргументы enum constructor",
+        "reasoning": "A сохраняет 1; B — 2. E.B.n читает инициализированное final-поле B.",
+        "distractors": {
+          "A": "Читает значение A.",
+          "B": "Игнорирует присваивание конструктора.",
+          "C": "Enum constructor может иметь параметры.",
+          "D": "Верно: B хранит 2."
+        },
+        "example": "```java\nenum E{A(4),B(7);final int n;E(int n){this.n=n;}}\nSystem.out.print(E.A.n+E.B.n); // 11\n```",
+        "transfer": {
+          "question": "Замените B(2) на B(9). Что выводится?",
+          "answer": "9: константа B использует собственный аргумент конструктора."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2"
+      }
+    },
+    "OCP25-J03-068": {
+      "en": {
+        "theory": "Enum constructors cannot be public or protected. Without an access modifier the enum constructor is private.",
+        "rule": "Enum constructor accessibility",
+        "reasoning": "public E() violates the declaration rule. The enum is rejected before main runs.",
+        "distractors": {
+          "A": "No execution of invalid source.",
+          "B": "No execution of invalid source.",
+          "C": "The restriction is checked at compile time.",
+          "D": "Correct: public enum constructor is illegal."
+        },
+        "example": "```java\nenum E{A;private E(){}}\nSystem.out.print(E.A); // A\n```",
+        "transfer": {
+          "question": "Remove public from the original constructor. What prints?",
+          "answer": "A: the constructor is implicitly private."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2"
+      },
+      "ru": {
+        "theory": "Enum constructor не может быть public или protected. Без модификатора доступа он private.",
+        "rule": "Доступность enum constructor",
+        "reasoning": "public E() нарушает правило объявления. Enum отклоняется до выполнения main.",
+        "distractors": {
+          "A": "Недопустимый исходник не выполняется.",
+          "B": "Недопустимый исходник не выполняется.",
+          "C": "Ограничение проверяется при компиляции.",
+          "D": "Верно: public enum constructor запрещён."
+        },
+        "example": "```java\nenum E{A;private E(){}}\nSystem.out.print(E.A); // A\n```",
+        "transfer": {
+          "question": "Удалите public из исходного конструктора. Что выводится?",
+          "answer": "A: конструктор неявно private."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.2"
+      }
+    },
+    "OCP25-J03-069": {
+      "en": {
+        "theory": "The values() result is an array of enum constants in declaration order. Mutating a returned array does not change the constants or later values() results.",
+        "rule": "values array is not enum state",
+        "reasoning": "v[0]=E.B modifies only v. The next values()[0] is E.A, printed as A.",
+        "distractors": {
+          "A": "Correct: a fresh result preserves declaration order.",
+          "B": "Assumes a shared mutable array.",
+          "C": "The array and assigned constant are non-null.",
+          "D": "Array element assignment is legal."
+        },
+        "example": "```java\nenum E{A,B}\nE[] v=E.values();v[0]=null;System.out.print(E.values()[0]); // A\n```",
+        "transfer": {
+          "question": "Replace the final expression E.values()[0] with v[0]. What prints?",
+          "answer": "B: the local array has been modified."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3"
+      },
+      "ru": {
+        "theory": "Результат values() — массив enum-констант в порядке объявления. Изменение возвращённого массива не меняет константы или последующие результаты values().",
+        "rule": "Массив values не является состоянием enum",
+        "reasoning": "v[0]=E.B меняет только v. Следующий values()[0] равен E.A, вывод A.",
+        "distractors": {
+          "A": "Верно: новый результат сохраняет порядок объявления.",
+          "B": "Предполагает общий изменяемый массив.",
+          "C": "Массив и присвоенная константа не null.",
+          "D": "Присваивание элемента массива допустимо."
+        },
+        "example": "```java\nenum E{A,B}\nE[] v=E.values();v[0]=null;System.out.print(E.values()[0]); // A\n```",
+        "transfer": {
+          "question": "Замените итоговое выражение E.values()[0] на v[0]. Что выводится?",
+          "answer": "B: локальный массив был изменён."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.3"
+      }
+    },
+    "OCP25-J03-070": {
+      "en": {
+        "theory": "An enum constant body can override an instance method of the enum. Dispatch chooses the implementation of the actual receiver.",
+        "rule": "Constant-specific virtual dispatch",
+        "reasoning": "A has its own f returning 2; B uses E.f returning 1. Concatenation yields 2:1.",
+        "distractors": {
+          "A": "Constant-specific bodies are legal.",
+          "B": "Correct: distinct dispatch results.",
+          "C": "Ignores A's override.",
+          "D": "Incorrectly applies A's override to B."
+        },
+        "example": "```java\nenum E{A{int f(){return 9;}},B;int f(){return 1;}}\nE e=E.A;System.out.print(e.f()); // 9\n```",
+        "transfer": {
+          "question": "Remove A's constant-specific body. What prints?",
+          "answer": "1:1; both constants use E.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1"
+      },
+      "ru": {
+        "theory": "Тело enum-константы может переопределить метод экземпляра enum. Dispatch выбирает реализацию фактического receiver.",
+        "rule": "Virtual dispatch для отдельной enum-константы",
+        "reasoning": "A имеет собственный f с результатом 2; B использует E.f с результатом 1. Конкатенация даёт 2:1.",
+        "distractors": {
+          "A": "Тела отдельных констант допустимы.",
+          "B": "Верно: разные результаты dispatch.",
+          "C": "Игнорирует override A.",
+          "D": "Ошибочно переносит override A на B."
+        },
+        "example": "```java\nenum E{A{int f(){return 9;}},B;int f(){return 1;}}\nE e=E.A;System.out.print(e.f()); // 9\n```",
+        "transfer": {
+          "question": "Удалите тело отдельной константы A. Что выводится?",
+          "answer": "1:1; обе константы используют E.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1"
+      }
+    },
+    "OCP25-J03-071": {
+      "en": {
+        "theory": "Java 25 permits a constructor prologue before explicit super, subject to early construction restrictions. Parameters and locals are available.",
+        "rule": "Flexible constructor local computation",
+        "reasoning": "n=3; k=n*2=6. super(k) passes 6 to A, which prints it.",
+        "distractors": {
+          "A": "Applies the standard Java 21 rule, not Java 25.",
+          "B": "No default argument is passed.",
+          "C": "Correct: computed argument 6.",
+          "D": "Ignores multiplication."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{B(int n){int k=n+2;super(k);}}\nnew B(3); // 5 on Java 25\n```",
+        "transfer": {
+          "question": "Change super(k) to super(n). What prints?",
+          "answer": "3: the actual argument is n, not k."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Java 25 разрешает prologue до явного super с ограничениями early construction. Параметры и локальные переменные доступны.",
+        "rule": "Локальное вычисление в flexible constructor",
+        "reasoning": "n=3; k=n*2=6. super(k) передаёт 6 в A, который её печатает.",
+        "distractors": {
+          "A": "Применяет правило standard Java 21, не Java 25.",
+          "B": "Default-аргумент не передаётся.",
+          "C": "Верно: вычисленный аргумент 6.",
+          "D": "Игнорирует умножение."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{B(int n){int k=n+2;super(k);}}\nnew B(3); // 5 on Java 25\n```",
+        "transfer": {
+          "question": "Замените super(k) на super(n). Что выводится?",
+          "answer": "3: фактический аргумент n, не k."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-072": {
+      "en": {
+        "theory": "A Java 25 constructor prologue can throw before explicit super. Abrupt completion by throwing does not require reaching the invocation.",
+        "rule": "Validation before superclass invocation",
+        "reasoning": "n=-1 satisfies n<0. The throw occurs before A() executes; no output is produced.",
+        "distractors": {
+          "A": "Assumes A runs before validation.",
+          "B": "Uses obsolete standard Java 21 placement rules.",
+          "C": "Correct: exception precedes output.",
+          "D": "Ignores the throw."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"A\");}} class B extends A{B(int n){if(n==0)throw new IllegalArgumentException();super();}}\nnew B(1); // A on Java 25\n```",
+        "transfer": {
+          "question": "Use new B(0) in the original. What prints?",
+          "answer": "A: the negative-value guard is false and superclass construction proceeds."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Prologue конструктора Java 25 может выбросить исключение до явного super. Завершение через throw не требует достижения вызова.",
+        "rule": "Валидация до вызова суперкласса",
+        "reasoning": "n=-1 удовлетворяет n<0. Throw происходит до A(); вывода нет.",
+        "distractors": {
+          "A": "Предполагает A до валидации.",
+          "B": "Использует устаревшее правило standard Java 21.",
+          "C": "Верно: исключение до вывода.",
+          "D": "Игнорирует throw."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"A\");}} class B extends A{B(int n){if(n==0)throw new IllegalArgumentException();super();}}\nnew B(1); // A on Java 25\n```",
+        "transfer": {
+          "question": "Используйте new B(0) в исходнике. Что выводится?",
+          "answer": "A: проверка отрицательного значения ложна, создание суперкласса продолжается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J03-073": {
+      "en": {
+        "theory": "With explicit super, permitted prologue statements execute first, superclass construction follows, and the epilogue executes after return.",
+        "rule": "Prologue and epilogue ordering",
+        "reasoning": "The prologue prints B, super prints A, the epilogue prints C: BAC.",
+        "distractors": {
+          "A": "Assumes all subclass statements follow super.",
+          "B": "Moves super after epilogue.",
+          "C": "Static output needs no current receiver and is legal.",
+          "D": "Correct: BAC."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"A\");}} class B extends A{B(){System.out.print(\"P\");super();}}\nnew B(); // PA on Java 25\n```",
+        "transfer": {
+          "question": "Delete explicit super() from the original. What prints?",
+          "answer": "ABC: implicit super precedes the entire epilogue."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "При явном super сначала выполняются допустимые statements prologue, затем создание суперкласса, затем epilogue.",
+        "rule": "Порядок prologue и epilogue",
+        "reasoning": "Prologue печатает B, super — A, epilogue — C: BAC.",
+        "distractors": {
+          "A": "Предполагает все statements подкласса после super.",
+          "B": "Переносит super после epilogue.",
+          "C": "Static output не требует текущего receiver и допустим.",
+          "D": "Верно: BAC."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"A\");}} class B extends A{B(){System.out.print(\"P\");super();}}\nnew B(); // PA on Java 25\n```",
+        "transfer": {
+          "question": "Удалите явный super() из исходника. Что выводится?",
+          "answer": "ABC: неявный super предшествует всему epilogue."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J03-074": {
+      "en": {
+        "theory": "Without an explicit constructor invocation, an ordinary subclass constructor has an empty prologue and an implicit super() before its statements.",
+        "rule": "Implicit super remains first",
+        "reasoning": "B() implicitly invokes A(), which prints A; its own body then prints B.",
+        "distractors": {
+          "A": "Correct: AB.",
+          "B": "Implicit super does not move after B's statement.",
+          "C": "Superclass construction is not omitted.",
+          "D": "The implicit invocation is legal."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"A\");}} class B extends A{B(){System.out.print(\"B\");}}\nnew B(); // AB\n```",
+        "transfer": {
+          "question": "Insert explicit super() after print(\"B\") in B. What prints on Java 25?",
+          "answer": "BA: the print is now in a permitted prologue."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Без явного constructor invocation конструктор обычного подкласса имеет пустой prologue и неявный super() до своих statements.",
+        "rule": "Неявный super остаётся первым",
+        "reasoning": "B() неявно вызывает A(), который печатает A; затем тело B печатает B.",
+        "distractors": {
+          "A": "Верно: AB.",
+          "B": "Неявный super не переносится после statement B.",
+          "C": "Создание суперкласса не пропускается.",
+          "D": "Неявный вызов допустим."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"A\");}} class B extends A{B(){System.out.print(\"B\");}}\nnew B(); // AB\n```",
+        "transfer": {
+          "question": "Вставьте явный super() после print(\"B\") в B. Что выводится на Java 25?",
+          "answer": "BA: print теперь находится в допустимом prologue."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-075": {
+      "en": {
+        "theory": "Java 25 allows simple assignment to an eligible own instance field without a declaration initializer in early construction context. Virtual dispatch still uses the runtime class.",
+        "rule": "Early write observed by superclass virtual call",
+        "reasoning": "x starts with default 0, then B's prologue assigns 7. A() calls f(), dispatching to B.f which reads 7. No declaration initializer overwrites x.",
+        "distractors": {
+          "A": "Correct: standard Java 25 permits the eligible write.",
+          "B": "Correct: B.f observes 7.",
+          "C": "Standard Java 21 disallows this prologue.",
+          "D": "There is no declaration initializer.",
+          "E": "Inherited fields are not eligible for this early-write exception."
+        },
+        "example": "```java\nclass A{A(){f();}void f(){}} class B extends A{int x;B(){x=8;super();}void f(){System.out.print(x);}}\nnew B(); // 8 on Java 25\n```",
+        "transfer": {
+          "question": "Move x=7 after super(). What prints?",
+          "answer": "0: A's virtual call occurs before the later write."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Java 25 разрешает простое присваивание допустимому собственному полю без declaration initializer в early construction context. Virtual dispatch по-прежнему использует runtime-класс.",
+        "rule": "Ранняя запись видна виртуальному вызову суперкласса",
+        "reasoning": "x начинается с default 0, затем prologue B присваивает 7. A() вызывает f(), dispatch выбирает B.f, читающий 7. Declaration initializer не перезаписывает x.",
+        "distractors": {
+          "A": "Верно: standard Java 25 допускает эту запись.",
+          "B": "Верно: B.f наблюдает 7.",
+          "C": "Standard Java 21 запрещает такой prologue.",
+          "D": "Declaration initializer отсутствует.",
+          "E": "Унаследованные поля не подпадают под исключение ранней записи."
+        },
+        "example": "```java\nclass A{A(){f();}void f(){}} class B extends A{int x;B(){x=8;super();}void f(){System.out.print(x);}}\nnew B(); // 8 on Java 25\n```",
+        "transfer": {
+          "question": "Перенесите x=7 после super(). Что выводится?",
+          "answer": "0: виртуальный вызов A происходит до поздней записи."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    }
+  }
+}
