@@ -32,6 +32,7 @@ class SpringLibrary:
         self.manifest=read(ROOT/"sources/obsidian-manifest.json")
         self.assets=read(ROOT/"sources/obsidian-assets.json")
         self.canvas=CanvasLibrary(ROOT,self.assets)
+        self.labs={l['id']:l for l in read(ROOT/'labs/manifest.json')['labs']}
         self.batches={}
         self.cards={}
         for batch in self.manifest["batches"]:
@@ -75,8 +76,18 @@ class SpringLibrary:
                 if value:body+='<h3>'+escape(label)+'</h3>'+paragraph(value)
             return body+'</details><p>'+link(self.source(self.batches[name]["source"]["path"]),"Pinned source / Источник")+'</p>'
         if kind=="map":return body+self.canvas.render(key)
+        if kind=="lab":
+            lab=self.labs[key]
+            body+='<h2>'+escape(key)+'</h2><p>Offline source files. Not runtime-qualified. Do not execute directly in the web service.</p>'
+            for f in lab["files"]:
+                p=ROOT/"labs"/key/f["path"]
+                body+='<details><summary>'+escape(f["path"])+'</summary>'+paragraph(p.read_text(encoding="utf-8"))+'</details>'
+            return body
         if kind=="assets":
             group=self.assets["groups"][key]
+            if key=="labs":
+                body+='<h2>Offline laboratory materials / Локальные материалы</h2>'
+                for name in self.labs:body+='<p>'+link(PREFIX+"/lab/"+name,name)+'</p>'
             if key=="maps":
                 body+='<p>Offline maps: '+str(len(self.canvas.maps))+'/'+str(len(group))+'</p>'
                 for mid,m in self.canvas.maps.items():body+='<p>'+link(PREFIX+"/map/"+mid,Path(m["source"]["path"]).stem)+'</p>'

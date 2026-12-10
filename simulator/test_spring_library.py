@@ -12,7 +12,10 @@ class SpringLibraryTests(unittest.TestCase):
             page=lib.render("/spring/library/card/"+key)
             self.assertIn("Recall answer",page)
             self.assertIn("Pinned source",page)
-        self.assertEqual(lib.render("/spring/library/assets/labs").count("<a href="),16)
+        self.assertEqual(len(lib.assets["groups"]["labs"]),80)
+        self.assertEqual(sum(a["path"].endswith("/README.md") for a in lib.assets["groups"]["labs"]),14)
+        self.assertGreaterEqual(len(lib.labs),3)
+        self.assertIn("pom.xml",lib.render("/spring/library/lab/AOP-B01"))
         with self.assertRaises(KeyError):lib.render("/spring/library/card/unknown")
         with self.assertRaises(KeyError):lib.render("/spring/library/batch/../")
     def test_escape(self):
