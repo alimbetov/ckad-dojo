@@ -1148,6 +1148,366 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-009",
+      "module": "S01",
+      "topic": "Bean initialization after injection",
+      "prompt": {
+        "en": "In a Spring 5.3 bean with ordinary setter injection and a @PostConstruct callback, which state is normally available when the callback runs?",
+        "ru": "У bean Spring 5.3 есть обычное setter injection и callback @PostConstruct. Какое состояние обычно доступно при выполнении callback?"
+      },
+      "options": {
+        "en": [
+          "Only constructor arguments; setter injection happens later",
+          "The bean has already undergone all after-initialization post-processing",
+          "The ordinary injected properties are populated",
+          "The context has already been closed"
+        ],
+        "ru": [
+          "Только аргументы конструктора; setter injection произойдёт позже",
+          "Bean уже прошёл всю постобработку после инициализации",
+          "Обычные внедряемые свойства заполнены",
+          "Контекст уже закрыт"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Normal property population precedes initialization callbacks. A @PostConstruct method is called by initialization infrastructure before the usual after-initialization processing.",
+          "reasoning": "The container instantiates the object, populates dependencies, then performs lifecycle initialization. Therefore a setter-injected dependency is available when the normal callback runs; this does not guarantee every other bean in the context is initialized.",
+          "example": "Use @PostConstruct to validate injected configuration, not to assume the entire application is ready.",
+          "options": [
+            "Property population precedes the callback.",
+            "After-initialization processing is a later stage.",
+            "Correct: ordinary dependency population is complete.",
+            "Initialization is not destruction."
+          ],
+          "transfer": "If a required setter dependency cannot be resolved, normal bean creation fails before the callback can run."
+        },
+        "ru": {
+          "rule": "Обычное заполнение свойств предшествует initialization callbacks. @PostConstruct вызывается инфраструктурой инициализации до обычной постобработки после инициализации.",
+          "reasoning": "Контейнер создаёт объект, заполняет зависимости, затем выполняет lifecycle initialization. Поэтому setter-зависимость доступна в обычном callback; это не гарантирует завершение инициализации всех остальных bean.",
+          "example": "Используйте @PostConstruct для проверки внедрённой конфигурации, а не для предположения о готовности всего приложения.",
+          "options": [
+            "Заполнение свойств предшествует callback.",
+            "Постобработка после инициализации — более поздняя стадия.",
+            "Верно: обычное внедрение зависимостей завершено.",
+            "Инициализация не является уничтожением."
+          ],
+          "transfer": "Если обязательная setter-зависимость не разрешается, обычное создание bean завершается ошибкой до callback."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-factory-lifecycle",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B03-C047"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-010",
+      "module": "S01",
+      "topic": "Lite configuration inter-bean calls",
+      "prompt": {
+        "en": "A @Configuration(proxyBeanMethods=false) class declares singleton @Bean methods client() returning new Client() and service() returning new Service(client()). With no other interception, does service receive the same Client as context.getBean(Client.class)?",
+        "ru": "Класс @Configuration(proxyBeanMethods=false) объявляет singleton-методы @Bean: client() возвращает new Client(), service() возвращает new Service(client()). При отсутствии другого перехвата получит ли service тот же Client, что context.getBean(Client.class)?"
+      },
+      "options": {
+        "en": [
+          "Yes, every @Bean call is intercepted",
+          "No, the direct method call constructs another Client",
+          "Yes, because singleton means one object per Java class",
+          "The configuration cannot compile"
+        ],
+        "ru": [
+          "Да, каждый вызов @Bean перехватывается",
+          "Нет, прямой вызов метода создаёт другой Client",
+          "Да, singleton означает один объект на Java-класс",
+          "Конфигурация не компилируется"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "In lite configuration mode direct @Bean method calls are ordinary Java calls. The registered singleton scope still controls container lookups, not arbitrary direct method calls.",
+          "reasoning": "The container creates its managed Client from client(). Independently, service() calls client() directly, executing new Client() again. This second instance is not automatically managed by the registered bean definition.",
+          "example": "Prefer @Bean Service service(Client client) { return new Service(client); } when proxyBeanMethods=false.",
+          "options": [
+            "Inter-bean interception is disabled in this mode.",
+            "Correct: direct invocation creates a separate object.",
+            "Singleton is per bean definition per container, not per class.",
+            "This configuration is valid Java and Spring metadata."
+          ],
+          "transfer": "With full @Configuration and interceptable methods, the inter-bean call can return the container-managed singleton instead."
+        },
+        "ru": {
+          "rule": "В lite configuration прямые вызовы @Bean — обычные вызовы Java. Зарегистрированный singleton scope управляет lookup контейнера, а не произвольными прямыми вызовами методов.",
+          "reasoning": "Контейнер создаёт управляемый Client из client(). Независимо от этого service() напрямую вызывает client(), снова выполняя new Client(). Второй экземпляр автоматически не управляется зарегистрированным bean definition.",
+          "example": "Предпочитайте @Bean Service service(Client client) { return new Service(client); } при proxyBeanMethods=false.",
+          "options": [
+            "Перехват inter-bean отключён в данном режиме.",
+            "Верно: прямой вызов создаёт отдельный объект.",
+            "Singleton — на bean definition в контейнере, не на класс.",
+            "Это допустимый Java-код и метаданные Spring."
+          ],
+          "transfer": "При full @Configuration и перехватываемых методах inter-bean вызов может вернуть управляемый singleton."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-java-basic-concepts",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B05-C094"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-011",
+      "module": "S01",
+      "topic": "Prototype injected into singleton",
+      "prompt": {
+        "en": "A singleton JobRunner receives a prototype Worker via ordinary constructor injection. It calls worker.run() twice after construction. No scoped proxy or provider is used. How many Worker instances does that field reference across the two calls?",
+        "ru": "Singleton JobRunner получает prototype Worker через обычное внедрение конструктором. После создания он дважды вызывает worker.run(). Scoped proxy и provider отсутствуют. На сколько экземпляров Worker ссылается это поле в двух вызовах?"
+      },
+      "options": {
+        "en": [
+          "A new instance for every method invocation",
+          "Two instances, because prototype is always per operation",
+          "Zero, because prototypes cannot be injected into singletons",
+          "One instance resolved when JobRunner was created"
+        ],
+        "ru": [
+          "На новый экземпляр при каждом вызове метода",
+          "На два экземпляра, prototype всегда на операцию",
+          "Ни на один, prototype нельзя внедрять в singleton",
+          "На один экземпляр, разрешённый при создании JobRunner"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Prototype scope creates an instance for each container resolution or lookup. A singleton's ordinary constructor dependencies are resolved at creation, not whenever a field is read.",
+          "reasoning": "The container resolves Worker once while building JobRunner. The singleton stores that reference. Both worker.run() calls invoke the same object; no further container lookup occurs.",
+          "example": "Inject ObjectProvider<Worker> and call getObject() inside each operation when a fresh prototype is required.",
+          "options": [
+            "Calling a method is not a prototype lookup.",
+            "Operation boundaries do not automatically re-resolve dependencies.",
+            "Injecting a prototype into a singleton is legal.",
+            "Correct: one retained dependency instance."
+          ],
+          "transfer": "Does keeping ObjectProvider as a singleton field prevent new prototype instances? No; each getObject() performs resolution."
+        },
+        "ru": {
+          "rule": "Prototype scope создаёт экземпляр при каждом разрешении зависимости или lookup контейнера. Обычные constructor dependencies singleton разрешаются при создании, а не при каждом чтении поля.",
+          "reasoning": "Контейнер один раз разрешает Worker при создании JobRunner. Singleton сохраняет ссылку. Оба worker.run() вызывают тот же объект; нового lookup контейнера нет.",
+          "example": "Внедрите ObjectProvider<Worker> и вызывайте getObject() внутри каждой операции, если нужен свежий prototype.",
+          "options": [
+            "Вызов метода не является prototype lookup.",
+            "Границы операций автоматически не разрешают зависимости заново.",
+            "Внедрение prototype в singleton допустимо.",
+            "Верно: один сохранённый экземпляр зависимости."
+          ],
+          "transfer": "Мешает ли хранение ObjectProvider в поле singleton создавать новые prototype? Нет; каждый getObject() выполняет разрешение."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-factory-scopes-sing-prot-interaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B06-C121"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-012",
+      "module": "S01",
+      "topic": "Around advice without proceed",
+      "prompt": {
+        "en": "An @Around advice matching a Spring service method returns a fallback value without calling ProceedingJoinPoint.proceed(). No other invocation of the target occurs. What happens to the target method for this call?",
+        "ru": "Advice @Around, подходящий методу Spring service, возвращает fallback без вызова ProceedingJoinPoint.proceed(). Других вызовов target нет. Что происходит с целевым методом для этого вызова?"
+      },
+      "options": {
+        "en": [
+          "It is not executed",
+          "It always executes automatically after the advice returns",
+          "It executes before the advice by definition",
+          "Spring throws an exception because proceed is mandatory"
+        ],
+        "ru": [
+          "Он не выполняется",
+          "Он всегда автоматически выполняется после возврата advice",
+          "Он по определению выполняется до advice",
+          "Spring выбрасывает исключение, потому что proceed обязателен"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Around advice controls continuation of the invocation chain. It may call proceed, alter arguments or return a compatible result without proceeding.",
+          "reasoning": "The invocation enters the advice. Since no proceed is called, execution does not advance to the next interceptor or target through this advice. The caller receives the fallback if compatible with the method return type.",
+          "example": "A timing advice normally uses try { return pjp.proceed(); } finally { recordDuration(); } to preserve target execution and exceptions.",
+          "options": [
+            "Correct: continuation was not requested.",
+            "The framework does not automatically continue after around advice.",
+            "Around advice wraps the chain rather than necessarily following the target.",
+            "Skipping proceed is permitted, for example in a cache-like short circuit."
+          ],
+          "transfer": "If proceed throws and the advice has only a finally block, the exception still propagates unless separately caught."
+        },
+        "ru": {
+          "rule": "Around advice управляет продолжением цепочки вызова. Он может вызвать proceed, изменить аргументы либо вернуть совместимый результат без продолжения.",
+          "reasoning": "Вызов попадает в advice. Поскольку proceed не вызывается, выполнение через этот advice не переходит к следующему interceptor или target. Caller получает fallback, если он совместим с типом результата.",
+          "example": "Timing advice обычно использует try { return pjp.proceed(); } finally { recordDuration(); }, чтобы сохранить выполнение target и исключения.",
+          "options": [
+            "Верно: продолжение не запрошено.",
+            "Framework не продолжает автоматически после around advice.",
+            "Around advice оборачивает цепочку, а не обязательно следует после target.",
+            "Пропуск proceed допустим, например при cache-like short circuit."
+          ],
+          "transfer": "Если proceed выбрасывает исключение, а advice содержит только finally, исключение пробрасывается, если отдельно не перехвачено."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop-ataspectj-around-advice",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C006"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-003",
+      "module": "S03",
+      "topic": "HandlerMapping versus HandlerAdapter",
+      "prompt": {
+        "en": "DispatcherServlet receives a request and a HandlerMapping returns a HandlerExecutionChain containing a controller handler. Which component is responsible for invoking the selected handler using its supported invocation model?",
+        "ru": "DispatcherServlet получает запрос, а HandlerMapping возвращает HandlerExecutionChain с controller handler. Какой компонент отвечает за вызов выбранного handler в соответствии с поддерживаемой моделью вызова?"
+      },
+      "options": {
+        "en": [
+          "ViewResolver",
+          "HandlerMapping itself",
+          "HandlerAdapter",
+          "ServletContext"
+        ],
+        "ru": [
+          "ViewResolver",
+          "Сам HandlerMapping",
+          "HandlerAdapter",
+          "ServletContext"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DispatcherServlet delegates handler selection to HandlerMapping and handler invocation to HandlerAdapter. The two strategies are separate extension points.",
+          "reasoning": "A mapping finds a handler and interceptors. DispatcherServlet selects a compatible adapter, which performs the invocation, such as argument resolution for an annotated controller method.",
+          "example": "RequestMappingHandlerAdapter supports annotated HandlerMethod invocation and coordinates argument resolvers and return-value handlers.",
+          "options": [
+            "ViewResolver resolves view names after applicable handler processing.",
+            "Mapping selects rather than invokes the handler.",
+            "Correct: adapter supports the selected handler type.",
+            "ServletContext represents servlet application context, not MVC handler invocation."
+          ],
+          "transfer": "Changing URL matching rules belongs primarily to mapping; adding support for a new handler invocation model belongs to an adapter."
+        },
+        "ru": {
+          "rule": "DispatcherServlet делегирует выбор handler компоненту HandlerMapping, а вызов — HandlerAdapter. Это отдельные точки расширения.",
+          "reasoning": "Mapping находит handler и interceptors. DispatcherServlet выбирает совместимый adapter, который выполняет вызов, включая разрешение аргументов аннотированного метода контроллера.",
+          "example": "RequestMappingHandlerAdapter поддерживает вызов аннотированного HandlerMethod и координирует argument resolvers и return-value handlers.",
+          "options": [
+            "ViewResolver разрешает имена view после соответствующей обработки handler.",
+            "Mapping выбирает handler, а не вызывает его.",
+            "Верно: adapter поддерживает выбранный тип handler.",
+            "ServletContext представляет контекст servlet-приложения, а не механизм вызова MVC handler."
+          ],
+          "transfer": "Изменение правил сопоставления URL относится прежде всего к mapping; поддержка новой модели вызова handler — к adapter."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/web.html#mvc-servlet-special-bean-types",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B01-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S06-003",
+      "module": "S06",
+      "topic": "External configuration precedence",
+      "prompt": {
+        "en": "In a standard Spring Boot application, application.properties contains client.timeout=10. The application is launched with --client.timeout=30. Command-line property processing is enabled, and no higher-priority source overrides the value. What value does Environment.getProperty(\"client.timeout\") return?",
+        "ru": "В стандартном приложении Spring Boot application.properties содержит client.timeout=10. Приложение запускается с --client.timeout=30. Обработка command-line properties включена, источника с более высоким приоритетом нет. Что возвращает Environment.getProperty(\"client.timeout\")?"
+      },
+      "options": {
+        "en": [
+          "10",
+          "30",
+          "10,30",
+          "null"
+        ],
+        "ru": [
+          "10",
+          "30",
+          "10,30",
+          "null"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring Boot builds an ordered set of property sources. A higher-precedence source supplies the effective value for the same key.",
+          "reasoning": "Both sources define client.timeout. Command-line option properties normally override configuration file values. Environment resolves the key to string 30 under the stated assumptions.",
+          "example": "Externalized configuration lets deployment override timeouts without rebuilding the application artifact.",
+          "options": [
+            "Would be the file value if no higher-priority source supplied the key.",
+            "Correct: command-line property wins.",
+            "Scalar property resolution does not concatenate competing values.",
+            "The key is present in multiple sources."
+          ],
+          "transfer": "If SpringApplication.setAddCommandLineProperties(false) is used and no other override exists, the file value 10 wins."
+        },
+        "ru": {
+          "rule": "Spring Boot строит упорядоченный набор property sources. Источник более высокого приоритета предоставляет эффективное значение одинакового ключа.",
+          "reasoning": "Оба источника задают client.timeout. Command-line option properties обычно перекрывают значения файлов конфигурации. Environment разрешает ключ в строку 30 при указанных условиях.",
+          "example": "Externalized configuration позволяет менять timeout при развёртывании без пересборки приложения.",
+          "options": [
+            "Это значение файла при отсутствии источника с более высоким приоритетом.",
+            "Верно: command-line property побеждает.",
+            "Разрешение скалярного свойства не объединяет конкурирующие значения.",
+            "Ключ присутствует в нескольких источниках."
+          ],
+          "transfer": "Если использовать SpringApplication.setAddCommandLineProperties(false) и других override нет, побеждает значение файла 10."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.15/reference/html/features.html#features.external-config",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-BOOT-B02-C004"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
