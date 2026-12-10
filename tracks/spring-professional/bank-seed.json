@@ -4028,6 +4028,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-022",
+      "module": "S01",
+      "topic": "Cache abstraction versus provider",
+      "prompt": {
+        "en": "A service uses Spring @Cacheable with a CacheManager backed by Caffeine. The team switches to a correctly configured RedisCacheManager with compatible cache names and serialization. Which statement is correct?",
+        "ru": "Сервис использует Spring @Cacheable с CacheManager на базе Caffeine. Команда переходит на корректно настроенный RedisCacheManager с совместимыми именами кешей и сериализацией. Какое утверждение верно?"
+      },
+      "options": {
+        "en": [
+          "Spring Cache itself is a distributed storage engine",
+          "The annotation expresses a caching contract; storage behavior depends on the configured provider",
+          "The provider change guarantees identical eviction and consistency semantics",
+          "Spring Cache always stores entries inside the service JVM"
+        ],
+        "ru": [
+          "Spring Cache сам является распределённым хранилищем",
+          "Аннотация выражает контракт кеширования; поведение хранилища зависит от настроенного provider",
+          "Смена provider гарантирует одинаковую семантику eviction и consistency",
+          "Spring Cache всегда хранит записи внутри JVM сервиса"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring Cache provides caching abstraction and interception, delegating storage operations to a selected cache implementation.",
+          "reasoning": "The application annotation can remain unchanged while the cache manager selects another implementation. However, serialization, network latency, expiration, atomic loading, and failure behavior can differ; they require provider-specific qualification.",
+          "example": "Verify cache key serialization and TTL policy when replacing a local cache with a remote cache; test provider outages separately.",
+          "options": [
+            "The abstraction is not itself a storage engine.",
+            "Correct: provider implements the storage contract.",
+            "The abstraction does not guarantee identical operational semantics.",
+            "A remote provider can store values outside the process."
+          ],
+          "transfer": "If two replicas use separate local Caffeine caches, does @Cacheable synchronize their contents? No; the abstraction does not provide cross-process replication."
+        },
+        "ru": {
+          "rule": "Spring Cache предоставляет абстракцию кеширования и interception, делегируя операции хранения выбранной реализации кеша.",
+          "reasoning": "Аннотация приложения может остаться неизменной, тогда как cache manager выбирает другую реализацию. Однако сериализация, network latency, expiration, atomic loading и поведение при отказах могут различаться; нужна квалификация конкретного provider.",
+          "example": "При замене локального кеша удалённым проверьте сериализацию ключей и TTL policy; отдельно проверьте отказы provider.",
+          "options": [
+            "Абстракция сама не является storage engine.",
+            "Верно: provider реализует контракт хранения.",
+            "Абстракция не гарантирует идентичную эксплуатационную семантику.",
+            "Удалённый provider может хранить значения вне процесса."
+          ],
+          "transfer": "Если две реплики используют отдельные локальные Caffeine caches, синхронизирует ли @Cacheable их содержимое? Нет; абстракция не обеспечивает межпроцессную репликацию."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C001"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-023",
+      "module": "S01",
+      "topic": "Synchronized cache loading",
+      "prompt": {
+        "en": "Twenty threads concurrently invoke a proxied @Cacheable method with the same missing key. The cache provider supports synchronized loading. The method uses one cache, sync=true, and no incompatible cache annotations or unless expression. What is the intended behavior?",
+        "ru": "Двадцать потоков одновременно вызывают проксированный @Cacheable method с одним отсутствующим ключом. Cache provider поддерживает synchronized loading. Используется один кеш, sync=true, без несовместимых cache annotations или unless expression. Каково предполагаемое поведение?"
+      },
+      "options": {
+        "en": [
+          "All concurrent cache keys must share one global application lock",
+          "The method is always executed twenty times",
+          "Concurrent loading of this key is coordinated by the provider, reducing duplicate computation",
+          "The annotation guarantees exactly-once computation across all application replicas and failures"
+        ],
+        "ru": [
+          "Все конкурентные ключи обязаны использовать один глобальный application lock",
+          "Метод всегда выполняется двадцать раз",
+          "Конкурентная загрузка этого ключа координируется provider, сокращая повторные вычисления",
+          "Аннотация гарантирует exactly-once вычисление во всех репликах и при отказах"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The sync flag requests synchronized computation for a cache entry through provider support; it is not a universal distributed exactly-once guarantee.",
+          "reasoning": "Without coordination several concurrent misses can run expensive work before any result is stored. With supported synchronized loading, callers for the same key can share the load outcome rather than each performing independent work. Failures and coordination scope still depend on provider behavior.",
+          "example": "Use a barrier-based test with concurrent callers and a method invocation counter; repeat for different keys and failed loads.",
+          "options": [
+            "The contract does not require a single global lock across unrelated keys.",
+            "This ignores synchronized loading support.",
+            "Correct: per-key concurrent loading is coordinated.",
+            "The hint does not provide a distributed exactly-once protocol."
+          ],
+          "transfer": "With two JVMs using independent Caffeine caches, is one global load guaranteed? No; each local cache may independently load the missing key."
+        },
+        "ru": {
+          "rule": "Флаг sync запрашивает синхронизированное вычисление cache entry посредством поддержки provider; это не универсальная distributed exactly-once гарантия.",
+          "reasoning": "Без координации несколько конкурентных misses могут выполнить дорогую работу до сохранения результата. При поддержке synchronized loading callers одного ключа могут использовать общий результат загрузки вместо независимых вычислений. Отказы и scope координации зависят от provider.",
+          "example": "Используйте тест с барьером, конкурентными callers и счётчиком вызовов метода; повторите для разных ключей и неуспешных загрузок.",
+          "options": [
+            "Контракт не требует единого глобального lock для несвязанных ключей.",
+            "Игнорируется поддержка synchronized loading.",
+            "Верно: конкурентная загрузка ключа координируется.",
+            "Hint не предоставляет distributed exactly-once протокол."
+          ],
+          "transfer": "При двух JVM с независимыми Caffeine caches гарантируется ли одна глобальная загрузка? Нет; каждый локальный кеш может независимо загрузить отсутствующий ключ."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-cacheable-synchronized",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C008"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-030",
+      "module": "S02",
+      "topic": "JPA lifecycle after clear",
+      "prompt": {
+        "en": "Within an active JPA transaction, a new Order is persisted, then flushed successfully. The application calls em.clear() while the transaction remains open. What is the lifecycle state of the original Order reference immediately afterward?",
+        "ru": "В активной JPA-транзакции новый Order передаётся в persist, затем flush успешно завершается. Приложение вызывает em.clear(), транзакция остаётся открытой. Каково lifecycle state исходной ссылки Order сразу после этого?"
+      },
+      "options": {
+        "en": [
+          "Detached",
+          "Removed",
+          "Managed until commit regardless of clear",
+          "New, because clear resets the generated identifier"
+        ],
+        "ru": [
+          "Detached",
+          "Removed",
+          "Managed до commit независимо от clear",
+          "New, поскольку clear сбрасывает generated identifier"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "clear detaches all entities currently managed by the persistence context; it does not itself remove database rows or reset identity fields.",
+          "reasoning": "persist changes a new entity to managed, and flush synchronizes pending work without committing the transaction. clear then detaches the object. Changes to the detached object are no longer automatically synchronized by that context.",
+          "example": "After em.clear(), assert !em.contains(order); use the returned managed instance if a later merge is required.",
+          "options": [
+            "Correct: clear detaches managed entities.",
+            "No remove operation occurred.",
+            "An open transaction does not prevent explicit detachment.",
+            "Detachment does not reset the identifier."
+          ],
+          "transfer": "If the transaction rolls back afterward, did flush guarantee durable insertion? No; flush is not commit, and rollback undoes the transactional insert."
+        },
+        "ru": {
+          "rule": "clear отсоединяет все entities, управляемые persistence context; сам по себе не удаляет строки БД и не сбрасывает поля identity.",
+          "reasoning": "persist переводит new entity в managed, flush синхронизирует pending work без commit транзакции. Затем clear отсоединяет объект. Изменения detached объекта больше не синхронизируются автоматически данным context.",
+          "example": "После em.clear() проверьте !em.contains(order); если позднее нужен merge, используйте возвращённый managed instance.",
+          "options": [
+            "Верно: clear отсоединяет managed entities.",
+            "Remove не выполнялся.",
+            "Открытая транзакция не препятствует явному detachment.",
+            "Detachment не сбрасывает идентификатор."
+          ],
+          "transfer": "Если затем транзакция откатывается, гарантировал ли flush durable insertion? Нет; flush не commit, rollback отменяет транзакционную вставку."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html#clear--",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C002"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
