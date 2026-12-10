@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J01-069": {
+      "en": {
+        "theory": "String.replace(CharSequence,CharSequence) matches literal text. replaceAll interprets its first argument as a regular expression and its second as a regex replacement.",
+        "rule": "Literal replacement versus regex",
+        "reasoning": "In a.b., literal dots occur at indices 1 and 3, so replace gives aXbX. Regex dot matches each of these four non-line-terminator characters, giving XXXX.",
+        "distractors": {
+          "A": "Applies regex matching to the literal API.",
+          "B": "Correct: literal then regex.",
+          "C": "Swaps the two API contracts.",
+          "D": "Treats the regex dot literally."
+        },
+        "example": "```java\nString s=\"a.b.\";\nSystem.out.println(s.replaceAll(\"\\\\.\",\"X\")); // aXbX\n```",
+        "transfer": {
+          "question": "How can replaceAll match an arbitrary literal search string safely?",
+          "answer": "Use Pattern.quote(search); for an arbitrary literal replacement also use Matcher.quoteReplacement(replacement)."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "String.replace(CharSequence,CharSequence) ищет буквальный текст. replaceAll трактует первый аргумент как регулярное выражение, второй — как regex replacement.",
+        "rule": "Литеральная замена и регулярное выражение",
+        "reasoning": "В a.b. буквальные точки находятся на индексах 1 и 3, replace даёт aXbX. Regex-точка совпадает с каждым из четырёх символов (здесь нет переводов строки), получается XXXX.",
+        "distractors": {
+          "A": "Применяет regex к литеральному API.",
+          "B": "Верно: сначала literal, затем regex.",
+          "C": "Меняет контракты API местами.",
+          "D": "Считает regex-точку буквальной."
+        },
+        "example": "```java\nString s=\"a.b.\";\nSystem.out.println(s.replaceAll(\"\\\\.\",\"X\")); // aXbX\n```",
+        "transfer": {
+          "question": "Как безопасно передать произвольную литеральную строку поиска в replaceAll?",
+          "answer": "Используйте Pattern.quote(search); для произвольной буквальной замены также Matcher.quoteReplacement(replacement)."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-070": {
+      "en": {
+        "theory": "trim removes leading/trailing code units at most U+0020. strip uses Character.isWhitespace on code points; the two definitions differ.",
+        "rule": "Legacy trim and Unicode strip",
+        "reasoning": "EM SPACE U+2003 exceeds U+0020 but is Java whitespace. trim leaves both spaces; strip removes them, leaving x.",
+        "distractors": {
+          "A": "Incorrectly assumes strip preserves U+2003.",
+          "B": "Reverses the APIs.",
+          "C": "Correct: original length three, stripped length one.",
+          "D": "Assumes trim recognizes U+2003."
+        },
+        "example": "```java\nString s=\"\\u2003x\\u2003\";\nSystem.out.println(s.strip().equals(\"x\")); // true\n```",
+        "transfer": {
+          "question": "Does strip remove every Unicode space character, including U+00A0 NBSP?",
+          "answer": "No: Character.isWhitespace excludes non-breaking spaces such as U+00A0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "trim удаляет по краям кодовые единицы не больше U+0020. strip использует Character.isWhitespace для кодовых точек; определения различаются.",
+        "rule": "Legacy trim и Unicode strip",
+        "reasoning": "EM SPACE U+2003 больше U+0020, но является Java whitespace. trim сохраняет оба пробела; strip удаляет их, оставляя x.",
+        "distractors": {
+          "A": "Ошибочно считает, что strip сохраняет U+2003.",
+          "B": "Меняет API местами.",
+          "C": "Верно: исходная длина три, очищенная один.",
+          "D": "Считает, что trim распознаёт U+2003."
+        },
+        "example": "```java\nString s=\"\\u2003x\\u2003\";\nSystem.out.println(s.strip().equals(\"x\")); // true\n```",
+        "transfer": {
+          "question": "Удаляет ли strip все Unicode-пробелы, включая U+00A0 NBSP?",
+          "answer": "Нет: Character.isWhitespace исключает неразрывные пробелы, например U+00A0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-071": {
+      "en": {
+        "theory": "isEmpty tests length()==0. isBlank tests whether the string is empty or consists entirely of Java whitespace code points.",
+        "rule": "Length zero versus whitespace only",
+        "reasoning": "Space, tab and LF occupy three code units. None is non-whitespace; length is not zero, so false:true.",
+        "distractors": {
+          "A": "The string is not empty.",
+          "B": "All three characters qualify as whitespace.",
+          "C": "Neither the empty predicate nor the blank predicate is correct here.",
+          "D": "Correct: nonempty but blank."
+        },
+        "example": "```java\nSystem.out.println(\"\".isEmpty()+\":\"+\"\".isBlank()); // true:true\n```",
+        "transfer": {
+          "question": "What are the results for \" x \"?",
+          "answer": "false:false; length is positive and x is not whitespace."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "isEmpty проверяет length()==0. isBlank проверяет пустоту либо наличие только пробельных кодовых точек Java.",
+        "rule": "Нулевая длина и только пробельные символы",
+        "reasoning": "Пробел, табуляция и LF занимают три кодовые единицы. Все пробельные; длина не нулевая, поэтому false:true.",
+        "distractors": {
+          "A": "Строка не пуста.",
+          "B": "Все три символа пробельные.",
+          "C": "Оба результата этого варианта неверны.",
+          "D": "Верно: непустая, но blank."
+        },
+        "example": "```java\nSystem.out.println(\"\".isEmpty()+\":\"+\"\".isBlank()); // true:true\n```",
+        "transfer": {
+          "question": "Каковы результаты для \" x \"?",
+          "answer": "false:false; длина положительна, x не является пробельным."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-072": {
+      "en": {
+        "theory": "split(regex) uses limit zero, discarding trailing empty results. A negative limit retains them; a positive limit restricts the number of results.",
+        "rule": "Regex split limit semantics",
+        "reasoning": "Splitting a,,b, yields a, empty, b, empty. Default removes only the final empty value: 3. Negative limit preserves all four.",
+        "distractors": {
+          "A": "Correct: interior empty preserved, trailing empty differs.",
+          "B": "Retains trailing empty under zero limit.",
+          "C": "Incorrectly discards interior empty values.",
+          "D": "Discards trailing empty under negative limit."
+        },
+        "example": "```java\nString[] a=\"a,,b,\".split(\",\",-1);\nSystem.out.println(a[1].isEmpty()); // true\n```",
+        "transfer": {
+          "question": "What does \"a,,b,\".split(\",\",2) contain?",
+          "answer": "Two elements: \"a\" and \",b,\"; the second contains the unsplit remainder."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "split(regex) использует limit 0 и отбрасывает конечные пустые результаты. Отрицательный limit сохраняет их; положительный ограничивает число результатов.",
+        "rule": "Семантика limit при regex split",
+        "reasoning": "Разделение a,,b, даёт a, пусто, b, пусто. Default удаляет только последнее пустое значение: 3. Отрицательный limit сохраняет все четыре.",
+        "distractors": {
+          "A": "Верно: внутреннее пустое сохраняется, последнее различается.",
+          "B": "Сохраняет конечное пустое при нулевом limit.",
+          "C": "Ошибочно удаляет внутреннее пустое значение.",
+          "D": "Удаляет конечное пустое при отрицательном limit."
+        },
+        "example": "```java\nString[] a=\"a,,b,\".split(\",\",-1);\nSystem.out.println(a[1].isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Что содержит \"a,,b,\".split(\",\",2)?",
+          "answer": "Два элемента: \"a\" и \",b,\"; второй содержит неразделённый остаток."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-073": {
+      "en": {
+        "theory": "delete(start,end) removes a half-open range. An end larger than length is reduced to length; an invalid start or reversed range is rejected.",
+        "rule": "StringBuilder delete clamps its end",
+        "reasoning": "Length starts at 3. delete(1,99) effectively removes [1,3), leaving a. insert at index 1 (current length) appends Z.",
+        "distractors": {
+          "A": "Both method signatures compile.",
+          "B": "Correct: clamped deletion followed by append.",
+          "C": "c was removed by deletion.",
+          "D": "An oversized end alone is not an error."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abc\");\nb.delete(3,99);\nSystem.out.println(b); // abc\n```",
+        "transfer": {
+          "question": "What happens for delete(4,99) on the original abc?",
+          "answer": "IndexOutOfBoundsException (possibly a subclass): start exceeds current length."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      "ru": {
+        "theory": "delete(start,end) удаляет полуоткрытый диапазон. End больше length уменьшается до length; неверный start или обратный диапазон отклоняется.",
+        "rule": "StringBuilder delete ограничивает end",
+        "reasoning": "Начальная длина 3. delete(1,99) фактически удаляет [1,3), оставляя a. insert на индексе 1 (текущая длина) добавляет Z.",
+        "distractors": {
+          "A": "Обе сигнатуры компилируются.",
+          "B": "Верно: ограниченное удаление, затем добавление.",
+          "C": "c был удалён.",
+          "D": "Завышенный end сам по себе не ошибка."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abc\");\nb.delete(3,99);\nSystem.out.println(b); // abc\n```",
+        "transfer": {
+          "question": "Что происходит при delete(4,99) на исходном abc?",
+          "answer": "IndexOutOfBoundsException (возможен подкласс): start превышает текущую длину."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      }
+    },
+    "OCP25-J01-074": {
+      "en": {
+        "theory": "setLength can change logical content length. Growing fills new positions with the null character U+0000, not spaces; capacity is a separate storage property.",
+        "rule": "Logical length and NUL padding",
+        "reasoning": "The initial characters a,b remain at 0,1. Positions 2,3 become U+0000. Length is 4 and widening char at 3 to int gives 0.",
+        "distractors": {
+          "A": "Ignores logical length growth.",
+          "B": "Index 3 is now inside the valid range.",
+          "C": "Correct: four code units and NUL value zero.",
+          "D": "Confuses NUL with U+0020 space."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abc\");\nb.setLength(1);\nb.setLength(3);\nSystem.out.println((int)b.charAt(2)); // 0\n```",
+        "transfer": {
+          "question": "Does ensureCapacity(100) itself make charAt(99) valid?",
+          "answer": "No; capacity can increase without any change to logical length."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      "ru": {
+        "theory": "setLength меняет логическую длину содержимого. Увеличение заполняет новые позиции символом U+0000, не пробелами; capacity — отдельная характеристика хранения.",
+        "rule": "Логическая длина и заполнение NUL",
+        "reasoning": "Начальные a,b остаются на 0,1. Позиции 2,3 становятся U+0000. Длина 4, расширение char с позиции 3 до int даёт 0.",
+        "distractors": {
+          "A": "Игнорирует увеличение логической длины.",
+          "B": "Индекс 3 теперь допустим.",
+          "C": "Верно: четыре единицы и NUL со значением ноль.",
+          "D": "Путает NUL с пробелом U+0020."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abc\");\nb.setLength(1);\nb.setLength(3);\nSystem.out.println((int)b.charAt(2)); // 0\n```",
+        "transfer": {
+          "question": "Делает ли ensureCapacity(100) сам по себе charAt(99) допустимым?",
+          "answer": "Нет; capacity может увеличиться без изменения логической длины."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      }
+    },
+    "OCP25-J01-075": {
+      "en": {
+        "theory": "StringBuilder.substring returns a String, not a live view or another mutable builder. It reads a half-open interval without modifying the receiver.",
+        "rule": "Builder substring is an immutable String",
+        "reasoning": "substring(1,3) captures b,c. reverse mutates the builder from abcd to dcba. The immutable String remains bc.",
+        "distractors": {
+          "A": "Assumes the snapshot changes with the builder.",
+          "B": "Ignores the reverse mutation.",
+          "C": "The return type is String and assignment is legal.",
+          "D": "Correct: independent snapshot and mutated builder."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abcd\");\nString s=b.substring(1,3);\nb.setCharAt(1,'X');\nSystem.out.println(s); // bc\n```",
+        "transfer": {
+          "question": "Move reverse before substring. What prints in the original println?",
+          "answer": "cb:dcba; the snapshot captures indices 1 and 2 after mutation."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      "ru": {
+        "theory": "StringBuilder.substring возвращает String, а не живое представление или другой изменяемый builder. Он читает полуоткрытый интервал без изменения получателя.",
+        "rule": "Substring builder — неизменяемая String",
+        "reasoning": "substring(1,3) сохраняет b,c. reverse меняет builder с abcd на dcba. Неизменяемая String остаётся bc.",
+        "distractors": {
+          "A": "Считает, что снимок меняется вместе с builder.",
+          "B": "Игнорирует изменение reverse.",
+          "C": "Тип результата String, присваивание допустимо.",
+          "D": "Верно: независимый снимок и изменённый builder."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abcd\");\nString s=b.substring(1,3);\nb.setCharAt(1,'X');\nSystem.out.println(s); // bc\n```",
+        "transfer": {
+          "question": "Перенесите reverse до substring. Что выведет исходный println?",
+          "answer": "cb:dcba; снимок фиксирует индексы 1 и 2 после изменения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      }
+    },
+    "OCP25-J01-076": {
+      "en": {
+        "theory": "Text blocks normalize line terminators, strip incidental whitespace, then interpret escape sequences. A backslash immediately followed by a line terminator suppresses that terminator.",
+        "rule": "Text block line continuation",
+        "reasoning": "After indentation stripping, A is followed by an escaped LF, then B and an ordinary LF. Escape processing joins A and B without spaces; replacement changes only the remaining LF to #.",
+        "distractors": {
+          "A": "Correct: AB followed by one replaced LF.",
+          "B": "Retains the escaped line terminator.",
+          "C": "Drops the unescaped final LF.",
+          "D": "Invents a space between joined lines."
+        },
+        "example": "```java\nString s = \"\"\"\n    A\\\n    B\"\"\";\nSystem.out.println(s); // AB\n```",
+        "transfer": {
+          "question": "Remove the line continuation backslash from the original. What prints?",
+          "answer": "A#B#; both line terminators remain in the value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6"
+      },
+      "ru": {
+        "theory": "Text block нормализует переводы строк, удаляет служебные пробелы, затем интерпретирует escapes. Backslash непосредственно перед переводом строки подавляет этот перевод.",
+        "rule": "Продолжение строки text block",
+        "reasoning": "После удаления отступов за A следует экранированный LF, затем B и обычный LF. Обработка escapes соединяет A и B без пробелов; replace меняет только оставшийся LF на #.",
+        "distractors": {
+          "A": "Верно: AB и один заменённый LF.",
+          "B": "Сохраняет экранированный перевод строки.",
+          "C": "Удаляет неэкранированный конечный LF.",
+          "D": "Придумывает пробел между соединёнными строками."
+        },
+        "example": "```java\nString s = \"\"\"\n    A\\\n    B\"\"\";\nSystem.out.println(s); // AB\n```",
+        "transfer": {
+          "question": "Удалите backslash продолжения строки из исходника. Что выведется?",
+          "answer": "A#B#; оба перевода строки остаются в значении."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6"
+      }
+    },
+    "OCP25-J01-077": {
+      "en": {
+        "theory": "The text block escape \\s represents one ASCII space and is translated after incidental whitespace stripping. Thus it can encode a trailing space that literal incidental trailing whitespace would lose.",
+        "rule": "Explicit space escape survives stripping",
+        "reasoning": "X followed by \\s survives stripping as an escape sequence. Translation gives X, U+0020, LF. Length is three and charAt(1) is 32.",
+        "distractors": {
+          "A": "Confuses ASCII space with NUL.",
+          "B": "Correct: explicit space plus final LF.",
+          "C": "Drops the explicit space.",
+          "D": "Drops the final LF."
+        },
+        "example": "```java\nString s=\"\"\"\n    X\\s\n    \"\"\";\nSystem.out.println(s.equals(\"X \\n\")); // true\n```",
+        "transfer": {
+          "question": "If \\s is removed entirely, what does the original print produce?",
+          "answer": "2:10, because the remaining content is X and LF."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6"
+      },
+      "ru": {
+        "theory": "Escape \\s в text block обозначает один ASCII-пробел и обрабатывается после удаления служебных пробелов. Так можно сохранить конечный пробел, который буквальный служебный пробел потерял бы.",
+        "rule": "Явный escape пробела сохраняется",
+        "reasoning": "X с последующим \\s сохраняется при удалении отступов как escape-последовательность. Трансляция даёт X, U+0020, LF. Длина три, charAt(1) равно 32.",
+        "distractors": {
+          "A": "Путает ASCII-пробел с NUL.",
+          "B": "Верно: явный пробел и конечный LF.",
+          "C": "Удаляет явный пробел.",
+          "D": "Удаляет конечный LF."
+        },
+        "example": "```java\nString s=\"\"\"\n    X\\s\n    \"\"\";\nSystem.out.println(s.equals(\"X \\n\")); // true\n```",
+        "transfer": {
+          "question": "Если полностью удалить \\s, что выведет исходный println?",
+          "answer": "2:10, поскольку остаются X и LF."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6"
+      }
+    },
+    "OCP25-J01-078": {
+      "en": {
+        "theory": "Integer / truncates toward zero. floorDiv rounds toward negative infinity; floorMod uses a remainder paired with floorDiv, with divisor sign or zero.",
+        "rule": "Truncation versus floor arithmetic",
+        "reasoning": "-7/3 truncates -2.333... to -2. floorDiv gives -3. floorMod is -7-(-3*3)=2.",
+        "distractors": {
+          "A": "Uses floor rounding for ordinary division.",
+          "B": "Uses ordinary remainder instead of floorMod.",
+          "C": "Correct: truncating quotient, floor quotient, floor remainder.",
+          "D": "Uses truncating division/remainder for the Math methods."
+        },
+        "example": "```java\nSystem.out.println(Math.floorMod(-1,7)); // 6\n```",
+        "transfer": {
+          "question": "What are floorDiv(7,-3) and floorMod(7,-3)?",
+          "answer": "-3 and -2; 7=(-3)*(-3)+(-2)."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html"
+      },
+      "ru": {
+        "theory": "Целочисленный / усекает к нулю. floorDiv округляет к минус бесконечности; floorMod использует остаток, согласованный с floorDiv, со знаком делителя либо ноль.",
+        "rule": "Усечение и floor-арифметика",
+        "reasoning": "-7/3 усекает -2.333... до -2. floorDiv даёт -3. floorMod равно -7-(-3*3)=2.",
+        "distractors": {
+          "A": "Использует floor для обычного деления.",
+          "B": "Использует обычный остаток вместо floorMod.",
+          "C": "Верно: обычное частное, floor-частное, floor-остаток.",
+          "D": "Использует усечение для методов Math."
+        },
+        "example": "```java\nSystem.out.println(Math.floorMod(-1,7)); // 6\n```",
+        "transfer": {
+          "question": "Чему равны floorDiv(7,-3) и floorMod(7,-3)?",
+          "answer": "-3 и -2; 7=(-3)*(-3)+(-2)."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html"
+      }
+    },
+    "OCP25-J01-079": {
+      "en": {
+        "theory": "Math.round(double) returns the closest long, with ties toward positive infinity. Floating-point zero divided by zero produces NaN; casting NaN to int gives zero.",
+        "rule": "Math.round ties and NaN narrowing",
+        "reasoning": "-2.5 is halfway between -3 and -2, so choose -2. 2.5 is halfway between 2 and 3, so choose 3. NaN narrowing yields 0.",
+        "distractors": {
+          "A": "Uses ties away from zero for the negative value.",
+          "B": "Uses ties-to-even for the positive value.",
+          "C": "Floating zero division does not throw ArithmeticException.",
+          "D": "Correct: -2:3:0."
+        },
+        "example": "```java\nSystem.out.println(Math.rint(2.5)); // 2.0\n```",
+        "transfer": {
+          "question": "What is Math.round(-2.6)?",
+          "answer": "-3; it is closer to -3 than -2, so the tie rule is irrelevant."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html"
+      },
+      "ru": {
+        "theory": "Math.round(double) возвращает ближайший long, половины округляет к плюс бесконечности. Вещественный ноль, делённый на ноль, даёт NaN; cast NaN к int даёт ноль.",
+        "rule": "Половины Math.round и сужение NaN",
+        "reasoning": "-2.5 находится между -3 и -2, выбирается -2. 2.5 между 2 и 3, выбирается 3. Сужение NaN даёт 0.",
+        "distractors": {
+          "A": "Округляет отрицательную половину от нуля.",
+          "B": "Использует ties-to-even для положительной половины.",
+          "C": "Вещественное деление на ноль не вызывает ArithmeticException.",
+          "D": "Верно: -2:3:0."
+        },
+        "example": "```java\nSystem.out.println(Math.rint(2.5)); // 2.0\n```",
+        "transfer": {
+          "question": "Чему равно Math.round(-2.6)?",
+          "answer": "-3; число ближе к -3, чем к -2, правило половины не требуется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html"
+      }
+    },
+    "OCP25-J01-080": {
+      "en": {
+        "theory": "Method arguments evaluate left to right, including required conversions. Abrupt completion prevents later arguments and invocation. Compound assignment saves the old left value before evaluating its RHS.",
+        "rule": "Abrupt argument evaluation and saved LHS",
+        "reasoning": "Unboxing x for f(int,int) throws NPE before g runs. Catch prints N. Then i starts 2; i+=(i=5) saves 2, RHS sets i=5 and yields 5, final store is 7. Output N:7.",
+        "distractors": {
+          "A": "Uses the changed left value twice.",
+          "B": "f cannot execute when argument evaluation fails.",
+          "C": "Unboxing is legal at compile time.",
+          "D": "Correct: N then saved-left sum 7.",
+          "E": "g is not evaluated after the first argument fails."
+        },
+        "example": "```java\nint i=2;\nint old=i;\nint rhs=(i=5);\ni=old+rhs;\nSystem.out.println(i); // 7\n```",
+        "transfer": {
+          "question": "Change x to Integer.valueOf(1), leaving everything else. What prints?",
+          "answer": "GF:7. Both arguments succeed, g prints G before f prints F; compound assignment is unchanged."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.4"
+      },
+      "ru": {
+        "theory": "Аргументы метода вычисляются слева направо вместе с необходимыми преобразованиями. Аварийное завершение предотвращает последующие аргументы и вызов. Compound assignment сохраняет прежнее левое значение до RHS.",
+        "rule": "Прерывание аргументов и сохранённый LHS",
+        "reasoning": "Распаковка x для f(int,int) вызывает NPE до g. Catch печатает N. Затем i=2; i+=(i=5) сохраняет 2, RHS присваивает i=5 и выдаёт 5, итоговая запись 7. Вывод N:7.",
+        "distractors": {
+          "A": "Дважды использует изменённое левое значение.",
+          "B": "f не может выполняться после сбоя аргумента.",
+          "C": "Распаковка допустима при компиляции.",
+          "D": "Верно: N, затем сумма с сохранённым левым 7.",
+          "E": "g не вычисляется после сбоя первого аргумента."
+        },
+        "example": "```java\nint i=2;\nint old=i;\nint rhs=(i=5);\ni=old+rhs;\nSystem.out.println(i); // 7\n```",
+        "transfer": {
+          "question": "Замените x на Integer.valueOf(1), остальное оставьте. Что выведется?",
+          "answer": "GF:7. Оба аргумента успешны, g печатает G до F в f; compound assignment не меняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.4"
+      }
+    }
+  }
+}
