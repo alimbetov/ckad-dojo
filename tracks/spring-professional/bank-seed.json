@@ -2288,6 +2288,126 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-014",
+      "module": "S02",
+      "topic": "AUTO flush before query",
+      "prompt": {
+        "en": "An EntityManager with FlushModeType.AUTO participates in an active transaction. A managed Product price is changed from 10 to 20. A JPQL query selects products priced above 15. What must the provider ensure for this query?",
+        "ru": "EntityManager с FlushModeType.AUTO участвует в активной транзакции. Цена managed Product меняется с 10 на 20. JPQL-запрос выбирает продукты с ценой выше 15. Что provider должен обеспечить для запроса?"
+      },
+      "options": {
+        "en": [
+          "Only committed values are considered; pending changes are invisible",
+          "Every query commits the transaction",
+          "Pending changes that could affect the query result are visible to query processing",
+          "AUTO always prohibits SQL before commit"
+        ],
+        "ru": [
+          "Учитываются только зафиксированные значения; pending changes невидимы",
+          "Каждый запрос фиксирует транзакцию",
+          "Pending changes, способные повлиять на результат запроса, видимы при обработке запроса",
+          "AUTO всегда запрещает SQL до commit"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "With AUTO and a joined transaction, the provider must ensure that pending entity changes potentially affecting the query result are visible to query processing. Flushing is a common way to achieve this, but the contract does not mandate one SQL strategy.",
+          "reasoning": "The product's managed state satisfies the price predicate after the update. The provider must account for this change when processing the query, commonly by issuing an update before the select. The transaction can still roll back.",
+          "example": "When reasoning about Hibernate query execution, inspect flush mode and query dependencies rather than assuming all SQL is emitted only at commit.",
+          "options": [
+            "Confuses transaction commit with visibility of pending changes within query processing.",
+            "Executing a query does not inherently commit.",
+            "Correct: AUTO defines visibility requirements, not a mandatory SQL sequence.",
+            "Flush may occur before commit."
+          ],
+          "transfer": "Change the query flush mode to COMMIT. Does JPA guarantee that the pending change affects the query result? No: the effect of pending updates on queries is unspecified in COMMIT mode."
+        },
+        "ru": {
+          "rule": "При AUTO и участии в транзакции provider должен обеспечить видимость для запроса pending changes, способных повлиять на результат. Flush — распространённый способ, но контракт не предписывает единственную SQL-стратегию.",
+          "reasoning": "Управляемое состояние продукта после обновления удовлетворяет предикату цены. Provider должен учесть изменение при обработке запроса, часто выполняя UPDATE перед SELECT. Транзакция по-прежнему может откатиться.",
+          "example": "При анализе выполнения запросов Hibernate проверяйте flush mode и зависимости запроса, а не предполагайте выполнение всех SQL только при commit.",
+          "options": [
+            "Путает commit с видимостью pending changes при обработке запроса.",
+            "Выполнение запроса само по себе не фиксирует транзакцию.",
+            "Верно: AUTO определяет требования видимости, а не обязательную последовательность SQL.",
+            "Flush возможен до commit."
+          ],
+          "transfer": "Измените flush mode запроса на COMMIT. Гарантирует ли JPA учёт pending change в результате? Нет: влияние pending updates на запросы в COMMIT mode не определено."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/FlushModeType.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C007"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-018",
+      "module": "S01",
+      "topic": "Cache eviction before versus after invocation",
+      "prompt": {
+        "en": "A proxied update method is annotated @CacheEvict(cacheNames=\"products\", key=\"#id\"). An entry for the id already exists. The target throws an exception, and no other cache operations or transaction-aware wrappers are involved. With the default beforeInvocation setting, what happens?",
+        "ru": "Проксированный update-метод аннотирован @CacheEvict(cacheNames=\"products\", key=\"#id\"). Запись для id уже существует. Target выбрасывает исключение; других cache operations и transaction-aware wrappers нет. Что происходит при стандартном beforeInvocation?"
+      },
+      "options": {
+        "en": [
+          "The entry is evicted before the target starts",
+          "The eviction is not performed by this failed invocation",
+          "The exception is suppressed so eviction can complete",
+          "The whole cache is always cleared"
+        ],
+        "ru": [
+          "Запись удаляется до начала target",
+          "Этот неуспешный вызов не выполняет eviction",
+          "Исключение подавляется для завершения eviction",
+          "Весь cache всегда очищается"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CacheEvict defaults to beforeInvocation=false. Its after-invocation eviction runs after successful target completion; an exceptional target completion does not perform that eviction.",
+          "reasoning": "The interceptor first invokes the target. The target throws instead of returning normally, so the after-invocation eviction step is skipped. The existing entry is not evicted by this operation.",
+          "example": "Use after-invocation eviction for successful updates; if database commit ordering matters, separately coordinate invalidation with the transaction boundary.",
+          "options": [
+            "Describes beforeInvocation=true.",
+            "Correct: failed target completion prevents default eviction.",
+            "CacheEvict does not normally swallow target exceptions.",
+            "A keyed eviction is not an allEntries eviction."
+          ],
+          "transfer": "Set beforeInvocation=true. If the eviction succeeds and the target then throws, is the entry still evicted? Yes: eviction already happened before the target, under the stated non-transaction-aware cache assumptions."
+        },
+        "ru": {
+          "rule": "CacheEvict по умолчанию использует beforeInvocation=false. After-invocation eviction выполняется после успешного завершения target; исключение из target не приводит к такому eviction.",
+          "reasoning": "Interceptor сначала вызывает target. Target выбрасывает исключение вместо нормального возврата, поэтому after-invocation eviction пропускается. Существующая запись не удаляется этой операцией.",
+          "example": "Используйте after-invocation eviction для успешных обновлений; если важен порядок commit БД, отдельно согласуйте инвалидацию с транзакционной границей.",
+          "options": [
+            "Описывает beforeInvocation=true.",
+            "Верно: ошибка target препятствует стандартному eviction.",
+            "CacheEvict обычно не подавляет исключения target.",
+            "Eviction по ключу не равен allEntries eviction."
+          ],
+          "transfer": "Установите beforeInvocation=true. Если eviction успешен, а target затем выбрасывает исключение, запись удалена? Да: eviction произошёл до target при указанных условиях обычного cache без transaction-aware wrapper."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-evict",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
