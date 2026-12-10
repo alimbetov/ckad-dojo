@@ -9,6 +9,7 @@ from pathlib import Path
 from catalog import TRACKS, spring_seed
 from profile_store import profiles, open_ocp_store, database_path
 from spring_practice import SpringPractice
+from spring_library import SpringLibrary
 from learning import Learning
 from expert_explanation import validate_expert
 
@@ -30,6 +31,7 @@ class Academy:
         self.spring_stores={}
         self.names=profiles()
         self.seed=spring_seed()
+        self.library=SpringLibrary()
     def session(self,header):
         try:
             c=SimpleCookie();c.load(header)
@@ -77,10 +79,13 @@ class Academy:
         for k,t in TRACKS.items():body+=f'<option value="{escape(k)}">{escape(k+" "+t.exam+" "+t.state)}</option>'
         return page("Academy",body+'</select></label><button>Continue / Продолжить</button></form>')
     def spring_page(self,page,session,path="/"):
+        if path=="/spring/library" or path.startswith("/spring/library/"):
+            return page("Spring Knowledge Library",self.library.render(path))
         store=session.store
         csrf='<input type="hidden" name="csrf" value="'+escape(session.csrf)+'">'
         body='<h1>Spring Professional — Draft practice / Учебный черновик</h1><p>Not an official mock or readiness assessment.</p>'
         if path=="/":
+            body+='<p><a href="/spring/library">Knowledge Library / Библиотека знаний</a></p>'
             body+='<form method="post" action="/spring/start">'+csrf+'<button>Start / Resume practice</button></form>'
             for a in store.history():body+='<p><a href="/spring/attempt/'+escape(a["id"])+'">'+escape(a["id"])+'</a> — '+("Finished" if a["finished"] else "Active")+'</p>'
             return page("Spring practice",body)
