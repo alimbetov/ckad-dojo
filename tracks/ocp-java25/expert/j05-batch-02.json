@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J05-021": {
+      "en": {
+        "theory": "Array creation requires a reifiable component type. Declaring a reference of non-reifiable array type is a different operation.",
+        "rule": "Generic array creation",
+        "reasoning": "List<String> is not reifiable. The new expression is forbidden because the runtime array cannot enforce the String type argument.",
+        "distractors": {
+          "A": "Correct: generic array creation fails.",
+          "B": "Legal variable type does not imply legal allocation.",
+          "C": "No store occurs.",
+          "D": "No cast occurs."
+        },
+        "example": "```java\njava.util.List<String>[] a=null; // declaration is legal\n```",
+        "transfer": {
+          "question": "Replace both occurrences of List<String> with List<?>. Does it compile?",
+          "answer": "Yes: the unbounded wildcard parameterization is reifiable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1"
+      },
+      "ru": {
+        "theory": "Создание массива требует reifiable component type. Объявление ссылки на массив non-reifiable типа — другая операция.",
+        "rule": "Создание generic array",
+        "reasoning": "List<String> не reifiable. New-выражение запрещено, поскольку runtime-массив не может проверить аргумент String.",
+        "distractors": {
+          "A": "Верно: создание generic array не компилируется.",
+          "B": "Допустимый тип переменной не гарантирует допустимость allocation.",
+          "C": "Записи нет.",
+          "D": "Cast отсутствует."
+        },
+        "example": "```java\njava.util.List<String>[] a=null; // declaration is legal\n```",
+        "transfer": {
+          "question": "Замените оба List<String> на List<?>. Компилируется ли?",
+          "answer": "Да: параметризация unbounded wildcard является reifiable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1"
+      }
+    },
+    "OCP25-J05-022": {
+      "en": {
+        "theory": "A parameterized type with only unbounded wildcard arguments is reifiable. Runtime array store checks can verify its erased class.",
+        "rule": "Reifiable wildcard array",
+        "reasoning": "new List<?>[2] creates an array with runtime component List. List.of(1) is a List of size 1, so the assignment and read succeed.",
+        "distractors": {
+          "A": "The stored object implements List.",
+          "B": "Correct: the stored list has one element.",
+          "C": "Does not describe the selected list size.",
+          "D": "The wildcard array is legal."
+        },
+        "example": "```java\njava.util.List<?>[] a=new java.util.List<?>[1];a[0]=java.util.List.of(\"x\");System.out.print(a[0].get(0)); // x\n```",
+        "transfer": {
+          "question": "Replace a[0].size() with a[1].size(). What happens?",
+          "answer": "NullPointerException: the second slot remains null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.7"
+      },
+      "ru": {
+        "theory": "Parameterized type только с unbounded wildcard arguments является reifiable. Runtime array store checks могут проверить его erased class.",
+        "rule": "Reifiable wildcard array",
+        "reasoning": "new List<?>[2] создаёт массив с runtime-компонентом List. List.of(1) — List размера 1, поэтому запись и чтение успешны.",
+        "distractors": {
+          "A": "Сохраняемый объект реализует List.",
+          "B": "Верно: сохранённый список имеет один элемент.",
+          "C": "Не описывает размер выбранного списка.",
+          "D": "Wildcard array допустим."
+        },
+        "example": "```java\njava.util.List<?>[] a=new java.util.List<?>[1];a[0]=java.util.List.of(\"x\");System.out.print(a[0].get(0)); // x\n```",
+        "transfer": {
+          "question": "Замените a[0].size() на a[1].size(). Что произойдёт?",
+          "answer": "NullPointerException: второй слот остаётся null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.7"
+      }
+    },
+    "OCP25-J05-023": {
+      "en": {
+        "theory": "The erasure of a type variable is the erasure of its leftmost bound. Reflection on a declared method sees erased parameter and result classes.",
+        "rule": "Erasure uses the leftmost bound",
+        "reasoning": "T extends Number & Comparable<T> erases to Number; getDeclaredMethod finds f(Number), and its return class is Number.",
+        "distractors": {
+          "A": "Comparable is the second bound.",
+          "B": "No invocation infers Integer here.",
+          "C": "Correct: Number is the leftmost bound.",
+          "D": "Object would be the default for an unbounded T."
+        },
+        "example": "```java\nclass F{static <T extends CharSequence> T id(T x){return x;}} // erased signature id(CharSequence):CharSequence\n```",
+        "transfer": {
+          "question": "Change the reflective lookup to getDeclaredMethod(\"f\",Integer.class). What happens?",
+          "answer": "NoSuchMethodException: lookup requires the exact erased formal parameter class Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6"
+      },
+      "ru": {
+        "theory": "Erasure переменной типа определяется erasure её левой границы. Reflection объявленного метода видит erased классы параметров и результата.",
+        "rule": "Erasure использует левую границу",
+        "reasoning": "T extends Number & Comparable<T> стирается до Number; getDeclaredMethod находит f(Number), класс результата — Number.",
+        "distractors": {
+          "A": "Comparable — вторая граница.",
+          "B": "Здесь нет вызова с inference Integer.",
+          "C": "Верно: Number — левая граница.",
+          "D": "Object был бы default для unbounded T."
+        },
+        "example": "```java\nclass F{static <T extends CharSequence> T id(T x){return x;}} // erased signature id(CharSequence):CharSequence\n```",
+        "transfer": {
+          "question": "Замените reflective lookup на getDeclaredMethod(\"f\",Integer.class). Что произойдёт?",
+          "answer": "NoSuchMethodException: lookup требует точный erased класс формального параметра Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6"
+      }
+    },
+    "OCP25-J05-024": {
+      "en": {
+        "theory": "A parameterized instanceof target is permitted only when the required narrowing conversion is checked. Object cannot establish the String argument of List<String>.",
+        "rule": "Checked versus unchecked instanceof",
+        "reasoning": "Static Object to List<String> needs an unchecked conversion, so the test is rejected before inspecting the runtime list.",
+        "distractors": {
+          "A": "No executable test exists.",
+          "B": "No runtime cast is reached.",
+          "C": "Correct: compilation fails.",
+          "D": "Runtime list membership cannot establish String elements."
+        },
+        "example": "```java\nObject o=java.util.List.of(1);System.out.print(o instanceof java.util.List<?>); // true\n```",
+        "transfer": {
+          "question": "Replace List<String> in the test with List<?>. What prints?",
+          "answer": "true: List<?> is reifiable and the object implements List."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      },
+      "ru": {
+        "theory": "Parameterized instanceof target допустим только при checked narrowing conversion. Object не позволяет установить аргумент String у List<String>.",
+        "rule": "Checked и unchecked instanceof",
+        "reasoning": "Из static Object в List<String> требуется unchecked conversion, поэтому тест отклоняется до проверки runtime-списка.",
+        "distractors": {
+          "A": "Исполняемого теста нет.",
+          "B": "Runtime cast не достигается.",
+          "C": "Верно: ошибка компиляции.",
+          "D": "Принадлежность к List в runtime не устанавливает String-элементы."
+        },
+        "example": "```java\nObject o=java.util.List.of(1);System.out.print(o instanceof java.util.List<?>); // true\n```",
+        "transfer": {
+          "question": "Замените List<String> в тесте на List<?>. Что выводится?",
+          "answer": "true: List<?> reifiable, объект реализует List."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      }
+    },
+    "OCP25-J05-025": {
+      "en": {
+        "theory": "A raw reference permits unchecked operations that can violate the parameterized alias's element contract. A later use may require a compiler-inserted cast.",
+        "rule": "Raw type heap pollution",
+        "reasoning": "raw.add(1) inserts Integer into the same ArrayList. The String cast required by a.get(0).length() fails before length executes.",
+        "distractors": {
+          "A": "Correct: unchecked invocation can compile.",
+          "B": "ArrayStoreException is not required for ArrayList.add.",
+          "C": "Correct: the List<String> alias is polluted.",
+          "D": "Correct: retrieval as String fails.",
+          "E": "List<String> is not reifiable."
+        },
+        "example": "```java\njava.util.List<String> a=new java.util.ArrayList<>();java.util.List raw=a;raw.add(1);Object value=a.get(0);System.out.print(value); // 1\n```",
+        "transfer": {
+          "question": "Replace raw.add(1) with raw.add(\"ok\"), leaving length(). What prints?",
+          "answer": "2: the inserted value is actually String, although raw use remains unchecked."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      },
+      "ru": {
+        "theory": "Raw reference допускает unchecked operations, нарушающие контракт элементов parameterized alias. Позднее использование может потребовать cast, вставленный компилятором.",
+        "rule": "Heap pollution через raw type",
+        "reasoning": "raw.add(1) помещает Integer в тот же ArrayList. String cast, необходимый для a.get(0).length(), падает до выполнения length.",
+        "distractors": {
+          "A": "Верно: unchecked invocation может компилироваться.",
+          "B": "ArrayStoreException не требуется для ArrayList.add.",
+          "C": "Верно: List<String> alias загрязнён.",
+          "D": "Верно: получение как String падает.",
+          "E": "List<String> не reifiable."
+        },
+        "example": "```java\njava.util.List<String> a=new java.util.ArrayList<>();java.util.List raw=a;raw.add(1);Object value=a.get(0);System.out.print(value); // 1\n```",
+        "transfer": {
+          "question": "Замените raw.add(1) на raw.add(\"ok\"), сохранив length(). Что выводится?",
+          "answer": "2: сохранённое значение действительно String, хотя raw-вызов остаётся unchecked."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      }
+    },
+    "OCP25-J05-026": {
+      "en": {
+        "theory": "An erased generic retrieval may need no cast when used as Object, but a String-specific use requires a checkcast.",
+        "rule": "Cast insertion depends on use context",
+        "reasoning": "The first read assigns Integer 7 to Object and prints 7:. The second read requires String for length(), causing ClassCastException.",
+        "distractors": {
+          "A": "Integer is not converted automatically to String.",
+          "B": "Unchecked warning is not a compilation error.",
+          "C": "The first Object read requires no String cast.",
+          "D": "Correct: 7: then ClassCastException."
+        },
+        "example": "```java\njava.util.List<String> a=new java.util.ArrayList<>();java.util.List raw=a;raw.add(7);System.out.print(((Object)a.get(0)).getClass().getSimpleName()); // Integer\n```",
+        "transfer": {
+          "question": "Change Object x=a.get(0) to String x=a.get(0). What happens?",
+          "answer": "ClassCastException before any output: the first read now requires a String cast."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      },
+      "ru": {
+        "theory": "Erased generic retrieval может не требовать cast при использовании как Object, но String-specific операция требует checkcast.",
+        "rule": "Вставка cast зависит от контекста использования",
+        "reasoning": "Первое чтение присваивает Integer 7 в Object и выводит 7:. Второе требует String для length(), вызывая ClassCastException.",
+        "distractors": {
+          "A": "Integer не преобразуется автоматически в String.",
+          "B": "Unchecked warning не ошибка компиляции.",
+          "C": "Первое чтение в Object не требует String cast.",
+          "D": "Верно: 7:, затем ClassCastException."
+        },
+        "example": "```java\njava.util.List<String> a=new java.util.ArrayList<>();java.util.List raw=a;raw.add(7);System.out.print(((Object)a.get(0)).getClass().getSimpleName()); // Integer\n```",
+        "transfer": {
+          "question": "Замените Object x=a.get(0) на String x=a.get(0). Что произойдёт?",
+          "answer": "ClassCastException до вывода: первое чтение теперь требует String cast."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      }
+    },
+    "OCP25-J05-027": {
+      "en": {
+        "theory": "Generic method inference uses argument constraints and, for poly expressions, the target type. A var initializer has no target type.",
+        "rule": "Target typing of generic method result",
+        "reasoning": "List<Number> requires T=Number; boxed Integer satisfies that bound. The var invocation infers T=Integer. Both values contribute 1 to the sum.",
+        "distractors": {
+          "A": "Correct: 2.",
+          "B": "Inference may select Number due to target typing.",
+          "C": "var retains the inferred parameterized type.",
+          "D": "Integer values are compatible with both uses."
+        },
+        "example": "```java\nclass F{static <T> java.util.List<T> one(T x){return java.util.List.of(x);}} // List<Number> n=F.one(1);\n```",
+        "transfer": {
+          "question": "Replace List<Number> n=one(1) with var n=one(1), leaving the print unchanged. What prints?",
+          "answer": "2: both variables now have inferred type List<Integer>; intValue remains valid."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18"
+      },
+      "ru": {
+        "theory": "Inference generic method учитывает ограничения аргументов и, для poly expressions, target type. Инициализатор var не имеет target type.",
+        "rule": "Target typing результата generic method",
+        "reasoning": "List<Number> требует T=Number; boxed Integer удовлетворяет ограничению. Вызов для var выводит T=Integer. Оба значения дают 1 в сумме.",
+        "distractors": {
+          "A": "Верно: 2.",
+          "B": "Inference может выбрать Number благодаря target typing.",
+          "C": "var сохраняет выведенный parameterized type.",
+          "D": "Integer совместим с обоими использованиями."
+        },
+        "example": "```java\nclass F{static <T> java.util.List<T> one(T x){return java.util.List.of(x);}} // List<Number> n=F.one(1);\n```",
+        "transfer": {
+          "question": "Замените List<Number> n=one(1) на var n=one(1), сохранив print. Что выводится?",
+          "answer": "2: обе переменные теперь имеют выведенный List<Integer>; intValue остаётся допустимым."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18"
+      }
+    },
+    "OCP25-J05-028": {
+      "en": {
+        "theory": "A varargs array of a non-reifiable parameterized type has an erased runtime component class. An Object[] alias can store a differently parameterized object of that class.",
+        "rule": "Generic varargs heap pollution",
+        "reasoning": "The synthesized array has component List. List.of(1) passes its store check; a[0].get(0).length() requires a String cast and fails.",
+        "distractors": {
+          "A": "List<Integer> is still a List at runtime.",
+          "B": "Correct: ClassCastException on String-specific retrieval.",
+          "C": "Unchecked warnings do not necessarily reject the source.",
+          "D": "length never executes."
+        },
+        "example": "```java\nclass F{static void bad(java.util.List<String>... a){Object[] b=a;b[0]=java.util.List.of(1);}} // unsafe; never mark this @SafeVarargs\n```",
+        "transfer": {
+          "question": "Replace b[0]=List.of(1) with b[0]=42. What happens?",
+          "answer": "ArrayStoreException at assignment: Integer is not a List."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      },
+      "ru": {
+        "theory": "Varargs array non-reifiable parameterized type имеет erased runtime component class. Object[] alias может записать иначе параметризованный объект этого класса.",
+        "rule": "Heap pollution generic varargs",
+        "reasoning": "Созданный массив имеет компонент List. List.of(1) проходит store check; a[0].get(0).length() требует String cast и падает.",
+        "distractors": {
+          "A": "List<Integer> в runtime всё ещё List.",
+          "B": "Верно: ClassCastException при String-specific чтении.",
+          "C": "Unchecked warnings не обязательно отклоняют исходник.",
+          "D": "length не выполняется."
+        },
+        "example": "```java\nclass F{static void bad(java.util.List<String>... a){Object[] b=a;b[0]=java.util.List.of(1);}} // unsafe; never mark this @SafeVarargs\n```",
+        "transfer": {
+          "question": "Замените b[0]=List.of(1) на b[0]=42. Что произойдёт?",
+          "answer": "ArrayStoreException при записи: Integer не является List."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      }
+    },
+    "OCP25-J05-029": {
+      "en": {
+        "theory": "Class type parameters cannot be referenced from a static field declaration. A static generic method can instead declare its own independent type parameters.",
+        "rule": "Static context cannot use class type variable",
+        "reasoning": "Box<T>.x is static, but its declared type refers to class parameter T. The compiler rejects the declaration regardless of main.",
+        "distractors": {
+          "A": "Static state is shared across parameterizations.",
+          "B": "No execution occurs.",
+          "C": "Correct: static use of T is forbidden.",
+          "D": "Main cannot ignore the invalid declaration."
+        },
+        "example": "```java\nclass Box<T>{T x;static <U> U id(U x){return x;}} // instance T and independent static U\n```",
+        "transfer": {
+          "question": "Remove static from T x. What prints?",
+          "answer": "D: the instance field declaration is legal and main runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1"
+      },
+      "ru": {
+        "theory": "Параметры типа класса недоступны в объявлении static field. Static generic method может объявить собственные независимые type parameters.",
+        "rule": "Static context не использует type variable класса",
+        "reasoning": "Box<T>.x — static, но его объявленный тип ссылается на параметр класса T. Компилятор отклоняет объявление независимо от main.",
+        "distractors": {
+          "A": "Static state общий для параметризаций.",
+          "B": "Выполнения нет.",
+          "C": "Верно: static-использование T запрещено.",
+          "D": "Main не игнорирует недопустимое объявление."
+        },
+        "example": "```java\nclass Box<T>{T x;static <U> U id(U x){return x;}} // instance T and independent static U\n```",
+        "transfer": {
+          "question": "Удалите static из T x. Что выводится?",
+          "answer": "D: объявление поля экземпляра допустимо, main выполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.1.1"
+      }
+    },
+    "OCP25-J05-030": {
+      "en": {
+        "theory": "Capture conversion introduces a fresh type variable for a wildcard. Separate expressions need not share that capture, so a get result is not automatically accepted by set.",
+        "rule": "Wildcard capture is expression-specific",
+        "reasoning": "The receiver of set requires its captured element type. The get expression cannot prove that its result has that same type. The failure is static, not a mutability problem.",
+        "distractors": {
+          "A": "No valid invocation executes.",
+          "B": "The source is rejected before runtime.",
+          "C": "Correct: incompatible captures.",
+          "D": "The input is a mutable ArrayList; mutability is not the cause."
+        },
+        "example": "```java\nstatic <T> void copyFirst(java.util.List<T> x){x.set(0,x.get(0));} // one T for both accesses\n```",
+        "transfer": {
+          "question": "Replace x.set(0,x.get(0)) with x.set(0,null). Does it compile and run for the original input?",
+          "answer": "Yes: null is assignable to any captured reference type, and the ArrayList accepts it. No output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Capture conversion вводит свежую переменную типа для wildcard. Отдельные выражения не обязаны иметь общий capture, поэтому get-результат не автоматически принимается set.",
+        "rule": "Wildcard capture зависит от выражения",
+        "reasoning": "Receiver set требует свой captured element type. Выражение get не доказывает совпадение результата с этим типом. Ошибка статическая, не проблема изменяемости.",
+        "distractors": {
+          "A": "Допустимый вызов не выполняется.",
+          "B": "Исходник отклоняется до runtime.",
+          "C": "Верно: несовместимые captures.",
+          "D": "Вход — mutable ArrayList; изменяемость не причина."
+        },
+        "example": "```java\nstatic <T> void copyFirst(java.util.List<T> x){x.set(0,x.get(0));} // one T for both accesses\n```",
+        "transfer": {
+          "question": "Замените x.set(0,x.get(0)) на x.set(0,null). Компилируется и выполняется ли с исходным входом?",
+          "answer": "Да: null присваиваем любому captured reference type, ArrayList его принимает. Вывода нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-031": {
+      "en": {
+        "theory": "A generic helper can bind a wildcard capture to one method type variable, allowing type-consistent operations within its body.",
+        "rule": "Capture helper binds one type",
+        "reasoning": "g(x) infers the capture as T. x.get(1) returns the second element 2, which replaces index 0 in the same list.",
+        "distractors": {
+          "A": "Ignores mutation of index 0.",
+          "B": "Capture inference is legal.",
+          "C": "No invalid cast is needed.",
+          "D": "Correct: [2, 2]."
+        },
+        "example": "```java\nstatic <T> void swap(java.util.List<T> x){T a=x.get(0);x.set(0,x.get(1));x.set(1,a);} // capture-safe\n```",
+        "transfer": {
+          "question": "Replace x.set(0,x.get(1)) with x.set(1,x.get(0)). What prints?",
+          "answer": "[1, 1]: the first element replaces the second."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Generic helper может связать wildcard capture с одной переменной типа метода, обеспечивая согласованные операции внутри тела.",
+        "rule": "Capture helper связывает один тип",
+        "reasoning": "g(x) выводит capture как T. x.get(1) возвращает второй элемент 2, заменяющий индекс 0 того же списка.",
+        "distractors": {
+          "A": "Игнорирует изменение индекса 0.",
+          "B": "Capture inference допустим.",
+          "C": "Недопустимый cast не нужен.",
+          "D": "Верно: [2, 2]."
+        },
+        "example": "```java\nstatic <T> void swap(java.util.List<T> x){T a=x.get(0);x.set(0,x.get(1));x.set(1,a);} // capture-safe\n```",
+        "transfer": {
+          "question": "Замените x.set(0,x.get(1)) на x.set(1,x.get(0)). Что выводится?",
+          "answer": "[1, 1]: первый элемент заменяет второй."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-032": {
+      "en": {
+        "theory": "Without a target type, constructor arguments constrain diamond inference. Subsequent assignments do not change the inferred local-variable type.",
+        "rule": "Diamond inference is fixed at declaration",
+        "reasoning": "Argument 1 boxes to Integer and constrains T to Integer. The field b.x is therefore Integer; assigning double 2.5 would box to Double, which is incompatible.",
+        "distractors": {
+          "A": "No Number target exists in the var declaration.",
+          "B": "Correct: Box<Integer>.",
+          "C": "Later writes cannot change T.",
+          "D": "Correct: assignment is rejected.",
+          "E": "No automatic runtime repair exists."
+        },
+        "example": "```java\nclass Box<T>{T x;Box(T x){this.x=x;}} // Box<Number> b=new Box<>(1); b.x=2.5; is legal\n```",
+        "transfer": {
+          "question": "Replace var b with Box<Number> b. Does it compile?",
+          "answer": "Yes: target typing infers Number, and both Integer and Double are Number subtypes."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5"
+      },
+      "ru": {
+        "theory": "Без target type аргументы конструктора ограничивают diamond inference. Последующие присваивания не меняют выведенный тип локальной переменной.",
+        "rule": "Diamond inference фиксируется при объявлении",
+        "reasoning": "Аргумент 1 упаковывается в Integer и ограничивает T типом Integer. Поле b.x поэтому Integer; присваивание double 2.5 упаковывается в несовместимый Double.",
+        "distractors": {
+          "A": "В var-объявлении нет Number target.",
+          "B": "Верно: Box<Integer>.",
+          "C": "Поздняя запись не меняет T.",
+          "D": "Верно: присваивание отклоняется.",
+          "E": "Автоматического runtime-исправления нет."
+        },
+        "example": "```java\nclass Box<T>{T x;Box(T x){this.x=x;}} // Box<Number> b=new Box<>(1); b.x=2.5; is legal\n```",
+        "transfer": {
+          "question": "Замените var b на Box<Number> b. Компилируется ли?",
+          "answer": "Да: target typing выводит Number, а Integer и Double — подтипы Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5"
+      }
+    }
+  }
+}
