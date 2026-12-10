@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 from catalog import TRACKS
+from spring_canvas import CanvasLibrary
 
 ROOT=TRACKS["spring-professional"].directory
 PREFIX="/spring/library"
@@ -30,6 +31,7 @@ class SpringLibrary:
     def __init__(self):
         self.manifest=read(ROOT/"sources/obsidian-manifest.json")
         self.assets=read(ROOT/"sources/obsidian-assets.json")
+        self.canvas=CanvasLibrary(ROOT,self.assets)
         self.batches={}
         self.cards={}
         for batch in self.manifest["batches"]:
@@ -72,8 +74,12 @@ class SpringLibrary:
             for label,value in c.get("additional_source",{}).items():
                 if value:body+='<h3>'+escape(label)+'</h3>'+paragraph(value)
             return body+'</details><p>'+link(self.source(self.batches[name]["source"]["path"]),"Pinned source / Источник")+'</p>'
+        if kind=="map":return body+self.canvas.render(key)
         if kind=="assets":
             group=self.assets["groups"][key]
+            if key=="maps":
+                body+='<p>Offline maps: '+str(len(self.canvas.maps))+'/'+str(len(group))+'</p>'
+                for mid,m in self.canvas.maps.items():body+='<p>'+link(PREFIX+"/map/"+mid,Path(m["source"]["path"]).stem)+'</p>'
             body+='<p>External pinned source links; internet required. No lab execution or interactive map rendering yet.</p>'
             for a in group:
                 if key=="labs" and not a["path"].endswith("/README.md"):continue
