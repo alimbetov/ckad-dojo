@@ -5288,6 +5288,1806 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-043",
+      "module": "S02",
+      "topic": "Stable pagination",
+      "prompt": {
+        "en": "Orders have identical createdAt values. How should an offset-paginated query sort to make ties deterministic for a fixed dataset?",
+        "ru": "У заказов совпадает createdAt. Как сортировать offset pagination, чтобы порядок равных значений был детерминирован при неизменном наборе данных?"
+      },
+      "options": {
+        "en": [
+          "createdAt plus unique id",
+          "createdAt alone",
+          "No ORDER BY",
+          "Random order"
+        ],
+        "ru": [
+          "createdAt и уникальный id",
+          "Только createdAt",
+          "Без ORDER BY",
+          "Случайный порядок"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The unique tie-breaker establishes a total ordering; it does not eliminate changes between requests when concurrent inserts occur.",
+          "reasoning": "The unique tie-breaker establishes a total ordering; it does not eliminate changes between requests when concurrent inserts occur.",
+          "example": "ORDER BY created_at DESC, id DESC",
+          "options": [
+            "Correct: ties are resolved",
+            "Ties remain unordered",
+            "Database can choose any order",
+            "Not stable across pages"
+          ],
+          "transfer": "Would this alone prevent offset shifts under new inserts? No; consider keyset pagination and consistency requirements."
+        },
+        "ru": {
+          "rule": "Уникальный tie-breaker задаёт полный порядок; он не устраняет изменения между запросами при конкурентных вставках.",
+          "reasoning": "Уникальный tie-breaker задаёт полный порядок; он не устраняет изменения между запросами при конкурентных вставках.",
+          "example": "ORDER BY created_at DESC, id DESC",
+          "options": [
+            "Верно: равные значения упорядочены",
+            "Порядок равных не определён",
+            "БД выбирает произвольный порядок",
+            "Неустойчиво между страницами"
+          ],
+          "transfer": "Устранит ли это сдвиг offset при вставках? Нет; рассмотрите keyset pagination и требования согласованности."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C029"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-044",
+      "module": "S02",
+      "topic": "N+1 evidence",
+      "prompt": {
+        "en": "One query loads 40 orders. Accessing each lazy customer triggers 40 more selects. What is the observed problem?",
+        "ru": "Один запрос загружает 40 заказов. Обращение к lazy customer каждого запускает ещё 40 SELECT. Что наблюдается?"
+      },
+      "options": {
+        "en": [
+          "Optimistic lock failure",
+          "N+1 selects",
+          "Dirty checking",
+          "One batched SQL statement"
+        ],
+        "ru": [
+          "Optimistic lock failure",
+          "N+1 запросов",
+          "Dirty checking",
+          "Один batch SQL"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The trace shows 1+40 statements. Loading strategy alone is not proof; actual query counts expose N+1.",
+          "reasoning": "The trace shows 1+40 statements. Loading strategy alone is not proof; actual query counts expose N+1.",
+          "example": "Measure Hibernate SQL/statistics while traversing orders.",
+          "options": [
+            "No version conflict is described",
+            "Correct: one parent query plus repeated association queries",
+            "No mutation is involved",
+            "41 statements were observed"
+          ],
+          "transfer": "If batching reduces selects to four, is the original 41-query trace still proof of the new execution? No; measure again."
+        },
+        "ru": {
+          "rule": "Трасса показывает 1+40 запросов. Стратегия загрузки сама не доказывает N+1; доказательство — число запросов.",
+          "reasoning": "Трасса показывает 1+40 запросов. Стратегия загрузки сама не доказывает N+1; доказательство — число запросов.",
+          "example": "Измерьте SQL/statistics Hibernate при обходе заказов.",
+          "options": [
+            "Конфликт версии не описан",
+            "Верно: один запрос родителей и повторные запросы связей",
+            "Изменений нет",
+            "Наблюдается 41 запрос"
+          ],
+          "transfer": "Если batching сокращает SELECT до четырёх, доказывает ли старая трасса новое исполнение? Нет, измерьте заново."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C030"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-045",
+      "module": "S02",
+      "topic": "Fetch join",
+      "prompt": {
+        "en": "A read use case needs orders and their customer associations. Which JPQL construct explicitly requests fetching the association with the query?",
+        "ru": "Read use case требует заказы и связанные customer. Какая конструкция JPQL явно запрашивает загрузку связи в запросе?"
+      },
+      "options": {
+        "en": [
+          "GROUP BY o.id",
+          "SELECT COUNT(o)",
+          "JOIN FETCH o.customer",
+          "ORDER BY o.customer.id"
+        ],
+        "ru": [
+          "GROUP BY o.id",
+          "SELECT COUNT(o)",
+          "JOIN FETCH o.customer",
+          "ORDER BY o.customer.id"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Fetch join changes the requested association fetch plan. Multiple collection fetches may multiply rows.",
+          "reasoning": "Fetch join changes the requested association fetch plan. Multiple collection fetches may multiply rows.",
+          "example": "SELECT o FROM Order o JOIN FETCH o.customer",
+          "options": [
+            "Groups results",
+            "Aggregates count",
+            "Correct: fetch association",
+            "Sorts results"
+          ],
+          "transfer": "What if two to-many associations are fetched? Inspect cardinality, provider restrictions and SQL row multiplication."
+        },
+        "ru": {
+          "rule": "Fetch join меняет запрошенный план загрузки связи. Несколько collection fetch могут умножить строки.",
+          "reasoning": "Fetch join меняет запрошенный план загрузки связи. Несколько collection fetch могут умножить строки.",
+          "example": "SELECT o FROM Order o JOIN FETCH o.customer",
+          "options": [
+            "Группирует результат",
+            "Агрегирует count",
+            "Верно: загружает связь",
+            "Сортирует результат"
+          ],
+          "transfer": "Что при fetch двух to-many? Проверьте cardinality, ограничения provider и размножение SQL-строк."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C031"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-046",
+      "module": "S02",
+      "topic": "Entity graph",
+      "prompt": {
+        "en": "A repository method has @EntityGraph(attributePaths=\"customer\"). What can you conclude without a SQL trace?",
+        "ru": "Repository method имеет @EntityGraph(attributePaths=\"customer\"). Какой вывод допустим без SQL-трассы?"
+      },
+      "options": {
+        "en": [
+          "Exactly one SELECT is guaranteed",
+          "The query becomes native SQL",
+          "The entity becomes detached",
+          "A fetch plan requests customer loading"
+        ],
+        "ru": [
+          "Гарантирован ровно один SELECT",
+          "Запрос становится native SQL",
+          "Entity становится detached",
+          "Fetch plan запрашивает загрузку customer"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "An entity graph specifies attributes to fetch; the provider controls physical fetching and may use additional SQL.",
+          "reasoning": "An entity graph specifies attributes to fetch; the provider controls physical fetching and may use additional SQL.",
+          "example": "Compare SQL trace with and without @EntityGraph.",
+          "options": [
+            "Statement count is not specified",
+            "Graph does not change JPQL into native SQL",
+            "No detach operation",
+            "Correct: graph controls fetch plan"
+          ],
+          "transfer": "Can an entity graph solve every N+1 case? No; qualify the actual query plan and association paths."
+        },
+        "ru": {
+          "rule": "Entity graph определяет атрибуты для загрузки; provider управляет физической загрузкой и может использовать дополнительный SQL.",
+          "reasoning": "Entity graph определяет атрибуты для загрузки; provider управляет физической загрузкой и может использовать дополнительный SQL.",
+          "example": "Сравните SQL-трассу с @EntityGraph и без неё.",
+          "options": [
+            "Число запросов не задано",
+            "Graph не превращает JPQL в native SQL",
+            "Detach отсутствует",
+            "Верно: graph управляет fetch plan"
+          ],
+          "transfer": "Решает ли entity graph любой N+1? Нет; квалифицируйте фактический план и association paths."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C032"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-047",
+      "module": "S02",
+      "topic": "Collection fetch pagination",
+      "prompt": {
+        "en": "A Page<Order> query fetch-joins Order.items, a to-many association. What is the main risk?",
+        "ru": "Запрос Page<Order> использует fetch join Order.items, to-many связь. Каков главный риск?"
+      },
+      "options": {
+        "en": [
+          "SQL row limits may not match parent-entity page limits",
+          "Page always fetches exactly one SQL row per order",
+          "DISTINCT guarantees efficient parent pagination",
+          "Fetch join disables all count queries"
+        ],
+        "ru": [
+          "SQL row limits могут не совпадать с лимитом parent entities",
+          "Page всегда загружает одну SQL-строку на заказ",
+          "DISTINCT гарантирует эффективную parent pagination",
+          "Fetch join отключает все count-запросы"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "One parent can expand into many joined rows. A provider may paginate in memory or reject an unsafe query; plan a separate parent-ID page when needed.",
+          "reasoning": "One parent can expand into many joined rows. A provider may paginate in memory or reject an unsafe query; plan a separate parent-ID page when needed.",
+          "example": "First page order IDs; then fetch associations by those IDs and restore order.",
+          "options": [
+            "Correct: different cardinalities",
+            "One-to-many duplicates parent rows",
+            "DISTINCT is not a universal limit fix",
+            "Page may require a count query"
+          ],
+          "transfer": "Would Slice avoid all collection-fetch pagination risks? No; SQL row versus parent cardinality still differs."
+        },
+        "ru": {
+          "rule": "Один родитель может раскрыться в много joined rows. Provider может применять in-memory pagination или отклонить запрос; при необходимости сначала получите страницу parent ID.",
+          "reasoning": "Один родитель может раскрыться в много joined rows. Provider может применять in-memory pagination или отклонить запрос; при необходимости сначала получите страницу parent ID.",
+          "example": "Сначала страница order ID; затем fetch связей по ID и восстановление порядка.",
+          "options": [
+            "Верно: разные cardinality",
+            "One-to-many дублирует строки родителей",
+            "DISTINCT не универсальная коррекция limit",
+            "Page может требовать count"
+          ],
+          "transfer": "Устранит ли Slice все риски? Нет; cardinality SQL rows и родителей всё ещё различна."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C033"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-048",
+      "module": "S02",
+      "topic": "Lazy references",
+      "prompt": {
+        "en": "A service calls getReferenceById(999L) and receives a reference. Can it conclude the row exists?",
+        "ru": "Сервис вызывает getReferenceById(999L) и получает ссылку. Доказывает ли это существование строки?"
+      },
+      "options": {
+        "en": [
+          "No; the method always returns null",
+          "No; existence may be checked only when state is accessed",
+          "Yes; a SELECT is mandatory before return",
+          "Yes; the reference is always a fully loaded DTO"
+        ],
+        "ru": [
+          "Нет; метод всегда возвращает null",
+          "Нет; существование может проверяться при доступе к состоянию",
+          "Да; SELECT обязателен до возврата",
+          "Да; ссылка всегда полностью загруженный DTO"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A reference may defer database loading. Access to state can throw EntityNotFoundException, depending on provider and context.",
+          "reasoning": "A reference may defer database loading. Access to state can throw EntityNotFoundException, depending on provider and context.",
+          "example": "Compare getReferenceById and findById for an absent row.",
+          "options": [
+            "Method does not promise null",
+            "Correct: deferred loading",
+            "Immediate SELECT is not required",
+            "Reference is not a DTO"
+          ],
+          "transfer": "Need explicit existence? Use a suitable existence lookup, and still account for concurrent deletion."
+        },
+        "ru": {
+          "rule": "Reference может отложить загрузку БД. Доступ к состоянию может вызвать EntityNotFoundException в зависимости от provider и context.",
+          "reasoning": "Reference может отложить загрузку БД. Доступ к состоянию может вызвать EntityNotFoundException в зависимости от provider и context.",
+          "example": "Сравните getReferenceById и findById для отсутствующей строки.",
+          "options": [
+            "Метод не обещает null",
+            "Верно: отложенная загрузка",
+            "Немедленный SELECT не обязателен",
+            "Reference не DTO"
+          ],
+          "transfer": "Нужна явная проверка существования? Используйте подходящий запрос и учитывайте конкурентное удаление."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C034"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-049",
+      "module": "S02",
+      "topic": "Auditing versus immutable history",
+      "prompt": {
+        "en": "An entity stores @LastModifiedDate. Is that sufficient to reconstruct every historical business state transition?",
+        "ru": "Entity хранит @LastModifiedDate. Достаточно ли этого для восстановления каждого исторического перехода бизнес-состояния?"
+      },
+      "options": {
+        "en": [
+          "Yes; JPA stores all previous values automatically",
+          "No; timestamps cannot be persisted",
+          "No; record explicit domain audit events/history",
+          "Yes; the annotation creates an immutable event log"
+        ],
+        "ru": [
+          "Да; JPA автоматически хранит прежние значения",
+          "Нет; timestamps нельзя сохранять",
+          "Нет; сохраняйте domain audit events/history",
+          "Да; аннотация создаёт immutable event log"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Technical auditing records selected metadata, generally the latest modification. A domain history requires explicit events or equivalent durable records.",
+          "reasoning": "Technical auditing records selected metadata, generally the latest modification. A domain history requires explicit events or equivalent durable records.",
+          "example": "Order row: lastModified; separate event rows: actor, transition, time.",
+          "options": [
+            "No automatic full history",
+            "Timestamps can be persisted",
+            "Correct: explicit historical evidence",
+            "No event ledger is implied"
+          ],
+          "transfer": "Can auditing metadata complement a domain audit log? Yes; it does not replace it."
+        },
+        "ru": {
+          "rule": "Technical auditing сохраняет выбранные метаданные, обычно последнего изменения. Domain history требует явных событий или эквивалентных устойчивых записей.",
+          "reasoning": "Technical auditing сохраняет выбранные метаданные, обычно последнего изменения. Domain history требует явных событий или эквивалентных устойчивых записей.",
+          "example": "Строка Order: lastModified; отдельные event rows: actor, transition, time.",
+          "options": [
+            "Нет автоматической полной истории",
+            "Timestamps сохраняются",
+            "Верно: явные исторические доказательства",
+            "Event ledger не подразумевается"
+          ],
+          "transfer": "Дополняет ли auditing metadata domain audit log? Да, но не заменяет его."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C035"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-050",
+      "module": "S02",
+      "topic": "Managed aggregate versus projection",
+      "prompt": {
+        "en": "A service must change an order while enforcing aggregate invariants inside a transaction. Which repository result is most directly appropriate?",
+        "ru": "Сервис должен изменить заказ и обеспечить aggregate invariants внутри транзакции. Какой результат repository наиболее подходит?"
+      },
+      "options": {
+        "en": [
+          "Only a read-only scalar projection",
+          "Serialized JSON",
+          "An arbitrary detached DTO with no update path",
+          "Managed Order entity"
+        ],
+        "ru": [
+          "Только read-only scalar projection",
+          "Сериализованный JSON",
+          "Произвольный detached DTO без update path",
+          "Managed Order entity"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A managed aggregate supports domain mutation and dirty checking. Projections are often better for read-only views but do not automatically participate in managed entity state changes.",
+          "reasoning": "A managed aggregate supports domain mutation and dirty checking. Projections are often better for read-only views but do not automatically participate in managed entity state changes.",
+          "example": "Load Order, call domain method, commit transaction.",
+          "options": [
+            "No managed aggregate for mutation",
+            "Serialization is not persistence",
+            "DTO changes require an explicit update path",
+            "Correct: managed state"
+          ],
+          "transfer": "For a dashboard showing totals only, consider an aggregate projection instead of loading full entities."
+        },
+        "ru": {
+          "rule": "Managed aggregate поддерживает domain mutation и dirty checking. Projections часто лучше для read-only views, но не участвуют автоматически в изменениях managed entity.",
+          "reasoning": "Managed aggregate поддерживает domain mutation и dirty checking. Projections часто лучше для read-only views, но не участвуют автоматически в изменениях managed entity.",
+          "example": "Загрузите Order, вызовите domain method, завершите транзакцию.",
+          "options": [
+            "Нет managed aggregate для изменения",
+            "Сериализация не persistence",
+            "DTO требует явного update path",
+            "Верно: managed state"
+          ],
+          "transfer": "Для dashboard только с итогами рассмотрите aggregate projection вместо полных entity."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C036"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-051",
+      "module": "S02",
+      "topic": "Unexpected rollback",
+      "prompt": {
+        "en": "An inner REQUIRED proxy method throws a runtime exception; the outer transactional caller catches it. The inner interceptor has marked the shared transaction rollback-only. What happens when the outer method attempts commit?",
+        "ru": "Внутренний REQUIRED proxy method выбрасывает runtime exception; внешний transactional caller ловит её. Внутренний interceptor пометил общую транзакцию rollback-only. Что при попытке commit внешнего метода?"
+      },
+      "options": {
+        "en": [
+          "UnexpectedRollbackException at the outer boundary",
+          "The caught exception always restores commit eligibility",
+          "The inner transaction commits independently",
+          "Rollback-only is ignored"
+        ],
+        "ru": [
+          "UnexpectedRollbackException на внешней границе",
+          "Перехват всегда восстанавливает возможность commit",
+          "Внутренняя транзакция коммитится отдельно",
+          "Rollback-only игнорируется"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Both scopes participate in the same physical transaction. Catching the exception does not clear rollback-only; the caller must not be told a commit succeeded.",
+          "reasoning": "Both scopes participate in the same physical transaction. Catching the exception does not clear rollback-only; the caller must not be told a commit succeeded.",
+          "example": "Outer REQUIRED -> inner REQUIRED through proxy -> rollback-only -> outer commit fails.",
+          "options": [
+            "Correct: shared transaction cannot commit",
+            "Catch does not clear marker",
+            "REQUIRED joins existing transaction",
+            "Marker is enforced"
+          ],
+          "transfer": "Would a separate REQUIRES_NEW inner rollback necessarily mark the outer transaction? No, assuming independent transaction and handled exception."
+        },
+        "ru": {
+          "rule": "Обе области участвуют в одной physical transaction. Перехват исключения не снимает rollback-only; нельзя сообщать вызывающему об успешном commit.",
+          "reasoning": "Обе области участвуют в одной physical transaction. Перехват исключения не снимает rollback-only; нельзя сообщать вызывающему об успешном commit.",
+          "example": "Outer REQUIRED -> inner REQUIRED через proxy -> rollback-only -> outer commit fails.",
+          "options": [
+            "Верно: общая транзакция не коммитится",
+            "Catch не снимает marker",
+            "REQUIRED присоединяется",
+            "Marker учитывается"
+          ],
+          "transfer": "Пометит ли отдельный REQUIRES_NEW rollback обязательно внешнюю транзакцию? Нет, при независимой транзакции и обработанном исключении."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C006"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-052",
+      "module": "S02",
+      "topic": "Independent REQUIRES_NEW",
+      "prompt": {
+        "en": "A proxied audit method uses REQUIRES_NEW while an order transaction is active. Its transaction commits successfully; the outer order later rolls back. What is true?",
+        "ru": "Proxied audit method использует REQUIRES_NEW при активной order transaction. Audit commit успешен; внешний order затем rollback. Что верно?"
+      },
+      "options": {
+        "en": [
+          "Both calls use the same physical transaction",
+          "The inner commit is independent and may remain durable",
+          "The audit is always rolled back with the order",
+          "It is only a savepoint"
+        ],
+        "ru": [
+          "Оба вызова используют одну physical transaction",
+          "Внутренний commit независим и может сохраниться",
+          "Audit всегда откатывается с order",
+          "Это только savepoint"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "REQUIRES_NEW suspends the outer resource transaction and starts an independent one when supported. The outer rollback does not undo an already committed inner transaction.",
+          "reasoning": "REQUIRES_NEW suspends the outer resource transaction and starts an independent one when supported. The outer rollback does not undo an already committed inner transaction.",
+          "example": "Use separate bean for auditService.saveAudit().",
+          "options": [
+            "Transactions are separate",
+            "Correct: distinct physical transaction",
+            "Outer rollback cannot undo committed inner",
+            "Savepoints relate to NESTED where supported"
+          ],
+          "transfer": "Why can REQUIRES_NEW exhaust a pool? Suspended outer work may retain a connection while the inner transaction acquires another."
+        },
+        "ru": {
+          "rule": "REQUIRES_NEW при поддержке приостанавливает внешнюю транзакцию ресурса и начинает независимую. Внешний rollback не отменяет уже committed внутреннюю.",
+          "reasoning": "REQUIRES_NEW при поддержке приостанавливает внешнюю транзакцию ресурса и начинает независимую. Внешний rollback не отменяет уже committed внутреннюю.",
+          "example": "Используйте отдельный bean для auditService.saveAudit().",
+          "options": [
+            "Транзакции раздельны",
+            "Верно: отдельная physical transaction",
+            "Внешний rollback не отменяет committed inner",
+            "Savepoint относится к NESTED при поддержке"
+          ],
+          "transfer": "Почему REQUIRES_NEW может исчерпать pool? Приостановленная outer transaction может удерживать connection, пока inner получает новую."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C007"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-053",
+      "module": "S02",
+      "topic": "Default rollback rules",
+      "prompt": {
+        "en": "A transactional method throws a checked IOException to its interceptor; no rollback rule is configured and no rollback-only marker exists. What is the default policy?",
+        "ru": "Transactional method выбрасывает checked IOException в interceptor; rollback rule не настроено и rollback-only отсутствует. Какова политика по умолчанию?"
+      },
+      "options": {
+        "en": [
+          "IOException is unchecked",
+          "Only Error permits commit",
+          "Checked exception does not trigger rollback by default",
+          "All Throwable types trigger rollback"
+        ],
+        "ru": [
+          "IOException является unchecked",
+          "Только Error допускает commit",
+          "Checked exception по умолчанию не инициирует rollback",
+          "Все Throwable вызывают rollback"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring's default rules roll back on RuntimeException and Error, not ordinary checked exceptions. A commit attempt may still fail for other reasons.",
+          "reasoning": "Spring's default rules roll back on RuntimeException and Error, not ordinary checked exceptions. A commit attempt may still fail for other reasons.",
+          "example": "@Transactional public void save() throws IOException { ... }",
+          "options": [
+            "IOException is checked",
+            "Error is rollback-triggering",
+            "Correct: default checked policy",
+            "Not all exceptions"
+          ],
+          "transfer": "How require rollback on IOException? Use rollbackFor=IOException.class."
+        },
+        "ru": {
+          "rule": "Default rules Spring откатывают RuntimeException и Error, а не обычные checked exceptions. Попытка commit всё равно может завершиться ошибкой по другим причинам.",
+          "reasoning": "Default rules Spring откатывают RuntimeException и Error, а не обычные checked exceptions. Попытка commit всё равно может завершиться ошибкой по другим причинам.",
+          "example": "@Transactional public void save() throws IOException { ... }",
+          "options": [
+            "IOException checked",
+            "Error инициирует rollback",
+            "Верно: default checked policy",
+            "Не все исключения"
+          ],
+          "transfer": "Как потребовать rollback при IOException? Используйте rollbackFor=IOException.class."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C016"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-054",
+      "module": "S02",
+      "topic": "Swallowed runtime exception",
+      "prompt": {
+        "en": "A transactional method catches its own IllegalArgumentException and returns normally. No resource or code has marked rollback-only. What can the interceptor do?",
+        "ru": "Transactional method ловит собственный IllegalArgumentException и нормально возвращается. Ресурс и код не выставили rollback-only. Что может сделать interceptor?"
+      },
+      "options": {
+        "en": [
+          "Always rollback because an exception once existed",
+          "Automatically convert normal return into an Error",
+          "Open a second transaction to undo changes",
+          "Attempt commit because it observes normal return"
+        ],
+        "ru": [
+          "Всегда rollback, потому что исключение возникало",
+          "Автоматически превратить return в Error",
+          "Открыть вторую транзакцию для отмены",
+          "Попытаться commit, так как наблюдает нормальный return"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Proxy rollback rules apply to escaping exceptions. A swallowed exception is not seen at the boundary unless another component marks the transaction rollback-only.",
+          "reasoning": "Proxy rollback rules apply to escaping exceptions. A swallowed exception is not seen at the boundary unless another component marks the transaction rollback-only.",
+          "example": "try { validate(); } catch (IllegalArgumentException e) { log.warn(...); }",
+          "options": [
+            "Historical throw alone is not boundary evidence",
+            "No such conversion",
+            "No automatic compensating transaction",
+            "Correct: normal boundary return"
+          ],
+          "transfer": "If rollback is required, rethrow or explicitly mark rollback-only according to the transaction policy."
+        },
+        "ru": {
+          "rule": "Proxy rollback rules применяются к исключениям, выходящим за границу. Перехваченное исключение не видно interceptor, если иной компонент не пометил rollback-only.",
+          "reasoning": "Proxy rollback rules применяются к исключениям, выходящим за границу. Перехваченное исключение не видно interceptor, если иной компонент не пометил rollback-only.",
+          "example": "try { validate(); } catch (IllegalArgumentException e) { log.warn(...); }",
+          "options": [
+            "Сам факт throw не доказательство на границе",
+            "Такого преобразования нет",
+            "Нет автоматической компенсации",
+            "Верно: нормальный return на границе"
+          ],
+          "transfer": "Если нужен rollback, пробросьте исключение или явно отметьте rollback-only согласно политике."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C017"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-055",
+      "module": "S02",
+      "topic": "Typed rollbackFor",
+      "prompt": {
+        "en": "Which annotation configuration adds a rollback rule for a checked BusinessException?",
+        "ru": "Какая конфигурация аннотации добавляет правило rollback для checked BusinessException?"
+      },
+      "options": {
+        "en": [
+          "@Transactional(rollbackFor=BusinessException.class)",
+          "@Transactional(readOnly=true)",
+          "@Transactional(timeout=10)",
+          "@Transactional(propagation=SUPPORTS)"
+        ],
+        "ru": [
+          "@Transactional(rollbackFor=BusinessException.class)",
+          "@Transactional(readOnly=true)",
+          "@Transactional(timeout=10)",
+          "@Transactional(propagation=SUPPORTS)"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "rollbackFor specifies exception classes that trigger rollback when observed by the interceptor; class-based rules avoid accidental name-pattern matches.",
+          "reasoning": "rollbackFor specifies exception classes that trigger rollback when observed by the interceptor; class-based rules avoid accidental name-pattern matches.",
+          "example": "@Transactional(rollbackFor=BusinessException.class)",
+          "options": [
+            "Correct: explicit exception rule",
+            "Read-only hint",
+            "Timeout policy",
+            "Participation policy"
+          ],
+          "transfer": "Will this rule run on a private self-invoked method in proxy mode? No; the invocation must be intercepted."
+        },
+        "ru": {
+          "rule": "rollbackFor задаёт классы исключений, инициирующих rollback при наблюдении interceptor; class-based rules избегают случайных совпадений имён.",
+          "reasoning": "rollbackFor задаёт классы исключений, инициирующих rollback при наблюдении interceptor; class-based rules избегают случайных совпадений имён.",
+          "example": "@Transactional(rollbackFor=BusinessException.class)",
+          "options": [
+            "Верно: явное exception rule",
+            "Read-only hint",
+            "Политика timeout",
+            "Политика участия"
+          ],
+          "transfer": "Сработает ли на private self-invoked method в proxy mode? Нет; вызов должен быть перехвачен."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C018"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-056",
+      "module": "S02",
+      "topic": "Read-only semantics",
+      "prompt": {
+        "en": "A method uses @Transactional(readOnly=true). What is portable across Spring transaction managers and resources?",
+        "ru": "Метод использует @Transactional(readOnly=true). Какая гарантия переносима между transaction managers и ресурсами Spring?"
+      },
+      "options": {
+        "en": [
+          "It guarantees a replica connection",
+          "It conveys read-only intent; enforcement and optimizations depend on the manager/resource",
+          "Every INSERT fails at compile time",
+          "All writes always fail before SQL"
+        ],
+        "ru": [
+          "Гарантирует connection к replica",
+          "Передаёт read-only intent; enforcement и оптимизации зависят от manager/resource",
+          "Каждый INSERT не компилируется",
+          "Все записи всегда отклоняются до SQL"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "readOnly is transaction metadata that resource managers may use for optimizations or enforcement. It is not a universal write prohibition.",
+          "reasoning": "readOnly is transaction metadata that resource managers may use for optimizations or enforcement. It is not a universal write prohibition.",
+          "example": "Measure flush/SQL and database behavior for the configured manager.",
+          "options": [
+            "Routing is separate configuration",
+            "Correct: manager-specific semantics",
+            "Not a Java type rule",
+            "Not universally enforced"
+          ],
+          "transfer": "For a hard prohibition, consider database privileges or enforced read-only transactions and test them."
+        },
+        "ru": {
+          "rule": "readOnly — transaction metadata, которую resource manager может использовать для оптимизаций или enforcement. Это не универсальный запрет записи.",
+          "reasoning": "readOnly — transaction metadata, которую resource manager может использовать для оптимизаций или enforcement. Это не универсальный запрет записи.",
+          "example": "Измерьте flush/SQL и поведение БД для настроенного manager.",
+          "options": [
+            "Routing — отдельная конфигурация",
+            "Верно: manager-specific семантика",
+            "Не правило типов Java",
+            "Не универсальное enforcement"
+          ],
+          "transfer": "Для жёсткого запрета рассмотрите права БД или enforced read-only transaction и протестируйте."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C019"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-057",
+      "module": "S02",
+      "topic": "Isolation on participating transaction",
+      "prompt": {
+        "en": "Outer REQUIRED starts READ_COMMITTED. Inner REQUIRED declares SERIALIZABLE and joins the same transaction with default lenient validation. What happens?",
+        "ru": "Outer REQUIRED начинает READ_COMMITTED. Inner REQUIRED объявляет SERIALIZABLE и присоединяется к той же транзакции при default lenient validation. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "Both isolation levels run simultaneously on one connection",
+          "Inner REQUIRED creates a new physical transaction",
+          "The existing physical transaction retains its isolation",
+          "The isolation always upgrades inside inner scope"
+        ],
+        "ru": [
+          "Два isolation одновременно на одном connection",
+          "Inner REQUIRED создаёт новую physical transaction",
+          "Существующая physical transaction сохраняет isolation",
+          "Isolation всегда повышается во внутренней области"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Isolation settings normally apply when a physical transaction starts. A participating scope inherits the existing transaction characteristics; strict validation can reject incompatible declarations.",
+          "reasoning": "Isolation settings normally apply when a physical transaction starts. A participating scope inherits the existing transaction characteristics; strict validation can reject incompatible declarations.",
+          "example": "Outer READ_COMMITTED -> inner REQUIRED SERIALIZABLE.",
+          "options": [
+            "One physical resource transaction",
+            "REQUIRED participates here",
+            "Correct: existing isolation",
+            "No automatic upgrade"
+          ],
+          "transfer": "Use REQUIRES_NEW where independent isolation is justified, and qualify connection/locking costs."
+        },
+        "ru": {
+          "rule": "Isolation settings обычно применяются при старте physical transaction. Participating scope наследует характеристики; strict validation может отклонить несовместимые объявления.",
+          "reasoning": "Isolation settings обычно применяются при старте physical transaction. Participating scope наследует характеристики; strict validation может отклонить несовместимые объявления.",
+          "example": "Outer READ_COMMITTED -> inner REQUIRED SERIALIZABLE.",
+          "options": [
+            "Одна physical resource transaction",
+            "REQUIRED здесь участвует",
+            "Верно: существующий isolation",
+            "Нет автоматического повышения"
+          ],
+          "transfer": "Используйте REQUIRES_NEW при обоснованной независимой isolation и квалифицируйте connection/locking costs."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C020"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-058",
+      "module": "S02",
+      "topic": "Database default isolation",
+      "prompt": {
+        "en": "A method declares Isolation.DEFAULT. Which level is guaranteed by the annotation alone?",
+        "ru": "Метод объявляет Isolation.DEFAULT. Какой уровень гарантирует сама аннотация?"
+      },
+      "options": {
+        "en": [
+          "READ_COMMITTED on every database",
+          "SERIALIZABLE on every database",
+          "READ_UNCOMMITTED on every database",
+          "None specifically; use the underlying configured default"
+        ],
+        "ru": [
+          "READ_COMMITTED на любой БД",
+          "SERIALIZABLE на любой БД",
+          "READ_UNCOMMITTED на любой БД",
+          "Никакой конкретный; используется настроенный default ресурса"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DEFAULT leaves isolation selection to the underlying transaction system. Database defaults and configuration can differ.",
+          "reasoning": "DEFAULT leaves isolation selection to the underlying transaction system. Database defaults and configuration can differ.",
+          "example": "Inspect actual connection isolation in a test transaction.",
+          "options": [
+            "Not universal",
+            "Not universal",
+            "Not universal",
+            "Correct: underlying default"
+          ],
+          "transfer": "If portability requires a particular level, configure it explicitly and verify support."
+        },
+        "ru": {
+          "rule": "DEFAULT оставляет выбор isolation нижележащей transaction system. Defaults БД и настройки могут различаться.",
+          "reasoning": "DEFAULT оставляет выбор isolation нижележащей transaction system. Defaults БД и настройки могут различаться.",
+          "example": "Проверьте фактическую isolation connection в тестовой транзакции.",
+          "options": [
+            "Не универсально",
+            "Не универсально",
+            "Не универсально",
+            "Верно: default ресурса"
+          ],
+          "transfer": "Если переносимость требует конкретного уровня, настройте явно и проверьте поддержку."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C021"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-059",
+      "module": "S02",
+      "topic": "Serializable and retries",
+      "prompt": {
+        "en": "A team enables SERIALIZABLE globally and proposes removing all version checks and retry logic. What should a reviewer conclude?",
+        "ru": "Команда включает SERIALIZABLE глобально и предлагает убрать version checks и retry logic. Какой вывод ревьюера?"
+      },
+      "options": {
+        "en": [
+          "Qualify isolation conflicts, retry handling and domain invariants before removing protections",
+          "Serializable guarantees no transaction aborts",
+          "Every version check becomes a syntax error",
+          "Isolation replaces all idempotency requirements"
+        ],
+        "ru": [
+          "Квалифицируйте isolation conflicts, retry handling и domain invariants до удаления защит",
+          "Serializable гарантирует отсутствие abort",
+          "Каждый version check становится syntax error",
+          "Isolation заменяет все idempotency requirements"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Serializable constrains committed histories; databases may abort conflicting transactions. Application-level command identity and domain-specific invariants remain separate concerns.",
+          "reasoning": "Serializable constrains committed histories; databases may abort conflicting transactions. Application-level command identity and domain-specific invariants remain separate concerns.",
+          "example": "Run concurrent inventory reservations and verify invariant plus retry behavior.",
+          "options": [
+            "Correct: evidence-based design",
+            "Conflicts can abort transactions",
+            "No Java syntax effect",
+            "Idempotency is not isolation"
+          ],
+          "transfer": "Would a conditional UPDATE with a stock predicate be useful under lower isolation? Often yes; verify atomicity and failure behavior."
+        },
+        "ru": {
+          "rule": "Serializable ограничивает committed histories; БД может прерывать конфликтующие транзакции. Command identity и domain invariants остаются отдельными задачами.",
+          "reasoning": "Serializable ограничивает committed histories; БД может прерывать конфликтующие транзакции. Command identity и domain invariants остаются отдельными задачами.",
+          "example": "Запустите конкурентные inventory reservations и проверьте invariant и retry behavior.",
+          "options": [
+            "Верно: проектирование по доказательствам",
+            "Конфликты могут прерывать транзакции",
+            "Нет влияния на Java syntax",
+            "Idempotency не isolation"
+          ],
+          "transfer": "Полезен ли conditional UPDATE с stock predicate при меньшей isolation? Часто да; проверьте атомарность и failure behavior."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C022"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-060",
+      "module": "S02",
+      "topic": "Programmatic TransactionTemplate",
+      "prompt": {
+        "en": "A batch service wants each item processed in a deliberately scoped transaction callback. Which Spring abstraction directly supports programmatic demarcation?",
+        "ru": "Batch service хочет обработать каждый item в явно ограниченном transaction callback. Какая абстракция Spring поддерживает programmatic demarcation?"
+      },
+      "options": {
+        "en": [
+          "BeanPostProcessor",
+          "TransactionTemplate",
+          "JdbcTemplate alone",
+          "ApplicationEventPublisher"
+        ],
+        "ru": [
+          "BeanPostProcessor",
+          "TransactionTemplate",
+          "Только JdbcTemplate",
+          "ApplicationEventPublisher"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "TransactionTemplate executes a callback under a transaction definition through a transaction manager, handling boundary completion.",
+          "reasoning": "TransactionTemplate executes a callback under a transaction definition through a transaction manager, handling boundary completion.",
+          "example": "template.execute(status -> process(item));",
+          "options": [
+            "Bean lifecycle extension",
+            "Correct: explicit callback boundary",
+            "SQL abstraction is not itself this transaction demarcation",
+            "Event publishing"
+          ],
+          "transfer": "If each item must commit independently inside an active transaction, configure the intended propagation and test it."
+        },
+        "ru": {
+          "rule": "TransactionTemplate выполняет callback под transaction definition через transaction manager, управляя завершением границы.",
+          "reasoning": "TransactionTemplate выполняет callback под transaction definition через transaction manager, управляя завершением границы.",
+          "example": "template.execute(status -> process(item));",
+          "options": [
+            "Расширение bean lifecycle",
+            "Верно: явная callback boundary",
+            "SQL abstraction не эта demarcation",
+            "Публикация событий"
+          ],
+          "transfer": "Если каждый item должен независимо коммититься внутри активной транзакции, настройте propagation и протестируйте."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C023"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-061",
+      "module": "S02",
+      "topic": "Transaction manager responsibility",
+      "prompt": {
+        "en": "An application has a local JpaTransactionManager. What does the manager do for its configured resource?",
+        "ru": "Приложение имеет локальный JpaTransactionManager. Что manager делает для настроенного ресурса?"
+      },
+      "options": {
+        "en": [
+          "Generates repository methods",
+          "Converts all checked exceptions to unchecked",
+          "Obtains transaction status and commits or rolls back the transaction",
+          "Automatically coordinates every external API call"
+        ],
+        "ru": [
+          "Генерирует repository methods",
+          "Преобразует все checked exceptions в unchecked",
+          "Получает transaction status и выполняет commit или rollback",
+          "Автоматически координирует каждый внешний API"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PlatformTransactionManager defines getTransaction, commit and rollback for the selected transaction system. Cross-resource atomicity requires appropriate coordination.",
+          "reasoning": "PlatformTransactionManager defines getTransaction, commit and rollback for the selected transaction system. Cross-resource atomicity requires appropriate coordination.",
+          "example": "Configure transaction manager for the entity manager factory.",
+          "options": [
+            "Repository factory responsibility",
+            "Exception conversion is not this contract",
+            "Correct: transaction lifecycle",
+            "External APIs are not automatically enlisted"
+          ],
+          "transfer": "Does a local transaction manager make a Kafka send atomic with a DB write? Not by itself; design explicit coordination or an outbox."
+        },
+        "ru": {
+          "rule": "PlatformTransactionManager определяет getTransaction, commit и rollback для выбранной transaction system. Cross-resource atomicity требует подходящей координации.",
+          "reasoning": "PlatformTransactionManager определяет getTransaction, commit и rollback для выбранной transaction system. Cross-resource atomicity требует подходящей координации.",
+          "example": "Настройте transaction manager для entity manager factory.",
+          "options": [
+            "Ответственность repository factory",
+            "Преобразование исключений не этот контракт",
+            "Верно: transaction lifecycle",
+            "Внешние API не enlist автоматически"
+          ],
+          "transfer": "Делает ли local manager Kafka send атомарным с DB write? Сам по себе нет; нужна координация или outbox."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C024"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-062",
+      "module": "S02",
+      "topic": "Multiple local managers",
+      "prompt": {
+        "en": "One service writes to database A under manager A and invokes a second local manager B for database B. Is one all-or-nothing commit guaranteed?",
+        "ru": "Сервис пишет в БД A под manager A и вызывает второй local manager B для БД B. Гарантирован ли единый all-or-nothing commit?"
+      },
+      "options": {
+        "en": [
+          "Yes; same Java thread guarantees atomicity",
+          "Yes; @Transactional automatically becomes XA",
+          "Yes; propagation REQUIRED unifies unrelated databases",
+          "No; independent local transaction managers do not provide distributed atomicity"
+        ],
+        "ru": [
+          "Да; один Java thread гарантирует атомарность",
+          "Да; @Transactional автоматически становится XA",
+          "Да; REQUIRED объединяет несвязанные БД",
+          "Нет; независимые local transaction managers не обеспечивают distributed atomicity"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Each manager controls its own resource transaction unless a distributed coordinator actually enlists both. Partial outcomes are possible.",
+          "reasoning": "Each manager controls its own resource transaction unless a distributed coordinator actually enlists both. Partial outcomes are possible.",
+          "example": "Inject failure after B commits but before A commits.",
+          "options": [
+            "Thread identity is insufficient",
+            "Annotation does not create XA",
+            "Propagation is manager-scoped",
+            "Correct: no automatic distributed transaction"
+          ],
+          "transfer": "Choose XA if appropriate or design outbox/saga with explicit recovery semantics."
+        },
+        "ru": {
+          "rule": "Каждый manager управляет своей resource transaction, если distributed coordinator действительно не enlist оба ресурса. Возможны частичные outcomes.",
+          "reasoning": "Каждый manager управляет своей resource transaction, если distributed coordinator действительно не enlist оба ресурса. Возможны частичные outcomes.",
+          "example": "Внесите отказ после commit B, но до commit A.",
+          "options": [
+            "Thread identity недостаточно",
+            "Аннотация не создаёт XA",
+            "Propagation относится к manager",
+            "Верно: нет автоматической distributed transaction"
+          ],
+          "transfer": "Выберите XA при необходимости либо outbox/saga с явной recovery semantics."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C025"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-030",
+      "module": "S01",
+      "topic": "Shared Redis and consistency",
+      "prompt": {
+        "en": "Two application instances use the same Redis cache and key. One updates the database without cache eviction. What follows?",
+        "ru": "Два экземпляра приложения используют общий Redis cache и key. Один обновляет БД без eviction. Что следует?"
+      },
+      "options": {
+        "en": [
+          "Both may still read the same stale cached value",
+          "Shared Redis guarantees immediate database freshness",
+          "Every instance must have a different cache entry",
+          "The database update atomically removes Redis keys"
+        ],
+        "ru": [
+          "Оба могут читать одно устаревшее cached value",
+          "Общий Redis гарантирует немедленную свежесть БД",
+          "У каждого экземпляра обязательно отдельная запись",
+          "DB update атомарно удаляет Redis keys"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Redis provides shared cache state when the instances use the same namespace and configuration. Database updates and cache mutations are separate operations.",
+          "reasoning": "Redis provides shared cache state when the instances use the same namespace and configuration. Database updates and cache mutations are separate operations.",
+          "example": "Warm Redis on instance A, read on B, update DB without eviction, compare values.",
+          "options": [
+            "Correct: shared stale hit is possible",
+            "Sharing is not consistency",
+            "Same store/key can share entries",
+            "No automatic atomic eviction"
+          ],
+          "transfer": "Would a commit-triggered eviction improve freshness? Yes, but concurrent fills and failures require design."
+        },
+        "ru": {
+          "rule": "Redis обеспечивает общее состояние cache при одинаковом namespace и настройках экземпляров. DB updates и cache mutations — отдельные операции.",
+          "reasoning": "Redis обеспечивает общее состояние cache при одинаковом namespace и настройках экземпляров. DB updates и cache mutations — отдельные операции.",
+          "example": "Прогрейте Redis на A, прочитайте на B, измените БД без eviction, сравните значения.",
+          "options": [
+            "Верно: возможен общий stale hit",
+            "Sharing не consistency",
+            "Общие store/key разделяют запись",
+            "Нет автоматической atomic eviction"
+          ],
+          "transfer": "Улучшит ли commit-triggered eviction свежесть? Да, но concurrent fills и failures требуют проектирования."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C013"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-031",
+      "module": "S01",
+      "topic": "Cache miss diagnosis",
+      "prompt": {
+        "en": "A @Cacheable method queries the database on repeated calls despite caching being enabled. Which first investigation is most informative?",
+        "ru": "Метод @Cacheable запрашивает БД при повторных вызовах, хотя caching включён. Какая первая проверка наиболее информативна?"
+      },
+      "options": {
+        "en": [
+          "Replace all caches with static maps",
+          "Trace proxy crossing, effective CacheManager, cache name/key and hit/miss metrics",
+          "Increase TTL without measuring misses",
+          "Assume Redis is broken"
+        ],
+        "ru": [
+          "Заменить все cache на static maps",
+          "Проверить proxy crossing, effective CacheManager, cache name/key и hit/miss metrics",
+          "Увеличить TTL без измерения misses",
+          "Считать Redis сломанным"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A database call can result from self-invocation, mismatched keys or manager, conditional caching, eviction or provider locality. Observe the actual interception and cache path before changing policy.",
+          "reasoning": "A database call can result from self-invocation, mismatched keys or manager, conditional caching, eviction or provider locality. Observe the actual interception and cache path before changing policy.",
+          "example": "Log key type and name; compare external proxy call with self-invocation.",
+          "options": [
+            "Static maps change semantics and do not diagnose",
+            "Correct: distinguishes causes",
+            "TTL may be unrelated",
+            "No evidence of Redis fault"
+          ],
+          "transfer": "If key 42 and \"42\" are used, check generated keys and serialization rather than assuming equivalence."
+        },
+        "ru": {
+          "rule": "Запрос БД может быть следствием self-invocation, разных keys/manager, conditional caching, eviction или provider locality. Сначала наблюдайте interception и cache path.",
+          "reasoning": "Запрос БД может быть следствием self-invocation, разных keys/manager, conditional caching, eviction или provider locality. Сначала наблюдайте interception и cache path.",
+          "example": "Запишите key type и name; сравните внешний proxy call с self-invocation.",
+          "options": [
+            "Static maps меняют семантику и не диагностируют",
+            "Верно: различает причины",
+            "TTL может быть не связан",
+            "Нет доказательств отказа Redis"
+          ],
+          "transfer": "Если используются key 42 и \"42\", проверьте generated keys и serialization, не предполагая эквивалентность."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C020"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-032",
+      "module": "S01",
+      "topic": "Cross-cutting concerns",
+      "prompt": {
+        "en": "Several services duplicate timing and security checks at method boundaries. What is Spring AOP primarily intended to modularize?",
+        "ru": "Несколько сервисов дублируют timing и security checks на границах методов. Что Spring AOP прежде всего предназначен модульно выделять?"
+      },
+      "options": {
+        "en": [
+          "Database physical schema",
+          "Every object dependency",
+          "Cross-cutting behavior",
+          "All domain entities"
+        ],
+        "ru": [
+          "Физическую схему БД",
+          "Каждую object dependency",
+          "Cross-cutting behavior",
+          "Все domain entities"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "AOP separates behavior that cuts across modules from core business logic; ordinary object composition remains appropriate for domain decomposition.",
+          "reasoning": "AOP separates behavior that cuts across modules from core business logic; ordinary object composition remains appropriate for domain decomposition.",
+          "example": "Apply a timing advice to selected service methods.",
+          "options": [
+            "DDL is separate",
+            "DI is separate",
+            "Correct: repeated boundary concerns",
+            "Entities are domain models"
+          ],
+          "transfer": "Would all pricing logic belong in an aspect? No; use domain services for core business rules."
+        },
+        "ru": {
+          "rule": "AOP отделяет поведение, пересекающее модули, от core business logic; обычная композиция остаётся подходящей для domain decomposition.",
+          "reasoning": "AOP отделяет поведение, пересекающее модули, от core business logic; обычная композиция остаётся подходящей для domain decomposition.",
+          "example": "Примените timing advice к выбранным service methods.",
+          "options": [
+            "DDL отдельно",
+            "DI отдельно",
+            "Верно: повторяющиеся boundary concerns",
+            "Entities — domain models"
+          ],
+          "transfer": "Помещать всю pricing logic в aspect? Нет; core business rules — в domain services."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C001"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-033",
+      "module": "S01",
+      "topic": "Spring AOP join point",
+      "prompt": {
+        "en": "In ordinary proxy-based Spring AOP, which event is the supported kind of join point?",
+        "ru": "В обычном proxy-based Spring AOP какое событие является поддерживаемым видом join point?"
+      },
+      "options": {
+        "en": [
+          "Any direct field read",
+          "Every constructor call in the JVM",
+          "Every local variable assignment",
+          "Interceptable method execution on a proxied bean"
+        ],
+        "ru": [
+          "Любое прямое чтение поля",
+          "Каждый constructor call в JVM",
+          "Каждое присваивание local variable",
+          "Перехватываемое method execution proxied bean"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring proxy AOP intercepts eligible method executions through a proxy; AspectJ weaving has broader join point capabilities.",
+          "reasoning": "Spring proxy AOP intercepts eligible method executions through a proxy; AspectJ weaving has broader join point capabilities.",
+          "example": "Call bean.serviceMethod() through its Spring proxy.",
+          "options": [
+            "Not a proxy method execution",
+            "Not ordinary proxy AOP",
+            "Not a method execution",
+            "Correct: method execution"
+          ],
+          "transfer": "Can proxy AOP intercept new Order() in arbitrary code? No; consider explicit design or weaving if justified."
+        },
+        "ru": {
+          "rule": "Spring proxy AOP перехватывает подходящие method executions через proxy; AspectJ weaving имеет более широкие возможности join points.",
+          "reasoning": "Spring proxy AOP перехватывает подходящие method executions через proxy; AspectJ weaving имеет более широкие возможности join points.",
+          "example": "Вызовите bean.serviceMethod() через Spring proxy.",
+          "options": [
+            "Не proxy method execution",
+            "Не обычный proxy AOP",
+            "Не method execution",
+            "Верно: method execution"
+          ],
+          "transfer": "Перехватывает ли proxy AOP new Order() в произвольном коде? Нет; рассмотрите явный дизайн или weaving при обосновании."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C002"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-034",
+      "module": "S01",
+      "topic": "Pointcut selection",
+      "prompt": {
+        "en": "A logging aspect should apply only to service methods. Which AOP element selects the eligible join points?",
+        "ru": "Logging aspect должен применяться только к service methods. Какой элемент AOP выбирает подходящие join points?"
+      },
+      "options": {
+        "en": [
+          "Pointcut",
+          "Advice body",
+          "Transaction status",
+          "Bean scope"
+        ],
+        "ru": [
+          "Pointcut",
+          "Advice body",
+          "Transaction status",
+          "Bean scope"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A pointcut defines the selection predicate; advice specifies the behavior executed at selected join points.",
+          "reasoning": "A pointcut defines the selection predicate; advice specifies the behavior executed at selected join points.",
+          "example": "execution(* com.example.service..*(..))",
+          "options": [
+            "Correct: selection predicate",
+            "Behavior rather than selection",
+            "Transaction state",
+            "Bean lifecycle scope"
+          ],
+          "transfer": "To narrow interception to annotated methods, refine the pointcut rather than adding unrelated service calls."
+        },
+        "ru": {
+          "rule": "Pointcut определяет predicate выбора; advice задаёт поведение в выбранных join points.",
+          "reasoning": "Pointcut определяет predicate выбора; advice задаёт поведение в выбранных join points.",
+          "example": "execution(* com.example.service..*(..))",
+          "options": [
+            "Верно: predicate выбора",
+            "Поведение, не выбор",
+            "Состояние транзакции",
+            "Bean lifecycle scope"
+          ],
+          "transfer": "Для перехвата только annotated methods уточните pointcut, а не добавляйте несвязанные service calls."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C003"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-035",
+      "module": "S01",
+      "topic": "After versus after returning",
+      "prompt": {
+        "en": "An aspect must record success only when a method returns normally. Which advice kind expresses that requirement?",
+        "ru": "Aspect должен фиксировать успех только при нормальном return метода. Какой вид advice выражает это требование?"
+      },
+      "options": {
+        "en": [
+          "Before",
+          "AfterReturning",
+          "After (finally)",
+          "AfterThrowing"
+        ],
+        "ru": [
+          "Before",
+          "AfterReturning",
+          "After (finally)",
+          "AfterThrowing"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "AfterReturning runs on normal completion; After behaves like finally and may run after failure. AfterThrowing is for exceptional completion.",
+          "reasoning": "AfterReturning runs on normal completion; After behaves like finally and may run after failure. AfterThrowing is for exceptional completion.",
+          "example": "@AfterReturning(pointcut=\"serviceMethods()\")",
+          "options": [
+            "Runs before result",
+            "Correct: normal return",
+            "Also runs on exceptional exit",
+            "Exceptional exit"
+          ],
+          "transfer": "Does normal method return prove a later transaction committed? No; use an appropriate after-commit boundary for that guarantee."
+        },
+        "ru": {
+          "rule": "AfterReturning выполняется при нормальном завершении; After подобен finally и может выполняться при ошибке. AfterThrowing — для exceptional completion.",
+          "reasoning": "AfterReturning выполняется при нормальном завершении; After подобен finally и может выполняться при ошибке. AfterThrowing — для exceptional completion.",
+          "example": "@AfterReturning(pointcut=\"serviceMethods()\")",
+          "options": [
+            "Выполняется до результата",
+            "Верно: нормальный return",
+            "Выполняется и при exceptional exit",
+            "Exceptional exit"
+          ],
+          "transfer": "Доказывает ли нормальный return последующий commit транзакции? Нет; для этого нужна корректная after-commit boundary."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C004"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-036",
+      "module": "S01",
+      "topic": "Advisor composition",
+      "prompt": {
+        "en": "A framework component pairs a method-selection predicate with an interceptor. What Spring AOP concept describes the pair?",
+        "ru": "Компонент framework объединяет predicate выбора метода с interceptor. Какой концепт Spring AOP описывает эту пару?"
+      },
+      "options": {
+        "en": [
+          "BeanDefinition alone",
+          "Join point alone",
+          "PointcutAdvisor",
+          "Advice alone"
+        ],
+        "ru": [
+          "Только BeanDefinition",
+          "Только join point",
+          "PointcutAdvisor",
+          "Только Advice"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A PointcutAdvisor associates advice with a pointcut; it represents selection and behavior in one configuration object.",
+          "reasoning": "A PointcutAdvisor associates advice with a pointcut; it represents selection and behavior in one configuration object.",
+          "example": "new DefaultPointcutAdvisor(pointcut, interceptor)",
+          "options": [
+            "Bean metadata",
+            "Execution event rather than pair",
+            "Correct: combines selection and advice",
+            "Behavior only"
+          ],
+          "transfer": "Can one aspect declare multiple advice/pointcut pairs? Yes; an aspect is a broader modular unit."
+        },
+        "ru": {
+          "rule": "PointcutAdvisor связывает advice с pointcut; это selection и behavior в одном configuration object.",
+          "reasoning": "PointcutAdvisor связывает advice с pointcut; это selection и behavior в одном configuration object.",
+          "example": "new DefaultPointcutAdvisor(pointcut, interceptor)",
+          "options": [
+            "Bean metadata",
+            "Событие исполнения, не пара",
+            "Верно: объединяет selection и advice",
+            "Только behavior"
+          ],
+          "transfer": "Может ли aspect объявлять несколько advice/pointcut pairs? Да; aspect — более широкая модульная единица."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-037",
+      "module": "S01",
+      "topic": "JDK proxy interface boundary",
+      "prompt": {
+        "en": "In Spring Framework's default proxy selection (no class proxy forced), the target implements PaymentService. Which client-side type is safe for the JDK proxy contract?",
+        "ru": "При default proxy selection Spring Framework (class proxy не форсирован) target реализует PaymentService. Какой тип клиента безопасен для JDK proxy contract?"
+      },
+      "options": {
+        "en": [
+          "Concrete target implementation regardless of proxy interfaces",
+          "Every superclass of target",
+          "A private implementation helper method",
+          "PaymentService interface"
+        ],
+        "ru": [
+          "Concrete target implementation независимо от proxy interfaces",
+          "Каждый superclass target",
+          "Private implementation helper method",
+          "Интерфейс PaymentService"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JDK dynamic proxies implement interfaces. Class-based proxy settings in an application may change proxy choice, but a JDK proxy is not generally assignable to the concrete target type.",
+          "reasoning": "JDK dynamic proxies implement interfaces. Class-based proxy settings in an application may change proxy choice, but a JDK proxy is not generally assignable to the concrete target type.",
+          "example": "Inject PaymentService rather than PaymentServiceImpl for a JDK proxy.",
+          "options": [
+            "Not guaranteed assignable",
+            "Not a subclass of target",
+            "Not exposed by interface",
+            "Correct: exposed interface"
+          ],
+          "transfer": "If Boot configuration forces class proxies, what changes? The proxy strategy changes; inspect actual settings rather than assuming framework defaults."
+        },
+        "ru": {
+          "rule": "JDK dynamic proxies реализуют интерфейсы. Class-based proxy settings могут менять выбор proxy, но JDK proxy обычно не присваивается concrete target type.",
+          "reasoning": "JDK dynamic proxies реализуют интерфейсы. Class-based proxy settings могут менять выбор proxy, но JDK proxy обычно не присваивается concrete target type.",
+          "example": "Инжектируйте PaymentService вместо PaymentServiceImpl для JDK proxy.",
+          "options": [
+            "Assignable не гарантируется",
+            "Не subclass target",
+            "Не exposed интерфейсом",
+            "Верно: exposed interface"
+          ],
+          "transfer": "Если Boot форсирует class proxies, что меняется? Proxy strategy; проверьте настройки, а не предполагайте framework defaults."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C007"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-038",
+      "module": "S01",
+      "topic": "Class-based proxy selection",
+      "prompt": {
+        "en": "A Spring bean has no interfaces and proxying is required. What mechanism can Spring use for eligible overridable methods?",
+        "ru": "Spring bean не имеет интерфейсов, требуется proxying. Какой механизм Spring может использовать для подходящих overridable methods?"
+      },
+      "options": {
+        "en": [
+          "CGLIB subclass proxy",
+          "JDK proxy that subclasses the concrete class",
+          "Database trigger",
+          "Reflection that automatically intercepts all private methods"
+        ],
+        "ru": [
+          "CGLIB subclass proxy",
+          "JDK proxy, наследующий concrete class",
+          "Database trigger",
+          "Reflection, автоматически перехватывающий все private methods"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring can generate a subclass-based proxy when no interfaces are available or class proxying is forced. Final and private methods cannot be overridden by the subclass.",
+          "reasoning": "Spring can generate a subclass-based proxy when no interfaces are available or class proxying is forced. Final and private methods cannot be overridden by the subclass.",
+          "example": "Inspect AopUtils.isCglibProxy(bean).",
+          "options": [
+            "Correct: subclass proxy",
+            "JDK proxy implements interfaces",
+            "Unrelated database mechanism",
+            "Reflection alone does not provide interception"
+          ],
+          "transfer": "What if the target class is final? A subclass proxy cannot extend it."
+        },
+        "ru": {
+          "rule": "Spring может создать subclass-based proxy без интерфейсов или при форсировании class proxy. Final и private methods нельзя override в subclass.",
+          "reasoning": "Spring может создать subclass-based proxy без интерфейсов или при форсировании class proxy. Final и private methods нельзя override в subclass.",
+          "example": "Проверьте AopUtils.isCglibProxy(bean).",
+          "options": [
+            "Верно: subclass proxy",
+            "JDK proxy реализует интерфейсы",
+            "Несвязанный механизм БД",
+            "Reflection сама не обеспечивает interception"
+          ],
+          "transfer": "Что если target class final? Subclass proxy не может наследовать его."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C008"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-039",
+      "module": "S01",
+      "topic": "Final method interception",
+      "prompt": {
+        "en": "A class-based Spring proxy surrounds a service whose public method is final. Why can that method not be advised through subclass overriding?",
+        "ru": "Class-based Spring proxy окружает сервис с public final method. Почему метод нельзя advised через subclass overriding?"
+      },
+      "options": {
+        "en": [
+          "CGLIB automatically removes final",
+          "Java forbids overriding final methods",
+          "The annotation is not visible at runtime in all cases",
+          "The method is necessarily static"
+        ],
+        "ru": [
+          "CGLIB автоматически удаляет final",
+          "Java запрещает overriding final methods",
+          "Аннотация во всех случаях невидима runtime",
+          "Метод обязательно static"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Subclass interception depends on overriding eligible methods. Final prevents an override regardless of @Transactional or other advice annotations.",
+          "reasoning": "Subclass interception depends on overriding eligible methods. Final prevents an override regardless of @Transactional or other advice annotations.",
+          "example": "Use a non-final public service boundary when subclass interception is required.",
+          "options": [
+            "Proxy does not remove Java restriction",
+            "Correct: language restriction",
+            "Not the reason",
+            "Final does not imply static"
+          ],
+          "transfer": "Would an external JDK interface proxy have the same overriding limitation? It intercepts the interface call by a different mechanism; evaluate proxy strategy."
+        },
+        "ru": {
+          "rule": "Subclass interception зависит от override подходящих методов. Final запрещает override независимо от @Transactional или других advice annotations.",
+          "reasoning": "Subclass interception зависит от override подходящих методов. Final запрещает override независимо от @Transactional или других advice annotations.",
+          "example": "Используйте non-final public service boundary при требуемом subclass interception.",
+          "options": [
+            "Proxy не отменяет ограничение Java",
+            "Верно: ограничение языка",
+            "Не причина",
+            "Final не означает static"
+          ],
+          "transfer": "Имеет ли внешний JDK interface proxy то же ограничение override? Он перехватывает interface call другим механизмом; оцените proxy strategy."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "AOP-B01-C009"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
