@@ -6,7 +6,7 @@ class SpringProvenanceTests(unittest.TestCase):
     def test_adapted_card_provenance(self):
         lib=SpringLibrary()
         adapted=[q for q in spring_seed() if "source" in q]
-        self.assertEqual(len(adapted),54)
+        self.assertEqual(len(adapted),58)
         for q in adapted:
             s=q["source"]
             self.assertIn(s["card_id"],lib.cards)

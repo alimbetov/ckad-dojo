@@ -3548,6 +3548,246 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-026",
+      "module": "S02",
+      "topic": "Generated identifier and hash stability",
+      "prompt": {
+        "en": "An entity uses Objects.hash(id) as hashCode. A transient entity with null id is inserted into a HashSet, then persistence assigns id=42. Assume the resulting hash differs and the set has not been rebuilt. What is the risk?",
+        "ru": "Entity использует Objects.hash(id) в hashCode. Transient entity с null id помещается в HashSet, затем persist присваивает id=42. Итоговый hash отличается, set не перестроен. Каков риск?"
+      },
+      "options": {
+        "en": [
+          "HashSet automatically reindexes the entity",
+          "contains or remove may fail to find the existing entity",
+          "JPA forbids inserting transient entities into Java collections",
+          "HashSet stores only immutable copies"
+        ],
+        "ru": [
+          "HashSet автоматически переиндексирует entity",
+          "contains или remove может не найти существующую entity",
+          "JPA запрещает добавлять transient entity в Java collections",
+          "HashSet хранит только неизменяемые копии"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Hash-based collections require equality and hash behavior to remain consistent while an element is stored.",
+          "reasoning": "The object was indexed using the old hash. Changing id can change the hash used for subsequent lookup, even for the same reference. HashSet does not reindex on entity mutation.",
+          "example": "Design equality with an immutable business key where appropriate, or choose a stable hash strategy and explicitly handle generated-ID equality semantics.",
+          "options": [
+            "Mutation is not observed by the set.",
+            "Correct: lookup may search the wrong bucket.",
+            "JPA does not prohibit ordinary Java collections.",
+            "The set stores references, not immutable copies."
+          ],
+          "transfer": "If the hash remains stable, is equality design automatically correct? No: equals must still obey its contract across transient, managed and detached instances."
+        },
+        "ru": {
+          "rule": "Hash-based collections требуют стабильного поведения equals и hash, пока элемент хранится.",
+          "reasoning": "Объект индексирован по старому hash. Изменение id может изменить hash последующего поиска даже для той же ссылки. HashSet не переиндексирует при мутации entity.",
+          "example": "При необходимости проектируйте equality на неизменяемом business key или выбирайте стабильную hash-стратегию и явно учитывайте generated-ID equality.",
+          "options": [
+            "Set не отслеживает мутацию.",
+            "Верно: поиск может обратиться к неверному bucket.",
+            "JPA не запрещает обычные Java collections.",
+            "Set хранит ссылки, не immutable copies."
+          ],
+          "transfer": "Если hash стабилен, автоматически ли корректен equals? Нет: equals должен соблюдать контракт для transient, managed и detached экземпляров."
+        }
+      },
+      "reference": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Set.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C018"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-027",
+      "module": "S02",
+      "topic": "Repository proxy and method routing",
+      "prompt": {
+        "en": "A Spring Data JPA interface extends JpaRepository and declares findByStatus. No implementation class is written by the application, and repository discovery succeeds. What supplies the bean behavior?",
+        "ru": "Интерфейс Spring Data JPA наследует JpaRepository и объявляет findByStatus. Приложение не пишет implementation class, repository discovery успешен. Что обеспечивает поведение bean?"
+      },
+      "options": {
+        "en": [
+          "JPA instantiates the interface directly",
+          "The controller implements all repository methods",
+          "Spring Data creates a repository proxy and routes CRUD and query methods to the appropriate infrastructure",
+          "The Java compiler generates SQL from the method name"
+        ],
+        "ru": [
+          "JPA напрямую создаёт экземпляр интерфейса",
+          "Controller реализует все repository methods",
+          "Spring Data создаёт repository proxy и направляет CRUD и query methods соответствующей инфраструктуре",
+          "Java compiler генерирует SQL из имени метода"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring Data repository infrastructure creates proxies for discovered repository interfaces and delegates to base implementations, query execution and configured fragments.",
+          "reasoning": "The repository factory assembles the implementation and proxy at runtime. Derived query parsing is performed by Spring Data infrastructure, not javac. CRUD methods and derived queries need not share the same dispatch mechanism.",
+          "example": "Inject the repository interface into a service and test the actual query behavior against the relevant database.",
+          "options": [
+            "An interface cannot be directly instantiated.",
+            "The controller is not the repository factory.",
+            "Correct: framework proxy routes methods.",
+            "javac does not derive persistence queries."
+          ],
+          "transfer": "Does a proxy imply every method is a derived query? No: base CRUD methods and custom fragments may follow different implementation paths."
+        },
+        "ru": {
+          "rule": "Инфраструктура Spring Data создаёт proxy для обнаруженных repository interfaces и делегирует base implementations, query execution и настроенным fragments.",
+          "reasoning": "Repository factory собирает реализацию и proxy в runtime. Разбор derived query выполняет Spring Data, не javac. CRUD и derived queries не обязаны использовать одинаковый механизм dispatch.",
+          "example": "Внедряйте repository interface в service и проверяйте фактическое поведение запросов на соответствующей БД.",
+          "options": [
+            "Интерфейс нельзя напрямую инстанцировать.",
+            "Controller не repository factory.",
+            "Верно: framework proxy направляет методы.",
+            "javac не выводит persistence queries."
+          ],
+          "transfer": "Означает ли proxy, что каждый метод является derived query? Нет: base CRUD и custom fragments могут иметь другие пути реализации."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#repositories",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C019"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S06-006",
+      "module": "S06",
+      "topic": "SpringBootApplication composition",
+      "prompt": {
+        "en": "Which combination describes the three principal annotations composed by @SpringBootApplication in Spring Boot 2.x?",
+        "ru": "Какая комбинация описывает три основные аннотации, объединённые @SpringBootApplication в Spring Boot 2.x?"
+      },
+      "options": {
+        "en": [
+          "@Controller, @EnableWebMvc, @Transactional",
+          "@ConfigurationProperties, @Bean, @Import",
+          "@Service, @Repository, @Component",
+          "@SpringBootConfiguration, @EnableAutoConfiguration, @ComponentScan"
+        ],
+        "ru": [
+          "@Controller, @EnableWebMvc, @Transactional",
+          "@ConfigurationProperties, @Bean, @Import",
+          "@Service, @Repository, @Component",
+          "@SpringBootConfiguration, @EnableAutoConfiguration, @ComponentScan"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SpringBootApplication combines Boot configuration, auto-configuration enablement and component scanning.",
+          "reasoning": "The three concerns are declaring a configuration source, enabling conditional auto-configuration and discovering application components. These are not equivalent to enabling MVC or transaction advice explicitly.",
+          "example": "Use @SpringBootApplication on an application configuration class in an appropriate root package.",
+          "options": [
+            "These are unrelated specialized concerns.",
+            "Not the composed annotations.",
+            "These are stereotype annotations.",
+            "Correct: the three principal meta-annotations."
+          ],
+          "transfer": "Does excluding one auto-configuration class automatically disable component scanning? No: they are distinct mechanisms."
+        },
+        "ru": {
+          "rule": "SpringBootApplication объединяет Boot configuration, включение auto-configuration и component scanning.",
+          "reasoning": "Три задачи: объявление configuration source, включение условной auto-configuration и обнаружение application components. Это не равнозначно явному включению MVC или transaction advice.",
+          "example": "Используйте @SpringBootApplication на application configuration class в подходящем корневом пакете.",
+          "options": [
+            "Это отдельные специализированные задачи.",
+            "Не составные аннотации.",
+            "Это stereotype annotations.",
+            "Верно: три основные meta-annotations."
+          ],
+          "transfer": "Отключает ли исключение одной auto-configuration автоматически component scanning? Нет: это разные механизмы."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.15/reference/html/using.html#using.using-the-springbootapplication-annotation",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-BOOT-B01-C001"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-008",
+      "module": "S03",
+      "topic": "PUT replacement versus PATCH changes",
+      "prompt": {
+        "en": "An API explicitly defines PUT /products/42 as full replacement and PATCH /products/42 as partial modification. The caller wants to update only price without supplying other fields. Which contract should it use?",
+        "ru": "API явно определяет PUT /products/42 как полную замену и PATCH /products/42 как частичное изменение. Caller хочет изменить только price, не передавая другие поля. Какой контракт использовать?"
+      },
+      "options": {
+        "en": [
+          "PATCH with the supported patch representation",
+          "PUT with an omitted field guaranteed to be preserved",
+          "GET with a request body",
+          "DELETE with a price parameter"
+        ],
+        "ru": [
+          "PATCH с поддерживаемым patch representation",
+          "PUT с гарантированным сохранением пропущенного поля",
+          "GET с request body",
+          "DELETE с параметром price"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PUT represents replacement under the stated contract; PATCH applies a described set of changes. Exact patch semantics depend on the API and media type.",
+          "reasoning": "Partial modification is the stated PATCH contract. A full replacement PUT does not promise preservation of omitted fields. The server still validates the requested change and its authorization.",
+          "example": "For JSON Merge Patch, distinguish absent properties from explicit null and document validation rules; do not assume every PATCH endpoint uses this format.",
+          "options": [
+            "Correct: partial modification.",
+            "Contradicts the full replacement contract.",
+            "GET is not the specified update operation.",
+            "DELETE is not the specified update operation."
+          ],
+          "transfer": "Is PATCH inherently idempotent for every patch document? No: a patch that appends to a list can have a different effect when repeated."
+        },
+        "ru": {
+          "rule": "PUT означает замену согласно условию; PATCH применяет описанный набор изменений. Точная семантика patch зависит от API и media type.",
+          "reasoning": "Частичное изменение — заявленный контракт PATCH. PUT полной замены не обещает сохранения пропущенных полей. Сервер по-прежнему валидирует изменение и авторизацию.",
+          "example": "Для JSON Merge Patch различайте отсутствующие свойства и явный null, документируйте валидацию; не предполагайте этот формат у каждого PATCH endpoint.",
+          "options": [
+            "Верно: частичное изменение.",
+            "Противоречит контракту полной замены.",
+            "GET не заданная операция обновления.",
+            "DELETE не заданная операция обновления."
+          ],
+          "transfer": "Является ли PATCH идемпотентным для любого patch document? Нет: добавление в список при повторении может иметь иной эффект."
+        }
+      },
+      "reference": "https://www.rfc-editor.org/rfc/rfc5789",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B02-C004"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
