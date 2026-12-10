@@ -1,0 +1,876 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J04-067": {
+      "en": {
+        "theory": "A record is implicitly final and can implement a sealed interface when permitted.",
+        "rule": "Record as permitted implementation",
+        "reasoning": "R appears in permits; its canonical constructor stores 2, and x() returns 2.",
+        "distractors": {
+          "A": "Implicit final satisfies the restriction.",
+          "B": "No cast occurs.",
+          "C": "Correct: accessor returns 2.",
+          "D": "Ignores canonical assignment."
+        },
+        "example": "```java\nsealed interface I permits R {} record R(int x) implements I {}\nI i=new R(7); System.out.print(((R)i).x()); // 7\n```",
+        "transfer": {
+          "question": "Replace new R(2) with new R(-3).",
+          "answer": "-3; no normalization is declared."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      },
+      "ru": {
+        "theory": "Record неявно final и может реализовать sealed interface при наличии разрешения.",
+        "rule": "Record как разрешённая реализация",
+        "reasoning": "R указан в permits; canonical constructor сохраняет 2, x() возвращает 2.",
+        "distractors": {
+          "A": "Неявный final удовлетворяет ограничению.",
+          "B": "Cast отсутствует.",
+          "C": "Верно: accessor возвращает 2.",
+          "D": "Игнорирует присваивание конструктора."
+        },
+        "example": "```java\nsealed interface I permits R {} record R(int x) implements I {}\nI i=new R(7); System.out.print(((R)i).x()); // 7\n```",
+        "transfer": {
+          "question": "Замените new R(2) на new R(-3).",
+          "answer": "-3; нормализация не объявлена."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      }
+    },
+    "OCP25-J04-068": {
+      "en": {
+        "theory": "An enum with no constant-specific class bodies is implicitly final; it may implement a sealed interface that permits it.",
+        "rule": "Enum permitted by sealed interface",
+        "reasoning": "E implements I and is listed in permits. The non-null E.A is therefore an I.",
+        "distractors": {
+          "A": "Explicit final is unnecessary.",
+          "B": "instanceof is not a failing cast.",
+          "C": "Correct: true.",
+          "D": "Denies the implemented interface."
+        },
+        "example": "```java\nsealed interface I permits E {} enum E implements I {A,B}\nI i=E.B;System.out.print(i instanceof E); // true\n```",
+        "transfer": {
+          "question": "Replace E.A with (E)null in the test.",
+          "answer": "false: a null reference never matches this type test."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9"
+      },
+      "ru": {
+        "theory": "Enum без индивидуальных тел констант неявно final; он может реализовать разрешающий его sealed interface.",
+        "rule": "Enum в permits sealed interface",
+        "reasoning": "E реализует I и указан в permits. Ненулевая E.A является I.",
+        "distractors": {
+          "A": "Явный final не требуется.",
+          "B": "instanceof не является ошибочным cast.",
+          "C": "Верно: true.",
+          "D": "Отрицает реализацию интерфейса."
+        },
+        "example": "```java\nsealed interface I permits E {} enum E implements I {A,B}\nI i=E.B;System.out.print(i instanceof E); // true\n```",
+        "transfer": {
+          "question": "Замените E.A на (E)null в проверке.",
+          "answer": "false: null не совпадает с этой проверкой типа."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9"
+      }
+    },
+    "OCP25-J04-069": {
+      "en": {
+        "theory": "A permitted non-sealed subinterface can be implemented by ordinary classes, which transitively implement its superinterfaces.",
+        "rule": "Non-sealed interface reopens hierarchy",
+        "reasoning": "J directly extends I; A directly implements J. A is indirectly an I and need not appear in I's permits.",
+        "distractors": {
+          "A": "Ignores transitive subtyping.",
+          "B": "J permits ordinary implementations.",
+          "C": "No cast is performed.",
+          "D": "Correct: true."
+        },
+        "example": "```java\nsealed interface I permits J {} non-sealed interface J extends I {} class A implements J {}\nI i=new A();System.out.print(i instanceof J); // true\n```",
+        "transfer": {
+          "question": "Change A to implement I directly, leaving permits J.",
+          "answer": "Compilation fails: A is not permitted directly."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.1.1.4"
+      },
+      "ru": {
+        "theory": "Разрешённый non-sealed подынтерфейс могут реализовывать обычные классы, транзитивно реализующие его superinterfaces.",
+        "rule": "Non-sealed interface открывает иерархию",
+        "reasoning": "J непосредственно наследует I; A реализует J. A косвенно является I и не требует записи в permits I.",
+        "distractors": {
+          "A": "Игнорирует транзитивность подтипов.",
+          "B": "J допускает обычные реализации.",
+          "C": "Cast не выполняется.",
+          "D": "Верно: true."
+        },
+        "example": "```java\nsealed interface I permits J {} non-sealed interface J extends I {} class A implements J {}\nI i=new A();System.out.print(i instanceof J); // true\n```",
+        "transfer": {
+          "question": "Сделайте A прямой реализацией I, сохранив permits J.",
+          "answer": "Ошибка компиляции: A не разрешён напрямую."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.1.1.4"
+      }
+    },
+    "OCP25-J04-070": {
+      "en": {
+        "theory": "Switch expression exhaustiveness is checked using the selector's static type and covered permitted subtypes, not the current value.",
+        "rule": "Exhaustive sealed switch",
+        "reasoning": "A and B are final records covering I. B(3) selects the B case and computes 3*2.",
+        "distractors": {
+          "A": "Correct: 6.",
+          "B": "Correct: all permitted types covered.",
+          "C": "Correct: B would be uncovered.",
+          "D": "Default is not required with full coverage.",
+          "E": "Initializer does not establish exhaustiveness."
+        },
+        "example": "```java\nsealed interface I permits A,B{} record A(int n)implements I{} record B(int n)implements I{}\nI i=new A(7);System.out.print(switch(i){case A a->a.n();case B b->0;}); // 7\n```",
+        "transfer": {
+          "question": "Replace new B(3) with new A(3).",
+          "answer": "3: the A branch uses x without multiplication."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      },
+      "ru": {
+        "theory": "Exhaustiveness switch expression проверяется по статическому типу selector и покрытым разрешённым подтипам, не текущему значению.",
+        "rule": "Исчерпывающий sealed switch",
+        "reasoning": "A и B — final records, покрывающие I. B(3) выбирает B case и вычисляет 3*2.",
+        "distractors": {
+          "A": "Верно: 6.",
+          "B": "Верно: все разрешённые типы покрыты.",
+          "C": "Верно: B окажется непокрыт.",
+          "D": "Default не нужен при полном покрытии.",
+          "E": "Initializer не устанавливает exhaustiveness."
+        },
+        "example": "```java\nsealed interface I permits A,B{} record A(int n)implements I{} record B(int n)implements I{}\nI i=new A(7);System.out.print(switch(i){case A a->a.n();case B b->0;}); // 7\n```",
+        "transfer": {
+          "question": "Замените new B(3) на new A(3).",
+          "answer": "3: ветвь A использует x без умножения."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      }
+    },
+    "OCP25-J04-071": {
+      "en": {
+        "theory": "An exhaustive switch expression must cover all relevant values of its static selector type; an assignment initializer does not narrow that declared type.",
+        "rule": "Initializer is not type coverage",
+        "reasoning": "I still permits B even though i currently contains A. The switch has only A, so it fails compilation.",
+        "distractors": {
+          "A": "Failure is static, not MatchException.",
+          "B": "Correct: B is uncovered.",
+          "C": "The current value cannot excuse missing coverage.",
+          "D": "No execution occurs."
+        },
+        "example": "```java\nsealed interface I permits A,B{} record A(int n)implements I{} record B(int n)implements I{}\nI i=new A(3);System.out.print(switch(i){case A a->a.n();default->-1;}); // 3\n```",
+        "transfer": {
+          "question": "Add case B b->b.x(); inside the original switch braces. What prints?",
+          "answer": "3: coverage is complete and A matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      },
+      "ru": {
+        "theory": "Исчерпывающий switch expression обязан покрывать соответствующие значения статического типа selector; initializer не сужает объявленный тип.",
+        "rule": "Initializer не задаёт покрытие типов",
+        "reasoning": "I по-прежнему разрешает B, хотя i сейчас содержит A. Switch имеет только A, поэтому не компилируется.",
+        "distractors": {
+          "A": "Ошибка статическая, не MatchException.",
+          "B": "Верно: B не покрыт.",
+          "C": "Текущее значение не отменяет требование покрытия.",
+          "D": "Выполнения нет."
+        },
+        "example": "```java\nsealed interface I permits A,B{} record A(int n)implements I{} record B(int n)implements I{}\nI i=new A(3);System.out.print(switch(i){case A a->a.n();default->-1;}); // 3\n```",
+        "transfer": {
+          "question": "Добавьте case B b->b.x(); внутри фигурных скобок исходного switch. Что выводится?",
+          "answer": "3: покрытие полное, совпадает A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      }
+    },
+    "OCP25-J04-072": {
+      "en": {
+        "theory": "Private access is allowed within the enclosing top-level class; member lookup must still find the field on the qualifying type.",
+        "rule": "Private nest access with declaring type",
+        "reasoning": "The cast gives type A and finds A.x. Test encloses A, so private access is allowed; x holds 3.",
+        "distractors": {
+          "A": "No linkage violation occurs.",
+          "B": "Correct: 3.",
+          "C": "The inherited object contains initialized A.x.",
+          "D": "Private access within Test is allowed."
+        },
+        "example": "```java\nclass Test { static class A{private int x=7;} static class B extends A{} static void demo(){System.out.print(((A)new B()).x);} }\n```",
+        "transfer": {
+          "question": "Remove the cast to A.",
+          "answer": "Compilation fails: the private field is not inherited by B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1"
+      },
+      "ru": {
+        "theory": "Private access допустим внутри общего top-level класса; member lookup всё равно должен найти поле по типу квалификатора.",
+        "rule": "Private access внутри enclosing type",
+        "reasoning": "Cast задаёт тип A и находит A.x. Test содержит A, поэтому private access разрешён; x равно 3.",
+        "distractors": {
+          "A": "Linkage violation отсутствует.",
+          "B": "Верно: 3.",
+          "C": "Объект содержит инициализированное A.x.",
+          "D": "Private access внутри Test разрешён."
+        },
+        "example": "```java\nclass Test { static class A{private int x=7;} static class B extends A{} static void demo(){System.out.print(((A)new B()).x);} }\n```",
+        "transfer": {
+          "question": "Удалите cast к A.",
+          "answer": "Ошибка компиляции: private field не наследуется B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.1"
+      }
+    },
+    "OCP25-J04-073": {
+      "en": {
+        "theory": "Private members are not inherited; accessibility within a common enclosing declaration does not make them inherited members.",
+        "rule": "Private field not inherited",
+        "reasoning": "new B() has type B. A.x is private and absent from inherited members of B. The expression fails compilation.",
+        "distractors": {
+          "A": "No field value is read.",
+          "B": "Not a runtime linkage failure.",
+          "C": "Correct: lookup cannot find inherited x.",
+          "D": "Nest access alone cannot repair lookup."
+        },
+        "example": "```java\nclass Test{static class A{private int x=3;}static class B extends A{}static void demo(){A a=new B();System.out.print(a.x);}}\n```",
+        "transfer": {
+          "question": "Change private int x to protected int x.",
+          "answer": "3: the field is inherited and accessible here."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2"
+      },
+      "ru": {
+        "theory": "Private members не наследуются; доступность внутри общего enclosing declaration не делает их унаследованными.",
+        "rule": "Private field не наследуется",
+        "reasoning": "new B() имеет тип B. A.x private и отсутствует среди унаследованных членов B. Выражение не компилируется.",
+        "distractors": {
+          "A": "Значение поля не читается.",
+          "B": "Это не runtime linkage failure.",
+          "C": "Верно: lookup не находит унаследованное x.",
+          "D": "Одного nest access недостаточно."
+        },
+        "example": "```java\nclass Test{static class A{private int x=3;}static class B extends A{}static void demo(){A a=new B();System.out.print(a.x);}}\n```",
+        "transfer": {
+          "question": "Замените private int x на protected int x.",
+          "answer": "3: поле наследуется и доступно здесь."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.2"
+      }
+    },
+    "OCP25-J04-074": {
+      "en": {
+        "theory": "Protected members are accessible from the declaring package; cross-package subclass access has additional qualifying-type restrictions.",
+        "rule": "Protected same-package access",
+        "reasoning": "A.x is protected and inherited by B. Test is in the same package; reading x returns 3.",
+        "distractors": {
+          "A": "Ignores initialization.",
+          "B": "Same-package access is allowed.",
+          "C": "No runtime access error.",
+          "D": "Correct: 3."
+        },
+        "example": "```java\nclass A{protected int x=4;}class B extends A{}\nSystem.out.print(new B().x); // 4, same package\n```",
+        "transfer": {
+          "question": "Change protected to private in the original.",
+          "answer": "Compilation fails: x is no longer inherited by B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.2"
+      },
+      "ru": {
+        "theory": "Protected members доступны из пакета объявления; доступ подкласса из другого пакета имеет дополнительные ограничения типа квалификатора.",
+        "rule": "Protected access в том же пакете",
+        "reasoning": "A.x protected и наследуется B. Test в том же пакете; чтение x возвращает 3.",
+        "distractors": {
+          "A": "Игнорирует инициализацию.",
+          "B": "Same-package access разрешён.",
+          "C": "Runtime access error отсутствует.",
+          "D": "Верно: 3."
+        },
+        "example": "```java\nclass A{protected int x=4;}class B extends A{}\nSystem.out.print(new B().x); // 4, same package\n```",
+        "transfer": {
+          "question": "Замените protected на private в исходнике.",
+          "answer": "Ошибка компиляции: x больше не наследуется B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.2"
+      }
+    },
+    "OCP25-J04-075": {
+      "en": {
+        "theory": "When permits is omitted, direct permitted subclasses are inferred from declarations in the same compilation unit; their extension-policy modifiers remain required.",
+        "rule": "Inferred permits clause",
+        "reasoning": "B is a final direct subclass declared in the same source unit as sealed A. new B() instanceof A is true.",
+        "distractors": {
+          "A": "Correct: true.",
+          "B": "Denies subtyping.",
+          "C": "Explicit permits is unnecessary here.",
+          "D": "instanceof is not a cast."
+        },
+        "example": "```java\nsealed class A{}final class B extends A{}\nA a=new B();System.out.print(a instanceof B); // true\n```",
+        "transfer": {
+          "question": "Remove final from B without adding another modifier.",
+          "answer": "Compilation fails: an ordinary direct subclass must declare its policy."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6"
+      },
+      "ru": {
+        "theory": "Без permits разрешённые прямые подклассы выводятся из объявлений той же compilation unit; модификаторы extension policy по-прежнему обязательны.",
+        "rule": "Вывод permits",
+        "reasoning": "B — final прямой подкласс в том же исходном файле, что sealed A. new B() instanceof A истинно.",
+        "distractors": {
+          "A": "Верно: true.",
+          "B": "Отрицает подтипизацию.",
+          "C": "Явный permits здесь не нужен.",
+          "D": "instanceof не cast."
+        },
+        "example": "```java\nsealed class A{}final class B extends A{}\nA a=new B();System.out.print(a instanceof B); // true\n```",
+        "transfer": {
+          "question": "Удалите final у B без другого модификатора.",
+          "answer": "Ошибка компиляции: обычный прямой подкласс обязан объявить policy."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.6"
+      }
+    },
+    "OCP25-J04-076": {
+      "en": {
+        "theory": "Virtual calls can reach a subclass before its ordinary field initializers run; fields are selected by static type, unlike overridden methods.",
+        "rule": "Construction dispatch and hidden fields",
+        "reasoning": "A.x becomes 1. A() calls B.f, which reads default B.x=0. Then B.x becomes 2. The final reads select A.x and B.x respectively.",
+        "distractors": {
+          "A": "Correct: 0:1:2.",
+          "B": "B.x initializes later.",
+          "C": "A.f is overridden.",
+          "D": "Field selection is not virtual."
+        },
+        "example": "```java\nclass A{int n=1;A(){f();}void f(){}}class B extends A{int n=8;void f(){System.out.print(n);}}\nnew B(); // 0\n```",
+        "transfer": {
+          "question": "Remove B.f, leaving both fields.",
+          "answer": "1:1:2; A.f reads its own initialized field."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Virtual calls могут попасть в подкласс до его обычных field initializers; поля выбираются по статическому типу, в отличие от override methods.",
+        "rule": "Dispatch конструктора и скрытые поля",
+        "reasoning": "A.x становится 1. A() вызывает B.f, читающий default B.x=0. Затем B.x становится 2. Последние чтения выбирают A.x и B.x.",
+        "distractors": {
+          "A": "Верно: 0:1:2.",
+          "B": "B.x инициализируется позднее.",
+          "C": "A.f переопределён.",
+          "D": "Выбор полей не виртуален."
+        },
+        "example": "```java\nclass A{int n=1;A(){f();}void f(){}}class B extends A{int n=8;void f(){System.out.print(n);}}\nnew B(); // 0\n```",
+        "transfer": {
+          "question": "Удалите B.f, сохранив оба поля.",
+          "answer": "1:1:2; A.f читает собственное инициализированное поле."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J04-077": {
+      "en": {
+        "theory": "Java 25 permits simple assignment to an eligible own field without a declaration initializer before the explicit superclass invocation.",
+        "rule": "Early field write before super",
+        "reasoning": "B's prologue stores 4; A() dispatches to B.f, printing 4; B's epilogue increments x to 5.",
+        "distractors": {
+          "A": "Uses the older Java 21 restriction.",
+          "B": "Correct: 4:5.",
+          "C": "Ignores the early write.",
+          "D": "Ignores the increment."
+        },
+        "example": "```java\nclass A{A(){f();}void f(){}}class B extends A{int n;B(){n=7;super();}void f(){System.out.print(n);}}\nnew B(); // 7 on Java 25\n```",
+        "transfer": {
+          "question": "Move x=4 immediately after super(), keeping x++.",
+          "answer": "0:5; the virtual call precedes the assignment."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Java 25 разрешает простое присваивание подходящему собственному полю без declaration initializer до явного вызова суперкласса.",
+        "rule": "Ранняя запись поля перед super",
+        "reasoning": "Prologue B сохраняет 4; A() вызывает B.f, вывод 4; epilogue B увеличивает x до 5.",
+        "distractors": {
+          "A": "Применяет старое ограничение Java 21.",
+          "B": "Верно: 4:5.",
+          "C": "Игнорирует раннюю запись.",
+          "D": "Игнорирует инкремент."
+        },
+        "example": "```java\nclass A{A(){f();}void f(){}}class B extends A{int n;B(){n=7;super();}void f(){System.out.print(n);}}\nnew B(); // 7 on Java 25\n```",
+        "transfer": {
+          "question": "Перенесите x=4 сразу после super(), сохранив x++.",
+          "answer": "0:5; виртуальный вызов предшествует присваиванию."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J04-078": {
+      "en": {
+        "theory": "Static receiver type determines candidate signatures; after overload resolution, virtual dispatch selects the overriding implementation.",
+        "rule": "Overload set and boxing",
+        "reasoning": "a.f(1) sees only f(Object), boxes then widens, dispatches to B. The cast exposes f(Integer), more specific, so I prints next.",
+        "distractors": {
+          "A": "B's overload is unavailable through A.",
+          "B": "Integer is more specific in second call.",
+          "C": "Correct: BI.",
+          "D": "Ignores the override of Object signature."
+        },
+        "example": "```java\nclass A{String f(Object o){return \"A\";}}class B extends A{String f(Object o){return \"B\";}String f(Integer i){return \"I\";}}\nA a=new B();System.out.print(a.f(1)+((B)a).f(1)); // BI\n```",
+        "transfer": {
+          "question": "Cast the second argument to Object: ((B)a).f((Object)1).",
+          "answer": "BB: both calls select f(Object)."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Статический тип receiver определяет кандидатов; после overload resolution virtual dispatch выбирает override.",
+        "rule": "Набор перегрузок и boxing",
+        "reasoning": "a.f(1) видит только f(Object), выполняет boxing и widening, вызывает B. Cast открывает более специфичный f(Integer), затем вывод I.",
+        "distractors": {
+          "A": "Перегрузка B недоступна через A.",
+          "B": "Integer более специфичен во втором вызове.",
+          "C": "Верно: BI.",
+          "D": "Игнорирует override сигнатуры Object."
+        },
+        "example": "```java\nclass A{String f(Object o){return \"A\";}}class B extends A{String f(Object o){return \"B\";}String f(Integer i){return \"I\";}}\nA a=new B();System.out.print(a.f(1)+((B)a).f(1)); // BI\n```",
+        "transfer": {
+          "question": "Приведите второй аргумент к Object: ((B)a).f((Object)1).",
+          "answer": "BB: оба вызова выбирают f(Object)."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-079": {
+      "en": {
+        "theory": "A static method invocation may use a reference expression; its evaluated value is discarded. An instance invocation requires a non-null receiver.",
+        "rule": "Static call through null qualifier",
+        "reasoning": "a has type A and value null. a.f selects A.f and prints S. a.g then throws NPE before any instance body.",
+        "distractors": {
+          "A": "Static selection uses A, not B.",
+          "B": "The instance method cannot run on null.",
+          "C": "Static qualification is legal.",
+          "D": "Correct: S then NPE."
+        },
+        "example": "```java\nclass A{static void f(){System.out.print(\"S\");}}\nA a=null;a.f(); // S; prefer A.f()\n```",
+        "transfer": {
+          "question": "Change A a=null to A a=new B().",
+          "answer": "SH: static A.f, virtual B.g."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.1"
+      },
+      "ru": {
+        "theory": "Static invocation может использовать ссылочное выражение; вычисленное значение отбрасывается. Instance invocation требует ненулевой receiver.",
+        "rule": "Static call через null qualifier",
+        "reasoning": "a имеет тип A и значение null. a.f выбирает A.f и выводит S. a.g затем вызывает NPE до тела метода.",
+        "distractors": {
+          "A": "Static выбирается по A, не B.",
+          "B": "Instance method не выполняется на null.",
+          "C": "Static qualification допустима.",
+          "D": "Верно: S, затем NPE."
+        },
+        "example": "```java\nclass A{static void f(){System.out.print(\"S\");}}\nA a=null;a.f(); // S; prefer A.f()\n```",
+        "transfer": {
+          "question": "Замените A a=null на A a=new B().",
+          "answer": "SH: static A.f, virtual B.g."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.1"
+      }
+    },
+    "OCP25-J04-080": {
+      "en": {
+        "theory": "An interface call dispatches to the concrete implementation. A super.method() inside it selects the superclass implementation, not an unrelated interface default.",
+        "rule": "Class super call after interface dispatch",
+        "reasoning": "B.f is selected through I; its super.f invokes A.f. Concatenation yields BA.",
+        "distractors": {
+          "A": "Super selects A, not I.",
+          "B": "B's body also executes.",
+          "C": "A class super call is legal.",
+          "D": "Correct: BA."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}class A implements I{public String f(){return \"A\";}}class B extends A{public String f(){return super.f()+\"B\";}}\nI i=new B();System.out.print(i.f()); // AB\n```",
+        "transfer": {
+          "question": "Remove B's override.",
+          "answer": "A: the inherited class implementation is used."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      },
+      "ru": {
+        "theory": "Вызов интерфейса диспетчеризуется в конкретную реализацию. super.method() внутри неё выбирает реализацию суперкласса, не interface default.",
+        "rule": "Class super после interface dispatch",
+        "reasoning": "Через I выбирается B.f; его super.f вызывает A.f. Конкатенация даёт BA.",
+        "distractors": {
+          "A": "Super выбирает A, не I.",
+          "B": "Тело B также выполняется.",
+          "C": "Class super call допустим.",
+          "D": "Верно: BA."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}class A implements I{public String f(){return \"A\";}}class B extends A{public String f(){return super.f()+\"B\";}}\nI i=new B();System.out.print(i.f()); // AB\n```",
+        "transfer": {
+          "question": "Удалите override B.",
+          "answer": "A: используется унаследованная реализация класса."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      }
+    },
+    "OCP25-J04-081": {
+      "en": {
+        "theory": "An abstract class can override an interface default with an abstract method; concrete descendants must provide implementation.",
+        "rule": "Abstract redeclaration of default",
+        "reasoning": "A redeclares f abstract. B supplies f returning 3. The interface call dispatches to B.",
+        "distractors": {
+          "A": "Correct: 3.",
+          "B": "Default does not override A's declaration.",
+          "C": "Abstract override is legal.",
+          "D": "B implements the required method."
+        },
+        "example": "```java\ninterface I{default int f(){return 1;}}abstract class A implements I{public abstract int f();}class B extends A{public int f(){return 7;}}\nSystem.out.print(new B().f()); // 7\n```",
+        "transfer": {
+          "question": "Remove B.f while leaving B concrete.",
+          "answer": "Compilation fails: the abstract class method still requires implementation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      },
+      "ru": {
+        "theory": "Abstract class может переопределить interface default абстрактным методом; конкретные потомки обязаны реализовать его.",
+        "rule": "Abstract-переобъявление default",
+        "reasoning": "A переобъявляет f abstract. B реализует f с результатом 3. Interface call вызывает B.",
+        "distractors": {
+          "A": "Верно: 3.",
+          "B": "Default не переопределяет объявление A.",
+          "C": "Abstract override допустим.",
+          "D": "B реализует обязательный метод."
+        },
+        "example": "```java\ninterface I{default int f(){return 1;}}abstract class A implements I{public abstract int f();}class B extends A{public int f(){return 7;}}\nSystem.out.print(new B().f()); // 7\n```",
+        "transfer": {
+          "question": "Удалите B.f, сохранив B конкретным.",
+          "answer": "Ошибка компиляции: abstract method класса всё ещё требует реализации."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      }
+    },
+    "OCP25-J04-082": {
+      "en": {
+        "theory": "Checked exception analysis uses the compile-time selected method declaration, even when a narrower override will execute.",
+        "rule": "Checked throws from selected declaration",
+        "reasoning": "A a exposes f() throws IOException. main neither catches nor declares it. B.f omits throws but cannot remove the call-site obligation.",
+        "distractors": {
+          "A": "Correct: unhandled checked exception.",
+          "B": "Correct: B.f has no checked throws.",
+          "C": "Correct: A determines static analysis.",
+          "D": "Allocation does not narrow the declaration.",
+          "E": "Invalid source does not execute."
+        },
+        "example": "```java\nclass A{void f()throws java.io.IOException{}}class B extends A{void f(){}}\nB b=new B();b.f(); // legal\n```",
+        "transfer": {
+          "question": "Add throws java.io.IOException to main.",
+          "answer": "Compiles and completes without output: B.f is empty."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.1"
+      },
+      "ru": {
+        "theory": "Анализ checked exceptions использует статически выбранное объявление метода, даже если выполнится override с более узким throws.",
+        "rule": "Checked throws выбранного объявления",
+        "reasoning": "A a открывает f() throws IOException. main не обрабатывает и не объявляет исключение. B.f убирает throws, но обязанность call site остаётся.",
+        "distractors": {
+          "A": "Верно: необработанное checked exception.",
+          "B": "Верно: у B.f нет checked throws.",
+          "C": "Верно: A определяет статический анализ.",
+          "D": "Allocation не сужает объявление.",
+          "E": "Недопустимый исходник не выполняется."
+        },
+        "example": "```java\nclass A{void f()throws java.io.IOException{}}class B extends A{void f(){}}\nB b=new B();b.f(); // legal\n```",
+        "transfer": {
+          "question": "Добавьте throws java.io.IOException в main.",
+          "answer": "Компилируется и завершается без вывода: B.f пуст."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.1"
+      }
+    },
+    "OCP25-J04-083": {
+      "en": {
+        "theory": "The invocation type follows the selected declaration's return type. A covariant override does not change that static type through a superclass reference.",
+        "rule": "Covariant return not implicit downcast",
+        "reasoning": "a.f has compile-time type Number, so assignment to Integer is invalid, even though B.f returns Integer.",
+        "distractors": {
+          "A": "No execution occurs.",
+          "B": "No implicit narrowing cast is inserted here.",
+          "C": "Correct: incompatible assignment.",
+          "D": "Runtime result is irrelevant to static assignment legality."
+        },
+        "example": "```java\nclass A{Number f(){return 1;}}class B extends A{Integer f(){return 2;}}\nA a=new B();Integer n=(Integer)a.f();System.out.print(n); // 2\n```",
+        "transfer": {
+          "question": "Change Integer n to Number n.",
+          "answer": "2: the assignment is valid and dispatch uses B.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.6"
+      },
+      "ru": {
+        "theory": "Тип вызова определяется return type выбранного объявления. Covariant override не меняет статический тип через ссылку суперкласса.",
+        "rule": "Covariant return не является неявным downcast",
+        "reasoning": "a.f имеет compile-time тип Number, поэтому присваивание Integer недопустимо, хотя B.f возвращает Integer.",
+        "distractors": {
+          "A": "Выполнения нет.",
+          "B": "Неявный narrowing cast здесь не вставляется.",
+          "C": "Верно: несовместимое присваивание.",
+          "D": "Runtime-результат не определяет статическую допустимость."
+        },
+        "example": "```java\nclass A{Number f(){return 1;}}class B extends A{Integer f(){return 2;}}\nA a=new B();Integer n=(Integer)a.f();System.out.print(n); // 2\n```",
+        "transfer": {
+          "question": "Замените Integer n на Number n.",
+          "answer": "2: присваивание допустимо, dispatch выбирает B.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.6"
+      }
+    },
+    "OCP25-J04-084": {
+      "en": {
+        "theory": "Bare null selects the most specific applicable reference parameter; an explicit cast changes the argument's static type before overload resolution.",
+        "rule": "Null overload and override",
+        "reasoning": "First call selects String and inherits A.f(String), printing S. Second selects Object and dispatches to B.f(Object), printing B.",
+        "distractors": {
+          "A": "Ignores String specificity.",
+          "B": "First call does not choose Object.",
+          "C": "Correct: SB.",
+          "D": "Object cast excludes String overload."
+        },
+        "example": "```java\nclass A{String f(Object o){return \"O\";}String f(String s){return \"S\";}}class B extends A{String f(Object o){return \"B\";}}\nA a=new B();System.out.print(a.f(null)+a.f((Object)null)); // SB\n```",
+        "transfer": {
+          "question": "Add void f(String s){System.out.print(\"T\");} to B in the original.",
+          "answer": "TB: both signatures now have B implementations."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Литерал null выбирает наиболее специфичный применимый ссылочный параметр; явный cast меняет статический тип аргумента до overload resolution.",
+        "rule": "Null overload и override",
+        "reasoning": "Первый вызов выбирает String и унаследованный A.f(String), вывод S. Второй выбирает Object и вызывает B.f(Object), вывод B.",
+        "distractors": {
+          "A": "Игнорирует специфичность String.",
+          "B": "Первый вызов не выбирает Object.",
+          "C": "Верно: SB.",
+          "D": "Cast Object исключает перегрузку String."
+        },
+        "example": "```java\nclass A{String f(Object o){return \"O\";}String f(String s){return \"S\";}}class B extends A{String f(Object o){return \"B\";}}\nA a=new B();System.out.print(a.f(null)+a.f((Object)null)); // SB\n```",
+        "transfer": {
+          "question": "Добавьте void f(String s){System.out.print(\"T\");} в B исходника.",
+          "answer": "TB: обе сигнатуры теперь реализованы B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J04-085": {
+      "en": {
+        "theory": "Static method selection uses compile-time type; instance overriding uses actual receiver class.",
+        "rule": "Static hiding and dynamic overriding",
+        "reasoning": "a.f selects A.f returning 1; a.g dispatches to B.g returning 4.",
+        "distractors": {
+          "A": "Treats static f as virtual.",
+          "B": "Treats g as static.",
+          "C": "Reverses both rules.",
+          "D": "Correct: 1:4."
+        },
+        "example": "```java\nclass A{static int f(){return 1;}int g(){return 2;}}class B extends A{static int f(){return 3;}int g(){return 4;}}\nB b=new B();System.out.print(b.f()+\":\"+b.g()); // 3:4\n```",
+        "transfer": {
+          "question": "Change A a to B a in the original.",
+          "answer": "3:4: static f now selects B; g still dispatches to B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      },
+      "ru": {
+        "theory": "Static method выбирается по compile-time типу; instance overriding использует фактический класс receiver.",
+        "rule": "Static hiding и dynamic overriding",
+        "reasoning": "a.f выбирает A.f с результатом 1; a.g вызывает B.g с результатом 4.",
+        "distractors": {
+          "A": "Считает static f виртуальным.",
+          "B": "Считает g статическим.",
+          "C": "Меняет оба правила местами.",
+          "D": "Верно: 1:4."
+        },
+        "example": "```java\nclass A{static int f(){return 1;}int g(){return 2;}}class B extends A{static int f(){return 3;}int g(){return 4;}}\nB b=new B();System.out.print(b.f()+\":\"+b.g()); // 3:4\n```",
+        "transfer": {
+          "question": "Замените A a на B a в исходнике.",
+          "answer": "3:4: static f теперь выбирает B; g по-прежнему вызывает B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      }
+    },
+    "OCP25-J04-086": {
+      "en": {
+        "theory": "A directly nested type pattern unconditional for the declared component type can bind a null component. The enclosing record must itself be non-null.",
+        "rule": "Null component versus null selector",
+        "reasoning": "A(null) is a non-null record. String s is unconditional for its String component; s==null passes, yielding 1.",
+        "distractors": {
+          "A": "Correct: the nested null is bound and guard passes.",
+          "B": "The fallback is not reached.",
+          "C": "The record is A, not B.",
+          "D": "Null component is not a null selector."
+        },
+        "example": "```java\nrecord R(String s){} Object o=new R(null);\nif(o instanceof R(String s))System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Replace new A(null) with new A(\"x\").",
+          "answer": "2: the first guard fails and the second A pattern matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Непосредственно вложенный type pattern, безусловный для объявленного типа компонента, может связать null-компонент. Внешний record должен быть ненулевым.",
+        "rule": "Null-компонент и null-selector",
+        "reasoning": "A(null) — ненулевой record. String s безусловен для String-компонента; s==null истинен, результат 1.",
+        "distractors": {
+          "A": "Верно: вложенный null связывается, guard проходит.",
+          "B": "Fallback не достигается.",
+          "C": "Record имеет тип A, не B.",
+          "D": "Null-компонент не null-selector."
+        },
+        "example": "```java\nrecord R(String s){} Object o=new R(null);\nif(o instanceof R(String s))System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Замените new A(null) на new A(\"x\").",
+          "answer": "2: первый guard ложен, второй A pattern совпадает."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J04-087": {
+      "en": {
+        "theory": "A switch covering all permitted non-null types can be exhaustive without a null label. A null selector without case null throws NPE.",
+        "rule": "Exhaustiveness does not handle null",
+        "reasoning": "A and B cover I statically. At runtime i is null, so the switch throws before print.",
+        "distractors": {
+          "A": "Null label is not required for type exhaustiveness.",
+          "B": "Correct: NPE before output.",
+          "C": "Null is not an A instance.",
+          "D": "Null is not a B instance."
+        },
+        "example": "```java\nObject o=null;System.out.print(switch(o){case null->0;case Object x->1;}); // 0\n```",
+        "transfer": {
+          "question": "Add case null->0; to the original.",
+          "answer": "0: null is now handled explicitly."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      },
+      "ru": {
+        "theory": "Switch, покрывающий все разрешённые ненулевые типы, может быть исчерпывающим без null label. Null-selector без case null вызывает NPE.",
+        "rule": "Exhaustiveness не обрабатывает null",
+        "reasoning": "A и B статически покрывают I. В runtime i равна null, поэтому switch выбрасывает исключение до print.",
+        "distractors": {
+          "A": "Null label не обязателен для exhaustiveness.",
+          "B": "Верно: NPE до вывода.",
+          "C": "Null не экземпляр A.",
+          "D": "Null не экземпляр B."
+        },
+        "example": "```java\nObject o=null;System.out.print(switch(o){case null->0;case Object x->1;}); // 0\n```",
+        "transfer": {
+          "question": "Добавьте case null->0; в исходник.",
+          "answer": "0: null теперь обработан явно."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      }
+    },
+    "OCP25-J04-088": {
+      "en": {
+        "theory": "A subclass declaration with the same signature as a private superclass method is independent, not an override.",
+        "rule": "Private method and independent declaration",
+        "reasoning": "b.g() executes A.g, invoking private A.f, which prints A. b.f() invokes B.f and prints B.",
+        "distractors": {
+          "A": "Both declarations are legal.",
+          "B": "Correct: AB.",
+          "C": "Private f does not dispatch to B.f.",
+          "D": "The direct B.f call prints B."
+        },
+        "example": "```java\nclass A{private int f(){return 1;}int g(){return f();}}class B extends A{public int f(){return 2;}}\nB b=new B();System.out.print(b.g()+\":\"+b.f()); // 1:2\n```",
+        "transfer": {
+          "question": "Make A.f public instead of private.",
+          "answer": "BB: A.g now calls an overridable method and dispatches to B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      },
+      "ru": {
+        "theory": "Объявление подкласса с той же сигнатурой, что private method суперкласса, независимо и не является override.",
+        "rule": "Private method и независимое объявление",
+        "reasoning": "b.g() выполняет A.g, вызывающий private A.f с выводом A. b.f() вызывает B.f с выводом B.",
+        "distractors": {
+          "A": "Оба объявления допустимы.",
+          "B": "Верно: AB.",
+          "C": "Private f не диспетчеризуется в B.f.",
+          "D": "Прямой вызов B.f выводит B."
+        },
+        "example": "```java\nclass A{private int f(){return 1;}int g(){return f();}}class B extends A{public int f(){return 2;}}\nB b=new B();System.out.print(b.g()+\":\"+b.f()); // 1:2\n```",
+        "transfer": {
+          "question": "Сделайте A.f public вместо private.",
+          "answer": "BB: A.g теперь вызывает переопределяемый метод и диспетчеризуется в B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      }
+    },
+    "OCP25-J04-089": {
+      "en": {
+        "theory": "int... and int[] have the same parameter type for signature matching. Invocation arity is determined from the compile-time declaration; runtime dispatch still applies.",
+        "rule": "Varargs declaration versus overriding signature",
+        "reasoning": "A.f permits packing 1 and 2 into int[]. B.f overrides this signature and receives the array, printing B.",
+        "distractors": {
+          "A": "A's varargs declaration is applicable.",
+          "B": "B.f prints.",
+          "C": "Correct: B.",
+          "D": "Ignores overriding."
+        },
+        "example": "```java\nclass A{void f(int... n){}}class B extends A{void f(int[] n){System.out.print(n.length);}}\nA a=new B();a.f(1,2,3); // 3\n```",
+        "transfer": {
+          "question": "Change A a to B a, leaving f(1,2).",
+          "answer": "Compilation fails: B's declaration expects one array argument."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "int... и int[] имеют один тип параметра для сравнения сигнатур. Arity вызова определяется статическим объявлением; runtime dispatch сохраняется.",
+        "rule": "Varargs declaration и overriding signature",
+        "reasoning": "A.f допускает упаковку 1 и 2 в int[]. B.f переопределяет сигнатуру и получает массив, вывод B.",
+        "distractors": {
+          "A": "Varargs-объявление A применимо.",
+          "B": "B.f печатает.",
+          "C": "Верно: B.",
+          "D": "Игнорирует overriding."
+        },
+        "example": "```java\nclass A{void f(int... n){}}class B extends A{void f(int[] n){System.out.print(n.length);}}\nA a=new B();a.f(1,2,3); // 3\n```",
+        "transfer": {
+          "question": "Замените A a на B a, сохранив f(1,2).",
+          "answer": "Ошибка компиляции: объявление B ожидает один аргумент-массив."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-090": {
+      "en": {
+        "theory": "An overriding fixed-arity array declaration replaces the inherited signature; it is not an additional overload alongside the superclass varargs declaration.",
+        "rule": "Fixed-arity override does not inherit varargs syntax",
+        "reasoning": "Lookup on B sees f(int[]). Two separate int arguments cannot match that fixed-arity method. Through A, varargs packing is available.",
+        "distractors": {
+          "A": "Correct: no applicable invocation.",
+          "B": "Correct: A exposes varargs.",
+          "C": "Correct: B.f has an array parameter.",
+          "D": "The signatures are override-equivalent.",
+          "E": "Varargs syntax is not inherited through the fixed-arity override."
+        },
+        "example": "```java\nclass A{void f(int... n){}}class B extends A{void f(int[] n){System.out.print(n.length);}}\nB b=new B();b.f(new int[]{1,2}); // 2\n```",
+        "transfer": {
+          "question": "Replace b.f(1,2) with b.f(new int[]{1,2}).",
+          "answer": "Compiles and completes without output; original B.f is empty."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Переопределяющее fixed-arity объявление с массивом заменяет унаследованную сигнатуру; оно не дополнительная перегрузка рядом с varargs суперкласса.",
+        "rule": "Fixed-arity override не наследует varargs syntax",
+        "reasoning": "Поиск на B видит f(int[]). Два отдельных int не подходят fixed-arity методу. Через A доступна упаковка varargs.",
+        "distractors": {
+          "A": "Верно: применимого вызова нет.",
+          "B": "Верно: A предоставляет varargs.",
+          "C": "Верно: B.f имеет параметр-массив.",
+          "D": "Сигнатуры override-equivalent.",
+          "E": "Varargs syntax не наследуется через fixed-arity override."
+        },
+        "example": "```java\nclass A{void f(int... n){}}class B extends A{void f(int[] n){System.out.print(n.length);}}\nB b=new B();b.f(new int[]{1,2}); // 2\n```",
+        "transfer": {
+          "question": "Замените b.f(1,2) на b.f(new int[]{1,2}).",
+          "answer": "Компилируется и завершается без вывода; исходный B.f пуст."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    }
+  }
+}

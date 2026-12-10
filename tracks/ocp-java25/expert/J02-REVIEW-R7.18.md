@@ -1,0 +1,2 @@
+# R7.18 targeted author transfer review
+Baseline 1937b7d111594661901d59f5d3703f2a4018708e. Reviewed original English questions J02-031–050 and corresponding EN/RU transfer pairs, including the repaired examples for 031 and 032. No new discrepancy identified in these 20 pairs. Cumulative author transfer review: 80/80 (001–080). This closes only targeted author re-reading of transfer questions and answers, not independent full-field semantic qualification or execution of each transfer.
