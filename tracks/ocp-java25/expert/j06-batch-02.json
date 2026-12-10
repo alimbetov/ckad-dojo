@@ -1,0 +1,1382 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J06-037": {
+      "en": {
+        "theory": "Filtering selects original elements before transformation; mapping does not restore removed elements.",
+        "rule": "filter → map",
+        "reasoning": "1 is removed; 2 and 3 become 4 and 6.",
+        "distractors": {
+          "A": "Ignores filter",
+          "B": "Ignores map",
+          "C": "Both lambdas type-check",
+          "D": "Correct: [4, 6]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).map(x->x*2).filter(x->x>1).toList()); // [2, 4, 6]\n```",
+        "transfer": {
+          "question": "Move map before filter.",
+          "answer": "[2, 4, 6] — All doubled values exceed 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Фильтрация отбирает исходные элементы до преобразования; map не восстанавливает удалённые.",
+        "rule": "filter → map",
+        "reasoning": "1 удаляется; 2 и 3 превращаются в 4 и 6.",
+        "distractors": {
+          "A": "Игнорирует filter",
+          "B": "Игнорирует map",
+          "C": "Обе лямбды компилируются",
+          "D": "Верно: [4, 6]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).map(x->x*2).filter(x->x>1).toList()); // [2, 4, 6]\n```",
+        "transfer": {
+          "question": "Перенесите map перед filter.",
+          "answer": "[2, 4, 6] — Все удвоенные значения больше 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-038": {
+      "en": {
+        "theory": "distinct compares the elements at its own stage; on ordered streams it preserves first occurrences.",
+        "rule": "distinct after mapping",
+        "reasoning": "Lengths are 1,2,1; the second 1 is discarded.",
+        "distractors": {
+          "A": "Correct: [1, 2]",
+          "B": "Ignores distinct",
+          "C": "Reverses encounter order",
+          "D": "Valid method reference"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").distinct().map(String::length).toList()); // [1, 2, 1]\n```",
+        "transfer": {
+          "question": "Move distinct before map.",
+          "answer": "[1, 2, 1] — The original strings are distinct."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "distinct сравнивает элементы на своей стадии; в ordered stream сохраняет первые вхождения.",
+        "rule": "distinct after mapping",
+        "reasoning": "Длины 1,2,1; второй 1 отбрасывается.",
+        "distractors": {
+          "A": "Верно: [1, 2]",
+          "B": "Игнорирует distinct",
+          "C": "Меняет encounter order",
+          "D": "Допустимая ссылка на метод"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").distinct().map(String::length).toList()); // [1, 2, 1]\n```",
+        "transfer": {
+          "question": "Перенесите distinct перед map.",
+          "answer": "[1, 2, 1] — Исходные строки различны."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-039": {
+      "en": {
+        "theory": "sorted establishes order before downstream limit selects a prefix.",
+        "rule": "sorted before limit",
+        "reasoning": "Sorting yields 1,2,3; limit retains 1,2.",
+        "distractors": {
+          "A": "Valid pipeline",
+          "B": "Correct: [1, 2]",
+          "C": "Ignores sorted",
+          "D": "Limits too early"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).sorted(Comparator.reverseOrder()).limit(2).toList()); // [3, 2]\n```",
+        "transfer": {
+          "question": "Sort in reverse natural order.",
+          "answer": "[3, 2] — The prefix now contains the two largest values."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "sorted устанавливает порядок до выбора префикса downstream limit.",
+        "rule": "sorted before limit",
+        "reasoning": "Сортировка даёт 1,2,3; limit сохраняет 1,2.",
+        "distractors": {
+          "A": "Допустимый pipeline",
+          "B": "Верно: [1, 2]",
+          "C": "Игнорирует sorted",
+          "D": "Слишком рано применяет limit"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).sorted(Comparator.reverseOrder()).limit(2).toList()); // [3, 2]\n```",
+        "transfer": {
+          "question": "Сортируйте в обратном естественном порядке.",
+          "answer": "[3, 2] — Префикс содержит два наибольших значения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-040": {
+      "en": {
+        "theory": "Stateful operations are composed in pipeline order; sorting cannot recover discarded inputs.",
+        "rule": "limit before sorted",
+        "reasoning": "limit selects 3,1; sorted produces 1,3.",
+        "distractors": {
+          "A": "Valid pipeline",
+          "B": "Correct: [1, 3]",
+          "C": "Sorts before limit",
+          "D": "Omits sorting"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).limit(1).sorted().toList()); // [3]\n```",
+        "transfer": {
+          "question": "Change limit to 1.",
+          "answer": "[3] — Only the first input survives."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Stateful-операции выполняются в порядке pipeline; сортировка не возвращает отброшенные элементы.",
+        "rule": "limit before sorted",
+        "reasoning": "limit выбирает 3,1; sorted даёт 1,3.",
+        "distractors": {
+          "A": "Допустимый pipeline",
+          "B": "Верно: [1, 3]",
+          "C": "Сортирует до limit",
+          "D": "Пропускает сортировку"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).limit(1).sorted().toList()); // [3]\n```",
+        "transfer": {
+          "question": "Измените limit на 1.",
+          "answer": "[3] — Остаётся только первый вход."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-041": {
+      "en": {
+        "theory": "skip removes a prefix; limit bounds the remaining prefix, not the original indices.",
+        "rule": "skip and limit",
+        "reasoning": "After skipping 1,2, the first remaining value is 3.",
+        "distractors": {
+          "A": "Skips three",
+          "B": "Ignores limit",
+          "C": "Correct: [3]",
+          "D": "Skips one"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4).limit(1).skip(2).toList()); // []\n```",
+        "transfer": {
+          "question": "Reverse skip and limit.",
+          "answer": "[] — Only one input survives limit, then skip removes it."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "skip удаляет префикс; limit ограничивает оставшийся префикс, а не исходные индексы.",
+        "rule": "skip and limit",
+        "reasoning": "После пропуска 1,2 первый оставшийся элемент — 3.",
+        "distractors": {
+          "A": "Пропускает три",
+          "B": "Игнорирует limit",
+          "C": "Верно: [3]",
+          "D": "Пропускает один"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4).limit(1).skip(2).toList()); // []\n```",
+        "transfer": {
+          "question": "Поменяйте skip и limit местами.",
+          "answer": "[] — После limit остаётся один элемент, затем skip удаляет его."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-042": {
+      "en": {
+        "theory": "flatMap replaces each element with zero or more elements from its mapped stream.",
+        "rule": "flatMap encounter order",
+        "reasoning": "Each pair is emitted together: 1,-1 then 2,-2.",
+        "distractors": {
+          "A": "Interleaves pairs incorrectly",
+          "B": "Drops negatives",
+          "C": "Valid mapper",
+          "D": "Correct: [1, -1, 2, -2]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).flatMap(x->Stream.of(-x,x)).toList()); // [-1, 1, -2, 2]\n```",
+        "transfer": {
+          "question": "Reverse the inner Stream.of arguments.",
+          "answer": "[-1, 1, -2, 2] — Order within each pair reverses."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "flatMap заменяет элемент нулём или несколькими элементами вложенного потока.",
+        "rule": "flatMap encounter order",
+        "reasoning": "Каждая пара выдаётся вместе: 1,-1 затем 2,-2.",
+        "distractors": {
+          "A": "Неверно чередует пары",
+          "B": "Удаляет отрицательные",
+          "C": "Mapper допустим",
+          "D": "Верно: [1, -1, 2, -2]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).flatMap(x->Stream.of(-x,x)).toList()); // [-1, 1, -2, 2]\n```",
+        "transfer": {
+          "question": "Поменяйте аргументы внутреннего Stream.of.",
+          "answer": "[-1, 1, -2, 2] — Порядок внутри каждой пары меняется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-043": {
+      "en": {
+        "theory": "Stream.flatMap specifies that a null mapped stream is treated as empty; this differs from Optional.flatMap.",
+        "rule": "null mapped stream",
+        "reasoning": "Input 2 maps to null and contributes zero elements.",
+        "distractors": {
+          "A": "Correct: [1, 3]",
+          "B": "Confuses Optional.flatMap",
+          "C": "Ignores missing stream",
+          "D": "Null stream is not a null element"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).flatMap(x->x==2?Stream.of((Integer)null):Stream.of(x)).toList()); // [1, null, 3]\n```",
+        "transfer": {
+          "question": "Replace null with Stream.of((Integer)null).",
+          "answer": "[1, null, 3] — A real stream containing null contributes one element."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Stream.flatMap трактует null-поток как пустой; Optional.flatMap ведёт себя иначе.",
+        "rule": "null mapped stream",
+        "reasoning": "Вход 2 отображается в null и не добавляет элементов.",
+        "distractors": {
+          "A": "Верно: [1, 3]",
+          "B": "Путает с Optional.flatMap",
+          "C": "Игнорирует отсутствующий поток",
+          "D": "null-поток не равен null-элементу"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).flatMap(x->x==2?Stream.of((Integer)null):Stream.of(x)).toList()); // [1, null, 3]\n```",
+        "transfer": {
+          "question": "Замените null на Stream.of((Integer)null).",
+          "answer": "[1, null, 3] — Реальный поток с null добавляет один элемент."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-044": {
+      "en": {
+        "theory": "mapMulti supplies a Consumer to emit zero or more results per source element; the consumer must not escape its invocation.",
+        "rule": "mapMulti emission",
+        "reasoning": "All inputs emit themselves; only 2 also emits -2.",
+        "distractors": {
+          "A": "Correct: [1, 2, -2, 3]",
+          "B": "Negates all inputs",
+          "C": "Drops odd inputs",
+          "D": "Explicit type witness is valid"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).<Integer>mapMulti((x,out)->{if(x%2==0)out.accept(x);}).toList()); // [2]\n```",
+        "transfer": {
+          "question": "Emit only positive even inputs, once.",
+          "answer": "[2] — Odd inputs contribute nothing."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "mapMulti предоставляет Consumer для выдачи нуля или нескольких результатов; consumer нельзя использовать вне вызова.",
+        "rule": "mapMulti emission",
+        "reasoning": "Все входы выдают себя; только 2 дополнительно выдаёт -2.",
+        "distractors": {
+          "A": "Верно: [1, 2, -2, 3]",
+          "B": "Отрицает все входы",
+          "C": "Удаляет нечётные",
+          "D": "Явный type witness допустим"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).<Integer>mapMulti((x,out)->{if(x%2==0)out.accept(x);}).toList()); // [2]\n```",
+        "transfer": {
+          "question": "Выдавайте только положительные чётные входы, по одному.",
+          "answer": "[2] — Нечётные ничего не добавляют."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-045": {
+      "en": {
+        "theory": "The three-argument iterate includes the seed only if the predicate holds, then repeats the test on each next value.",
+        "rule": "bounded iterate",
+        "reasoning": "1 and 3 pass; 5 fails before emission.",
+        "distractors": {
+          "A": "Valid overload",
+          "B": "Correct: [1, 3]",
+          "C": "Includes failing value",
+          "D": "Omits seed"
+        },
+        "example": "```java\nSystem.out.print(Stream.iterate(1,n->n<=5,n->n+2).toList()); // [1, 3, 5]\n```",
+        "transfer": {
+          "question": "Change n<5 to n<=5.",
+          "answer": "[1, 3, 5] — 5 now passes the boundary test."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Трёхаргументный iterate включает seed только при истинном предикате, затем проверяет каждое следующее значение.",
+        "rule": "bounded iterate",
+        "reasoning": "1 и 3 проходят; 5 не выдаётся.",
+        "distractors": {
+          "A": "Допустимая перегрузка",
+          "B": "Верно: [1, 3]",
+          "C": "Включает неподходящее значение",
+          "D": "Пропускает seed"
+        },
+        "example": "```java\nSystem.out.print(Stream.iterate(1,n->n<=5,n->n+2).toList()); // [1, 3, 5]\n```",
+        "transfer": {
+          "question": "Замените n<5 на n<=5.",
+          "answer": "[1, 3, 5] — 5 теперь проходит граничную проверку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-046": {
+      "en": {
+        "theory": "generate is unbounded; limit can make the consumed result finite. The supplier need not produce distinct values.",
+        "rule": "generate and short-circuit",
+        "reasoning": "limit requests three copies of 2.",
+        "distractors": {
+          "A": "Ignores limit",
+          "B": "Valid Supplier",
+          "C": "Correct: [2, 2, 2]",
+          "D": "Confuses limit with distinct"
+        },
+        "example": "```java\nSystem.out.print(Stream.generate(()->2).limit(0).toList()); // []\n```",
+        "transfer": {
+          "question": "Change limit to 0.",
+          "answer": "[] — No result elements are requested."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "generate не ограничен; limit делает потребляемый результат конечным. Supplier не обязан выдавать разные значения.",
+        "rule": "generate and short-circuit",
+        "reasoning": "limit запрашивает три значения 2.",
+        "distractors": {
+          "A": "Игнорирует limit",
+          "B": "Допустимый Supplier",
+          "C": "Верно: [2, 2, 2]",
+          "D": "Путает limit с distinct"
+        },
+        "example": "```java\nSystem.out.print(Stream.generate(()->2).limit(0).toList()); // []\n```",
+        "transfer": {
+          "question": "Измените limit на 0.",
+          "answer": "[] — Не запрашивается ни одного элемента результата."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-047": {
+      "en": {
+        "theory": "For ordered input takeWhile emits the longest matching prefix, whereas filter tests elements throughout the stream.",
+        "rule": "takeWhile vs filter",
+        "reasoning": "The first 3 ends the prefix; the later 1 is outside it.",
+        "distractors": {
+          "A": "Last 1 is outside prefix",
+          "B": "Correct output",
+          "C": "Correct prefix contract",
+          "D": "Filter can retain later matches",
+          "E": "Correct: filter retains last 1"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,1).filter(x->x<3).toList()); // [1, 2, 1]\n```",
+        "transfer": {
+          "question": "Replace takeWhile with filter.",
+          "answer": "[1, 2, 1] — The final 1 now qualifies independently."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Для ordered input takeWhile выдаёт самый длинный подходящий префикс, filter проверяет элементы всего потока.",
+        "rule": "takeWhile vs filter",
+        "reasoning": "Первая 3 завершает префикс; последующая 1 вне него.",
+        "distractors": {
+          "A": "Последняя 1 вне префикса",
+          "B": "Верный результат",
+          "C": "Верный контракт префикса",
+          "D": "filter сохраняет более поздние совпадения",
+          "E": "Верно: filter сохраняет последнюю 1"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,1).filter(x->x<3).toList()); // [1, 2, 1]\n```",
+        "transfer": {
+          "question": "Замените takeWhile на filter.",
+          "answer": "[1, 2, 1] — Последняя 1 теперь проходит независимую проверку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-048": {
+      "en": {
+        "theory": "For ordered input dropWhile removes the longest matching prefix, not every matching element.",
+        "rule": "dropWhile vs filter",
+        "reasoning": "The prefix 1,2 is discarded; 3 and the later 1 remain.",
+        "distractors": {
+          "A": "Drops later match incorrectly",
+          "B": "Returns removed prefix",
+          "C": "Valid pipeline",
+          "D": "Correct: [3, 1]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,1).filter(x->x>=3).toList()); // [3]\n```",
+        "transfer": {
+          "question": "Replace dropWhile with filter(x->x>=3).",
+          "answer": "[3] — The last 1 is rejected too."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Для ordered input dropWhile удаляет самый длинный подходящий префикс, а не все совпадения.",
+        "rule": "dropWhile vs filter",
+        "reasoning": "Префикс 1,2 удаляется; 3 и последующая 1 остаются.",
+        "distractors": {
+          "A": "Ошибочно удаляет позднее совпадение",
+          "B": "Возвращает удалённый префикс",
+          "C": "Допустимый pipeline",
+          "D": "Верно: [3, 1]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,1).filter(x->x>=3).toList()); // [3]\n```",
+        "transfer": {
+          "question": "Замените dropWhile на filter(x->x>=3).",
+          "answer": "[3] — Последняя 1 также отклоняется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-049": {
+      "en": {
+        "theory": "Universal quantification over an empty set is true: no counterexample exists.",
+        "rule": "allMatch vacuous truth",
+        "reasoning": "No predicate evaluation is needed; result is true.",
+        "distractors": {
+          "A": "Correct: true",
+          "B": "Confuses empty with false",
+          "C": "Not an Optional extraction",
+          "D": "No evaluation order matters"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1).allMatch(x->false)); // false\n```",
+        "transfer": {
+          "question": "Use Stream.of(1) instead of empty.",
+          "answer": "false — One counterexample exists."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Всеобщий квантор над пустым множеством истинен: контрпример отсутствует.",
+        "rule": "allMatch vacuous truth",
+        "reasoning": "Вычислять предикат не нужно; результат true.",
+        "distractors": {
+          "A": "Верно: true",
+          "B": "Путает пустоту с false",
+          "C": "Это не извлечение Optional",
+          "D": "Порядок вычислений не влияет"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1).allMatch(x->false)); // false\n```",
+        "transfer": {
+          "question": "Используйте Stream.of(1) вместо empty.",
+          "answer": "false — Появляется один контрпример."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-050": {
+      "en": {
+        "theory": "anyMatch is true only if at least one element satisfies the predicate.",
+        "rule": "anyMatch existential quantifier",
+        "reasoning": "Empty input has no witness, regardless of predicate body.",
+        "distractors": {
+          "A": "Valid pipeline",
+          "B": "Correct: false",
+          "C": "No element to satisfy predicate",
+          "D": "No Optional extraction"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1).anyMatch(x->true)); // true\n```",
+        "transfer": {
+          "question": "Use Stream.of(1).",
+          "answer": "true — The sole element satisfies the predicate."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "anyMatch истинен, только если хотя бы один элемент удовлетворяет предикату.",
+        "rule": "anyMatch existential quantifier",
+        "reasoning": "Пустой вход не содержит свидетеля независимо от тела предиката.",
+        "distractors": {
+          "A": "Допустимый pipeline",
+          "B": "Верно: false",
+          "C": "Нет элемента для предиката",
+          "D": "Нет извлечения Optional"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1).anyMatch(x->true)); // true\n```",
+        "transfer": {
+          "question": "Используйте Stream.of(1).",
+          "answer": "true — Единственный элемент удовлетворяет предикату."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-051": {
+      "en": {
+        "theory": "noneMatch is the negation of anyMatch for the same predicate on a finite stream.",
+        "rule": "noneMatch empty input",
+        "reasoning": "There is no matching element, so true.",
+        "distractors": {
+          "A": "No extraction",
+          "B": "Valid pipeline",
+          "C": "Correct: true",
+          "D": "Confuses predicate body with a match"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1).noneMatch(x->true)); // false\n```",
+        "transfer": {
+          "question": "Use Stream.of(1).",
+          "answer": "false — A matching element disproves noneMatch."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "noneMatch — отрицание anyMatch для того же предиката на конечном потоке.",
+        "rule": "noneMatch empty input",
+        "reasoning": "Совпадений нет, поэтому true.",
+        "distractors": {
+          "A": "Нет извлечения",
+          "B": "Допустимый pipeline",
+          "C": "Верно: true",
+          "D": "Путает тело предиката с совпадением"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1).noneMatch(x->true)); // false\n```",
+        "transfer": {
+          "question": "Используйте Stream.of(1).",
+          "answer": "false — Совпадающий элемент опровергает noneMatch."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-052": {
+      "en": {
+        "theory": "anyMatch may stop once a match determines the result; exact side effects are not a portable observation.",
+        "rule": "short-circuit contract",
+        "reasoning": "2 satisfies the predicate, so final boolean true; no exact print trace is promised.",
+        "distractors": {
+          "A": "Correct contract",
+          "B": "Assumes mandatory full traversal",
+          "C": "Ignores matching 2",
+          "D": "Contradicts short-circuiting"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).noneMatch(x->x==2)); // false\n```",
+        "transfer": {
+          "question": "Remove the print side effect and use noneMatch.",
+          "answer": "false — 2 is still a witness, hence false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "anyMatch может остановиться после определения результата; точные побочные эффекты не являются переносимым наблюдением.",
+        "rule": "short-circuit contract",
+        "reasoning": "2 удовлетворяет предикату, итог true; точная трасса печати не обещана.",
+        "distractors": {
+          "A": "Верный контракт",
+          "B": "Предполагает обязательный полный обход",
+          "C": "Игнорирует совпадающую 2",
+          "D": "Противоречит short-circuit"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).noneMatch(x->x==2)); // false\n```",
+        "transfer": {
+          "question": "Уберите побочную печать и используйте noneMatch.",
+          "answer": "false — 2 остаётся свидетелем, поэтому false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-053": {
+      "en": {
+        "theory": "A stream is intended for one traversal; reuse may be detected and rejected, but detection is not universally guaranteed.",
+        "rule": "single-use stream",
+        "reasoning": "The first count consumes the stream; the second is prohibited and standard JDK detects it.",
+        "distractors": {
+          "A": "Reuse violates contract",
+          "B": "Correct reuse contract",
+          "C": "Same terminal method does not reset stream",
+          "D": "Consumed is not empty"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).count()+\":\"+Stream.of(1,2).count()); // 2:2\n```",
+        "transfer": {
+          "question": "Create a fresh stream for each count.",
+          "answer": "2:2 — Each pipeline is consumed only once."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Stream предназначен для одного обхода; повторное использование может быть обнаружено и отклонено, но обнаружение не гарантировано всегда.",
+        "rule": "single-use stream",
+        "reasoning": "Первый count потребляет поток; второй запрещён, стандартный JDK обнаруживает это.",
+        "distractors": {
+          "A": "Повтор нарушает контракт",
+          "B": "Верный контракт",
+          "C": "Тот же terminal method не сбрасывает поток",
+          "D": "Потреблённый не значит пустой"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).count()+\":\"+Stream.of(1,2).count()); // 2:2\n```",
+        "transfer": {
+          "question": "Создайте новый stream для каждого count.",
+          "answer": "2:2 — Каждый pipeline потребляется однократно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-054": {
+      "en": {
+        "theory": "findFirst preserves encounter order where defined; parallel execution alone does not erase it.",
+        "rule": "parallel findFirst",
+        "reasoning": "The first encounter-order element is 3.",
+        "distractors": {
+          "A": "Correct: 3",
+          "B": "Not first",
+          "C": "Not first",
+          "D": "Stream is nonempty"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).parallel().sorted().findFirst().orElse(0)); // 1\n```",
+        "transfer": {
+          "question": "Insert sorted before findFirst.",
+          "answer": "1 — Sorted encounter order starts at 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "findFirst сохраняет encounter order, когда он определён; parallel сам по себе его не отменяет.",
+        "rule": "parallel findFirst",
+        "reasoning": "Первый элемент encounter order — 3.",
+        "distractors": {
+          "A": "Верно: 3",
+          "B": "Не первый",
+          "C": "Не первый",
+          "D": "Поток непуст"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).parallel().sorted().findFirst().orElse(0)); // 1\n```",
+        "transfer": {
+          "question": "Добавьте sorted перед findFirst.",
+          "answer": "1 — Отсортированный encounter order начинается с 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-055": {
+      "en": {
+        "theory": "forEachOrdered processes elements in encounter order and establishes happens-before between successive actions, even in parallel.",
+        "rule": "forEachOrdered happens-before",
+        "reasoning": "The additions are ordered 3,1,2; actions are not concurrently modifying the list.",
+        "distractors": {
+          "A": "Valid Consumer adaptation",
+          "B": "Correct: [3, 1, 2]",
+          "C": "No sorting occurs",
+          "D": "Encounter order not changed"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).parallel().sorted().toList()); // [1, 2, 3]\n```",
+        "transfer": {
+          "question": "Insert sorted before forEachOrdered.",
+          "answer": "[1, 2, 3] — Actions follow the sorted order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "forEachOrdered выполняет действия в encounter order и устанавливает happens-before между соседними действиями даже в parallel.",
+        "rule": "forEachOrdered happens-before",
+        "reasoning": "Добавления идут 3,1,2; действия не изменяют список конкурентно.",
+        "distractors": {
+          "A": "Допустимая адаптация Consumer",
+          "B": "Верно: [3, 1, 2]",
+          "C": "Сортировки нет",
+          "D": "Encounter order не меняется"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).parallel().sorted().toList()); // [1, 2, 3]\n```",
+        "transfer": {
+          "question": "Добавьте sorted перед forEachOrdered.",
+          "answer": "[1, 2, 3] — Действия следуют отсортированному порядку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-056": {
+      "en": {
+        "theory": "Stream.toList promises an unmodifiable list; the declared List interface still contains mutator methods.",
+        "rule": "Stream.toList mutability",
+        "reasoning": "add compiles but throws UnsupportedOperationException.",
+        "distractors": {
+          "A": "Not a reuse error",
+          "B": "Correct exception",
+          "C": "Mutator cannot succeed",
+          "D": "Allocation does not imply mutability"
+        },
+        "example": "```java\nvar a=new ArrayList<>(Stream.of(1,2).toList()); a.add(3); System.out.print(a.size()); // 3\n```",
+        "transfer": {
+          "question": "Wrap the toList result in new ArrayList<> and then call add(3).",
+          "answer": "Normal completion; size becomes 3."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Stream.toList гарантирует unmodifiable list; интерфейс List всё равно объявляет методы изменения.",
+        "rule": "Stream.toList mutability",
+        "reasoning": "add компилируется, но выбрасывает UnsupportedOperationException.",
+        "distractors": {
+          "A": "Не ошибка повторного использования",
+          "B": "Верное исключение",
+          "C": "Изменение не проходит",
+          "D": "Создание списка не означает изменяемость"
+        },
+        "example": "```java\nvar a=new ArrayList<>(Stream.of(1,2).toList()); a.add(3); System.out.print(a.size()); // 3\n```",
+        "transfer": {
+          "question": "Оберните результат toList в new ArrayList<> и затем вызовите add(3).",
+          "answer": "Нормальное завершение; размер становится 3."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-057": {
+      "en": {
+        "theory": "Stream.toList does not impose the null rejection of Collectors.toUnmodifiableList.",
+        "rule": "null elements in toList",
+        "reasoning": "The second element is null, so the equality is true.",
+        "distractors": {
+          "A": "Confuses null-rejecting factories",
+          "B": "Valid varargs call",
+          "C": "Correct: true",
+          "D": "Null retained"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",null).filter(Objects::nonNull).toList()); // [a]\n```",
+        "transfer": {
+          "question": "Insert filter(Objects::nonNull) and print the list instead.",
+          "answer": "[a] — Only a remains."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Stream.toList не вводит запрет null, характерный для Collectors.toUnmodifiableList.",
+        "rule": "null elements in toList",
+        "reasoning": "Второй элемент null, поэтому сравнение true.",
+        "distractors": {
+          "A": "Путает с фабриками, запрещающими null",
+          "B": "Допустимый вызов varargs",
+          "C": "Верно: true",
+          "D": "null сохранён"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",null).filter(Objects::nonNull).toList()); // [a]\n```",
+        "transfer": {
+          "question": "Добавьте filter(Objects::nonNull) и выведите список.",
+          "answer": "[a] — Остаётся только a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-058": {
+      "en": {
+        "theory": "Optional cannot represent a present null; findFirst explicitly rejects a selected null element.",
+        "rule": "findFirst selected null",
+        "reasoning": "The cast creates a one-element stream containing null; findFirst throws NPE.",
+        "distractors": {
+          "A": "No get on empty Optional",
+          "B": "Selected null is rejected",
+          "C": "Cast resolves overload",
+          "D": "Correct: NPE"
+        },
+        "example": "```java\nSystem.out.print(Stream.ofNullable((String)null).findFirst().isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Use Stream.ofNullable instead of Stream.of and print isEmpty().",
+          "answer": "true — Null becomes zero elements before findFirst."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Optional не представляет присутствующий null; findFirst явно отклоняет выбранный null.",
+        "rule": "findFirst selected null",
+        "reasoning": "Cast создаёт поток из одного null-элемента; findFirst выбрасывает NPE.",
+        "distractors": {
+          "A": "Нет get пустого Optional",
+          "B": "Выбранный null отклоняется",
+          "C": "Cast разрешает перегрузку",
+          "D": "Верно: NPE"
+        },
+        "example": "```java\nSystem.out.print(Stream.ofNullable((String)null).findFirst().isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Используйте Stream.ofNullable вместо Stream.of и выведите isEmpty().",
+          "answer": "true — null преобразуется в ноль элементов до findFirst."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-059": {
+      "en": {
+        "theory": "concat concatenates two streams; if both are ordered, the result is ordered with the first stream preceding the second.",
+        "rule": "concat encounter order",
+        "reasoning": "1,2 from the first stream precede 3.",
+        "distractors": {
+          "A": "Correct: [1, 2, 3]",
+          "B": "Reverses streams",
+          "C": "Interleaves sources",
+          "D": "Valid invocation"
+        },
+        "example": "```java\nSystem.out.print(Stream.concat(Stream.of(3),Stream.of(1,2)).toList()); // [3, 1, 2]\n```",
+        "transfer": {
+          "question": "Swap concat arguments.",
+          "answer": "[3, 1, 2] — The whole second source now follows the first."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "concat объединяет два потока; если оба ordered, первый предшествует второму.",
+        "rule": "concat encounter order",
+        "reasoning": "1,2 из первого потока предшествуют 3.",
+        "distractors": {
+          "A": "Верно: [1, 2, 3]",
+          "B": "Меняет потоки местами",
+          "C": "Чередует источники",
+          "D": "Допустимый вызов"
+        },
+        "example": "```java\nSystem.out.print(Stream.concat(Stream.of(3),Stream.of(1,2)).toList()); // [3, 1, 2]\n```",
+        "transfer": {
+          "question": "Поменяйте аргументы concat местами.",
+          "answer": "[3, 1, 2] — Весь второй источник теперь следует за первым."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-062": {
+      "en": {
+        "theory": "joining(delimiter,prefix,suffix) adds the delimiter between elements; prefix and suffix remain even for empty input.",
+        "rule": "joining empty input",
+        "reasoning": "No elements or separators; only brackets.",
+        "distractors": {
+          "A": "Delimiter needs two elements",
+          "B": "Empty stream is legal",
+          "C": "Correct: []",
+          "D": "Ignores prefix/suffix"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\").collect(Collectors.joining(\",\",\"[\",\"]\"))); // [a,b]\n```",
+        "transfer": {
+          "question": "Replace empty input with Stream.of(\"a\",\"b\").",
+          "answer": "[a,b] — One delimiter separates two values."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "joining(delimiter,prefix,suffix) вставляет delimiter между элементами; prefix и suffix остаются даже при пустом входе.",
+        "rule": "joining empty input",
+        "reasoning": "Нет элементов и разделителей; только скобки.",
+        "distractors": {
+          "A": "Разделителю нужны два элемента",
+          "B": "Пустой поток допустим",
+          "C": "Верно: []",
+          "D": "Игнорирует prefix/suffix"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\").collect(Collectors.joining(\",\",\"[\",\"]\"))); // [a,b]\n```",
+        "transfer": {
+          "question": "Замените пустой вход на Stream.of(\"a\",\"b\").",
+          "answer": "[a,b] — Один разделитель между двумя значениями."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-066": {
+      "en": {
+        "theory": "For sum, zero is neutral and accumulator and combiner are compatible associative additions.",
+        "rule": "three-argument reduce",
+        "reasoning": "Partial sums combine to 6 regardless of grouping.",
+        "distractors": {
+          "A": "Valid overload",
+          "B": "Correct: 6",
+          "C": "Identity is not final result",
+          "D": "Not element count"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).parallel().reduce(0,Integer::sum,Integer::sum)); // 6\n```",
+        "transfer": {
+          "question": "Insert parallel before reduce.",
+          "answer": "6 — The reduction laws preserve the sum."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Для суммы ноль нейтрален, accumulator и combiner — совместимые ассоциативные сложения.",
+        "rule": "three-argument reduce",
+        "reasoning": "Частичные суммы объединяются в 6 независимо от группировки.",
+        "distractors": {
+          "A": "Допустимая перегрузка",
+          "B": "Верно: 6",
+          "C": "Identity не итог",
+          "D": "Это не количество элементов"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).parallel().reduce(0,Integer::sum,Integer::sum)); // 6\n```",
+        "transfer": {
+          "question": "Добавьте parallel перед reduce.",
+          "answer": "6 — Законы reduction сохраняют сумму."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-067": {
+      "en": {
+        "theory": "Three-argument reduce allows an accumulated type U different from stream element T; combiner merges U values.",
+        "rule": "heterogeneous reduce",
+        "reasoning": "String lengths 1 and 2 sum to integer 3.",
+        "distractors": {
+          "A": "Wrong result type",
+          "B": "Valid heterogeneous reduction",
+          "C": "Correct: 3",
+          "D": "Counts strings instead of lengths"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"\").parallel().reduce(0,(n,s)->n+s.length(),Integer::sum)); // 3\n```",
+        "transfer": {
+          "question": "Add an empty string and enable parallel execution.",
+          "answer": "3 — Its length is zero; compatible addition preserves 3."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Трёхаргументный reduce допускает накопленный тип U, отличный от T; combiner объединяет U.",
+        "rule": "heterogeneous reduce",
+        "reasoning": "Длины строк 1 и 2 дают целое 3.",
+        "distractors": {
+          "A": "Неверный тип результата",
+          "B": "Допустимый heterogeneous reduce",
+          "C": "Верно: 3",
+          "D": "Считает строки вместо длин"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"\").parallel().reduce(0,(n,s)->n+s.length(),Integer::sum)); // 3\n```",
+        "transfer": {
+          "question": "Добавьте пустую строку и включите parallel.",
+          "answer": "3 — Её длина ноль; совместимое сложение сохраняет 3."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-070": {
+      "en": {
+        "theory": "Collectors.toUnmodifiableList rejects null elements; do not infer null handling from Stream.toList.",
+        "rule": "unmodifiable collector null policy",
+        "reasoning": "The null element violates the collector contract and throws NPE.",
+        "distractors": {
+          "A": "Correct: NPE",
+          "B": "Ignores null restriction",
+          "C": "Wrong exception type",
+          "D": "Valid source"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",null).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList())); // [a]\n```",
+        "transfer": {
+          "question": "Insert filter(Objects::nonNull) and print the result.",
+          "answer": "[a] — No null reaches the collector."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Collectors.toUnmodifiableList отклоняет null; нельзя переносить поведение Stream.toList.",
+        "rule": "unmodifiable collector null policy",
+        "reasoning": "null-элемент нарушает контракт коллектора и вызывает NPE.",
+        "distractors": {
+          "A": "Верно: NPE",
+          "B": "Игнорирует запрет null",
+          "C": "Неверный тип исключения",
+          "D": "Допустимый исходник"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",null).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList())); // [a]\n```",
+        "transfer": {
+          "question": "Добавьте filter(Objects::nonNull) и выведите результат.",
+          "answer": "[a] — Ни один null не доходит до коллектора."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-072": {
+      "en": {
+        "theory": "Two-argument toMap throws IllegalStateException when mapped keys collide; a merge function must be supplied to resolve duplicates.",
+        "rule": "toMap duplicate keys",
+        "reasoning": "a and b both have length 1; key collision is not resolved.",
+        "distractors": {
+          "A": "Correct: compiles",
+          "B": "No first-wins policy",
+          "C": "Correct: equal keys",
+          "D": "Correct exception",
+          "E": "No last-wins policy"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(a,b)->a)).get(1)); // a\n```",
+        "transfer": {
+          "question": "Add merge function (a,b)->a; print get(1).",
+          "answer": "a — The supplied policy retains the existing value in this ordered sequential case."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Двухаргументный toMap выбрасывает IllegalStateException при совпадении ключей; для разрешения нужен merge function.",
+        "rule": "toMap duplicate keys",
+        "reasoning": "a и b имеют длину 1; конфликт ключей не разрешён.",
+        "distractors": {
+          "A": "Верно: компилируется",
+          "B": "Нет first-wins",
+          "C": "Верно: ключи равны",
+          "D": "Верное исключение",
+          "E": "Нет last-wins"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(a,b)->a)).get(1)); // a\n```",
+        "transfer": {
+          "question": "Добавьте merge function (a,b)->a; выведите get(1).",
+          "answer": "a — Политика сохраняет существующее значение в этом ordered sequential случае."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-073": {
+      "en": {
+        "theory": "The three-argument toMap overload resolves duplicate keys using the supplied merge operation.",
+        "rule": "toMap merge function",
+        "reasoning": "Existing a and incoming b merge to ab for the shown sequential stream.",
+        "distractors": {
+          "A": "Would require first-wins",
+          "B": "Merge resolves collision",
+          "C": "Correct: ab",
+          "D": "Would require last-wins"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(a,b)->b)).get(1)); // b\n```",
+        "transfer": {
+          "question": "Change merge to (a,b)->b.",
+          "answer": "b — The later value replaces the old one here."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Трёхаргументная перегрузка toMap разрешает совпадения ключей с помощью merge operation.",
+        "rule": "toMap merge function",
+        "reasoning": "Существующее a и поступающее b объединяются в ab в данном sequential stream.",
+        "distractors": {
+          "A": "Нужна политика first-wins",
+          "B": "Merge разрешает конфликт",
+          "C": "Верно: ab",
+          "D": "Нужна политика last-wins"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(a,b)->b)).get(1)); // b\n```",
+        "transfer": {
+          "question": "Замените merge на (a,b)->b.",
+          "answer": "b — Позднее значение здесь заменяет старое."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-074": {
+      "en": {
+        "theory": "The four-argument toMap overload accepts a map factory; LinkedHashMap maintains insertion order.",
+        "rule": "map supplier and order",
+        "reasoning": "Distinct keys b,a enter the map in that order.",
+        "distractors": {
+          "A": "Assumes sorted keys",
+          "B": "Confuses values with keys",
+          "C": "Valid overload",
+          "D": "Correct: [b, a]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"b\",\"a\").collect(Collectors.toMap(Function.identity(),String::length,(a,b)->a,TreeMap::new)).keySet()); // [a, b]\n```",
+        "transfer": {
+          "question": "Replace LinkedHashMap::new with TreeMap::new.",
+          "answer": "[a, b] — Natural key order replaces insertion order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Четырёхаргументный toMap принимает фабрику map; LinkedHashMap сохраняет порядок вставки.",
+        "rule": "map supplier and order",
+        "reasoning": "Различные ключи b,a попадают в map в этом порядке.",
+        "distractors": {
+          "A": "Предполагает сортировку ключей",
+          "B": "Путает значения с ключами",
+          "C": "Допустимая перегрузка",
+          "D": "Верно: [b, a]"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"b\",\"a\").collect(Collectors.toMap(Function.identity(),String::length,(a,b)->a,TreeMap::new)).keySet()); // [a, b]\n```",
+        "transfer": {
+          "question": "Замените LinkedHashMap::new на TreeMap::new.",
+          "answer": "[a, b] — Естественный порядок ключей заменяет порядок вставки."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-075": {
+      "en": {
+        "theory": "groupingBy classifies inputs and collects each group downstream; default downstream produces lists.",
+        "rule": "groupingBy classifier",
+        "reasoning": "a,c have length 1; bb has length 2.",
+        "distractors": {
+          "A": "Correct: [a, c]",
+          "B": "Reverses group order",
+          "C": "Ignores classifier",
+          "D": "Valid method reference"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length)).get(2)); // [bb]\n```",
+        "transfer": {
+          "question": "Print get(2) rather than get(1).",
+          "answer": "[bb] — Only bb belongs to length 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "groupingBy классифицирует входы и накапливает каждую группу downstream; по умолчанию создаются списки.",
+        "rule": "groupingBy classifier",
+        "reasoning": "a,c имеют длину 1; bb имеет длину 2.",
+        "distractors": {
+          "A": "Верно: [a, c]",
+          "B": "Меняет порядок группы",
+          "C": "Игнорирует classifier",
+          "D": "Допустимая ссылка"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length)).get(2)); // [bb]\n```",
+        "transfer": {
+          "question": "Выведите get(2) вместо get(1).",
+          "answer": "[bb] — Только bb имеет длину 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-076": {
+      "en": {
+        "theory": "A downstream collector determines each group's value type; counting returns Long rather than a list.",
+        "rule": "groupingBy counting downstream",
+        "reasoning": "Two inputs have length 1, so the value is 2L.",
+        "distractors": {
+          "A": "Correct: 2",
+          "B": "Misses c",
+          "C": "Default grouping result, not counting",
+          "D": "Valid downstream"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length,Collectors.counting())).get(2)); // 1\n```",
+        "transfer": {
+          "question": "Print get(2).",
+          "answer": "1 — There is one element in the length-2 group."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Downstream collector определяет тип значения группы; counting возвращает Long, а не список.",
+        "rule": "groupingBy counting downstream",
+        "reasoning": "Два входа имеют длину 1, поэтому значение 2L.",
+        "distractors": {
+          "A": "Верно: 2",
+          "B": "Пропускает c",
+          "C": "Это default grouping, не counting",
+          "D": "Допустимый downstream"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length,Collectors.counting())).get(2)); // 1\n```",
+        "transfer": {
+          "question": "Выведите get(2).",
+          "answer": "1 — В группе длины 2 один элемент."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-077": {
+      "en": {
+        "theory": "mapping transforms elements within each already-classified group before the next collector consumes them.",
+        "rule": "mapping downstream",
+        "reasoning": "Group 1 contains a,c; uppercase mapping yields A,C; joining concatenates without delimiter.",
+        "distractors": {
+          "A": "Valid nested collectors",
+          "B": "Correct: AC",
+          "C": "Omits mapping",
+          "D": "Invents delimiter"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length,Collectors.mapping(String::toUpperCase,Collectors.joining(\",\")))).get(1)); // A,C\n```",
+        "transfer": {
+          "question": "Use joining(\",\").",
+          "answer": "A,C — The separator is now explicit."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "mapping преобразует элементы уже классифицированной группы перед следующим коллектором.",
+        "rule": "mapping downstream",
+        "reasoning": "Группа 1 содержит a,c; uppercase даёт A,C; joining объединяет без delimiter.",
+        "distractors": {
+          "A": "Допустимые вложенные коллекторы",
+          "B": "Верно: AC",
+          "C": "Пропускает mapping",
+          "D": "Придумывает delimiter"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length,Collectors.mapping(String::toUpperCase,Collectors.joining(\",\")))).get(1)); // A,C\n```",
+        "transfer": {
+          "question": "Используйте joining(\",\").",
+          "answer": "A,C — Разделитель теперь задан явно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-078": {
+      "en": {
+        "theory": "partitioningBy always produces both Boolean keys, including an empty partition.",
+        "rule": "partitioningBy both keys",
+        "reasoning": "Both values are odd; true maps to an empty list.",
+        "distractors": {
+          "A": "Counts wrong partition",
+          "B": "True key exists",
+          "C": "Correct: true:0",
+          "D": "False key existence claim"
+        },
+        "example": "```java\nvar m=Stream.of(1,2,3).collect(Collectors.partitioningBy(x->x%2==0)); System.out.print(m.containsKey(true)+\":\"+m.get(true).size()); // true:1\n```",
+        "transfer": {
+          "question": "Add 2 to the input.",
+          "answer": "true:1; one even value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "partitioningBy всегда создаёт оба Boolean-ключа, включая пустую группу.",
+        "rule": "partitioningBy both keys",
+        "reasoning": "Оба значения нечётные; true соответствует пустому списку.",
+        "distractors": {
+          "A": "Считает не ту группу",
+          "B": "Ключ true существует",
+          "C": "Верно: true:0",
+          "D": "Неверно отрицает ключ"
+        },
+        "example": "```java\nvar m=Stream.of(1,2,3).collect(Collectors.partitioningBy(x->x%2==0)); System.out.print(m.containsKey(true)+\":\"+m.get(true).size()); // true:1\n```",
+        "transfer": {
+          "question": "Добавьте 2 во вход.",
+          "answer": "true:1; одно чётное значение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-079": {
+      "en": {
+        "theory": "groupingBy creates keys only for encountered classifier results; partitioningBy has a different Boolean-key guarantee.",
+        "rule": "groupingBy absent group",
+        "reasoning": "Both odd inputs classify as false; no true key is created.",
+        "distractors": {
+          "A": "Confuses partitioningBy",
+          "B": "No guarantee of both keys",
+          "C": "Valid classifier",
+          "D": "Correct: false"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,3).collect(Collectors.partitioningBy(x->x%2==0)).containsKey(true)); // true\n```",
+        "transfer": {
+          "question": "Replace groupingBy with partitioningBy.",
+          "answer": "true — Both keys exist even when one list is empty."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "groupingBy создаёт ключи только для встреченных classifier results; partitioningBy имеет другую гарантию Boolean-ключей.",
+        "rule": "groupingBy absent group",
+        "reasoning": "Оба нечётных входа классифицируются как false; ключ true не создаётся.",
+        "distractors": {
+          "A": "Путает с partitioningBy",
+          "B": "Нет гарантии обоих ключей",
+          "C": "Допустимый classifier",
+          "D": "Верно: false"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,3).collect(Collectors.partitioningBy(x->x%2==0)).containsKey(true)); // true\n```",
+        "transfer": {
+          "question": "Замените groupingBy на partitioningBy.",
+          "answer": "true — Оба ключа существуют даже при пустом списке."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-080": {
+      "en": {
+        "theory": "Downstream filtering can leave a group with no accumulated values; upstream filtering can prevent that group from existing.",
+        "rule": "downstream filtering empty group",
+        "reasoning": "Both inputs classify as 0; neither passes x>9. The group remains with an empty list.",
+        "distractors": {
+          "A": "Key 0 exists",
+          "B": "Correct: empty list",
+          "C": "Filter does not remove group",
+          "D": "Correct classification order",
+          "E": "Correct upstream contrast"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).collect(Collectors.groupingBy(x->0,Collectors.filtering(x->x>1,Collectors.toList()))).get(0)); // [2]\n```",
+        "transfer": {
+          "question": "Change downstream predicate to x>1.",
+          "answer": "[2] — 2 contributes to the existing group."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Downstream filtering может оставить группу без накопленных значений; upstream filtering может предотвратить создание группы.",
+        "rule": "downstream filtering empty group",
+        "reasoning": "Оба входа относятся к 0; ни один не проходит x>9. Группа остаётся с пустым списком.",
+        "distractors": {
+          "A": "Ключ 0 существует",
+          "B": "Верно: пустой список",
+          "C": "Filter не удаляет группу",
+          "D": "Верный порядок классификации",
+          "E": "Верное отличие upstream"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).collect(Collectors.groupingBy(x->0,Collectors.filtering(x->x>1,Collectors.toList()))).get(0)); // [2]\n```",
+        "transfer": {
+          "question": "Замените downstream-предикат на x>1.",
+          "answer": "[2] — 2 добавляется в существующую группу."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-081": {
+      "en": {
+        "theory": "Upstream filter prevents rejected elements from reaching groupingBy at all.",
+        "rule": "upstream filtering absent group",
+        "reasoning": "Both inputs fail x>9; no classification occurs and key 0 is absent.",
+        "distractors": {
+          "A": "Correct: false",
+          "B": "Confuses downstream filtering",
+          "C": "containsKey does not dereference a value",
+          "D": "Valid pipeline"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).filter(x->x>1).collect(Collectors.groupingBy(x->0)).containsKey(0)); // true\n```",
+        "transfer": {
+          "question": "Change upstream predicate to x>1.",
+          "answer": "true — 2 reaches classification and creates key 0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Upstream filter не допускает отклонённые элементы до groupingBy.",
+        "rule": "upstream filtering absent group",
+        "reasoning": "Оба входа не проходят x>9; классификации нет и ключ 0 отсутствует.",
+        "distractors": {
+          "A": "Верно: false",
+          "B": "Путает с downstream filtering",
+          "C": "containsKey не разыменовывает значение",
+          "D": "Допустимый pipeline"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).filter(x->x>1).collect(Collectors.groupingBy(x->0)).containsKey(0)); // true\n```",
+        "transfer": {
+          "question": "Замените upstream-предикат на x>1.",
+          "answer": "true — 2 доходит до классификации и создаёт ключ 0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-101": {
+      "en": {
+        "theory": "windowFixed groups elements into disjoint windows and emits a final partial window for nonempty remainder; window lists are unmodifiable.",
+        "rule": "fixed windows",
+        "reasoning": "Five elements with size two produce two full windows and [5].",
+        "distractors": {
+          "A": "Correct output",
+          "B": "Correct partial-window rule",
+          "C": "Confuses sliding windows",
+          "D": "Correct immutability",
+          "E": "Gatherers is not standard in Java 21"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(3)).toList()); // [[1, 2, 3], [4, 5]]\n```",
+        "transfer": {
+          "question": "Change window size from 2 to 3.",
+          "answer": "[[1, 2, 3], [4, 5]] — One full window and one partial window remain."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "windowFixed группирует элементы в непересекающиеся окна и выдаёт последнее неполное окно при остатке; списки окон неизменяемы.",
+        "rule": "fixed windows",
+        "reasoning": "Пять элементов при размере два образуют два полных окна и [5].",
+        "distractors": {
+          "A": "Верный результат",
+          "B": "Верное правило неполного окна",
+          "C": "Путает sliding windows",
+          "D": "Верная неизменяемость",
+          "E": "Gatherers не стандартен в Java 21"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(3)).toList()); // [[1, 2, 3], [4, 5]]\n```",
+        "transfer": {
+          "question": "Измените размер окна с 2 на 3.",
+          "answer": "[[1, 2, 3], [4, 5]] — Одно полное и одно неполное окно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    }
+  }
+}
