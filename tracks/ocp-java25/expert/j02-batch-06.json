@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-045": {
+      "en": {
+        "theory": "A record pattern introduces local variable bindings; two declarations with overlapping scope cannot share a name. A repeated identifier is not an equality constraint.",
+        "rule": "Duplicate pattern binding",
+        "reasoning": "P(int a,int a) declares a twice. Compilation fails before any component values are extracted, regardless of whether x equals y.",
+        "distractors": {
+          "A": "The invalid pattern cannot print the first component.",
+          "B": "Equality requires a separate expression; repeated names are not tests.",
+          "C": "Correct: duplicate variable declarations.",
+          "D": "The invalid pattern cannot print the second component."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(2,2);\nif(o instanceof P(int a,int b) && a==b) System.out.print(a); // 2\n```",
+        "transfer": {
+          "question": "Change the original selector to new P(1,1), keeping both names a. Does it compile?",
+          "answer": "No; matching values do not legalize duplicate declarations."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4"
+      },
+      "ru": {
+        "theory": "Record pattern вводит локальные переменные; два объявления с пересекающимся scope не могут иметь одинаковое имя. Повтор идентификатора не задаёт равенство.",
+        "rule": "Повтор объявления pattern variable",
+        "reasoning": "P(int a,int a) дважды объявляет a. Компиляция отклоняется до извлечения компонентов независимо от равенства x и y.",
+        "distractors": {
+          "A": "Недопустимый pattern не может вывести первый компонент.",
+          "B": "Равенство требует отдельного выражения; повтор имени не является проверкой.",
+          "C": "Верно: повтор объявления переменной.",
+          "D": "Недопустимый pattern не может вывести второй компонент."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(2,2);\nif(o instanceof P(int a,int b) && a==b) System.out.print(a); // 2\n```",
+        "transfer": {
+          "question": "Замените selector на new P(1,1), сохранив оба имени a. Компилируется ли?",
+          "answer": "Нет; равенство значений не делает повтор объявления допустимым."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4"
+      }
+    },
+    "OCP25-J02-046": {
+      "en": {
+        "theory": "The static selector type supplies information for record-pattern type inference. In Box<String>, a matching inferred Box pattern can bind its component as String.",
+        "rule": "Generic record pattern inference",
+        "reasoning": "b has static type Box<String>. The record pattern infers Box<String>; var s therefore has type String, and length() returns 2.",
+        "distractors": {
+          "A": "The non-null Box matches.",
+          "B": "Correct: String length is 2.",
+          "C": "Box in this record pattern is inferred, not necessarily raw.",
+          "D": "The actual value satisfies the inferred component type."
+        },
+        "example": "```java\nrecord Box<T>(T value){}\nBox<Integer> b=new Box<>(4);\nif(b instanceof Box(var n)) System.out.print(n+1); // 5\n```",
+        "transfer": {
+          "question": "Change the declaration to Box<Object> b=new Box<>(\"ab\"), keeping s.length(). Does it compile?",
+          "answer": "No: s has static type Object, even though the value happens to be a String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1"
+      },
+      "ru": {
+        "theory": "Статический тип selector предоставляет информацию для вывода типа record pattern. Для Box<String> выведенный Box pattern может связать компонент как String.",
+        "rule": "Вывод generic record pattern",
+        "reasoning": "b имеет статический тип Box<String>. Record pattern выводит Box<String>; var s имеет тип String, length() возвращает 2.",
+        "distractors": {
+          "A": "Ненулевой Box совпадает.",
+          "B": "Верно: длина String равна 2.",
+          "C": "Box в данном record pattern выводится, а не обязательно является raw.",
+          "D": "Фактическое значение соответствует выведенному типу компонента."
+        },
+        "example": "```java\nrecord Box<T>(T value){}\nBox<Integer> b=new Box<>(4);\nif(b instanceof Box(var n)) System.out.print(n+1); // 5\n```",
+        "transfer": {
+          "question": "Замените объявление на Box<Object> b=new Box<>(\"ab\"), сохранив s.length(). Компилируется ли?",
+          "answer": "Нет: s имеет статический тип Object, хотя значение фактически String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1"
+      }
+    },
+    "OCP25-J02-047": {
+      "en": {
+        "theory": "A record pattern match extracts values; a guard is then evaluated. A false guard allows label selection to continue. A nonconstant guard does not automatically dominate the later unguarded pattern.",
+        "rule": "Guarded record pattern fallback",
+        "reasoning": "The first P binds x=1,y=2, then x>y is false. The second P matches and yields 2. Default is not reached.",
+        "distractors": {
+          "A": "Correct: the unguarded P is selected.",
+          "B": "A failed guard does not immediately choose default.",
+          "C": "The first guard is false for 1 and 2.",
+          "D": "The guarded-first ordering is legal."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(5,2);\nint n=switch(o){case P(int x,int y) when x>y->1;case P(int x,int y)->2;default->3;}; // 1\n```",
+        "transfer": {
+          "question": "Change the original input to new P(2,2). What prints?",
+          "answer": "2: strict greater-than is false at equality, so the unguarded pattern matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      },
+      "ru": {
+        "theory": "Record pattern извлекает значения, затем вычисляется guard. Ложный guard позволяет продолжить выбор метки. Неконстантный guard не доминирует автоматически над последующим unguarded pattern.",
+        "rule": "Fallback после guard record pattern",
+        "reasoning": "Первый P связывает x=1,y=2, затем x>y ложно. Второй P совпадает и возвращает 2. Default не достигается.",
+        "distractors": {
+          "A": "Верно: выбирается P без guard.",
+          "B": "Ложный guard не выбирает default немедленно.",
+          "C": "Первый guard ложен для 1 и 2.",
+          "D": "Порядок guarded-first допустим."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(5,2);\nint n=switch(o){case P(int x,int y) when x>y->1;case P(int x,int y)->2;default->3;}; // 1\n```",
+        "transfer": {
+          "question": "Замените вход на new P(2,2). Что выводится?",
+          "answer": "2: строгое больше ложно при равенстве, поэтому совпадает pattern без guard."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      }
+    },
+    "OCP25-J02-048": {
+      "en": {
+        "theory": "A directly nested type pattern unconditional for its declared component type can bind null. The outer record is still non-null, so guard evaluation may safely compare the binding to null.",
+        "rule": "Null component versus null selector",
+        "reasoning": "P(null) is a non-null record. The nested String s is unconditional for String and binds null. The guard s==null is true, selecting result 1.",
+        "distractors": {
+          "A": "Correct: the null component satisfies the guard.",
+          "B": "The first label succeeds, so the second is not selected.",
+          "C": "Comparing a null reference to null does not dereference it.",
+          "D": "Default is not selected because a guarded label matches."
+        },
+        "example": "```java\nrecord P(String s){}\nObject o=new P(null);\nif(o instanceof P(String s)) System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Replace the selector with new P(\"x\") in the original. What prints?",
+          "answer": "2: the component is non-null; the guard fails and the unguarded record pattern matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Непосредственно вложенный type pattern, безусловный для объявленного типа компонента, может связать null. Внешний record не null, поэтому guard может безопасно сравнить переменную с null.",
+        "rule": "Null-компонент и null-selector",
+        "reasoning": "P(null) — ненулевой record. Вложенный String s безусловен для String и связывает null. Guard s==null истинен, выбирается 1.",
+        "distractors": {
+          "A": "Верно: null-компонент удовлетворяет guard.",
+          "B": "Первая метка успешна, вторая не выбирается.",
+          "C": "Сравнение null-ссылки с null не разыменовывает её.",
+          "D": "Default не выбирается, поскольку guarded label совпадает."
+        },
+        "example": "```java\nrecord P(String s){}\nObject o=new P(null);\nif(o instanceof P(String s)) System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Замените selector на new P(\"x\") в исходнике. Что выводится?",
+          "answer": "2: компонент не null; guard ложен, совпадает record pattern без guard."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J02-049": {
+      "en": {
+        "theory": "Record pattern matching invokes component accessors. If an accessor completes abruptly by throwing, matching throws MatchException with that exception as its cause.",
+        "rule": "Accessor failure during deconstruction",
+        "reasoning": "The non-null P reaches component extraction. Its overridden x() throws IllegalStateException. The matching operation wraps the failure in MatchException before x is bound or printed.",
+        "distractors": {
+          "A": "Correct: accessor failure is wrapped by record matching.",
+          "B": "An exceptional accessor is not an ordinary nonmatch.",
+          "C": "This is the cause, not the outer matching exception.",
+          "D": "The accessor throws instead of supplying the stored component value."
+        },
+        "example": "```java\nrecord P(int x){public int x(){return 9;}}\nObject o=new P(1);\nif(o instanceof P(int a)) System.out.print(a); // 9\n```",
+        "transfer": {
+          "question": "Call new P(1).x() directly in the original record instead of matching. Which exception escapes?",
+          "answer": "IllegalStateException: no record-pattern machinery wraps the direct accessor call."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Record pattern вызывает accessor компонентов. Если accessor завершается исключением, сопоставление выбрасывает MatchException с исходным исключением как cause.",
+        "rule": "Ошибка accessor при деконструкции",
+        "reasoning": "Ненулевой P достигает извлечения компонента. Переопределённый x() выбрасывает IllegalStateException. Сопоставление оборачивает сбой в MatchException до связывания или вывода x.",
+        "distractors": {
+          "A": "Верно: сбой accessor оборачивается сопоставлением.",
+          "B": "Исключение accessor не является обычным nonmatch.",
+          "C": "Это cause, а не внешнее исключение matching.",
+          "D": "Accessor выбрасывает исключение вместо предоставления сохранённого значения."
+        },
+        "example": "```java\nrecord P(int x){public int x(){return 9;}}\nObject o=new P(1);\nif(o instanceof P(int a)) System.out.print(a); // 9\n```",
+        "transfer": {
+          "question": "Вызовите new P(1).x() напрямую для исходного record вместо matching. Какое исключение выходит?",
+          "answer": "IllegalStateException: прямой вызов accessor не оборачивается механизмом record pattern."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J02-050": {
+      "en": {
+        "theory": "Under standard Java 25 without preview, primitive record component patterns require the corresponding primitive type. General primitive type patterns allowing additional conversions are preview functionality.",
+        "rule": "Standard versus preview primitive patterns",
+        "reasoning": "P has an int component. A long component pattern is not compatible under the standard rules; compilation fails before matching.",
+        "distractors": {
+          "A": "There is no runtime cast because the source is rejected.",
+          "B": "Correct: long does not match the declared int component type in standard mode.",
+          "C": "Ordinary assignment widening does not establish pattern compatibility.",
+          "D": "The issue is a compile error, not a runtime nonmatch."
+        },
+        "example": "```java\nrecord P(int x){}\nObject o=new P(1);\nif(o instanceof P(int x)){long y=x; System.out.print(y);} // 1\n```",
+        "transfer": {
+          "question": "Replace long x with var x in the original. What type is inferred and what prints?",
+          "answer": "int; the component is bound as int and prints 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1"
+      },
+      "ru": {
+        "theory": "В стандартном Java 25 без preview primitive record component pattern требует соответствующий примитивный тип. Общие primitive patterns с дополнительными преобразованиями являются preview-функциональностью.",
+        "rule": "Стандартные и preview primitive patterns",
+        "reasoning": "P содержит int-компонент. Long component pattern несовместим по стандартным правилам; компиляция отклоняется до сопоставления.",
+        "distractors": {
+          "A": "Runtime cast отсутствует, поскольку исходник отклонён.",
+          "B": "Верно: long не соответствует объявленному int-компоненту в standard mode.",
+          "C": "Обычное widening при присваивании не устанавливает совместимость pattern.",
+          "D": "Это ошибка компиляции, не runtime nonmatch."
+        },
+        "example": "```java\nrecord P(int x){}\nObject o=new P(1);\nif(o instanceof P(int x)){long y=x; System.out.print(y);} // 1\n```",
+        "transfer": {
+          "question": "Замените long x на var x в исходнике. Какой тип выводится и что печатается?",
+          "answer": "int; компонент связывается как int и выводится 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1"
+      }
+    }
+  }
+}
