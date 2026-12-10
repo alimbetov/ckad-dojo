@@ -9,7 +9,7 @@ class PlatformFoundationTests(unittest.TestCase):
     def test_catalog(self):
         self.assertEqual(track_for("ocp-java25").exam,"1Z0-831")
         self.assertEqual(track_for("spring-professional").state,"DRAFT")
-        self.assertEqual(len(spring_seed()),56)
+        self.assertEqual(len(spring_seed()),60)
         with self.assertRaises(KeyError):track_for("../escape")
 
     def test_profile_storage(self):

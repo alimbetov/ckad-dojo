@@ -3308,6 +3308,246 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-023",
+      "module": "S02",
+      "topic": "Detached entity and lazy association",
+      "prompt": {
+        "en": "A Hibernate-backed service returns a detached Order. Its LAZY lines collection was not initialized. The persistence context is closed, OSIV and loading outside the original session are disabled. The caller invokes order.getLines().size(). What is the expected outcome?",
+        "ru": "Сервис на Hibernate возвращает detached Order. Коллекция LAZY lines не была инициализирована. Persistence context закрыт, OSIV и загрузка вне исходной session отключены. Caller вызывает order.getLines().size(). Каков ожидаемый результат?"
+      },
+      "options": {
+        "en": [
+          "Hibernate always opens a new session automatically",
+          "An empty collection is returned",
+          "LazyInitializationException",
+          "The association becomes EAGER permanently"
+        ],
+        "ru": [
+          "Hibernate всегда автоматически открывает новую session",
+          "Возвращается пустая коллекция",
+          "LazyInitializationException",
+          "Связь навсегда становится EAGER"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "An uninitialized Hibernate lazy collection requires an appropriate session to load its state. Detachment can remove that access.",
+          "reasoning": "The size() call needs collection contents or initialization. The original session is closed and the question excludes alternative loading mechanisms, so Hibernate reports a lazy initialization failure.",
+          "example": "Load the required association through an explicit fetch plan within the service transaction, then construct a DTO with the required values.",
+          "options": [
+            "Automatic session creation is excluded by the assumptions.",
+            "Unloaded does not mean empty.",
+            "Correct: the lazy association cannot be initialized.",
+            "Access does not change mapping metadata."
+          ],
+          "transfer": "If lines were fully initialized before detachment, does reading its size necessarily fail? No: already loaded collection state can be read, although further lazy navigation may still fail."
+        },
+        "ru": {
+          "rule": "Неинициализированной lazy-коллекции Hibernate нужна подходящая session для загрузки состояния. Detachment может лишить её такого доступа.",
+          "reasoning": "Вызову size() требуется содержимое коллекции или инициализация. Исходная session закрыта, альтернативные механизмы исключены условием, поэтому Hibernate сообщает об ошибке lazy initialization.",
+          "example": "Загрузите нужную связь через явный fetch plan внутри service transaction, затем сформируйте DTO с необходимыми значениями.",
+          "options": [
+            "Автоматическое создание session исключено условиями.",
+            "Незагруженная коллекция не означает пустую.",
+            "Верно: lazy-связь не может быть инициализирована.",
+            "Доступ не меняет metadata mapping."
+          ],
+          "transfer": "Если lines полностью инициализирована до detachment, обязательно ли чтение size завершится ошибкой? Нет: загруженное состояние можно читать, хотя дальнейшая lazy-навигация может завершиться ошибкой."
+        }
+      },
+      "reference": "https://docs.jboss.org/hibernate/orm/5.6/javadocs/org/hibernate/LazyInitializationException.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C014"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-024",
+      "module": "S02",
+      "topic": "Open Session in View trade-off",
+      "prompt": {
+        "en": "A servlet-based Spring Boot 2.x application enables Open EntityManager in View. A transactional service returns a managed entity with an uninitialized lazy association. The service transaction ends, but the request-bound EntityManager remains open. Which design risk should be evaluated?",
+        "ru": "Servlet-based приложение Spring Boot 2.x включает Open EntityManager in View. Transactional service возвращает entity с неинициализированной lazy-связью. Service transaction заканчивается, но request-bound EntityManager остаётся открытым. Какой архитектурный риск следует оценить?"
+      },
+      "options": {
+        "en": [
+          "Every query is guaranteed to execute in the original service transaction",
+          "Web-layer navigation may issue additional SQL outside the explicit service transaction, masking N+1 behavior",
+          "All associations are converted to EAGER at startup",
+          "The persistence context is guaranteed to close before serialization"
+        ],
+        "ru": [
+          "Гарантируется выполнение всех запросов в исходной service transaction",
+          "Навигация в web layer может выполнять дополнительные SQL вне явной service transaction, скрывая N+1",
+          "Все связи становятся EAGER при запуске",
+          "Persistence context гарантированно закрывается до serialization"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "OSIV keeps a persistence context available across a web request, beyond a typical service transaction. This can permit lazy loading but does not extend that transaction.",
+          "reasoning": "Serialization or view rendering may touch unloaded associations after service return. Queries can then occur outside the intended transactional boundary, increasing query count and obscuring the service fetch contract.",
+          "example": "For an explicit API read boundary, disable OSIV where appropriate and fetch/project the required data within the service transaction; qualify query counts.",
+          "options": [
+            "An open context is not the same as an active service transaction.",
+            "Correct: late queries can hide inefficient loading.",
+            "OSIV does not rewrite fetch mappings.",
+            "This contradicts the stated request-bound context."
+          ],
+          "transfer": "Does disabling OSIV alone eliminate N+1? No: inefficient access inside a transaction can still issue N+1 selects."
+        },
+        "ru": {
+          "rule": "OSIV сохраняет persistence context на протяжении web request, за пределами типичной service transaction. Это может разрешить lazy loading, но не продлевает саму транзакцию.",
+          "reasoning": "Serialization или view rendering может обратиться к незагруженным связям после возврата сервиса. Тогда запросы выполняются вне предполагаемой транзакционной границы, увеличивая их число и скрывая fetch-контракт сервиса.",
+          "example": "Для явной границы чтения API при необходимости отключите OSIV и загружайте или проецируйте данные внутри service transaction; проверяйте число запросов.",
+          "options": [
+            "Открытый context не равен активной service transaction.",
+            "Верно: поздние запросы могут скрывать неэффективную загрузку.",
+            "OSIV не переписывает fetch mappings.",
+            "Противоречит условию о request-bound context."
+          ],
+          "transfer": "Устраняет ли одно отключение OSIV проблему N+1? Нет: неэффективный доступ внутри транзакции по-прежнему может вызвать N+1 SELECT."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/orm/jpa/support/OpenEntityManagerInViewInterceptor.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C015"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-007",
+      "module": "S03",
+      "topic": "Created response and Location header",
+      "prompt": {
+        "en": "A POST handler creates an order synchronously and the canonical URI of the new order is /orders/42. The API requires HTTP 201 and a Location header identifying that resource, with an optional DTO body. Which expression fulfills the contract directly?",
+        "ru": "POST handler синхронно создаёт заказ с каноническим URI /orders/42. API требует HTTP 201 и Location header нового ресурса, с необязательным DTO body. Какое выражение напрямую выполняет контракт?"
+      },
+      "options": {
+        "en": [
+          "ResponseEntity.ok(dto)",
+          "ResponseEntity.noContent().build()",
+          "ResponseEntity.accepted().body(dto)",
+          "ResponseEntity.created(URI.create(\"/orders/42\")).body(dto)"
+        ],
+        "ru": [
+          "ResponseEntity.ok(dto)",
+          "ResponseEntity.noContent().build()",
+          "ResponseEntity.accepted().body(dto)",
+          "ResponseEntity.created(URI.create(\"/orders/42\")).body(dto)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ResponseEntity.created(URI) creates a 201 response builder with Location set to the supplied URI.",
+          "reasoning": "The creation has completed. created(...) selects 201 and sets Location; body(dto) supplies the optional representation. The URI should identify the created resource.",
+          "example": "Build Location from the persisted resource identity, rather than trusting a client-supplied URL.",
+          "options": [
+            "Returns 200, not the required 201.",
+            "Returns 204 without the representation.",
+            "Returns 202, not completed creation.",
+            "Correct: 201 with Location and body."
+          ],
+          "transfer": "If no representation is required, can created(uri).build() still express the contract? Yes: 201 may be sent without a body, retaining Location."
+        },
+        "ru": {
+          "rule": "ResponseEntity.created(URI) создаёт builder ответа 201 с Location, равным переданному URI.",
+          "reasoning": "Создание завершено. created(...) выбирает 201 и задаёт Location; body(dto) добавляет необязательное представление. URI должен обозначать созданный ресурс.",
+          "example": "Формируйте Location из идентификатора сохранённого ресурса, а не доверяйте URL от клиента.",
+          "options": [
+            "Возвращает 200 вместо требуемого 201.",
+            "Возвращает 204 без представления.",
+            "Возвращает 202, а не завершённое создание.",
+            "Верно: 201 с Location и body."
+          ],
+          "transfer": "Если представление не требуется, выполняет ли created(uri).build() контракт? Да: 201 может не иметь body, сохраняя Location."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/http/ResponseEntity.html#created-java.net.URI-",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B02-C008"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-025",
+      "module": "S02",
+      "topic": "Pessimistic write lock contention",
+      "prompt": {
+        "en": "Two transactions need to update the same inventory row. The first acquires a JPA PESSIMISTIC_WRITE lock and holds it while performing slow work. The second requests a conflicting lock before the first commits. What operational risk is introduced?",
+        "ru": "Две транзакции обновляют одну строку inventory. Первая получает JPA PESSIMISTIC_WRITE lock и удерживает его во время медленной работы. Вторая запрашивает конфликтующую блокировку до commit первой. Какой эксплуатационный риск возникает?"
+      },
+      "options": {
+        "en": [
+          "Lock waits or timeout, with possible throughput degradation",
+          "Both transactions are guaranteed to proceed without waiting",
+          "The second transaction always sees the first transaction's uncommitted changes",
+          "The first transaction automatically commits when the second requests the lock"
+        ],
+        "ru": [
+          "Lock waits или timeout с возможным снижением throughput",
+          "Обе транзакции гарантированно идут без ожидания",
+          "Вторая транзакция всегда видит незакоммиченные изменения первой",
+          "Первая транзакция автоматически фиксируется при запросе блокировки второй"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Pessimistic locking coordinates conflicting access using database locks. Competing operations can block, time out or fail depending on lock configuration and database behavior.",
+          "reasoning": "The first transaction holds the conflicting lock. The second may wait until release or encounter a lock acquisition failure. Longer lock holding time reduces potential throughput; multi-resource locking may additionally create deadlocks.",
+          "example": "Keep critical transactions short, acquire shared resources in a consistent order, and test actual database timeout and concurrency behavior.",
+          "options": [
+            "Correct: contention introduces waiting or failure risk.",
+            "Pessimistic locking does not guarantee nonblocking progress.",
+            "Visibility depends on isolation, not merely a lock request.",
+            "A competing lock request does not commit the owner."
+          ],
+          "transfer": "Does optimistic locking eliminate the need to handle concurrency conflicts? No: it detects stale writes instead of using the same up-front lock strategy, and applications must handle conflicts."
+        },
+        "ru": {
+          "rule": "Pessimistic locking координирует конфликтующий доступ блокировками БД. Конкурирующие операции могут ожидать, завершаться timeout или ошибкой в зависимости от настроек и БД.",
+          "reasoning": "Первая транзакция удерживает конфликтующую блокировку. Вторая может ждать освобождения или получить ошибку получения lock. Более длительное удержание снижает потенциальный throughput; блокировки нескольких ресурсов могут дополнительно вызвать deadlock.",
+          "example": "Сохраняйте короткие critical transactions, получайте общие ресурсы в согласованном порядке и проверяйте реальные timeout и concurrency behavior БД.",
+          "options": [
+            "Верно: contention создаёт риск ожидания или ошибки.",
+            "Pessimistic locking не гарантирует nonblocking progress.",
+            "Видимость зависит от isolation, а не только от запроса lock.",
+            "Конкурентный запрос lock не фиксирует владельца."
+          ],
+          "transfer": "Устраняет ли optimistic locking необходимость обрабатывать concurrency conflicts? Нет: он обнаруживает устаревшие записи вместо той же стратегии предварительных блокировок, а приложение должно обрабатывать конфликты."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/LockModeType.html#PESSIMISTIC_WRITE",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C017"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
