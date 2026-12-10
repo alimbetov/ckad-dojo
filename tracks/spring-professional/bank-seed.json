@@ -2828,6 +2828,246 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-018",
+      "module": "S02",
+      "topic": "REQUIRED logical and physical scopes",
+      "prompt": {
+        "en": "A proxied service method starts a JDBC transaction using REQUIRED. It calls a separate proxied collaborator also using REQUIRED and the same transaction manager. Both return normally. How many physical transactions are used for these two method scopes?",
+        "ru": "Проксированный service-метод начинает JDBC-транзакцию с REQUIRED. Он вызывает отдельный проксированный компонент также с REQUIRED и тем же transaction manager. Оба нормально завершаются. Сколько физических транзакций используется для этих двух method scopes?"
+      },
+      "options": {
+        "en": [
+          "Two independent physical transactions",
+          "One shared physical transaction",
+          "No transaction until the inner method returns",
+          "A savepoint is mandatory for the inner method"
+        ],
+        "ru": [
+          "Две независимые физические транзакции",
+          "Одна общая физическая транзакция",
+          "Транзакции нет до возврата внутреннего метода",
+          "Для внутреннего метода обязателен savepoint"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "REQUIRED joins an existing transaction on the relevant manager or starts one if none exists; logical method scopes need not correspond to separate physical resource transactions.",
+          "reasoning": "The outer proxy starts the physical transaction. The inner proxy creates a participating logical scope using the same resource transaction. Normal inner return does not independently commit that transaction.",
+          "example": "Separate service boundaries can express distinct transactional contracts without implying an extra JDBC transaction per method.",
+          "options": [
+            "Describes independent REQUIRES_NEW scopes.",
+            "Correct: both scopes participate in one resource transaction.",
+            "The outer scope starts before the collaborator runs.",
+            "REQUIRED does not mandate a savepoint."
+          ],
+          "transfer": "If the inner scope instead uses REQUIRES_NEW and the manager supports suspension, it starts an independent physical transaction; the outer is suspended."
+        },
+        "ru": {
+          "rule": "REQUIRED присоединяется к существующей транзакции соответствующего менеджера или создаёт её при отсутствии; логические method scopes не обязаны соответствовать отдельным физическим транзакциям.",
+          "reasoning": "Внешний proxy начинает физическую транзакцию. Внутренний proxy создаёт участвующий логический scope с той же ресурсной транзакцией. Нормальный внутренний возврат не фиксирует её независимо.",
+          "example": "Отдельные границы сервисов могут выражать разные транзакционные контракты, не подразумевая отдельную JDBC-транзакцию на метод.",
+          "options": [
+            "Описывает независимые REQUIRES_NEW scopes.",
+            "Верно: оба scope участвуют в одной ресурсной транзакции.",
+            "Внешний scope начинается до вызова компонента.",
+            "REQUIRED не требует savepoint."
+          ],
+          "transfer": "Если внутренний scope использует REQUIRES_NEW и менеджер поддерживает suspension, он начинает независимую физическую транзакцию; внешняя приостанавливается."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation-required",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C002"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-019",
+      "module": "S02",
+      "topic": "Dirty checking without explicit save",
+      "prompt": {
+        "en": "A JPA transaction loads a managed Product, changes its mapped price, and commits successfully. No detach, clear, read-only optimization, or explicit save call occurs. What is the expected effect?",
+        "ru": "JPA-транзакция загружает managed Product, изменяет его mapped price и успешно выполняет commit. Detach, clear, read-only optimization и явный save отсутствуют. Каков ожидаемый эффект?"
+      },
+      "options": {
+        "en": [
+          "The change is ignored unless persist is called again",
+          "The entity is deleted",
+          "The change is synchronized by dirty checking during flush",
+          "The setter itself necessarily commits the transaction"
+        ],
+        "ru": [
+          "Изменение игнорируется без повторного persist",
+          "Entity удаляется",
+          "Изменение синхронизируется через dirty checking при flush",
+          "Setter обязательно сам фиксирует транзакцию"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Changes to managed entity state are synchronized to the database at flush under the normal JPA transaction contract.",
+          "reasoning": "The loaded Product remains managed. The provider detects the changed price and synchronizes it during flush, normally as part of successful commit. An explicit repository save is not needed for this managed-state update.",
+          "example": "Product p=em.find(Product.class,id); p.setPrice(newPrice); // transaction commits later",
+          "options": [
+            "Persist is not required for already managed entities.",
+            "No removal was requested.",
+            "Correct: managed changes are tracked.",
+            "A setter changes memory; it does not inherently commit."
+          ],
+          "transfer": "If em.detach(p) runs before changing price, is the change still automatically tracked? No; the object is detached."
+        },
+        "ru": {
+          "rule": "Изменения состояния managed entity синхронизируются с БД при flush согласно обычному контракту JPA-транзакции.",
+          "reasoning": "Загруженный Product остаётся managed. Provider обнаруживает изменение price и синхронизирует при flush, обычно в рамках успешного commit. Явный repository save для этого обновления managed state не требуется.",
+          "example": "Product p=em.find(Product.class,id); p.setPrice(newPrice); // commit выполняется позднее",
+          "options": [
+            "Persist для уже managed entity не требуется.",
+            "Удаление не запрошено.",
+            "Верно: управляемые изменения отслеживаются.",
+            "Setter меняет память, сам по себе не выполняет commit."
+          ],
+          "transfer": "Если em.detach(p) выполняется до изменения price, отслеживается ли изменение автоматически? Нет; объект detached."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-005",
+      "module": "S03",
+      "topic": "String return value and response-body semantics",
+      "prompt": {
+        "en": "A Spring MVC @RestController has @GetMapping(\"/status\") public String status(){return \"ready\";}. A compatible String message converter is configured, and the client accepts text/plain. What is returned under normal MVC handling?",
+        "ru": "Spring MVC @RestController имеет @GetMapping(\"/status\") public String status(){return \"ready\";}. Настроен совместимый String message converter, клиент принимает text/plain. Что возвращается при обычной обработке MVC?"
+      },
+      "options": {
+        "en": [
+          "The text ready in the HTTP response body",
+          "A view named ready must be resolved",
+          "A redirect to /ready",
+          "A JSON object with property ready is mandatory"
+        ],
+        "ru": [
+          "Текст ready в HTTP response body",
+          "Обязательно разрешается view с именем ready",
+          "Redirect на /ready",
+          "Обязателен JSON-объект со свойством ready"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RestController combines Controller and ResponseBody semantics. A handler return value is written using message conversion rather than normally interpreted as a view name.",
+          "reasoning": "The return type is String and response-body semantics apply. Given a compatible converter and text/plain negotiation, the text ready is written to the response.",
+          "example": "Use @Controller for a view-oriented endpoint and explicitly add @ResponseBody where a handler returns representation data.",
+          "options": [
+            "Correct: response-body conversion applies.",
+            "Ordinary view-name interpretation applies to a view-oriented handler without response-body semantics.",
+            "The string does not request a redirect in this context.",
+            "ResponseBody does not mandate a JSON object."
+          ],
+          "transfer": "Replace @RestController with @Controller and omit @ResponseBody. What changes? A normal String return value is interpreted as a logical view name."
+        },
+        "ru": {
+          "rule": "RestController объединяет Controller и семантику ResponseBody. Возвращаемое значение записывается посредством message conversion, а не обычно интерпретируется как имя view.",
+          "reasoning": "Тип результата String и действует response-body semantics. При совместимом converter и согласовании text/plain текст ready записывается в ответ.",
+          "example": "Используйте @Controller для view-oriented endpoint и явно добавляйте @ResponseBody там, где handler возвращает данные представления.",
+          "options": [
+            "Верно: применяется response-body conversion.",
+            "Обычная интерпретация имени view относится к view-oriented handler без response-body semantics.",
+            "Строка в данном контексте не запрашивает redirect.",
+            "ResponseBody не требует JSON-объект."
+          ],
+          "transfer": "Замените @RestController на @Controller без @ResponseBody. Что меняется? Обычное возвращаемое String интерпретируется как логическое имя view."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/web.html#mvc-ann-responsebody",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B02-C001"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S06-005",
+      "module": "S06",
+      "topic": "Boot web application type override",
+      "prompt": {
+        "en": "A Spring Boot 2.x application contains Spring MVC on the classpath. It explicitly sets spring.main.web-application-type=none before startup. What is the intended effect of this setting?",
+        "ru": "Приложение Spring Boot 2.x содержит Spring MVC в classpath. До запуска явно задано spring.main.web-application-type=none. Каков предполагаемый эффект этой настройки?"
+      },
+      "options": {
+        "en": [
+          "Force a reactive web application",
+          "Force the servlet container to start on a random port",
+          "Remove MVC dependencies from the classpath",
+          "Run as a non-web application rather than choosing the default servlet application type"
+        ],
+        "ru": [
+          "Принудительно запустить reactive web application",
+          "Запустить servlet container на случайном порту",
+          "Удалить MVC dependencies из classpath",
+          "Запустить non-web application вместо выбора default servlet application type"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring Boot deduces a default WebApplicationType from classpath indicators, but explicit configuration can override that deduction.",
+          "reasoning": "The presence of MVC normally favors servlet mode. The explicit none value selects non-web mode; it does not remove libraries and does not by itself start an embedded web server.",
+          "example": "A command-line batch application can share libraries with a web application while selecting non-web startup explicitly.",
+          "options": [
+            "none is not reactive.",
+            "A non-web application does not request a random servlet port.",
+            "Configuration does not alter dependencies.",
+            "Correct: explicit non-web mode overrides default deduction."
+          ],
+          "transfer": "If the override is removed and only the normal MVC web stack is present, Boot typically selects servlet mode."
+        },
+        "ru": {
+          "rule": "Spring Boot выводит default WebApplicationType по признакам classpath, но явная конфигурация может переопределять этот вывод.",
+          "reasoning": "Наличие MVC обычно приводит к servlet mode. Явное значение none выбирает non-web mode; оно не удаляет библиотеки и само по себе не запускает embedded web server.",
+          "example": "Command-line batch application может использовать общие библиотеки с web application, явно выбирая non-web startup.",
+          "options": [
+            "none не является reactive.",
+            "Non-web application не запрашивает случайный servlet port.",
+            "Конфигурация не меняет dependencies.",
+            "Верно: явный non-web mode переопределяет default deduction."
+          ],
+          "transfer": "Если удалить override и присутствует обычный MVC web stack, Boot обычно выбирает servlet mode."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.15/reference/html/features.html#features.spring-application.web-environment",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-BOOT-B01-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
