@@ -1508,6 +1508,246 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-006",
+      "module": "S02",
+      "topic": "REQUIRES_NEW connection capacity",
+      "prompt": {
+        "en": "Ten concurrent outer JDBC transactions each hold one connection from a pool of size ten. Each invokes a different proxied REQUIRES_NEW method requiring another connection from the same pool. No outer transaction releases its connection while waiting. What risk follows?",
+        "ru": "Десять конкурентных внешних JDBC-транзакций удерживают по соединению из пула размером десять. Каждая вызывает другой проксированный метод REQUIRES_NEW, которому нужно ещё одно соединение того же пула. Внешние транзакции не освобождают соединения во время ожидания. Какой риск возникает?"
+      },
+      "options": {
+        "en": [
+          "The inner scopes always reuse the outer connections",
+          "Spring automatically expands the pool",
+          "All callers may wait for unavailable connections until timeout",
+          "The outer transactions automatically commit first"
+        ],
+        "ru": [
+          "Внутренние scope всегда используют внешние соединения",
+          "Spring автоматически расширяет пул",
+          "Все вызывающие потоки могут ожидать недоступные соединения до timeout",
+          "Внешние транзакции автоматически фиксируются первыми"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "REQUIRES_NEW uses an independent physical transaction; the suspended outer transaction may retain its resource connection.",
+          "reasoning": "All ten connections are occupied. Each nested call requests an additional one. None can advance to release the outer connection, creating resource starvation until timeout or another intervention.",
+          "example": "Limit outer concurrency and size the pool for nested demand; measure connection acquisition time and reconsider unnecessary independent transactions.",
+          "options": [
+            "Independent transactions require distinct simultaneous connections here.",
+            "Propagation does not resize connection pools.",
+            "Correct: no free connection exists under these assumptions.",
+            "Suspension is not commit."
+          ],
+          "transfer": "Would a pool of eleven eliminate this exact all-hold-one deadlock pattern? It permits one inner transaction to progress if it needs only one additional connection and eventually releases it; it does not guarantee absence of all contention."
+        },
+        "ru": {
+          "rule": "REQUIRES_NEW использует независимую физическую транзакцию; приостановленная внешняя транзакция может удерживать своё соединение.",
+          "reasoning": "Все десять соединений заняты. Каждый вложенный вызов запрашивает дополнительное. Никто не может продолжить и освободить внешнее соединение: возникает истощение ресурсов до timeout или другого вмешательства.",
+          "example": "Ограничьте внешнюю конкурентность и рассчитайте пул с учётом вложенного спроса; измеряйте время получения соединения и пересмотрите ненужные независимые транзакции.",
+          "options": [
+            "Независимые транзакции здесь требуют отдельных одновременно занятых соединений.",
+            "Propagation не меняет размер пула.",
+            "Верно: при указанных условиях свободных соединений нет.",
+            "Приостановка не является commit."
+          ],
+          "transfer": "Устранит ли пул из одиннадцати соединений именно этот сценарий взаимного ожидания? Один внутренний вызов сможет продвинуться, если ему нужно только одно дополнительное соединение и он затем освободит его; это не гарантирует отсутствие всех задержек."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation-requires-new",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C008"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-007",
+      "module": "S02",
+      "topic": "JPA clear and dirty checking",
+      "prompt": {
+        "en": "An active transaction loads an Order entity, calls em.clear(), and then changes the Order object's status without merging or reloading it. What does normal persistence-context dirty checking do with this later change?",
+        "ru": "Активная транзакция загружает entity Order, вызывает em.clear(), затем меняет статус объекта Order без merge или повторной загрузки. Что делает обычный dirty checking persistence context с этим последующим изменением?"
+      },
+      "options": {
+        "en": [
+          "It always writes the new status at commit",
+          "It does not track the detached object's later change",
+          "clear deletes the database row",
+          "clear closes the EntityManager"
+        ],
+        "ru": [
+          "Всегда записывает новый статус при commit",
+          "Не отслеживает последующее изменение detached-объекта",
+          "clear удаляет строку БД",
+          "clear закрывает EntityManager"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "EntityManager.clear detaches all managed entities; dirty checking tracks managed state rather than arbitrary Java references.",
+          "reasoning": "The Order starts managed. clear removes it from the persistence context. The reference remains a valid Java object, but its later mutation is no longer tracked automatically.",
+          "example": "After clearing in batch processing, obtain a managed instance again or use the return value of merge when appropriate.",
+          "options": [
+            "Commit does not automatically reattach detached objects.",
+            "Correct: the later change is outside managed-state tracking.",
+            "Detachment is not removal.",
+            "The EntityManager remains open."
+          ],
+          "transfer": "If em.merge(order) is called after the mutation, its state can be copied into a managed instance; the original reference remains detached."
+        },
+        "ru": {
+          "rule": "EntityManager.clear переводит все managed entity в detached; dirty checking отслеживает управляемое состояние, а не произвольные Java-ссылки.",
+          "reasoning": "Order сначала managed. clear удаляет его из persistence context. Ссылка остаётся действительным Java-объектом, но дальнейшая мутация автоматически не отслеживается.",
+          "example": "После clear при пакетной обработке снова получите managed instance или используйте возвращаемый merge объект, когда это уместно.",
+          "options": [
+            "Commit автоматически не присоединяет detached-объекты.",
+            "Верно: дальнейшее изменение вне отслеживаемого managed-состояния.",
+            "Detachment не является remove.",
+            "EntityManager остаётся открытым."
+          ],
+          "transfer": "Если после мутации вызвать em.merge(order), состояние может быть скопировано в managed instance; исходная ссылка остаётся detached."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html#clear--",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C008"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-013",
+      "module": "S01",
+      "topic": "Local cache across JVMs",
+      "prompt": {
+        "en": "Two instances of a service each have their own Caffeine cache. Instance A evicts key 42 locally. No distributed invalidation mechanism is configured. What can happen on instance B?",
+        "ru": "Два экземпляра сервиса имеют собственные Caffeine cache. Экземпляр A локально удаляет ключ 42. Механизма распределённой инвалидации нет. Что может произойти на экземпляре B?"
+      },
+      "options": {
+        "en": [
+          "B must evict key 42 synchronously",
+          "B restarts its JVM",
+          "B automatically switches to Redis",
+          "B may continue serving its previously cached value"
+        ],
+        "ru": [
+          "B обязан синхронно удалить ключ 42",
+          "B перезапускает JVM",
+          "B автоматически переключается на Redis",
+          "B может продолжать отдавать ранее закешированное значение"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A local Caffeine cache is process-local. Cache abstraction does not automatically establish a distributed invalidation protocol.",
+          "reasoning": "A deletes its own entry. B owns a separate cache instance and receives no invalidation signal, so its existing entry can remain until its own eviction or expiration.",
+          "example": "Use a shared store or a deliberately designed event-based invalidation policy when cross-node consistency is required.",
+          "options": [
+            "No cross-process eviction mechanism was configured.",
+            "Eviction does not restart processes.",
+            "Provider selection does not change automatically.",
+            "Correct: independent local state can diverge."
+          ],
+          "transfer": "Does configuring a five-minute TTL guarantee immediate cross-node consistency? No: it limits lifetime under the configured policy, not propagation delay to zero."
+        },
+        "ru": {
+          "rule": "Локальный Caffeine cache относится к одному процессу. Cache abstraction автоматически не создаёт распределённый протокол инвалидации.",
+          "reasoning": "A удаляет свою запись. B владеет отдельным кешем и не получает сигнал инвалидации, поэтому его запись может остаться до собственного eviction или expiration.",
+          "example": "Используйте общее хранилище или спроектированную событийную инвалидацию, когда требуется согласованность между узлами.",
+          "options": [
+            "Механизм межпроцессного eviction не настроен.",
+            "Eviction не перезапускает процессы.",
+            "Provider не меняется автоматически.",
+            "Верно: независимые локальные состояния могут расходиться."
+          ],
+          "transfer": "Гарантирует ли TTL пять минут мгновенную согласованность между узлами? Нет: он ограничивает срок жизни согласно политике, но не обнуляет задержку распространения."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-store-configuration",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C010"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-014",
+      "module": "S01",
+      "topic": "Ordering injected strategy collections",
+      "prompt": {
+        "en": "Three eligible Spring strategy beans are annotated @Order(20), @Order(1), and @Order(10). A constructor receives List<Strategy>. Under standard Spring ordering, what is the order of these three beans?",
+        "ru": "Три подходящих Spring strategy bean аннотированы @Order(20), @Order(1) и @Order(10). Конструктор получает List<Strategy>. Каков порядок этих трёх bean при стандартной сортировке Spring?"
+      },
+      "options": {
+        "en": [
+          "1, 10, 20",
+          "20, 10, 1",
+          "Only 1 is injected",
+          "Order values are ignored in injected lists"
+        ],
+        "ru": [
+          "1, 10, 20",
+          "20, 10, 1",
+          "Внедряется только 1",
+          "Значения Order игнорируются во внедряемых списках"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring's standard ordering comparator treats lower order values as higher priority for ordered injection collections.",
+          "reasoning": "All three beans remain eligible. The collection is sorted by ascending order value: 1, then 10, then 20. Ordering is separate from scalar candidate selection and singleton startup order.",
+          "example": "Build a processing pipeline by injecting List<ValidationStrategy> with explicit order values; do not use equal priorities when business ordering matters.",
+          "options": [
+            "Correct: lower values precede higher values.",
+            "Reverses the precedence convention.",
+            "Collection injection includes all eligible candidates.",
+            "Standard list injection supports ordered candidates."
+          ],
+          "transfer": "Does @Order(1) automatically make that bean the sole candidate for a scalar Strategy injection? No; collection ordering is not the same as @Primary or qualifier selection."
+        },
+        "ru": {
+          "rule": "Стандартный comparator Spring считает меньшие значения order более высоким приоритетом для упорядоченных коллекций внедрения.",
+          "reasoning": "Все три bean остаются подходящими. Коллекция сортируется по возрастанию order: 1, затем 10, затем 20. Сортировка отличается от выбора одиночного кандидата и порядка запуска singleton.",
+          "example": "Постройте конвейер, внедряя List<ValidationStrategy> с явными значениями order; не используйте одинаковый приоритет, если бизнес-порядок существенен.",
+          "options": [
+            "Верно: меньшие значения идут раньше больших.",
+            "Меняет соглашение о приоритете на обратное.",
+            "Внедрение коллекции включает всех подходящих кандидатов.",
+            "Стандартное внедрение списков поддерживает сортировку кандидатов."
+          ],
+          "transfer": "Делает ли @Order(1) bean автоматически единственным кандидатом одиночного Strategy? Нет; сортировка коллекции не равна выбору по @Primary или qualifier."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-autowired-annotation",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B02-C033"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
