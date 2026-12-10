@@ -31,8 +31,8 @@ def main():
     blocks = re.split(r"^## (OCP25-J05-\d{3})$", source, flags=re.M)
     originals = {blocks[i]: re.search(r"```java\n([\s\S]*?)```", blocks[i+1]).group(1) for i in range(1,len(blocks),2)}
     cases = json.loads(FIXTURES.read_text(encoding="utf-8"))["cases"]
-    expected = {f"OCP25-J05-{i:03}" for i in range(15,49)}
-    if len(cases) != 34 or {c["id"] for c in cases} != expected:
+    expected = {f"OCP25-J05-{i:03}" for i in range(15,61)}
+    if len(cases) != 46 or {c["id"] for c in cases} != expected:
         raise SystemExit("Transfer ID set mismatch")
     results = []
     for c in cases:
