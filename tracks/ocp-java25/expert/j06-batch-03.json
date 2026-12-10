@@ -1,0 +1,910 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J06-082": {
+      "en": {
+        "theory": "teeing sends each input to two downstream collectors and merges their results. A generic collect call in an overloaded print invocation can fail inference; give the result a separate target.",
+        "rule": "Poly expression and teeing",
+        "reasoning": "The intended downstream values are 6 and 3, but direct overloaded print is ambiguous under the stated compiler.",
+        "distractors": {
+          "A": "Correct: compilation fails",
+          "B": "Would be result with suitable target",
+          "C": "Swaps sum and count",
+          "D": "Uses sum twice"
+        },
+        "example": "```java\nString r=Stream.of(1,2,3).collect(Collectors.teeing(Collectors.summingInt(x->x),Collectors.counting(),(sum,n)->sum+\":\"+n)); System.out.print(r); // 6:3\n```",
+        "transfer": {
+          "question": "Assign the collect result to String r before printing.",
+          "answer": "6:3; target typing fixes the result type."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "teeing передаёт каждый вход двум downstream-коллекторам и объединяет результаты. Generic collect внутри перегруженного print может нарушить inference; задайте отдельный target.",
+        "rule": "Poly expression and teeing",
+        "reasoning": "Предполагаемые downstream-значения 6 и 3, но прямой вызов перегруженного print неоднозначен для указанного компилятора.",
+        "distractors": {
+          "A": "Верно: ошибка компиляции",
+          "B": "Был бы результатом при подходящем target",
+          "C": "Меняет сумму и count местами",
+          "D": "Использует сумму дважды"
+        },
+        "example": "```java\nString r=Stream.of(1,2,3).collect(Collectors.teeing(Collectors.summingInt(x->x),Collectors.counting(),(sum,n)->sum+\":\"+n)); System.out.print(r); // 6:3\n```",
+        "transfer": {
+          "question": "Присвойте результат collect переменной String r перед печатью.",
+          "answer": "6:3; target typing фиксирует тип результата."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-083": {
+      "en": {
+        "theory": "collectingAndThen applies a finishing function to the downstream result. A generic collect result may interact with overloaded print during inference.",
+        "rule": "Finisher and target typing",
+        "reasoning": "The downstream list has size three, but the nested collect invocation does not acquire an unambiguous target in this print call.",
+        "distractors": {
+          "A": "Not the list size",
+          "B": "Correct: compilation fails",
+          "C": "Expected value after a separate assignment",
+          "D": "Ignores finisher"
+        },
+        "example": "```java\nint size=Stream.of(1,2,3).collect(Collectors.collectingAndThen(Collectors.toList(),List::size)); System.out.print(size); // 3\n```",
+        "transfer": {
+          "question": "Assign the result to int size, then print size.",
+          "answer": "3; inference has a concrete target and unboxing is valid."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "collectingAndThen применяет finisher к downstream-результату. Generic collect может конфликтовать с перегруженным print при inference.",
+        "rule": "Finisher and target typing",
+        "reasoning": "Downstream-список имеет размер три, но вложенный collect не получает однозначный target в данном print.",
+        "distractors": {
+          "A": "Не размер списка",
+          "B": "Верно: ошибка компиляции",
+          "C": "Ожидаемое значение после отдельного присваивания",
+          "D": "Игнорирует finisher"
+        },
+        "example": "```java\nint size=Stream.of(1,2,3).collect(Collectors.collectingAndThen(Collectors.toList(),List::size)); System.out.print(size); // 3\n```",
+        "transfer": {
+          "question": "Присвойте результат int size, затем выведите size.",
+          "answer": "3; inference получает конкретный target, unboxing допустим."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-084": {
+      "en": {
+        "theory": "Parallel reduction need not share one container: it can accumulate in isolated containers and combine them. Collectors.toList does not specify the implementation or thread safety.",
+        "rule": "Nonconcurrent collector in parallel",
+        "reasoning": "Both input elements reach the result, while parallel collection works without CONCURRENT.",
+        "distractors": {
+          "A": "Correct: size two",
+          "B": "False: isolated containers suffice",
+          "C": "Correct: isolated accumulation",
+          "D": "Correct: no concrete implementation promise",
+          "E": "No thread safety guarantee"
+        },
+        "example": "```java\nvar c=Collectors.toCollection(ArrayList<Integer>::new); var r=Stream.of(1,2).parallel().collect(c); System.out.print(r.getClass()==ArrayList.class); // true\n```",
+        "transfer": {
+          "question": "Replace c with Collectors.toCollection(ArrayList<Integer>::new); is ArrayList now guaranteed?",
+          "answer": "Yes; the supplier selects the concrete container."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Parallel reduction не обязано разделять один контейнер: оно может изолировать накопители и объединять их. Collectors.toList не гарантирует реализацию или thread safety.",
+        "rule": "Nonconcurrent collector in parallel",
+        "reasoning": "Оба элемента попадают в результат, parallel collection работает без CONCURRENT.",
+        "distractors": {
+          "A": "Верно: размер два",
+          "B": "Неверно: достаточно изолированных накопителей",
+          "C": "Верно: изоляция накопления",
+          "D": "Верно: нет гарантии конкретной реализации",
+          "E": "Нет гарантии thread safety"
+        },
+        "example": "```java\nvar c=Collectors.toCollection(ArrayList<Integer>::new); var r=Stream.of(1,2).parallel().collect(c); System.out.print(r.getClass()==ArrayList.class); // true\n```",
+        "transfer": {
+          "question": "Замените c на Collectors.toCollection(ArrayList<Integer>::new); гарантирован ли теперь ArrayList?",
+          "answer": "Да; supplier выбирает конкретный контейнер."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-085": {
+      "en": {
+        "theory": "The three-argument collect uses a fresh mutable container supplier and void-compatible accumulator and combiner. Their return values, if any, are discarded.",
+        "rule": "Mutable reduction with StringBuilder",
+        "reasoning": "append adds a then b to the same partial builder; combination preserves encounter order.",
+        "distractors": {
+          "A": "Reverses input order",
+          "B": "append adapts to void target",
+          "C": "No incompatible cast",
+          "D": "Correct: ab"
+        },
+        "example": "```java\nvar r=Stream.of(\"a\",\"b\").parallel().collect(StringBuilder::new,StringBuilder::append,StringBuilder::append); System.out.print(r); // ab\n```",
+        "transfer": {
+          "question": "Add parallel() before collect.",
+          "answer": "ab; fresh builders can be combined in encounter order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Трёхаргументный collect использует supplier нового изменяемого контейнера, void-compatible accumulator и combiner. Их возвращаемые значения, если есть, отбрасываются.",
+        "rule": "Mutable reduction with StringBuilder",
+        "reasoning": "append добавляет a затем b в накопитель; объединение сохраняет encounter order.",
+        "distractors": {
+          "A": "Меняет порядок входа",
+          "B": "append адаптируется к void target",
+          "C": "Нет несовместимого cast",
+          "D": "Верно: ab"
+        },
+        "example": "```java\nvar r=Stream.of(\"a\",\"b\").parallel().collect(StringBuilder::new,StringBuilder::append,StringBuilder::append); System.out.print(r); // ab\n```",
+        "transfer": {
+          "question": "Добавьте parallel() перед collect.",
+          "answer": "ab; новые builder можно объединить в encounter order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-086": {
+      "en": {
+        "theory": "ofNullable maps null to absence; Optional never represents a present null.",
+        "rule": "Nullable factory",
+        "reasoning": "The input is null, so isEmpty is true.",
+        "distractors": {
+          "A": "Correct: true",
+          "B": "No present value",
+          "C": "Confuses of with ofNullable",
+          "D": "Generic invocation is valid"
+        },
+        "example": "```java\nSystem.out.print(Optional.ofNullable(\"\").isEmpty()); // false\n```",
+        "transfer": {
+          "question": "Replace null with an empty string.",
+          "answer": "false; empty string is a present reference."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "ofNullable переводит null в отсутствие; Optional не представляет присутствующий null.",
+        "rule": "Nullable factory",
+        "reasoning": "Вход null, поэтому isEmpty возвращает true.",
+        "distractors": {
+          "A": "Верно: true",
+          "B": "Нет значения",
+          "C": "Путает of с ofNullable",
+          "D": "Generic вызов допустим"
+        },
+        "example": "```java\nSystem.out.print(Optional.ofNullable(\"\").isEmpty()); // false\n```",
+        "transfer": {
+          "question": "Замените null на пустую строку.",
+          "answer": "false; пустая строка — присутствующая ссылка."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-087": {
+      "en": {
+        "theory": "Optional.of requires a nonnull argument and rejects null immediately.",
+        "rule": "Strict factory",
+        "reasoning": "Null validation occurs during the factory call, not at extraction.",
+        "distractors": {
+          "A": "Valid generic invocation",
+          "B": "Correct: NPE",
+          "C": "Factory rejects null",
+          "D": "No present null allowed"
+        },
+        "example": "```java\nSystem.out.print(Optional.ofNullable(null).isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Replace of with ofNullable and print isEmpty().",
+          "answer": "true; null becomes empty."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "Optional.of требует ненулевой аргумент и немедленно отклоняет null.",
+        "rule": "Strict factory",
+        "reasoning": "Проверка null происходит при вызове фабрики, не при извлечении.",
+        "distractors": {
+          "A": "Допустимый generic-вызов",
+          "B": "Верно: NPE",
+          "C": "Фабрика отклоняет null",
+          "D": "Присутствующий null невозможен"
+        },
+        "example": "```java\nSystem.out.print(Optional.ofNullable(null).isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Замените of на ofNullable и выведите isEmpty().",
+          "answer": "true; null становится empty."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-088": {
+      "en": {
+        "theory": "get requires a present value and throws NoSuchElementException when absent.",
+        "rule": "Empty get",
+        "reasoning": "The empty Optional has no value to extract.",
+        "distractors": {
+          "A": "get is declared",
+          "B": "Correct exception",
+          "C": "Absence is not returned as null by get",
+          "D": "Wrong exception family"
+        },
+        "example": "```java\nSystem.out.print(Optional.<String>empty().orElse(\"fallback\")); // fallback\n```",
+        "transfer": {
+          "question": "Replace get() with orElse(\"fallback\") and print.",
+          "answer": "fallback; no extraction failure occurs."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "get требует присутствующее значение и выбрасывает NoSuchElementException при отсутствии.",
+        "rule": "Empty get",
+        "reasoning": "Пустой Optional не содержит значения для извлечения.",
+        "distractors": {
+          "A": "get объявлен",
+          "B": "Верное исключение",
+          "C": "get не возвращает null вместо отсутствия",
+          "D": "Неверный тип исключения"
+        },
+        "example": "```java\nSystem.out.print(Optional.<String>empty().orElse(\"fallback\")); // fallback\n```",
+        "transfer": {
+          "question": "Замените get() на orElse(\"fallback\") и выведите результат.",
+          "answer": "fallback; исключения извлечения нет."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-089": {
+      "en": {
+        "theory": "Java evaluates method arguments before invocation. A supplier passed to orElseGet can defer its body until absence is known.",
+        "rule": "Eager orElse argument",
+        "reasoning": "fallback prints F even though orElse returns the present A; outer print emits A.",
+        "distractors": {
+          "A": "Correct: FA",
+          "B": "Presence cannot prevent ordinary argument evaluation",
+          "C": "Correct eager argument",
+          "D": "Optional is not mutated",
+          "E": "Correct lazy alternative"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(\"A\").orElseGet(()->{System.out.print(\"F\");return \"B\";})); // A\n```",
+        "transfer": {
+          "question": "Replace orElse(fallback()) with orElseGet(Test::fallback).",
+          "answer": "A; the supplier is never invoked."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "Java вычисляет аргументы до вызова метода. Supplier в orElseGet позволяет отложить тело до проверки отсутствия.",
+        "rule": "Eager orElse argument",
+        "reasoning": "fallback печатает F, хотя orElse возвращает A; внешний print выдаёт A.",
+        "distractors": {
+          "A": "Верно: FA",
+          "B": "Наличие не отменяет вычисление обычного аргумента",
+          "C": "Верно: eager argument",
+          "D": "Optional не изменяется",
+          "E": "Верная ленивая альтернатива"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(\"A\").orElseGet(()->{System.out.print(\"F\");return \"B\";})); // A\n```",
+        "transfer": {
+          "question": "Замените orElse(fallback()) на orElseGet(Test::fallback).",
+          "answer": "A; supplier не вызывается."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-090": {
+      "en": {
+        "theory": "orElseGet invokes its supplier only when no value is present; creation of a method reference does not call its body.",
+        "rule": "Lazy orElseGet",
+        "reasoning": "A is present, so fallback is skipped and outer print emits A.",
+        "distractors": {
+          "A": "Would require eager evaluation",
+          "B": "Would require absence",
+          "C": "Valid Supplier reference",
+          "D": "Correct: A"
+        },
+        "example": "```java\nSystem.out.print(Optional.<String>empty().orElseGet(()->{System.out.print(\"F\");return \"B\";})); // FB\n```",
+        "transfer": {
+          "question": "Replace Optional.of(\"A\") with Optional.<String>empty().",
+          "answer": "FB; supplier prints F and returns B."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "orElseGet вызывает supplier только при отсутствии значения; создание ссылки на метод не вызывает тело.",
+        "rule": "Lazy orElseGet",
+        "reasoning": "A присутствует, fallback пропускается, внешний print выводит A.",
+        "distractors": {
+          "A": "Требует eager evaluation",
+          "B": "Требует отсутствия",
+          "C": "Допустимая ссылка Supplier",
+          "D": "Верно: A"
+        },
+        "example": "```java\nSystem.out.print(Optional.<String>empty().orElseGet(()->{System.out.print(\"F\");return \"B\";})); // FB\n```",
+        "transfer": {
+          "question": "Замените Optional.of(\"A\") на Optional.<String>empty().",
+          "answer": "FB; supplier печатает F и возвращает B."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-091": {
+      "en": {
+        "theory": "Optional.map behaves as if its result were wrapped by ofNullable, so a null mapping becomes absence.",
+        "rule": "map null conversion",
+        "reasoning": "Mapper receives a and returns null; isEmpty is true.",
+        "distractors": {
+          "A": "Correct: true",
+          "B": "No present null",
+          "C": "Confuses flatMap restriction",
+          "D": "Cast makes result type explicit"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(\"a\").map(String::length).orElse(0)); // 1\n```",
+        "transfer": {
+          "question": "Replace the mapper with String::length and print orElse(0).",
+          "answer": "1; the mapped Integer is present."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "Optional.map оборачивает результат как ofNullable, поэтому null становится отсутствием.",
+        "rule": "map null conversion",
+        "reasoning": "Mapper получает a и возвращает null; isEmpty — true.",
+        "distractors": {
+          "A": "Верно: true",
+          "B": "Нет присутствующего null",
+          "C": "Путает ограничение flatMap",
+          "D": "Cast задаёт тип явно"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(\"a\").map(String::length).orElse(0)); // 1\n```",
+        "transfer": {
+          "question": "Замените mapper на String::length и выведите orElse(0).",
+          "answer": "1; преобразованный Integer присутствует."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-092": {
+      "en": {
+        "theory": "Optional.flatMap expects the mapping function to return an Optional, never null; map has a different null result policy.",
+        "rule": "flatMap null contract",
+        "reasoning": "Present a invokes the mapper, which returns null and triggers NPE.",
+        "distractors": {
+          "A": "Correct: NPE",
+          "B": "Null mapper result is rejected",
+          "C": "No get on empty Optional",
+          "D": "Confuses map with flatMap"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(\"a\").flatMap(s->Optional.empty()).isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Return Optional.empty() instead of null and print isEmpty().",
+          "answer": "true; the returned Optional itself is nonnull."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "Optional.flatMap ожидает от mapping function Optional, а не null; у map другая политика null-результата.",
+        "rule": "flatMap null contract",
+        "reasoning": "Присутствующее a вызывает mapper, возвращающий null, что вызывает NPE.",
+        "distractors": {
+          "A": "Верно: NPE",
+          "B": "null-результат отклоняется",
+          "C": "Нет get пустого Optional",
+          "D": "Путает map с flatMap"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(\"a\").flatMap(s->Optional.empty()).isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Возвращайте Optional.empty() вместо null и выведите isEmpty().",
+          "answer": "true; возвращённый Optional сам не null."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-093": {
+      "en": {
+        "theory": "Optional.filter preserves a present value only when the predicate succeeds; otherwise the result is empty.",
+        "rule": "filter and fallback",
+        "reasoning": "3 fails x>4, so orElse returns 9.",
+        "distractors": {
+          "A": "orElse handles absence",
+          "B": "Correct: 9",
+          "C": "Ignores predicate",
+          "D": "No implicit numeric default"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(3).filter(x->x>=3).orElse(9)); // 3\n```",
+        "transfer": {
+          "question": "Change predicate to x>=3.",
+          "answer": "3; the original value is retained."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "Optional.filter сохраняет значение только при истинном предикате; иначе результат пуст.",
+        "rule": "filter and fallback",
+        "reasoning": "3 не проходит x>4, поэтому orElse возвращает 9.",
+        "distractors": {
+          "A": "orElse обрабатывает отсутствие",
+          "B": "Верно: 9",
+          "C": "Игнорирует предикат",
+          "D": "Нет неявного числового default"
+        },
+        "example": "```java\nSystem.out.print(Optional.of(3).filter(x->x>=3).orElse(9)); // 3\n```",
+        "transfer": {
+          "question": "Замените предикат на x>=3.",
+          "answer": "3; исходное значение сохраняется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-094": {
+      "en": {
+        "theory": "Optional.stream emits one element when present and zero when empty. Stream.flatMap concatenates the mapped streams.",
+        "rule": "Optional.stream flattening",
+        "reasoning": "The three mapped streams are [1], [], [2], giving [1,2].",
+        "distractors": {
+          "A": "Empty is not null element",
+          "B": "Method reference adapts",
+          "C": "Correct: [1, 2]",
+          "D": "Would leave Optional wrappers"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(Optional.of(1),Optional.<Integer>empty(),Optional.of(2)).map(o->o.orElse(0)).toList()); // [1, 0, 2]\n```",
+        "transfer": {
+          "question": "Replace flatMap(Optional::stream) with map(o->o.orElse(0)).",
+          "answer": "[1, 0, 2]; map contributes exactly one value per Optional."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "Optional.stream выдаёт один элемент при наличии и ноль при отсутствии. Stream.flatMap объединяет вложенные потоки.",
+        "rule": "Optional.stream flattening",
+        "reasoning": "Три вложенных потока [1], [], [2] дают [1,2].",
+        "distractors": {
+          "A": "Пустота не null-элемент",
+          "B": "Ссылка на метод адаптируется",
+          "C": "Верно: [1, 2]",
+          "D": "Оставляет оболочки Optional"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(Optional.of(1),Optional.<Integer>empty(),Optional.of(2)).map(o->o.orElse(0)).toList()); // [1, 0, 2]\n```",
+        "transfer": {
+          "question": "Замените flatMap(Optional::stream) на map(o->o.orElse(0)).",
+          "answer": "[1, 0, 2]; map выдаёт ровно одно значение на Optional."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J06-095": {
+      "en": {
+        "theory": "range includes start and excludes end; rangeClosed includes both endpoints.",
+        "rule": "Range bounds",
+        "reasoning": "1+2+3=6 and 1+2+3+4=10.",
+        "distractors": {
+          "A": "Treats range as closed",
+          "B": "Treats rangeClosed as half-open",
+          "C": "Both overloads valid",
+          "D": "Correct: 6:10"
+        },
+        "example": "```java\nSystem.out.print(IntStream.range(4,4).sum()+\":\"+IntStream.rangeClosed(4,4).sum()); // 0:4\n```",
+        "transfer": {
+          "question": "Change both ranges to start 4 and end 4.",
+          "answer": "0:4; half-open equal bounds are empty, closed equal bounds contain 4."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      },
+      "ru": {
+        "theory": "range включает start и исключает end; rangeClosed включает обе границы.",
+        "rule": "Range bounds",
+        "reasoning": "1+2+3=6 и 1+2+3+4=10.",
+        "distractors": {
+          "A": "Считает range закрытым",
+          "B": "Считает rangeClosed полуоткрытым",
+          "C": "Обе перегрузки допустимы",
+          "D": "Верно: 6:10"
+        },
+        "example": "```java\nSystem.out.print(IntStream.range(4,4).sum()+\":\"+IntStream.rangeClosed(4,4).sum()); // 0:4\n```",
+        "transfer": {
+          "question": "Измените обе границы каждого диапазона на 4.",
+          "answer": "0:4; полуоткрытые равные границы дают пустоту, закрытые содержат 4."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      }
+    },
+    "OCP25-J06-096": {
+      "en": {
+        "theory": "average returns OptionalDouble because there may be no elements; empty input is not a numeric zero.",
+        "rule": "Empty average",
+        "reasoning": "No elements means no average, so isPresent is false.",
+        "distractors": {
+          "A": "No present zero",
+          "B": "No division by zero exception",
+          "C": "Valid primitive stream operation",
+          "D": "Correct: false"
+        },
+        "example": "```java\nSystem.out.print(IntStream.empty().average().orElse(-1)); // -1.0\n```",
+        "transfer": {
+          "question": "Replace isPresent() with orElse(-1).",
+          "answer": "-1.0; the fallback is converted to double."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      },
+      "ru": {
+        "theory": "average возвращает OptionalDouble, потому что элементов может не быть; пустой вход не равен числовому нулю.",
+        "rule": "Empty average",
+        "reasoning": "Нет элементов — нет среднего, isPresent возвращает false.",
+        "distractors": {
+          "A": "Нет присутствующего нуля",
+          "B": "Нет исключения деления на ноль",
+          "C": "Допустимая операция primitive stream",
+          "D": "Верно: false"
+        },
+        "example": "```java\nSystem.out.print(IntStream.empty().average().orElse(-1)); // -1.0\n```",
+        "transfer": {
+          "question": "Замените isPresent() на orElse(-1).",
+          "answer": "-1.0; fallback преобразуется в double."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      }
+    },
+    "OCP25-J06-097": {
+      "en": {
+        "theory": "boxed converts each primitive int to Integer and yields Stream<Integer>, preserving encounter order.",
+        "rule": "Boxing primitive streams",
+        "reasoning": "The three boxed values form an ordered list.",
+        "distractors": {
+          "A": "Correct: [1, 2, 3]",
+          "B": "Double is not the boxed int type",
+          "C": "Valid boxed method",
+          "D": "No incompatible cast"
+        },
+        "example": "```java\nSystem.out.print(IntStream.of(1,2,3).asDoubleStream().boxed().toList()); // [1.0, 2.0, 3.0]\n```",
+        "transfer": {
+          "question": "Insert asDoubleStream() before boxed().",
+          "answer": "[1.0, 2.0, 3.0]; the boxed element type is now Double."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      },
+      "ru": {
+        "theory": "boxed преобразует каждый primitive int в Integer и возвращает Stream<Integer>, сохраняя encounter order.",
+        "rule": "Boxing primitive streams",
+        "reasoning": "Три упакованных значения формируют упорядоченный список.",
+        "distractors": {
+          "A": "Верно: [1, 2, 3]",
+          "B": "Double не boxed int type",
+          "C": "Допустимый boxed",
+          "D": "Нет несовместимого cast"
+        },
+        "example": "```java\nSystem.out.print(IntStream.of(1,2,3).asDoubleStream().boxed().toList()); // [1.0, 2.0, 3.0]\n```",
+        "transfer": {
+          "question": "Добавьте asDoubleStream() перед boxed().",
+          "answer": "[1.0, 2.0, 3.0]; boxed element type теперь Double."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      }
+    },
+    "OCP25-J06-098": {
+      "en": {
+        "theory": "mapToInt transforms each reference element into a primitive int; sum adds the resulting ints.",
+        "rule": "Primitive mapping",
+        "reasoning": "Lengths of ab and c are 2 and 1, summing to 3.",
+        "distractors": {
+          "A": "Valid ToIntFunction",
+          "B": "Correct: 3",
+          "C": "Counts inputs instead of lengths",
+          "D": "No concatenation"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"ab\",\"c\").mapToInt(String::length).max().orElse(0)); // 2\n```",
+        "transfer": {
+          "question": "Replace sum() with max().orElse(0).",
+          "answer": "2; max selects the greater length."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "mapToInt преобразует каждый reference element в primitive int; sum складывает полученные int.",
+        "rule": "Primitive mapping",
+        "reasoning": "Длины ab и c равны 2 и 1, сумма 3.",
+        "distractors": {
+          "A": "Допустимый ToIntFunction",
+          "B": "Верно: 3",
+          "C": "Считает входы вместо длин",
+          "D": "Нет конкатенации"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"ab\",\"c\").mapToInt(String::length).max().orElse(0)); // 2\n```",
+        "transfer": {
+          "question": "Замените sum() на max().orElse(0).",
+          "answer": "2; max выбирает большую длину."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-099": {
+      "en": {
+        "theory": "IntStream.sum uses int arithmetic; overflow wraps according to Java integer addition, rather than throwing automatically.",
+        "rule": "Integer overflow in sum",
+        "reasoning": "MAX_VALUE+1 wraps to MIN_VALUE.",
+        "distractors": {
+          "A": "No addExact check",
+          "B": "Valid pipeline",
+          "C": "Correct: -2147483648",
+          "D": "Mathematical result does not fit int"
+        },
+        "example": "```java\nSystem.out.print(IntStream.of(Integer.MAX_VALUE,1).asLongStream().sum()); // 2147483648\n```",
+        "transfer": {
+          "question": "Insert asLongStream() before sum().",
+          "answer": "2147483648; widening happens before addition."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      },
+      "ru": {
+        "theory": "IntStream.sum использует int-арифметику; переполнение происходит по правилам сложения Java без автоматического исключения.",
+        "rule": "Integer overflow in sum",
+        "reasoning": "MAX_VALUE+1 переполняется до MIN_VALUE.",
+        "distractors": {
+          "A": "Нет проверки addExact",
+          "B": "Допустимый pipeline",
+          "C": "Верно: -2147483648",
+          "D": "Математический результат не помещается в int"
+        },
+        "example": "```java\nSystem.out.print(IntStream.of(Integer.MAX_VALUE,1).asLongStream().sum()); // 2147483648\n```",
+        "transfer": {
+          "question": "Добавьте asLongStream() перед sum().",
+          "answer": "2147483648; расширение выполняется до сложения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      }
+    },
+    "OCP25-J06-100": {
+      "en": {
+        "theory": "asLongStream widens each int element to long before reduction; widening an already overflowed int result cannot undo overflow.",
+        "rule": "Widen before summing",
+        "reasoning": "2147483647L+1L fits into long, yielding 2147483648.",
+        "distractors": {
+          "A": "No checked addition",
+          "B": "Valid widening",
+          "C": "Correct: 2147483648",
+          "D": "Would require int overflow before widening"
+        },
+        "example": "```java\nSystem.out.print((long)IntStream.of(Integer.MAX_VALUE,1).sum()); // -2147483648\n```",
+        "transfer": {
+          "question": "Remove asLongStream(), cast the sum result to long.",
+          "answer": "-2147483648; overflow has already occurred."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      },
+      "ru": {
+        "theory": "asLongStream расширяет каждый int до long до reduction; расширение уже переполненного int не исправит переполнение.",
+        "rule": "Widen before summing",
+        "reasoning": "2147483647L+1L помещается в long и даёт 2147483648.",
+        "distractors": {
+          "A": "Нет checked addition",
+          "B": "Допустимое расширение",
+          "C": "Верно: 2147483648",
+          "D": "Требует int overflow до расширения"
+        },
+        "example": "```java\nSystem.out.print((long)IntStream.of(Integer.MAX_VALUE,1).sum()); // -2147483648\n```",
+        "transfer": {
+          "question": "Уберите asLongStream(), преобразуйте результат sum к long.",
+          "answer": "-2147483648; переполнение уже произошло."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      }
+    },
+    "OCP25-J06-103": {
+      "en": {
+        "theory": "windowSliding emits overlapping windows; for nonempty input shorter than the requested size it emits one partial window.",
+        "rule": "Sliding window with short input",
+        "reasoning": "Two inputs cannot fill size three, but the nonempty remainder is emitted as one list.",
+        "distractors": {
+          "A": "Size is positive",
+          "B": "Correct: [[1, 2]]",
+          "C": "Partial window is retained",
+          "D": "Does not emit multiple singleton windows"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(3)).toList()); // [[1, 2, 3], [2, 3, 4]]\n```",
+        "transfer": {
+          "question": "Extend input to 1,2,3,4.",
+          "answer": "[[1, 2, 3], [2, 3, 4]]; full windows slide by one."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "windowSliding выдаёт перекрывающиеся окна; при непустом входе короче требуемого размера выдаётся одно неполное окно.",
+        "rule": "Sliding window with short input",
+        "reasoning": "Два входа не заполняют размер три, но непустой остаток выдаётся одним списком.",
+        "distractors": {
+          "A": "Размер положительный",
+          "B": "Верно: [[1, 2]]",
+          "C": "Неполное окно сохраняется",
+          "D": "Не выдаёт несколько одноэлементных окон"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(3)).toList()); // [[1, 2, 3], [2, 3, 4]]\n```",
+        "transfer": {
+          "question": "Расширьте вход до 1,2,3,4.",
+          "answer": "[[1, 2, 3], [2, 3, 4]]; полные окна сдвигаются на один."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    },
+    "OCP25-J06-105": {
+      "en": {
+        "theory": "windowFixed requires a strictly positive size; invalid size fails when creating the gatherer, not when consuming a stream.",
+        "rule": "Window size precondition",
+        "reasoning": "Zero violates the precondition, so IllegalArgumentException is thrown.",
+        "distractors": {
+          "A": "Not division by zero",
+          "B": "Method is available",
+          "C": "Correct exception",
+          "D": "Validation rejects zero"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).gather(Gatherers.windowFixed(1)).toList()); // [[1], [2]]\n```",
+        "transfer": {
+          "question": "Change size to 1 and apply to Stream.of(1,2).",
+          "answer": "[[1], [2]]; one input per window."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "windowFixed требует строго положительный размер; недопустимый размер отклоняется при создании gatherer, а не при потреблении потока.",
+        "rule": "Window size precondition",
+        "reasoning": "Ноль нарушает предусловие, возникает IllegalArgumentException.",
+        "distractors": {
+          "A": "Не деление на ноль",
+          "B": "Метод доступен",
+          "C": "Верное исключение",
+          "D": "Проверка отклоняет ноль"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2).gather(Gatherers.windowFixed(1)).toList()); // [[1], [2]]\n```",
+        "transfer": {
+          "question": "Измените размер на 1 и примените к Stream.of(1,2).",
+          "answer": "[[1], [2]]; один вход на окно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    },
+    "OCP25-J06-106": {
+      "en": {
+        "theory": "Gatherers.windowFixed emits unmodifiable lists, even though the static List type declares add.",
+        "rule": "Unmodifiable windows",
+        "reasoning": "findFirst returns [1,2]; adding 3 compiles but is rejected at runtime.",
+        "distractors": {
+          "A": "Window cannot grow",
+          "B": "List.add is declared",
+          "C": "Wrong exception family",
+          "D": "Correct: UOE"
+        },
+        "example": "```java\nvar w=new ArrayList<>(Stream.of(1,2).gather(Gatherers.windowFixed(2)).findFirst().orElseThrow()); w.add(3); System.out.print(w); // [1, 2, 3]\n```",
+        "transfer": {
+          "question": "Make a new ArrayList<>(w) before adding 3.",
+          "answer": "The mutable copy becomes [1, 2, 3]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "Gatherers.windowFixed выдаёт неизменяемые списки, хотя статический тип List объявляет add.",
+        "rule": "Unmodifiable windows",
+        "reasoning": "findFirst возвращает [1,2]; добавление 3 компилируется, но отклоняется при исполнении.",
+        "distractors": {
+          "A": "Окно не может увеличиться",
+          "B": "List.add объявлен",
+          "C": "Неверное семейство исключений",
+          "D": "Верно: UOE"
+        },
+        "example": "```java\nvar w=new ArrayList<>(Stream.of(1,2).gather(Gatherers.windowFixed(2)).findFirst().orElseThrow()); w.add(3); System.out.print(w); // [1, 2, 3]\n```",
+        "transfer": {
+          "question": "Создайте new ArrayList<>(w) перед добавлением 3.",
+          "answer": "Изменяемая копия становится [1, 2, 3]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    },
+    "OCP25-J06-107": {
+      "en": {
+        "theory": "scan emits each updated accumulator, not the seed. It is different from fold, which emits the final accumulated result.",
+        "rule": "Prefix scan",
+        "reasoning": "Seed zero plus 1, then 2, then 3 produces 1,3,6.",
+        "distractors": {
+          "A": "Correct: [1, 3, 6]",
+          "B": "Includes seed",
+          "C": "Confuses fold",
+          "D": "Valid method reference"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).gather(Gatherers.scan(()->10,Integer::sum)).toList()); // [11, 13, 16]\n```",
+        "transfer": {
+          "question": "Change initializer from 0 to 10.",
+          "answer": "[11, 13, 16]; the seed influences outputs but is not emitted alone."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "scan выдаёт каждое обновлённое состояние, но не seed. fold выдаёт итоговое накопление.",
+        "rule": "Prefix scan",
+        "reasoning": "Seed ноль плюс 1, затем 2, затем 3 даёт 1,3,6.",
+        "distractors": {
+          "A": "Верно: [1, 3, 6]",
+          "B": "Включает seed",
+          "C": "Путает fold",
+          "D": "Допустимая ссылка"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).gather(Gatherers.scan(()->10,Integer::sum)).toList()); // [11, 13, 16]\n```",
+        "transfer": {
+          "question": "Измените initializer с 0 на 10.",
+          "answer": "[11, 13, 16]; seed влияет на выходы, но отдельно не выдаётся."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    },
+    "OCP25-J06-108": {
+      "en": {
+        "theory": "fold updates one state through the inputs and emits the final result as a single element; toList wraps that element in a list.",
+        "rule": "Final fold",
+        "reasoning": "Accumulation 0+1+2+3=6, hence [6].",
+        "distractors": {
+          "A": "Correct: [6]",
+          "B": "Confuses scan",
+          "C": "Ignores terminal list",
+          "D": "Valid invocation"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).gather(Gatherers.fold(()->10,Integer::sum)).toList()); // [16]\n```",
+        "transfer": {
+          "question": "Change initializer to 10.",
+          "answer": "[16]; only the final accumulation is emitted."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "fold обновляет одно состояние по входам и выдаёт итог одним элементом; toList помещает его в список.",
+        "rule": "Final fold",
+        "reasoning": "Накопление 0+1+2+3=6, следовательно [6].",
+        "distractors": {
+          "A": "Верно: [6]",
+          "B": "Путает scan",
+          "C": "Игнорирует terminal list",
+          "D": "Допустимый вызов"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).gather(Gatherers.fold(()->10,Integer::sum)).toList()); // [16]\n```",
+        "transfer": {
+          "question": "Измените initializer на 10.",
+          "answer": "[16]; выдаётся только итоговое накопление."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    },
+    "OCP25-J06-110": {
+      "en": {
+        "theory": "Disjoint fixed windows partition a finite input, retaining the remainder. Summing their lengths therefore counts the original elements.",
+        "rule": "Window cardinality conservation",
+        "reasoning": "Two windows [1,2] and [3,4] have sizes 2 and 2, summing to 4.",
+        "distractors": {
+          "A": "Double-counts disjoint elements",
+          "B": "Valid primitive mapping",
+          "C": "Correct: 4",
+          "D": "Counts windows rather than lengths"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(2)).mapToInt(List::size).sum()); // 6\n```",
+        "transfer": {
+          "question": "Replace windowFixed with windowSliding.",
+          "answer": "6; three overlapping windows of size two count shared elements again."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "Непересекающиеся fixed windows разбивают конечный вход и сохраняют остаток. Сумма их длин равна числу исходных элементов.",
+        "rule": "Window cardinality conservation",
+        "reasoning": "Два окна [1,2] и [3,4] имеют размеры 2 и 2, сумма 4.",
+        "distractors": {
+          "A": "Дважды считает непересекающиеся элементы",
+          "B": "Допустимый primitive mapping",
+          "C": "Верно: 4",
+          "D": "Считает окна вместо длин"
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4).gather(Gatherers.windowSliding(2)).mapToInt(List::size).sum()); // 6\n```",
+        "transfer": {
+          "question": "Замените windowFixed на windowSliding.",
+          "answer": "6; три перекрывающихся окна размера два повторно считают общие элементы."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    }
+  }
+}
