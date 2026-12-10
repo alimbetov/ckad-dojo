@@ -14,6 +14,16 @@ The target Predicate<Integer> supplies Integer as the parameter type. test(3) un
 ### Пояснение (Русский)
 Target Predicate<Integer> задаёт Integer как тип параметра. test(3) распаковывает 3 для сравнения с 2, результат true. B меняет сравнение; C игнорирует target typing; D предполагает несовместимый аргумент.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change `p.test(3)` to `p.test(2)`.
+
+**EN — Reason:** false: the comparison is strict; Integer is unboxed. A null argument would fail during unboxing, not yield false.
+
+**RU — Предскажи:** Замени `p.test(3)` на `p.test(2)`.
+
+**RU — Разбор:** false: сравнение строгое; Integer распаковывается. null вызвал бы NPE при распаковке.
+
 **Verification expectation:** "true"; normal completion.
 
 ---
@@ -29,6 +39,16 @@ Function<Integer,String>.apply accepts boxed 2 and returns the concatenation N2.
 
 ### Пояснение (Русский)
 Function<Integer,String>.apply принимает упакованное 2 и возвращает конкатенацию N2. A придумывает сбой cast; C игнорирует префикс; D отвергает совместимый результат String.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the lambda to `x->String.valueOf(x+1)`.
+
+**EN — Reason:** Result 3 as String. Function<T,R> accepts Integer and returns String; numeric addition occurs before conversion.
+
+**RU — Предскажи:** Замени lambda на `x->String.valueOf(x+1)`.
+
+**RU — Разбор:** Результат строка 3. Function принимает Integer и возвращает String; сложение происходит до преобразования.
 
 **Verification expectation:** "N2"; normal completion.
 
@@ -46,6 +66,16 @@ A method invocation is a statement expression, so s->s.length() is void-compatib
 ### Пояснение (Русский)
 Вызов метода — statement expression, поэтому s->s.length() void-compatible для Consumer, хотя length возвращает int. accept отбрасывает результат, печатается только D. A,C верны; B ошибочно даёт accept результат; D исключает допустимые statement expressions; E считает отброшенную длину напечатанной.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `s->s.length()` with `s->s.length()+1`.
+
+**EN — Reason:** Compilation fails: addition is not a statement expression, unlike a method invocation. A Consumer requires a void-compatible body.
+
+**RU — Предскажи:** Замени `s->s.length()` на `s->s.length()+1`.
+
+**RU — Разбор:** Ошибка компиляции: сложение не statement expression, в отличие от вызова метода. Consumer требует void-compatible тело.
+
 **Verification expectation:** "D"; normal completion.
 
 ---
@@ -61,6 +91,16 @@ x+1 is an arithmetic expression, not a statement expression permitted as the bod
 
 ### Пояснение (Русский)
 x+1 — арифметическое выражение, не statement expression для expression lambda с void target. Consumer требует void compatibility; ошибка компиляции. A путает арифметику со statement expression; D предполагает выполнение недопустимого исходника; B придумывает null. Сравните x->x++ или x->{int y=x+1;}.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `x->x+1` with `x->{int y=x+1;}`.
+
+**EN — Reason:** Compiles, no output. The block completes normally with no returned value; computing a local value does not alter the caller's Integer.
+
+**RU — Предскажи:** Замени `x->x+1` на `x->{int y=x+1;}`.
+
+**RU — Разбор:** Компилируется, вывода нет. Блок завершается без return значения; локальное вычисление не меняет Integer вызывающего кода.
 
 **Verification expectation:** Compilation failure.
 
@@ -78,6 +118,16 @@ Supplier<Integer> has a no-argument get returning Integer. The block explicitly 
 ### Пояснение (Русский)
 Supplier<Integer> имеет get без аргументов с результатом Integer. Блок явно возвращает 3 с boxing. A предполагает ноль по умолчанию; B отвергает value-compatible block; C придумывает unboxing null.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Remove `return` from the block, using `()->{int n=3;}`.
+
+**EN — Reason:** Compilation fails: Supplier<Integer> needs a value-compatible body. `()->3` is a valid expression-bodied alternative.
+
+**RU — Предскажи:** Убери `return`, используй `()->{int n=3;}`.
+
+**RU — Разбор:** Ошибка: Supplier<Integer> требует value-compatible тело. Допустимый короткий вариант — `()->3`.
+
 **Verification expectation:** "3"; normal completion.
 
 ---
@@ -93,6 +143,16 @@ The block contains only x++ as a statement and can complete normally without a v
 
 ### Пояснение (Русский)
 Блок содержит только statement x++ и может нормально завершиться без значения. Function<Integer,Integer> требует value-compatible block, поэтому A верно. B предполагает неявный возврат нового значения; C — старого; D игнорирует требование результата у блочной lambda. В блоке нужен return.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the body with `{return ++x;}`.
+
+**EN — Reason:** Result 2 for argument 1. A block must return a compatible value on normal paths; incrementing the lambda parameter is legal.
+
+**RU — Предскажи:** Замени тело на `{return ++x;}`.
+
+**RU — Разбор:** Результат 2 при аргументе 1. Блок должен вернуть совместимое значение; изменять параметр lambda можно.
 
 **Verification expectation:** Compilation failure.
 
@@ -110,6 +170,16 @@ Both lambda parameters use var, which is permitted consistently. The BiFunction 
 ### Пояснение (Русский)
 Оба lambda-параметра используют var, что допустимо при единообразии. Target BiFunction задаёт Integer; a+b распаковывает, складывает 2+3 и упаковывает 5. A придумывает cast; C предполагает конкатенацию String; D запрещает var-параметры.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace both `var` parameters with implicit parameters `(a,b)`.
+
+**EN — Reason:** Still 5. Target BiFunction determines both parameter types; var is optional but styles cannot be mixed.
+
+**RU — Предскажи:** Замени оба `var` на `(a,b)`.
+
+**RU — Разбор:** По-прежнему 5. BiFunction определяет типы параметров; var необязателен, но стили нельзя смешивать.
+
 **Verification expectation:** "5"; normal completion.
 
 ---
@@ -125,6 +195,16 @@ A lambda parameter list cannot mix var declarations and implicitly typed identif
 
 ### Пояснение (Русский)
 Список lambda-параметров не может смешивать var и неявно типизированные идентификаторы. (var a,b) отклоняется, даже если f не используется. A,D предсказывают runtime; C ошибочно распространяет var на следующие параметры. Используйте (var a,var b) или (a,b).
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change `(var a,b)` to `(var a,var b)` and print `f.apply(2,3)`.
+
+**EN — Reason:** Compiles and prints 5. All lambda parameters must consistently use var, explicit types, or implicit syntax.
+
+**RU — Предскажи:** Замени `(var a,b)` на `(var a,var b)` и напечатай `f.apply(2,3)`.
+
+**RU — Разбор:** Компилируется, вывод 5. Все параметры должны последовательно использовать var, явные типы или неявный синтаксис.
 
 **Verification expectation:** Compilation failure.
 
@@ -142,6 +222,16 @@ Lambda parameters cannot mix explicitly named types and var. (Integer a,var b) f
 ### Пояснение (Русский)
 Lambda-параметры не могут смешивать явные типы и var. (Integer a,var b) не компилируется, хотя оба выведенных типа были бы Integer. A,B предсказывают runtime; D считает target исправляющим синтаксис. Используйте (Integer a,Integer b) или (var a,var b).
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `var b` with `Integer b` and print `f.apply(2,3)`.
+
+**EN — Reason:** Compiles and produces 5. Both explicit parameter types match the functional interface; mixing explicit types with var is forbidden.
+
+**RU — Предскажи:** Замени `var b` на `Integer b` и напечатай `f.apply(2,3)`.
+
+**RU — Разбор:** Компилируется, вывод 5. Оба явных типа соответствуют интерфейсу; смешивание с var запрещено.
+
 **Verification expectation:** Compilation failure.
 
 ---
@@ -157,6 +247,16 @@ A lambda is a poly expression needing a target functional interface. A var initi
 
 ### Пояснение (Русский)
 Lambda — poly expression, требующее target functional interface. var-инициализатор не задаёт такой target; независимый функциональный тип не выводится. D верно; A придумывает target functional interface из тела; B,C предсказывают runtime. Укажите IntUnaryOperator или приведите инициализатор к нему.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `var f` with `IntUnaryOperator f` and print `f.applyAsInt(4)`.
+
+**EN — Reason:** Output 5. A lambda is a poly expression needing a target functional interface; var cannot infer that interface from its shape alone.
+
+**RU — Предскажи:** Замени `var f` на `IntUnaryOperator f`, напечатай `f.applyAsInt(4)`.
+
+**RU — Разбор:** Вывод 5. Lambda — poly expression, ей нужен целевой функциональный интерфейс; var не выводит его из формы lambda.
 
 **Verification expectation:** Compilation failure.
 
@@ -174,6 +274,16 @@ n is initialized to 2 and never reassigned, so it is effectively final and can b
 ### Пояснение (Русский)
 n инициализирована 2 и не переназначается, значит effectively final и может захватываться. get вычисляет n+1 и возвращает 3. B игнорирует сложение; C требует явный final; D игнорирует допустимый local capture.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change initial `n` to 5.
+
+**EN — Reason:** Result 6. Capture reads an effectively final local; the variable need not be declared final, but must not be reassigned.
+
+**RU — Предскажи:** Измени начальное `n` на 5.
+
+**RU — Разбор:** Результат 6. Захватываемая локальная переменная effectively final: final необязателен, но повторное присваивание недопустимо.
+
 **Verification expectation:** "3"; normal completion.
 
 ---
@@ -189,6 +299,16 @@ n++ is an assignment-like modification of the local n, even though it appears af
 
 ### Пояснение (Русский)
 n++ изменяет локальную n, хотя стоит после создания lambda. n не effectively final для захвата. B,C,E верны; A предсказывает выполнение; D ошибочно предполагает захват изменяемой локальной переменной по ссылке. Удаление инкремента делает захват допустимым, результат 3.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `n++` with `int m=n+1;` and retain the supplier call.
+
+**EN — Reason:** Compiles and prints 3. Reading n to initialize another variable does not assign to n; effective finality is determined statically.
+
+**RU — Предскажи:** Замени `n++` на `int m=n+1;`.
+
+**RU — Разбор:** Компилируется, вывод 3. Чтение n при инициализации m не является присваиванием n; effective finality определяется статически.
 
 **Verification expectation:** Compilation failure.
 
@@ -206,6 +326,16 @@ The captured variable n is an effectively final array reference; its element is 
 ### Пояснение (Русский)
 Захватывается effectively final ссылка n на массив; элемент изменяем. Первый get увеличивает 2 до 3, второй 3 до 4. B верно; A путает переназначение ссылки с изменением элемента; C предполагает отдельные снимки; D применяет postfix increment.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `++n[0]` with `n[0]++`.
+
+**EN — Reason:** Output 2:3. The captured reference stays effectively final; array elements can change. Post-increment returns the old value.
+
+**RU — Предскажи:** Замени `++n[0]` на `n[0]++`.
+
+**RU — Разбор:** Вывод 2:3. Захваченная ссылка effectively final, но элементы массива изменяемы. Постфиксный инкремент возвращает старое значение.
+
 **Verification expectation:** "3:4"; normal completion.
 
 ---
@@ -221,6 +351,16 @@ n is a static field, not a captured local variable. The lambda increments it fro
 
 ### Пояснение (Русский)
 n — static field, не захваченная локальная переменная. Lambda увеличивает его с 2 до 3 и возвращает новое значение; последующее чтение тоже 3. A использует postfix; B распространяет effective-final на поля; D предполагает несохранение изменения.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace static `n` with a local `int n=2` inside main.
+
+**EN — Reason:** Compilation fails: incrementing captured local n violates effective finality. Static fields are not subject to that local-capture rule.
+
+**RU — Предскажи:** Замени static `n` на локальное `int n=2` внутри main.
+
+**RU — Разбор:** Ошибка компиляции: инкремент захваченной локальной n нарушает effective finality. Static поля не подчиняются этому ограничению.
 
 **Verification expectation:** "3:3"; normal completion.
 
@@ -238,6 +378,16 @@ A lambda parameter may not redeclare a local variable with the same name in an e
 ### Пояснение (Русский)
 Lambda-параметр не может повторно объявить имя локальной переменной во внешней локальной области. Внешняя x в scope, поэтому параметр x недопустим. D верно; A предполагает разрешённое shadowing; B,C предсказывают runtime. Переименуйте параметр.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Rename the lambda parameter to `y` and print `f.apply(2)`.
+
+**EN — Reason:** Output 3. Lambda parameters cannot redeclare a local variable in the enclosing scope; renaming avoids the conflict.
+
+**RU — Предскажи:** Переименуй параметр lambda в `y`, напечатай `f.apply(2)`.
+
+**RU — Разбор:** Вывод 3. Lambda не может повторно объявить локальную переменную окружающей области; другое имя устраняет конфликт.
+
 **Verification expectation:** Compilation failure.
 
 ---
@@ -253,6 +403,16 @@ For null input, s!=null is false. && short-circuits, so s.length() is never invo
 
 ### Пояснение (Русский)
 При null условие s!=null ложно. && short-circuit, s.length() не вызывается; test=false. A игнорирует условие; B предполагает немедленное вычисление правой части; C отвергает допустимый Predicate.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Reverse the operands: `s.length()>0&&s!=null`.
+
+**EN — Reason:** A null input throws NPE before the null check. && evaluates left to right and skips the right operand only if the left is false.
+
+**RU — Предскажи:** Поменяй операнды: `s.length()>0&&s!=null`.
+
+**RU — Разбор:** При null возникает NPE до проверки. && вычисляется слева направо и пропускает правый операнд только при false слева.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -270,6 +430,16 @@ Predicate.and evaluates p first. With -2, p is false, so q is skipped and the co
 ### Пояснение (Русский)
 Predicate.and сначала вычисляет p. Для -2 p=false, q пропускается, общий результат false. B проверяет только чётность; C отвергает default method; D придумывает null. Это условное AND, не eager conjunction.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `p.and(q)` with `p.or(q)`.
+
+**EN — Reason:** true for -2: p is false, q is true. or short-circuits on true, and on false; evaluation order matters when predicates throw.
+
+**RU — Предскажи:** Замени `p.and(q)` на `p.or(q)`.
+
+**RU — Разбор:** true для -2: p=false, q=true. or останавливается при true, and — при false; порядок важен при исключениях.
+
 **Verification expectation:** "false"; normal completion.
 
 ---
@@ -285,6 +455,16 @@ f.andThen(g) applies f then g: (3+1)*2=8. f.compose(g) applies g then f: 3*2+1=7
 
 ### Пояснение (Русский)
 f.andThen(g) применяет f, затем g: (3+1)*2=8. f.compose(g) применяет g, затем f: 3*2+1=7. B верно; A дважды использует compose; C меняет порядок; D дважды использует andThen.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the input from 3 to 4 in both applications.
+
+**EN — Reason:** 10:9. andThen applies f then g; compose applies g then f. Order is observable for noncommuting functions.
+
+**RU — Предскажи:** Замени вход 3 на 4 в обоих вызовах.
+
+**RU — Разбор:** 10:9. andThen сначала f, затем g; compose — сначала g, затем f. Порядок важен для некоммутирующих функций.
 
 **Verification expectation:** "8:7"; normal completion.
 
@@ -302,6 +482,16 @@ Only f is abstract; default g and static h do not count toward the functional de
 ### Пояснение (Русский)
 Абстрактный только f; default g и static h не учитываются в functional descriptor. Lambda реализует f=1; g=2; F.h=3, сумма 6. A ошибочно считает default и static абстрактными; B предполагает отсутствие default; D игнорирует g и h.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `default int g(){return 2;}` with `int g();`.
+
+**EN — Reason:** Compilation fails: F now has two distinct abstract methods, so the annotation and lambda assignment are invalid.
+
+**RU — Предскажи:** Замени `default int g(){return 2;}` на `int g();`.
+
+**RU — Разбор:** Ошибка: F теперь имеет два различных абстрактных метода; аннотация и lambda недопустимы.
+
 **Verification expectation:** "6"; normal completion.
 
 ---
@@ -317,6 +507,16 @@ An abstract declaration matching a public instance method of Object, such as equ
 
 ### Пояснение (Русский)
 Абстрактное объявление, совпадающее с public instance method Object, например equals(Object), исключается из подсчёта functional interface. f остаётся единственным функциональным методом и возвращает 5. A придумывает ноль; B ошибочно требует вторую функциональную реализацию; D ошибочно считает equals вторым SAM.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `boolean equals(Object o)` with `boolean same(Object o)`.
+
+**EN — Reason:** Compilation fails: same is a new abstract method. A declaration matching a public Object method does not count toward the single abstract method requirement.
+
+**RU — Предскажи:** Замени `boolean equals(Object o)` на `boolean same(Object o)`.
+
+**RU — Разбор:** Ошибка: same — новый абстрактный метод. Объявление, совпадающее с public методом Object, не учитывается в требовании SAM.
 
 **Verification expectation:** "5"; normal completion.
 
@@ -334,6 +534,16 @@ The implicitly typed lambda is compatible with both unrelated functional interfa
 ### Пояснение (Русский)
 Неявно типизированная lambda совместима с обоими несвязанными интерфейсами; здесь ни одна перегрузка не более специфична. B/C предполагают приоритет возвращаемого типа без явного типа параметра; D переносит разрешение перегрузки в runtime. Явный cast к ToIntFunction<String> устраняет неоднозначность.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Cast the argument to `(ToIntFunction<String>)(s->s.length())`.
+
+**EN — Reason:** Compiles. The cast fixes the target interface before overload selection, and the primitive-returning overload is selected. No output because its body is empty.
+
+**RU — Предскажи:** Приведи аргумент к `(ToIntFunction<String>)(s->s.length())`.
+
+**RU — Разбор:** Компилируется: cast фиксирует целевой интерфейс, выбирается перегрузка с примитивным результатом. Вывода нет, тело пустое.
+
 **Verification expectation:** Compilation failure.
 
 ---
@@ -349,6 +559,16 @@ The receiver "abc" is already bound when the method reference is created. Suppli
 
 ### Пояснение (Русский)
 Receiver "abc" связывается при создании method reference. Supplier.get не требует аргумента, вызывает length этого receiver и возвращает 3. B считает отсутствие аргументов нулём; C требует лишний receiver-параметр; D придумывает null.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the receiver with `"abcd"`.
+
+**EN — Reason:** 4. A bound method reference captures the receiver when constructed; Supplier.get supplies no receiver argument.
+
+**RU — Предскажи:** Замени receiver на `"abcd"`.
+
+**RU — Разбор:** 4. Bound method reference захватывает receiver при создании; Supplier.get не получает receiver аргументом.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -366,6 +586,16 @@ A bound method reference evaluates its receiver at creation and throws NullPoint
 ### Пояснение (Русский)
 Bound method reference вычисляет receiver при создании и выбрасывает NullPointerException, если он null. Код компилируется, но print не достигается. A,C,D верны; B игнорирует ошибку создания; E ошибочно откладывает receiver. Lambda захватывает s и разыменовывает только при вызове.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use `Supplier<Integer> f=()->s.length();` and call `f.get()` after printing D.
+
+**EN — Reason:** D is printed, then NPE occurs. A bound method reference checks the receiver at creation; a lambda can defer dereference until invocation.
+
+**RU — Предскажи:** Используй `Supplier<Integer> f=()->s.length();`, вызови `f.get()` после печати D.
+
+**RU — Разбор:** Сначала D, затем NPE. Bound reference проверяет receiver при создании, lambda откладывает разыменование до вызова.
+
 **Verification expectation:** "" then NullPointerException.
 
 ---
@@ -381,6 +611,16 @@ Creating the lambda does not execute its body. Capturing the effectively final n
 
 ### Пояснение (Русский)
 Создание lambda не выполняет тело. Захват effectively final null-ссылки s допустим; f.get не вызывается. Печатается только D. A запрещает null capture; C применяет eager evaluation bound reference; вариант D с числом 0 придумывает результат length.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Call `f.get()` before printing D.
+
+**EN — Reason:** NPE occurs before D. Creating a lambda does not execute its body; invoking get does.
+
+**RU — Предскажи:** Вызови `f.get()` перед печатью D.
+
+**RU — Разбор:** NPE до D. Создание lambda не выполняет её тело; get запускает его.
 
 **Verification expectation:** "D"; normal completion.
 
@@ -398,6 +638,16 @@ An explicitly typed lambda has a primitive result expression, so the more-specif
 ### Пояснение (Русский)
 У явно типизированной lambda результат — primitive int, поэтому правило more specific выбирает int вместо Integer. A пропускает приоритет примитива, C переносит неоднозначность неявной lambda, D предполагает вызов обеих перегрузок.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Cast the argument to `Function<String,Integer>` while keeping explicit parameter syntax.
+
+**EN — Reason:** The F overload is selected and prints F. The int result of length is boxed for Function; explicit target controls selection.
+
+**RU — Предскажи:** Приведи аргумент к `Function<String,Integer>`, сохрани явный параметр.
+
+**RU — Разбор:** Выбирается F, вывод F. int результата length упаковывается в Integer; явный target определяет перегрузку.
+
 **Verification expectation:** "I"; normal completion.
 
 ---
@@ -413,6 +663,16 @@ In an unbound instance reference, the first BiFunction parameter supplies the St
 
 ### Пояснение (Русский)
 В unbound instance reference первый параметр BiFunction — receiver String, второй — аргумент concat. "a".concat("b") даёт ab. A меняет порядок; B ожидает static concat с двумя аргументами; C придумывает null receiver.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Swap the arguments in `f.apply("a","b")`.
+
+**EN — Reason:** ba. For an unbound instance method reference, the first functional argument is the receiver, the second is concat's argument.
+
+**RU — Предскажи:** Поменяй местами аргументы `f.apply("a","b")`.
+
+**RU — Разбор:** ba. Для unbound instance reference первый функциональный аргумент — receiver, второй — аргумент concat.
 
 **Verification expectation:** "ab"; normal completion.
 
@@ -430,6 +690,16 @@ ArrayList::new adapts to a no-arg Supplier. Every get invokes a constructor and 
 ### Пояснение (Русский)
 ArrayList::new адаптируется к Supplier без аргументов. Каждый get вызывает конструктор и создаёт отдельный ArrayList; == сравнивает ссылки, false. B предполагает singleton или сравнивает содержимое; C отвергает выбор конструктора по target; D придумывает null.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Add an element only to a after obtaining both lists, then print `b.size()`.
+
+**EN — Reason:** 0. Each constructor-reference invocation constructs a distinct list; no shared state is implied by using the same Supplier.
+
+**RU — Предскажи:** Добавь элемент только в a после создания двух списков, напечатай `b.size()`.
+
+**RU — Разбор:** 0. Каждый вызов ссылки на конструктор создаёт отдельный список; общий Supplier не означает общий объект.
+
 **Verification expectation:** "false"; normal completion.
 
 ---
@@ -445,6 +715,16 @@ int[]::new adapts to IntFunction<int[]> by accepting an int length. apply(4) cre
 
 ### Пояснение (Русский)
 int[]::new адаптируется к IntFunction<int[]> с int-длиной. apply(4) создаёт массив длины 4 с нулевыми элементами. A верно; B путает default элемента с длиной; C запрещает array constructor reference; D предполагает отрицательную длину.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Call `f.apply(-1)` instead of `f.apply(4)`.
+
+**EN — Reason:** NegativeArraySizeException at invocation. The reference is legal; runtime validates the array dimension when the constructor is invoked.
+
+**RU — Предскажи:** Вызови `f.apply(-1)` вместо `f.apply(4)`.
+
+**RU — Разбор:** NegativeArraySizeException при вызове. Ссылка допустима; размер массива проверяется при создании.
 
 **Verification expectation:** "4"; normal completion.
 
@@ -462,6 +742,16 @@ The target argument is Integer. String.valueOf(Object) is applicable by referenc
 ### Пояснение (Русский)
 Target-аргумент Integer. String.valueOf(Object) применим через reference widening до рассмотрения примитивных перегрузок с unboxing; для Integer получается текст 5. A придумывает cast; C предполагает неоднозначность; D придумывает null. Результат String, не int.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the target to `IntFunction<String>` and keep `f.apply(5)`.
+
+**EN — Reason:** Still prints 5. The primitive functional parameter allows the int overload of valueOf, avoiding an Integer input parameter.
+
+**RU — Предскажи:** Измени target на `IntFunction<String>`, оставь `f.apply(5)`.
+
+**RU — Разбор:** По-прежнему 5. Примитивный параметр позволяет выбрать int-перегрузку valueOf без Integer-параметра интерфейса.
+
 **Verification expectation:** "5"; normal completion.
 
 ---
@@ -477,6 +767,16 @@ System.out is the bound PrintStream receiver. Consumer<String> adapts to print(S
 
 ### Пояснение (Русский)
 System.out — связанный receiver PrintStream. Consumer<String> адаптируется к print(String); accept("A") вызывает его один раз. A отвергает совместимую перегрузку; B предполагает null receiver; D игнорирует print.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Invoke `c.accept("B")` after the existing call.
+
+**EN — Reason:** AB, without a newline. The bound reference adapts PrintStream.print(String) to Consumer<String>; accept returns void.
+
+**RU — Предскажи:** Вызови `c.accept("B")` после исходного вызова.
+
+**RU — Разбор:** AB без перевода строки. Bound reference адаптирует print(String) к Consumer<String>; accept возвращает void.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -494,6 +794,16 @@ Like a lambda, a method reference requires a target functional interface to dete
 ### Пояснение (Русский)
 Как lambda, method reference требует target functional interface для определения arity и adaptation. var его не даёт; D верно. A придумывает target type без target context; B,C предсказывают runtime для отклонённого исходника. Function<String,Integer> задаёт допустимый target.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace var with `ToIntFunction<String>` and print `f.applyAsInt("abc")`.
+
+**EN — Reason:** 3. The method reference needs a target type; its receiver becomes the function's input.
+
+**RU — Предскажи:** Замени var на `ToIntFunction<String>`, напечатай `f.applyAsInt("abc")`.
+
+**RU — Разбор:** 3. Method reference требует target type; receiver становится входом функции.
+
 **Verification expectation:** Compilation failure.
 
 ---
@@ -509,6 +819,16 @@ The unbound reference itself is created successfully. At apply(null), the first 
 
 ### Пояснение (Русский)
 Unbound reference создаётся успешно. При apply(null) первый аргумент становится receiver; вызов length на null выбрасывает NullPointerException до print. A предполагает пустую строку; B — null-результат; C отвергает статически допустимый аргумент.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace null with the empty string.
+
+**EN — Reason:** 0. The unbound reference dereferences the supplied receiver at invocation; null and the empty string are distinct values.
+
+**RU — Предскажи:** Замени null на пустую строку.
+
+**RU — Разбор:** 0. Unbound reference разыменовывает переданный receiver при вызове; null и пустая строка различны.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -526,6 +846,16 @@ The method parameter provides Predicate<String> as target; String::isEmpty becom
 ### Пояснение (Русский)
 Параметр метода задаёт target Predicate<String>; String::isEmpty проверяет переданный receiver. "x" непустая, false. B обращает предикат; C игнорирует target; D придумывает null.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change `f(String::isEmpty)` to `f(s->!s.isEmpty())`.
+
+**EN — Reason:** true for x. Both expressions target Predicate<String>; the negation changes only the boolean condition.
+
+**RU — Предскажи:** Замени `f(String::isEmpty)` на `f(s->!s.isEmpty())`.
+
+**RU — Разбор:** true для x. Обе формы имеют target Predicate<String>; отрицание меняет только логическое условие.
+
 **Verification expectation:** "false"; normal completion.
 
 ---
@@ -542,6 +872,16 @@ BiFunction supplies two Integer arguments. Math.max has primitive overloads; aft
 ### Пояснение (Русский)
 BiFunction задаёт два Integer. Math.max имеет примитивные перегрузки; после unboxing int,int — наиболее специфичная применимая. Возвращается int 5 с boxing. A придумывает cast; C выбирает меньшее; D предполагает неоднозначность вопреки most-specific.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use `Math::min` instead of `Math::max`.
+
+**EN — Reason:** 2. The BiFunction's target types guide overload selection; the int operation can unbox inputs and box the result.
+
+**RU — Предскажи:** Используй `Math::min` вместо `Math::max`.
+
+**RU — Разбор:** 2. Target BiFunction направляет выбор перегрузки; int-операция может распаковать аргументы и упаковать результат.
+
 **Verification expectation:** "5"; normal completion.
 
 ---
@@ -557,6 +897,16 @@ The bound receiver is a nonnull B object held through A. Static resolution finds
 
 ### Пояснение (Русский)
 Связанный receiver — ненулевой B через A. Статическое разрешение находит A.f; dynamic dispatch при get вызывает B.f, печатается B. A отвергает reference; B придумывает null; D считает объявленный тип определяющим реализацию.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `A a=new B()` with `A a=new A()`.
+
+**EN — Reason:** A. The bound receiver's runtime class determines virtual dispatch; declaring the reference as A alone does not disable overriding.
+
+**RU — Предскажи:** Замени `A a=new B()` на `A a=new A()`.
+
+**RU — Разбор:** A. Runtime-класс receiver определяет виртуальный вызов; тип ссылки A не отключает overriding.
 
 **Verification expectation:** "B"; normal completion.
 
@@ -600,6 +950,16 @@ filter removes 1, leaving 2,3; map doubles the survivors to 4,6. toList triggers
 ### Пояснение (Русский)
 filter удаляет 1, остаются 2,3; map удваивает их до 4,6. toList запускает обход и сохраняет encounter order. A игнорирует filter; B игнорирует map; C отвергает pipeline.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Swap the filter and map operations without changing their functions.
+
+**EN — Reason:** [2,4,6]. Mapping first doubles every input, then all values pass x>1. Moving an intermediate stage can change semantics.
+
+**RU — Предскажи:** Поменяй местами filter и map, не меняя функции.
+
+**RU — Разбор:** [2,4,6]. Сначала удваиваются все элементы, затем каждый проходит x>1. Перестановка этапов меняет семантику.
+
 **Verification expectation:** "[4, 6]"; normal completion.
 
 ---
@@ -615,6 +975,16 @@ map converts the strings to lengths [1,2,1]. distinct uses equality of those Int
 
 ### Пояснение (Русский)
 map преобразует строки в длины [1,2,1]. distinct использует равенство Integer и сохраняет первые вхождения в ordered stream, остаётся [1,2]. B игнорирует дедупликацию; C предполагает изменение порядка; D отвергает boxing.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Move distinct before map.
+
+**EN — Reason:** [1,2,1]. The strings a, bb, c are distinct; equal lengths arise only after mapping. Deduplicate in the domain where equality matters.
+
+**RU — Предскажи:** Перенеси distinct до map.
+
+**RU — Разбор:** [1,2,1]. Строки a, bb, c различны; одинаковые длины появляются только после map. Удаляй дубликаты в нужном домене.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -632,6 +1002,16 @@ sorted orders all elements naturally as [1,2,3]; limit(2) retains the first two,
 ### Пояснение (Русский)
 sorted сортирует все элементы естественно [1,2,3]; limit(2) оставляет первые два [1,2]. C применяет limit без сортировки; D ограничивает до сортировки; A отвергает промежуточные операции.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use `sorted(Comparator.reverseOrder())` before limit.
+
+**EN — Reason:** [3,2]. sorted is stateful; limit selects the first two elements in the resulting encounter order, not the original input order.
+
+**RU — Предскажи:** Используй `sorted(Comparator.reverseOrder())` до limit.
+
+**RU — Разбор:** [3,2]. sorted — stateful операция; limit берёт первые два элемента нового encounter order.
+
 **Verification expectation:** "[1, 2]"; normal completion.
 
 ---
@@ -647,6 +1027,16 @@ limit(2) first retains encounter-order values [3,1]; sorted orders only that tru
 
 ### Пояснение (Русский)
 limit(2) сначала оставляет [3,1] в encounter order; sorted сортирует только усечённую последовательность до [1,3]. C сортирует до limit; D игнорирует сортировку; A отвергает chaining. Порядок операций важен.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Move sorted before limit.
+
+**EN — Reason:** [1,2]. Original limit first retains 3 and 1; changing stage order makes the selection global across the finite source.
+
+**RU — Предскажи:** Перенеси sorted до limit.
+
+**RU — Разбор:** [1,2]. Исходный limit оставлял 3 и 1; после перестановки выбор производится по всему конечному источнику.
 
 **Verification expectation:** "[1, 3]"; normal completion.
 
@@ -664,6 +1054,16 @@ skip(2) discards 1 and 2, leaving [3,4]. limit(1) retains only 3. A skips an ext
 ### Пояснение (Русский)
 skip(2) отбрасывает 1 и 2, остаётся [3,4]. limit(1) оставляет 3. A пропускает лишний элемент; B игнорирует limit; D пропускает один вместо двух.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Swap skip(2) and limit(1).
+
+**EN — Reason:** []. limit retains only the first element, then skip removes it. Both operations refer to the stream at their own stage.
+
+**RU — Предскажи:** Поменяй местами skip(2) и limit(1).
+
+**RU — Разбор:** []. limit оставляет один элемент, skip его удаляет. Каждая операция работает с потоком своего этапа.
+
 **Verification expectation:** "[3]"; normal completion.
 
 ---
@@ -679,6 +1079,16 @@ Each input is mapped to a two-element stream, and flatMap concatenates these str
 
 ### Пояснение (Русский)
 Каждый элемент преобразуется в поток из двух элементов, flatMap объединяет потоки в encounter order: [1,-1,2,-2]. A группирует по знаку; B теряет отрицательные; C отвергает допустимый mapping в Stream<Integer>.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace flatMap with `map(x->List.of(x,-x))`.
+
+**EN — Reason:** [[1,-1],[2,-2]] conceptually (List.toString includes spaces). map emits one list per input; flatMap concatenates inner stream elements.
+
+**RU — Предскажи:** Замени flatMap на `map(x->List.of(x,-x))`.
+
+**RU — Разбор:** [[1, -1], [2, -2]]. map выдаёт один список на вход, flatMap объединяет элементы вложенных потоков.
 
 **Verification expectation:** "[1, -1, 2, -2]"; normal completion.
 
@@ -696,6 +1106,16 @@ The flatMap contract treats a null mapped stream as empty. Input 2 contributes n
 ### Пояснение (Русский)
 Контракт flatMap трактует null вместо mapped stream как пустой поток. 2 ничего не добавляет; 1 и 3 добавляют себя. A верно; B предполагает запрет null-результата mapper; C игнорирует условие; D ошибочно считает null stream потоком с элементом null.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the null branch with `Stream.of((Integer)null)`.
+
+**EN — Reason:** [1,null,3] (with spaces in Java output). A null mapped stream is treated as empty; a non-null stream containing null contributes that element.
+
+**RU — Предскажи:** Замени null-ветвь на `Stream.of((Integer)null)`.
+
+**RU — Разбор:** [1, null, 3]. null вместо вложенного stream означает пустой поток; настоящий stream с null выдаёт элемент null.
+
 **Verification expectation:** "[1, 3]"; normal completion.
 
 ---
@@ -711,6 +1131,16 @@ mapMulti permits zero or more output elements per input via the supplied Consume
 
 ### Пояснение (Русский)
 mapMulti позволяет выдавать ноль или больше элементов на вход через Consumer. Каждый вход выдаёт себя, только чётное 2 дополнительно выдаёт -2. A верно; B инвертирует все входы; C фильтрует нечётные; D игнорирует допустимый type argument и void-compatible block.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Remove `out.accept(x)` and retain the conditional emission.
+
+**EN — Reason:** [-2]. mapMulti emits zero or more elements per input. Only input 2 reaches the remaining accept call.
+
+**RU — Предскажи:** Убери `out.accept(x)`, оставь условную выдачу.
+
+**RU — Разбор:** [-2]. mapMulti выдаёт ноль или больше элементов на вход; только 2 достигает оставшегося accept.
 
 **Verification expectation:** "[1, 2, -2, 3]"; normal completion.
 
@@ -728,6 +1158,16 @@ The three-argument iterate tests the current value before including it. Seed 1 p
 ### Пояснение (Русский)
 Трёхаргументный iterate проверяет текущее значение до включения. Seed 1 проходит, 3 проходит, 5 нет. B верно; C включает не прошедшую границу; D пропускает seed и включает границу; A отвергает поддерживаемую перегрузку.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the iterate predicate to `n->n<=5`.
+
+**EN — Reason:** [1,3,5]. The three-argument iterate tests each candidate before emission, including the seed; it excludes the first failing candidate.
+
+**RU — Предскажи:** Измени predicate iterate на `n->n<=5`.
+
+**RU — Разбор:** [1, 3, 5]. Трёхаргументный iterate проверяет каждый кандидат до выдачи, включая seed; первый неподходящий исключается.
+
 **Verification expectation:** "[1, 3]"; normal completion.
 
 ---
@@ -743,6 +1183,16 @@ generate supplies an unbounded stream of 2 values, but limit(3) makes the reques
 
 ### Пояснение (Русский)
 generate создаёт неограниченный поток значений 2, но limit(3) делает результат конечным. toList собирает три двойки. A игнорирует short-circuiting limit; B отвергает Supplier; D предполагает единственный вызов supplier.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change limit(3) to limit(0).
+
+**EN — Reason:** []. No elements are required from the potentially infinite source. A bounded terminal result does not require producing the entire source.
+
+**RU — Предскажи:** Замени limit(3) на limit(0).
+
+**RU — Разбор:** []. Из потенциально бесконечного источника не требуется элементов. Ограниченный результат не требует генерации всего источника.
 
 **Verification expectation:** "[2, 2, 2]"; normal completion.
 
@@ -786,6 +1236,16 @@ dropWhile discards only the longest matching prefix [1,2], then retains everythi
 ### Пояснение (Русский)
 dropWhile отбрасывает только самый длинный подходящий префикс [1,2], затем сохраняет всё начиная с первого нарушения 3. Вывод [3,1]. A трактует как filter(x>=3); B описывает отброшенный префикс; C отвергает метод.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace dropWhile with `filter(x->x>=3)`.
+
+**EN — Reason:** [3]. dropWhile removes only the initial matching prefix on ordered input, so the later 1 survives in the original.
+
+**RU — Предскажи:** Замени dropWhile на `filter(x->x>=3)`.
+
+**RU — Разбор:** [3]. dropWhile удаляет только начальный подходящий префикс ordered input; поэтому последний 1 сохранялся в оригинале.
+
 **Verification expectation:** "[3, 1]"; normal completion.
 
 ---
@@ -801,6 +1261,16 @@ allMatch on an empty stream returns true by vacuous truth, regardless of the pre
 
 ### Пояснение (Русский)
 allMatch пустого stream возвращает true по принципу vacuous truth независимо от тела predicate; вычислять predicate не требуется. B предполагает вызов predicate; C путает matching с извлечением отсутствующего значения; D игнорирует отсутствие необходимости вычисления для пустого входа.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the empty stream with `Stream.of(1)`.
+
+**EN — Reason:** false. allMatch is universal: empty input is vacuously true, but one failing element suffices for false.
+
+**RU — Предскажи:** Замени пустой поток на `Stream.of(1)`.
+
+**RU — Разбор:** false. allMatch — универсальный квантор: пустой поток даёт true, но одного неподходящего элемента достаточно для false.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -818,6 +1288,16 @@ anyMatch asks whether at least one element satisfies the predicate. There is no 
 ### Пояснение (Русский)
 anyMatch проверяет существование хотя бы одного подходящего элемента. Элементов нет, значит false; predicate с true не меняет этого. A отвергает код; C путает результат predicate с existential match; D предполагает исключение при пустом потоке.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the empty stream with `Stream.of(1)`.
+
+**EN — Reason:** true. anyMatch is existential; no witness exists in empty input, while 1 satisfies the always-true predicate.
+
+**RU — Предскажи:** Замени пустой поток на `Stream.of(1)`.
+
+**RU — Разбор:** true. anyMatch — квантор существования; в пустом потоке нет свидетеля, а 1 подходит всегда истинному предикату.
+
 **Verification expectation:** "false"; normal completion.
 
 ---
@@ -833,6 +1313,16 @@ noneMatch asks whether no element satisfies the predicate. Empty input contains 
 
 ### Пояснение (Русский)
 noneMatch проверяет отсутствие подходящих элементов. Пустой вход не содержит совпадений, true, predicate не вычисляется. A предполагает извлечение из пустого Optional; B отвергает код; D трактует noneMatch как anyMatch.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the empty stream with `Stream.of(1)`.
+
+**EN — Reason:** false. noneMatch means no element satisfies the predicate, equivalent to negating anyMatch for the same pure predicate.
+
+**RU — Предскажи:** Замени пустой поток на `Stream.of(1)`.
+
+**RU — Разбор:** false. noneMatch означает отсутствие подходящих элементов, эквивалентно отрицанию anyMatch для того же чистого предиката.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -980,6 +1470,16 @@ Unlike List.of or Collectors.toUnmodifiableList, Stream.toList can retain null e
 ### Пояснение (Русский)
 В отличие от List.of или Collectors.toUnmodifiableList, Stream.toList может сохранять null. Ordered input даёт a, затем null; сравнение индекса 1 истинно. A переносит запрет null; B отвергает типизацию; D предполагает удаление null.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use `filter(Objects::nonNull)` before toList and print size.
+
+**EN — Reason:** 1. Stream.toList retains null elements; a filter deliberately removes them. This is distinct from Collectors.toUnmodifiableList, which rejects null.
+
+**RU — Предскажи:** Добавь `filter(Objects::nonNull)` до toList, напечатай размер.
+
+**RU — Разбор:** 1. Stream.toList сохраняет null; filter явно удаляет их. Collectors.toUnmodifiableList, напротив, запрещает null.
+
 **Verification expectation:** "true"; normal completion.
 
 ---
@@ -996,6 +1496,16 @@ The cast selects the single-element Stream.of overload with a null String. findF
 ### Пояснение (Русский)
 Cast выбирает одноэлементный Stream.of с null String. findFirst не может представить выбранный null как присутствующий Optional и выбрасывает NullPointerException. A описывает get пустого Optional; B считает null отсутствием; C отвергает допустимый cast и вызов.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Filter with Objects::nonNull before findFirst and print isEmpty().
+
+**EN — Reason:** true. findFirst uses Optional and cannot represent a selected null; removing null yields an empty stream and Optional.empty().
+
+**RU — Предскажи:** Добавь filter(Objects::nonNull) до findFirst, напечатай isEmpty().
+
+**RU — Разбор:** true. findFirst использует Optional, который не представляет выбранный null; после фильтрации получается Optional.empty().
+
 **Verification expectation:** "" then NullPointerException.
 
 ---
@@ -1011,6 +1521,16 @@ concat emits every element of the first stream followed by every element of the 
 
 ### Пояснение (Русский)
 concat выдаёт все элементы первого потока, затем второго. Ordered sources дают [1,2,3]. B меняет источники местами; C перемешивает их; D отвергает совместимые типы.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Reverse the order of the two arguments to concat.
+
+**EN — Reason:** [3,1,2]. Ordered concatenation emits all elements of the first stream before the second; it does not merge by sorting.
+
+**RU — Предскажи:** Поменяй местами аргументы concat.
+
+**RU — Разбор:** [3, 1, 2]. Ordered concat выдаёт все элементы первого потока до второго, а не сортирует их.
 
 **Verification expectation:** "[1, 2, 3]"; normal completion.
 
@@ -1300,6 +1820,16 @@ toUnmodifiableList explicitly disallows null elements. The input includes null, 
 ### Пояснение (Русский)
 toUnmodifiableList явно запрещает null. Вход содержит null, сбор выбрасывает NullPointerException. A верно; B переносит поведение Stream.toList с null; C называет другое исключение; D отвергает допустимую типизацию.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Filter null elements before collecting and print the resulting list.
+
+**EN — Reason:** [a]. The unmodifiable collector rejects null input elements; filtering makes the collection valid, but does not make the result mutable.
+
+**RU — Предскажи:** Удали null фильтром до collect и напечатай список.
+
+**RU — Разбор:** [a]. Unmodifiable collector запрещает null; фильтрация делает сбор допустимым, но не делает список изменяемым.
+
 **Verification expectation:** "" then NullPointerException.
 
 ---
@@ -1368,6 +1898,16 @@ Both keys equal 1, but this overload supplies a merge function. In the shown seq
 ### Пояснение (Русский)
 Оба ключа равны 1, но эта перегрузка задаёт merge function. В показанном последовательном ordered сборе существующее a и входное b объединяются в ab. C верно; A и D предполагают first/last wins; B игнорирует merge overload.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `(a,b)->a+b` with `(a,b)->b`.
+
+**EN — Reason:** b. The merge policy decides how colliding values are combined. Last-value selection is associative but not commutative; order matters.
+
+**RU — Предскажи:** Замени `(a,b)->a+b` на `(a,b)->b`.
+
+**RU — Разбор:** b. Merge определяет обработку коллизий. Выбор последнего значения ассоциативен, но не коммутативен; порядок важен.
+
 **Verification expectation:** "ab"; normal completion.
 
 ---
@@ -1383,6 +1923,16 @@ Keys are the original strings b and a; values are lengths 1. The four-argument t
 
 ### Пояснение (Русский)
 Ключи — исходные b и a, значения — длины 1. Четырёхаргументный toMap использует LinkedHashMap, сохраняющий порядок вставки при данном последовательном сборе. D [b,a] верно; A предполагает сортировку; B перечисляет значения вместо ключей; C отвергает фабрику map.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace LinkedHashMap::new with TreeMap::new.
+
+**EN — Reason:** [a,b] (Java prints [a, b]). The map supplier controls iteration order: natural key ordering in TreeMap replaces insertion order.
+
+**RU — Предскажи:** Замени LinkedHashMap::new на TreeMap::new.
+
+**RU — Разбор:** [a, b]. Supplier определяет порядок обхода map: естественная сортировка ключей TreeMap заменяет порядок вставки.
 
 **Verification expectation:** "[b, a]"; normal completion.
 
@@ -1400,6 +1950,16 @@ groupingBy classifies by String.length. Key 1 groups a and c in their encounter 
 ### Пояснение (Русский)
 groupingBy классифицирует по String.length. Ключ 1 объединяет a и c в encounter order; bb относится к ключу 2. A верно; B обращает группу; C игнорирует классификацию; D отвергает classifier.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `m.get(1)` with `m.get(3)`.
+
+**EN — Reason:** null. No length-3 element was observed, so groupingBy has no such key. Use getOrDefault for an explicit empty fallback.
+
+**RU — Предскажи:** Замени `m.get(1)` на `m.get(3)`.
+
+**RU — Разбор:** null. Элементов длины 3 не было, поэтому ключ отсутствует. Для явного пустого результата используй getOrDefault.
+
 **Verification expectation:** "[a, c]"; normal completion.
 
 ---
@@ -1416,6 +1976,16 @@ groupingBy classifies a,c under length 1 and bb under length 2. counting produce
 ### Пояснение (Русский)
 groupingBy относит a,c к длине 1, bb к длине 2. counting даёт Long 2 для ключа 1, не список. B считает один элемент; C игнорирует downstream collector; D отвергает вывод типов.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace counting() with summingInt(String::length) and print m.get(2).
+
+**EN — Reason:** 2. Downstream counting counts elements (Long); summingInt sums mapped values (Integer). The group of length 2 contains bb.
+
+**RU — Предскажи:** Замени counting() на summingInt(String::length), напечатай m.get(2).
+
+**RU — Разбор:** 2. Counting считает элементы (Long), summingInt суммирует значения (Integer). Группа длины 2 содержит bb.
+
 **Verification expectation:** "2"; normal completion.
 
 ---
@@ -1431,6 +2001,16 @@ For key 1, mapping converts a,c to A,C before joining concatenates them without 
 
 ### Пояснение (Русский)
 Для ключа 1 mapping превращает a,c в A,C, joining соединяет без delimiter. B AC верно; C пропускает mapping; D придумывает запятую; A отвергает вложенный collector.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace joining() with joining("-").
+
+**EN — Reason:** A-C. mapping transforms each group member before the downstream collector; the classifier still receives original strings.
+
+**RU — Предскажи:** Замени joining() на joining("-").
+
+**RU — Разбор:** A-C. mapping преобразует каждый элемент группы до downstream collector; классификатор по-прежнему получает исходные строки.
 
 **Verification expectation:** "AC"; normal completion.
 
@@ -1474,6 +2054,16 @@ groupingBy creates groups for encountered classifier results only. All inputs cl
 ### Пояснение (Русский)
 groupingBy создаёт группы только для встреченных результатов classifier. Все входы дают false, ключа true нет. D false верно; A переносит partitioningBy; B ошибочно переносит двухключевой контракт partitioning; C запрещает Boolean-ключи.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace groupingBy with partitioningBy.
+
+**EN — Reason:** true. partitioningBy always has both Boolean keys, even when one partition is empty; groupingBy only has observed keys.
+
+**RU — Предскажи:** Замени groupingBy на partitioningBy.
+
+**RU — Разбор:** true. partitioningBy всегда содержит оба Boolean-ключа, даже при пустой части; groupingBy содержит только наблюдавшиеся ключи.
+
 **Verification expectation:** "false"; normal completion.
 
 ---
@@ -1515,6 +2105,16 @@ Here filter is upstream and removes all elements before classification. grouping
 
 ### Пояснение (Русский)
 Здесь filter находится upstream и удаляет всё до классификации. groupingBy не встречает ключей, группа не создаётся, containsKey(0)=false. B применяет downstream filtering; C придумывает null dereference; D отвергает вывод типов.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Remove the upstream filter and use downstream filtering with the same predicate and toList().
+
+**EN — Reason:** containsKey(0) becomes true, with an empty list value. Group existence follows the classifier, not downstream acceptance.
+
+**RU — Предскажи:** Убери upstream filter, используй downstream filtering с тем же предикатом и toList().
+
+**RU — Разбор:** containsKey(0) становится true, значение — пустой список. Существование группы определяется классификатором, не downstream фильтром.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1610,6 +2210,16 @@ The supplier creates a StringBuilder; accumulator append adds a then b. The comb
 ### Пояснение (Русский)
 Supplier создаёт StringBuilder; accumulator append добавляет a, затем b. Combiner при необходимости добавляет содержимое builder в другой; void-target references могут отбросить результат append. D ab верно; A обращает encounter order; B отвергает adaptation; C придумывает cast.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the accumulator to `(b,s)->b.append(s.toUpperCase())`.
+
+**EN — Reason:** AB. The mutable reduction creates a fresh builder, appends each mapped contribution, and combines partial builders by concatenation.
+
+**RU — Предскажи:** Замени accumulator на `(b,s)->b.append(s.toUpperCase())`.
+
+**RU — Разбор:** AB. Mutable reduction создаёт новый builder, добавляет преобразованный вклад и объединяет частичные builder конкатенацией.
+
 **Verification expectation:** "ab"; normal completion.
 
 ---
@@ -1625,6 +2235,16 @@ ofNullable(null) creates an empty Optional, so isEmpty is true. B assumes null c
 
 ### Пояснение (Русский)
 ofNullable(null) создаёт пустой Optional, isEmpty=true. B предполагает присутствующий null; C применяет запрет null из Optional.of; D отвергает generic inference.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace null with the empty string.
+
+**EN — Reason:** false. Optional.ofNullable("") is present; empty content is not the same as absent reference.
+
+**RU — Предскажи:** Замени null на пустую строку.
+
+**RU — Разбор:** false. Optional.ofNullable("") содержит значение; пустое содержимое не равно отсутствующей ссылке.
 
 **Verification expectation:** "true"; normal completion.
 
@@ -1642,6 +2262,16 @@ Optional.of requires a nonnull value and throws NullPointerException for null du
 ### Пояснение (Русский)
 Optional.of требует ненулевое значение и выбрасывает NullPointerException при вызове фабрики с null. A путает проверку с компиляцией; C применяет ofNullable; D придумывает Optional с присутствующим null.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use Optional.ofNullable(null) and print isPresent().
+
+**EN — Reason:** false. of rejects null, while ofNullable maps null to absence. Neither creates a present Optional containing null.
+
+**RU — Предскажи:** Используй Optional.ofNullable(null), напечатай isPresent().
+
+**RU — Разбор:** false. of запрещает null, ofNullable превращает null в отсутствие. Ни один не создаёт present Optional с null.
+
 **Verification expectation:** "" then NullPointerException.
 
 ---
@@ -1657,6 +2287,16 @@ get on an empty Optional throws NoSuchElementException; there is no present valu
 
 ### Пояснение (Русский)
 get пустого Optional выбрасывает NoSuchElementException; присутствующего значения нет. A отвергает вызов; C предполагает null-маркер; D путает пустой Optional с null-ссылкой.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace get() with orElse("fallback") and print the value.
+
+**EN — Reason:** fallback. get requires presence and throws on absence; orElse supplies an already evaluated fallback value.
+
+**RU — Предскажи:** Замени get() на orElse("fallback"), напечатай значение.
+
+**RU — Разбор:** fallback. get требует присутствия значения и бросает исключение при отсутствии; orElse предоставляет уже вычисленную замену.
 
 **Verification expectation:** "" then NoSuchElementException.
 
@@ -1674,6 +2314,16 @@ Ordinary method arguments are evaluated before invocation. fallback prints F and
 ### Пояснение (Русский)
 Обычные аргументы метода вычисляются до вызова. fallback печатает F и возвращает B, но orElse возвращает присутствующее A, затем print печатает A. A,C,E верны; B предполагает ленивое вычисление аргумента; D придумывает мутацию Optional. orElseGet не вызывает supplier при присутствующем значении.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace Optional.of("A") with Optional.<String>empty().
+
+**EN — Reason:** FB. fallback executes eagerly and returns B, which becomes the selected result because the Optional is empty.
+
+**RU — Предскажи:** Замени Optional.of("A") на Optional.<String>empty().
+
+**RU — Разбор:** FB. fallback вычисляется сразу, возвращает B; поскольку Optional пуст, выбирается B.
+
 **Verification expectation:** "FA"; normal completion.
 
 ---
@@ -1689,6 +2339,16 @@ orElseGet accepts a supplier; the supplier body runs only if the Optional is emp
 
 ### Пояснение (Русский)
 orElseGet принимает supplier, тело вызывается только для пустого Optional. A присутствует, fallback не вызывается, печатается A. Вариант A применяет eager orElse; B теряет присутствующее значение; C отвергает method reference.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace Optional.of("A") with Optional.<String>empty().
+
+**EN — Reason:** FB. orElseGet invokes the supplier only when absent; here the fallback's printing becomes observable.
+
+**RU — Предскажи:** Замени Optional.of("A") на Optional.<String>empty().
+
+**RU — Разбор:** FB. orElseGet вызывает supplier только при отсутствии значения; теперь печать fallback наблюдаема.
 
 **Verification expectation:** "A"; normal completion.
 
@@ -1706,6 +2366,16 @@ map invokes the mapper for present a, then treats a null mapped value as empty (
 ### Пояснение (Русский)
 map вызывает mapper для присутствующего a, затем трактует null-результат как пустой (ofNullable). isEmpty=true. B предполагает присутствующий null; C применяет запрет null-результата flatMap; D отвергает mapper.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the mapper with `String::toUpperCase`.
+
+**EN — Reason:** isEmpty() is false; the mapped value is A. Optional.map wraps a non-null result and turns a null result into empty.
+
+**RU — Предскажи:** Замени mapper на `String::toUpperCase`.
+
+**RU — Разбор:** isEmpty() — false, значение A. Optional.map оборачивает ненулевой результат, null превращает в empty.
+
 **Verification expectation:** "true"; normal completion.
 
 ---
@@ -1721,6 +2391,16 @@ Optional.flatMap expects the mapper to return a nonnull Optional, unlike map whi
 
 ### Пояснение (Русский)
 Optional.flatMap требует от mapper ненулевой Optional, в отличие от map с допустимым null-результатом. Возврат null выбрасывает NullPointerException. B применяет map; C предполагает извлечение; D ошибочно переносит null-wrapping из map.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `s->null` with `s->Optional.<String>empty()` and print isEmpty().
+
+**EN — Reason:** true. flatMap requires a non-null Optional result, but an empty Optional is valid and is not nested inside another Optional.
+
+**RU — Предскажи:** Замени `s->null` на `s->Optional.<String>empty()`, напечатай isEmpty().
+
+**RU — Разбор:** true. flatMap требует ненулевой Optional, но empty допустим и не вкладывается в другой Optional.
 
 **Verification expectation:** "" then NullPointerException.
 
@@ -1738,6 +2418,16 @@ Optional.flatMap требует от mapper ненулевой Optional, в от
 ### Пояснение (Русский)
 3 не удовлетворяет x>4, filter возвращает empty. orElse предоставляет 9. B верно; A предполагает извлечение через get; C игнорирует filter; D придумывает числовой default.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the filter predicate to `x->x>=3`.
+
+**EN — Reason:** 3. A matching present value is retained; orElse chooses the fallback only if the resulting Optional is empty.
+
+**RU — Предскажи:** Замени filter на `x->x>=3`.
+
+**RU — Разбор:** 3. Подходящее значение сохраняется; orElse выбирает замену только при пустом результате.
+
 **Verification expectation:** "9"; normal completion.
 
 ---
@@ -1753,6 +2443,16 @@ Optional.stream returns one element for present values and zero for empty. flatM
 
 ### Пояснение (Русский)
 Optional.stream даёт один элемент при наличии и ноль для empty. flatMap объединяет [1],[],[2] в [1,2]. A заменяет empty на null; B отвергает reference; D сохраняет оболочки Optional вместо flattening.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace flatMap(Optional::stream) with map(Optional::isPresent).
+
+**EN — Reason:** [true,false,true]. map preserves one result per input; flatMap with Optional.stream emits zero or one value per Optional.
+
+**RU — Предскажи:** Замени flatMap(Optional::stream) на map(Optional::isPresent).
+
+**RU — Разбор:** [true, false, true]. map сохраняет один результат на вход; flatMap с Optional.stream выдаёт ноль или одно значение.
 
 **Verification expectation:** "[1, 2]"; normal completion.
 
@@ -1770,6 +2470,16 @@ range(1,4) excludes its upper endpoint: 1+2+3=6. rangeClosed includes it: 1+2+3+
 ### Пояснение (Русский)
 range(1,4) исключает верхнюю границу: 1+2+3=6. rangeClosed включает её: 1+2+3+4=10. D верно; A считает оба закрытыми; B — полуоткрытыми; C отвергает вызовы.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change both upper bounds from 4 to 1.
+
+**EN — Reason:** 0:1. range excludes its upper endpoint and becomes empty; rangeClosed includes both endpoints. Sum of an empty IntStream is zero.
+
+**RU — Предскажи:** Измени обе верхние границы с 4 на 1.
+
+**RU — Разбор:** 0:1. range исключает верхнюю границу и пуст; rangeClosed включает обе. Сумма пустого IntStream равна нулю.
+
 **Verification expectation:** "6:10"; normal completion.
 
 ---
@@ -1785,6 +2495,16 @@ average returns OptionalDouble because an empty stream has no average. isPresent
 
 ### Пояснение (Русский)
 average возвращает OptionalDouble, поскольку у пустого stream нет среднего. isPresent=false, не арифметическое деление на ноль. A предполагает присутствующее нулевое среднее; B придумывает деление; C отвергает метод.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use IntStream.of(2,4).average().orElse(-1).
+
+**EN — Reason:** 3.0. average returns OptionalDouble rather than zero for empty input; the caller chooses the absence policy.
+
+**RU — Предскажи:** Используй IntStream.of(2,4).average().orElse(-1).
+
+**RU — Разбор:** 3.0. average возвращает OptionalDouble, а не ноль при пустом вводе; вызывающий код задаёт политику отсутствия.
 
 **Verification expectation:** "false"; normal completion.
 
@@ -1802,6 +2522,16 @@ boxed converts each primitive int to Integer in a Stream<Integer>. toList yields
 ### Пояснение (Русский)
 boxed превращает каждый int в Integer в Stream<Integer>. toList даёт [1,2,3]. B использует Double вместо Integer; C запрещает boxing primitive stream; D придумывает cast.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace boxed().toList() with toArray() and print Arrays.toString of the result.
+
+**EN — Reason:** [1,2,3] with spaces. toArray returns int[], whereas boxed converts each primitive to Integer and toList creates a reference list.
+
+**RU — Предскажи:** Замени boxed().toList() на toArray(), напечатай Arrays.toString результата.
+
+**RU — Разбор:** [1, 2, 3]. toArray возвращает int[], boxed преобразует примитивы в Integer, toList создаёт список ссылок.
+
 **Verification expectation:** "[1, 2, 3]"; normal completion.
 
 ---
@@ -1817,6 +2547,16 @@ mapToInt applies String.length to ab and c, giving primitive ints 2 and 1. sum r
 
 ### Пояснение (Русский)
 mapToInt применяет String.length к ab и c, получаются int 2 и 1. sum возвращает 3. A отвергает adaptation reference; C считает элементы; D предполагает конкатенацию строк.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace mapToInt(String::length).sum() with map(String::length).reduce(0,Integer::sum).
+
+**EN — Reason:** 3. Both compute the sum; the second operates on boxed Integer values. The primitive stream avoids that reference representation.
+
+**RU — Предскажи:** Замени mapToInt(String::length).sum() на map(String::length).reduce(0,Integer::sum).
+
+**RU — Разбор:** 3. Оба вычисляют сумму; второй работает с Integer. Примитивный поток избегает ссылочного представления.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1834,6 +2574,16 @@ IntStream.sum returns int and is equivalent to addition reduction with zero iden
 ### Пояснение (Русский)
 IntStream.sum возвращает int и эквивалентен редукции сложением с identity 0. MAX_VALUE+1 переполняется до MIN_VALUE по int-арифметике Java. C верно; A применяет Math.addExact; B предполагает статическую проверку переполнения; D требует более широкий тип.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace sum() with asLongStream().sum().
+
+**EN — Reason:** 2147483648. Widen before adding to avoid int overflow. Casting the already overflowed int sum to long does not restore the lost mathematical value.
+
+**RU — Предскажи:** Замени sum() на asLongStream().sum().
+
+**RU — Разбор:** 2147483648. Расширяй тип до сложения, чтобы избежать int overflow. Cast уже переполненной суммы к long не восстановит значение.
+
 **Verification expectation:** "-2147483648"; normal completion.
 
 ---
@@ -1849,6 +2599,16 @@ asLongStream widens each int to long before addition. 2147483647L+1L=2147483648L
 
 ### Пояснение (Русский)
 asLongStream расширяет каждый int до long до сложения. 2147483647L+1L=2147483648L, помещается в long. C верно; D сначала переполняет int; A предполагает checked arithmetic; B отвергает преобразование.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Move the widening after the sum, using `(long) IntStream.of(Integer.MAX_VALUE,1).sum()`.
+
+**EN — Reason:** -2147483648 as long. The int addition overflows first, and widening preserves that negative value. Representation must be widened before reduction.
+
+**RU — Предскажи:** Перенеси расширение после суммы: `(long) IntStream.of(Integer.MAX_VALUE,1).sum()`.
+
+**RU — Разбор:** -2147483648 типа long. Сначала происходит int overflow, затем расширяется уже отрицательное значение. Тип нужно расширять до reduce.
 
 **Verification expectation:** "2147483648"; normal completion.
 
