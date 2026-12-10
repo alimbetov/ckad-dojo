@@ -104,7 +104,10 @@ class Academy:
                 body+='<p>Correct / Верно: '+escape(", ".join(q["options"]["en"][k] for k in q["correct"]))+'</p>'
                 for lang in ("en","ru"):
                     e=q["explanation"][lang]
-                    body+='<p>'+escape(e["rule"])+'</p><ol>'
+                    body+='<p>'+escape(e["rule"])+'</p>'
+                    for field in ("reasoning","example"):
+                        if e.get(field):body+='<p>'+escape(e[field])+'</p>'
+                    body+='<ol>'
                     for opt in e["options"]:body+='<li>'+escape(opt)+'</li>'
                     body+='</ol><p>'+escape(e["transfer"])+'</p>'
                 body+='<p>'+escape(q["reference"])+'</p>'

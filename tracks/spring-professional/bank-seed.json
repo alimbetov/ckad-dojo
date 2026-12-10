@@ -308,6 +308,246 @@
       "reference": "https://docs.spring.io/spring-boot/docs/2.7.18/reference/html/features.html#features.developing-auto-configuration.conditions.bean-conditions",
       "status": "DRAFT",
       "difficulty": "L2"
+    },
+    {
+      "id": "SPR-S01-002",
+      "module": "S01",
+      "topic": "Primary and collection injection",
+      "prompt": {
+        "en": "Two beans of type PaymentGateway are registered; stripe is @Primary and paypal is not. A constructor requests List<PaymentGateway>. No qualifiers or candidate exclusions apply. What is injected?",
+        "ru": "Зарегистрированы два bean типа PaymentGateway: stripe помечен @Primary, paypal — нет. Конструктор запрашивает List<PaymentGateway>. Qualifier и исключения кандидатов отсутствуют. Что будет внедрено?"
+      },
+      "options": {
+        "en": [
+          "Only stripe",
+          "Both stripe and paypal",
+          "Only paypal",
+          "NoUniqueBeanDefinitionException"
+        ],
+        "ru": [
+          "Только stripe",
+          "Оба: stripe и paypal",
+          "Только paypal",
+          "NoUniqueBeanDefinitionException"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Primary expresses preference when resolving a single dependency, not a filter on collection membership.",
+          "reasoning": "Spring finds type-compatible autowire candidates. For an aggregate dependency it collects the eligible beans; selecting a single primary candidate is unnecessary.",
+          "example": "A single PaymentGateway parameter normally resolves to stripe under the same assumptions.",
+          "options": [
+            "Confuses scalar resolution with aggregate resolution.",
+            "Correct: both eligible beans are collected.",
+            "A non-primary bean is not preferred over a primary bean for scalar injection.",
+            "Ambiguity here is resolved by collecting candidates, not by choosing one."
+          ],
+          "transfer": "Change the constructor to PaymentGateway gateway. Which bean is selected, and why? stripe: it is the sole primary among eligible candidates."
+        },
+        "ru": {
+          "rule": "Primary задаёт предпочтение при разрешении одиночной зависимости, а не фильтр состава коллекции.",
+          "reasoning": "Spring находит совместимых по типу кандидатов. Для агрегатной зависимости собираются подходящие bean; выбирать одного primary-кандидата не требуется.",
+          "example": "Одиночный параметр PaymentGateway при тех же условиях обычно получит stripe.",
+          "options": [
+            "Путает разрешение одиночной и агрегатной зависимости.",
+            "Верно: собираются оба подходящих bean.",
+            "Для одиночной зависимости non-primary bean не имеет преимущества перед primary.",
+            "Здесь не нужно выбирать один bean, поэтому неоднозначность не вызывает это исключение."
+          ],
+          "transfer": "Замените параметр на PaymentGateway gateway. Какой bean выбирается и почему? stripe: он единственный primary среди подходящих кандидатов."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-autowired-annotation-primary",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B02-C021"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-003",
+      "module": "S01",
+      "topic": "Bean definition versus instance",
+      "prompt": {
+        "en": "A BeanFactoryPostProcessor changes a bean definition's property metadata before an ordinary non-lazy singleton is created. What does it directly modify?",
+        "ru": "BeanFactoryPostProcessor изменяет метаданные свойства bean до создания обычного non-lazy singleton. Что непосредственно изменяется?"
+      },
+      "options": {
+        "en": [
+          "The already-created business object",
+          "The JVM class bytecode",
+          "The recipe used to create/configure the bean",
+          "Every object of that Java class"
+        ],
+        "ru": [
+          "Уже созданный бизнес-объект",
+          "Байткод класса JVM",
+          "Рецепт создания и настройки bean",
+          "Все объекты этого Java-класса"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A BeanDefinition describes container-managed creation; a BeanFactoryPostProcessor operates on factory configuration metadata before ordinary bean instantiation.",
+          "reasoning": "Registration and metadata modification precede ordinary singleton creation. Spring subsequently creates and configures the bean using the modified definition.",
+          "example": "A post-processor can set a property's metadata value before the container populates it during creation.",
+          "options": [
+            "The ordinary instance does not yet exist in this scenario.",
+            "Changing definition metadata is not bytecode instrumentation.",
+            "Correct: the definition is the construction recipe.",
+            "Objects created independently with new are outside this metadata pipeline."
+          ],
+          "transfer": "Which extension point inspects or wraps a created bean instance? BeanPostProcessor, not BeanFactoryPostProcessor."
+        },
+        "ru": {
+          "rule": "BeanDefinition описывает управляемое контейнером создание; BeanFactoryPostProcessor работает с метаданными фабрики до создания обычных bean.",
+          "reasoning": "Регистрация и изменение метаданных предшествуют созданию обычного singleton. Затем Spring создаёт и настраивает bean по изменённому определению.",
+          "example": "Post-processor может задать значение свойства в метаданных до заполнения свойства контейнером при создании.",
+          "options": [
+            "Обычный экземпляр в этом сценарии ещё не существует.",
+            "Изменение метаданных не является инструментированием байткода.",
+            "Верно: определение является рецептом создания.",
+            "Объекты, созданные самостоятельно через new, вне этого процесса."
+          ],
+          "transfer": "Какое расширение анализирует или оборачивает созданный экземпляр? BeanPostProcessor, а не BeanFactoryPostProcessor."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-factory-extension-factory-postprocessors",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B01-C004"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-004",
+      "module": "S01",
+      "topic": "Singleton scope and concurrency",
+      "prompt": {
+        "en": "A singleton Spring service has a mutable int counter and increments it with counter++ in a method called concurrently by HTTP requests. Which claim is correct?",
+        "ru": "Singleton-сервис Spring содержит изменяемый int counter и выполняет counter++ в методе, вызываемом конкурентными HTTP-запросами. Какое утверждение верно?"
+      },
+      "options": {
+        "en": [
+          "Spring serializes all singleton method calls",
+          "Singleton scope makes counter++ atomic",
+          "The container creates one service per request",
+          "Updates may be lost without concurrency control"
+        ],
+        "ru": [
+          "Spring сериализует все вызовы singleton",
+          "Singleton scope делает counter++ атомарным",
+          "Контейнер создаёт один сервис на запрос",
+          "Без контроля конкурентности возможна потеря обновлений"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Singleton scope specifies one shared instance per bean definition per container, not thread safety. An increment is a read-modify-write operation.",
+          "reasoning": "Two threads may read 0, each compute 1, then both store 1. Two calls result in one visible increment. Scope alone does not prevent the race.",
+          "example": "An AtomicInteger incrementAndGet can protect this isolated counter; compound invariants may need a different synchronization strategy.",
+          "options": [
+            "No implicit mutual exclusion follows from scope.",
+            "counter++ is a compound operation, not atomic.",
+            "Request scope, not singleton scope, is the relevant per-request lifecycle.",
+            "Correct: shared mutable state needs an appropriate concurrency protocol."
+          ],
+          "transfer": "Does declaring counter volatile make counter++ atomic? No: visibility does not combine read and write into one atomic operation."
+        },
+        "ru": {
+          "rule": "Singleton scope определяет один общий экземпляр на bean definition в контейнере, а не потокобезопасность. Инкремент — операция read-modify-write.",
+          "reasoning": "Два потока могут прочитать 0, оба вычислить 1 и записать 1. Два вызова дают один видимый инкремент. Scope сам по себе не предотвращает гонку.",
+          "example": "AtomicInteger.incrementAndGet может защитить отдельный счётчик; составные инварианты могут требовать другой синхронизации.",
+          "options": [
+            "Из scope не следует неявное взаимное исключение.",
+            "counter++ — составная операция, не атомарная.",
+            "Жизненному циклу на запрос соответствует request scope, а не singleton.",
+            "Верно: разделяемое изменяемое состояние требует механизма конкурентного доступа."
+          ],
+          "transfer": "Делает ли volatile counter++ атомарным? Нет: видимость не объединяет чтение и запись в атомарную операцию."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-factory-scopes-singleton",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B06-C118"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-002",
+      "module": "S03",
+      "topic": "HTTP method mapping",
+      "prompt": {
+        "en": "A controller has a method named createOrder annotated @GetMapping(\"/orders/{id}\"). No other handler matches this URL. Which request can match its declared method condition?",
+        "ru": "В контроллере есть метод createOrder с @GetMapping(\"/orders/{id}\"). Других обработчиков этого URL нет. Какой запрос удовлетворяет объявленному условию HTTP-метода?"
+      },
+      "options": {
+        "en": [
+          "POST /orders/7",
+          "GET /orders/7",
+          "PUT /orders/7",
+          "PATCH /orders/7"
+        ],
+        "ru": [
+          "POST /orders/7",
+          "GET /orders/7",
+          "PUT /orders/7",
+          "PATCH /orders/7"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "GetMapping is a composed RequestMapping with GET method semantics; the Java method name does not determine HTTP dispatch.",
+          "reasoning": "The mapping has a path pattern and an HTTP method condition. The segment 7 satisfies the path variable; only GET among these options satisfies the declared method.",
+          "example": "Rename createOrder to findOrder without changing the annotation; matching is unchanged.",
+          "options": [
+            "The name createOrder does not imply POST mapping.",
+            "Correct: both path and declared method match.",
+            "PUT requires a compatible mapping.",
+            "PATCH requires a compatible mapping."
+          ],
+          "transfer": "What if the annotation changes to @PostMapping? POST becomes the matching method among these options."
+        },
+        "ru": {
+          "rule": "GetMapping — составная RequestMapping с условием GET; имя метода Java не определяет HTTP-диспетчеризацию.",
+          "reasoning": "Mapping содержит шаблон пути и условие HTTP-метода. Сегмент 7 подходит переменной пути; среди предложенных вариантов только GET удовлетворяет условию метода.",
+          "example": "Переименуйте createOrder в findOrder, не меняя аннотацию; matching не изменится.",
+          "options": [
+            "Имя createOrder не подразумевает POST mapping.",
+            "Верно: совпадают путь и объявленный метод.",
+            "PUT требует совместимого mapping.",
+            "PATCH требует совместимого mapping."
+          ],
+          "transfer": "Что если заменить аннотацию на @PostMapping? Среди этих вариантов подходящим методом станет POST."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/web.html#mvc-ann-requestmapping",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B02-C002"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
