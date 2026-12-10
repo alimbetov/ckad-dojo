@@ -4568,6 +4568,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-035",
+      "module": "S02",
+      "topic": "Declared modifying JPQL query",
+      "prompt": {
+        "en": "A Spring Data JPA repository declares @Query(\"update Product p set p.price=:price where p.id=:id\") with an int return type and named parameters. The caller already has an active transaction. Which additional repository method annotation indicates that the query performs DML rather than selecting results?",
+        "ru": "Spring Data JPA repository объявляет @Query(\"update Product p set p.price=:price where p.id=:id\") с return type int и именованными параметрами. У caller уже есть активная транзакция. Какая дополнительная аннотация метода указывает на DML, а не выборку?"
+      },
+      "options": {
+        "en": [
+          "@CachePut",
+          "@Modifying",
+          "@Transient",
+          "@PostConstruct"
+        ],
+        "ru": [
+          "@CachePut",
+          "@Modifying",
+          "@Transient",
+          "@PostConstruct"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "For declared @Query update/delete operations, @Modifying selects modifying-query execution rather than result retrieval.",
+          "reasoning": "The query is an update. @Modifying instructs Spring Data to execute it as DML and the int result can report the update count. It does not itself start a transaction or guarantee persistence-context synchronization.",
+          "example": "Pair a declared bulk update with a service transaction and explicit decisions about flush and clear; test affected-row count.",
+          "options": [
+            "Cache annotation is unrelated.",
+            "Correct: selects modifying execution.",
+            "Mapping annotation does not select query execution.",
+            "Lifecycle callback is unrelated."
+          ],
+          "transfer": "Does adding @Modifying automatically refresh already managed entities? No; context synchronization requires separate handling."
+        },
+        "ru": {
+          "rule": "Для объявленных @Query update/delete аннотация @Modifying выбирает выполнение modifying query вместо получения результатов.",
+          "reasoning": "Запрос выполняет update. @Modifying сообщает Spring Data, что это DML, а результат int может вернуть число обновлений. Аннотация сама не начинает транзакцию и не гарантирует синхронизацию persistence context.",
+          "example": "Сочетайте объявленный bulk update с service transaction и явными решениями о flush и clear; проверяйте affected-row count.",
+          "options": [
+            "Cache annotation не относится к задаче.",
+            "Верно: выбирает modifying execution.",
+            "Mapping annotation не выбирает query execution.",
+            "Lifecycle callback не относится к задаче."
+          ],
+          "transfer": "Обновляет ли @Modifying автоматически уже managed entities? Нет; синхронизация context требует отдельной обработки."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#jpa.modifying-queries",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C024"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-036",
+      "module": "S02",
+      "topic": "Specification composition",
+      "prompt": {
+        "en": "A search API accepts optional category, minimum price, and availability filters. The team wants composable predicates over Product rather than a repository method for every filter combination. Which Spring Data JPA mechanism fits?",
+        "ru": "Search API принимает необязательные фильтры category, minimum price и availability. Команда хочет композицию предикатов Product вместо repository method для каждой комбинации. Какой механизм Spring Data JPA подходит?"
+      },
+      "options": {
+        "en": [
+          "One @PostConstruct callback per filter",
+          "A separate persistence unit for every combination",
+          "Specification<Product> predicates composed and executed via JpaSpecificationExecutor",
+          "Changing all entity associations to EAGER"
+        ],
+        "ru": [
+          "Один @PostConstruct callback на фильтр",
+          "Отдельный persistence unit на комбинацию",
+          "Композиция Specification<Product> с исполнением через JpaSpecificationExecutor",
+          "Перевод всех entity associations в EAGER"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A Specification represents a Criteria API predicate and can be combined with other specifications.",
+          "reasoning": "Optional constraints can be combined using and/or, then passed to the specification executor. This keeps predicate semantics explicit without multiplying derived method names; pagination and fetch planning remain separate concerns.",
+          "example": "Build separate category and price specifications; combine with and() only for requested constraints and qualify the resulting SQL.",
+          "options": [
+            "Lifecycle callback is not a query predicate.",
+            "Separate units do not address predicate composition.",
+            "Correct: composable Criteria predicates.",
+            "Fetch mode is unrelated to optional predicates."
+          ],
+          "transfer": "Does using Specification automatically prevent N+1 queries? No; association loading needs its own fetch strategy and tests."
+        },
+        "ru": {
+          "rule": "Specification представляет предикат Criteria API и может комбинироваться с другими specifications.",
+          "reasoning": "Необязательные ограничения комбинируются через and/or и передаются specification executor. Это делает семантику предикатов явной без размножения derived method names; pagination и fetch planning остаются отдельными задачами.",
+          "example": "Создайте отдельные specifications для category и price; комбинируйте через and() только запрошенные ограничения и проверяйте результирующий SQL.",
+          "options": [
+            "Lifecycle callback не query predicate.",
+            "Отдельные units не решают композицию предикатов.",
+            "Верно: компонуемые Criteria predicates.",
+            "Fetch mode не связан с optional predicates."
+          ],
+          "transfer": "Предотвращает ли Specification автоматически N+1? Нет; загрузка associations требует отдельной fetch strategy и тестов."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#specifications",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C026"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-026",
+      "module": "S01",
+      "topic": "Two-level cache coherence",
+      "prompt": {
+        "en": "Two replicas each use local Caffeine L1 backed by shared Redis L2. Replica A updates the database and invalidates its own L1 and shared L2. Replica B still has an unexpired L1 value. What risk remains?",
+        "ru": "Две реплики используют локальный Caffeine L1 поверх общего Redis L2. Реплика A обновляет БД, инвалидирует свой L1 и общий L2. У реплики B остаётся неистёкшее значение L1. Какой риск остаётся?"
+      },
+      "options": {
+        "en": [
+          "B may return stale data from L1 without consulting Redis",
+          "Invalidating L2 necessarily invalidates every independent L1 automatically",
+          "B must immediately throw a database exception",
+          "The local cache automatically becomes a distributed transaction"
+        ],
+        "ru": [
+          "B может вернуть устаревшие данные из L1 без обращения к Redis",
+          "Invalidation L2 обязательно автоматически инвалидирует каждый независимый L1",
+          "B обязана немедленно выбросить database exception",
+          "Local cache автоматически становится распределённой транзакцией"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Independent local caches need an explicit coherence protocol; shared L2 invalidation alone does not invalidate local hits.",
+          "reasoning": "The B read may hit L1 and skip L2 completely. Redis invalidation is therefore insufficient for this path. A bounded TTL, version checks, or reliable cross-node invalidation can control staleness according to the application's consistency requirements.",
+          "example": "Test two independent L1 instances with a shared L2, then exercise a write on one instance and reads on the other, including lost invalidation events.",
+          "options": [
+            "Correct: the local hit bypasses L2.",
+            "No such automatic link is specified.",
+            "A stale hit need not contact the database.",
+            "Caching does not establish a distributed transaction."
+          ],
+          "transfer": "Does a 30-second TTL give strict read-after-write consistency? No; stale hits may remain until expiration or another explicit invalidation mechanism."
+        },
+        "ru": {
+          "rule": "Независимым local caches нужен явный coherence protocol; одной invalidation общего L2 недостаточно для локальных hits.",
+          "reasoning": "Чтение B может попасть в L1 и полностью пропустить L2. Поэтому invalidation Redis недостаточна для этого пути. Ограниченный TTL, проверка версии или надёжная межузловая invalidation могут контролировать staleness согласно требованиям consistency.",
+          "example": "Проверьте два независимых L1 с общим L2, затем выполните запись на одном и чтение на другом, включая потерянные invalidation events.",
+          "options": [
+            "Верно: локальный hit обходит L2.",
+            "Такая автоматическая связь не задана.",
+            "Устаревший hit не обязан обращаться к БД.",
+            "Caching не создаёт распределённую транзакцию."
+          ],
+          "transfer": "Даёт ли TTL 30 секунд строгую read-after-write consistency? Нет; stale hits возможны до истечения или иной явной invalidation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C018"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
