@@ -574,6 +574,16 @@ map is an intermediate lazy operation. No terminal operation requests elements, 
 ### Пояснение (Русский)
 map — ленивая промежуточная операция. Нет terminal operation, запрашивающей элементы, mapper ничего не печатает и не удваивает. Только явный D. A предполагает печать преобразованных значений; D — eager mapper; B отвергает создание stream.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Add `.toList()` after `map` before printing D. Predict the output.
+
+**EN — Reason:** The terminal operation demands the mapped elements; in this sequential ordered example the mapper produces 2, 4, 6 and prints 123 before D on ordinary traversal. Do not use mapper side effects as an application contract; the result list is the reliable observation.
+
+**RU — Предскажи:** Добавь `.toList()` после `map` перед печатью D. Что изменится?
+
+**RU — Разбор:** Терминальная операция требует результат [2, 4, 6]. При обычном последовательном обходе mapper печатает 123 до D; не используй побочные эффекты mapper как контракт приложения.
+
 **Verification expectation:** "D"; normal completion.
 
 ---
@@ -750,6 +760,16 @@ For ordered input takeWhile retains the longest matching prefix. 1 and 2 pass, 3
 ### Пояснение (Русский)
 Для ordered input takeWhile оставляет самый длинный подходящий префикс. 1 и 2 проходят, 3 завершает префикс, последний 1 не включается. B,C,E верны. A и D применяют filter вместо takeWhile; filter оставил бы [1,2,1].
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `takeWhile(x->x<3)` with `filter(x->x<3)`.
+
+**EN — Reason:** The result is [1, 2, 1]. A filter tests each element; takeWhile on an ordered stream stops at the first nonmatching element. In an unordered stream the prefix argument no longer applies.
+
+**RU — Предскажи:** Замени `takeWhile(x->x<3)` на `filter(x->x<3)`.
+
+**RU — Разбор:** Результат [1, 2, 1]. filter проверяет каждый элемент, takeWhile — только подходящий префикс упорядоченного потока; для unordered потока такой префикс не гарантирован.
+
 **Verification expectation:** "[1, 2]"; normal completion.
 
 ---
@@ -830,6 +850,16 @@ The predicate is true for 2, so anyMatch returns true. It is a short-circuiting 
 ### Пояснение (Русский)
 Predicate истинен для 2, anyMatch возвращает true. Это short-circuiting terminal operation; нельзя выводить переносимую точную трассу side effects из конкретного обхода. A верно; B и D требуют вычисления всех элементов; C противоречит существованию совпадения.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the predicate with `x -> x == 4` and remove its printing.
+
+**EN — Reason:** Result false: none of 1, 2, 3 matches. The number or timing of calls is not the semantic answer; anyMatch is existential and short-circuiting.
+
+**RU — Предскажи:** Замени предикат на `x -> x == 4`, убрав печать.
+
+**RU — Разбор:** Ответ false: подходящего элемента нет. Количество и момент вызовов предиката не являются ответом по контракту; anyMatch проверяет существование.
+
 **Verification expectation:** true as suffix (other output allowed).
 
 ---
@@ -845,6 +875,16 @@ The first count consumes the stream and prints 2. A stream pipeline is single-us
 
 ### Пояснение (Русский)
 Первый count потребляет stream и печатает 2. Pipeline одноразовый; указанная реализация обнаруживает повторную терминальную операцию и выбрасывает IllegalStateException. B верно; A и D предполагают повторное использование; C придумывает исключение из правила одноразовости. Обнаружение не гарантировано для всех вариантов повторного использования.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the second `s.count()` with `Stream.of(1,2).count()`.
+
+**EN — Reason:** A new stream is a new pipeline; both counts are 2. Reusing a consumed stream is invalid even if a particular implementation cannot detect a reuse.
+
+**RU — Предскажи:** Замени второй `s.count()` на `Stream.of(1,2).count()`.
+
+**RU — Разбор:** Новый stream — новый pipeline; оба count равны 2. Повторное использование исчерпанного stream запрещено, даже если конкретная реализация не обнаружила повтор.
 
 **Verification expectation:** implementation probe: 2 followed by IllegalStateException.
 
@@ -862,6 +902,16 @@ Stream.of has encounter order [3,1,2]. parallel does not remove that order, and 
 ### Пояснение (Русский)
 Stream.of имеет encounter order [3,1,2]. parallel его не отменяет, findFirst возвращает первый 3. B и C описывают возможные findAny вместо findFirst; D предполагает пустой Optional.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `findFirst()` with `findAny()`.
+
+**EN — Reason:** A result of 1, 2 or 3 is allowed. Parallel execution does not imply arbitrary encounter order for findFirst; findAny deliberately relaxes selection. Never assert that it returns a different element on every run.
+
+**RU — Предскажи:** Замени `findFirst()` на `findAny()`.
+
+**RU — Разбор:** Допустим любой из 1, 2, 3. findFirst сохраняет семантику первого элемента, findAny разрешает произвольный выбор, но не обязуется выдавать новый элемент при каждом запуске.
+
 **Verification expectation:** "3"; normal completion.
 
 ---
@@ -878,6 +928,16 @@ forEachOrdered preserves encounter order and specifies a happens-before relation
 ### Пояснение (Русский)
 forEachOrdered сохраняет encounter order и задаёт happens-before между последовательными действиями над элементами даже при parallel. add выполняются в порядке, [3,1,2]. A отвергает void-compatible reference; C придумывает сортировку; D предполагает unordered forEach. Это не делает произвольный конкурентный доступ к ArrayList безопасным.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `forEachOrdered(a::add)` with `forEach(a::add)`.
+
+**EN — Reason:** This introduces concurrent mutation of a non-thread-safe ArrayList; even size is not a reliable contract. Use `toList()` to obtain encounter-ordered results instead of sharing a mutable sink.
+
+**RU — Предскажи:** Замени `forEachOrdered(a::add)` на `forEach(a::add)`.
+
+**RU — Разбор:** Появляется конкурентная запись в непотокобезопасный ArrayList; даже размер ненадёжен. Для результата в encounter order используй `toList()` вместо общего изменяемого списка.
+
 **Verification expectation:** "[3, 1, 2]"; normal completion.
 
 ---
@@ -893,6 +953,16 @@ Stream.toList returns an unmodifiable List. The add method is available statical
 
 ### Пояснение (Русский)
 Stream.toList возвращает unmodifiable List. Метод add статически доступен, но вызов выбрасывает UnsupportedOperationException. A называет lifecycle exception вместо запрета изменения; C предполагает изменяемость; D путает выделение объекта с изменяемостью.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `toList()` with `collect(Collectors.toCollection(ArrayList::new))`.
+
+**EN — Reason:** The result is explicitly an ArrayList, and adding 3 succeeds. Collectors.toList alone does not promise mutability or implementation type.
+
+**RU — Предскажи:** Замени `toList()` на `collect(Collectors.toCollection(ArrayList::new))`.
+
+**RU — Разбор:** Теперь гарантирован ArrayList, добавление 3 успешно. Сам по себе Collectors.toList не гарантирует изменяемость или конкретный класс.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -958,6 +1028,16 @@ The source has known size 3 and peek cannot change cardinality. count may obtain
 ### Пояснение (Русский)
 Источник имеет известный размер 3, peek не меняет кардинальность. count может получить размер без обхода, пропустив peek; сравнение всё равно true. A,C,D верны; B и E ошибочно требуют обход и точные side effects. Вывод конкретного JDK не равен переносимому контракту.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace `peek(...)` with `filter(x->x>1)` and compare `count()==3`.
+
+**EN — Reason:** The result is false because the filtered cardinality is 2. A size-preserving peek may be skipped; a filter changes the logical result, but do not use the exact number of callback invocations as proof.
+
+**RU — Предскажи:** Замени `peek(...)` на `filter(x->x>1)` и оставь `count()==3`.
+
+**RU — Разбор:** Результат false: после фильтра остаются два элемента. peek может быть исключён из вычисления размера; filter влияет на логический результат. Число вызовов callback не является доказательством.
+
 **Verification expectation:** "true" as suffix (other output allowed).
 
 ---
@@ -973,6 +1053,16 @@ collectingAndThen adds a finisher, removing IDENTITY_FINISH. List.copyOf produce
 
 ### Пояснение (Русский)
 collectingAndThen добавляет finisher, удаляя IDENTITY_FINISH. List.copyOf создаёт неизменяемый список. A сохраняет флаг identity, B предполагает изменяемость, D отвергает корректный вывод типа.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the collector with `Collectors.<Integer>toCollection(ArrayList::new)`.
+
+**EN — Reason:** IDENTITY_FINISH is present for this standard identity-finishing collector; add succeeds. IDENTITY_FINISH means A can be used as R, not that the result is immutable or concurrent.
+
+**RU — Предскажи:** Замени collector на `Collectors.<Integer>toCollection(ArrayList::new)`.
+
+**RU — Разбор:** У этого стандартного collector с тождественным finisher есть IDENTITY_FINISH; add успешен. Характеристика говорит о возможности использовать A как R, а не о неизменяемости или потокобезопасности.
 
 **Verification expectation:** "false:" then UnsupportedOperationException.
 
@@ -990,6 +1080,16 @@ No elements means no delimiter, but the prefix [ and suffix ] remain. C [] corre
 ### Пояснение (Русский)
 Нет элементов — нет delimiter, но prefix [ и suffix ] остаются. C [] верно; A добавляет delimiter без элементов; B считает пустой вход недопустимым; D игнорирует обрамление.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the empty stream with `Stream.of("a","b")`.
+
+**EN — Reason:** The result is [a,b]. Prefix and suffix belong to the finished result, even for empty input. Do not confuse joining with List.toString, which inserts spaces.
+
+**RU — Предскажи:** Замени пустой поток на `Stream.of("a","b")`.
+
+**RU — Разбор:** Результат [a,b]. Префикс и суффикс относятся к финальному результату даже без элементов. List.toString отличается наличием пробелов.
+
 **Verification expectation:** "[]"; normal completion.
 
 ---
@@ -1006,6 +1106,16 @@ The two-argument reduce requires an identity e such that accumulator(e,t)=t for 
 ### Пояснение (Русский)
 Двухаргументный reduce требует identity e: accumulator(e,t)=t для всех t. Для сложения identity 0, не 10. C верно; A ошибается в нейтральном элементе; B путает семантическое условие с типизацией; D гарантирует результат разных стратегий вопреки нарушенному контракту. Sequential JDK может вывести 16, но такой probe не подтверждает закон редукции.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Compute the sum with `reduce(0,Integer::sum) + 10`, then add `.parallel()` before reduce.
+
+**EN — Reason:** Both correct pipelines produce 16. The offset is applied exactly once after reduction. A non-neutral identity instead injects the offset into partial reductions; partition count is not a portable assumption.
+
+**RU — Предскажи:** Вычисли `reduce(0,Integer::sum) + 10`, затем добавь `.parallel()` до reduce.
+
+**RU — Разбор:** Оба корректных варианта дают 16. Смещение прибавляется ровно один раз после редукции. Ненейтральный identity добавлял бы смещение в частичные вычисления; число частей не гарантировано.
+
 **Verification expectation:** implementation probe: 16; not a portable contract guarantee.
 
 ---
@@ -1021,6 +1131,16 @@ groupingByConcurrent is concurrent and unordered; groupingBy is not concurrent. 
 
 ### Пояснение (Русский)
 groupingByConcurrent — concurrent и unordered; groupingBy не concurrent. A путает порядок и concurrency, B отрицает concurrent, C приписывает concurrency обычному groupingBy. Потокобезопасность возвращаемых списков из этого не следует.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use `groupingByConcurrent` on an ordered parallel stream and ask whether the list of elements in each group preserves encounter order.
+
+**EN — Reason:** No such ordering guarantee follows: the collector is concurrent and unordered. The map is concurrent, but that does not make downstream lists safe for arbitrary concurrent mutation after collection.
+
+**RU — Предскажи:** Используй `groupingByConcurrent` на ordered parallel stream. Гарантирован ли порядок элементов внутри групп?
+
+**RU — Разбор:** Нет: collector объявлен concurrent и unordered. Конкурентность результирующей map не означает безопасность произвольных конкурентных изменений её списков после collect.
 
 **Verification expectation:** "true:true:false"; normal completion.
 
@@ -1041,6 +1161,16 @@ Try replacing subtraction with addition. Both parenthesizations give 13; the ide
 Вычитание неассоциативно: (8-3)-2=3, 8-(3-2)=7. Ноль также не левый identity: 0-3=-3. Прямой контрпример опровергает контракт parallel reduction без предположений о разбиении. B/C предполагают ассоциативность; D отвергает lambda.
 
 Замени вычитание сложением. (8+3)+2=13 и 8+(3+2)=13; 0+3=3. Вывод: 13:13:3. Сложение int ассоциативно, ноль — нейтральный элемент.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Keep subtraction, but replace 8,3,2 with 10,4,1.
+
+**EN — Reason:** (10-4)-1=5; 10-(4-1)=7; 0-4=-4. A single counterexample suffices to disprove a universal law. Commutativity is a separate property, not a general requirement for ordered reduction.
+
+**RU — Предскажи:** Оставь вычитание, замени 8,3,2 на 10,4,1.
+
+**RU — Разбор:** (10-4)-1=5; 10-(4-1)=7; 0-4=-4. Одного контрпримера достаточно. Коммутативность — отдельное свойство, не универсальное требование ordered reduction.
 
 **Verification expectation:** "3:7:-3"; normal completion.
 
@@ -1066,6 +1196,16 @@ This overload takes an identity of 0. With no input elements the accumulator per
 
 В этой перегрузке первый аргумент 0 задаёт начальное значение. В пустом потоке прибавлять нечего. reduce возвращает сам ноль, а результат имеет тип Integer.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Partition [1,2,3] into [1] and [2,3] by hand, and combine their partial sums.
+
+**EN — Reason:** The partials are 1 and 5, combined to 6, the same as the sequential left fold. The neutral element adds nothing to either partition.
+
+**RU — Предскажи:** Раздели [1,2,3] вручную на [1] и [2,3], затем объедини частичные суммы.
+
+**RU — Разбор:** Части дают 1 и 5, объединение — 6, как последовательная свёртка. Нейтральный элемент не добавляет смещения ни в одну часть.
+
 **Verification expectation:** "6"; normal completion.
 
 ---
@@ -1081,6 +1221,16 @@ The three-argument reduce permits an accumulated type different from the element
 
 ### Пояснение (Русский)
 Трёхаргументный reduce допускает тип накопителя, отличный от элемента. U — Integer, accumulator добавляет длины String (1+2), combiner суммирует частичные значения. C верно; A предполагает конкатенацию; B требует U=String; D считает элементы, не длины.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the accumulator to `(n,s)->n+2*s.length()` but keep `Integer::sum` as combiner.
+
+**EN — Reason:** Result 6. Compatibility holds: combining u with the contribution of s from identity equals accumulating s directly into u. Here input T is String, reduction U is Integer.
+
+**RU — Предскажи:** Измени accumulator на `(n,s)->n+2*s.length()`, сохрани `Integer::sum`.
+
+**RU — Разбор:** Результат 6. Совместимость сохраняется: прибавить вклад s из identity — то же, что обработать s непосредственно в u. T — String, U — Integer.
 
 **Verification expectation:** "3"; normal completion.
 
@@ -1098,6 +1248,16 @@ Compatibility requires comb(u,acc(identity,t)) equal acc(u,t). Here 4*2=8 differ
 ### Пояснение (Русский)
 Совместимость требует comb(u,acc(identity,t)) = acc(u,t). Здесь 4*2=8 отличается от 4+2=6; ноль не identity умножения. A предполагает совместимость, C игнорирует длину, D отвергает допустимые типы. Результат некорректного parallel reduce не утверждается.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change combiner from multiplication to addition in the direct witness.
+
+**EN — Reason:** Both expressions produce 6. The compatibility law is combiner(u, accumulator(identity,t)) == accumulator(u,t); multiplication fails it even though multiplication itself is associative.
+
+**RU — Предскажи:** Замени combiner с умножения на сложение в прямом контрпримере.
+
+**RU — Разбор:** Оба выражения дают 6. Закон совместимости: combiner(u, accumulator(identity,t)) == accumulator(u,t). Умножение нарушает его, хотя само ассоциативно.
+
 **Verification expectation:** "8:6"; normal completion.
 
 ---
@@ -1113,6 +1273,16 @@ Nonconcurrent mutable reduction isolates partial containers and merges them in e
 
 ### Пояснение (Русский)
 Неконкурентная mutable reduction изолирует частичные контейнеры и объединяет их в encounter order. A отвергает method references, B путает parallel с unordered, D предполагает общую ArrayList. Это не гарантия потокобезопасности произвольной общей ArrayList.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace the combiner `ArrayList::addAll` with `(left,right)->{}`.
+
+**EN — Reason:** The operation is now contract-invalid for parallel collection: right-hand partials can be discarded. Do not predict a particular lost-element count. The original supplier creates independent containers and addAll merges them in order.
+
+**RU — Предскажи:** Замени combiner `ArrayList::addAll` на `(left,right)->{}`.
+
+**RU — Разбор:** Контракт parallel collect нарушен: правые части могут потеряться. Конкретное число потерянных элементов не гарантировано. Исходный supplier создаёт независимые контейнеры, addAll объединяет их.
 
 **Verification expectation:** "100:1:100"; normal completion.
 
@@ -1146,6 +1316,16 @@ groupingBy creates a group for length 1 before the downstream filter rejects its
 ### Пояснение (Русский)
 groupingBy создаёт группу длины 1 до downstream filter, который отбрасывает её значение; counting даёт ноль. A моделирует upstream filter, B игнорирует фильтрацию, C отвергает композицию.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Move the length predicate into `.filter(s->s.length()>1)` before grouping.
+
+**EN — Reason:** The key 1 is absent, so get(1) returns null, while get(2) returns 1. Downstream filtering retains a group created by the classifier even if its downstream accumulator receives nothing.
+
+**RU — Предскажи:** Перенеси условие длины в `.filter(s->s.length()>1)` до grouping.
+
+**RU — Разбор:** Ключ 1 отсутствует, get(1) даёт null, get(2) — 1. Downstream filtering сохраняет уже созданную классификатором группу, даже если accumulator не получил элементов.
+
 **Verification expectation:** "0:1"; normal completion.
 
 ---
@@ -1161,6 +1341,16 @@ Both strings have length 1 and therefore generate the same Integer key. The two-
 
 ### Пояснение (Русский)
 Обе строки длины 1, поэтому создают одинаковый Integer key. Двухаргументный toMap не имеет заданной merge function и выбрасывает IllegalStateException при дубле ключа. A,C,D верны; B и E придумывают молчаливые first-wins или last-wins.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Add merge function `(left,right)->left` to toMap.
+
+**EN — Reason:** The map contains 1 -> a for this ordered sequential example. Key collisions require an explicit policy; a merge function that returns null removes the mapping under Map.merge semantics.
+
+**RU — Предскажи:** Добавь merge function `(left,right)->left` в toMap.
+
+**RU — Разбор:** Для данного ordered sequential примера map содержит 1 -> a. Коллизии требуют явной политики; возврат null в merge-функции удаляет отображение по семантике Map.merge.
 
 **Verification expectation:** "" then IllegalStateException.
 
@@ -1258,6 +1448,16 @@ partitioningBy always includes both Boolean keys, even if one partition has no e
 ### Пояснение (Русский)
 partitioningBy всегда включает оба Boolean-ключа, даже при пустой партиции. Оба входа нечётные, true соответствует пустому списку. C true:0 верно; A считает нечётные чётными; B,D предполагают отсутствие true.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace input with `Stream.<Integer>empty()` and retain partitioningBy.
+
+**EN — Reason:** Both Boolean keys exist and the true list has size 0. Partitioning represents the two logical categories, unlike groupingBy, which creates observed groups.
+
+**RU — Предскажи:** Замени источник на `Stream.<Integer>empty()`, сохрани partitioningBy.
+
+**RU — Разбор:** Оба Boolean-ключа существуют, true-список имеет размер 0. Partitioning представляет две логические категории, groupingBy создаёт наблюдавшиеся группы.
+
 **Verification expectation:** "true:0"; normal completion.
 
 ---
@@ -1289,6 +1489,16 @@ Classification creates group 0 for both input elements. The downstream filtering
 
 ### Пояснение (Русский)
 Классификация создаёт группу 0 для обоих входов. Downstream filtering отклоняет оба, список группы пуст, ключ остаётся. B,D,E верны; A,C считают downstream filtering upstream-фильтром, не позволяющим создать группу.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace downstream `toList()` with `counting()`.
+
+**EN — Reason:** The key 0 remains present and maps to 0L. The empty group is meaningful, e.g. customers with no qualifying transactions in an existing group.
+
+**RU — Предскажи:** Замени downstream `toList()` на `counting()`.
+
+**RU — Разбор:** Ключ 0 остаётся и содержит 0L. Пустая группа может быть значима, например при подсчёте подходящих транзакций существующей группы клиентов.
 
 **Verification expectation:** "[]"; normal completion.
 
@@ -1322,6 +1532,16 @@ collect returns a generic R and the nested invocation is a poly expression in th
 ### Пояснение (Русский)
 collect возвращает generic R, вложенный вызов — poly expression внутри перегруженного print. Applicability/inference не выбирает однозначную допустимую перегрузку; javac сообщает неоднозначность print(char[]) и print(String) и несовместимые bounds. A верно; B — ожидаемый результат collector, но не результат выполнения этого исходника; C меняет сумму и count; D неверно считает count. Присвойте результат collect переменной String перед печатью (или явно задайте String target), получите 6:3.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Assign to `String r = Stream.of(1,2,3).collect(Collectors.teeing(Collectors.summingInt(x->x),Collectors.counting(),(sum,n)->sum+":"+n));` and print r.
+
+**EN — Reason:** The typed assignment supplies a String target; the collector feeds each value into two downstream reductions, sum 6 and count 3L. The merger yields 6:3. This is a type-inference repair, not an algorithm change.
+
+**RU — Предскажи:** Присвой результат переменной `String r`, затем напечатай `r`.
+
+**RU — Разбор:** Целевой тип String снимает проблему overload resolution. Каждый элемент поступает в две редукции: сумма 6, count 3L. Merger даёт 6:3; изменена типизация, не алгоритм.
+
 **Verification expectation:** Compilation failure; typed-result variant prints 6:3.
 
 ---
@@ -1338,6 +1558,16 @@ collectingAndThen would collect a list then apply List::size, producing Integer 
 ### Пояснение (Русский)
 collectingAndThen собрал бы список, затем применил List::size, получив Integer 3 при подходящем target. Но generic collect вложен прямо в перегруженный print, вызывая неоднозначность перегрузок/несовместимые inferred bounds. B верно; C — результат после исправления target typing; A игнорирует элементы; D игнорирует finisher. Сначала присвойте Integer, затем печатайте.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Assign to `Integer r = Stream.of(1,2,3).collect(Collectors.collectingAndThen(Collectors.toList(),List::size));` and print r.
+
+**EN — Reason:** Result 3. A finisher maps the accumulated list into its size; IDENTITY_FINISH cannot describe this transformed result. The original error belongs to the enclosing overloaded print invocation.
+
+**RU — Предскажи:** Присвой результат `Integer r`, затем напечатай `r`.
+
+**RU — Разбор:** Результат 3. Finisher преобразует накопленный список в его размер; IDENTITY_FINISH не описывает такое преобразование. Исходная ошибка относится к перегруженному print.
+
 **Verification expectation:** Compilation failure; typed-result variant prints 3.
 
 ---
@@ -1353,6 +1583,16 @@ var c infers a collector with Object input, which can accept Integer elements. N
 
 ### Пояснение (Русский)
 var c выводит collector с Object input, принимающий Integer. Non-concurrent collectors могут работать parallel, используя отдельные контейнеры и объединяя их. A,C,D верны; B ошибочно требует CONCURRENT; E придумывает thread safety результата. Контракт не обещает конкретную реализацию списка.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use `Collectors.toCollection(ArrayList::new)` with parallel stream.
+
+**EN — Reason:** The resulting container is an ArrayList, and the encounter-order result is [1,2]. Parallel safety here relies on separate containers and merging, not on ArrayList being thread-safe.
+
+**RU — Предскажи:** Используй `Collectors.toCollection(ArrayList::new)` в parallel stream.
+
+**RU — Разбор:** Результат — ArrayList [1,2] в encounter order. Безопасность обеспечивается отдельными контейнерами и слиянием, а не потокобезопасностью ArrayList.
 
 **Verification expectation:** "2"; normal completion.
 
@@ -1626,6 +1866,16 @@ windowFixed(2) forms disjoint encounter-order windows [1,2], [3,4], then emits p
 ### Пояснение (Русский)
 windowFixed(2) формирует непересекающиеся окна [1,2], [3,4], затем частичное [5]. Выданные списки unmodifiable. A,B,D верны; C путает sliding windows; E ошибочно относит API, стабильный с Java 24, к стандартному Java 21.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change window size to 3, then predict empty input separately.
+
+**EN — Reason:** The windows are [[1,2,3],[4,5]]. An empty source produces no windows, not [[]]. The emitted lists reject mutation.
+
+**RU — Предскажи:** Замени размер окна на 3, затем отдельно рассмотри пустой источник.
+
+**RU — Разбор:** Окна [[1,2,3],[4,5]]. Пустой источник выдаёт ноль окон, а не [[]]. Выданные списки запрещают изменение.
+
 **Verification expectation:** "[[1, 2], [3, 4], [5]]"; normal completion.
 
 ---
@@ -1641,6 +1891,16 @@ scan emits each updated accumulator, not its initial state. limit takes the firs
 
 ### Пояснение (Русский)
 scan выдаёт каждое обновлённое состояние, не начальное. limit берёт первые два: 2 и 6. B включает начальное состояние, C пропускает первый результат, D путает scan с fold.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Remove `.limit(2)` and keep the scan initial value 1.
+
+**EN — Reason:** The prefix products are [2,6,24]. The initial value is state, not an extra output element; limit truncates the emitted prefix rather than changing the multiplication rule.
+
+**RU — Предскажи:** Убери `.limit(2)`, сохрани начальное состояние 1.
+
+**RU — Разбор:** Префиксные произведения [2,6,24]. Начальное значение — состояние, не отдельный выходной элемент; limit ограничивает число результатов, а не изменяет умножение.
 
 **Verification expectation:** "[2, 6]"; normal completion.
 
@@ -1658,6 +1918,16 @@ When nonempty input is shorter than the sliding window size, the gatherer emits 
 ### Пояснение (Русский)
 Если непустой вход короче sliding window, gatherer выдаёт одно частичное окно со всеми доступными элементами. B [[1,2]] верно; A считает положительный размер недопустимым; C предполагает только полные окна; D разбивает на одиночные.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Use input [1,2,3,4] and keep sliding size 3.
+
+**EN — Reason:** The result is [[1,2,3],[2,3,4]], not additional shrinking suffixes. The short-source case emits one partial window only when the whole source is shorter than the requested size.
+
+**RU — Предскажи:** Используй [1,2,3,4], сохрани sliding size 3.
+
+**RU — Разбор:** Результат [[1,2,3],[2,3,4]], без дополнительных уменьшающихся хвостов. Единственное неполное окно возникает, когда весь источник короче заданного размера.
+
 **Verification expectation:** "[[1, 2]]"; normal completion.
 
 ---
@@ -1673,6 +1943,16 @@ Fixed windows are [1,2], [3,4], [5]; mapping sizes yields 2,2,1 and scan yields 
 
 ### Пояснение (Русский)
 Окна [1,2], [3,4], [5]; размеры 2,2,1, scan даёт 2,4,5. A теряет неполное окно, C добавляет начальное состояние, D путает scan и fold.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change `windowFixed(2)` to `windowSliding(2)`.
+
+**EN — Reason:** Four windows each have size 2, so the scan emits [2,4,6,8]. Trace the types: Integer -> List<Integer> -> Integer -> Integer; both gather operations are intermediate.
+
+**RU — Предскажи:** Замени `windowFixed(2)` на `windowSliding(2)`.
+
+**RU — Разбор:** Четыре окна размера 2 дают scan [2,4,6,8]. Типы: Integer -> List<Integer> -> Integer -> Integer; обе gather операции промежуточные.
 
 **Verification expectation:** "[2, 4, 5]"; normal completion.
 
@@ -1690,6 +1970,16 @@ windowFixed requires a strictly positive window size. Zero is rejected with Ille
 ### Пояснение (Русский)
 windowFixed требует строго положительный размер. Ноль отклоняется IllegalArgumentException при вызове фабрики. A предполагает деление на ноль; B путает проверку с компиляцией; D предполагает отложенное создание до gather.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace 0 with 1, first on a two-element stream, then on an empty stream.
+
+**EN — Reason:** Window size 1 is legal; [1,2] becomes [[1],[2]], empty input emits no window. Invalid size is rejected when constructing the gatherer, before terminal execution.
+
+**RU — Предскажи:** Замени 0 на 1: сначала поток из двух элементов, затем пустой.
+
+**RU — Разбор:** Размер 1 допустим: [1,2] становится [[1],[2]], пустой источник не выдаёт окон. Недопустимый размер отклоняется при создании gatherer, ещё до терминальной операции.
+
 **Verification expectation:** "" then IllegalArgumentException.
 
 ---
@@ -1705,6 +1995,16 @@ The gatherer emits the unmodifiable window [1,2]; findFirst retrieves it. add(3)
 
 ### Пояснение (Русский)
 Gatherer выдаёт unmodifiable window [1,2]; findFirst извлекает его. add(3) проходит типизацию, но выбрасывает UnsupportedOperationException. A предполагает изменяемость; B путает unsupported с отсутствием метода; C называет другое исключение.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Copy the first window using `new ArrayList<>(w)` and add 3 to the copy.
+
+**EN — Reason:** The new list becomes [1,2,3] while the original remains [1,2]. Unmodifiable is a property of the emitted list, not of every future copy of it.
+
+**RU — Предскажи:** Создай копию `new ArrayList<>(w)` и добавь 3 в копию.
+
+**RU — Разбор:** Копия станет [1,2,3], исходное окно останется [1,2]. Unmodifiable — свойство выданного списка, не всех его будущих копий.
 
 **Verification expectation:** "" then UnsupportedOperationException.
 
@@ -1722,6 +2022,16 @@ scan starts with accumulator 0, then emits each updated state: 0+1=1, 1+2=3, 3+3
 ### Пояснение (Русский)
 scan начинает с accumulator 0, затем выдаёт каждое обновлённое состояние: 0+1=1, 1+2=3, 3+3=6. A верно; B выдаёт начальное состояние; C применяет fold; D отвергает типы accumulator.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change the scan initializer to `()->10`.
+
+**EN — Reason:** Prefix sums become [11,13,16]. The seed contributes to each running state, but is not emitted on its own. Empty input emits no scan element.
+
+**RU — Предскажи:** Измени инициализатор scan на `()->10`.
+
+**RU — Разбор:** Префиксные суммы [11,13,16]. Seed участвует в каждом состоянии, но не выдаётся отдельно. Пустой input не выдаёт элементов scan.
+
 **Verification expectation:** "[1, 3, 6]"; normal completion.
 
 ---
@@ -1737,6 +2047,16 @@ fold accumulates all inputs into one final state 6 and emits that single element
 
 ### Пояснение (Русский)
 fold накапливает все входы в одно итоговое состояние 6 и выдаёт один элемент. toList возвращает [6]. B описывает scan; C игнорирует список как terminal result; D отвергает стабильный API.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Replace fold with scan and keep all other parameters.
+
+**EN — Reason:** The result changes from [6] to [1,3,6]. Fold emits a final accumulated value; scan emits successive states. Fold may be used for ordered operations without a lawful parallel combiner.
+
+**RU — Предскажи:** Замени fold на scan, сохрани параметры.
+
+**RU — Разбор:** Результат меняется с [6] на [1,3,6]. Fold выдаёт итоговое состояние, scan — последовательные состояния. Fold подходит для ordered операций без корректного parallel combiner.
 
 **Verification expectation:** "[6]"; normal completion.
 
@@ -1754,6 +2074,16 @@ mapConcurrent applies the mapper concurrently up to the requested limit using vi
 ### Пояснение (Русский)
 mapConcurrent применяет mapper конкурентно до заданного лимита с virtual threads, но выдаёт результаты в encounter order. 3,1,2 превращаются в 6,2,4. B верно; C сортирует результаты; D предполагает порядок завершения; A отвергает Java 25 API.
 
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change maxConcurrency to 1; then consider 0.
+
+**EN — Reason:** With 1 the ordered result remains [6,2,4]; at most one mapper is active at a time. Zero is invalid and throws IllegalArgumentException when constructing the gatherer. Completion order is not encounter order.
+
+**RU — Предскажи:** Измени maxConcurrency на 1, затем рассмотри 0.
+
+**RU — Разбор:** При 1 результат [6,2,4] сохраняется, одновременно работает не более одного mapper. Ноль недопустим: IllegalArgumentException при создании gatherer. Порядок завершения не равен encounter order.
+
 **Verification expectation:** "[6, 2, 4]"; normal completion.
 
 ---
@@ -1769,5 +2099,15 @@ windowFixed(2) emits [1,2] and [3,4]. mapToInt(List::size) yields 2 and 2; sum i
 
 ### Пояснение (Русский)
 windowFixed(2) выдаёт [1,2] и [3,4]. mapToInt(List::size) даёт 2 и 2, sum=4. A умножает на исходный размер; D считает окна вместо их длин; B отвергает композицию.
+
+### Expert+ transfer / Перенос навыка (R7.23)
+
+**EN — Predict:** Change fixed window size to 3 and retain mapToInt(List::size).sum().
+
+**EN — Reason:** The sizes are 3 and 1, sum 4. For fixed windows each element belongs to exactly one window; sliding windows overlap and generally do not preserve the sum of window sizes.
+
+**RU — Предскажи:** Замени размер fixed window на 3, сохрани mapToInt(List::size).sum().
+
+**RU — Разбор:** Размеры 3 и 1, сумма 4. Fixed окна разбивают элементы без повторов, sliding окна пересекаются и обычно не сохраняют сумму размеров.
 
 **Verification expectation:** "4"; normal completion.
