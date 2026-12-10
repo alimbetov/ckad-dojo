@@ -1,0 +1,546 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J01-006": {
+      "en": {
+        "theory": "int arithmetic uses 32-bit signed two's complement; assigning to long cannot retroactively change operand types.",
+        "rule": "Integer overflow before widening",
+        "reasoning": "Both literals are int. The mathematical product is 4,000,000,000, beyond 2,147,483,647. Keep low 32 bits: 4,000,000,000−4,294,967,296 = −294,967,296. Widen this negative int to long.",
+        "distractors": {
+          "A": "Would require long arithmetic before multiplication.",
+          "B": "Correct: overflow then widening.",
+          "C": "Overflow in ordinary int multiplication is legal.",
+          "D": "Ordinary * does not check integer overflow."
+        },
+        "example": "```java\nlong a = 2_000_000_000 * 2L;\nlong b = (long)(2_000_000_000 * 2);\n```",
+        "transfer": {
+          "question": "What does Math.multiplyExact(2_000_000_000, 2) do?",
+          "answer": "Throws ArithmeticException: unlike *, this API explicitly checks overflow."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.1"
+      },
+      "ru": {
+        "theory": "Арифметика int использует 32-битное знаковое представление в дополнительном коде; присваивание long не меняет типы уже вычисленных операндов.",
+        "rule": "Переполнение до расширения",
+        "reasoning": "Оба литерала int. Математическое произведение 4 000 000 000 превышает 2 147 483 647. Сохраняются младшие 32 бита: 4 000 000 000−4 294 967 296 = −294 967 296. Именно отрицательный int расширяется до long.",
+        "distractors": {
+          "A": "Требуется арифметика long до умножения.",
+          "B": "Верно: сначала переполнение, затем расширение.",
+          "C": "Переполнение обычного int-умножения допустимо.",
+          "D": "Обычный * не проверяет целочисленное переполнение."
+        },
+        "example": "```java\nlong a = 2_000_000_000 * 2L;\nlong b = (long)(2_000_000_000 * 2);\n```",
+        "transfer": {
+          "question": "Что делает Math.multiplyExact(2_000_000_000, 2)?",
+          "answer": "Выбрасывает ArithmeticException: в отличие от *, API явно проверяет переполнение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.1"
+      }
+    },
+    "OCP25-J01-007": {
+      "en": {
+        "theory": "A cast from finite floating-point to int within range truncates toward zero. Floor instead moves toward negative infinity.",
+        "rule": "Floating-point narrowing",
+        "reasoning": "-3.9 lies between -4 and -3. Discard the fractional magnitude 0.9, retaining sign: -3.",
+        "distractors": {
+          "A": "This is floor, not a cast.",
+          "B": "Correct: truncation toward zero.",
+          "C": "The cast does not take absolute value.",
+          "D": "Explicit double-to-int narrowing is legal."
+        },
+        "example": "```java\nSystem.out.println((int)-3.9); // -3\nSystem.out.println(Math.floor(-3.9)); // -4.0\n```",
+        "transfer": {
+          "question": "What is (int)-0.9?",
+          "answer": "0. Integer zero has no negative sign."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3"
+      },
+      "ru": {
+        "theory": "Преобразование конечного вещественного числа в int в пределах диапазона усекает к нулю. Floor округляет к минус бесконечности.",
+        "rule": "Сужение вещественного числа",
+        "reasoning": "-3.9 находится между -4 и -3. Отбрасываем дробную величину 0.9, сохраняя знак: -3.",
+        "distractors": {
+          "A": "Это floor, а не cast.",
+          "B": "Верно: усечение к нулю.",
+          "C": "Cast не вычисляет модуль.",
+          "D": "Явное сужение double до int допустимо."
+        },
+        "example": "```java\nSystem.out.println((int)-3.9); // -3\nSystem.out.println(Math.floor(-3.9)); // -4.0\n```",
+        "transfer": {
+          "question": "Чему равно (int)-0.9?",
+          "answer": "0. У целочисленного нуля нет отрицательного знака."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3"
+      }
+    },
+    "OCP25-J01-008": {
+      "en": {
+        "theory": "Separate the expression value from the variable state. Postfix returns the old value; prefix returns the updated value. Java evaluates operands left to right.",
+        "rule": "Operand evaluation and increments",
+        "reasoning": "Start i=2. Left i++ yields 2, i becomes 3. Right ++i changes i to 4, yields 4. Sum 2+4=6; final i=4.",
+        "distractors": {
+          "A": "Uses 3 instead of 4 for prefix.",
+          "B": "Correct: 6:4.",
+          "C": "Misses the second state update.",
+          "D": "Uses the updated value for both operands."
+        },
+        "example": "```java\nint i=2;\nint left=i++;\nint right=++i;\nint x=left+right;\n```",
+        "transfer": {
+          "question": "Replace the expression with ++i + i++. What are x and i?",
+          "answer": "x=6, i=4: first yields 3, second yields 3 then increments to 4."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.1"
+      },
+      "ru": {
+        "theory": "Разделяйте значение выражения и состояние переменной. Постфикс возвращает прежнее значение, префикс — обновлённое. Java вычисляет операнды слева направо.",
+        "rule": "Порядок вычисления и инкременты",
+        "reasoning": "Начало i=2. Левый i++ возвращает 2, i становится 3. Правый ++i меняет i на 4 и возвращает 4. Сумма 2+4=6; итоговое i=4.",
+        "distractors": {
+          "A": "Использует 3 вместо 4 для префикса.",
+          "B": "Верно: 6:4.",
+          "C": "Пропускает второе изменение состояния.",
+          "D": "Использует обновлённое значение обоих операндов."
+        },
+        "example": "```java\nint i=2;\nint left=i++;\nint right=++i;\nint x=left+right;\n```",
+        "transfer": {
+          "question": "Замените выражение на ++i + i++. Чему равны x и i?",
+          "answer": "x=6, i=4: первый операнд выдаёт 3, второй выдаёт 3 и затем увеличивает i до 4."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.1"
+      }
+    },
+    "OCP25-J01-009": {
+      "en": {
+        "theory": "Short-circuit operators can skip an entire operand, including mutations, method calls and exceptions. Boolean && stops on false.",
+        "rule": "Conditional AND",
+        "reasoning": "n starts at 0. Left operand is false. Right (++n > 0) is not evaluated. b=false and n=0.",
+        "distractors": {
+          "A": "Correct: the increment is skipped.",
+          "B": "Would be obtained with eager boolean &.",
+          "C": "AND cannot be true with a false left operand.",
+          "D": "Both operands have boolean type."
+        },
+        "example": "```java\nString s=null;\nboolean ok=s!=null && !s.isEmpty();\n```",
+        "transfer": {
+          "question": "What if false is replaced with true?",
+          "answer": "true:1. Right operand must run and ++n > 0 is true."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23"
+      },
+      "ru": {
+        "theory": "Операторы сокращённого вычисления могут пропустить целый операнд, включая изменения, вызовы методов и исключения. Boolean && останавливается на false.",
+        "rule": "Условное И",
+        "reasoning": "n начинается с 0. Левый операнд false. Правая часть (++n > 0) не вычисляется. b=false, n=0.",
+        "distractors": {
+          "A": "Верно: инкремент пропущен.",
+          "B": "Получилось бы при энергичном boolean &.",
+          "C": "И не может быть true при false слева.",
+          "D": "Оба операнда boolean."
+        },
+        "example": "```java\nString s=null;\nboolean ok=s!=null && !s.isEmpty();\n```",
+        "transfer": {
+          "question": "Что будет, если заменить false на true?",
+          "answer": "true:1. Правая часть вычисляется, ++n > 0 истинно."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23"
+      }
+    },
+    "OCP25-J01-010": {
+      "en": {
+        "theory": "For boolean operands | computes OR without short circuit; || skips the right side if the left is true. Both operators have the same truth table, not the same evaluation behavior.",
+        "rule": "Eager boolean OR",
+        "reasoning": "true is evaluated. ++n runs, changing 0 to 1, and 1>0 is true. true OR true is true; print true:1.",
+        "distractors": {
+          "A": "Describes short-circuit ||.",
+          "B": "OR of true and true cannot be false.",
+          "C": "Correct: both operands executed.",
+          "D": "| is valid for two boolean operands."
+        },
+        "example": "```java\nint n=0;\nboolean b=true || (++n>0); // n remains 0\n```",
+        "transfer": {
+          "question": "What happens with false | (++n > 0), initially n=0?",
+          "answer": "true:1, because the right operand is still evaluated."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2"
+      },
+      "ru": {
+        "theory": "Для boolean оператор | вычисляет ИЛИ без сокращения; || пропускает правую часть при true слева. Таблица истинности одинакова, порядок вычисления различается.",
+        "rule": "Несокращённое логическое ИЛИ",
+        "reasoning": "Вычисляется true. ++n меняет 0 на 1, 1>0 истинно. true ИЛИ true равно true; вывод true:1.",
+        "distractors": {
+          "A": "Описывает сокращённый ||.",
+          "B": "ИЛИ двух true не равно false.",
+          "C": "Верно: оба операнда выполнены.",
+          "D": "| допустим для двух boolean."
+        },
+        "example": "```java\nint n=0;\nboolean b=true || (++n>0); // n remains 0\n```",
+        "transfer": {
+          "question": "Что будет при false | (++n > 0), если n=0?",
+          "answer": "true:1, правая часть по-прежнему вычисляется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.2"
+      }
+    },
+    "OCP25-J01-011": {
+      "en": {
+        "theory": "For an int left operand the effective shift distance is distance & 31; for long it is distance & 63. The type of the right operand does not set width.",
+        "rule": "Shift distance masking",
+        "reasoning": "1 has type int. 32 & 31 equals 0. Shift by zero leaves 1.",
+        "distractors": {
+          "A": "Incorrectly shifts all 32 bits away.",
+          "B": "Correct: effective distance zero.",
+          "C": "Would result from 1L << 32.",
+          "D": "Java permits shift distances outside the nominal width."
+        },
+        "example": "```java\nSystem.out.println(1 << 33); // 2\nSystem.out.println(1L << 32); // 4294967296\n```",
+        "transfer": {
+          "question": "What is 1 << -1?",
+          "answer": "-2147483648, since -1 & 31 = 31 and the sign bit becomes 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      },
+      "ru": {
+        "theory": "Для int слева эффективный сдвиг равен distance & 31; для long — distance & 63. Тип правого операнда не определяет ширину.",
+        "rule": "Маскирование величины сдвига",
+        "reasoning": "1 имеет тип int. 32 & 31 равно 0. Сдвиг на ноль оставляет 1.",
+        "distractors": {
+          "A": "Ошибочно сдвигает все 32 бита за границу.",
+          "B": "Верно: эффективный сдвиг ноль.",
+          "C": "Получилось бы при 1L << 32.",
+          "D": "Java допускает величины сдвига за номинальной шириной."
+        },
+        "example": "```java\nSystem.out.println(1 << 33); // 2\nSystem.out.println(1L << 32); // 4294967296\n```",
+        "transfer": {
+          "question": "Чему равно 1 << -1?",
+          "answer": "-2147483648, поскольку -1 & 31 = 31 и знаковый бит становится 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      }
+    },
+    "OCP25-J01-012": {
+      "en": {
+        "theory": "Signed right shift >> fills high bits with the sign bit. Unsigned >>> fills high bits with zeros; neither changes the Java result type to an unsigned type.",
+        "rule": "Unsigned right shift",
+        "reasoning": "-1 as int is 32 ones. Shift right one place and insert 0 at bit 31. The remaining 31 ones represent 2^31−1.",
+        "distractors": {
+          "A": "Result of signed >>.",
+          "B": "Only one high bit is cleared, not all bits.",
+          "C": "Correct: Integer.MAX_VALUE.",
+          "D": "This value has its sign bit set, contrary to the zero fill."
+        },
+        "example": "```java\nSystem.out.println(Integer.toBinaryString(-1 >>> 1));\n```",
+        "transfer": {
+          "question": "What is -1 >>> 2?",
+          "answer": "1073741823 = 2^30−1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      },
+      "ru": {
+        "theory": "Знаковый >> заполняет старшие биты знаком. Беззнаковый >>> заполняет их нулями; ни один не меняет тип результата на беззнаковый тип.",
+        "rule": "Беззнаковый сдвиг вправо",
+        "reasoning": "-1 как int — 32 единицы. Сдвигаем вправо на одну позицию, вставляем 0 в бит 31. Остальные 31 единица представляют 2^31−1.",
+        "distractors": {
+          "A": "Результат знакового >>.",
+          "B": "Очищается только один старший бит, не все.",
+          "C": "Верно: Integer.MAX_VALUE.",
+          "D": "У этого значения знаковый бит установлен, вопреки заполнению нулём."
+        },
+        "example": "```java\nSystem.out.println(Integer.toBinaryString(-1 >>> 1));\n```",
+        "transfer": {
+          "question": "Чему равно -1 >>> 2?",
+          "answer": "1073741823 = 2^30−1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      }
+    },
+    "OCP25-J01-013": {
+      "en": {
+        "theory": "A wrapper reference can be null; a primitive int cannot. Unboxing an Integer requires obtaining its int value, and null has no value to obtain.",
+        "rule": "Null unboxing",
+        "reasoning": "Assignment to int is statically legal. At runtime n is null. Unboxing fails before x is assigned or println executes.",
+        "distractors": {
+          "A": "Default field initialization is unrelated.",
+          "B": "A primitive cannot contain null.",
+          "C": "Unboxing conversion is permitted by the compiler.",
+          "D": "Correct: runtime NullPointerException."
+        },
+        "example": "```java\nInteger n=null;\nint x=n==null ? 0 : n;\n```",
+        "transfer": {
+          "question": "What if the target is Integer x=n instead?",
+          "answer": "No unboxing occurs; x is null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8"
+      },
+      "ru": {
+        "theory": "Ссылка на обёртку может быть null; примитив int — нет. Unboxing Integer требует извлечь int-значение, которого у null нет.",
+        "rule": "Распаковка null",
+        "reasoning": "Присваивание int допустимо статически. Во время выполнения n равна null. Распаковка падает до присваивания x и println.",
+        "distractors": {
+          "A": "Инициализация полей по умолчанию не относится к задаче.",
+          "B": "Примитив не может содержать null.",
+          "C": "Компилятор разрешает unboxing.",
+          "D": "Верно: NullPointerException во время выполнения."
+        },
+        "example": "```java\nInteger n=null;\nint x=n==null ? 0 : n;\n```",
+        "transfer": {
+          "question": "Что если заменить целевой тип на Integer x=n?",
+          "answer": "Распаковки нет; x равна null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.8"
+      }
+    },
+    "OCP25-J01-014": {
+      "en": {
+        "theory": "Reference equality compares identity, not numeric value. JLS guarantees identity for repeated boxing of qualifying constant expressions, including int values −128..127.",
+        "rule": "Boxing identity guarantee",
+        "reasoning": "Both assignments box the constant 42. It is within the mandated range, so a and b refer to the same object and == yields true.",
+        "distractors": {
+          "A": "Correct: guaranteed identity in this case.",
+          "B": "Contradicts the required boxing identity.",
+          "C": "The implementation has no freedom to return distinct objects here.",
+          "D": "Reference comparison is legal."
+        },
+        "example": "```java\nInteger a=127, b=127;\nSystem.out.println(a==b); // true\n```",
+        "transfer": {
+          "question": "Is identity guaranteed for boxing constant 128 twice?",
+          "answer": "No. An implementation may reuse objects outside the mandatory range."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7"
+      },
+      "ru": {
+        "theory": "Сравнение ссылок проверяет идентичность, не числовое значение. JLS гарантирует идентичность повторной упаковки подходящих константных выражений, включая int от −128 до 127.",
+        "rule": "Гарантия идентичности boxing",
+        "reasoning": "Оба присваивания упаковывают константу 42. Она в обязательном диапазоне, поэтому a и b ссылаются на один объект и == возвращает true.",
+        "distractors": {
+          "A": "Верно: идентичность здесь гарантирована.",
+          "B": "Противоречит обязательной идентичности boxing.",
+          "C": "Реализация не вправе вернуть разные объекты здесь.",
+          "D": "Сравнение ссылок допустимо."
+        },
+        "example": "```java\nInteger a=127, b=127;\nSystem.out.println(a==b); // true\n```",
+        "transfer": {
+          "question": "Гарантирована ли идентичность при двойном boxing константы 128?",
+          "answer": "Нет. Реализация может переиспользовать объекты за обязательным диапазоном."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7"
+      }
+    },
+    "OCP25-J01-015": {
+      "en": {
+        "theory": "A portable answer must follow the language/API contract, not behavior observed on one JVM. Integer.equals compares equal Integer values irrespective of identity.",
+        "rule": "Value equality versus implementation observations",
+        "reasoning": "Both variables hold boxed 1000. This value is outside the required boxing identity range. == may be true or false; equals must be true.",
+        "distractors": {
+          "A": "Identity reuse is permitted but not guaranteed.",
+          "B": "Distinct identity is permitted but not guaranteed.",
+          "C": "Correct: equal Integer values.",
+          "D": "Boxing produces non-null references."
+        },
+        "example": "```java\nInteger a=1000,b=1000;\nSystem.out.println(a.equals(b)); // true\n```",
+        "transfer": {
+          "question": "Is a.intValue()==b.intValue() guaranteed?",
+          "answer": "Yes: both primitives are 1000."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7"
+      },
+      "ru": {
+        "theory": "Переносимый ответ следует контракту языка/API, а не поведению одной JVM. Integer.equals сравнивает значения Integer независимо от идентичности.",
+        "rule": "Равенство значений и наблюдения реализации",
+        "reasoning": "Обе переменные содержат упакованное 1000. Оно вне обязательного диапазона идентичности. == может быть true или false; equals обязано быть true.",
+        "distractors": {
+          "A": "Переиспользование ссылки допустимо, но не гарантировано.",
+          "B": "Разные ссылки допустимы, но не гарантированы.",
+          "C": "Верно: равные значения Integer.",
+          "D": "Boxing создаёт ненулевые ссылки."
+        },
+        "example": "```java\nInteger a=1000,b=1000;\nSystem.out.println(a.equals(b)); // true\n```",
+        "transfer": {
+          "question": "Гарантировано ли a.intValue()==b.intValue()?",
+          "answer": "Да: оба примитива равны 1000."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.7"
+      }
+    },
+    "OCP25-J01-016": {
+      "en": {
+        "theory": "Integer.equals accepts Object but returns true only for an Integer containing the same int value. It does not perform arithmetic numeric promotion.",
+        "rule": "Wrapper equals contract",
+        "reasoning": "Receiver Integer(5), argument Long(5). Passing Long to Object is legal. The runtime type check inside equality fails, so result is false.",
+        "distractors": {
+          "A": "Assumes numeric promotion inside equals.",
+          "B": "Correct: distinct wrapper classes.",
+          "C": "The parameter type is Object, so call compiles.",
+          "D": "The contract returns false for a mismatched type."
+        },
+        "example": "```java\nint a=5; long b=5L;\nSystem.out.println(a==b); // true\n```",
+        "transfer": {
+          "question": "What is Long.valueOf(5).equals(Long.valueOf(5))?",
+          "answer": "true: same wrapper class and same value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html"
+      },
+      "ru": {
+        "theory": "Integer.equals принимает Object, но возвращает true только для Integer с тем же int-значением. Арифметическое продвижение типов не выполняется.",
+        "rule": "Контракт equals обёрток",
+        "reasoning": "Получатель Integer(5), аргумент Long(5). Передача Long в Object допустима. Проверка типа внутри equals не проходит, результат false.",
+        "distractors": {
+          "A": "Предполагает числовое продвижение внутри equals.",
+          "B": "Верно: разные классы обёрток.",
+          "C": "Параметр Object, вызов компилируется.",
+          "D": "Контракт возвращает false для несовпадающего типа."
+        },
+        "example": "```java\nint a=5; long b=5L;\nSystem.out.println(a==b); // true\n```",
+        "transfer": {
+          "question": "Чему равно Long.valueOf(5).equals(Long.valueOf(5))?",
+          "answer": "true: одинаковый класс обёртки и значение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Integer.html"
+      }
+    },
+    "OCP25-J01-017": {
+      "en": {
+        "theory": "var is compile-time inference, not a new dynamic type. The initializer must supply a suitable type without depending on an unknown target type.",
+        "rule": "Local variable type inference",
+        "reasoning": "10 infers int; string literal infers String. Bare null has the null type, unsuitable for var. No initializer means no type source.",
+        "distractors": {
+          "A": "Correct: int.",
+          "B": "Cannot infer a valid local type from bare null.",
+          "C": "Initializer is required.",
+          "D": "Correct: String."
+        },
+        "example": "```java\nvar y=(String)null; // String\nvar n=10L; // long\n```",
+        "transfer": {
+          "question": "Does var f = () -> 42; compile?",
+          "answer": "No. A lambda needs a target functional interface type; var does not provide one."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      },
+      "ru": {
+        "theory": "var — вывод типа при компиляции, не динамический тип. Инициализатор должен предоставить подходящий тип без зависимости от неизвестного целевого типа.",
+        "rule": "Вывод типа локальной переменной",
+        "reasoning": "10 выводит int; строковый литерал — String. Самостоятельный null имеет null-тип, непригодный для var. Без инициализатора нет источника типа.",
+        "distractors": {
+          "A": "Верно: int.",
+          "B": "Из одного null нельзя вывести допустимый тип.",
+          "C": "Инициализатор обязателен.",
+          "D": "Верно: String."
+        },
+        "example": "```java\nvar y=(String)null; // String\nvar n=10L; // long\n```",
+        "transfer": {
+          "question": "Компилируется ли var f = () -> 42;?",
+          "answer": "Нет. Lambda нужен целевой функциональный интерфейс; var его не предоставляет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      }
+    },
+    "OCP25-J01-018": {
+      "en": {
+        "theory": "The inferred type is fixed for the lifetime of the local declaration. Later assignments follow ordinary assignment conversion rules.",
+        "rule": "Static type after inference",
+        "reasoning": "1 is int, so x is int. 1.5 is double. Assignment of double to int needs explicit narrowing. Compilation fails before println.",
+        "distractors": {
+          "A": "Assumes x changes its static type.",
+          "B": "Assumes automatic double-to-int truncation.",
+          "C": "Correct: compile-time type mismatch.",
+          "D": "No runtime cast is reached."
+        },
+        "example": "```java\nvar x=1.0;\nx=1.5; // legal double assignment\n```",
+        "transfer": {
+          "question": "What happens with var x=1; x=(int)1.5;?",
+          "answer": "Compiles; x becomes 1 after explicit truncation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      },
+      "ru": {
+        "theory": "Выведенный тип фиксируется на весь срок действия локального объявления. Последующие присваивания следуют обычным правилам преобразований.",
+        "rule": "Статический тип после вывода",
+        "reasoning": "1 — int, поэтому x имеет тип int. 1.5 — double. Присваивание double в int требует явного сужения. Компиляция завершается ошибкой до println.",
+        "distractors": {
+          "A": "Предполагает изменение статического типа x.",
+          "B": "Предполагает автоматическое усечение double до int.",
+          "C": "Верно: несовместимость типов при компиляции.",
+          "D": "До runtime cast дело не доходит."
+        },
+        "example": "```java\nvar x=1.0;\nx=1.5; // legal double assignment\n```",
+        "transfer": {
+          "question": "Что будет при var x=1; x=(int)1.5;?",
+          "answer": "Компилируется; x становится 1 после явного усечения."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      }
+    },
+    "OCP25-J01-019": {
+      "en": {
+        "theory": "Fields and array elements receive default values; local variables must be definitely assigned before a read on every reachable path.",
+        "rule": "Definite assignment",
+        "reasoning": "int x declares storage but does not assign a value. println reads x immediately. Definite assignment analysis rejects the read.",
+        "distractors": {
+          "A": "Confuses local variables with fields.",
+          "B": "int cannot represent null.",
+          "C": "Correct: variable might not have been initialized.",
+          "D": "This is a compile-time rule."
+        },
+        "example": "```java\nint x;\nif (args.length>0) x=1;\nelse x=2;\nSystem.out.println(x);\n```",
+        "transfer": {
+          "question": "Remove the else branch. Does the read compile?",
+          "answer": "No: the condition may be false, leaving x unassigned."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16"
+      },
+      "ru": {
+        "theory": "Поля и элементы массивов получают значения по умолчанию; локальная переменная должна быть определённо присвоена перед чтением на каждом достижимом пути.",
+        "rule": "Определённое присваивание",
+        "reasoning": "int x объявляет переменную, но не присваивает значение. println сразу читает x. Анализ definite assignment отклоняет чтение.",
+        "distractors": {
+          "A": "Путает локальные переменные с полями.",
+          "B": "int не может представлять null.",
+          "C": "Верно: переменная может быть не инициализирована.",
+          "D": "Это правило времени компиляции."
+        },
+        "example": "```java\nint x;\nif (args.length>0) x=1;\nelse x=2;\nSystem.out.println(x);\n```",
+        "transfer": {
+          "question": "Удалите ветку else. Компилируется ли чтение?",
+          "answer": "Нет: условие может быть ложным, x останется неприсвоенной."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16"
+      }
+    },
+    "OCP25-J01-020": {
+      "en": {
+        "theory": "A String object cannot be modified after creation. A method can return another String; changing a variable's reference is different from modifying an object.",
+        "rule": "String immutability",
+        "reasoning": "s refers to Java. concat computes Java25 and returns its reference. The returned value is discarded; s still refers to Java.",
+        "distractors": {
+          "A": "Assumes concat mutates the receiver.",
+          "B": "Correct: original reference unchanged.",
+          "C": "The method does not replace s with its argument.",
+          "D": "Ignoring a method result is legal."
+        },
+        "example": "```java\nString s=\"Java\";\nString t=s.concat(\"25\");\nSystem.out.println(s+\":\"+t); // Java:Java25\n```",
+        "transfer": {
+          "question": "What if s=s.concat(\"25\")?",
+          "answer": "s now refers to Java25; the original Java object was not modified."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "Объект String нельзя изменить после создания. Метод может вернуть другую строку; изменение ссылки переменной отличается от изменения объекта.",
+        "rule": "Неизменяемость String",
+        "reasoning": "s ссылается на Java. concat вычисляет Java25 и возвращает ссылку. Результат игнорируется; s всё ещё ссылается на Java.",
+        "distractors": {
+          "A": "Предполагает изменение получателя concat.",
+          "B": "Верно: исходная ссылка не изменилась.",
+          "C": "Метод не заменяет s своим аргументом.",
+          "D": "Игнорирование результата метода допустимо."
+        },
+        "example": "```java\nString s=\"Java\";\nString t=s.concat(\"25\");\nSystem.out.println(s+\":\"+t); // Java:Java25\n```",
+        "transfer": {
+          "question": "Что если написать s=s.concat(\"25\")?",
+          "answer": "s теперь ссылается на Java25; исходный объект Java не изменялся."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    }
+  }
+}
