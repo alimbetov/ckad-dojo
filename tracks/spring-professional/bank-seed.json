@@ -4208,6 +4208,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-031",
+      "module": "S02",
+      "topic": "SUPPORTS with and without transaction",
+      "prompt": {
+        "en": "A read-only collaborator is invoked through its Spring transaction proxy with propagation SUPPORTS and the same JDBC transaction manager as its caller. Consider two calls: one with an active physical transaction and another without one. Which behavior is expected?",
+        "ru": "Read-only компонент вызывается через Spring transaction proxy с propagation SUPPORTS и тем же JDBC transaction manager, что у caller. Рассмотрите два вызова: при активной физической транзакции и без неё. Какое поведение ожидается?"
+      },
+      "options": {
+        "en": [
+          "Always starts an independent transaction",
+          "Always suspends the caller transaction",
+          "Participates in the existing transaction when present; otherwise does not start a physical transaction",
+          "Rejects calls without an active transaction"
+        ],
+        "ru": [
+          "Всегда начинает независимую транзакцию",
+          "Всегда приостанавливает транзакцию caller",
+          "Участвует в существующей транзакции при её наличии; иначе не начинает физическую транзакцию",
+          "Отклоняет вызовы без активной транзакции"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SUPPORTS participates when a transaction exists and otherwise executes without creating a physical transaction. Transaction synchronization settings can still define a resource-sharing scope.",
+          "reasoning": "In the first call the existing transaction remains in effect; in the second SUPPORTS does not require a new one. This is different from REQUIRED, MANDATORY and NOT_SUPPORTED. A read-only flag does not by itself establish an independent physical transaction.",
+          "example": "Use an actual transaction-manager test to observe TransactionSynchronizationManager.isActualTransactionActive() in both caller contexts; do not equate synchronization with an active resource transaction.",
+          "options": [
+            "Describes REQUIRES_NEW.",
+            "Describes NOT_SUPPORTED.",
+            "Correct: conditional participation without starting a physical transaction when absent.",
+            "Describes MANDATORY."
+          ],
+          "transfer": "If SUPPORTS is replaced with MANDATORY, what happens without an existing transaction? The proxy rejects the invocation with IllegalTransactionStateException."
+        },
+        "ru": {
+          "rule": "SUPPORTS участвует в существующей транзакции, иначе выполняется без создания физической транзакции. Настройки transaction synchronization всё же могут задавать scope совместного использования ресурсов.",
+          "reasoning": "В первом вызове существующая транзакция сохраняется; во втором SUPPORTS не требует новую. Это отличается от REQUIRED, MANDATORY и NOT_SUPPORTED. Флаг read-only сам по себе не устанавливает независимую физическую транзакцию.",
+          "example": "Используйте тест реального transaction manager для наблюдения TransactionSynchronizationManager.isActualTransactionActive() в обоих контекстах caller; не отождествляйте synchronization с активной ресурсной транзакцией.",
+          "options": [
+            "Описывает REQUIRES_NEW.",
+            "Описывает NOT_SUPPORTED.",
+            "Верно: условное участие без создания физической транзакции при её отсутствии.",
+            "Описывает MANDATORY."
+          ],
+          "transfer": "Если SUPPORTS заменить на MANDATORY, что происходит без существующей транзакции? Proxy отклоняет вызов с IllegalTransactionStateException."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/transaction/annotation/Propagation.html#SUPPORTS",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C011"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-032",
+      "module": "S02",
+      "topic": "JPQL entity model versus native SQL",
+      "prompt": {
+        "en": "A JPA entity is declared as @Entity(name=\"Purchase\") @Table(name=\"orders\") with a mapped Java attribute totalAmount stored in column total_amount. Which query correctly selects Purchase entities by the mapped attribute using JPQL, not native SQL?",
+        "ru": "JPA entity объявлена как @Entity(name=\"Purchase\") @Table(name=\"orders\") с mapped Java-атрибутом totalAmount, сохранённым в столбце total_amount. Какой запрос корректно выбирает Purchase entities по mapped attribute через JPQL, а не native SQL?"
+      },
+      "options": {
+        "en": [
+          "select p from Purchase p where p.totalAmount > :min",
+          "select * from orders where total_amount > :min",
+          "select p from orders p where p.totalAmount > :min",
+          "select p from Purchase p where p.total_amount > :min"
+        ],
+        "ru": [
+          "select p from Purchase p where p.totalAmount > :min",
+          "select * from orders where total_amount > :min",
+          "select p from orders p where p.totalAmount > :min",
+          "select p from Purchase p where p.total_amount > :min"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JPQL queries entity names and persistent attributes; native SQL addresses database tables and columns.",
+          "reasoning": "Purchase is the entity name, and totalAmount is the mapped attribute name. The provider translates the JPQL into SQL using mapping metadata. Physical names orders and total_amount are not the corresponding JPQL identifiers.",
+          "example": "In Spring Data JPA, @Query(\"select p from Purchase p where p.totalAmount > :min\") can bind :min via @Param(\"min\"); test the actual mapping and parameter type.",
+          "options": [
+            "Correct: both entity and attribute names match the model.",
+            "This is SQL syntax, not the requested JPQL.",
+            "Uses a table name instead of the entity name.",
+            "Uses a column name instead of the mapped attribute."
+          ],
+          "transfer": "If only the physical column name changes and the mapping is updated, must this JPQL change? No, provided the entity and persistent attribute names remain the same."
+        },
+        "ru": {
+          "rule": "JPQL обращается к entity names и persistent attributes; native SQL — к таблицам и столбцам БД.",
+          "reasoning": "Purchase — entity name, totalAmount — mapped attribute name. Provider переводит JPQL в SQL через mapping metadata. Физические имена orders и total_amount не являются соответствующими JPQL identifiers.",
+          "example": "В Spring Data JPA @Query(\"select p from Purchase p where p.totalAmount > :min\") может связывать :min через @Param(\"min\"); проверяйте фактический mapping и тип параметра.",
+          "options": [
+            "Верно: entity и attribute names соответствуют модели.",
+            "Это SQL syntax, не требуемый JPQL.",
+            "Используется имя таблицы вместо entity name.",
+            "Используется имя столбца вместо mapped attribute."
+          ],
+          "transfer": "Если изменится только физическое имя столбца и mapping обновлён, требуется ли менять JPQL? Нет, при сохранении имён entity и persistent attribute."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#jpa.query-methods.at-query",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C023"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-024",
+      "module": "S01",
+      "topic": "Redis cache serialization compatibility",
+      "prompt": {
+        "en": "Two application versions temporarily share a Redis cache during a rolling upgrade. The new version changes a cached DTO's Java representation. Which approach best addresses the risk of reading values written by the previous deployment?",
+        "ru": "Две версии приложения временно используют общий Redis cache при rolling upgrade. Новая версия меняет Java-представление кешируемого DTO. Какой подход лучше учитывает риск чтения значений предыдущего deployment?"
+      },
+      "options": {
+        "en": [
+          "Assume any serializer can read any old Java class representation",
+          "Disable TTL so cached values never expire",
+          "Increase connection pool size to solve incompatible payloads",
+          "Define a compatible versioned serialization contract or isolate incompatible cache namespaces and test cross-version reads"
+        ],
+        "ru": [
+          "Считать, что любой serializer читает любое старое представление Java class",
+          "Отключить TTL, чтобы кешированные значения никогда не истекали",
+          "Увеличить connection pool для решения несовместимости payload",
+          "Определить совместимый versioned serialization contract либо изолировать несовместимые cache namespaces и проверить чтение между версиями"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Shared cache values cross deployment boundaries; compatibility and safe deserialization must be explicit rather than assumed.",
+          "reasoning": "During rollout both versions can encounter entries produced by the other. Compatible schema evolution or separate versioned key namespaces prevents unintended interpretation; test read and write compatibility for both versions, expiration and cache misses. Avoid unsafe unrestricted polymorphic deserialization.",
+          "example": "Qualify rolling upgrades with sample payloads from both versions; prefer a documented schema and controlled allowed types.",
+          "options": [
+            "Serializer compatibility is not automatic.",
+            "Longer retention can prolong incompatibility.",
+            "Connection capacity cannot repair payload schema mismatch.",
+            "Correct: explicit compatibility or isolation."
+          ],
+          "transfer": "Does a short TTL guarantee no incompatible reads during rollout? No: incompatible values can still be present during their valid lifetime."
+        },
+        "ru": {
+          "rule": "Значения общего кеша пересекают границы deployments; совместимость и безопасная десериализация должны быть явными, а не предполагаться.",
+          "reasoning": "При rollout обе версии могут встретить записи другой версии. Совместимая эволюция схемы либо отдельные versioned key namespaces предотвращают нежелательную интерпретацию; проверьте чтение и запись обеими версиями, expiration и cache misses. Избегайте небезопасной неограниченной polymorphic deserialization.",
+          "example": "Квалифицируйте rolling upgrade на payload обеих версий; предпочтительны документированная схема и контролируемые допустимые типы.",
+          "options": [
+            "Совместимость serializer не автоматическая.",
+            "Длительное хранение может продлить несовместимость.",
+            "Connection capacity не исправляет несовместимость схемы payload.",
+            "Верно: явная совместимость или изоляция."
+          ],
+          "transfer": "Гарантирует ли короткий TTL отсутствие несовместимых чтений при rollout? Нет: несовместимые значения могут сохраняться в течение срока жизни."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/redis/docs/2.7.18/reference/html/#redis:serializer",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C014"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
