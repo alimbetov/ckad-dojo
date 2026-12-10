@@ -17,6 +17,7 @@ from mastery import mastery_report,STATES,CONFIDENCES
 from knowledge import load_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
 from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
+from academy import Academy, expert_html
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 
@@ -408,6 +409,7 @@ def results(a,learning=None,token="",translations=None):
             body+=f'<form method="post" action="/classify">{csrf(token)}{hidden("attempt",a["id"])}{hidden("qid",q["id"])}<label>Error category <select name="category">'
             for c in CATEGORIES:body+=f'<option value="{h(c)}"{" selected" if c==category else ""}>{h(c)}</option>'
             body+='</select></label> <button>Save category</button></form>'
+        body+=expert_html(q,prompt_html)
         body+='</details>'
     return (learning_ui_page if learning_mode else page)("Exam results",body+'</section>')
 def learning_page(learning,items):
@@ -556,15 +558,17 @@ def study_page(learning,items,pairs,token,query):
         if m!="ALL":body+=f'<tr><td>{h(m)}</td><td>{g["fresh_retained"]}/{g["total"]}</td><td>{g["overdue_retained"]}</td><td>{g["due"]}</td><td>{g["correct"]}/{g["checks"]}</td><td>{g["confirmed"]}/{g["checks"]}</td><td>{g["regressions"]}</td></tr>'
     return learning_ui_page("Daily study plan",body+'</table></div></section>')
 
-def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False):
+def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_pairs(items)
     translations=load_translations([*items,*(p["variant"] for p in pairs.values())])
     learning=Learning(store)
     token=secrets.token_urlsafe(32)
+    academy=Academy(academy_root) if academy_root is not None else None
     class Handler(BaseHTTPRequestHandler):
         def send_html(self,body,status=200):
+            if academy is not None:body=body.replace("</main>",'<p><a href="/academy">Switch profile / track</a></p></main>')
             data=body.encode("utf-8");self.send_response(status)
             self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff");self.send_header("X-Frame-Options","DENY")
@@ -574,8 +578,26 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False):
             return self.headers.get("Host") in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}")
         def redirect(self,url):
             self.send_response(303);self.send_header("Location",url);self.end_headers()
+        def context(self):
+            if academy is None:return store,learning,token,None
+            session=academy.session(self.headers.get("Cookie",""))
+            if session is None or not session.profile:return None
+            return session.store,session.learning,session.csrf,session
         def do_GET(self):
             if not self.allowed():return self.send_html(page("Forbidden","Forbidden"),403)
+            if academy is not None and urlparse(self.path).path=="/academy":
+                header=self.headers.get("Cookie","")
+                s=academy.session(header)
+                if s is None:
+                    s=academy.new()
+                    self.send_response(303);self.send_header("Location","/academy");self.send_header("Set-Cookie",academy.cookie(s));self.end_headers();return
+                return self.send_html(academy.home(page,header))
+            ctx=self.context()
+            if ctx is None:return self.redirect("/academy")
+            store,learning,token,session=ctx
+            if session is not None and session.track!="ocp-java25":
+                if urlparse(self.path).path!="/":return self.send_html(page("Not found","Track route unavailable"),404)
+                return self.send_html(academy.spring_page(page,session))
             u=urlparse(self.path)
             try:
                 if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms,translations))
@@ -596,10 +618,17 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False):
             except ValueError:self.send_html(page("Bad request","Invalid question"),400)
         def do_POST(self):
             if not self.allowed():return self.send_html(page("Forbidden","Forbidden"),403)
+            ctx=self.context()
             try:
                 n=int(self.headers.get("Content-Length","0"))
                 if not 0<n<=16000:raise ValueError("Length")
                 f=parse_qs(self.rfile.read(n).decode("utf-8"))
+                if academy is not None and self.path=="/academy/select":
+                    new=academy.select(self.headers.get("Cookie",""),f)
+                    self.send_response(303);self.send_header("Location","/");self.send_header("Set-Cookie",academy.cookie(new));self.end_headers();return
+                if ctx is None:return self.send_html(page("Forbidden","Select a profile"),403)
+                store,learning,token,session=ctx
+                if session is not None and session.track!="ocp-java25":return self.send_html(page("Forbidden","Draft track is read-only"),403)
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
                 if self.path=="/pair-source":
@@ -663,12 +692,17 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False):
                 self.send_html(page("Invalid submission",'<p>Invalid request or too many selections. <a href="/">Return home</a> and resume your attempt.</p>'),400)
     # Only the explicitly opted-in isolated container network uses all interfaces.
     # Host allowlist remains unchanged; the proxy must rewrite Host to localhost.
-    return HTTPServer(("0.0.0.0" if private_proxy_network else "127.0.0.1",port),Handler)
+    class ManagedServer(HTTPServer):
+        def server_close(self):
+            try:
+                if academy is not None:academy.close()
+            finally:super().server_close()
+    return ManagedServer(("0.0.0.0" if private_proxy_network else "127.0.0.1",port),Handler)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");p.add_argument("--academy-root",type=Path,help="Opt-in local trusted profiles; never expose publicly");args=p.parse_args()
     items,cases=load_bank();forms=practice_forms(items)
     args.db.parent.mkdir(parents=True,exist_ok=True);store=Store(args.db)
-    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network)
+    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root)
     location="Private reverse-proxy backend (do not expose directly)" if args.private_proxy_network else f"Open http://127.0.0.1:{server.server_port}"
     print(f"Loaded {len(items)} study questions / {cases} cases. {location}",flush=True)
     try:server.serve_forever()
