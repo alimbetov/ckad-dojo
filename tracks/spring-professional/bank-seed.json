@@ -4388,6 +4388,186 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-033",
+      "module": "S02",
+      "topic": "NOT_SUPPORTED suspends physical transaction",
+      "prompt": {
+        "en": "An outer service runs in a JDBC transaction. It invokes a separate proxied method with NOT_SUPPORTED on the same transaction manager, which supports suspension. What happens during the inner invocation?",
+        "ru": "Внешний сервис работает в JDBC-транзакции. Он вызывает отдельный проксированный метод с NOT_SUPPORTED на том же transaction manager с поддержкой suspension. Что происходит внутри вызова?"
+      },
+      "options": {
+        "en": [
+          "The inner starts a new independent physical transaction",
+          "The outer transaction is suspended; the inner method runs without a physical transaction",
+          "The inner creates a savepoint",
+          "The inner must reject any existing transaction"
+        ],
+        "ru": [
+          "Внутренний начинает независимую физическую транзакцию",
+          "Внешняя транзакция приостанавливается; внутренний метод выполняется без физической транзакции",
+          "Внутренний создаёт savepoint",
+          "Внутренний обязан отклонить существующую транзакцию"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "NOT_SUPPORTED suspends an existing transaction and executes nontransactionally for that manager.",
+          "reasoning": "The proxy suspends the caller's resource transaction, invokes the method without that transaction, and resumes the caller transaction afterward. Nontransactional work does not acquire rollback protection from the suspended transaction.",
+          "example": "Test actual transaction activity at the outer and inner method boundaries with the same manager; avoid assuming that suspended work releases database locks.",
+          "options": [
+            "Describes REQUIRES_NEW.",
+            "Correct: suspension without a new transaction.",
+            "Describes a savepoint-based NESTED scope.",
+            "Describes NEVER."
+          ],
+          "transfer": "If the outer subsequently rolls back, are independently completed nontransactional writes necessarily undone? No; they are not part of that resource transaction."
+        },
+        "ru": {
+          "rule": "NOT_SUPPORTED приостанавливает существующую транзакцию и выполняется нетранзакционно для данного менеджера.",
+          "reasoning": "Proxy приостанавливает ресурсную транзакцию caller, вызывает метод без неё, затем восстанавливает транзакцию caller. Нетранзакционная работа не получает rollback-защиту приостановленной транзакции.",
+          "example": "Проверяйте фактическую активность транзакции на границах outer и inner с тем же менеджером; не предполагайте, что suspension освобождает блокировки БД.",
+          "options": [
+            "Описывает REQUIRES_NEW.",
+            "Верно: suspension без новой транзакции.",
+            "Описывает NESTED с savepoint.",
+            "Описывает NEVER."
+          ],
+          "transfer": "Если outer затем откатывается, обязательно ли отменяются независимо завершённые нетранзакционные записи? Нет; они не входят в эту ресурсную транзакцию."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/transaction/annotation/Propagation.html#NOT_SUPPORTED",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C013"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-034",
+      "module": "S02",
+      "topic": "Bulk JPQL bypasses managed state",
+      "prompt": {
+        "en": "A transaction loads a managed Product with price 10. A JPQL bulk UPDATE sets that row's price to 20. There are no pending local edits, no clear or refresh, and the same persistence context remains open. What must the application account for when reading the already loaded Product?",
+        "ru": "Транзакция загружает managed Product с price 10. JPQL bulk UPDATE устанавливает price строки в 20. Нет pending local edits, clear или refresh, тот же persistence context открыт. Что следует учитывать при чтении уже загруженного Product?"
+      },
+      "options": {
+        "en": [
+          "Bulk DML always updates every managed object in memory",
+          "Bulk UPDATE cannot execute within a transaction",
+          "The managed Product may retain stale price 10 until the context is refreshed or cleared and the entity reloaded",
+          "Bulk UPDATE necessarily detaches every managed object"
+        ],
+        "ru": [
+          "Bulk DML всегда обновляет каждый managed object в памяти",
+          "Bulk UPDATE нельзя выполнить в транзакции",
+          "Managed Product может сохранить устаревшую price 10 до refresh либо clear и повторной загрузки entity",
+          "Bulk UPDATE обязательно отсоединяет все managed objects"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JPQL bulk DML operates directly on database rows and does not synchronize already managed entity state.",
+          "reasoning": "The persistence context retains the previously loaded object. Database state may differ from its in-memory state, so reading a getter or finding the same identifier in the same context is not a reliable refresh.",
+          "example": "For a Spring Data modifying query, evaluate clearAutomatically and flushAutomatically separately; clearing may discard unrelated unflushed changes.",
+          "options": [
+            "Bulk DML does not update all managed objects.",
+            "Bulk DML normally requires a transaction.",
+            "Correct: existing state can be stale.",
+            "Detachment is not inherent to bulk DML."
+          ],
+          "transfer": "Does clearing the persistence context commit the bulk update? No. The enclosing transaction still determines durability."
+        },
+        "ru": {
+          "rule": "JPQL bulk DML работает непосредственно со строками БД и не синхронизирует состояние уже managed entity.",
+          "reasoning": "Persistence context сохраняет ранее загруженный объект. Состояние БД может отличаться от состояния в памяти, поэтому getter или поиск того же идентификатора в том же context не гарантируют refresh.",
+          "example": "Для modifying query Spring Data оценивайте clearAutomatically и flushAutomatically отдельно; clear может отбросить несвязанные неотправленные изменения.",
+          "options": [
+            "Bulk DML не обновляет все managed objects.",
+            "Bulk DML обычно требует транзакции.",
+            "Верно: существующее состояние может устареть.",
+            "Detachment не является обязательным свойством bulk DML."
+          ],
+          "transfer": "Фиксирует ли clear persistence context bulk update? Нет. Долговечность по-прежнему определяется внешней транзакцией."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#jpa.modifying-queries",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C025"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-025",
+      "module": "S01",
+      "topic": "Transaction-aware cache is not XA",
+      "prompt": {
+        "en": "A service writes a relational database row and updates Redis via a transaction-aware cache manager that defers eligible cache puts until successful transaction commit. The database commits, but Redis becomes unavailable before the deferred cache write succeeds. What guarantee is missing?",
+        "ru": "Сервис записывает строку реляционной БД и обновляет Redis через transaction-aware cache manager, откладывающий подходящие cache puts до успешного commit. БД фиксирует транзакцию, но Redis становится недоступен до успешной отложенной записи. Какой гарантии нет?"
+      },
+      "options": {
+        "en": [
+          "The database can commit only if Redis is healthy",
+          "A cache put is always applied before the database commit",
+          "The database commit is automatically undone by any cache error",
+          "Atomic distributed commit across the database and Redis"
+        ],
+        "ru": [
+          "БД фиксируется только при исправном Redis",
+          "Cache put всегда применяется до commit БД",
+          "Commit БД автоматически отменяется при любой cache error",
+          "Атомарный распределённый commit между БД и Redis"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Transaction-aware cache synchronization coordinates operation timing with a local transaction; it does not create an XA-style distributed transaction.",
+          "reasoning": "The database commit has already occurred. Deferred cache work can fail afterward, leaving stale or missing cache data. The synchronization does not make two independent resources commit atomically.",
+          "example": "Where durable cache invalidation is required, consider an outbox with idempotent retry and bounded staleness; qualify failures between DB commit and cache update.",
+          "options": [
+            "No such joint resource guarantee is given.",
+            "Deferral means eligible puts happen after successful commit.",
+            "An after-commit failure cannot undo an already completed commit.",
+            "Correct: no atomic distributed commit."
+          ],
+          "transfer": "Does transaction-aware caching make Redis the source of truth for the database row? No; keep authoritative state and cache recovery responsibilities explicit."
+        },
+        "ru": {
+          "rule": "Transaction-aware cache synchronization согласует время операций с локальной транзакцией; она не создаёт распределённую транзакцию уровня XA.",
+          "reasoning": "Commit БД уже произошёл. Отложенная cache operation может завершиться ошибкой позднее, оставляя устаревшие или отсутствующие cache data. Synchronization не обеспечивает атомарный commit двух независимых ресурсов.",
+          "example": "Если требуется durable cache invalidation, рассмотрите outbox с идемпотентным retry и ограниченной staleness; квалифицируйте отказы между commit БД и обновлением кеша.",
+          "options": [
+            "Такая совместная гарантия ресурсов не предоставляется.",
+            "Deferral означает выполнение подходящих puts после успешного commit.",
+            "Ошибка после commit не отменяет уже завершённый commit.",
+            "Верно: атомарного распределённого commit нет."
+          ],
+          "transfer": "Делает ли transaction-aware caching Redis источником истины для строки БД? Нет; явно определяйте authoritative state и ответственность за восстановление кеша."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/javadoc-api/org/springframework/cache/transaction/TransactionAwareCacheDecorator.html",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C017"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
