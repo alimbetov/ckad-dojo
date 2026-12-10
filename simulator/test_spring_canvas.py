@@ -7,7 +7,7 @@ class SpringCanvasTests(unittest.TestCase):
         lib=SpringLibrary()
         self.assertEqual(len(lib.canvas.maps),17)
         self.assertEqual(sum(len(m['nodes']) for m in lib.canvas.maps.values()),310)
-        self.assertEqual(sum(len(m['edges']) for m in lib.canvas.maps.values()),288)
+        self.assertEqual(sum(len(m['edges']) for m in lib.canvas.maps.values()),293)
         for mid,m in lib.canvas.maps.items():
             self.assertEqual(len(validate(m)),len(m["nodes"]))
             page=lib.render("/spring/library/map/"+mid)

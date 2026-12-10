@@ -80,7 +80,7 @@ class SpringLibrary:
             if key=="maps":
                 body+='<p>Offline maps: '+str(len(self.canvas.maps))+'/'+str(len(group))+'</p>'
                 for mid,m in self.canvas.maps.items():body+='<p>'+link(PREFIX+"/map/"+mid,Path(m["source"]["path"]).stem)+'</p>'
-            body+='<p>External pinned source links; internet required. No lab execution or interactive map rendering yet.</p>'
+            body+='<p>External pinned source links; internet required. External documents are not embedded and labs are not executed here. Offline maps are available above.</p>'
             for a in group:
                 if key=="labs" and not a["path"].endswith("/README.md"):continue
                 body+='<p>'+link(self.source(a["path"]),a["path"])+'</p>'
