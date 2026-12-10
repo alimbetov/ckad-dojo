@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J01-001": {
+      "en": {
+        "theory": "The type of an arithmetic expression is determined by its operands, not by the variable or method that receives its result. Integer division discards the fractional part toward zero.",
+        "rule": "Integer division",
+        "reasoning": "Both literals are int. 7 = 2 × 3 + 1. The integer quotient is 3; println receives int 3.",
+        "distractors": {
+          "A": "Correct: integer quotient.",
+          "B": "Requires a floating-point operand before division.",
+          "C": "Java does not round the quotient to nearest integer.",
+          "D": "The operands and println overload are legal."
+        },
+        "example": "```java\ndouble a = 7 / 2; // 3.0\ndouble b = 7 / 2.0; // 3.5\n```",
+        "transfer": {
+          "question": "What is -7 / 2?",
+          "answer": "-3, not -4: truncation is toward zero."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2"
+      },
+      "ru": {
+        "theory": "Тип арифметического выражения определяется операндами, а не переменной или методом, получающим результат. Деление целых чисел отбрасывает дробную часть по направлению к нулю.",
+        "rule": "Целочисленное деление",
+        "reasoning": "Оба литерала имеют тип int. 7 = 2 × 3 + 1. Целое частное равно 3; println получает int 3.",
+        "distractors": {
+          "A": "Верно: целое частное.",
+          "B": "Требуется вещественный операнд до деления.",
+          "C": "Java не округляет частное до ближайшего целого.",
+          "D": "Операнды и перегрузка println допустимы."
+        },
+        "example": "```java\ndouble a = 7 / 2; // 3.0\ndouble b = 7 / 2.0; // 3.5\n```",
+        "transfer": {
+          "question": "Чему равно -7 / 2?",
+          "answer": "-3, а не -4: усечение происходит к нулю."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2"
+      }
+    },
+    "OCP25-J01-002": {
+      "en": {
+        "theory": "Remainder is not mathematical modulo with an always nonnegative result. Java integer remainder satisfies a == (a / b) * b + a % b for nonzero b.",
+        "rule": "Signed remainder",
+        "reasoning": "-7 / 3 is -2; multiply by 3 to get -6; subtract -6 from -7 to get -1.",
+        "distractors": {
+          "A": "2 is not the remainder obtained by truncation.",
+          "B": "Correct: -1.",
+          "C": "1 has the wrong sign for dividend -7.",
+          "D": "-2 is the quotient, not the remainder."
+        },
+        "example": "```java\nSystem.out.println(7 % -3); // 1\nSystem.out.println(Math.floorMod(-7, 3)); // 2\n```",
+        "transfer": {
+          "question": "What is -7 % -3?",
+          "answer": "-1; the sign follows the dividend, not the divisor."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3"
+      },
+      "ru": {
+        "theory": "Остаток Java не равен математическому modulo с всегда неотрицательным результатом. При ненулевом b выполняется a == (a / b) * b + a % b.",
+        "rule": "Остаток со знаком",
+        "reasoning": "-7 / 3 равно -2; умножаем на 3 и получаем -6; вычитаем -6 из -7 и получаем -1.",
+        "distractors": {
+          "A": "2 не является остатком при усечении.",
+          "B": "Верно: -1.",
+          "C": "1 имеет неверный знак для делимого -7.",
+          "D": "-2 — частное, а не остаток."
+        },
+        "example": "```java\nSystem.out.println(7 % -3); // 1\nSystem.out.println(Math.floorMod(-7, 3)); // 2\n```",
+        "transfer": {
+          "question": "Чему равно -7 % -3?",
+          "answer": "-1; знак определяется делимым, а не делителем."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.3"
+      }
+    },
+    "OCP25-J01-003": {
+      "en": {
+        "theory": "Small integer types byte, short and char participate in arithmetic after promotion to int. Assignment narrowing has a special exception for representable constant expressions.",
+        "rule": "Numeric promotion",
+        "reasoning": "b is an ordinary byte variable; b + 1 has type int. The compiler cannot apply implicit narrowing because b is not a constant variable. Compilation stops before execution.",
+        "distractors": {
+          "A": "101 would be the value after a legal conversion.",
+          "B": "No overflow would occur for 101, which fits byte.",
+          "C": "Correct: implicit narrowing is prohibited here.",
+          "D": "No runtime exception occurs because compilation fails."
+        },
+        "example": "```java\nbyte b = 100;\nbyte c = (byte)(b + 1); // 101\n```",
+        "transfer": {
+          "question": "Does final byte b=127; byte c=b+1; compile?",
+          "answer": "No. It is constant, but 128 is outside the byte range."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.2"
+      },
+      "ru": {
+        "theory": "Малые целые типы byte, short и char участвуют в арифметике после продвижения до int. Для присваивания существует исключение: представимое константное выражение.",
+        "rule": "Числовое продвижение",
+        "reasoning": "b — обычная переменная byte; b + 1 имеет тип int. Компилятор не может выполнить неявное сужение: b не константная переменная. Компиляция останавливается до исполнения.",
+        "distractors": {
+          "A": "101 было бы значением после допустимого преобразования.",
+          "B": "Для 101 переполнения нет: число помещается в byte.",
+          "C": "Верно: здесь запрещено неявное сужение.",
+          "D": "Исключения времени исполнения нет, поскольку код не компилируется."
+        },
+        "example": "```java\nbyte b = 100;\nbyte c = (byte)(b + 1); // 101\n```",
+        "transfer": {
+          "question": "Компилируется ли final byte b=127; byte c=b+1;?",
+          "answer": "Нет. Выражение константное, но 128 вне диапазона byte."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.2"
+      }
+    },
+    "OCP25-J01-004": {
+      "en": {
+        "theory": "A compound assignment performs arithmetic with promotion, then converts the result to the left operand type. It is not the same as plain assignment without a cast.",
+        "rule": "Compound assignment",
+        "reasoning": "127 + 1 produces int 128. Narrowing to byte keeps the low 8 bits, 10000000, interpreted as -128.",
+        "distractors": {
+          "A": "128 cannot be represented by byte.",
+          "B": "The variable is updated.",
+          "C": "Compound assignment includes the narrowing conversion.",
+          "D": "Correct: signed byte wraps to -128."
+        },
+        "example": "```java\nbyte b = 127;\nb = (byte)(b + 1); // -128\n```",
+        "transfer": {
+          "question": "What happens with byte b=127; b=b+1;?",
+          "answer": "Compilation fails: plain assignment does not include that implicit narrowing."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      },
+      "ru": {
+        "theory": "Составное присваивание выполняет арифметику с продвижением, затем преобразует результат к типу левого операнда. Это не то же самое, что простое присваивание без cast.",
+        "rule": "Составное присваивание",
+        "reasoning": "127 + 1 даёт int 128. Сужение до byte сохраняет младшие 8 бит 10000000, которые интерпретируются как -128.",
+        "distractors": {
+          "A": "128 не представимо в byte.",
+          "B": "Переменная изменяется.",
+          "C": "Составное присваивание включает сужение.",
+          "D": "Верно: знаковый byte получает -128."
+        },
+        "example": "```java\nbyte b = 127;\nb = (byte)(b + 1); // -128\n```",
+        "transfer": {
+          "question": "Что произойдёт при byte b=127; b=b+1;?",
+          "answer": "Ошибка компиляции: простое присваивание не содержит такого неявного сужения."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      }
+    },
+    "OCP25-J01-005": {
+      "en": {
+        "theory": "A constant variable is final, has primitive or String type, and is initialized by a constant expression. A representable int constant can be assigned to byte without a cast.",
+        "rule": "Assignment conversion",
+        "reasoning": "Check each declaration independently. 127 and 12 fit the byte range [-128,127]; 128 does not. Non-final n cannot qualify as a constant variable.",
+        "distractors": {
+          "A": "Correct: representable literal.",
+          "B": "128 is out of range.",
+          "C": "Correct: final int constant 12 fits.",
+          "D": "Non-final n has type int and requires narrowing."
+        },
+        "example": "```java\nfinal int n = 12;\nbyte z = n; // legal\n```",
+        "transfer": {
+          "question": "Does final int n=Integer.parseInt(\"12\"); byte z=n; compile?",
+          "answer": "No. A method call is not a constant expression."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      },
+      "ru": {
+        "theory": "Константная переменная имеет final, примитивный тип или String и инициализируется константным выражением. Представимая int-константа присваивается byte без cast.",
+        "rule": "Преобразование при присваивании",
+        "reasoning": "Проверяем объявления независимо. 127 и 12 входят в диапазон byte [-128,127]; 128 не входит. n без final не является константной переменной.",
+        "distractors": {
+          "A": "Верно: представимый литерал.",
+          "B": "128 вне диапазона.",
+          "C": "Верно: final int-константа 12 помещается.",
+          "D": "n без final имеет тип int и требует сужения."
+        },
+        "example": "```java\nfinal int n = 12;\nbyte z = n; // legal\n```",
+        "transfer": {
+          "question": "Компилируется ли final int n=Integer.parseInt(\"12\"); byte z=n;?",
+          "answer": "Нет. Вызов метода не является константным выражением."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      }
+    }
+  }
+}

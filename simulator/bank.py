@@ -51,6 +51,8 @@ def load_bank(track=TRACK):
         if {x["questionId"] for x in cases}!=ids or len({x["id"] for x in cases})!=len(cases):
             raise ValueError(m+": case coverage")
         case_count+=len(cases);items.extend(item(k,q[k],a[k]) for k in sorted(ids))
+    from expert_content import attach_expert
+    attach_expert(items,track)
     return items,case_count
 def audit(items,cases):
     full=full_bank_forms(items)
