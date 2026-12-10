@@ -548,6 +548,306 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-002",
+      "module": "S02",
+      "topic": "REQUIRED and rollback-only",
+      "prompt": {
+        "en": "An outer @Transactional method calls a different proxied bean with REQUIRED. The inner method throws an unchecked exception, the inner interceptor marks the shared transaction rollback-only, and the outer method catches it and returns normally. What happens at outer commit under standard local transaction management?",
+        "ru": "Внешний метод @Transactional вызывает другой проксированный bean с REQUIRED. Внутренний метод выбрасывает unchecked exception, его interceptor помечает общую транзакцию rollback-only, а внешний метод ловит исключение и нормально возвращается. Что происходит при внешнем commit при стандартном локальном управлении транзакциями?"
+      },
+      "options": {
+        "en": [
+          "Both changes commit",
+          "Only the outer changes commit",
+          "The shared transaction rolls back; UnexpectedRollbackException is reported",
+          "REQUIRED automatically starts an independent transaction"
+        ],
+        "ru": [
+          "Оба изменения фиксируются",
+          "Фиксируются только внешние изменения",
+          "Общая транзакция откатывается; сообщается UnexpectedRollbackException",
+          "REQUIRED автоматически открывает независимую транзакцию"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "REQUIRED joins an existing physical transaction. A participating logical scope may mark it rollback-only.",
+          "reasoning": "The inner interceptor sees the exception before the outer catch. Catching the exception does not reset the shared marker. The outer interceptor cannot honestly report a successful commit and raises UnexpectedRollbackException.",
+          "example": "For an independent audit write, consider a separate proxied bean with REQUIRES_NEW; assess connection-pool capacity and business atomicity.",
+          "options": [
+            "A rollback-only transaction cannot commit.",
+            "Both scopes share the same physical transaction.",
+            "Correct: the marker remains and commit fails.",
+            "REQUIRES_NEW, not REQUIRED, creates an independent physical transaction when supported."
+          ],
+          "transfer": "If the inner call uses REQUIRES_NEW with supported suspension, its rollback need not mark the suspended outer transaction rollback-only. The outer transaction may commit if no other failure occurs."
+        },
+        "ru": {
+          "rule": "REQUIRED присоединяется к существующей физической транзакции. Участвующий логический scope может пометить её rollback-only.",
+          "reasoning": "Внутренний interceptor видит исключение до внешнего catch. Перехват исключения не сбрасывает общую отметку. Внешний interceptor не может сообщить об успешном commit и выбрасывает UnexpectedRollbackException.",
+          "example": "Для независимой записи аудита рассмотрите отдельный проксированный bean с REQUIRES_NEW; оцените пул соединений и бизнес-атомарность.",
+          "options": [
+            "Транзакция rollback-only не может зафиксироваться.",
+            "Оба scope используют одну физическую транзакцию.",
+            "Верно: отметка сохраняется, commit не происходит.",
+            "Независимую физическую транзакцию при поддержке менеджера создаёт REQUIRES_NEW, а не REQUIRED."
+          ],
+          "transfer": "Если внутренний вызов использует REQUIRES_NEW при поддержке приостановки, его rollback не обязан помечать внешнюю транзакцию. Внешняя транзакция может зафиксироваться при отсутствии других ошибок."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation-required",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-003",
+      "module": "S02",
+      "topic": "JPA merge identity",
+      "prompt": {
+        "en": "A detached entity d is passed to EntityManager.merge(d) inside an active transaction. The returned reference m is retained. Which object should be modified if the change must be tracked by the current persistence context?",
+        "ru": "Detached entity d передана в EntityManager.merge(d) внутри активной транзакции. Возвращённая ссылка m сохранена. Какой объект следует изменять, чтобы изменение отслеживалось текущим persistence context?"
+      },
+      "options": {
+        "en": [
+          "Only d, because merge attaches its argument",
+          "m, because merge returns the managed instance",
+          "Both references always point to the same Java object",
+          "Neither, because merge immediately clears the context"
+        ],
+        "ru": [
+          "Только d, потому что merge присоединяет аргумент",
+          "m, потому что merge возвращает managed instance",
+          "Обе ссылки всегда указывают на один Java-объект",
+          "Ни один, потому что merge сразу очищает контекст"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JPA merge copies state from a detached object into a managed instance and returns that managed instance; the detached argument remains detached.",
+          "reasoning": "Retain the return value. Further mutations of m are tracked while m remains managed. Mutating d after merge does not by itself update m.",
+          "example": "Order managed = em.merge(detached); managed.setStatus(\"PAID\"); // within the active context",
+          "options": [
+            "Confuses merge with attaching the original instance.",
+            "Correct: the returned instance is managed.",
+            "Java reference identity is not guaranteed here.",
+            "merge does not clear the persistence context."
+          ],
+          "transfer": "What if em.clear() runs before managed.setStatus? managed is detached after clear; dirty checking no longer tracks that mutation."
+        },
+        "ru": {
+          "rule": "JPA merge копирует состояние detached-объекта в managed instance и возвращает его; detached-аргумент остаётся detached.",
+          "reasoning": "Сохраните возвращённое значение. Последующие изменения m отслеживаются, пока m остаётся managed. Изменение d после merge само по себе не обновляет m.",
+          "example": "Order managed = em.merge(detached); managed.setStatus(\"PAID\"); // внутри активного контекста",
+          "options": [
+            "Путает merge с присоединением исходного экземпляра.",
+            "Верно: возвращённый экземпляр managed.",
+            "Идентичность Java-ссылок здесь не гарантирована.",
+            "merge не очищает persistence context."
+          ],
+          "transfer": "Что если em.clear() выполнится до managed.setStatus? После clear объект detached; dirty checking больше не отслеживает изменение."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html#merge-T-",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C004"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-005",
+      "module": "S01",
+      "topic": "Caching condition versus unless",
+      "prompt": {
+        "en": "A proxied @Cacheable method uses condition=\"#id > 0\" and unless=\"#result == null\". A call with id=5 misses the cache and the target returns null. Which behavior follows?",
+        "ru": "Проксированный метод @Cacheable использует condition=\"#id > 0\" и unless=\"#result == null\". Вызов с id=5 не находит запись в кеше, целевой метод возвращает null. Какое поведение следует?"
+      },
+      "options": {
+        "en": [
+          "The target is skipped because unless is true",
+          "condition is false because the result is null",
+          "null must be cached because condition is true",
+          "The target runs, but unless vetoes storing the null result"
+        ],
+        "ru": [
+          "Целевой метод пропускается, потому что unless истинно",
+          "condition ложно, потому что результат null",
+          "null обязательно кешируется, потому что condition истинно",
+          "Целевой метод выполняется, но unless запрещает сохранение null"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "condition controls cache participation before target invocation; unless may veto caching a computed result after invocation.",
+          "reasoning": "id=5 satisfies condition. A miss requires target execution. The returned null makes unless true, so this result is not stored by the operation.",
+          "example": "@Cacheable(cacheNames=\"products\", condition=\"#id > 0\", unless=\"#result == null\")",
+          "options": [
+            "unless cannot evaluate a target result before it exists.",
+            "condition here depends on id, not result.",
+            "unless can veto storage even when condition is true.",
+            "Correct: execution and storage are separate decisions."
+          ],
+          "transfer": "If id=0, condition is false and the cache operation is bypassed; the target runs normally."
+        },
+        "ru": {
+          "rule": "condition управляет участием кеша до вызова target; unless может запретить сохранение вычисленного результата после вызова.",
+          "reasoning": "id=5 удовлетворяет condition. При cache miss выполняется target. Возвращённый null делает unless истинным, поэтому эта операция не сохраняет результат.",
+          "example": "@Cacheable(cacheNames=\"products\", condition=\"#id > 0\", unless=\"#result == null\")",
+          "options": [
+            "unless не может оценить результат до его появления.",
+            "condition здесь зависит от id, а не результата.",
+            "unless может запретить сохранение при истинном condition.",
+            "Верно: выполнение и сохранение — разные решения."
+          ],
+          "transfer": "Если id=0, condition ложно, кеширование обходится; target выполняется обычным образом."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-cacheable-condition",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C003"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S06-002",
+      "module": "S06",
+      "topic": "Auto-configuration discovery",
+      "prompt": {
+        "en": "In Spring Boot 2.5, a starter JAR supplies an eligible auto-configuration registered under EnableAutoConfiguration in META-INF/spring.factories. Its package is outside the application's component scan. Can it still be selected?",
+        "ru": "В Spring Boot 2.5 starter JAR содержит подходящую автоконфигурацию, зарегистрированную под EnableAutoConfiguration в META-INF/spring.factories. Её пакет вне component scan приложения. Может ли она быть выбрана?"
+      },
+      "options": {
+        "en": [
+          "Yes, auto-configuration selection is a separate mechanism",
+          "No, every auto-configuration must be component scanned",
+          "Only if it is renamed to Application",
+          "Only if every bean is annotated @Service"
+        ],
+        "ru": [
+          "Да, выбор автоконфигурации — отдельный механизм",
+          "Нет, каждая автоконфигурация обязана попасть в component scan",
+          "Только если её переименовать в Application",
+          "Только если каждый bean помечен @Service"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot 2.5 selects auto-configuration candidates through EnableAutoConfiguration infrastructure, distinct from component scanning.",
+          "reasoning": "The registration makes the class a candidate. Selection and conditional evaluation determine whether its configuration contributes beans; package scan boundaries do not by themselves exclude it.",
+          "example": "A starter can declare a default client in an auto-configuration outside the application package.",
+          "options": [
+            "Correct: separate discovery pipelines.",
+            "Confuses scanning with imports.",
+            "Class naming is not the selection contract.",
+            "Bean methods and conditional configuration do not require every bean to be a service."
+          ],
+          "transfer": "If a required @ConditionalOnClass condition fails, registration as a candidate does not force the configuration to match."
+        },
+        "ru": {
+          "rule": "Boot 2.5 выбирает кандидатов автоконфигурации через инфраструктуру EnableAutoConfiguration, отдельно от component scanning.",
+          "reasoning": "Регистрация делает класс кандидатом. Выбор и проверка условий определяют, добавит ли конфигурация bean; границы component scan сами по себе её не исключают.",
+          "example": "Starter может объявить default client в автоконфигурации вне пакета приложения.",
+          "options": [
+            "Верно: разные механизмы обнаружения.",
+            "Путает scanning и imports.",
+            "Имя класса не является контрактом выбора.",
+            "Bean methods и условная конфигурация не требуют @Service для каждого bean."
+          ],
+          "transfer": "Если необходимый @ConditionalOnClass не выполняется, регистрация кандидата не заставляет конфигурацию пройти условие."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.15/reference/html/features.html#features.developing-auto-configuration",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-BOOT-B01-C002"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S05-002",
+      "module": "S05",
+      "topic": "TestContext cache key",
+      "prompt": {
+        "en": "Two Spring integration test classes have identical configuration classes, active profiles, properties and other cache-key inputs, and run in the same JVM without @DirtiesContext or eviction. What can the TestContext Framework do?",
+        "ru": "Два интеграционных тестовых класса Spring имеют одинаковые configuration classes, active profiles, properties и остальные параметры ключа кеша; выполняются в одной JVM без @DirtiesContext или вытеснения. Что может сделать TestContext Framework?"
+      },
+      "options": {
+        "en": [
+          "Reuse database rows regardless of transactions",
+          "Reuse the same JUnit test instance",
+          "Reuse the loaded ApplicationContext",
+          "Guarantee an identical context across separate JVM processes"
+        ],
+        "ru": [
+          "Переиспользовать строки БД независимо от транзакций",
+          "Переиспользовать тот же экземпляр JUnit-теста",
+          "Переиспользовать загруженный ApplicationContext",
+          "Гарантировать один контекст между отдельными JVM"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring caches application contexts by merged context configuration in the current process. Compatible tests may reuse a context.",
+          "reasoning": "The same cache key allows a hit. Reusing context avoids rebuilding beans and infrastructure; it does not mean JUnit instances or database state are shared by contract.",
+          "example": "Keep equivalent @SpringBootTest configuration and avoid unnecessary @DirtiesContext to reduce suite startup costs.",
+          "options": [
+            "Database isolation is governed separately by transactions and fixtures.",
+            "JUnit owns test instance lifecycle.",
+            "Correct: same loaded context may be reused.",
+            "The default cache is process-local."
+          ],
+          "transfer": "If one test adds a distinct active profile, the merged configuration key changes; context reuse between those keys is not expected."
+        },
+        "ru": {
+          "rule": "Spring кеширует application context по объединённой конфигурации контекста в текущем процессе. Совместимые тесты могут переиспользовать контекст.",
+          "reasoning": "Одинаковый ключ допускает cache hit. Переиспользование контекста позволяет не создавать заново bean и инфраструктуру; это не означает контракт общего экземпляра JUnit или состояния БД.",
+          "example": "Сохраняйте эквивалентную конфигурацию @SpringBootTest и избегайте ненужного @DirtiesContext для уменьшения времени запуска suite.",
+          "options": [
+            "Изоляция БД отдельно управляется транзакциями и fixtures.",
+            "Жизненным циклом тестового экземпляра управляет JUnit.",
+            "Верно: загруженный контекст может переиспользоваться.",
+            "Кеш по умолчанию локален процессу."
+          ],
+          "transfer": "Если один тест добавляет другой active profile, ключ merged configuration меняется; переиспользование контекста между этими ключами не ожидается."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/testing.html#testcontext-ctx-management-caching",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TEST-B01-C005"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }

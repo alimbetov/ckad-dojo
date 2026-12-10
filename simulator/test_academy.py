@@ -17,7 +17,7 @@ class AcademyTests(unittest.TestCase):
                 with self.assertRaises(KeyError):two.store.get(aid)
                 draft=a.select(a.cookie(two),{"csrf":[two.csrf],"profile":["avenger-02"],"track":["spring-professional"]})
                 self.assertIsNotNone(draft.store)
-                self.assertEqual(len(a.seed),10)
+                self.assertEqual(len(a.seed),15)
             finally:a.close()
     def test_no_expert_fallback(self):
         self.assertEqual(expert_html({},str),"")
