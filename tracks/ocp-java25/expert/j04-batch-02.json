@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J04-013": {
+      "en": {
+        "theory": "A private method is not inherited or overridden; a subclass can declare an independent method with the same signature.",
+        "rule": "Private binding is lexical",
+        "reasoning": "Both g calls run A.g, which invokes private A.f and returns A. The direct b.f call invokes B.f and returns B.",
+        "distractors": {
+          "A": "Treats private f as overridden.",
+          "B": "Direct b.f returns B.",
+          "C": "Receiver type cannot change private binding.",
+          "D": "Correct: A:B:A."
+        },
+        "example": "```java\nclass A{private String f(){return \"A\";}String g(){return f();}} class B extends A{String f(){return \"B\";}}\nSystem.out.print(new B().g()); // A\n```",
+        "transfer": {
+          "question": "Remove private from A.f. What prints?",
+          "answer": "B:B:B; B.f now overrides the accessible method."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      },
+      "ru": {
+        "theory": "Private-метод не наследуется и не переопределяется; подкласс может объявить независимый метод той же сигнатуры.",
+        "rule": "Private binding определяется объявлением",
+        "reasoning": "Оба g выполняют A.g, вызывающий private A.f с результатом A. Прямой b.f вызывает B.f с результатом B.",
+        "distractors": {
+          "A": "Считает private f переопределённым.",
+          "B": "Прямой b.f возвращает B.",
+          "C": "Тип receiver не меняет private binding.",
+          "D": "Верно: A:B:A."
+        },
+        "example": "```java\nclass A{private String f(){return \"A\";}String g(){return f();}} class B extends A{String f(){return \"B\";}}\nSystem.out.print(new B().g()); // A\n```",
+        "transfer": {
+          "question": "Удалите private у A.f. Что выводится?",
+          "answer": "B:B:B; B.f теперь переопределяет доступный метод."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      }
+    },
+    "OCP25-J04-014": {
+      "en": {
+        "theory": "Covariant reference arrays allow a superclass array reference to a subclass array. Every store is checked against the actual runtime component type.",
+        "rule": "Static array type versus actual component",
+        "reasoning": "a is statically A[] but actually B[]. new A() is valid statically and rejected at the store; D is not printed.",
+        "distractors": {
+          "A": "Correct: static component type is A.",
+          "B": "Correct: allocation determines B[].",
+          "C": "The exception precedes print.",
+          "D": "Correct: incompatible runtime store.",
+          "E": "Reference assignment does not change array class."
+        },
+        "example": "```java\nNumber[] n=new Integer[1];n[0]=1;System.out.print(n[0]); // 1\n```",
+        "transfer": {
+          "question": "Replace new A() in the store with new B(). What prints?",
+          "answer": "D: the runtime component accepts B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5"
+      },
+      "ru": {
+        "theory": "Ковариантность ссылочных массивов допускает ссылку на массив подкласса через тип массива суперкласса. Каждая запись проверяется по фактическому типу компонента.",
+        "rule": "Статический тип массива и фактический компонент",
+        "reasoning": "a статически A[], фактически B[]. new A() допустим статически, но запись отклоняется; D не выводится.",
+        "distractors": {
+          "A": "Верно: статический компонент A.",
+          "B": "Верно: allocation определяет B[].",
+          "C": "Исключение до print.",
+          "D": "Верно: несовместимая runtime-запись.",
+          "E": "Присваивание ссылки не меняет класс массива."
+        },
+        "example": "```java\nNumber[] n=new Integer[1];n[0]=1;System.out.print(n[0]); // 1\n```",
+        "transfer": {
+          "question": "Замените new A() при записи на new B(). Что выводится?",
+          "answer": "D: фактический компонент принимает B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5"
+      }
+    },
+    "OCP25-J04-015": {
+      "en": {
+        "theory": "Static hiding uses the qualifying expression's compile-time type; overridable instance methods dispatch on the runtime receiver.",
+        "rule": "Static and virtual calls side by side",
+        "reasoning": "a.s selects A.s, a.f dispatches B.f -> Ab. The B cast selects B.s; f still dispatches to B -> Bb.",
+        "distractors": {
+          "A": "Correct: Ab:Bb.",
+          "B": "Static s is not virtual.",
+          "C": "Instance f is not statically bound here.",
+          "D": "Cast does not alter receiver identity."
+        },
+        "example": "```java\nclass A{static String s(){return \"A\";}String f(){return \"a\";}}class B extends A{static String s(){return \"B\";}String f(){return \"b\";}}\nA a=new B();System.out.print(a.s()+a.f()); // Ab\n```",
+        "transfer": {
+          "question": "Change A a=new B() to B a=new B(). What prints?",
+          "answer": "Bb:Bb; both static calls now select B.s."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2"
+      },
+      "ru": {
+        "theory": "Static hiding использует статический тип квалификатора; переопределяемые instance methods диспетчеризуются по runtime receiver.",
+        "rule": "Static и virtual вызовы рядом",
+        "reasoning": "a.s выбирает A.s, a.f вызывает B.f -> Ab. Cast к B выбирает B.s; f по-прежнему вызывает B -> Bb.",
+        "distractors": {
+          "A": "Верно: Ab:Bb.",
+          "B": "Static s не виртуален.",
+          "C": "Instance f здесь не статически привязан.",
+          "D": "Cast не меняет идентичность receiver."
+        },
+        "example": "```java\nclass A{static String s(){return \"A\";}String f(){return \"a\";}}class B extends A{static String s(){return \"B\";}String f(){return \"b\";}}\nA a=new B();System.out.print(a.s()+a.f()); // Ab\n```",
+        "transfer": {
+          "question": "Замените A a=new B() на B a=new B(). Что выводится?",
+          "answer": "Bb:Bb; оба static-вызова теперь выбирают B.s."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2"
+      }
+    },
+    "OCP25-J04-016": {
+      "en": {
+        "theory": "An inherited method retains its source-level member binding. Hiding a field in a subclass does not rewrite the superclass method body.",
+        "rule": "Field lookup inside inherited method",
+        "reasoning": "A.f reads A.x=1; the explicit B cast selects B.x=2. The object contains both fields.",
+        "distractors": {
+          "A": "Treats field lookup as virtual.",
+          "B": "Ignores the explicit B qualifier.",
+          "C": "Field hiding is legal.",
+          "D": "Correct: 1:2."
+        },
+        "example": "```java\nclass A{int x=1;int f(){return x;}}class B extends A{int x=2;}\nSystem.out.print(new B().f()); // 1\n```",
+        "transfer": {
+          "question": "Add int f(){return x;} to B. What prints?",
+          "answer": "2:2; the override reads B.x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      },
+      "ru": {
+        "theory": "Унаследованный метод сохраняет привязку членов исходного кода. Сокрытие поля в подклассе не переписывает тело метода суперкласса.",
+        "rule": "Выбор поля внутри унаследованного метода",
+        "reasoning": "A.f читает A.x=1; явный cast к B выбирает B.x=2. Объект содержит оба поля.",
+        "distractors": {
+          "A": "Считает выбор поля виртуальным.",
+          "B": "Игнорирует явный B qualifier.",
+          "C": "Field hiding допустим.",
+          "D": "Верно: 1:2."
+        },
+        "example": "```java\nclass A{int x=1;int f(){return x;}}class B extends A{int x=2;}\nSystem.out.print(new B().f()); // 1\n```",
+        "transfer": {
+          "question": "Добавьте int f(){return x;} в B. Что выводится?",
+          "answer": "2:2; override читает B.x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      }
+    },
+    "OCP25-J04-017": {
+      "en": {
+        "theory": "A call to an overridable method on this remains virtual inside a superclass method, even if that method is inherited unchanged.",
+        "rule": "Virtual self-call in inherited method",
+        "reasoning": "A.g calls f() on the same B receiver. B.f returns 2.",
+        "distractors": {
+          "A": "Correct: B.f returns 2.",
+          "B": "Confuses lexical class with runtime receiver.",
+          "C": "No implementation returns zero.",
+          "D": "Inheritance and overriding are legal."
+        },
+        "example": "```java\nclass A{int f(){return 1;}int g(){return f();}}class B extends A{int f(){return super.f()+2;}}\nSystem.out.print(new B().g()); // 3\n```",
+        "transfer": {
+          "question": "Make A.f private, without changing B.f. What prints?",
+          "answer": "1: A.g calls its own private method, not an override."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      },
+      "ru": {
+        "theory": "Вызов переопределяемого метода на this остаётся виртуальным внутри метода суперкласса, даже если метод унаследован без изменений.",
+        "rule": "Виртуальный self-call в унаследованном методе",
+        "reasoning": "A.g вызывает f() на том же receiver B. B.f возвращает 2.",
+        "distractors": {
+          "A": "Верно: B.f возвращает 2.",
+          "B": "Путает лексический класс с runtime receiver.",
+          "C": "Ни одна реализация не возвращает ноль.",
+          "D": "Наследование и overriding допустимы."
+        },
+        "example": "```java\nclass A{int f(){return 1;}int g(){return f();}}class B extends A{int f(){return super.f()+2;}}\nSystem.out.print(new B().g()); // 3\n```",
+        "transfer": {
+          "question": "Сделайте A.f private, не меняя B.f. Что выводится?",
+          "answer": "1: A.g вызывает собственный private-метод, не override."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      }
+    },
+    "OCP25-J04-018": {
+      "en": {
+        "theory": "An implementation can explicitly call an eligible direct superinterface default with InterfaceName.super.method(). Ordinary calls remain virtual.",
+        "rule": "Qualified interface super call",
+        "reasoning": "Both a.f and ((B)a).f dispatch to C.f. B.super.f() returns B and C appends C, so BC:BC.",
+        "distractors": {
+          "A": "Reference type does not choose the default body.",
+          "B": "Correct: C.f invokes B's default both times.",
+          "C": "Omits C's appended value.",
+          "D": "Ignores C.f altogether."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}class C implements I{public String f(){return I.super.f()+\"!\";}}\nSystem.out.print(new C().f()); // I!\n```",
+        "transfer": {
+          "question": "Replace B.super.f() with A.super.f() in the original C. Does it compile?",
+          "answer": "No: A is not a direct superinterface of C."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12"
+      },
+      "ru": {
+        "theory": "Реализация может явно вызвать допустимый default непосредственного superinterface через InterfaceName.super.method(). Обычные вызовы остаются виртуальными.",
+        "rule": "Квалифицированный interface super",
+        "reasoning": "Оба a.f и ((B)a).f вызывают C.f. B.super.f() возвращает B, C добавляет C, итог BC:BC.",
+        "distractors": {
+          "A": "Тип ссылки не выбирает тело default.",
+          "B": "Верно: C.f оба раза вызывает default B.",
+          "C": "Пропускает добавление C.",
+          "D": "Игнорирует C.f."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}class C implements I{public String f(){return I.super.f()+\"!\";}}\nSystem.out.print(new C().f()); // I!\n```",
+        "transfer": {
+          "question": "Замените B.super.f() на A.super.f() в исходном C. Компилируется ли?",
+          "answer": "Нет: A не является непосредственным superinterface C."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12"
+      }
+    },
+    "OCP25-J04-019": {
+      "en": {
+        "theory": "A widening reference cast changes the static type of an expression but cannot bypass virtual overriding. A suitable super invocation selects the superclass implementation.",
+        "rule": "Upcast is not a super call",
+        "reasoning": "((A)b) references the original B. The selected signature f() is overridden by B.f, returning 2.",
+        "distractors": {
+          "A": "Widening cast succeeds.",
+          "B": "The invocation is valid.",
+          "C": "Correct: 2.",
+          "D": "Confuses upcast with super."
+        },
+        "example": "```java\nclass A{int f(){return 1;}}class B extends A{int f(){return 2;}int g(){return super.f();}}\nSystem.out.print(new B().g()); // 1\n```",
+        "transfer": {
+          "question": "Remove the override in B. What prints?",
+          "answer": "1: B inherits A.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      },
+      "ru": {
+        "theory": "Widening reference cast меняет статический тип выражения, но не обходит virtual overriding. Подходящий super-вызов выбирает реализацию суперкласса.",
+        "rule": "Upcast не является super-вызовом",
+        "reasoning": "((A)b) ссылается на исходный B. Выбранная сигнатура f() переопределена B.f, возвращающим 2.",
+        "distractors": {
+          "A": "Widening cast успешен.",
+          "B": "Вызов допустим.",
+          "C": "Верно: 2.",
+          "D": "Путает upcast с super."
+        },
+        "example": "```java\nclass A{int f(){return 1;}}class B extends A{int f(){return 2;}int g(){return super.f();}}\nSystem.out.print(new B().g()); // 1\n```",
+        "transfer": {
+          "question": "Удалите override в B. Что выводится?",
+          "answer": "1: B наследует A.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      }
+    },
+    "OCP25-J04-020": {
+      "en": {
+        "theory": "An inherited public concrete class method implementing the matching interface signature takes precedence over the interface default.",
+        "rule": "Concrete superclass method wins",
+        "reasoning": "B inherits A.f, which satisfies I.f. The interface and class references both designate B and invoke A.f.",
+        "distractors": {
+          "A": "Interface reference does not select default.",
+          "B": "Default does not override a concrete superclass method.",
+          "C": "Correct: A:A.",
+          "D": "No unresolved default conflict exists."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}class A{public String f(){return \"A\";}}class B extends A implements I{}\nI i=new B();System.out.print(i.f()); // A\n```",
+        "transfer": {
+          "question": "Add public String f(){return \"B\";} to B. What prints?",
+          "answer": "B:B; the overriding method is selected through either reference."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4"
+      },
+      "ru": {
+        "theory": "Унаследованный public concrete метод класса с совпадающей сигнатурой имеет приоритет над interface default.",
+        "rule": "Конкретный метод суперкласса имеет приоритет",
+        "reasoning": "B наследует A.f, удовлетворяющий I.f. Interface и class ссылки указывают на B и вызывают A.f.",
+        "distractors": {
+          "A": "Interface reference не выбирает default.",
+          "B": "Default не переопределяет конкретный метод суперкласса.",
+          "C": "Верно: A:A.",
+          "D": "Неразрешённого default conflict нет."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}class A{public String f(){return \"A\";}}class B extends A implements I{}\nI i=new B();System.out.print(i.f()); // A\n```",
+        "transfer": {
+          "question": "Добавьте public String f(){return \"B\";} в B. Что выводится?",
+          "answer": "B:B; переопределённый метод выбирается через обе ссылки."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4"
+      }
+    }
+  }
+}
