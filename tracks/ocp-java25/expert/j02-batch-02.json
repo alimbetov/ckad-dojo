@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-009": {
+      "en": {
+        "theory": "Comma-separated constants in a case label are alternatives, not successive tests whose bodies all execute.",
+        "rule": "Multiple constants in one label",
+        "reasoning": "B matches the second constant in case \"A\",\"B\". That rule supplies 1, and default is not selected.",
+        "distractors": {
+          "A": "Default applies only if no other non-null label matches.",
+          "B": "Multiple distinct constants are legal.",
+          "C": "No implicit zero result exists.",
+          "D": "Correct: both alternatives share result 1."
+        },
+        "example": "```java\nint x=switch(\"A\"){case \"A\",\"B\"->1;default->2;};\n```",
+        "transfer": {
+          "question": "Change s to new String(\"B\"). What prints?",
+          "answer": "1: string switch matching uses content equality, not reference identity."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Константы через запятую в case — альтернативы, а не последовательные выполняемые ветви.",
+        "rule": "Несколько констант одной метки",
+        "reasoning": "B совпадает со второй константой в case \"A\",\"B\". Правило возвращает 1; default не выбирается.",
+        "distractors": {
+          "A": "Default применяется при отсутствии других совпадений для non-null.",
+          "B": "Несколько различных констант допустимы.",
+          "C": "Неявного результата 0 нет.",
+          "D": "Верно: обе альтернативы имеют результат 1."
+        },
+        "example": "```java\nint x=switch(\"A\"){case \"A\",\"B\"->1;default->2;};\n```",
+        "transfer": {
+          "question": "Замените s на new String(\"B\"). Что выведется?",
+          "answer": "1: String switch сравнивает содержимое, а не идентичность ссылок."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-010": {
+      "en": {
+        "theory": "A null reference selector requires an applicable null label; an ordinary default alone does not handle null.",
+        "rule": "Null does not match ordinary default",
+        "reasoning": "The first print outputs A. The switch evaluates s=null and throws NPE before assigning x or executing its print.",
+        "distractors": {
+          "A": "A String selector is legal.",
+          "B": "Correct: A is already printed.",
+          "C": "Ordinary default does not match null.",
+          "D": "Null does not match B."
+        },
+        "example": "```java\nString s=null;\nint x=switch(s){case null->0;case \"B\"->1;default->2;};\n```",
+        "transfer": {
+          "question": "Add case null->3 to the original. What prints?",
+          "answer": "A3; the explicit null label supplies 3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2"
+      },
+      "ru": {
+        "theory": "Null-ссылка в selector требует применимой метки null; обычный default сам по себе null не обрабатывает.",
+        "rule": "Null не совпадает с обычным default",
+        "reasoning": "Первый print выводит A. Switch вычисляет s=null и выбрасывает NPE до присваивания x или его вывода.",
+        "distractors": {
+          "A": "String selector допустим.",
+          "B": "Верно: A уже выведена.",
+          "C": "Обычный default не совпадает с null.",
+          "D": "Null не совпадает с B."
+        },
+        "example": "```java\nString s=null;\nint x=switch(s){case null->0;case \"B\"->1;default->2;};\n```",
+        "transfer": {
+          "question": "Добавьте case null->3 в исходник. Что выведется?",
+          "answer": "A3; явная null-метка возвращает 3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2"
+      }
+    },
+    "OCP25-J02-011": {
+      "en": {
+        "theory": "Java allows the special case null, default label to handle null as well as non-null values not matched by another label.",
+        "rule": "Combined null and default label",
+        "reasoning": "The selector is null, so the explicit null part applies and the rule yields 7. No exception occurs.",
+        "distractors": {
+          "A": "The special combined label is legal.",
+          "B": "The explicit null label handles this selector.",
+          "C": "The A constant is not matched.",
+          "D": "Correct: the combined rule yields 7."
+        },
+        "example": "```java\nint x=switch(\"Z\"){case \"A\"->1;case null,default->7;};\n```",
+        "transfer": {
+          "question": "What if s becomes \"A\"?",
+          "answer": "1: the matching constant wins, rather than the default part."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      },
+      "ru": {
+        "theory": "Java допускает специальную метку case null, default для null и ненулевых значений, не совпавших с другими метками.",
+        "rule": "Объединённая метка null и default",
+        "reasoning": "Selector равен null, поэтому применяется явная часть null, правило возвращает 7. Исключения нет.",
+        "distractors": {
+          "A": "Специальная объединённая метка допустима.",
+          "B": "Явная null-метка обрабатывает selector.",
+          "C": "Константа A не совпадает.",
+          "D": "Верно: объединённое правило даёт 7."
+        },
+        "example": "```java\nint x=switch(\"Z\"){case \"A\"->1;case null,default->7;};\n```",
+        "transfer": {
+          "question": "Что если s станет \"A\"?",
+          "answer": "1: совпавшая константа выбирается вместо default."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      }
+    },
+    "OCP25-J02-012": {
+      "en": {
+        "theory": "Integer is a permitted switch selector type. A null selector without explicit null handling throws NPE before a rule body runs.",
+        "rule": "Boxed selector and null handling",
+        "reasoning": "n is null. Neither case 1 nor ordinary default handles null. No print statement in the switch is reached.",
+        "distractors": {
+          "A": "Integer is allowed as a selector.",
+          "B": "Correct: no case body is executed.",
+          "C": "Null is not the value 1.",
+          "D": "Default alone does not handle null."
+        },
+        "example": "```java\nInteger n=null;\nswitch(n){case null->System.out.print(\"N\");case 1->System.out.print(\"A\");default->System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "What if n is Integer.valueOf(8) in the original?",
+          "answer": "D; a non-null unmatched selector selects default."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      },
+      "ru": {
+        "theory": "Integer — допустимый тип selector switch. Null без явной обработки вызывает NPE до выполнения тела правила.",
+        "rule": "Boxed selector и обработка null",
+        "reasoning": "n равна null. Ни case 1, ни обычный default не обрабатывают null. Ни один print внутри switch не достигается.",
+        "distractors": {
+          "A": "Integer допустим как selector.",
+          "B": "Верно: ни одно тело case не выполняется.",
+          "C": "Null не является значением 1.",
+          "D": "Default сам не обрабатывает null."
+        },
+        "example": "```java\nInteger n=null;\nswitch(n){case null->System.out.print(\"N\");case 1->System.out.print(\"A\");default->System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "Что если n равна Integer.valueOf(8) в исходнике?",
+          "answer": "D; ненулевой selector без совпадения выбирает default."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.3"
+      }
+    },
+    "OCP25-J02-013": {
+      "en": {
+        "theory": "Constant case labels must be distinct by their constant values, not merely by source spelling or variable name.",
+        "rule": "Duplicate constant values",
+        "reasoning": "a is the constant 1 and b is the constant expression 1+0, also 1. The compiler rejects duplicate values before execution.",
+        "distractors": {
+          "A": "Correct: duplicate case constant.",
+          "B": "No runtime matching occurs.",
+          "C": "Distinct names do not make values distinct.",
+          "D": "There is no runtime arithmetic failure."
+        },
+        "example": "```java\nfinal int a=1,b=2;\nswitch(1){case a:break;case b:break;}\n```",
+        "transfer": {
+          "question": "Change b to 2-1. Does the original compile?",
+          "answer": "No; constant folding still produces duplicate value 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Константные case-метки должны различаться значениями констант, а не только написанием или именами переменных.",
+        "rule": "Повтор значений констант",
+        "reasoning": "a — константа 1, b — константное выражение 1+0, также 1. Компилятор отклоняет повтор значений до выполнения.",
+        "distractors": {
+          "A": "Верно: повтор константы case.",
+          "B": "Runtime-сопоставление не происходит.",
+          "C": "Разные имена не делают значения различными.",
+          "D": "Runtime-арифметической ошибки нет."
+        },
+        "example": "```java\nfinal int a=1,b=2;\nswitch(1){case a:break;case b:break;}\n```",
+        "transfer": {
+          "question": "Замените b на 2-1. Компилируется ли исходник?",
+          "answer": "Нет; вычисление константы всё равно даёт повтор значения 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-014": {
+      "en": {
+        "theory": "A constant variable must be declared final, have primitive or String type, and be initialized by a constant expression. Effectively final is a different property.",
+        "rule": "Effectively final is not a constant variable",
+        "reasoning": "a has no final modifier. Its lack of reassignment does not make it a constant expression for case, so compilation fails.",
+        "distractors": {
+          "A": "The source does not reach runtime.",
+          "B": "Correct: case requires a constant expression here.",
+          "C": "A would print after a valid constant-label repair.",
+          "D": "Confuses lambda-capture eligibility with constant expression rules."
+        },
+        "example": "```java\nfinal int a=1;\nswitch(1){case a:System.out.print(\"A\");break;}\n```",
+        "transfer": {
+          "question": "Would final int a=Integer.parseInt(\"1\") work as a case constant?",
+          "answer": "No; a method invocation is not a constant expression."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+      },
+      "ru": {
+        "theory": "Constant variable должна быть объявлена final, иметь примитивный тип или String и инициализироваться константным выражением. Effectively final — другое свойство.",
+        "rule": "Effectively final не означает constant variable",
+        "reasoning": "У a нет final. Отсутствие повторного присваивания не делает её константным выражением для case, поэтому компиляция завершается ошибкой.",
+        "distractors": {
+          "A": "Исходник не достигает runtime.",
+          "B": "Верно: здесь case требует константного выражения.",
+          "C": "A выводилась бы после исправления case.",
+          "D": "Путает допустимость захвата lambda с правилами константного выражения."
+        },
+        "example": "```java\nfinal int a=1;\nswitch(1){case a:System.out.print(\"A\");break;}\n```",
+        "transfer": {
+          "question": "Подойдёт ли final int a=Integer.parseInt(\"1\") для case?",
+          "answer": "Нет; вызов метода не является константным выражением."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+      }
+    },
+    "OCP25-J02-015": {
+      "en": {
+        "theory": "An integral constant case label must be compatible with its selector type. Constant narrowing to byte requires the value to fit -128..127.",
+        "rule": "Case constant compatibility",
+        "reasoning": "128 is outside byte range. Even if b is currently 1 and the invalid label cannot match, compatibility is checked at compilation.",
+        "distractors": {
+          "A": "Default cannot repair an incompatible label.",
+          "B": "Execution cannot start.",
+          "C": "Correct: the constant is not representable in byte.",
+          "D": "Unreachability does not waive case compatibility."
+        },
+        "example": "```java\nbyte b=1;\nswitch(b){case 127:break;default:System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "Replace case 128 with case (byte)128. What happens?",
+          "answer": "It compiles and prints D; the explicit cast produces constant -128, which does not match 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Целочисленная константа case должна быть совместима с типом selector. Сужение константы до byte требует значения от -128 до 127.",
+        "rule": "Совместимость константы case",
+        "reasoning": "128 вне диапазона byte. Даже если b сейчас равна 1 и неверная метка не может совпасть, совместимость проверяется при компиляции.",
+        "distractors": {
+          "A": "Default не исправляет несовместимую метку.",
+          "B": "Выполнение не начинается.",
+          "C": "Верно: константа непредставима в byte.",
+          "D": "Недостижимость не отменяет совместимость case."
+        },
+        "example": "```java\nbyte b=1;\nswitch(b){case 127:break;default:System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "Замените case 128 на case (byte)128. Что произойдёт?",
+          "answer": "Компилируется и печатает D; явный cast даёт константу -128, не совпадающую с 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-016": {
+      "en": {
+        "theory": "An arrow expression rule in a switch statement must be a statement expression, such as assignment, invocation or increment. A switch expression instead can use an arithmetic expression as a result.",
+        "rule": "Statement expression versus value expression",
+        "reasoning": "2+3 is an arithmetic expression, not a statement expression. The first rule is therefore invalid in this switch statement.",
+        "distractors": {
+          "A": "Java does not allow arbitrary discarded expressions as statements.",
+          "B": "Correct: invalid rule expression.",
+          "C": "No printing of 5 is implied.",
+          "D": "Default does not repair a malformed rule."
+        },
+        "example": "```java\nswitch(1){case 1->System.out.print(2+3);default->System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "Rewrite as int x=switch(1){case 1->2+3;default->0;};. What is x?",
+          "answer": "5; arithmetic is valid as a switch expression result."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.2"
+      },
+      "ru": {
+        "theory": "Правило-выражение со стрелкой в switch statement должно быть statement expression, например присваиванием, вызовом или инкрементом. Switch expression может использовать арифметическое выражение как результат.",
+        "rule": "Statement expression и выражение значения",
+        "reasoning": "2+3 — арифметическое выражение, не statement expression. Первое правило в этом switch statement недопустимо.",
+        "distractors": {
+          "A": "Java не допускает произвольное отбрасывание выражений как statement.",
+          "B": "Верно: недопустимое выражение rule.",
+          "C": "Печать 5 не подразумевается.",
+          "D": "Default не исправляет неверное правило."
+        },
+        "example": "```java\nswitch(1){case 1->System.out.print(2+3);default->System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "Перепишите как int x=switch(1){case 1->2+3;default->0;};. Чему равно x?",
+          "answer": "5; арифметика допустима как результат switch expression."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.2"
+      }
+    },
+    "OCP25-J02-017": {
+      "en": {
+        "theory": "An unlabelled break targets an enclosing switch statement or loop, not a switch expression. Control transfers may not jump through a switch expression; yield supplies its normal result.",
+        "rule": "break cannot exit a switch expression",
+        "reasoning": "The selected block contains break with no legal target within the expression. Compilation fails; no x is assigned.",
+        "distractors": {
+          "A": "Correct: no legal break target.",
+          "B": "Default is not a fallback after an invalid break.",
+          "C": "A switch expression cannot be exited this way.",
+          "D": "No implicit zero result exists."
+        },
+        "example": "```java\nint x=switch(1){case 1->{yield 4;}default->2;};\n```",
+        "transfer": {
+          "question": "Can a break inside a loop nested inside a rule block be legal?",
+          "answer": "Yes, if it exits that loop without crossing the switch expression; the rule must still yield or complete abruptly."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      },
+      "ru": {
+        "theory": "Break без метки нацелен на охватывающий switch statement или цикл, не switch expression. Нельзя передавать управление через switch expression; yield передаёт нормальный результат.",
+        "rule": "break не может выйти из switch expression",
+        "reasoning": "Выбранный блок содержит break без допустимой цели внутри expression. Компиляция завершается ошибкой; x не присваивается.",
+        "distractors": {
+          "A": "Верно: допустимой цели break нет.",
+          "B": "Default не fallback после недопустимого break.",
+          "C": "Switch expression нельзя завершить таким способом.",
+          "D": "Неявного результата 0 нет."
+        },
+        "example": "```java\nint x=switch(1){case 1->{yield 4;}default->2;};\n```",
+        "transfer": {
+          "question": "Может ли break внутри цикла, вложенного в блок rule, быть допустимым?",
+          "answer": "Да, если он выходит из этого цикла, не пересекая switch expression; rule всё равно должен yield или завершиться прерыванием."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      }
+    },
+    "OCP25-J02-018": {
+      "en": {
+        "theory": "A throw rule is valid in a switch expression. A value is not required on a path that completes abruptly by throwing.",
+        "rule": "Throwing switch expression rule",
+        "reasoning": "Selector 1 selects the throw rule. IllegalArgumentException occurs before x assignment; default and println do not execute.",
+        "distractors": {
+          "A": "A throwing rule is valid syntax.",
+          "B": "Correct: selected rule throws before output.",
+          "C": "Default is not an exception handler.",
+          "D": "The explicit exception type is IllegalArgumentException."
+        },
+        "example": "```java\nint x=switch(2){case 1->throw new IllegalArgumentException();default->0;};\n```",
+        "transfer": {
+          "question": "What if the selector is 2 in the original?",
+          "answer": "0; the throwing rule is not selected."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1"
+      },
+      "ru": {
+        "theory": "Throw rule допустим в switch expression. Значение не требуется на пути, завершающемся исключением.",
+        "rule": "Выбрасывающее исключение правило switch expression",
+        "reasoning": "Selector 1 выбирает throw rule. IllegalArgumentException возникает до присваивания x; default и println не выполняются.",
+        "distractors": {
+          "A": "Throw rule синтаксически допустим.",
+          "B": "Верно: выбранное правило выбрасывает исключение до вывода.",
+          "C": "Default не обработчик исключений.",
+          "D": "Явный тип исключения — IllegalArgumentException."
+        },
+        "example": "```java\nint x=switch(2){case 1->throw new IllegalArgumentException();default->0;};\n```",
+        "transfer": {
+          "question": "Что если selector в исходнике равен 2?",
+          "answer": "0; выбрасывающее правило не выбирается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.1"
+      }
+    },
+    "OCP25-J02-019": {
+      "en": {
+        "theory": "An enum switch expression can be exhaustive by covering all enum constants. An ordinary default is not mandatory when the required coverage is already satisfied.",
+        "rule": "Exhaustive enum switch without default",
+        "reasoning": "E declares A and B and both are present as labels. E.B selects the second rule, returning 2.",
+        "distractors": {
+          "A": "All enum constants are covered.",
+          "B": "No implicit zero exists.",
+          "C": "The selector is B, not A.",
+          "D": "Correct: selected rule supplies 2."
+        },
+        "example": "```java\nenum E{A,B}\nint x=switch(E.A){case A->1;case B->2;};\n```",
+        "transfer": {
+          "question": "Add enum constant C and recompile without adding a label. Does it compile?",
+          "answer": "No; coverage is no longer exhaustive."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      },
+      "ru": {
+        "theory": "Enum switch expression может быть исчерпывающим при покрытии всех enum constants. Обычный default не обязателен при достаточном покрытии.",
+        "rule": "Исчерпывающий enum switch без default",
+        "reasoning": "E объявляет A и B, обе представлены метками. E.B выбирает второе правило, возвращающее 2.",
+        "distractors": {
+          "A": "Все enum constants покрыты.",
+          "B": "Неявного нуля нет.",
+          "C": "Selector B, не A.",
+          "D": "Верно: выбранное правило даёт 2."
+        },
+        "example": "```java\nenum E{A,B}\nint x=switch(E.A){case A->1;case B->2;};\n```",
+        "transfer": {
+          "question": "Добавьте enum constant C и перекомпилируйте без новой метки. Компилируется ли?",
+          "answer": "Нет; покрытие больше не исчерпывающее."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      }
+    },
+    "OCP25-J02-020": {
+      "en": {
+        "theory": "Exhaustiveness is checked against the selector type, not the value of a particular initializer. All enum constants can be covered explicitly instead of default.",
+        "rule": "Enum coverage depends on declared constants",
+        "reasoning": "E has A and B but only A is handled. Adding a B rule covers the remaining constant; the original is rejected before runtime. A and C are correct.",
+        "distractors": {
+          "A": "Correct: B is missing.",
+          "B": "The initializer does not remove the exhaustiveness obligation.",
+          "C": "Correct: explicit B completes coverage.",
+          "D": "Invalid source cannot throw a runtime MatchException.",
+          "E": "Complete explicit enum coverage does not require default."
+        },
+        "example": "```java\nenum E{A,B}\nint x=switch(E.A){case A->1;default->0;};\n```",
+        "transfer": {
+          "question": "Would adding default->0 instead of case B make the original compile?",
+          "answer": "Yes, default covers unmatched non-null enum constants, including B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      },
+      "ru": {
+        "theory": "Исчерпывающее покрытие проверяется по типу selector, не значению конкретного инициализатора. Все enum constants можно покрыть явно вместо default.",
+        "rule": "Покрытие enum зависит от объявленных констант",
+        "reasoning": "E содержит A и B, но обработана только A. Добавление правила B покрывает оставшуюся константу; исходник отклоняется до runtime. Верны A и C.",
+        "distractors": {
+          "A": "Верно: отсутствует B.",
+          "B": "Инициализатор не снимает обязательность покрытия.",
+          "C": "Верно: явная B завершает покрытие.",
+          "D": "Недопустимый исходник не может выбросить runtime MatchException.",
+          "E": "Полное явное покрытие enum не требует default."
+        },
+        "example": "```java\nenum E{A,B}\nint x=switch(E.A){case A->1;default->0;};\n```",
+        "transfer": {
+          "question": "Сделает ли добавление default->0 вместо case B исходник компилируемым?",
+          "answer": "Да, default покрывает несовпавшие ненулевые enum constants, включая B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.1"
+      }
+    }
+  }
+}
