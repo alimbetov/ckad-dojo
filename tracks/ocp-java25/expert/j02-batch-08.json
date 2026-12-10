@@ -1,0 +1,552 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-066": {
+      "en": {
+        "theory": "A variable declared in the basic for initializer is in scope in the remaining initializer, condition, update and body, not after the for.",
+        "rule": "Scope of for initializer",
+        "reasoning": "j is declared inside for. The later print refers to a name outside its scope; compilation fails regardless of the loop's arithmetic.",
+        "distractors": {
+          "A": "Would be the value of i, not an accessible j.",
+          "B": "Correct: j is out of scope.",
+          "C": "No runtime output exists.",
+          "D": "Would be j after a repaired declaration outside the loop."
+        },
+        "example": "```java\nint j; for(j=0;j<2;j++){} System.out.print(j); // 2\n```",
+        "transfer": {
+          "question": "Move j's declaration before for and keep the rest. What prints?",
+          "answer": "2: j remains in scope and the update reaches 2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      },
+      "ru": {
+        "theory": "Переменная в initializer basic for доступна в оставшейся части initializer, условии, update и теле, но не после for.",
+        "rule": "Область видимости initializer for",
+        "reasoning": "j объявлена внутри for. Последующий print обращается к имени вне scope; компиляция отклоняется независимо от арифметики цикла.",
+        "distractors": {
+          "A": "Это было бы значение i, а не доступной j.",
+          "B": "Верно: j вне scope.",
+          "C": "Runtime-вывода нет.",
+          "D": "Это было бы j после переноса объявления за пределы цикла."
+        },
+        "example": "```java\nint j; for(j=0;j<2;j++){} System.out.print(j); // 2\n```",
+        "transfer": {
+          "question": "Перенесите объявление j перед for, остальное сохраните. Что выводится?",
+          "answer": "2: j остаётся в scope, update доводит её до 2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      }
+    },
+    "OCP25-J02-067": {
+      "en": {
+        "theory": "Definite assignment tracks normal paths using special rules for constant boolean expressions. A constant true condition eliminates the false path for this analysis.",
+        "rule": "Constant true and definite assignment",
+        "reasoning": "if(true) assigns n=5 on the only possible normal path. The subsequent read is legal and prints 5.",
+        "distractors": {
+          "A": "The print is reached.",
+          "B": "The constant condition establishes definite assignment.",
+          "C": "Local variables do not receive a usable default value.",
+          "D": "Correct: n is definitely assigned 5."
+        },
+        "example": "```java\nint n;if(true){n=7;}System.out.print(n); // 7\n```",
+        "transfer": {
+          "question": "Replace true with Boolean.TRUE. Does it compile?",
+          "answer": "No: Boolean.TRUE is a wrapper field, not a boolean constant expression; the false path is considered."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7"
+      },
+      "ru": {
+        "theory": "Definite assignment отслеживает нормальные пути по специальным правилам для константных boolean expressions. Constant true исключает ложный путь из анализа.",
+        "rule": "Константа true и definite assignment",
+        "reasoning": "if(true) присваивает n=5 на единственном возможном нормальном пути. Следующее чтение допустимо и выводит 5.",
+        "distractors": {
+          "A": "Print достигается.",
+          "B": "Константное условие устанавливает definite assignment.",
+          "C": "Локальные переменные не получают доступного default-значения.",
+          "D": "Верно: n definitely assigned значением 5."
+        },
+        "example": "```java\nint n;if(true){n=7;}System.out.print(n); // 7\n```",
+        "transfer": {
+          "question": "Замените true на Boolean.TRUE. Компилируется ли?",
+          "answer": "Нет: Boolean.TRUE — wrapper field, не boolean constant expression; ложный путь учитывается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7"
+      }
+    },
+    "OCP25-J02-068": {
+      "en": {
+        "theory": "A local's initializer true does not make a non-final boolean a constant variable. The compiler considers both outcomes for definite assignment.",
+        "rule": "Nonconstant condition leaves an unassigned path",
+        "reasoning": "If b is false, n remains unassigned. The original fails compilation. Declaring final boolean b=true makes b a constant variable and the false path vacuous.",
+        "distractors": {
+          "A": "The initializer alone is insufficient.",
+          "B": "Correct: n is not definitely assigned.",
+          "C": "No execution is possible.",
+          "D": "Local int has no automatic default usable before assignment.",
+          "E": "Correct: final with a constant initializer repairs the analysis."
+        },
+        "example": "```java\nint n;boolean b=true;if(b)n=5;else n=0;System.out.print(n); // 5\n```",
+        "transfer": {
+          "question": "Instead initialize n to -1 before the original if. What prints?",
+          "answer": "5; every path now has an assignment and actual b is true."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7"
+      },
+      "ru": {
+        "theory": "Инициализатор true не превращает non-final boolean в constant variable. Для definite assignment компилятор учитывает оба исхода.",
+        "rule": "Неконстантное условие оставляет путь без присваивания",
+        "reasoning": "При b=false n остаётся без присваивания. Исходник не компилируется. final boolean b=true делает b constant variable и исключает ложный путь.",
+        "distractors": {
+          "A": "Одного инициализатора недостаточно.",
+          "B": "Верно: n не definitely assigned.",
+          "C": "Выполнение невозможно.",
+          "D": "Local int не имеет доступного default до присваивания.",
+          "E": "Верно: final с константным инициализатором исправляет анализ."
+        },
+        "example": "```java\nint n;boolean b=true;if(b)n=5;else n=0;System.out.print(n); // 5\n```",
+        "transfer": {
+          "question": "Вместо этого инициализируйте n значением -1 перед исходным if. Что выводится?",
+          "answer": "5; теперь каждый путь имеет присваивание, фактическое b=true."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7"
+      }
+    },
+    "OCP25-J02-069": {
+      "en": {
+        "theory": "A do loop evaluates its body before its condition. If all normal exit paths establish assignment, the local can be read afterward.",
+        "rule": "Definite assignment after do",
+        "reasoning": "n=3 runs first. Then false terminates the loop, and n is definitely assigned when printed.",
+        "distractors": {
+          "A": "The body and following print execute.",
+          "B": "Assignment occurs before the condition.",
+          "C": "No default is used.",
+          "D": "Correct: n=3."
+        },
+        "example": "```java\nint n;do{n=4;}while(false);System.out.print(n); // 4\n```",
+        "transfer": {
+          "question": "Rewrite as boolean b=false; int n; while(b){n=3;} System.out.print(n);. Does it compile?",
+          "answer": "No: while may execute zero times, so n is not definitely assigned."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.11"
+      },
+      "ru": {
+        "theory": "Do выполняет тело до условия. Если все нормальные пути выхода устанавливают присваивание, локальную переменную можно читать после цикла.",
+        "rule": "Definite assignment после do",
+        "reasoning": "Сначала выполняется n=3. Затем false завершает цикл, n definitely assigned при выводе.",
+        "distractors": {
+          "A": "Тело и следующий print выполняются.",
+          "B": "Присваивание происходит до условия.",
+          "C": "Default не используется.",
+          "D": "Верно: n=3."
+        },
+        "example": "```java\nint n;do{n=4;}while(false);System.out.print(n); // 4\n```",
+        "transfer": {
+          "question": "Перепишите как boolean b=false; int n; while(b){n=3;} System.out.print(n);. Компилируется ли?",
+          "answer": "Нет: while может выполниться ноль раз, поэтому n не definitely assigned."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.11"
+      }
+    },
+    "OCP25-J02-070": {
+      "en": {
+        "theory": "After while(true), definite assignment must hold on each reachable break that exits the loop. Guaranteed loop entry does not guarantee a particular assignment.",
+        "rule": "Every exiting break matters",
+        "reasoning": "The first break can exit before n=5. Because b is nonconstant, this path prevents definite assignment at the print.",
+        "distractors": {
+          "A": "Both loop paths contain an exit.",
+          "B": "Correct: first break may leave n unassigned.",
+          "C": "The second path is not guaranteed.",
+          "D": "Guaranteed entry is insufficient."
+        },
+        "example": "```java\nint n;boolean b=true;while(true){if(b){n=1;break;}n=5;break;}System.out.print(n); // 1\n```",
+        "transfer": {
+          "question": "Replace if(b)break; with if(b){n=1;break;}. What prints?",
+          "answer": "1: both break paths now assign n; actual b is true."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.10"
+      },
+      "ru": {
+        "theory": "После while(true) definite assignment должна выполняться на каждом достижимом break из цикла. Гарантированный вход не гарантирует конкретное присваивание.",
+        "rule": "Каждый выход через break важен",
+        "reasoning": "Первый break может выйти до n=5. Поскольку b неконстантна, этот путь нарушает definite assignment при print.",
+        "distractors": {
+          "A": "Оба пути цикла содержат выход.",
+          "B": "Верно: первый break может оставить n без присваивания.",
+          "C": "Второй путь не гарантирован.",
+          "D": "Гарантированного входа недостаточно."
+        },
+        "example": "```java\nint n;boolean b=true;while(true){if(b){n=1;break;}n=5;break;}System.out.print(n); // 1\n```",
+        "transfer": {
+          "question": "Замените if(b)break; на if(b){n=1;break;}. Что выводится?",
+          "answer": "1: оба пути break присваивают n; фактическое b=true."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.10"
+      }
+    },
+    "OCP25-J02-071": {
+      "en": {
+        "theory": "A blank final local must be definitely unassigned at each assignment and definitely assigned before reading. Mutually exclusive branches may each contain one assignment.",
+        "rule": "Blank final and mutually exclusive assignments",
+        "reasoning": "Both branches assign exactly once on their respective paths. b=false chooses n=2, so the read is valid.",
+        "distractors": {
+          "A": "Counts source assignments instead of possible execution paths.",
+          "B": "The then branch is not selected.",
+          "C": "No default value is read.",
+          "D": "Correct: the else branch assigns 2."
+        },
+        "example": "```java\nfinal int n;boolean b=true;if(b)n=7;else n=8;System.out.print(n); // 7\n```",
+        "transfer": {
+          "question": "Add n=3 after the original if/else. Does it compile?",
+          "answer": "No: n is already assigned on every normal path and is final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7"
+      },
+      "ru": {
+        "theory": "Blank final local должна быть definitely unassigned при каждой записи и definitely assigned до чтения. Взаимоисключающие ветки могут содержать по одной записи.",
+        "rule": "Blank final и взаимоисключающие присваивания",
+        "reasoning": "Обе ветки присваивают ровно один раз на своих путях. b=false выбирает n=2, чтение допустимо.",
+        "distractors": {
+          "A": "Считает записи в исходнике вместо возможных путей.",
+          "B": "Then не выбирается.",
+          "C": "Default не читается.",
+          "D": "Верно: else присваивает 2."
+        },
+        "example": "```java\nfinal int n;boolean b=true;if(b)n=7;else n=8;System.out.print(n); // 7\n```",
+        "transfer": {
+          "question": "Добавьте n=3 после исходного if/else. Компилируется ли?",
+          "answer": "Нет: n уже присвоена на каждом нормальном пути и является final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.7"
+      }
+    },
+    "OCP25-J02-072": {
+      "en": {
+        "theory": "A blank final assignment requires definite unassignment. A repeated loop cannot generally prove that an externally declared variable is still unassigned at each iteration.",
+        "rule": "Blank final outside a repeated loop",
+        "reasoning": "The same n exists across iterations. The assignment could run again; definite unassignment fails, so neither print executes.",
+        "distractors": {
+          "A": "The variable is not recreated per iteration.",
+          "B": "Invalid source cannot print 01.",
+          "C": "Correct: possible repeated final assignment.",
+          "D": "Invalid source cannot print 0."
+        },
+        "example": "```java\nfor(int i=0;i<2;i++){final int n=i;System.out.print(n);} // 01\n```",
+        "transfer": {
+          "question": "Move final int n into the loop and initialize it with i. What prints?",
+          "answer": "01: each iteration has its own local variable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.12"
+      },
+      "ru": {
+        "theory": "Запись blank final требует definite unassignment. Повторяемый цикл обычно не может доказать, что внешняя переменная ещё не присвоена на каждой итерации.",
+        "rule": "Blank final за пределами повторяемого цикла",
+        "reasoning": "Одна n существует между итерациями. Запись может повториться; definite unassignment нарушена, ни один print не выполняется.",
+        "distractors": {
+          "A": "Переменная не создаётся заново на итерации.",
+          "B": "Недопустимый исходник не выводит 01.",
+          "C": "Верно: возможное повторное присваивание final.",
+          "D": "Недопустимый исходник не выводит 0."
+        },
+        "example": "```java\nfor(int i=0;i<2;i++){final int n=i;System.out.print(n);} // 01\n```",
+        "transfer": {
+          "question": "Перенесите final int n внутрь цикла и инициализируйте i. Что выводится?",
+          "answer": "01: каждая итерация имеет собственную локальную переменную."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.12"
+      }
+    },
+    "OCP25-J02-073": {
+      "en": {
+        "theory": "After a traditional switch, definite assignment must hold on every normal exit, including breaks and any possible no-match exit.",
+        "rule": "Definite assignment at switch exits",
+        "reasoning": "case 1 assigns 10 before break; default assigns 20. Coverage eliminates the no-match exit. k=1 selects 10.",
+        "distractors": {
+          "A": "Both possible normal exits assign n.",
+          "B": "No default local initialization is involved.",
+          "C": "default is not selected for k=1.",
+          "D": "Correct: n=10."
+        },
+        "example": "```java\nint n;int k=8;switch(k){case 1:n=10;break;default:n=20;}System.out.print(n); // 20\n```",
+        "transfer": {
+          "question": "Delete the break after n=10. What prints in the original?",
+          "answer": "20: case 1 falls through into default and overwrites n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.9"
+      },
+      "ru": {
+        "theory": "После traditional switch definite assignment должна выполняться на каждом нормальном выходе, включая break и возможное отсутствие совпадения.",
+        "rule": "Definite assignment на выходах switch",
+        "reasoning": "case 1 присваивает 10 до break; default присваивает 20. Покрытие исключает выход без совпадения. k=1 выбирает 10.",
+        "distractors": {
+          "A": "Оба возможных нормальных выхода присваивают n.",
+          "B": "Default-инициализация локальной переменной не используется.",
+          "C": "default не выбирается при k=1.",
+          "D": "Верно: n=10."
+        },
+        "example": "```java\nint n;int k=8;switch(k){case 1:n=10;break;default:n=20;}System.out.print(n); // 20\n```",
+        "transfer": {
+          "question": "Удалите break после n=10. Что выводится в исходнике?",
+          "answer": "20: case 1 переходит в default и перезаписывает n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.9"
+      }
+    },
+    "OCP25-J02-074": {
+      "en": {
+        "theory": "A traditional int switch statement may be nonexhaustive, but a possible normal no-match exit must be considered in definite assignment.",
+        "rule": "No-match path can defeat definite assignment",
+        "reasoning": "The current k=1 is not a constant variable. With no default, the switch can exit without assigning n, so the subsequent read fails.",
+        "distractors": {
+          "A": "Relies on the actual initializer rather than flow analysis.",
+          "B": "A traditional unmatched int switch normally completes.",
+          "C": "Correct: n is not definitely assigned.",
+          "D": "Local n has no automatic usable default."
+        },
+        "example": "```java\nint n=0;int k=8;switch(k){case 1:n=10;break;}System.out.print(n); // 0\n```",
+        "transfer": {
+          "question": "Add default: n=20; to the original. What prints?",
+          "answer": "10: all exits assign n and k selects case 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.9"
+      },
+      "ru": {
+        "theory": "Traditional int switch может быть неисчерпывающим, но возможный нормальный выход без совпадения учитывается в definite assignment.",
+        "rule": "Путь без совпадения нарушает definite assignment",
+        "reasoning": "Текущее k=1 не constant variable. Без default switch может завершиться без присваивания n, поэтому последующее чтение отклоняется.",
+        "distractors": {
+          "A": "Опирается на инициализатор вместо flow analysis.",
+          "B": "Traditional int switch без совпадения нормально завершается.",
+          "C": "Верно: n не definitely assigned.",
+          "D": "Local n не имеет автоматического доступного default."
+        },
+        "example": "```java\nint n=0;int k=8;switch(k){case 1:n=10;break;}System.out.print(n); // 0\n```",
+        "transfer": {
+          "question": "Добавьте default: n=20; в исходник. Что выводится?",
+          "answer": "10: все выходы присваивают n, k выбирает case 1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.2.9"
+      }
+    },
+    "OCP25-J02-075": {
+      "en": {
+        "theory": "Java 25 standard switch does not accept primitive long selectors. JEP 507 is the third preview of primitive types in patterns, instanceof and switch; preview must be explicitly enabled and is outside this standard-mode exercise.",
+        "rule": "Preview feature boundary for long switch",
+        "reasoning": "The selector type long is unsupported without preview. default cannot change selector legality. Java 21 standard also rejects it. Using int with an int case is valid.",
+        "distractors": {
+          "A": "Exhaustiveness cannot repair an unsupported selector type.",
+          "B": "Standard Java 21 does not support long switch.",
+          "C": "Correct: JEP 507 is preview in Java 25.",
+          "D": "Correct: int and compatible case constant are standard.",
+          "E": "Correct: without preview the source is rejected.",
+          "F": "Preview is not a finalized feature."
+        },
+        "example": "```java\nint n=1;switch(n){case 1->System.out.print(\"A\");default->System.out.print(\"D\");} // A\n```",
+        "transfer": {
+          "question": "Use int n=1 but keep case 1L. Does standard Java 25 accept it?",
+          "answer": "No: a long constant is not assignment-compatible with int in this case label."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      },
+      "ru": {
+        "theory": "Standard Java 25 switch не принимает primitive long. JEP 507 — третий preview примитивных типов в patterns, instanceof и switch; preview включается явно и находится вне данного standard-mode задания.",
+        "rule": "Граница preview для long switch",
+        "reasoning": "Тип selector long не поддерживается без preview. default не меняет допустимость типа. Standard Java 21 также отклоняет код. int с int case допустим.",
+        "distractors": {
+          "A": "Exhaustiveness не исправляет неподдерживаемый selector.",
+          "B": "Standard Java 21 не поддерживает long switch.",
+          "C": "Верно: JEP 507 — preview в Java 25.",
+          "D": "Верно: int и совместимая case-константа стандартны.",
+          "E": "Верно: без preview исходник отклоняется.",
+          "F": "Preview не является финализированной возможностью."
+        },
+        "example": "```java\nint n=1;switch(n){case 1->System.out.print(\"A\");default->System.out.print(\"D\");} // A\n```",
+        "transfer": {
+          "question": "Используйте int n=1, сохранив case 1L. Принимает ли standard Java 25?",
+          "answer": "Нет: long-константа несовместима с int для данной case-метки."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      }
+    },
+    "OCP25-J02-076": {
+      "en": {
+        "theory": "The generalized primitive type pattern int n in instanceof is a preview feature in Java 25. Standard reference type patterns such as Integer n are available without preview.",
+        "rule": "Top-level primitive instanceof needs preview",
+        "reasoning": "Object o holds a boxed Integer. The primitive top-level pattern is rejected in standard mode, so no match executes.",
+        "distractors": {
+          "A": "There is no runtime cast failure.",
+          "B": "Would follow from a valid Integer pattern.",
+          "C": "Correct: preview is required for this primitive pattern.",
+          "D": "The source is invalid, not a normal failed match."
+        },
+        "example": "```java\nObject o=1;if(o instanceof Integer n)System.out.print(n); // 1\n```",
+        "transfer": {
+          "question": "Replace int n with Integer n and set o=1L. What prints?",
+          "answer": "Nothing: o contains Long, which does not match Integer."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      },
+      "ru": {
+        "theory": "Обобщённый primitive type pattern int n в instanceof — preview Java 25. Стандартные ссылочные patterns, например Integer n, доступны без preview.",
+        "rule": "Top-level primitive instanceof требует preview",
+        "reasoning": "Object o содержит boxed Integer. Примитивный top-level pattern отклоняется в standard mode, match не выполняется.",
+        "distractors": {
+          "A": "Runtime cast failure отсутствует.",
+          "B": "Получилось бы с допустимым Integer pattern.",
+          "C": "Верно: для данного primitive pattern нужен preview.",
+          "D": "Исходник недопустим, это не обычный nonmatch."
+        },
+        "example": "```java\nObject o=1;if(o instanceof Integer n)System.out.print(n); // 1\n```",
+        "transfer": {
+          "question": "Замените int n на Integer n и задайте o=1L. Что выводится?",
+          "answer": "Ничего: o содержит Long, не совпадающий с Integer."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      }
+    },
+    "OCP25-J02-077": {
+      "en": {
+        "theory": "Boolean selectors are included in JEP 507 preview, not standard Java 25 switch. Exhaustive labels do not expand the set of allowed selector types.",
+        "rule": "Boolean switch is not standard Java 25",
+        "reasoning": "Although true and false enumerate boolean values, the selector type itself is invalid in standard mode; no result is assigned.",
+        "distractors": {
+          "A": "No runtime match occurs.",
+          "B": "Complete value coverage cannot legalize the type.",
+          "C": "Would be the result of a standard conditional expression.",
+          "D": "Correct: compilation fails without preview."
+        },
+        "example": "```java\nboolean b=true;int x=b?1:0;System.out.print(x); // 1\n```",
+        "transfer": {
+          "question": "Replace the switch expression with b?1:0 and set b=false. What prints?",
+          "answer": "0: the conditional selects its false branch."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      },
+      "ru": {
+        "theory": "Boolean selectors входят в JEP 507 preview, но не standard Java 25 switch. Исчерпывающие метки не расширяют множество допустимых типов selector.",
+        "rule": "Boolean switch не входит в standard Java 25",
+        "reasoning": "Хотя true и false перечисляют boolean-значения, тип selector недопустим в standard mode; результат не присваивается.",
+        "distractors": {
+          "A": "Runtime match не происходит.",
+          "B": "Полное покрытие значений не делает тип допустимым.",
+          "C": "Таков был бы результат стандартного conditional expression.",
+          "D": "Верно: без preview ошибка компиляции."
+        },
+        "example": "```java\nboolean b=true;int x=b?1:0;System.out.print(x); // 1\n```",
+        "transfer": {
+          "question": "Замените switch expression на b?1:0 и задайте b=false. Что выводится?",
+          "answer": "0: conditional выбирает ложную ветвь."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      }
+    },
+    "OCP25-J02-078": {
+      "en": {
+        "theory": "Unnamed variables and patterns were finalized in Java 22 by JEP 456. String _ checks the type while introducing no usable variable name.",
+        "rule": "Unnamed pattern variables in standard mode",
+        "reasoning": "The non-null String a matches String _. The body does not need a binding, so Y is printed.",
+        "distractors": {
+          "A": "The pattern does not dereference a null value.",
+          "B": "Correct: the type matches.",
+          "C": "The input is a String, so the match succeeds.",
+          "D": "This is standard syntax in Java 25."
+        },
+        "example": "```java\nObject o=42;if(o instanceof String _)System.out.print(\"Y\");else System.out.print(\"N\"); // N\n```",
+        "transfer": {
+          "question": "Set o=null in the original. What prints?",
+          "answer": "Nothing: the top-level reference type pattern does not match null."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Unnamed variables and patterns финализированы в Java 22 через JEP 456. String _ проверяет тип, не вводя доступного имени переменной.",
+        "rule": "Unnamed pattern variables в standard mode",
+        "reasoning": "Ненулевая String a совпадает с String _. Телу не требуется переменная, выводится Y.",
+        "distractors": {
+          "A": "Pattern не разыменовывает null.",
+          "B": "Верно: тип совпадает.",
+          "C": "Input — String, поэтому match успешен.",
+          "D": "Это стандартный синтаксис Java 25."
+        },
+        "example": "```java\nObject o=42;if(o instanceof String _)System.out.print(\"Y\");else System.out.print(\"N\"); // N\n```",
+        "transfer": {
+          "question": "Задайте o=null в исходнике. Что выводится?",
+          "answer": "Ничего: top-level reference type pattern не совпадает с null."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    },
+    "OCP25-J02-079": {
+      "en": {
+        "theory": "The underscore in an unnamed pattern is not a usable identifier. It can discard a binding but cannot appear as a variable reference in an expression.",
+        "rule": "An unnamed variable cannot be read",
+        "reasoning": "String _ is legal; print(_) is not. The compiler rejects the attempted read even though the type test would succeed.",
+        "distractors": {
+          "A": "No execution occurs.",
+          "B": "Underscore is not implicitly a string literal.",
+          "C": "A binding with a usable name would be necessary.",
+          "D": "Correct: _ is not an expression variable."
+        },
+        "example": "```java\nObject o=\"a\";if(o instanceof String s)System.out.print(s); // a\n```",
+        "transfer": {
+          "question": "Keep String _ but replace print(_) with print(\"_\"). What prints?",
+          "answer": "_: this is now a literal string, not a variable reference."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Underscore в unnamed pattern не является используемым идентификатором. Он может отбросить binding, но не может использоваться как ссылка на переменную в expression.",
+        "rule": "Unnamed variable нельзя читать",
+        "reasoning": "String _ допустим; print(_) недопустим. Компилятор отклоняет чтение, хотя проверка типа была бы успешна.",
+        "distractors": {
+          "A": "Выполнение не происходит.",
+          "B": "Underscore не является неявным строковым литералом.",
+          "C": "Нужна переменная с доступным именем.",
+          "D": "Верно: _ не является переменной expression."
+        },
+        "example": "```java\nObject o=\"a\";if(o instanceof String s)System.out.print(s); // a\n```",
+        "transfer": {
+          "question": "Сохраните String _, заменив print(_) на print(\"_\"). Что выводится?",
+          "answer": "_: теперь это строковый литерал, а не ссылка на переменную."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    },
+    "OCP25-J02-080": {
+      "en": {
+        "theory": "An unnamed pattern in a record component position matches that component without binding a name. It occupies a component position, so the record's required arity is preserved.",
+        "rule": "Unnamed nested pattern preserves record arity",
+        "reasoning": "P(3,4) is non-null; int x binds 3 and _ discards the second component. The body prints 3.",
+        "distractors": {
+          "A": "The record matches.",
+          "B": "4 belongs to the ignored second component.",
+          "C": "Correct: x is the first component, 3.",
+          "D": "Unnamed patterns are standard since Java 22."
+        },
+        "example": "```java\nrecord P(int x,int y){} Object o=new P(3,4);if(o instanceof P(_,int y))System.out.print(y); // 4\n```",
+        "transfer": {
+          "question": "Replace P(int x,_) by P(_,int y) and print y. What prints?",
+          "answer": "4: the second component is now bound and the first ignored."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Unnamed pattern на позиции компонента record сопоставляет компонент без имени. Он занимает позицию компонента, сохраняя требуемую арность record.",
+        "rule": "Unnamed nested pattern сохраняет арность record",
+        "reasoning": "P(3,4) не null; int x связывает 3, _ отбрасывает второй компонент. Тело выводит 3.",
+        "distractors": {
+          "A": "Record совпадает.",
+          "B": "4 относится к игнорируемому второму компоненту.",
+          "C": "Верно: x — первый компонент, 3.",
+          "D": "Unnamed patterns стандартны с Java 22."
+        },
+        "example": "```java\nrecord P(int x,int y){} Object o=new P(3,4);if(o instanceof P(_,int y))System.out.print(y); // 4\n```",
+        "transfer": {
+          "question": "Замените P(int x,_) на P(_,int y) и выведите y. Что выводится?",
+          "answer": "4: теперь связывается второй компонент, первый игнорируется."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    }
+  }
+}
