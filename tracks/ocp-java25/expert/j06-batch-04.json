@@ -1,0 +1,1272 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J06-001": {
+      "en": {
+        "theory": "Predicate<T>.test takes T and returns boolean; the target supplies the lambda parameter type.",
+        "rule": "Target typing and unboxing",
+        "reasoning": "3 unboxes and satisfies 3>2.",
+        "distractors": {
+          "A": "Correct: true",
+          "B": "Reverses comparison",
+          "C": "Valid target type",
+          "D": "No incompatible cast"
+        },
+        "example": "```java\nPredicate<Integer> p=x->x>2; System.out.print(p.test(2)); // false\n```",
+        "transfer": {
+          "question": "Change test(3) to test(2).",
+          "answer": "false; the comparison is strict."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html"
+      },
+      "ru": {
+        "theory": "Predicate<T>.test принимает T и возвращает boolean; target задаёт тип параметра лямбды.",
+        "rule": "Target typing and unboxing",
+        "reasoning": "3 распаковывается и удовлетворяет 3>2.",
+        "distractors": {
+          "A": "Верно: true",
+          "B": "Меняет сравнение",
+          "C": "Допустимый target type",
+          "D": "Нет несовместимого cast"
+        },
+        "example": "```java\nPredicate<Integer> p=x->x>2; System.out.print(p.test(2)); // false\n```",
+        "transfer": {
+          "question": "Замените test(3) на test(2).",
+          "answer": "false; сравнение строгое."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html"
+      }
+    },
+    "OCP25-J06-002": {
+      "en": {
+        "theory": "Function<T,R> maps T to R; string concatenation converts the other operand to text.",
+        "rule": "Input and result types",
+        "reasoning": "The argument 2 boxes, and \"N\"+2 returns N2.",
+        "distractors": {
+          "A": "No incompatible cast",
+          "B": "Correct: N2",
+          "C": "Omits prefix",
+          "D": "Compatible String result"
+        },
+        "example": "```java\nFunction<Integer,String> f=x->\"N\"+x; System.out.print(f.apply(null)); // Nnull\n```",
+        "transfer": {
+          "question": "Change apply(2) to apply(null).",
+          "answer": "Nnull; string conversion handles a null reference without unboxing."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html"
+      },
+      "ru": {
+        "theory": "Function<T,R> отображает T в R; конкатенация строк преобразует другой операнд в текст.",
+        "rule": "Input and result types",
+        "reasoning": "Аргумент 2 упаковывается, \"N\"+2 возвращает N2.",
+        "distractors": {
+          "A": "Нет несовместимого cast",
+          "B": "Верно: N2",
+          "C": "Пропускает префикс",
+          "D": "Совместимый String-результат"
+        },
+        "example": "```java\nFunction<Integer,String> f=x->\"N\"+x; System.out.print(f.apply(null)); // Nnull\n```",
+        "transfer": {
+          "question": "Замените apply(2) на apply(null).",
+          "answer": "Nnull; преобразование в строку обрабатывает null-ссылку без unboxing."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html"
+      }
+    },
+    "OCP25-J06-003": {
+      "en": {
+        "theory": "A statement expression such as a method invocation can target a void functional descriptor even if the invoked method returns a value.",
+        "rule": "Void-compatible invocation",
+        "reasoning": "length returns int but accept is void; its result is discarded, and only D prints.",
+        "distractors": {
+          "A": "Correct: valid invocation",
+          "B": "accept is void",
+          "C": "Correct: result discarded",
+          "D": "Method invocation is allowed",
+          "E": "No length is printed"
+        },
+        "example": "```java\nFunction<String,Integer> f=s->s.length(); System.out.print(f.apply(\"abc\")); // 3\n```",
+        "transfer": {
+          "question": "Use Function<String,Integer> f and print f.apply(\"abc\") instead.",
+          "answer": "3; the target now requires and retains the returned value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Statement expression, например вызов метода, может иметь void target, даже если вызванный метод возвращает значение.",
+        "rule": "Void-compatible invocation",
+        "reasoning": "length возвращает int, но accept — void; результат отбрасывается, печатается только D.",
+        "distractors": {
+          "A": "Верно: допустимый вызов",
+          "B": "accept — void",
+          "C": "Верно: результат отброшен",
+          "D": "Вызов метода разрешён",
+          "E": "Длина не печатается"
+        },
+        "example": "```java\nFunction<String,Integer> f=s->s.length(); System.out.print(f.apply(\"abc\")); // 3\n```",
+        "transfer": {
+          "question": "Используйте Function<String,Integer> f и выведите f.apply(\"abc\").",
+          "answer": "3; target теперь требует и сохраняет возвращаемое значение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-004": {
+      "en": {
+        "theory": "An arithmetic expression x+1 is not a statement expression. A void-target expression lambda must use a statement expression or a void-compatible block.",
+        "rule": "Void target and statement expressions",
+        "reasoning": "The arithmetic-only body is incompatible with Consumer, so the program does not compile.",
+        "distractors": {
+          "A": "Arithmetic is not a statement expression",
+          "B": "No execution occurs",
+          "C": "Correct: compile failure",
+          "D": "Consumer cannot return 3"
+        },
+        "example": "```java\nConsumer<Integer> c=x->{int y=x+1;}; c.accept(2);\n```",
+        "transfer": {
+          "question": "Replace x->x+1 with x->{int y=x+1;}.",
+          "answer": "Compiles and completes silently; a void-compatible block can declare a local."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Арифметическое x+1 не является statement expression. Expression lambda с void target требует statement expression либо void-compatible block.",
+        "rule": "Void target and statement expressions",
+        "reasoning": "Чисто арифметическое тело несовместимо с Consumer, программа не компилируется.",
+        "distractors": {
+          "A": "Арифметика не statement expression",
+          "B": "Исполнения нет",
+          "C": "Верно: ошибка компиляции",
+          "D": "Consumer не возвращает 3"
+        },
+        "example": "```java\nConsumer<Integer> c=x->{int y=x+1;}; c.accept(2);\n```",
+        "transfer": {
+          "question": "Замените x->x+1 на x->{int y=x+1;}.",
+          "answer": "Компилируется и завершается без вывода; void-compatible block может объявлять локальную переменную."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-005": {
+      "en": {
+        "theory": "Supplier<T>.get has no parameters and requires a result. A block lambda returning a value must be value-compatible.",
+        "rule": "Value-compatible block",
+        "reasoning": "return 3 provides an Integer via boxing.",
+        "distractors": {
+          "A": "No default return value",
+          "B": "Explicit return is valid",
+          "C": "No null is returned",
+          "D": "Correct: 3"
+        },
+        "example": "```java\nSupplier<Integer> s=()->3; System.out.print(s.get()); // 3\n```",
+        "transfer": {
+          "question": "Replace the block with ()->3.",
+          "answer": "3; an expression lambda may supply the required result directly."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html"
+      },
+      "ru": {
+        "theory": "Supplier<T>.get не имеет параметров и требует результат. Block lambda с return значения должна быть value-compatible.",
+        "rule": "Value-compatible block",
+        "reasoning": "return 3 предоставляет Integer через boxing.",
+        "distractors": {
+          "A": "Нет default return",
+          "B": "Явный return допустим",
+          "C": "null не возвращается",
+          "D": "Верно: 3"
+        },
+        "example": "```java\nSupplier<Integer> s=()->3; System.out.print(s.get()); // 3\n```",
+        "transfer": {
+          "question": "Замените блок на ()->3.",
+          "answer": "3; expression lambda может сразу предоставить требуемый результат."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html"
+      }
+    },
+    "OCP25-J06-006": {
+      "en": {
+        "theory": "Function<T,R> requires a result; a normally completing block without return cannot satisfy its value-returning descriptor.",
+        "rule": "Block lambda return requirement",
+        "reasoning": "x++ is a legal statement but the block supplies no return value.",
+        "distractors": {
+          "A": "Correct: compile failure",
+          "B": "No returned value",
+          "C": "No returned value",
+          "D": "Statement validity alone is insufficient"
+        },
+        "example": "```java\nFunction<Integer,Integer> f=x->{x++;return x;}; System.out.print(f.apply(1)); // 2\n```",
+        "transfer": {
+          "question": "Insert return x; after x++.",
+          "answer": "2; increment changes the lambda's local parameter before return."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Function<T,R> требует результат; нормально завершающийся блок без return не соответствует value-returning descriptor.",
+        "rule": "Block lambda return requirement",
+        "reasoning": "x++ допустимый statement, но блок не предоставляет return value.",
+        "distractors": {
+          "A": "Верно: ошибка компиляции",
+          "B": "Нет возвращаемого значения",
+          "C": "Нет возвращаемого значения",
+          "D": "Допустимость statement недостаточна"
+        },
+        "example": "```java\nFunction<Integer,Integer> f=x->{x++;return x;}; System.out.print(f.apply(1)); // 2\n```",
+        "transfer": {
+          "question": "Добавьте return x; после x++.",
+          "answer": "2; increment изменяет локальный параметр лямбды до return."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-007": {
+      "en": {
+        "theory": "A lambda parameter list may use var consistently for all parameters; target typing determines their actual types.",
+        "rule": "Consistent var parameters",
+        "reasoning": "a and b are Integer; + unboxes them and sums 2+3.",
+        "distractors": {
+          "A": "No incompatible cast",
+          "B": "Correct: 5",
+          "C": "Integer addition is not concatenation",
+          "D": "Both var declarations are valid"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(a,b)->a+b; System.out.print(f.apply(2,3)); // 5\n```",
+        "transfer": {
+          "question": "Remove both var keywords.",
+          "answer": "5; implicit parameter typing uses the same target."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Список параметров lambda может использовать var для всех параметров; target typing определяет фактические типы.",
+        "rule": "Consistent var parameters",
+        "reasoning": "a и b — Integer; + распаковывает и складывает 2+3.",
+        "distractors": {
+          "A": "Нет несовместимого cast",
+          "B": "Верно: 5",
+          "C": "Сложение Integer не конкатенация",
+          "D": "Оба var допустимы"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(a,b)->a+b; System.out.print(f.apply(2,3)); // 5\n```",
+        "transfer": {
+          "question": "Уберите оба ключевых слова var.",
+          "answer": "5; implicit parameter typing использует тот же target."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-008": {
+      "en": {
+        "theory": "Lambda parameters cannot mix var declarations with implicitly typed identifiers within a single parameter list.",
+        "rule": "Mixed var and implicit parameters",
+        "reasoning": "(var a,b) violates the uniform parameter declaration rule.",
+        "distractors": {
+          "A": "No runtime occurs",
+          "B": "Correct: compile failure",
+          "C": "var does not carry over",
+          "D": "No runtime cast occurs"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(var a,var b)->a+b; System.out.print(f.apply(2,3)); // 5\n```",
+        "transfer": {
+          "question": "Add var before b and print f.apply(2,3).",
+          "answer": "5; both declarations use var consistently."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Параметры lambda не могут смешивать var и неявно типизированные идентификаторы в одном списке.",
+        "rule": "Mixed var and implicit parameters",
+        "reasoning": "(var a,b) нарушает правило единообразного объявления.",
+        "distractors": {
+          "A": "Исполнения нет",
+          "B": "Верно: ошибка компиляции",
+          "C": "var не наследуется",
+          "D": "Runtime cast не происходит"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(var a,var b)->a+b; System.out.print(f.apply(2,3)); // 5\n```",
+        "transfer": {
+          "question": "Добавьте var перед b и выведите f.apply(2,3).",
+          "answer": "5; оба объявления единообразно используют var."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-009": {
+      "en": {
+        "theory": "Explicit named types and var cannot be mixed in one lambda parameter list, even when the inferred type would be identical.",
+        "rule": "Mixed explicit type and var",
+        "reasoning": "(Integer a,var b) is rejected before execution.",
+        "distractors": {
+          "A": "No runtime cast",
+          "B": "No execution",
+          "C": "Correct: compile failure",
+          "D": "Target type does not override grammar"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(Integer a,Integer b)->a+b; System.out.print(f.apply(2,3)); // 5\n```",
+        "transfer": {
+          "question": "Replace var b with Integer b and print f.apply(2,3).",
+          "answer": "5; both parameter types are explicitly declared."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Явные именованные типы и var нельзя смешивать в одном списке параметров lambda, даже при совпадении выведенных типов.",
+        "rule": "Mixed explicit type and var",
+        "reasoning": "(Integer a,var b) отклоняется до исполнения.",
+        "distractors": {
+          "A": "Нет runtime cast",
+          "B": "Исполнения нет",
+          "C": "Верно: ошибка компиляции",
+          "D": "Target type не отменяет грамматику"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(Integer a,Integer b)->a+b; System.out.print(f.apply(2,3)); // 5\n```",
+        "transfer": {
+          "question": "Замените var b на Integer b и выведите f.apply(2,3).",
+          "answer": "5; оба типа параметров указаны явно."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-010": {
+      "en": {
+        "theory": "Lambda expressions are poly expressions that require a target functional interface. A local var initializer does not supply that interface.",
+        "rule": "Lambda initializer target",
+        "reasoning": "There is no target from which to derive the parameter and result types.",
+        "distractors": {
+          "A": "Cannot infer an arbitrary functional interface",
+          "B": "No runtime cast",
+          "C": "No execution",
+          "D": "Correct: compile failure"
+        },
+        "example": "```java\nIntUnaryOperator f=x->x+1; System.out.print(f.applyAsInt(2)); // 3\n```",
+        "transfer": {
+          "question": "Replace var with IntUnaryOperator and invoke applyAsInt(2).",
+          "answer": "3; the target descriptor is int -> int."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Lambda — poly expression, требующее target functional interface. Инициализатор локального var не предоставляет такой интерфейс.",
+        "rule": "Lambda initializer target",
+        "reasoning": "Нет target, из которого выводятся типы параметра и результата.",
+        "distractors": {
+          "A": "Нельзя вывести произвольный functional interface",
+          "B": "Нет runtime cast",
+          "C": "Исполнения нет",
+          "D": "Верно: ошибка компиляции"
+        },
+        "example": "```java\nIntUnaryOperator f=x->x+1; System.out.print(f.applyAsInt(2)); // 3\n```",
+        "transfer": {
+          "question": "Замените var на IntUnaryOperator и вызовите applyAsInt(2).",
+          "answer": "3; target descriptor — int -> int."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-011": {
+      "en": {
+        "theory": "A lambda can capture a local variable if it is final or effectively final; no explicit final modifier is required.",
+        "rule": "Effectively final capture",
+        "reasoning": "n is assigned once and never modified; get returns n+1=3.",
+        "distractors": {
+          "A": "Correct: 3",
+          "B": "Ignores +1",
+          "C": "Capture is legal",
+          "D": "Locals can be captured"
+        },
+        "example": "```java\nfinal int n=2; Supplier<Integer> s=()->n+1; System.out.print(s.get()); // 3\n```",
+        "transfer": {
+          "question": "Add final to the declaration of n.",
+          "answer": "3; explicit final does not change this valid capture."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Lambda может захватить локальную переменную, если она final или effectively final; явный final не требуется.",
+        "rule": "Effectively final capture",
+        "reasoning": "n присваивается один раз и не меняется; get возвращает n+1=3.",
+        "distractors": {
+          "A": "Верно: 3",
+          "B": "Игнорирует +1",
+          "C": "Захват допустим",
+          "D": "Локальные переменные можно захватывать"
+        },
+        "example": "```java\nfinal int n=2; Supplier<Integer> s=()->n+1; System.out.print(s.get()); // 3\n```",
+        "transfer": {
+          "question": "Добавьте final к объявлению n.",
+          "answer": "3; явный final не меняет допустимый захват."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-012": {
+      "en": {
+        "theory": "Effective finality applies across the local variable's scope, not only before the lambda expression. Increment counts as modification.",
+        "rule": "Capture and later assignment",
+        "reasoning": "The later n++ makes n non-effectively-final, so capture is rejected.",
+        "distractors": {
+          "A": "Code does not compile",
+          "B": "Correct: compile failure",
+          "C": "Correct: increment invalidates capture",
+          "D": "Mutable local reference capture is not allowed",
+          "E": "Correct: removal restores legality"
+        },
+        "example": "```java\nint n=2; Supplier<Integer> s=()->n+1; System.out.print(s.get()); // 3\n```",
+        "transfer": {
+          "question": "Remove n++.",
+          "answer": "3; n becomes effectively final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Effectively final проверяется по области видимости локальной переменной, не только до lambda. Increment считается изменением.",
+        "rule": "Capture and later assignment",
+        "reasoning": "Последующий n++ делает n не effectively final, захват отклоняется.",
+        "distractors": {
+          "A": "Код не компилируется",
+          "B": "Верно: ошибка компиляции",
+          "C": "Верно: increment нарушает захват",
+          "D": "Захват изменяемой локальной переменной не разрешён",
+          "E": "Верно: удаление восстанавливает допустимость"
+        },
+        "example": "```java\nint n=2; Supplier<Integer> s=()->n+1; System.out.print(s.get()); // 3\n```",
+        "transfer": {
+          "question": "Удалите n++.",
+          "answer": "3; n становится effectively final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-013": {
+      "en": {
+        "theory": "Effectively final restricts reassignment of the captured local variable, not mutation of the object reachable through it.",
+        "rule": "Captured reference versus mutable object",
+        "reasoning": "The array reference stays unchanged; prefix increment changes its element from 2 to 3 then 4.",
+        "distractors": {
+          "A": "Array reference is effectively final",
+          "B": "Correct: 3:4",
+          "C": "Second invocation mutates again",
+          "D": "Uses prefix, not postfix increment"
+        },
+        "example": "```java\nint[] n={2}; Supplier<Integer> s=()->n[0]++; System.out.print(s.get()+\":\"+s.get()); // 2:3\n```",
+        "transfer": {
+          "question": "Use postfix n[0]++ instead of ++n[0].",
+          "answer": "2:3; each invocation returns the old value before incrementing."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Effectively final ограничивает переприсваивание захваченной локальной переменной, а не изменение объекта по ссылке.",
+        "rule": "Captured reference versus mutable object",
+        "reasoning": "Ссылка на массив неизменна; prefix increment меняет элемент с 2 на 3, затем 4.",
+        "distractors": {
+          "A": "Ссылка на массив effectively final",
+          "B": "Верно: 3:4",
+          "C": "Второй вызов снова меняет элемент",
+          "D": "Используется prefix, не postfix"
+        },
+        "example": "```java\nint[] n={2}; Supplier<Integer> s=()->n[0]++; System.out.print(s.get()+\":\"+s.get()); // 2:3\n```",
+        "transfer": {
+          "question": "Используйте postfix n[0]++ вместо ++n[0].",
+          "answer": "2:3; каждый вызов возвращает старое значение перед increment."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-014": {
+      "en": {
+        "theory": "The final/effectively-final restriction concerns captured local variables, not mutable fields accessed by a lambda.",
+        "rule": "Field mutation",
+        "reasoning": "The static field increments before get returns; both subsequent reads yield 3.",
+        "distractors": {
+          "A": "Would require postfix increment",
+          "B": "Static field mutation is valid",
+          "C": "Correct: 3:3",
+          "D": "Field is already updated"
+        },
+        "example": "```java\nclass Counter { int n=2; Supplier<Integer> s=()->n++; } var c=new Counter(); System.out.print(c.s.get()+\":\"+c.n); // 2:3\n```",
+        "transfer": {
+          "question": "Change ++n to n++.",
+          "answer": "2:3; get returns the prior field value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Ограничение final/effectively final относится к захваченным локальным переменным, а не изменяемым полям, к которым обращается lambda.",
+        "rule": "Field mutation",
+        "reasoning": "Статическое поле увеличивается до возврата get; оба чтения дают 3.",
+        "distractors": {
+          "A": "Требует postfix increment",
+          "B": "Изменение static field допустимо",
+          "C": "Верно: 3:3",
+          "D": "Поле уже обновлено"
+        },
+        "example": "```java\nclass Counter { int n=2; Supplier<Integer> s=()->n++; } var c=new Counter(); System.out.print(c.s.get()+\":\"+c.n); // 2:3\n```",
+        "transfer": {
+          "question": "Замените ++n на n++.",
+          "answer": "2:3; get возвращает прежнее значение поля."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-015": {
+      "en": {
+        "theory": "Lambda parameters may not redeclare local variables whose scope encloses the lambda. A lambda is not a new shadowing boundary for these names.",
+        "rule": "Lambda parameter shadowing",
+        "reasoning": "The enclosing x conflicts with parameter x.",
+        "distractors": {
+          "A": "False: enclosing local cannot be redeclared",
+          "B": "No runtime cast",
+          "C": "No execution",
+          "D": "Correct: compile failure"
+        },
+        "example": "```java\nint x=1; Function<Integer,Integer> f=y->y+1; System.out.print(f.apply(x)); // 2\n```",
+        "transfer": {
+          "question": "Rename the lambda parameter to y and print f.apply(x).",
+          "answer": "2; the conflicting declaration is removed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Параметры lambda не могут переобъявлять локальные переменные, область видимости которых включает lambda. Lambda не создаёт границу shadowing для этих имён.",
+        "rule": "Lambda parameter shadowing",
+        "reasoning": "Внешний x конфликтует с параметром x.",
+        "distractors": {
+          "A": "Неверно: внешний local нельзя переобъявить",
+          "B": "Нет runtime cast",
+          "C": "Исполнения нет",
+          "D": "Верно: ошибка компиляции"
+        },
+        "example": "```java\nint x=1; Function<Integer,Integer> f=y->y+1; System.out.print(f.apply(x)); // 2\n```",
+        "transfer": {
+          "question": "Переименуйте параметр lambda в y и выведите f.apply(x).",
+          "answer": "2; конфликтующее объявление устранено."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-016": {
+      "en": {
+        "theory": "&& evaluates the right operand only when the left operand is true; a null guard must precede the dereference.",
+        "rule": "Conditional-and short circuit",
+        "reasoning": "For null, s!=null is false and length is skipped.",
+        "distractors": {
+          "A": "Null guard is false",
+          "B": "Short-circuit skips dereference",
+          "C": "Valid predicate",
+          "D": "Correct: false"
+        },
+        "example": "```java\nPredicate<String> p=s->s!=null && s.length()>0; System.out.print(p.test(\"x\")); // true\n```",
+        "transfer": {
+          "question": "Change input from null to \"x\".",
+          "answer": "true; both operands are true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html"
+      },
+      "ru": {
+        "theory": "&& вычисляет правый операнд только при истинном левом; проверка null должна предшествовать разыменованию.",
+        "rule": "Conditional-and short circuit",
+        "reasoning": "При null s!=null ложно, length пропускается.",
+        "distractors": {
+          "A": "Null guard ложен",
+          "B": "Short-circuit пропускает разыменование",
+          "C": "Допустимый predicate",
+          "D": "Верно: false"
+        },
+        "example": "```java\nPredicate<String> p=s->s!=null && s.length()>0; System.out.print(p.test(\"x\")); // true\n```",
+        "transfer": {
+          "question": "Замените вход null на \"x\".",
+          "answer": "true; оба операнда истинны."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html"
+      }
+    },
+    "OCP25-J06-017": {
+      "en": {
+        "theory": "Predicate.and is short-circuiting: when the first predicate is false, the second is not evaluated.",
+        "rule": "Predicate.and order",
+        "reasoning": "-2 fails x>0, so evenness is irrelevant.",
+        "distractors": {
+          "A": "Correct: false",
+          "B": "Considers q alone",
+          "C": "and is a valid default method",
+          "D": "No null input"
+        },
+        "example": "```java\nPredicate<Integer> p=x->x>0,q=x->x%2==0; System.out.print(p.or(q).test(-2)); // true\n```",
+        "transfer": {
+          "question": "Replace and with or.",
+          "answer": "true; the first predicate fails, but the evenness predicate succeeds."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html"
+      },
+      "ru": {
+        "theory": "Predicate.and выполняет short-circuit: если первый predicate ложен, второй не вычисляется.",
+        "rule": "Predicate.and order",
+        "reasoning": "-2 не проходит x>0, поэтому чётность не имеет значения.",
+        "distractors": {
+          "A": "Верно: false",
+          "B": "Рассматривает только q",
+          "C": "and — допустимый default method",
+          "D": "Нет null-входа"
+        },
+        "example": "```java\nPredicate<Integer> p=x->x>0,q=x->x%2==0; System.out.print(p.or(q).test(-2)); // true\n```",
+        "transfer": {
+          "question": "Замените and на or.",
+          "answer": "true; первый predicate ложен, но predicate чётности истинен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Predicate.html"
+      }
+    },
+    "OCP25-J06-018": {
+      "en": {
+        "theory": "f.andThen(g) means g(f(x)); f.compose(g) means f(g(x)). Function composition is order-sensitive.",
+        "rule": "andThen vs compose",
+        "reasoning": "(3+1)*2=8; 3*2+1=7.",
+        "distractors": {
+          "A": "Uses compose twice",
+          "B": "Correct: 8:7",
+          "C": "Swaps orders",
+          "D": "Uses andThen twice"
+        },
+        "example": "```java\nFunction<Integer,Integer> f=x->x+1,g=x->x*2; System.out.print(f.andThen(g).apply(0)+\":\"+f.compose(g).apply(0)); // 2:1\n```",
+        "transfer": {
+          "question": "Change both inputs from 3 to 0.",
+          "answer": "2:1; composition order still matters."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html"
+      },
+      "ru": {
+        "theory": "f.andThen(g) означает g(f(x)); f.compose(g) означает f(g(x)). Композиция функций зависит от порядка.",
+        "rule": "andThen vs compose",
+        "reasoning": "(3+1)*2=8; 3*2+1=7.",
+        "distractors": {
+          "A": "Дважды использует compose",
+          "B": "Верно: 8:7",
+          "C": "Меняет порядок",
+          "D": "Дважды использует andThen"
+        },
+        "example": "```java\nFunction<Integer,Integer> f=x->x+1,g=x->x*2; System.out.print(f.andThen(g).apply(0)+\":\"+f.compose(g).apply(0)); // 2:1\n```",
+        "transfer": {
+          "question": "Замените оба входа 3 на 0.",
+          "answer": "2:1; порядок композиции всё ещё важен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Function.html"
+      }
+    },
+    "OCP25-J06-019": {
+      "en": {
+        "theory": "A functional interface has one abstract functional descriptor; default and static methods do not add abstract obligations.",
+        "rule": "SAM and implemented members",
+        "reasoning": "f() is implemented by the lambda and returns 1; g() returns 2, h() returns 3.",
+        "distractors": {
+          "A": "Counts nonabstract members",
+          "B": "All calls have implementations",
+          "C": "Correct: 6",
+          "D": "Ignores default and static calls"
+        },
+        "example": "```java\n// In interface F, add: int other();\n// @FunctionalInterface and the lambda assignment are rejected: two abstract methods.\n```",
+        "transfer": {
+          "question": "Add abstract int other() to F.",
+          "answer": "Compilation fails: there are now two independent abstract methods."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8"
+      },
+      "ru": {
+        "theory": "Functional interface имеет один abstract functional descriptor; default и static методы не добавляют abstract obligations.",
+        "rule": "SAM and implemented members",
+        "reasoning": "f() реализован lambda и возвращает 1; g() возвращает 2, h() возвращает 3.",
+        "distractors": {
+          "A": "Считает не abstract members",
+          "B": "Все вызовы имеют реализации",
+          "C": "Верно: 6",
+          "D": "Игнорирует default и static вызовы"
+        },
+        "example": "```java\n// In interface F, add: int other();\n// @FunctionalInterface and the lambda assignment are rejected: two abstract methods.\n```",
+        "transfer": {
+          "question": "Добавьте abstract int other() в F.",
+          "answer": "Ошибка компиляции: теперь два независимых abstract methods."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8"
+      }
+    },
+    "OCP25-J06-020": {
+      "en": {
+        "theory": "Abstract declarations matching public instance methods of Object are excluded from the functional-interface abstract method count.",
+        "rule": "Object methods and SAM",
+        "reasoning": "equals(Object) does not add a descriptor; f() returns 5.",
+        "distractors": {
+          "A": "No default zero",
+          "B": "equals is excluded",
+          "C": "Correct: 5",
+          "D": "Interface is functional"
+        },
+        "example": "```java\n// Replace equals(Object o) with boolean matches(Object o).\n// The unrelated abstract method creates a second descriptor.\n```",
+        "transfer": {
+          "question": "Rename equals(Object) to matches(Object).",
+          "answer": "Compilation fails; matches is not an Object method and adds an independent abstract obligation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8"
+      },
+      "ru": {
+        "theory": "Abstract-объявления, соответствующие public instance methods Object, исключаются из подсчёта abstract methods functional interface.",
+        "rule": "Object methods and SAM",
+        "reasoning": "equals(Object) не добавляет descriptor; f() возвращает 5.",
+        "distractors": {
+          "A": "Нет default zero",
+          "B": "equals исключается",
+          "C": "Верно: 5",
+          "D": "Интерфейс functional"
+        },
+        "example": "```java\n// Replace equals(Object o) with boolean matches(Object o).\n// The unrelated abstract method creates a second descriptor.\n```",
+        "transfer": {
+          "question": "Переименуйте equals(Object) в matches(Object).",
+          "answer": "Ошибка компиляции; matches не метод Object и добавляет независимую abstract obligation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.8"
+      }
+    },
+    "OCP25-J06-021": {
+      "en": {
+        "theory": "An implicitly typed lambda can be applicable to unrelated functional interfaces; primitive-result preference cannot automatically resolve every overload.",
+        "rule": "Overload ambiguity",
+        "reasoning": "Both Function<String,Integer> and ToIntFunction<String> are applicable, with no unique most specific overload in this case.",
+        "distractors": {
+          "A": "Correct: ambiguous compilation",
+          "B": "No unique Function preference",
+          "C": "No unique primitive preference for this implicit lambda",
+          "D": "No execution"
+        },
+        "example": "```java\n// For the overloads in the question:\nf((ToIntFunction<String>) (s->s.length())); // selects ToIntFunction\n```",
+        "transfer": {
+          "question": "Cast the lambda to ToIntFunction<String>.",
+          "answer": "Compilation succeeds; only the ToIntFunction overload is applicable to the cast expression."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Неявно типизированная lambda может подходить несвязанным functional interfaces; primitive-result preference не всегда разрешает перегрузку автоматически.",
+        "rule": "Overload ambiguity",
+        "reasoning": "Оба Function<String,Integer> и ToIntFunction<String> применимы; в данном случае нет единственной most specific перегрузки.",
+        "distractors": {
+          "A": "Верно: неоднозначная компиляция",
+          "B": "Нет уникального предпочтения Function",
+          "C": "Нет уникального primitive preference для этой implicit lambda",
+          "D": "Исполнения нет"
+        },
+        "example": "```java\n// For the overloads in the question:\nf((ToIntFunction<String>) (s->s.length())); // selects ToIntFunction\n```",
+        "transfer": {
+          "question": "Выполните cast lambda к ToIntFunction<String>.",
+          "answer": "Компиляция успешна; к cast expression применима только перегрузка ToIntFunction."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-022": {
+      "en": {
+        "theory": "A bound instance method reference already has a receiver; the functional descriptor supplies only the method's explicit arguments.",
+        "rule": "Bound receiver",
+        "reasoning": "The receiver abc is bound and length() requires no explicit argument, returning 3.",
+        "distractors": {
+          "A": "Correct: 3",
+          "B": "String is not empty",
+          "C": "Valid Supplier adaptation",
+          "D": "Receiver is nonnull"
+        },
+        "example": "```java\nSupplier<Integer> s=\"\"::length; System.out.print(s.get()); // 0\n```",
+        "transfer": {
+          "question": "Bind the empty string instead of \"abc\".",
+          "answer": "0; the bound receiver has zero length."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Bound instance method reference уже имеет receiver; functional descriptor предоставляет только явные аргументы метода.",
+        "rule": "Bound receiver",
+        "reasoning": "Receiver abc привязан, length() не требует явного аргумента и возвращает 3.",
+        "distractors": {
+          "A": "Верно: 3",
+          "B": "Строка не пуста",
+          "C": "Допустимая адаптация Supplier",
+          "D": "Receiver не null"
+        },
+        "example": "```java\nSupplier<Integer> s=\"\"::length; System.out.print(s.get()); // 0\n```",
+        "transfer": {
+          "question": "Привяжите пустую строку вместо \"abc\".",
+          "answer": "0; длина привязанного receiver равна нулю."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-023": {
+      "en": {
+        "theory": "A bound expression method reference evaluates its receiver when the reference is created; a null receiver causes immediate NPE.",
+        "rule": "Bound receiver evaluation time",
+        "reasoning": "s is null, so creation fails before the explicit D print.",
+        "distractors": {
+          "A": "Correct: compiles",
+          "B": "Print is not reached",
+          "C": "Correct: immediate NPE",
+          "D": "Correct: lambda defers dereference",
+          "E": "Receiver is evaluated at reference creation"
+        },
+        "example": "```java\nString s=null; Supplier<Integer> f=()->s.length(); System.out.print(\"D\"); // D\n```",
+        "transfer": {
+          "question": "Replace s::length with ()->s.length().",
+          "answer": "D; no get invocation occurs, so the body is not executed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Bound expression method reference вычисляет receiver при создании ссылки; null-receiver немедленно вызывает NPE.",
+        "rule": "Bound receiver evaluation time",
+        "reasoning": "s равен null, создание завершается ошибкой до явного print D.",
+        "distractors": {
+          "A": "Верно: компилируется",
+          "B": "Print недостижим",
+          "C": "Верно: немедленное NPE",
+          "D": "Верно: lambda откладывает разыменование",
+          "E": "Receiver вычисляется при создании ссылки"
+        },
+        "example": "```java\nString s=null; Supplier<Integer> f=()->s.length(); System.out.print(\"D\"); // D\n```",
+        "transfer": {
+          "question": "Замените s::length на ()->s.length().",
+          "answer": "D; get не вызывается, тело не исполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-024": {
+      "en": {
+        "theory": "Creating a lambda captures required local values without executing its body. Dereferencing a captured null occurs only if the body executes.",
+        "rule": "Deferred lambda body",
+        "reasoning": "f is created legally; get is never called, and D prints.",
+        "distractors": {
+          "A": "Capturing null is legal",
+          "B": "Correct: D",
+          "C": "No dereference yet",
+          "D": "No numeric result is requested"
+        },
+        "example": "```java\nString s=null; Supplier<Integer> f=()->s.length(); f.get(); // throws NullPointerException\n```",
+        "transfer": {
+          "question": "Call f.get() before printing D.",
+          "answer": "NullPointerException; the body now dereferences null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Создание lambda захватывает нужные локальные значения без исполнения тела. Разыменование захваченного null происходит только при исполнении тела.",
+        "rule": "Deferred lambda body",
+        "reasoning": "f создаётся допустимо; get не вызывается, печатается D.",
+        "distractors": {
+          "A": "Захват null допустим",
+          "B": "Верно: D",
+          "C": "Разыменования ещё нет",
+          "D": "Числовой результат не запрашивается"
+        },
+        "example": "```java\nString s=null; Supplier<Integer> f=()->s.length(); f.get(); // throws NullPointerException\n```",
+        "transfer": {
+          "question": "Вызовите f.get() до печати D.",
+          "answer": "NullPointerException; тело теперь разыменовывает null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-025": {
+      "en": {
+        "theory": "For the applicable overloads in this example, the explicitly typed lambda has a primitive result expression; the more-specific functional interface rule prefers the primitive descriptor.",
+        "rule": "Explicit lambda and primitive preference",
+        "reasoning": "String.length returns int; ToIntFunction is selected and prints I.",
+        "distractors": {
+          "A": "Boxed descriptor is not preferred here",
+          "B": "Correct: I",
+          "C": "Explicit lambda resolves ambiguity",
+          "D": "Only one overload runs"
+        },
+        "example": "```java\n// For the overloads in the question:\nf((String s)->Integer.valueOf(s.length())); // F\n```",
+        "transfer": {
+          "question": "Replace the body with Integer.valueOf(s.length()).",
+          "answer": "F; the reference-typed result expression prefers Function<String,Integer> in this explicitly typed lambda."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Для применимых перегрузок примера явно типизированная lambda имеет primitive result expression; правило more-specific functional interface предпочитает primitive descriptor.",
+        "rule": "Explicit lambda and primitive preference",
+        "reasoning": "String.length возвращает int; выбирается ToIntFunction, печатается I.",
+        "distractors": {
+          "A": "Boxed descriptor здесь не предпочтителен",
+          "B": "Верно: I",
+          "C": "Explicit lambda разрешает неоднозначность",
+          "D": "Выполняется одна перегрузка"
+        },
+        "example": "```java\n// For the overloads in the question:\nf((String s)->Integer.valueOf(s.length())); // F\n```",
+        "transfer": {
+          "question": "Замените тело на Integer.valueOf(s.length()).",
+          "answer": "F; reference-typed result expression предпочитает Function<String,Integer> в этой explicitly typed lambda."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-026": {
+      "en": {
+        "theory": "An unbound instance reference Type::method uses its first descriptor argument as the receiver, then remaining arguments as method parameters.",
+        "rule": "Unbound instance receiver",
+        "reasoning": "f.apply(\"a\",\"b\") calls \"a\".concat(\"b\") and returns ab.",
+        "distractors": {
+          "A": "Reverses receiver and argument",
+          "B": "Valid adaptation",
+          "C": "Both references nonnull",
+          "D": "Correct: ab"
+        },
+        "example": "```java\nBiFunction<String,String,String> f=String::concat; System.out.print(f.apply(\"b\",\"a\")); // ba\n```",
+        "transfer": {
+          "question": "Swap the two apply arguments.",
+          "answer": "ba; the first argument becomes the receiver."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Unbound instance reference Type::method использует первый аргумент descriptor как receiver, остальные — как параметры метода.",
+        "rule": "Unbound instance receiver",
+        "reasoning": "f.apply(\"a\",\"b\") вызывает \"a\".concat(\"b\") и возвращает ab.",
+        "distractors": {
+          "A": "Меняет receiver и аргумент местами",
+          "B": "Допустимая адаптация",
+          "C": "Обе ссылки не null",
+          "D": "Верно: ab"
+        },
+        "example": "```java\nBiFunction<String,String,String> f=String::concat; System.out.print(f.apply(\"b\",\"a\")); // ba\n```",
+        "transfer": {
+          "question": "Поменяйте два аргумента apply местами.",
+          "answer": "ba; первый аргумент становится receiver."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-027": {
+      "en": {
+        "theory": "A constructor reference invokes the constructor each time its functional method is called. == tests reference identity.",
+        "rule": "Constructor reference allocation",
+        "reasoning": "Two get calls create separate ArrayList objects.",
+        "distractors": {
+          "A": "Correct: false",
+          "B": "No object caching is implied",
+          "C": "Valid no-arg constructor reference",
+          "D": "No null result"
+        },
+        "example": "```java\nSupplier<ArrayList<String>> s=ArrayList::new; System.out.print(s.get().equals(s.get())); // true\n```",
+        "transfer": {
+          "question": "Replace reference comparison a==b with a.equals(b).",
+          "answer": "true; two empty lists are equal by contents despite different identities."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Constructor reference вызывает конструктор каждый раз при вызове functional method. == проверяет идентичность ссылок.",
+        "rule": "Constructor reference allocation",
+        "reasoning": "Два вызова get создают отдельные ArrayList-объекты.",
+        "distractors": {
+          "A": "Верно: false",
+          "B": "Кеширование объектов не подразумевается",
+          "C": "Допустимая ссылка на no-arg constructor",
+          "D": "Нет null-результата"
+        },
+        "example": "```java\nSupplier<ArrayList<String>> s=ArrayList::new; System.out.print(s.get().equals(s.get())); // true\n```",
+        "transfer": {
+          "question": "Замените сравнение ссылок a==b на a.equals(b).",
+          "answer": "true; два пустых списка равны по содержимому, хотя identity различна."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-028": {
+      "en": {
+        "theory": "An array constructor reference accepts a length and creates a new array with default-initialized elements.",
+        "rule": "Array constructor reference",
+        "reasoning": "apply(4) creates an int array of length four, not a scalar zero.",
+        "distractors": {
+          "A": "Correct: 4",
+          "B": "Confuses length with element value",
+          "C": "Valid IntFunction adaptation",
+          "D": "Length is nonnegative"
+        },
+        "example": "```java\nIntFunction<int[]> f=int[]::new; System.out.print(f.apply(4)[0]); // 0\n```",
+        "transfer": {
+          "question": "Print f.apply(4)[0] instead of length.",
+          "answer": "0; primitive int elements default to zero."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Array constructor reference принимает длину и создаёт массив с элементами, инициализированными default values.",
+        "rule": "Array constructor reference",
+        "reasoning": "apply(4) создаёт int-массив длины четыре, а не скалярный ноль.",
+        "distractors": {
+          "A": "Верно: 4",
+          "B": "Путает длину со значением элемента",
+          "C": "Допустимая адаптация IntFunction",
+          "D": "Длина неотрицательна"
+        },
+        "example": "```java\nIntFunction<int[]> f=int[]::new; System.out.print(f.apply(4)[0]); // 0\n```",
+        "transfer": {
+          "question": "Выведите f.apply(4)[0] вместо length.",
+          "answer": "0; элементы primitive int по умолчанию равны нулю."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-029": {
+      "en": {
+        "theory": "Method-reference overload resolution uses target argument types. Strict invocation via reference widening is considered before loose invocation requiring unboxing.",
+        "rule": "Overload phases and reference widening",
+        "reasoning": "Integer widens to Object for String.valueOf(Object), yielding 5.",
+        "distractors": {
+          "A": "No incompatible cast",
+          "B": "Correct: 5",
+          "C": "Valid target",
+          "D": "Argument is nonnull"
+        },
+        "example": "```java\nFunction<Integer,String> f=String::valueOf; System.out.print(f.apply(null)); // null (text)\n```",
+        "transfer": {
+          "question": "Change apply(5) to apply(null).",
+          "answer": "The text null; the selected Object overload handles null, rather than unboxing."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Разрешение перегрузки method reference использует target argument types. Strict invocation через reference widening рассматривается до loose invocation с unboxing.",
+        "rule": "Overload phases and reference widening",
+        "reasoning": "Integer расширяется до Object для String.valueOf(Object), результат 5.",
+        "distractors": {
+          "A": "Нет несовместимого cast",
+          "B": "Верно: 5",
+          "C": "Допустимый target",
+          "D": "Аргумент не null"
+        },
+        "example": "```java\nFunction<Integer,String> f=String::valueOf; System.out.print(f.apply(null)); // null (text)\n```",
+        "transfer": {
+          "question": "Замените apply(5) на apply(null).",
+          "answer": "Текст null; выбранная перегрузка Object обрабатывает null вместо unboxing."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-030": {
+      "en": {
+        "theory": "A bound method reference fixes its receiver and adapts to the target argument and return descriptor.",
+        "rule": "Bound PrintStream reference",
+        "reasoning": "Consumer<String> binds System.out and calls print(String) when accept(\"A\") runs.",
+        "distractors": {
+          "A": "Compatible overload exists",
+          "B": "Receiver is standard nonnull PrintStream here",
+          "C": "Correct: A",
+          "D": "accept invokes the bound method"
+        },
+        "example": "```java\nConsumer<String> c=System.out::print; c.accept(\"A\"); c.accept(\"B\"); // AB\n```",
+        "transfer": {
+          "question": "Add c.accept(\"B\") after the first call.",
+          "answer": "AB; each accept invokes print once."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Bound method reference фиксирует receiver и адаптируется к аргументу и возвращаемому descriptor target.",
+        "rule": "Bound PrintStream reference",
+        "reasoning": "Consumer<String> привязывает System.out и вызывает print(String) при accept(\"A\").",
+        "distractors": {
+          "A": "Совместимая перегрузка существует",
+          "B": "Receiver здесь стандартный ненулевой PrintStream",
+          "C": "Верно: A",
+          "D": "accept вызывает привязанный метод"
+        },
+        "example": "```java\nConsumer<String> c=System.out::print; c.accept(\"A\"); c.accept(\"B\"); // AB\n```",
+        "transfer": {
+          "question": "Добавьте c.accept(\"B\") после первого вызова.",
+          "answer": "AB; каждый accept вызывает print один раз."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-031": {
+      "en": {
+        "theory": "Method references are poly expressions; the compiler requires a functional interface target to resolve arity, overloads and adaptation.",
+        "rule": "Method reference needs target",
+        "reasoning": "var f=String::length lacks that target and cannot infer an independent method-reference type.",
+        "distractors": {
+          "A": "Cannot invent Function target",
+          "B": "No execution",
+          "C": "No runtime cast",
+          "D": "Correct: compile failure"
+        },
+        "example": "```java\nToIntFunction<String> f=String::length; System.out.print(f.applyAsInt(\"abc\")); // 3\n```",
+        "transfer": {
+          "question": "Replace var with ToIntFunction<String> and invoke applyAsInt(\"abc\").",
+          "answer": "3; the target supplies the receiver type and primitive result."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Method references — poly expressions; компилятору нужен functional interface target для определения arity, перегрузки и адаптации.",
+        "rule": "Method reference needs target",
+        "reasoning": "var f=String::length не имеет target и не может вывести независимый тип method reference.",
+        "distractors": {
+          "A": "Нельзя придумать Function target",
+          "B": "Исполнения нет",
+          "C": "Нет runtime cast",
+          "D": "Верно: ошибка компиляции"
+        },
+        "example": "```java\nToIntFunction<String> f=String::length; System.out.print(f.applyAsInt(\"abc\")); // 3\n```",
+        "transfer": {
+          "question": "Замените var на ToIntFunction<String> и вызовите applyAsInt(\"abc\").",
+          "answer": "3; target задаёт тип receiver и primitive result."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-032": {
+      "en": {
+        "theory": "An unbound reference has no concrete receiver at creation; the receiver is supplied as the first argument when invoked.",
+        "rule": "Unbound null receiver",
+        "reasoning": "apply(null) attempts to invoke length on null, causing NPE.",
+        "distractors": {
+          "A": "No default length",
+          "B": "No null result is returned",
+          "C": "Reference type-checks",
+          "D": "Correct: NPE"
+        },
+        "example": "```java\nFunction<String,Integer> f=String::length; System.out.print(f.apply(\"\")); // 0\n```",
+        "transfer": {
+          "question": "Replace null with an empty string.",
+          "answer": "0; the receiver exists and its length is zero."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Unbound reference не имеет конкретного receiver при создании; receiver передаётся первым аргументом при вызове.",
+        "rule": "Unbound null receiver",
+        "reasoning": "apply(null) пытается вызвать length у null, возникает NPE.",
+        "distractors": {
+          "A": "Нет default length",
+          "B": "null-результат не возвращается",
+          "C": "Ссылка компилируется",
+          "D": "Верно: NPE"
+        },
+        "example": "```java\nFunction<String,Integer> f=String::length; System.out.print(f.apply(\"\")); // 0\n```",
+        "transfer": {
+          "question": "Замените null на пустую строку.",
+          "answer": "0; receiver существует, его длина нулевая."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-033": {
+      "en": {
+        "theory": "A method argument can provide a functional interface target to a method reference; the descriptor determines its adaptation.",
+        "rule": "Invocation target typing",
+        "reasoning": "String::isEmpty maps the supplied String receiver to boolean. x is not empty.",
+        "distractors": {
+          "A": "Correct: false",
+          "B": "Reverses predicate",
+          "C": "Valid Predicate adaptation",
+          "D": "Receiver is nonnull"
+        },
+        "example": "```java\nPredicate<String> p=String::isEmpty; System.out.print(p.test(\"\")); // true\n```",
+        "transfer": {
+          "question": "In f, replace p.test(\"x\") with p.test(\"\").",
+          "answer": "true; an empty string satisfies isEmpty."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Аргумент метода может предоставить functional interface target для method reference; descriptor определяет адаптацию.",
+        "rule": "Invocation target typing",
+        "reasoning": "String::isEmpty отображает переданный String receiver в boolean. x не пуст.",
+        "distractors": {
+          "A": "Верно: false",
+          "B": "Инвертирует predicate",
+          "C": "Допустимая адаптация Predicate",
+          "D": "Receiver не null"
+        },
+        "example": "```java\nPredicate<String> p=String::isEmpty; System.out.print(p.test(\"\")); // true\n```",
+        "transfer": {
+          "question": "В f замените p.test(\"x\") на p.test(\"\").",
+          "answer": "true; пустая строка удовлетворяет isEmpty."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-034": {
+      "en": {
+        "theory": "For Integer arguments, Math.max overload resolution permits unboxing; among applicable numeric overloads, int,int is most specific. The int result boxes to Integer.",
+        "rule": "Numeric method reference overload",
+        "reasoning": "2 and 5 unbox; max returns 5.",
+        "distractors": {
+          "A": "No incompatible cast",
+          "B": "Correct: 5",
+          "C": "Would be min",
+          "D": "Valid adaptation"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=Math::min; System.out.print(f.apply(2,5)); // 2\n```",
+        "transfer": {
+          "question": "Replace Math::max with Math::min.",
+          "answer": "2; the same numeric adaptation now selects the minimum."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Для Integer-аргументов разрешение Math.max допускает unboxing; среди применимых числовых перегрузок int,int наиболее специфична. int-результат упаковывается в Integer.",
+        "rule": "Numeric method reference overload",
+        "reasoning": "2 и 5 распаковываются; max возвращает 5.",
+        "distractors": {
+          "A": "Нет несовместимого cast",
+          "B": "Верно: 5",
+          "C": "Это был бы min",
+          "D": "Допустимая адаптация"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=Math::min; System.out.print(f.apply(2,5)); // 2\n```",
+        "transfer": {
+          "question": "Замените Math::max на Math::min.",
+          "answer": "2; та же числовая адаптация теперь выбирает минимум."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    },
+    "OCP25-J06-035": {
+      "en": {
+        "theory": "A bound reference fixes the receiver object, not the implementation of an overridable instance method. Runtime virtual dispatch remains in effect.",
+        "rule": "Virtual dispatch of bound reference",
+        "reasoning": "The static type A resolves f(), but the actual B object dispatches to B.f().",
+        "distractors": {
+          "A": "Valid bound method reference",
+          "B": "Receiver exists",
+          "C": "Correct: B",
+          "D": "Ignores virtual dispatch"
+        },
+        "example": "```java\nclass A {String f(){return \"A\";}} class B extends A {String f(){return \"B\";}} A a=new A(); Supplier<String> f=a::f; System.out.print(f.get()); // A\n```",
+        "transfer": {
+          "question": "Replace new B() with new A().",
+          "answer": "A; runtime receiver type is now A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      },
+      "ru": {
+        "theory": "Bound reference фиксирует объект receiver, а не реализацию переопределяемого instance method. Runtime virtual dispatch сохраняется.",
+        "rule": "Virtual dispatch of bound reference",
+        "reasoning": "Статический тип A разрешает f(), но фактический объект B вызывает B.f().",
+        "distractors": {
+          "A": "Допустимый bound method reference",
+          "B": "Receiver существует",
+          "C": "Верно: B",
+          "D": "Игнорирует virtual dispatch"
+        },
+        "example": "```java\nclass A {String f(){return \"A\";}} class B extends A {String f(){return \"B\";}} A a=new A(); Supplier<String> f=a::f; System.out.print(f.get()); // A\n```",
+        "transfer": {
+          "question": "Замените new B() на new A().",
+          "answer": "A; runtime receiver type теперь A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html"
+      }
+    }
+  }
+}
