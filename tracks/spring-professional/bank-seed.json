@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "exam": "2V0-72.22",
+  "status": "DRAFT",
+  "questions": [
+    {
+      "id": "SPR-S01-001",
+      "module": "S01",
+      "topic": "Dependency injection",
+      "prompt": {
+        "en": "Which injection style makes required dependencies explicit and supports immutable fields?",
+        "ru": "Какой способ внедрения явно задаёт обязательные зависимости и позволяет использовать неизменяемые поля?"
+      },
+      "options": {
+        "en": [
+          "Constructor injection",
+          "Field injection",
+          "Setter injection",
+          "Static field injection"
+        ],
+        "ru": [
+          "Через конструктор",
+          "Через поле",
+          "Через setter",
+          "Через статическое поле"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Constructor parameters establish the invariant at construction; final fields can be assigned once. A single constructor needs no @Autowired in Spring 5.3.",
+          "options": [
+            "Correct: mandatory dependencies are visible.",
+            "Fields hide dependencies and complicate plain unit tests.",
+            "Setters permit partially initialized objects.",
+            "Static state is not normal instance dependency injection."
+          ],
+          "transfer": "Change the dependency to optional: a setter or Optional constructor parameter may express optionality."
+        },
+        "ru": {
+          "rule": "Параметры конструктора задают инвариант при создании объекта; final-поля присваиваются один раз. Единственный конструктор в Spring 5.3 не требует @Autowired.",
+          "options": [
+            "Верно: обязательные зависимости видны явно.",
+            "Поля скрывают зависимости и усложняют обычные unit-тесты.",
+            "Setter допускает частично инициализированный объект.",
+            "Статическое состояние не является обычным внедрением зависимости экземпляра."
+          ],
+          "transfer": "Сделайте зависимость необязательной: setter или Optional в конструкторе может выразить необязательность."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-factory-collaborators",
+      "status": "DRAFT",
+      "difficulty": "L2"
+    },
+    {
+      "id": "SPR-S02-001",
+      "module": "S02",
+      "topic": "Transactions",
+      "prompt": {
+        "en": "With default Spring proxy-based transaction management, what happens when a method calls another @Transactional method on this?",
+        "ru": "Что происходит при вызове другого метода @Transactional через this при стандартном proxy-based управлении транзакциями?"
+      },
+      "options": {
+        "en": [
+          "The inner call bypasses transactional advice",
+          "A new transaction always starts",
+          "The call always throws",
+          "The annotation changes JVM method dispatch"
+        ],
+        "ru": [
+          "Внутренний вызов обходит транзакционный advice",
+          "Всегда начинается новая транзакция",
+          "Всегда возникает исключение",
+          "Аннотация изменяет диспетчеризацию JVM"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The proxy intercepts calls entering through it, not ordinary self-invocation. An existing outer transaction can still be active; the inner annotation does not independently apply.",
+          "options": [
+            "Correct: the call does not cross the proxy.",
+            "REQUIRES_NEW cannot take effect on this call through default proxy advice.",
+            "Self-invocation is a normal Java call.",
+            "Annotations alone do not rewrite dispatch."
+          ],
+          "transfer": "Move the inner method to another Spring bean and call it through its proxy."
+        },
+        "ru": {
+          "rule": "Прокси перехватывает входящие через него вызовы, а не обычный self-invocation. Внешняя транзакция может оставаться активной; внутренняя аннотация отдельно не применяется.",
+          "options": [
+            "Верно: вызов не проходит через прокси.",
+            "REQUIRES_NEW не сработает при таком вызове через стандартный proxy advice.",
+            "Self-invocation — обычный вызов Java.",
+            "Аннотации сами по себе не переписывают диспетчеризацию."
+          ],
+          "transfer": "Перенесите внутренний метод в другой Spring bean и вызовите через его прокси."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction-declarative-annotations",
+      "status": "DRAFT",
+      "difficulty": "L2"
+    },
+    {
+      "id": "SPR-S03-001",
+      "module": "S03",
+      "topic": "Spring MVC",
+      "prompt": {
+        "en": "What does @RestController combine?",
+        "ru": "Что объединяет @RestController?"
+      },
+      "options": {
+        "en": [
+          "@Controller and @ResponseBody",
+          "@Service and @Repository",
+          "@Controller and @Transactional",
+          "@Configuration and @Bean"
+        ],
+        "ru": [
+          "@Controller и @ResponseBody",
+          "@Service и @Repository",
+          "@Controller и @Transactional",
+          "@Configuration и @Bean"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The composed annotation makes controller method return values response bodies by default, using configured message converters where applicable.",
+          "options": [
+            "Correct: MVC controller plus response-body semantics.",
+            "Service and repository stereotypes are unrelated.",
+            "Transaction advice is not implied.",
+            "Configuration and bean declarations are unrelated."
+          ],
+          "transfer": "Replace @RestController with @Controller: add @ResponseBody to a method returning JSON."
+        },
+        "ru": {
+          "rule": "Составная аннотация по умолчанию превращает возвращаемые значения методов контроллера в тело ответа, используя настроенные конвертеры там, где это применимо.",
+          "options": [
+            "Верно: MVC-контроллер и семантика тела ответа.",
+            "Стереотипы service и repository не относятся к этому.",
+            "Транзакционный advice не подразумевается.",
+            "Объявления конфигурации и bean не относятся к этому."
+          ],
+          "transfer": "Замените @RestController на @Controller: добавьте @ResponseBody методу, возвращающему JSON."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/web.html#mvc-ann-responsebody",
+      "status": "DRAFT",
+      "difficulty": "L2"
+    },
+    {
+      "id": "SPR-S04-001",
+      "module": "S04",
+      "topic": "Security",
+      "prompt": {
+        "en": "What distinguishes authentication from authorization?",
+        "ru": "Чем аутентификация отличается от авторизации?"
+      },
+      "options": {
+        "en": [
+          "Authentication establishes identity; authorization checks permissions",
+          "Both only encrypt traffic",
+          "Authorization establishes identity first",
+          "Authentication grants every permission"
+        ],
+        "ru": [
+          "Аутентификация устанавливает личность; авторизация проверяет права",
+          "Обе только шифруют трафик",
+          "Авторизация сначала устанавливает личность",
+          "Аутентификация предоставляет все права"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "An authenticated principal may still lack authority to access a protected resource. Authorization evaluates an access policy using the security context and request.",
+          "options": [
+            "Correct: separate identity and access decisions.",
+            "TLS is a separate transport concern.",
+            "Identity establishment belongs to authentication.",
+            "Authentication does not grant arbitrary access."
+          ],
+          "transfer": "An authenticated USER requests an ADMIN-only endpoint: access is denied."
+        },
+        "ru": {
+          "rule": "Аутентифицированный principal может не иметь права на защищённый ресурс. Авторизация оценивает политику доступа с учётом security context и запроса.",
+          "options": [
+            "Верно: установление личности и решение о доступе разделены.",
+            "TLS относится к транспортному уровню.",
+            "Установление личности относится к аутентификации.",
+            "Аутентификация не даёт произвольного доступа."
+          ],
+          "transfer": "Аутентифицированный USER обращается к endpoint только для ADMIN: доступ запрещён."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.7.x/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L2"
+    },
+    {
+      "id": "SPR-S05-001",
+      "module": "S05",
+      "topic": "Testing",
+      "prompt": {
+        "en": "What is the main purpose of @WebMvcTest?",
+        "ru": "Каково основное назначение @WebMvcTest?"
+      },
+      "options": {
+        "en": [
+          "Test the MVC slice with selected web components",
+          "Start every application bean and a real server by default",
+          "Test only JPA mappings",
+          "Disable all security automatically"
+        ],
+        "ru": [
+          "Тестировать MVC slice с выбранными web-компонентами",
+          "По умолчанию запускать все bean и реальный сервер",
+          "Тестировать только JPA mapping",
+          "Автоматически отключать всю безопасность"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The slice focuses on MVC infrastructure and selected controllers. Collaborating services typically need mocks or explicit imports; MockMvc is available.",
+          "options": [
+            "Correct: focused MVC test.",
+            "A full context is a different testing strategy.",
+            "DataJpaTest targets JPA.",
+            "Security can be included; it is not universally disabled."
+          ],
+          "transfer": "Use @SpringBootTest plus @AutoConfigureMockMvc for a broader context test."
+        },
+        "ru": {
+          "rule": "Slice концентрируется на MVC-инфраструктуре и выбранных контроллерах. Зависимые сервисы обычно требуют mock или явного импорта; доступен MockMvc.",
+          "options": [
+            "Верно: целевой MVC-тест.",
+            "Полный контекст — другая стратегия тестирования.",
+            "DataJpaTest предназначен для JPA.",
+            "Security может включаться; он не отключается всегда."
+          ],
+          "transfer": "Используйте @SpringBootTest и @AutoConfigureMockMvc для теста более широкого контекста."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.7.18/reference/html/features.html#features.testing.spring-boot-applications.spring-mvc-tests",
+      "status": "DRAFT",
+      "difficulty": "L2"
+    },
+    {
+      "id": "SPR-S06-001",
+      "module": "S06",
+      "topic": "Boot",
+      "prompt": {
+        "en": "What does @ConditionalOnMissingBean primarily enable in auto-configuration?",
+        "ru": "Что прежде всего обеспечивает @ConditionalOnMissingBean в автоконфигурации?"
+      },
+      "options": {
+        "en": [
+          "A default bean when no matching bean exists",
+          "Replacement of every custom bean",
+          "Automatic database migration",
+          "Automatic component scanning of every package"
+        ],
+        "ru": [
+          "Bean по умолчанию при отсутствии подходящего bean",
+          "Замену каждого пользовательского bean",
+          "Автоматическую миграцию БД",
+          "Автоматическое сканирование всех пакетов"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Auto-configuration can back off when user configuration provides a matching bean. Conditions evaluate definitions processed so far, so ordering matters.",
+          "options": [
+            "Correct: configurable fallback.",
+            "The condition avoids rather than forces replacement.",
+            "Migration is separate.",
+            "Scanning is unrelated to this condition."
+          ],
+          "transfer": "Provide a matching user bean: the conditional default is normally not registered."
+        },
+        "ru": {
+          "rule": "Автоконфигурация может отступить при наличии подходящего пользовательского bean. Условия учитывают обработанные к этому моменту определения, поэтому важен порядок.",
+          "options": [
+            "Верно: настраиваемое значение по умолчанию.",
+            "Условие избегает замены, а не принуждает к ней.",
+            "Миграция — отдельный механизм.",
+            "Сканирование не связано с этим условием."
+          ],
+          "transfer": "Добавьте подходящий пользовательский bean: условный default обычно не регистрируется."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.7.18/reference/html/features.html#features.developing-auto-configuration.conditions.bean-conditions",
+      "status": "DRAFT",
+      "difficulty": "L2"
+    }
+  ]
+}
