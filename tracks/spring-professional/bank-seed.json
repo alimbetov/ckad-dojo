@@ -3788,6 +3788,246 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-028",
+      "module": "S02",
+      "topic": "NESTED savepoint semantics",
+      "prompt": {
+        "en": "An outer JDBC transaction calls a separately proxied inner method using NESTED on the same DataSourceTransactionManager with savepoint support. The inner method throws a runtime exception and the interceptor rolls back its nested scope. The outer catches it and continues successfully. Which statement describes the nested rollback?",
+        "ru": "Внешняя JDBC-транзакция вызывает отдельный проксированный метод с NESTED на том же DataSourceTransactionManager с поддержкой savepoint. Внутренний метод выбрасывает runtime exception, interceptor откатывает nested scope. Внешний перехватывает исключение и успешно продолжает. Что описывает nested rollback?"
+      },
+      "options": {
+        "en": [
+          "It commits the outer transaction immediately",
+          "It rolls back an independent physical transaction",
+          "It rolls back to a savepoint inside the same physical transaction",
+          "It necessarily rolls back all outer work"
+        ],
+        "ru": [
+          "Немедленно фиксирует внешнюю транзакцию",
+          "Откатывает независимую физическую транзакцию",
+          "Откатывает до savepoint внутри той же физической транзакции",
+          "Обязательно откатывает всю внешнюю работу"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "With JDBC savepoint support, NESTED uses a nested logical scope within the existing physical transaction; rollback to its savepoint can undo inner work without discarding prior outer work.",
+          "reasoning": "The savepoint is set before inner work. On inner failure the nested interceptor rolls back to it. The outer can continue and commit if no other rollback condition occurs. Unlike REQUIRES_NEW, inner success is not an independent durable commit.",
+          "example": "For a JDBC batch, place independently recoverable suboperations behind a proxied NESTED boundary and verify database and transaction-manager savepoint support.",
+          "options": [
+            "Rollback to savepoint is not commit.",
+            "Describes REQUIRES_NEW rather than NESTED.",
+            "Correct: rollback within one physical transaction.",
+            "The stated savepoint rollback need not discard prior outer work."
+          ],
+          "transfer": "If the outer transaction ultimately rolls back after a successful nested scope, is the nested work durable? No: it belongs to the same physical transaction."
+        },
+        "ru": {
+          "rule": "При поддержке JDBC savepoint NESTED использует вложенный logical scope в существующей физической транзакции; rollback до savepoint может отменить внутреннюю работу без отмены предшествующей внешней.",
+          "reasoning": "Savepoint устанавливается до внутренней работы. При ошибке interceptor откатывает до него. Внешняя может продолжить и выполнить commit, если нет иных условий rollback. В отличие от REQUIRES_NEW, внутренний успех не является независимым durable commit.",
+          "example": "Для JDBC batch размещайте независимо восстанавливаемые подоперации за проксированной NESTED-границей и проверяйте поддержку savepoint БД и transaction manager.",
+          "options": [
+            "Rollback до savepoint не commit.",
+            "Описывает REQUIRES_NEW, а не NESTED.",
+            "Верно: rollback внутри одной физической транзакции.",
+            "Указанный rollback до savepoint не обязан отменять предшествующую работу."
+          ],
+          "transfer": "Если внешняя транзакция в итоге откатывается после успешного nested scope, сохраняется ли внутренняя работа? Нет: она принадлежит той же физической транзакции."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation-nested",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C009"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-029",
+      "module": "S02",
+      "topic": "Service unit of work across repositories",
+      "prompt": {
+        "en": "A service must create an order and reserve inventory atomically using two Spring Data JPA repositories and one transaction manager. Each repository operation alone has a transactional boundary, but the service has none. What is the appropriate design?",
+        "ru": "Сервис должен атомарно создать заказ и зарезервировать inventory с двумя Spring Data JPA repositories и одним transaction manager. Каждая repository operation отдельно имеет transactional boundary, но у сервиса её нет. Какой дизайн подходит?"
+      },
+      "options": {
+        "en": [
+          "Rely on separate repository commits for atomicity",
+          "Define a service-level transaction that encompasses both participating repository operations",
+          "Mark both repository operations REQUIRES_NEW",
+          "Flush the first repository before invoking the second to guarantee atomicity"
+        ],
+        "ru": [
+          "Положиться на отдельные repository commits для атомарности",
+          "Определить service-level transaction, охватывающую обе участвующие repository operations",
+          "Пометить обе repository operations REQUIRES_NEW",
+          "Выполнить flush первой repository перед второй для гарантии атомарности"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A service transaction can define the business unit of work across repositories that participate in the same physical transaction.",
+          "reasoning": "With a proxied service-level REQUIRED boundary and participating repository methods, both changes share a commit or rollback outcome. Separate completed transactions would allow the first operation to remain committed when the second fails.",
+          "example": "Use @Transactional on a public service operation invoked through its proxy; test rollback after the first write using the actual database.",
+          "options": [
+            "Independent commits do not provide a common atomic boundary.",
+            "Correct: coordinate both changes in one transaction.",
+            "Independent transactions undermine the stated atomicity requirement.",
+            "Flush is not a commit and does not create a shared transaction."
+          ],
+          "transfer": "If the second repository starts REQUIRES_NEW, is it necessarily atomic with the outer transaction? No: its independent commit may survive outer rollback."
+        },
+        "ru": {
+          "rule": "Service transaction может определять бизнес unit of work для repositories, участвующих в одной физической транзакции.",
+          "reasoning": "При проксированной service-level REQUIRED границе и участвующих repository methods оба изменения имеют общий commit или rollback. Раздельные завершённые транзакции позволяют первому изменению остаться committed при ошибке второго.",
+          "example": "Используйте @Transactional на public service operation, вызываемой через proxy; проверьте rollback после первой записи на фактической БД.",
+          "options": [
+            "Независимые commits не дают общей атомарной границы.",
+            "Верно: согласуйте оба изменения в одной транзакции.",
+            "Независимые транзакции нарушают требование атомарности.",
+            "Flush не commit и не создаёт общую транзакцию."
+          ],
+          "transfer": "Если вторая repository начинает REQUIRES_NEW, обязательно ли она атомарна с внешней транзакцией? Нет: её независимый commit может пережить outer rollback."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.7.18/reference/html/#transactions",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C021"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-021",
+      "module": "S01",
+      "topic": "Caffeine weight versus count limits",
+      "prompt": {
+        "en": "A Caffeine cache stores documents ranging from a few kilobytes to tens of megabytes. The design needs an approximate bound on total document payload bytes rather than just entry count. Which configuration is appropriate?",
+        "ru": "Caffeine cache хранит документы размером от нескольких килобайт до десятков мегабайт. Требуется приблизительно ограничить суммарный объём payload, а не только число записей. Какая настройка подходит?"
+      },
+      "options": {
+        "en": [
+          "maximumSize alone with a small TTL",
+          "expireAfterAccess alone",
+          "A larger initialCapacity",
+          "maximumWeight with a Weigher estimating each entry's payload"
+        ],
+        "ru": [
+          "Только maximumSize с малым TTL",
+          "Только expireAfterAccess",
+          "Увеличенный initialCapacity",
+          "maximumWeight с Weigher, оценивающим payload записи"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Caffeine maximumSize limits entry count, whereas maximumWeight and a Weigher limit the aggregate estimated weights of entries; weight is not an exact heap measurement.",
+          "reasoning": "Entries vary substantially in size. A byte-oriented Weigher provides a better resource proxy than counting entries. Account separately for object overhead and mutable payloads; weights are calculated at creation or update.",
+          "example": "Use a consistent weight unit and measure real heap and eviction behavior under representative document sizes.",
+          "options": [
+            "Entry count and TTL do not directly estimate total bytes.",
+            "Time-based expiration alone does not impose a weighted capacity.",
+            "Initial capacity is not a resource limit.",
+            "Correct: weighted eviction targets estimated total payload."
+          ],
+          "transfer": "Does changing a mutable cached object's size in place automatically update its recorded weight? No: design immutable values or replace/update the entry so weight is recalculated."
+        },
+        "ru": {
+          "rule": "Caffeine maximumSize ограничивает число записей, а maximumWeight и Weigher — суммарный оценочный вес записей; weight не является точным измерением heap.",
+          "reasoning": "Записи сильно различаются по размеру. Weigher в байтах лучше отражает ресурс, чем число записей. Отдельно учитывайте object overhead и mutable payload; веса вычисляются при создании или обновлении.",
+          "example": "Используйте единообразную единицу веса и измеряйте фактический heap и eviction при репрезентативных размерах документов.",
+          "options": [
+            "Число записей и TTL не оценивают напрямую суммарные байты.",
+            "Одно истечение по времени не задаёт weighted capacity.",
+            "Initial capacity не лимит ресурса.",
+            "Верно: weighted eviction ориентирован на суммарный оценочный payload."
+          ],
+          "transfer": "Обновляется ли зарегистрированный вес автоматически при изменении размера mutable cached object на месте? Нет: используйте immutable values или заменяйте/обновляйте запись для пересчёта веса."
+        }
+      },
+      "reference": "https://github.com/ben-manes/caffeine/wiki/Eviction",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C011"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S03-009",
+      "module": "S03",
+      "topic": "Request and response media type negotiation",
+      "prompt": {
+        "en": "A POST endpoint consumes application/json and produces application/json. A client sends valid JSON with Content-Type: application/json but Accept: application/xml. No XML-producing handler or custom exception mapping exists. Which response is expected from default MVC negotiation?",
+        "ru": "POST endpoint consumes application/json и produces application/json. Клиент отправляет валидный JSON с Content-Type: application/json, но Accept: application/xml. XML-producing handler и custom exception mapping отсутствуют. Какой ответ ожидается при default MVC negotiation?"
+      },
+      "options": {
+        "en": [
+          "HTTP 406 Not Acceptable",
+          "HTTP 415 Unsupported Media Type",
+          "HTTP 201 regardless of Accept",
+          "HTTP 400 because JSON is malformed"
+        ],
+        "ru": [
+          "HTTP 406 Not Acceptable",
+          "HTTP 415 Unsupported Media Type",
+          "HTTP 201 независимо от Accept",
+          "HTTP 400 из-за неверного JSON"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Consumes constrains the request media type; produces constrains acceptable response representations during handler selection.",
+          "reasoning": "The JSON request satisfies consumes. The XML-only Accept header is incompatible with the endpoint's JSON-only produces condition. The default failure is 406, not 415.",
+          "example": "Exercise both negative cases independently with MockMvc: wrong Content-Type and incompatible Accept.",
+          "options": [
+            "Correct: no acceptable response representation.",
+            "415 concerns unsupported request media type.",
+            "Accept is relevant to produces selection.",
+            "The JSON is valid by assumption."
+          ],
+          "transfer": "If Accept is application/json but Content-Type is text/plain, which status follows from the stated consumes constraint? HTTP 415."
+        },
+        "ru": {
+          "rule": "Consumes ограничивает media type запроса; produces ограничивает допустимые представления ответа при выборе handler.",
+          "reasoning": "JSON-запрос удовлетворяет consumes. Accept только XML несовместим с produces только JSON. Default-ошибка — 406, не 415.",
+          "example": "Проверяйте оба negative cases отдельно через MockMvc: неверный Content-Type и несовместимый Accept.",
+          "options": [
+            "Верно: нет приемлемого представления ответа.",
+            "415 касается неподдерживаемого media type запроса.",
+            "Accept влияет на выбор produces.",
+            "JSON валиден по условию."
+          ],
+          "transfer": "Если Accept — application/json, но Content-Type — text/plain, какой статус следует из consumes? HTTP 415."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/web.html#mvc-ann-requestmapping-produces",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "SPRING-MVC-B02-C009"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
