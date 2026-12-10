@@ -848,6 +848,306 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-006",
+      "module": "S01",
+      "topic": "Qualifier filtering before primary",
+      "prompt": {
+        "en": "Two PaymentGateway beans exist: stripe is @Primary and has @Qualifier(\"card\"); paypal has @Qualifier(\"wallet\"). A constructor parameter is @Qualifier(\"wallet\") PaymentGateway gateway. Which bean is injected?",
+        "ru": "Существуют два bean PaymentGateway: stripe имеет @Primary и @Qualifier(\"card\"); paypal имеет @Qualifier(\"wallet\"). Параметр конструктора — @Qualifier(\"wallet\") PaymentGateway gateway. Какой bean внедряется?"
+      },
+      "options": {
+        "en": [
+          "stripe",
+          "paypal",
+          "Both",
+          "No qualifying bean"
+        ],
+        "ru": [
+          "stripe",
+          "paypal",
+          "Оба",
+          "Нет подходящего bean"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Qualifier narrows type-compatible candidates. Primary preference applies within the remaining eligible candidates.",
+          "reasoning": "Both beans match the type. Only paypal matches wallet. stripe is excluded before scalar preference is relevant; paypal is the sole remaining candidate.",
+          "example": "Use @Qualifier on the constructor parameter to express the required payment channel without coupling the class to a concrete implementation.",
+          "options": [
+            "Primary cannot override an incompatible qualifier.",
+            "Correct: paypal satisfies the qualifier.",
+            "A scalar parameter requires one bean, not a collection.",
+            "There is one eligible candidate."
+          ],
+          "transfer": "Remove @Qualifier from the parameter: stripe becomes the preferred candidate because it is the only primary."
+        },
+        "ru": {
+          "rule": "Qualifier сужает множество совместимых по типу кандидатов. Primary применяется среди оставшихся подходящих кандидатов.",
+          "reasoning": "Оба bean подходят по типу. Только paypal соответствует wallet. stripe исключается до применения предпочтения; остаётся один paypal.",
+          "example": "Используйте @Qualifier на параметре конструктора для выбора платёжного канала без привязки к конкретной реализации.",
+          "options": [
+            "Primary не отменяет несовместимый qualifier.",
+            "Верно: paypal удовлетворяет qualifier.",
+            "Одиночный параметр требует один bean, не коллекцию.",
+            "Есть один подходящий кандидат."
+          ],
+          "transfer": "Удалите @Qualifier с параметра: stripe становится предпочтительным, поскольку это единственный primary."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-autowired-annotation-qualifiers",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B02-C027"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-004",
+      "module": "S02",
+      "topic": "Default checked-exception rollback",
+      "prompt": {
+        "en": "A public transactional method is invoked through its Spring proxy. It writes a row then throws a checked IOException. Assume default rollback rules, a healthy local transaction and no rollback-only marker. What is the default outcome?",
+        "ru": "Публичный транзакционный метод вызывается через Spring proxy. Он записывает строку, затем выбрасывает checked IOException. Правила rollback стандартные, локальная транзакция исправна и отметки rollback-only нет. Каков результат по умолчанию?"
+      },
+      "options": {
+        "en": [
+          "Always roll back any exception",
+          "The exception is swallowed",
+          "The annotation is ignored",
+          "Spring attempts to commit and propagates IOException"
+        ],
+        "ru": [
+          "Rollback при любом исключении",
+          "Исключение подавляется",
+          "Аннотация игнорируется",
+          "Spring пытается выполнить commit и пробрасывает IOException"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "By default Spring declarative transactions roll back for RuntimeException and Error, not checked exceptions.",
+          "reasoning": "The proxy observes IOException leaving the method. Default rollback classification does not match. It attempts commit and then propagates the original exception assuming commit succeeds.",
+          "example": "@Transactional(rollbackFor = IOException.class) explicitly changes the rollback policy for this method.",
+          "options": [
+            "Checked exceptions do not automatically trigger rollback.",
+            "Transaction advice does not suppress this exception.",
+            "The proxy applies the transaction rules.",
+            "Correct under the stated assumptions."
+          ],
+          "transfer": "Replace IOException with IllegalStateException: default rollback now applies. Alternatively configure rollbackFor for checked exceptions."
+        },
+        "ru": {
+          "rule": "По умолчанию декларативные транзакции Spring откатываются при RuntimeException и Error, но не checked exceptions.",
+          "reasoning": "Proxy видит IOException на выходе из метода. Стандартное правило rollback не совпадает. Он пытается выполнить commit и при успехе пробрасывает исходное исключение.",
+          "example": "@Transactional(rollbackFor = IOException.class) явно меняет правило rollback для метода.",
+          "options": [
+            "Checked exceptions не вызывают автоматический rollback.",
+            "Transaction advice не подавляет это исключение.",
+            "Proxy применяет транзакционные правила.",
+            "Верно при указанных условиях."
+          ],
+          "transfer": "Замените IOException на IllegalStateException: теперь применяется rollback по умолчанию. Для checked exceptions можно явно задать rollbackFor."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction-declarative-rolling-back",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "TX-B01-C003"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S02-005",
+      "module": "S02",
+      "topic": "Flush versus commit",
+      "prompt": {
+        "en": "Within one local database transaction a JPA entity is persisted and em.flush() completes successfully. A later operation causes the transaction to roll back. What happens to the inserted transactional row?",
+        "ru": "В одной локальной транзакции БД JPA entity сохраняется через persist и em.flush() завершается успешно. Позднее операция вызывает rollback транзакции. Что происходит со вставленной транзакционной строкой?"
+      },
+      "options": {
+        "en": [
+          "It is rolled back with the transaction",
+          "Flush has already permanently committed it",
+          "Rollback affects only the persistence context",
+          "The row must remain because SQL was executed"
+        ],
+        "ru": [
+          "Она откатывается вместе с транзакцией",
+          "Flush уже окончательно зафиксировал её",
+          "Rollback затрагивает только persistence context",
+          "Строка обязательно останется, поскольку SQL выполнен"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Flush synchronizes pending entity state with the database within the current transaction; it does not commit that transaction.",
+          "reasoning": "The provider sends INSERT during or before flush. The database executes it under the active transaction. Rollback reverses the transactional change despite successful flush.",
+          "example": "Use flush to expose database constraints before transaction completion; still handle possible commit failures.",
+          "options": [
+            "Correct: SQL execution and durability are different boundaries.",
+            "Flush does not imply commit.",
+            "Rollback is a resource transaction operation.",
+            "Executing SQL does not guarantee a committed row."
+          ],
+          "transfer": "If the transaction successfully commits after flush, the row is committed; flush alone did not guarantee that outcome."
+        },
+        "ru": {
+          "rule": "Flush синхронизирует изменения entity с БД внутри текущей транзакции, но не выполняет commit этой транзакции.",
+          "reasoning": "Provider отправляет INSERT во время или до flush. БД выполняет его в активной транзакции. Rollback отменяет транзакционное изменение несмотря на успешный flush.",
+          "example": "Используйте flush для раннего выявления ограничений БД, но учитывайте возможный отказ commit.",
+          "options": [
+            "Верно: выполнение SQL и долговечная фиксация — разные границы.",
+            "Flush не означает commit.",
+            "Rollback относится к транзакции ресурса.",
+            "Выполнение SQL не гарантирует зафиксированную строку."
+          ],
+          "transfer": "Если после flush транзакция успешно зафиксируется, строка будет сохранена; сам flush этого не гарантировал."
+        }
+      },
+      "reference": "https://docs.oracle.com/javaee/7/api/javax/persistence/EntityManager.html#flush--",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "DATA-B01-C006"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-007",
+      "module": "S01",
+      "topic": "CachePut execution",
+      "prompt": {
+        "en": "A proxied method annotated @CachePut(cacheNames=\"products\", key=\"#id\") is invoked with id=7 and the cache already contains a value for 7. No conditions apply and the target returns normally. What happens?",
+        "ru": "Проксированный метод с @CachePut(cacheNames=\"products\", key=\"#id\") вызывается с id=7, и кеш уже содержит значение для 7. Дополнительных условий нет, target нормально возвращается. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "The cached value is returned without invoking the target",
+          "The entry is deleted before every call",
+          "The target runs and its result replaces the cached value",
+          "CachePut disables caching when a key exists"
+        ],
+        "ru": [
+          "Кешированное значение возвращается без вызова target",
+          "Запись удаляется перед каждым вызовом",
+          "Target выполняется, его результат заменяет кешированное значение",
+          "CachePut отключает кеш при существующем ключе"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CachePut is intended to populate or update a cache while invoking the method. Cacheable can skip method execution on a cache hit.",
+          "reasoning": "The existing key does not short-circuit CachePut. The interceptor invokes the target, obtains the successful result, then puts it under key 7.",
+          "example": "Use CachePut on a successful update method when the returned DTO is the intended cached representation; coordinate transaction and cache boundaries.",
+          "options": [
+            "Describes Cacheable hit behavior instead.",
+            "CacheEvict performs eviction; it is not implied here.",
+            "Correct: invoke and update.",
+            "An existing key is not a CachePut exclusion condition."
+          ],
+          "transfer": "Replace CachePut with Cacheable: on a valid cache hit the target can be skipped."
+        },
+        "ru": {
+          "rule": "CachePut предназначен для заполнения или обновления кеша с выполнением метода. Cacheable может пропустить выполнение при cache hit.",
+          "reasoning": "Существующий ключ не сокращает CachePut. Interceptor вызывает target, получает успешный результат, затем помещает его под ключ 7.",
+          "example": "Используйте CachePut на успешном обновлении, если возвращаемый DTO — нужное кешируемое представление; согласуйте транзакцию и кеш.",
+          "options": [
+            "Описывает поведение Cacheable при cache hit.",
+            "Удаление выполняет CacheEvict; здесь оно не подразумевается.",
+            "Верно: вызов и обновление.",
+            "Существующий ключ не исключает CachePut."
+          ],
+          "transfer": "Замените CachePut на Cacheable: при корректном cache hit target может быть пропущен."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/integration.html#cache-annotations-put",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CACHE-B01-C004"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S01-008",
+      "module": "S01",
+      "topic": "Bean name versus container ownership",
+      "prompt": {
+        "en": "A class is annotated @Service, but application code constructs a fresh instance with new outside the container and does not register or process it with Spring. Is this particular instance automatically a Spring-managed bean?",
+        "ru": "Класс помечен @Service, но код создаёт новый экземпляр через new вне контейнера и не регистрирует и не обрабатывает его через Spring. Становится ли этот экземпляр автоматически управляемым Spring bean?"
+      },
+      "options": {
+        "en": [
+          "Yes, any instance of @Service is managed",
+          "No, the particular instance is not automatically container-managed",
+          "Yes, if the class has a public constructor",
+          "Yes, if another instance of the same class is registered"
+        ],
+        "ru": [
+          "Да, любой экземпляр @Service управляется",
+          "Нет, конкретный экземпляр автоматически не управляется контейнером",
+          "Да, если есть public-конструктор",
+          "Да, если другой экземпляр этого класса зарегистрирован"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring stereotypes describe registration candidates. Management applies to instances handled by the container, not all Java objects of a class.",
+          "reasoning": "new executes ordinary Java construction. It does not by itself perform Spring dependency population, post-processing or proxy creation. An independently registered instance does not change this object's ownership.",
+          "example": "Compare new PaymentService() with context.getBean(PaymentService.class) in a lab; the latter returns the container-managed reference if the bean is registered.",
+          "options": [
+            "Annotation metadata alone does not manage every instance.",
+            "Correct: the constructed object is unmanaged by default.",
+            "Constructor visibility does not register an instance.",
+            "Management is per instance, not per annotated class."
+          ],
+          "transfer": "If component scanning covers @Service, does an unrelated new instance become managed? No; scanning registers definitions, not every independently constructed object."
+        },
+        "ru": {
+          "rule": "Стереотипы Spring описывают кандидатов на регистрацию. Управление относится к экземплярам, обработанным контейнером, а не ко всем Java-объектам класса.",
+          "reasoning": "new выполняет обычное создание Java-объекта. Сам по себе он не выполняет внедрение зависимостей Spring, постобработку или создание proxy. Регистрация другого экземпляра не меняет принадлежность этого объекта.",
+          "example": "Сравните new PaymentService() и context.getBean(PaymentService.class) в лаборатории; второй возвращает управляемую ссылку при регистрации bean.",
+          "options": [
+            "Аннотация сама не управляет каждым экземпляром.",
+            "Верно: созданный экземпляр по умолчанию неуправляемый.",
+            "Видимость конструктора не регистрирует объект.",
+            "Управление относится к экземпляру, а не всему аннотированному классу."
+          ],
+          "transfer": "Если component scan охватывает @Service, станет ли отдельный new-экземпляр управляемым? Нет: scanning регистрирует определения, а не каждый отдельно созданный объект."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-definition",
+      "source": {
+        "repository": "alimbetov/obsidian",
+        "commit": "504849c05385bf7b0a77c02aab8262b9043da2c7",
+        "card_id": "CORE-B01-C003"
+      },
+      "status": "DRAFT",
+      "difficulty": "L3"
     }
   ]
 }
