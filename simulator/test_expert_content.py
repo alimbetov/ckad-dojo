@@ -26,3 +26,9 @@ class ExpertContentTests(unittest.TestCase):
         j05=[q for q in items if q["module"]=="J05"]
         self.assertEqual(len(j05),100)
         self.assertEqual({q["id"] for q in j05 if "expert" in q},{f"OCP25-J05-{i:03}" for i in range(1,101)})
+    def test_j06_first_expert_batch(self):
+        items,_=load_bank()
+        j06=[q for q in items if q["module"]=="J06"]
+        self.assertEqual(len(j06),110)
+        expected={f"OCP25-J06-{i:03}" for i in (36,60,61,63,64,65,68,69,71,102,104,109)}
+        self.assertTrue(expected.issubset({q["id"] for q in j06 if "expert" in q}))
