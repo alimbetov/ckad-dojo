@@ -1,0 +1,548 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-076": {
+      "en": {
+        "theory": "Java 25 allows a simple early assignment to an eligible field declared by the constructor's class, including a blank final. Definite assignment still applies.",
+        "rule": "Early assignment to blank final",
+        "reasoning": "B assigns this.x=9 before super(). A calls f(), which dispatches to B.f and reads 9. The qualified this is used only as an allowed assignment target.",
+        "distractors": {
+          "A": "No runtime validation failure occurs.",
+          "B": "Correct: early write is visible to the virtual call.",
+          "C": "Ignores the early assignment.",
+          "D": "Applies pre-25 restrictions."
+        },
+        "example": "```java\nclass A{A(){f();}void f(){}} class B extends A{final int x;B(int n){this.x=n;super();}void f(){System.out.print(x);}}\nnew B(4); // 4, Java 25\n```",
+        "transfer": {
+          "question": "Move this.x=n after super(). What prints?",
+          "answer": "0: the virtual call happens before the final field receives its explicit assignment."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      },
+      "ru": {
+        "theory": "Java 25 допускает простую раннюю запись в подходящее поле класса конструктора, включая blank final. Definite assignment сохраняется.",
+        "rule": "Раннее присваивание blank final",
+        "reasoning": "B присваивает this.x=9 до super(). A вызывает f(), dispatch выбирает B.f и читает 9. this используется только как допустимая цель записи.",
+        "distractors": {
+          "A": "Runtime-ошибки проверки нет.",
+          "B": "Верно: ранняя запись видна виртуальному вызову.",
+          "C": "Игнорирует раннее присваивание.",
+          "D": "Применяет ограничения до Java 25."
+        },
+        "example": "```java\nclass A{A(){f();}void f(){}} class B extends A{final int x;B(int n){this.x=n;super();}void f(){System.out.print(x);}}\nnew B(4); // 4, Java 25\n```",
+        "transfer": {
+          "question": "Перенесите this.x=n после super(). Что выводится?",
+          "answer": "0: виртуальный вызов происходит до явного присваивания final-полю."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      }
+    },
+    "OCP25-J03-077": {
+      "en": {
+        "theory": "The early-write exception requires an own instance field without a declaration initializer. Whether the field is final is not the deciding condition.",
+        "rule": "Declaration initializer blocks early assignment",
+        "reasoning": "x has initializer =1, so x=2 in the prologue is forbidden. Compilation fails rather than executing either assignment.",
+        "distractors": {
+          "A": "The invalid source cannot print 1.",
+          "B": "The invalid source cannot print 2.",
+          "C": "Correct: declaration initializer excludes the exception.",
+          "D": "Non-final status is insufficient."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){x=2;super();}}\nSystem.out.print(new B().x); // 2, Java 25\n```",
+        "transfer": {
+          "question": "Remove =1 from the original field declaration. Does it compile?",
+          "answer": "Yes in standard Java 25: the simple early write becomes eligible; original main prints nothing."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Исключение ранней записи требует собственного instance field без declaration initializer. Наличие final не является определяющим условием.",
+        "rule": "Declaration initializer исключает раннюю запись",
+        "reasoning": "У x есть initializer =1, поэтому x=2 в prologue запрещено. Компиляция отклоняется вместо выполнения присваиваний.",
+        "distractors": {
+          "A": "Недопустимый исходник не выводит 1.",
+          "B": "Недопустимый исходник не выводит 2.",
+          "C": "Верно: declaration initializer исключает разрешение.",
+          "D": "Отсутствия final недостаточно."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){x=2;super();}}\nSystem.out.print(new B().x); // 2, Java 25\n```",
+        "transfer": {
+          "question": "Удалите =1 из исходного объявления поля. Компилируется ли?",
+          "answer": "Да в standard Java 25: простая ранняя запись становится допустимой; исходный main ничего не выводит."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-078": {
+      "en": {
+        "theory": "A permitted early assignment is not permission to read the current instance's field. Default initialization is a runtime property, not an access exemption.",
+        "rule": "Early field read is prohibited",
+        "reasoning": "print(x) reads B's own instance field before super. This is rejected even though x would otherwise have default value 0.",
+        "distractors": {
+          "A": "Default value does not legalize the read.",
+          "B": "Confuses initialization with access permission.",
+          "C": "No runtime dereference is reached.",
+          "D": "Correct: compile-time access restriction."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){super();System.out.print(x);}}\nnew B(); // 0\n```",
+        "transfer": {
+          "question": "Move print(x) after super(). What prints?",
+          "answer": "0: the epilogue may read the initialized instance."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1"
+      },
+      "ru": {
+        "theory": "Допустимая ранняя запись не разрешает чтение поля текущего экземпляра. Default initialization — свойство runtime, не исключение доступа.",
+        "rule": "Раннее чтение поля запрещено",
+        "reasoning": "print(x) читает собственное поле B до super. Это запрещено, хотя иначе x имело бы default 0.",
+        "distractors": {
+          "A": "Default-значение не разрешает чтение.",
+          "B": "Путает инициализацию с разрешением доступа.",
+          "C": "Runtime-разыменование не достигается.",
+          "D": "Верно: ограничение доступа при компиляции."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){super();System.out.print(x);}}\nnew B(); // 0\n```",
+        "transfer": {
+          "question": "Перенесите print(x) после super(). Что выводится?",
+          "answer": "0: epilogue может читать инициализированный экземпляр."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1"
+      }
+    },
+    "OCP25-J03-079": {
+      "en": {
+        "theory": "The early-write exception covers simple assignment, not increments, because increment reads the existing instance field before storing a new value.",
+        "rule": "Increment is read-modify-write",
+        "reasoning": "x=2 is permitted; x++ reads x in early context and is rejected. Earlier assignment cannot waive that rule.",
+        "distractors": {
+          "A": "Correct: forbidden read.",
+          "B": "Definite assignment does not grant read permission.",
+          "C": "No execution occurs.",
+          "D": "No execution occurs."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){x=2;super();x++;}}\nSystem.out.print(new B().x); // 3 on Java 25\n```",
+        "transfer": {
+          "question": "Replace x++ with x=3 before super. Does it compile?",
+          "answer": "Yes: both writes are simple assignments to an eligible non-final field."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2"
+      },
+      "ru": {
+        "theory": "Исключение ранней записи охватывает простое присваивание, но не increment, поскольку тот читает существующее поле перед записью.",
+        "rule": "Инкремент — read-modify-write",
+        "reasoning": "x=2 допустимо; x++ читает x в early context и отклоняется. Предшествующая запись не отменяет правило.",
+        "distractors": {
+          "A": "Верно: запрещённое чтение.",
+          "B": "Definite assignment не даёт разрешение чтения.",
+          "C": "Выполнения нет.",
+          "D": "Выполнения нет."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){x=2;super();x++;}}\nSystem.out.print(new B().x); // 3 on Java 25\n```",
+        "transfer": {
+          "question": "Замените x++ на x=3 до super. Компилируется ли?",
+          "answer": "Да: обе записи — простые присваивания допустимому non-final полю."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.14.2"
+      }
+    },
+    "OCP25-J03-080": {
+      "en": {
+        "theory": "Compound assignment obtains the old left-hand value and writes a result. Early instance-field access does not permit this operation.",
+        "rule": "Compound assignment reads the field",
+        "reasoning": "x+=2 would read x before super. The field's ownership does not change the read restriction.",
+        "distractors": {
+          "A": "Correct: compile-time error.",
+          "B": "Assumes the compound assignment executes.",
+          "C": "Assumes normal execution.",
+          "D": "Ownership alone does not permit read-modify-write."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){x=2;super();}}\nSystem.out.print(new B().x); // 2, Java 25\n```",
+        "transfer": {
+          "question": "Change x+=2 to x=2. Does it compile?",
+          "answer": "Yes on Java 25: no instance-field read is needed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      },
+      "ru": {
+        "theory": "Compound assignment получает старое значение слева и записывает результат. Early instance-field access не допускает такую операцию.",
+        "rule": "Compound assignment читает поле",
+        "reasoning": "x+=2 читало бы x до super. Принадлежность поля не меняет запрет чтения.",
+        "distractors": {
+          "A": "Верно: ошибка компиляции.",
+          "B": "Предполагает выполнение compound assignment.",
+          "C": "Предполагает нормальное выполнение.",
+          "D": "Одной принадлежности недостаточно для read-modify-write."
+        },
+        "example": "```java\nclass A{} class B extends A{int x;B(){x=2;super();}}\nSystem.out.print(new B().x); // 2, Java 25\n```",
+        "transfer": {
+          "question": "Замените x+=2 на x=2. Компилируется ли?",
+          "answer": "Да на Java 25: чтение instance field не требуется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      }
+    },
+    "OCP25-J03-081": {
+      "en": {
+        "theory": "The early-write exception applies to fields declared in the class whose constructor contains the prologue, not fields inherited from its superclass.",
+        "rule": "Inherited field is not eligible",
+        "reasoning": "x is declared by A, but the assignment occurs in B's prologue. It is therefore forbidden.",
+        "distractors": {
+          "A": "Assumes execution of invalid code.",
+          "B": "Correct: inherited field is excluded.",
+          "C": "Absence of an initializer is not sufficient.",
+          "D": "No runtime output occurs."
+        },
+        "example": "```java\nclass A{int x;} class B extends A{B(){super();x=2;}}\nSystem.out.print(new B().x); // 2\n```",
+        "transfer": {
+          "question": "Move x=2 after super(). Does it compile?",
+          "answer": "Yes: ordinary inherited-field access is allowed in the epilogue."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1"
+      },
+      "ru": {
+        "theory": "Исключение ранней записи применяется к полям класса, конструктор которого содержит prologue, а не к унаследованным полям суперкласса.",
+        "rule": "Унаследованное поле не подходит",
+        "reasoning": "x объявлено в A, а присваивание находится в prologue B. Поэтому оно запрещено.",
+        "distractors": {
+          "A": "Предполагает выполнение недопустимого кода.",
+          "B": "Верно: inherited field исключено.",
+          "C": "Отсутствия initializer недостаточно.",
+          "D": "Runtime-вывода нет."
+        },
+        "example": "```java\nclass A{int x;} class B extends A{B(){super();x=2;}}\nSystem.out.print(new B().x); // 2\n```",
+        "transfer": {
+          "question": "Перенесите x=2 после super(). Компилируется ли?",
+          "answer": "Да: обычный доступ к унаследованному полю допустим в epilogue."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.6.1"
+      }
+    },
+    "OCP25-J03-082": {
+      "en": {
+        "theory": "An unqualified instance method call on the current object is prohibited in early construction context, regardless of its implementation.",
+        "rule": "Instance method calls need a receiver",
+        "reasoning": "f() would use the constructing B as receiver. Its empty body does not remove the compile-time restriction.",
+        "distractors": {
+          "A": "No runtime NPE is reached.",
+          "B": "No recursion executes.",
+          "C": "Correct: prohibited early instance invocation.",
+          "D": "The method body does not legalize the invocation."
+        },
+        "example": "```java\nclass A{} class B extends A{static void f(){} B(){f();super();}}\nnew B(); // Java 25\n```",
+        "transfer": {
+          "question": "Make f static in the original. Does it compile?",
+          "answer": "Yes in Java 25; it no longer requires the constructing instance."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.7.1"
+      },
+      "ru": {
+        "theory": "Неквалифицированный вызов instance method текущего объекта запрещён в early construction context независимо от реализации.",
+        "rule": "Instance method требует receiver",
+        "reasoning": "f() использовал бы создаваемый B как receiver. Пустое тело не отменяет ограничение компиляции.",
+        "distractors": {
+          "A": "Runtime NPE не достигается.",
+          "B": "Рекурсия не выполняется.",
+          "C": "Верно: запрещённый ранний instance invocation.",
+          "D": "Тело метода не разрешает вызов."
+        },
+        "example": "```java\nclass A{} class B extends A{static void f(){} B(){f();super();}}\nnew B(); // Java 25\n```",
+        "transfer": {
+          "question": "Сделайте f static в исходнике. Компилируется ли?",
+          "answer": "Да в Java 25; создаваемый экземпляр больше не требуется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.5.7.1"
+      }
+    },
+    "OCP25-J03-083": {
+      "en": {
+        "theory": "Constructor invocation arguments are evaluated in early construction context. Static methods can be used without accessing the current object.",
+        "rule": "Static helper in super arguments",
+        "reasoning": "f() is static and returns 4. A(int) receives 4 and prints it.",
+        "distractors": {
+          "A": "No default argument is supplied.",
+          "B": "The static invocation is legal.",
+          "C": "No null receiver is needed.",
+          "D": "Correct: 4."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{static int f(){return 6;}B(){super(f());}}\nnew B(); // 6\n```",
+        "transfer": {
+          "question": "Remove static from f. Does it compile?",
+          "answer": "No: invoking an instance method on the current object in the super argument is forbidden."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7.1"
+      },
+      "ru": {
+        "theory": "Аргументы constructor invocation вычисляются в early construction context. Static methods можно использовать без доступа к текущему объекту.",
+        "rule": "Static helper в аргументах super",
+        "reasoning": "f() — static и возвращает 4. A(int) получает 4 и печатает её.",
+        "distractors": {
+          "A": "Default-аргумент не передаётся.",
+          "B": "Static invocation допустим.",
+          "C": "Null receiver не требуется.",
+          "D": "Верно: 4."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{static int f(){return 6;}B(){super(f());}}\nnew B(); // 6\n```",
+        "transfer": {
+          "question": "Удалите static у f. Компилируется ли?",
+          "answer": "Нет: вызов instance method текущего объекта в аргументе super запрещён."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7.1"
+      }
+    },
+    "OCP25-J03-084": {
+      "en": {
+        "theory": "Early construction restrictions include explicit constructor invocation arguments. A field assigned earlier still cannot be read there.",
+        "rule": "Early write does not grant argument read",
+        "reasoning": "x=3 is legal, but super(x) reads the current object's field. A local or literal can provide the same value without that read.",
+        "distractors": {
+          "A": "Correct: source fails.",
+          "B": "Correct: arguments are in early context.",
+          "C": "Assignment does not override the access rule.",
+          "D": "Correct: literal removes the forbidden read.",
+          "E": "No constructor execution occurs."
+        },
+        "example": "```java\nclass A{A(int n){}} class B extends A{int x;B(){int n=3;x=n;super(n);}}\nnew B(); // Java 25\n```",
+        "transfer": {
+          "question": "Replace super(x) with super(3). Does it compile?",
+          "answer": "Yes: the early field write remains legal and no field is read."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Ограничения early construction охватывают аргументы явного constructor invocation. Даже ранее присвоенное поле нельзя там читать.",
+        "rule": "Ранняя запись не разрешает чтение в аргументе",
+        "reasoning": "x=3 допустимо, но super(x) читает поле текущего объекта. Локальная переменная или литерал дают то же значение без такого чтения.",
+        "distractors": {
+          "A": "Верно: исходник отклоняется.",
+          "B": "Верно: аргументы в early context.",
+          "C": "Присваивание не отменяет правило доступа.",
+          "D": "Верно: литерал исключает запрещённое чтение.",
+          "E": "Конструктор не выполняется."
+        },
+        "example": "```java\nclass A{A(int n){}} class B extends A{int x;B(){int n=3;x=n;super(n);}}\nnew B(); // Java 25\n```",
+        "transfer": {
+          "question": "Замените super(x) на super(3). Компилируется ли?",
+          "answer": "Да: ранняя запись остаётся допустимой, чтения поля нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-085": {
+      "en": {
+        "theory": "A static field belongs to the class and not the current instance. Early-context instance read restrictions do not forbid a static increment.",
+        "rule": "Static state can be incremented early",
+        "reasoning": "B.x initializes to 1 before new B constructs the instance. x++ updates it to 2 before super; main reads 2.",
+        "distractors": {
+          "A": "Correct: 2.",
+          "B": "Ignores increment.",
+          "C": "Incorrectly applies instance restrictions to static state.",
+          "D": "No runtime failure occurs."
+        },
+        "example": "```java\nclass A{} class B extends A{static int n;B(){n++;super();}}\nnew B();new B();System.out.print(B.n); // 2, Java 25\n```",
+        "transfer": {
+          "question": "Create two B objects in original main before printing. What prints?",
+          "answer": "3: the class field begins at 1 and each constructor increments it once."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Static field принадлежит классу, не текущему экземпляру. Запрет раннего чтения instance fields не запрещает static increment.",
+        "rule": "Static-состояние можно увеличивать рано",
+        "reasoning": "B.x инициализируется значением 1 до создания экземпляра new B. x++ меняет его на 2 до super; main читает 2.",
+        "distractors": {
+          "A": "Верно: 2.",
+          "B": "Игнорирует increment.",
+          "C": "Ошибочно применяет instance restrictions к static.",
+          "D": "Runtime-ошибки нет."
+        },
+        "example": "```java\nclass A{} class B extends A{static int n;B(){n++;super();}}\nnew B();new B();System.out.print(B.n); // 2, Java 25\n```",
+        "transfer": {
+          "question": "Создайте два B в исходном main до вывода. Что выводится?",
+          "answer": "3: поле класса начинается с 1, каждый конструктор увеличивает его один раз."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-086": {
+      "en": {
+        "theory": "The current instance cannot be used as an ordinary expression in early construction context. The narrowly permitted qualified field assignment is not a general exemption.",
+        "rule": "Current this cannot escape early",
+        "reasoning": "print(this) passes the constructing object as an argument before super. The compiler rejects this access.",
+        "distractors": {
+          "A": "No runtime dereference occurs.",
+          "B": "Correct: forbidden use of this.",
+          "C": "The invalid program does not execute.",
+          "D": "this is not a null literal."
+        },
+        "example": "```java\nclass A{} class B extends A{B(){super();System.out.print(this.getClass().getSimpleName());}}\nnew B(); // B\n```",
+        "transfer": {
+          "question": "Move print(this) after super(). Does it compile?",
+          "answer": "Yes: the epilogue can pass this to a method; the exact default toString identity suffix is not predictable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.8.3"
+      },
+      "ru": {
+        "theory": "Текущий экземпляр нельзя использовать как обычное выражение в early construction context. Узко разрешённая qualified field assignment не является общим исключением.",
+        "rule": "Текущий this нельзя передавать рано",
+        "reasoning": "print(this) передаёт создаваемый объект как аргумент до super. Компилятор отклоняет доступ.",
+        "distractors": {
+          "A": "Runtime-разыменование не происходит.",
+          "B": "Верно: запрещённое использование this.",
+          "C": "Недопустимая программа не выполняется.",
+          "D": "this не является литералом null."
+        },
+        "example": "```java\nclass A{} class B extends A{B(){super();System.out.print(this.getClass().getSimpleName());}}\nnew B(); // B\n```",
+        "transfer": {
+          "question": "Перенесите print(this) после super(). Компилируется ли?",
+          "answer": "Да: epilogue может передать this методу; точный identity suffix стандартного toString заранее неизвестен."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.8.3"
+      }
+    },
+    "OCP25-J03-087": {
+      "en": {
+        "theory": "An explicit super or this invocation occupies a special position in the constructor body. It cannot appear as an arbitrary nested statement.",
+        "rule": "Constructor invocation cannot be nested in if",
+        "reasoning": "if(true)super() violates the grammar. A constant condition cannot change where the invocation is permitted.",
+        "distractors": {
+          "A": "No runtime validation occurs.",
+          "B": "No runtime recursion occurs.",
+          "C": "Correct: invalid nested invocation.",
+          "D": "Constant true is not a grammar exception."
+        },
+        "example": "```java\nclass A{} class B extends A{B(boolean b){if(!b)throw new IllegalArgumentException();super();}}\nnew B(true); // Java 25\n```",
+        "transfer": {
+          "question": "Replace if(true)super(); with super();. What happens?",
+          "answer": "Compilation succeeds and construction completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Явный вызов super или this занимает особую позицию в теле конструктора. Он не может быть произвольным вложенным statement.",
+        "rule": "Constructor invocation нельзя вложить в if",
+        "reasoning": "if(true)super() нарушает грамматику. Константное условие не меняет допустимое расположение вызова.",
+        "distractors": {
+          "A": "Runtime-проверки нет.",
+          "B": "Runtime-рекурсии нет.",
+          "C": "Верно: недопустимый вложенный вызов.",
+          "D": "Constant true не является исключением грамматики."
+        },
+        "example": "```java\nclass A{} class B extends A{B(boolean b){if(!b)throw new IllegalArgumentException();super();}}\nnew B(true); // Java 25\n```",
+        "transfer": {
+          "question": "Замените if(true)super(); на super();. Что происходит?",
+          "answer": "Компиляция успешна, создание завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-088": {
+      "en": {
+        "theory": "A return targeting the constructor cannot appear in its early construction context. Throw is permitted to complete construction abruptly, while an ordinary bare return may be used in the epilogue subject to definite assignment.",
+        "rule": "Return is forbidden in constructor prologue",
+        "reasoning": "return; precedes explicit super(). The source violates the early-return restriction and cannot execute.",
+        "distractors": {
+          "A": "No runtime exception is reached.",
+          "B": "No null dereference is reached.",
+          "C": "Correct: compilation fails.",
+          "D": "A bare return is not legal everywhere."
+        },
+        "example": "```java\nclass A{} class B extends A{B(){super();return;}}\nnew B();\n```",
+        "transfer": {
+          "question": "Move return; after super(). Does it compile?",
+          "answer": "Yes: it now returns from the epilogue; there are no unassigned blank finals."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      },
+      "ru": {
+        "theory": "Return, нацеленный на конструктор, запрещён в early construction context. Throw допускает прерванное создание, а bare return в epilogue допустим при соблюдении definite assignment.",
+        "rule": "Return запрещён в prologue конструктора",
+        "reasoning": "return; предшествует явному super(). Исходник нарушает запрет раннего return и не выполняется.",
+        "distractors": {
+          "A": "Runtime-исключение не достигается.",
+          "B": "Null не разыменовывается.",
+          "C": "Верно: ошибка компиляции.",
+          "D": "Bare return допустим не везде."
+        },
+        "example": "```java\nclass A{} class B extends A{B(){super();return;}}\nnew B();\n```",
+        "transfer": {
+          "question": "Перенесите return; после super(). Компилируется ли?",
+          "answer": "Да: теперь return находится в epilogue; неназначенных blank final нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      }
+    },
+    "OCP25-J03-089": {
+      "en": {
+        "theory": "A Java 25 noncanonical record constructor may perform permitted computation before the required alternate this invocation. It must still delegate to another record constructor.",
+        "rule": "Noncanonical record constructor prologue",
+        "reasoning": "Integer.parseInt(\"5\") yields 5. this(n) delegates to the canonical constructor; x() returns 5.",
+        "distractors": {
+          "A": "The component receives the parsed value, not a default.",
+          "B": "Standard Java 25 permits this prologue.",
+          "C": "The decimal input is valid.",
+          "D": "Correct: 5."
+        },
+        "example": "```java\nrecord R(int x){R(String s){int n=Integer.parseInt(s);this(n);}}\nSystem.out.print(new R(\"8\").x()); // 8, Java 25\n```",
+        "transfer": {
+          "question": "Change input \"5\" to \"bad\". What happens?",
+          "answer": "NumberFormatException before delegation to the canonical constructor or output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      },
+      "ru": {
+        "theory": "Неканонический конструктор record Java 25 может выполнить допустимое вычисление до обязательного alternate this. Делегирование другому конструктору record по-прежнему требуется.",
+        "rule": "Prologue неканонического конструктора record",
+        "reasoning": "Integer.parseInt(\"5\") даёт 5. this(n) делегирует canonical constructor; x() возвращает 5.",
+        "distractors": {
+          "A": "Компонент получает результат parsing, не default.",
+          "B": "Standard Java 25 допускает такой prologue.",
+          "C": "Десятичный input корректен.",
+          "D": "Верно: 5."
+        },
+        "example": "```java\nrecord R(int x){R(String s){int n=Integer.parseInt(s);this(n);}}\nSystem.out.print(new R(\"8\").x()); // 8, Java 25\n```",
+        "transfer": {
+          "question": "Замените input \"5\" на \"bad\". Что происходит?",
+          "answer": "NumberFormatException до делегирования canonical constructor или вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      }
+    },
+    "OCP25-J03-090": {
+      "en": {
+        "theory": "The prologue and epilogue share the constructor block scope. A local declared in the prologue can be used afterward if its scope and definite assignment permit it.",
+        "rule": "Local scope across constructor invocation",
+        "reasoning": "n is 3 before super. A prints 3. The epilogue reads n, adds 1 and prints 4, yielding 34.",
+        "distractors": {
+          "A": "Correct: 34.",
+          "B": "Reverses the execution order.",
+          "C": "Omits the epilogue output.",
+          "D": "n remains in scope under Java 25."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{B(){int n=2;super(n);System.out.print(n*2);}}\nnew B(); // 24, Java 25\n```",
+        "transfer": {
+          "question": "Change int n=3 to int n=5 in the original. What prints?",
+          "answer": "56: super receives 5 and the epilogue prints 6."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Prologue и epilogue используют scope блока конструктора. Локальная переменная prologue доступна после вызова при соблюдении scope и definite assignment.",
+        "rule": "Scope локальной переменной через constructor invocation",
+        "reasoning": "n равно 3 до super. A печатает 3. Epilogue читает n, прибавляет 1 и печатает 4: итог 34.",
+        "distractors": {
+          "A": "Верно: 34.",
+          "B": "Меняет порядок выполнения.",
+          "C": "Пропускает вывод epilogue.",
+          "D": "n остаётся в scope в Java 25."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{B(){int n=2;super(n);System.out.print(n*2);}}\nnew B(); // 24, Java 25\n```",
+        "transfer": {
+          "question": "Замените int n=3 на int n=5 в исходнике. Что выводится?",
+          "answer": "56: super получает 5, epilogue выводит 6."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    }
+  }
+}

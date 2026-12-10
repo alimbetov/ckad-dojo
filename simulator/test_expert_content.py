@@ -11,6 +11,8 @@ class ExpertContentTests(unittest.TestCase):
         j02=[q for q in items if q["module"]=="J02"]
         self.assertEqual(len(j02),80)
         self.assertEqual({q["id"] for q in j02 if "expert" in q},{f"OCP25-J02-{i:03}" for i in range(1,81)})
-    def test_j03_expert_prefix(self):
+    def test_j03_complete_expert_inventory(self):
         items,_=load_bank()
-        self.assertTrue({f"OCP25-J03-{i:03}" for i in range(1,76)}<={q["id"] for q in items if "expert" in q})
+        j03=[q for q in items if q["module"]=="J03"]
+        self.assertEqual(len(j03),90)
+        self.assertEqual({q["id"] for q in j03 if "expert" in q},{f"OCP25-J03-{i:03}" for i in range(1,91)})
