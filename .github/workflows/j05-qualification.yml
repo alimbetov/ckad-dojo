@@ -24,6 +24,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           java tracks/ocp-java25/expert/qualification/j05/R722TransferChecks.java | tee j05-transfer-report.txt
           grep -Fx 'R7.22 total: 12' j05-transfer-report.txt
+          grep -Fx 'R7.23 total: 100' j05-transfer-report.txt
+      - name: Verify exact J05 textual transfer variants
+        run: python3 tools/qualify_j05_exact_transfer.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -31,4 +34,5 @@ jobs:
           path: |
             j05-qualification-report.json
             j05-transfer-report.txt
+            j05-exact-transfer-report.json
           if-no-files-found: warn
