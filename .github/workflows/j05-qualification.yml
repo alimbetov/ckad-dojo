@@ -18,9 +18,17 @@ jobs:
           java-version: '25'
       - name: Verify J05 executable cases
         run: python3 tools/qualify_j05.py
+      - name: Verify J05 transfer variants
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          java tracks/ocp-java25/expert/qualification/j05/R722TransferChecks.java | tee j05-transfer-report.txt
+          grep -Fx 'R7.22 total: 12' j05-transfer-report.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: j05-qualification-report
-          path: j05-qualification-report.json
+          path: |
+            j05-qualification-report.json
+            j05-transfer-report.txt
           if-no-files-found: warn
