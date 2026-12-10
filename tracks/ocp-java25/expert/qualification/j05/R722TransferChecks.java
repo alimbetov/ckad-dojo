@@ -25,5 +25,21 @@ public class R722TransferChecks {
         { var m=new LinkedHashMap<String,Integer>();m.put("a",1);m.put("b",2);m.put("b",3);check("J05-098",m.firstEntry().getKey()+":"+m.lastEntry().getKey(),"a:b"); }
         { var m=new LinkedHashMap<String,Integer>();m.put("a",1);m.entrySet().iterator().next().setValue(2);check("J05-100",m.get("a"),2); }
         System.out.println("R7.22 total: "+passed);
+        { int[] a={1,2};int[] b=a.clone();b[0]=3;check("J05-001",a[0],1); }
+        { int[] a={1,2};int[] b=a;b[0]=3;check("J05-002",a[0]+":"+b[0],"3:3"); }
+        { int[][] a={{1},{2}};int[][] b=a.clone();b[0]=b[0].clone();b[0][0]=9;check("J05-003",a[0][0],1); }
+        { Object[] a=new Object[2];a[0]=42;check("J05-004",a[0],42); }
+        { Object o=new Integer[]{1};check("J05-005",o instanceof Object[],true); }
+        { Object a=new int[2];check("J05-006",a.getClass(),int[].class); }
+        { Object[] a=new int[2][0];check("J05-007",a.length,2); }
+        { int[][] a=new int[2][3];check("J05-008",a[0].length,3); }
+        { int[][] a={{1},{}};check("J05-009",a[0].length+":"+a[1].length,"1:0"); }
+        { int[] a=new int[0];check("J05-010",a.length,0); }
+        { int[] a={1};check("J05-011",a[0],1); }
+        { int[] a={3,1,2};Arrays.sort(a);check("J05-012",Arrays.binarySearch(a,4),-4); }
+        { int[] a={1,3,5};check("J05-013",Arrays.binarySearch(a,0),-1); }
+        { String[] a={"x","y"};var l=Arrays.asList(a);check("J05-014",failure(()->l.add("z")),"UnsupportedOperationException"); }
+        if (passed != 26) throw new AssertionError("Expected 26 distinct transfer checks, got "+passed);
+        System.out.println("R7.23 total: "+passed);
     }
 }
