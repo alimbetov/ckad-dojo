@@ -1,8 +1,7 @@
 """Provisional Spring exam form generator. No official weighting or readiness claim."""
 from collections import Counter
 from copy import deepcopy
-from hashlib import sha256
-import json
+from spring_qualification import DRAFT, STRICT, digest, check_bindings, qualified_ids
 import random
 
 # Internal training policy, not Broadcom section or multiple-choice weights.
@@ -12,11 +11,7 @@ QUESTION_COUNT = 60
 DURATION_SECONDS = 130 * 60
 POLICY = "SPRING_DRAFT_STRATIFIED_V1"
 
-def digest(value):
-    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
-                             ensure_ascii=False).encode("utf-8")).hexdigest()
-
-def generate_form(questions, routing, seed, excluded_ids=()):
+def generate_form(questions, routing, seed, excluded_ids=(), *, mode=DRAFT, evidence=None):
     """Return a private scoring snapshot; never serialize this object to active UI.
     
     Explicitly provisional. Quotas refer to routed objective sections, not source
@@ -33,6 +28,12 @@ def generate_form(questions, routing, seed, excluded_ids=()):
     leaves = set(routing["leaf_ids"])
     if len(leaves) != 57 or leaves != {r["primary"] for r in rows.values() if r["primary"] is not None}:
         raise ValueError("Objective leaf inventory mismatch")
+    if mode not in (DRAFT, STRICT):
+        raise ValueError("Unknown admission mode")
+    check_bindings(bank, rows, routing)
+    if mode == DRAFT and evidence is not None:
+        raise ValueError("Draft mode does not consume qualification evidence")
+    admitted = set(bank) if mode == DRAFT else qualified_ids(bank, rows, routing, evidence)
     excluded = set(excluded_ids)
     if not excluded <= set(bank):
         raise ValueError("Unknown excluded ID")
@@ -57,7 +58,7 @@ def generate_form(questions, routing, seed, excluded_ids=()):
         section = leaf.split(".")[0]
         if section not in SECTION_QUOTAS:
             raise ValueError("Unknown objective section: " + qid)
-        if qid not in excluded:
+        if qid not in excluded and qid in admitted:
             pools[section, len(key)].append(qid)
     rng = random.Random(seed)
     selected = []
@@ -91,6 +92,9 @@ def generate_form(questions, routing, seed, excluded_ids=()):
                          "permutation": permutation, "source_digest": digest(bank[qid])})
     if len(snapshot) != QUESTION_COUNT or len(set(selected)) != QUESTION_COUNT:
         raise ValueError("Invalid generated form inventory")
-    return {"policy": POLICY, "status": "DRAFT_NOT_READINESS", "duration_seconds": DURATION_SECONDS,
+    return {"policy": POLICY if mode == DRAFT else "SPRING_QUALIFIED_STRATIFIED_V1",
+            "mode": mode, "status": "DRAFT_NOT_READINESS" if mode == DRAFT else "QUALIFIED_INTERNAL_FORM",
+            "qualification_digest": digest(evidence) if mode == STRICT else None,
+            "duration_seconds": DURATION_SECONDS,
             "seed": seed, "bank_digest": digest(questions), "routing_digest": digest(routing),
             "items": snapshot}
