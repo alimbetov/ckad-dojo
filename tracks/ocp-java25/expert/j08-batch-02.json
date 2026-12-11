@@ -1,0 +1,1274 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J08-036": {
+      "en": {
+        "theory": "Calendar days need not contain 24 hours",
+        "rule": "Calendar days need not contain 24 hours",
+        "reasoning": "March 9 noon is 17:00 UTC; March 10 noon is 16:00 UTC on the next day. The elapsed interval is 23 hours. A assumes every calendar day is 24 hours; B applies the autumn overlap; C incorrectly rejects the valid dates.",
+        "distractors": {
+          "A": "Ignores the spring gap.",
+          "B": "Uses fall-back rather than spring-forward.",
+          "C": "Both endpoints are valid.",
+          "D": "Correct: offset increases by one hour."
+        },
+        "example": "```java\nz.plusHours(24).toLocalTime(); // 13:00\n```",
+        "transfer": {
+          "question": "Replace plusDays(1) with plusHours(24).",
+          "answer": "24; time-based addition measures elapsed hours."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Календарные сутки не всегда содержат 24 часа",
+        "rule": "Календарные сутки не всегда содержат 24 часа",
+        "reasoning": "Полдень 9 марта — 17:00 UTC; полдень 10 марта — 16:00 UTC следующего дня. Прошло 23 часа. A считает каждый календарный день равным 24 часам; B применяет осенний overlap; C ошибочно отклоняет допустимые даты.",
+        "distractors": {
+          "A": "Игнорирует весенний gap.",
+          "B": "Использует осенний переход вместо весеннего.",
+          "C": "Обе даты допустимы.",
+          "D": "Верно: смещение увеличивается на час."
+        },
+        "example": "```java\nz.plusHours(24).toLocalTime(); // 13:00\n```",
+        "transfer": {
+          "question": "Замените plusDays(1) на plusHours(24).",
+          "answer": "24: измеряются прошедшие часы."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-037": {
+      "en": {
+        "theory": "Fall overlap adds one elapsed hour",
+        "rule": "Fall overlap adds one elapsed hour",
+        "reasoning": "November 2 noon at -04:00 is 16:00Z; November 3 noon at -05:00 is 17:00Z next day. Elapsed duration is 25 hours. B assumes a fixed day; C uses spring-forward arithmetic; D treats a valid overlap transition as an error.",
+        "distractors": {
+          "A": "Correct: offset decreases by one hour.",
+          "B": "Assumes a fixed calendar day.",
+          "C": "Uses spring-forward arithmetic.",
+          "D": "Endpoints are valid."
+        },
+        "example": "```java\nz.plusHours(24).toLocalTime(); // 11:00\n```",
+        "transfer": {
+          "question": "Replace plusDays(1) with plusHours(24).",
+          "answer": "24; fixed elapsed hours."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Осенний overlap добавляет час",
+        "rule": "Осенний overlap добавляет час",
+        "reasoning": "Полдень 2 ноября -04:00 — 16:00Z; полдень 3 ноября -05:00 — 17:00Z следующего дня. Длительность 25 часов. B предполагает фиксированный день; C применяет весеннюю арифметику; D считает допустимый переход ошибкой.",
+        "distractors": {
+          "A": "Верно: смещение уменьшается на час.",
+          "B": "Предполагает фиксированные сутки.",
+          "C": "Использует весеннюю арифметику.",
+          "D": "Обе даты допустимы."
+        },
+        "example": "```java\nz.plusHours(24).toLocalTime(); // 11:00\n```",
+        "transfer": {
+          "question": "Замените plusDays(1) на plusHours(24).",
+          "answer": "24: фиксированная длительность."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-038": {
+      "en": {
+        "theory": "SameInstant preserves the instant",
+        "rule": "SameInstant preserves the instant",
+        "reasoning": "12:00 UTC denotes the same instant as 15:00 at +03:00. withZoneSameInstant keeps timeline position and changes wall-clock representation. A rejects valid offsets; C preserves the local clock instead; D subtracts the offset when it should add it.",
+        "distractors": {
+          "A": "Offset is valid.",
+          "B": "Correct: 12+3=15.",
+          "C": "SameLocal would retain noon.",
+          "D": "Wrong offset sign."
+        },
+        "example": "```java\nz.withZoneSameInstant(ZoneOffset.ofHours(-2)).toLocalTime(); // 10:00\n```",
+        "transfer": {
+          "question": "Change target offset to -03:00.",
+          "answer": "09:00; UTC noon minus three hours."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "SameInstant сохраняет instant",
+        "rule": "SameInstant сохраняет instant",
+        "reasoning": "12:00 UTC обозначает тот же instant, что 15:00 при +03:00. withZoneSameInstant сохраняет точку шкалы, меняя показания часов. A отклоняет допустимый offset; C сохраняет локальные часы; D вычитает offset вместо прибавления.",
+        "distractors": {
+          "A": "Смещение допустимо.",
+          "B": "Верно: 12+3=15.",
+          "C": "SameLocal сохранил бы полдень.",
+          "D": "Неверный знак."
+        },
+        "example": "```java\nz.withZoneSameInstant(ZoneOffset.ofHours(-2)).toLocalTime(); // 10:00\n```",
+        "transfer": {
+          "question": "Замените целевое смещение на -03:00.",
+          "answer": "09:00: полдень UTC минус три часа."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-039": {
+      "en": {
+        "theory": "SameLocal preserves wall time for fixed offsets",
+        "rule": "SameLocal preserves wall time for fixed offsets",
+        "reasoning": "withZoneSameLocal preserves 12:00 as the local clock reading at +03:00, so UTC=12:00-03:00=09:00. A applies the opposite sign; D preserves the instant rather than local time; B assumes conversion fails.",
+        "distractors": {
+          "A": "Opposite sign.",
+          "B": "Offset is valid.",
+          "C": "Correct: noon minus three hours.",
+          "D": "Confuses same instant with same local."
+        },
+        "example": "```java\nz.withZoneSameLocal(ZoneOffset.ofHours(-2)).toInstant(); // 2024-01-01T14:00:00Z\n```",
+        "transfer": {
+          "question": "Change target offset to -03:00.",
+          "answer": "2024-01-01T15:00:00Z; UTC = local minus offset."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "SameLocal сохраняет местное время при фиксированных смещениях",
+        "rule": "SameLocal сохраняет местное время при фиксированных смещениях",
+        "reasoning": "withZoneSameLocal сохраняет локальные 12:00 при +03:00, поэтому UTC=12:00-03:00=09:00. A применяет обратный знак; D сохраняет instant вместо локального времени; B предполагает ошибку преобразования.",
+        "distractors": {
+          "A": "Противоположный знак.",
+          "B": "Смещение допустимо.",
+          "C": "Верно: полдень минус три часа.",
+          "D": "Путает SameInstant и SameLocal."
+        },
+        "example": "```java\nz.withZoneSameLocal(ZoneOffset.ofHours(-2)).toInstant(); // 2024-01-01T14:00:00Z\n```",
+        "transfer": {
+          "question": "Замените целевое смещение на -03:00.",
+          "answer": "2024-01-01T15:00:00Z: UTC = местное время минус смещение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-040": {
+      "en": {
+        "theory": "isEqual compares instants, equals includes offset",
+        "rule": "isEqual compares instants, equals includes offset",
+        "reasoning": "a=12:00+02:00 and b=10:00Z both correspond to 10:00 UTC. isEqual compares instants, so A,C are true. equals compares both local date-time and offset; B,E are false. D is false because +02:00 differs from Z.",
+        "distractors": {
+          "A": "Correct: same instant.",
+          "B": "Local fields and offsets differ.",
+          "C": "Correct: both denote 10:00Z.",
+          "D": "+02:00 differs from Z.",
+          "E": "equals is not timeline-only."
+        },
+        "example": "```java\na.toInstant().equals(b.toInstant()); // true\n```",
+        "transfer": {
+          "question": "Change b to 2024-01-01T12:00+02:00.",
+          "answer": "true:true; representations match."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/OffsetDateTime.html"
+      },
+      "ru": {
+        "theory": "isEqual сравнивает instant, equals учитывает смещение",
+        "rule": "isEqual сравнивает instant, equals учитывает смещение",
+        "reasoning": "a=12:00+02:00 и b=10:00Z соответствуют 10:00 UTC. isEqual сравнивает instant, поэтому A,C верны. equals учитывает локальные дату-время и offset; B,E неверны. D неверно: +02:00 отличается от Z.",
+        "distractors": {
+          "A": "Верно: одинаковый instant.",
+          "B": "Местные поля и смещения различаются.",
+          "C": "Верно: оба обозначают 10:00Z.",
+          "D": "+02:00 отличается от Z.",
+          "E": "equals учитывает не только шкалу времени."
+        },
+        "example": "```java\na.toInstant().equals(b.toInstant()); // true\n```",
+        "transfer": {
+          "question": "Замените b на 2024-01-01T12:00+02:00.",
+          "answer": "true:true: представления совпадают."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/OffsetDateTime.html"
+      }
+    },
+    "OCP25-J08-041": {
+      "en": {
+        "theory": "Natural ordering breaks instant ties using local time",
+        "rule": "Natural ordering breaks instant ties using local time",
+        "reasoning": "Instants coincide. equals includes local time and offset. compareTo breaks the instant tie by local date-time.",
+        "distractors": {
+          "A": "equals includes local fields and offset.",
+          "B": "Correct: later local time wins the tie.",
+          "C": "Instants are equal.",
+          "D": "compareTo uses local tie-breaker."
+        },
+        "example": "```java\na.toInstant().compareTo(b.toInstant()); // 0\n```",
+        "transfer": {
+          "question": "Replace a.compareTo(b)>0 with a.toInstant().compareTo(b.toInstant())>0.",
+          "answer": "true:false:false; no local tie-breaker for Instant."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/OffsetDateTime.html"
+      },
+      "ru": {
+        "theory": "Естественный порядок разрешает равенство instant по местному времени",
+        "rule": "Естественный порядок разрешает равенство instant по местному времени",
+        "reasoning": "Оба значения означают 10:00 UTC. isEqual сравнивает момент, equals учитывает локальное время и смещение. compareTo при одинаковом моменте сравнивает локальные поля: 12:00 позже 10:00.\n\nПравильный ответ — B. Неверные варианты по порядку (A = `true:true:false`; C = `false:false:true`; D = `true:false:false`): Смешивает методы равенства; отрицает совпадение момента; игнорирует дополнительное сравнение.",
+        "distractors": {
+          "A": "equals учитывает местные поля и смещение.",
+          "B": "Верно: более позднее местное время разрешает равенство.",
+          "C": "Instant равны.",
+          "D": "compareTo использует местное время."
+        },
+        "example": "```java\na.toInstant().compareTo(b.toInstant()); // 0\n```",
+        "transfer": {
+          "question": "Замените a.compareTo(b)>0 на a.toInstant().compareTo(b.toInstant())>0.",
+          "answer": "true:false:false: Instant не сравнивает местные поля."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/OffsetDateTime.html"
+      }
+    },
+    "OCP25-J08-042": {
+      "en": {
+        "theory": "Offset IDs have fixed rules",
+        "rule": "Offset IDs have fixed rules",
+        "reasoning": "A literal offset ID +05:00 represents fixed rules, so isFixedOffset returns true. B confuses an offset with a geographical zone that may change; C rejects a valid offset; D overlooks the ZoneRules API.",
+        "distractors": {
+          "A": "Correct: offset never changes.",
+          "B": "Confuses offset with region.",
+          "C": "+05:00 is valid.",
+          "D": "Rules method exists."
+        },
+        "example": "```java\nZoneOffset.UTC.getRules().isFixedOffset(); // true\n```",
+        "transfer": {
+          "question": "Replace +05:00 with America/New_York.",
+          "answer": "false; the region has transitions."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html"
+      },
+      "ru": {
+        "theory": "ID смещения имеет фиксированные правила",
+        "rule": "ID смещения имеет фиксированные правила",
+        "reasoning": "Литеральный ID +05:00 представляет фиксированные правила, isFixedOffset возвращает true. B путает offset с географической зоной, где возможны переходы; C отклоняет допустимый offset; D игнорирует ZoneRules API.",
+        "distractors": {
+          "A": "Верно: смещение не меняется.",
+          "B": "Путает смещение с регионом.",
+          "C": "+05:00 допустимо.",
+          "D": "Метод существует."
+        },
+        "example": "```java\nZoneOffset.UTC.getRules().isFixedOffset(); // true\n```",
+        "transfer": {
+          "question": "Замените +05:00 на America/New_York.",
+          "answer": "false: регион имеет переходы."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html"
+      }
+    },
+    "OCP25-J08-043": {
+      "en": {
+        "theory": "Region syntax and lookup are separate",
+        "rule": "Region syntax and lookup are separate",
+        "reasoning": "The string has a syntactically acceptable region-style ID, but the standard zone-rules provider has no such region. ZoneId.of therefore throws the exact type ZoneRulesException, a DateTimeException subtype. A mistakes argument validation for compilation; C assumes lookup can silently succeed; D names IllegalArgumentException rather than the specified zone-rules failure.",
+        "distractors": {
+          "A": "Valid call signature.",
+          "B": "Correct: unknown region rules.",
+          "C": "Lookup fails.",
+          "D": "Exact exception is ZoneRulesException."
+        },
+        "example": "```java\nZoneId.of(\"UTC\");\n```",
+        "transfer": {
+          "question": "Replace Not/A_Real_Zone with UTC.",
+          "answer": "Normal completion, no output."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html"
+      },
+      "ru": {
+        "theory": "Синтаксис региона и поиск правил различаются",
+        "rule": "Синтаксис региона и поиск правил различаются",
+        "reasoning": "Строка синтаксически похожа на допустимый region ID, но стандартный поставщик правил не знает такой зоны. ZoneId.of выбрасывает точный тип ZoneRulesException, подтип DateTimeException. A путает проверку аргумента с компиляцией; C предполагает молчаливый успех; D называет IllegalArgumentException вместо сбоя поиска правил зоны.",
+        "distractors": {
+          "A": "Сигнатура допустима.",
+          "B": "Верно: правила региона неизвестны.",
+          "C": "Поиск падает.",
+          "D": "Точный тип — ZoneRulesException."
+        },
+        "example": "```java\nZoneId.of(\"UTC\");\n```",
+        "transfer": {
+          "question": "Замените Not/A_Real_Zone на UTC.",
+          "answer": "Нормальное завершение без вывода."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZoneId.html"
+      }
+    },
+    "OCP25-J08-044": {
+      "en": {
+        "theory": "A gap has zero valid offsets",
+        "rule": "A gap has zero valid offsets",
+        "reasoning": "At the spring transition the clock skips from 01:59:59 to 03:00. Local 02:30 has no corresponding instant in that zone, so getValidOffsets returns an empty list. A confuses querying rules with strict construction; C describes ordinary time; D describes an overlap.",
+        "distractors": {
+          "A": "Query returns a list.",
+          "B": "Correct: 02:30 does not exist.",
+          "C": "One offset means ordinary time.",
+          "D": "Two means overlap."
+        },
+        "example": "```java\nZoneId.of(\"America/New_York\").getRules().getValidOffsets(LocalDateTime.of(2024,3,10,3,30)).size(); // 1\n```",
+        "transfer": {
+          "question": "Change hour 2 to 3.",
+          "answer": "1; 03:30 exists after transition."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/zone/ZoneRules.html"
+      },
+      "ru": {
+        "theory": "Gap не имеет допустимых смещений",
+        "rule": "Gap не имеет допустимых смещений",
+        "reasoning": "При весеннем переходе часы пропускают время с 02:00 до 03:00. Локальные 02:30 не имеют соответствующего instant в зоне, getValidOffsets возвращает пустой список. A путает запрос правил со строгим созданием; C описывает обычное время; D — overlap.",
+        "distractors": {
+          "A": "Запрос возвращает список.",
+          "B": "Верно: 02:30 не существует.",
+          "C": "Одно смещение — обычное время.",
+          "D": "Два — overlap."
+        },
+        "example": "```java\nZoneId.of(\"America/New_York\").getRules().getValidOffsets(LocalDateTime.of(2024,3,10,3,30)).size(); // 1\n```",
+        "transfer": {
+          "question": "Замените час 2 на 3.",
+          "answer": "1: 03:30 существует после перехода."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/zone/ZoneRules.html"
+      }
+    },
+    "OCP25-J08-045": {
+      "en": {
+        "theory": "An overlap has two valid offsets",
+        "rule": "An overlap has two valid offsets",
+        "reasoning": "At the autumn overlap local 01:30 occurs first with -04:00 and again with -05:00. The list has two entries. A assumes a normal time; B assumes ambiguity throws; D describes a gap.",
+        "distractors": {
+          "A": "Ordinary time has one offset.",
+          "B": "Query accepts ambiguity.",
+          "C": "Correct: two occurrences.",
+          "D": "Zero describes a gap."
+        },
+        "example": "```java\nZoneId.of(\"America/New_York\").getRules().getValidOffsets(LocalDateTime.of(2024,11,3,2,30)).size(); // 1\n```",
+        "transfer": {
+          "question": "Change hour 1 to 2.",
+          "answer": "1; 02:30 follows the overlap."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/zone/ZoneRules.html"
+      },
+      "ru": {
+        "theory": "Overlap имеет два допустимых смещения",
+        "rule": "Overlap имеет два допустимых смещения",
+        "reasoning": "При осеннем overlap локальные 01:30 наступают сначала с -04:00, затем с -05:00. В списке две записи. A предполагает обычное время; B считает неоднозначность ошибкой; D описывает gap.",
+        "distractors": {
+          "A": "Обычное время имеет одно смещение.",
+          "B": "Запрос допускает неоднозначность.",
+          "C": "Верно: два вхождения.",
+          "D": "Ноль описывает gap."
+        },
+        "example": "```java\nZoneId.of(\"America/New_York\").getRules().getValidOffsets(LocalDateTime.of(2024,11,3,2,30)).size(); // 1\n```",
+        "transfer": {
+          "question": "Замените час 1 на 2.",
+          "answer": "1: 02:30 наступает после overlap."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/zone/ZoneRules.html"
+      }
+    },
+    "OCP25-J08-046": {
+      "en": {
+        "theory": "ParsePosition tracks consumed prefix",
+        "rule": "ParsePosition tracks consumed prefix",
+        "reasoning": "German dot groups digits and comma separates decimals. The seven-character numeric prefix parses successfully; x remains and errorIndex stays -1.",
+        "distractors": {
+          "A": "German dot groups digits.",
+          "B": "Trailing x is not consumed.",
+          "C": "Correct: seven chars, no error.",
+          "D": "Partial success is not an error."
+        },
+        "example": "```java\nvar p=new ParsePosition(0);NumberFormat.getNumberInstance(Locale.US).parse(\"12x\",p);System.out.print(p.getIndex()); // 2\n```",
+        "transfer": {
+          "question": "Remove trailing x.",
+          "answer": "1234.5:7:-1; prefix is unchanged."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      },
+      "ru": {
+        "theory": "ParsePosition отслеживает разобранный префикс",
+        "rule": "ParsePosition отслеживает разобранный префикс",
+        "reasoning": "В немецкой локали точка разделяет группы, запятая — дробную часть. Числовой префикс занимает семь символов. x не потребляется, errorIndex остаётся -1.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `1.234:5:-1`; B = `1234.5:8:-1`; D = `1234.5:7:7`): Использует неверные разделители; потребляет x; считает частичный успех ошибкой.",
+        "distractors": {
+          "A": "Немецкая точка группирует цифры.",
+          "B": "x не потребляется.",
+          "C": "Верно: семь символов, ошибки нет.",
+          "D": "Частичный успех не ошибка."
+        },
+        "example": "```java\nvar p=new ParsePosition(0);NumberFormat.getNumberInstance(Locale.US).parse(\"12x\",p);System.out.print(p.getIndex()); // 2\n```",
+        "transfer": {
+          "question": "Удалите завершающий x.",
+          "answer": "1234.5:7:-1: префикс не изменился."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      }
+    },
+    "OCP25-J08-047": {
+      "en": {
+        "theory": "Pattern controls parsing; LocalDate prints ISO",
+        "rule": "Pattern controls parsing; LocalDate prints ISO",
+        "reasoning": "The pattern is day-month-year, so 03 means day and 02 means month. parse returns a LocalDate; print uses its ISO representation, 2024-02-03. B interprets the pattern month-first; C prints the input string instead of the resulting date; D rejects a matching valid date.",
+        "distractors": {
+          "A": "Correct: day 03, month 02.",
+          "B": "Uses month-first pattern.",
+          "C": "Output is ISO, not input format.",
+          "D": "Valid matching input."
+        },
+        "example": "```java\nLocalDate.parse(\"04/03/2024\",DateTimeFormatter.ofPattern(\"dd/MM/uuuu\")); // 2024-03-04\n```",
+        "transfer": {
+          "question": "Change pattern to MM-dd-uuuu.",
+          "answer": "2024-03-02; 03 is now month."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      },
+      "ru": {
+        "theory": "Шаблон управляет parse, LocalDate выводит ISO",
+        "rule": "Шаблон управляет parse, LocalDate выводит ISO",
+        "reasoning": "Шаблон день-месяц-год: 03 — день, 02 — месяц. parse возвращает LocalDate; print использует ISO-представление 2024-02-03. B читает месяц первым; C печатает входную строку вместо полученной даты; D отклоняет подходящую допустимую дату.",
+        "distractors": {
+          "A": "Верно: день 03, месяц 02.",
+          "B": "Использует месяц первым.",
+          "C": "Вывод ISO, не входной формат.",
+          "D": "Вход допустим."
+        },
+        "example": "```java\nLocalDate.parse(\"04/03/2024\",DateTimeFormatter.ofPattern(\"dd/MM/uuuu\")); // 2024-03-04\n```",
+        "transfer": {
+          "question": "Замените шаблон на MM-dd-uuuu.",
+          "answer": "2024-03-02: 03 теперь месяц."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      }
+    },
+    "OCP25-J08-048": {
+      "en": {
+        "theory": "ofPattern defaults to SMART",
+        "rule": "ofPattern defaults to SMART",
+        "reasoning": "ofPattern uses SMART resolution by default. February 29 is a plausible day-of-month but exceeds the length of February 2023, so SMART resolves it to February 28. B describes LENIENT rollover; C describes STRICT rejection; D retains an impossible LocalDate. Factory of(2023,2,29) would reject it.",
+        "distractors": {
+          "A": "Correct: clamps to 28.",
+          "B": "LENIENT would carry overflow.",
+          "C": "STRICT would reject.",
+          "D": "Invalid LocalDate cannot exist."
+        },
+        "example": "```java\nLocalDate.parse(\"2023-04-31\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\")); // 2023-04-30\n```",
+        "transfer": {
+          "question": "Add withResolverStyle(ResolverStyle.LENIENT).",
+          "answer": "2023-03-01; excess day rolls over."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html"
+      },
+      "ru": {
+        "theory": "ofPattern использует SMART по умолчанию",
+        "rule": "ofPattern использует SMART по умолчанию",
+        "reasoning": "ofPattern по умолчанию использует SMART. 29 — допустимый номер дня месяца в общем диапазоне, но больше длины февраля 2023, поэтому SMART корректирует до 28. B описывает LENIENT-перенос; C — STRICT-отказ; D сохраняет невозможный LocalDate. Фабрика of(2023,2,29) отклонила бы дату.",
+        "distractors": {
+          "A": "Верно: корректировка до 28.",
+          "B": "LENIENT перенёс бы лишний день.",
+          "C": "STRICT отклонил бы.",
+          "D": "Недопустимый LocalDate не существует."
+        },
+        "example": "```java\nLocalDate.parse(\"2023-04-31\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\")); // 2023-04-30\n```",
+        "transfer": {
+          "question": "Добавьте withResolverStyle(ResolverStyle.LENIENT).",
+          "answer": "2023-03-01: лишний день переносится."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html"
+      }
+    },
+    "OCP25-J08-049": {
+      "en": {
+        "theory": "STRICT rejects invalid calendar dates",
+        "rule": "STRICT rejects invalid calendar dates",
+        "reasoning": "The uuuu pattern supplies a proleptic year, and STRICT rejects February 29 of a non-leap year. The method call is syntactically legal, so A is false; C is SMART-style correction; D would describe a successful unused return, but parsing fails first.",
+        "distractors": {
+          "A": "Call is valid.",
+          "B": "Correct: non-leap February lacks day 29.",
+          "C": "SMART behavior.",
+          "D": "Ignored return still throws."
+        },
+        "example": "```java\nLocalDate.parse(\"2024-02-29\",DateTimeFormatter.ISO_LOCAL_DATE);\n```",
+        "transfer": {
+          "question": "Replace STRICT with SMART and print parsed date.",
+          "answer": "2023-02-28; SMART adjusts the day."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html"
+      },
+      "ru": {
+        "theory": "STRICT отклоняет недопустимые даты",
+        "rule": "STRICT отклоняет недопустимые даты",
+        "reasoning": "Шаблон uuuu задаёт пролептический год, STRICT отклоняет 29 февраля невисокосного года. Вызов синтаксически допустим, A неверно; C — SMART-коррекция; D описывал бы успешный вызов с игнорированием результата, но разбор падает раньше.",
+        "distractors": {
+          "A": "Вызов допустим.",
+          "B": "Верно: в невисокосном феврале нет 29.",
+          "C": "Поведение SMART.",
+          "D": "Игнорирование результата не отменяет исключение."
+        },
+        "example": "```java\nLocalDate.parse(\"2024-02-29\",DateTimeFormatter.ISO_LOCAL_DATE);\n```",
+        "transfer": {
+          "question": "Замените STRICT на SMART и выведите результат parse.",
+          "answer": "2023-02-28: SMART корректирует день."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html"
+      }
+    },
+    "OCP25-J08-050": {
+      "en": {
+        "theory": "yyyy is year-of-era; uuuu is proleptic year",
+        "rule": "yyyy is year-of-era; uuuu is proleptic year",
+        "reasoning": "yyyy parses YEAR_OF_ERA rather than YEAR. The pattern supplies no era and STRICT does not infer one here, leaving the fields insufficient to construct LocalDate. B,C are true; A overlooks the unresolved era; D assumes SMART-like inference; E conflates distinct fields. Using uuuu with STRICT would parse this valid leap date.",
+        "distractors": {
+          "A": "Era is unresolved.",
+          "B": "Correct: unresolved fields prevent LocalDate.",
+          "C": "Correct: YEAR_OF_ERA.",
+          "D": "STRICT does not infer era here.",
+          "E": "Fields differ."
+        },
+        "example": "```java\nLocalDate.parse(\"2024-02-29\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\").withResolverStyle(ResolverStyle.STRICT));\n```",
+        "transfer": {
+          "question": "Replace yyyy with uuuu and print parsed date.",
+          "answer": "2024-02-29; year resolves directly."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/IsoChronology.html"
+      },
+      "ru": {
+        "theory": "yyyy — год эры; uuuu — пролептический год",
+        "rule": "yyyy — год эры; uuuu — пролептический год",
+        "reasoning": "yyyy разбирает YEAR_OF_ERA, а не YEAR. Шаблон не задаёт эру, STRICT здесь её не выводит, поэтому полей недостаточно для LocalDate. B,C верны; A игнорирует неразрешённую эру; D предполагает SMART-подобный вывод; E смешивает разные поля. uuuu с STRICT разобрал бы допустимую високосную дату.",
+        "distractors": {
+          "A": "Эра не разрешена.",
+          "B": "Верно: поля не образуют LocalDate.",
+          "C": "Верно: YEAR_OF_ERA.",
+          "D": "STRICT здесь не выводит эру.",
+          "E": "Поля различаются."
+        },
+        "example": "```java\nLocalDate.parse(\"2024-02-29\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\").withResolverStyle(ResolverStyle.STRICT));\n```",
+        "transfer": {
+          "question": "Замените yyyy на uuuu и выведите результат parse.",
+          "answer": "2024-02-29: год разрешается напрямую."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/chrono/IsoChronology.html"
+      }
+    },
+    "OCP25-J08-051": {
+      "en": {
+        "theory": "hh uses twelve-hour clock",
+        "rule": "hh uses twelve-hour clock",
+        "reasoning": "hh is the 12-hour clock, mm pads minutes, and a provides the US AM/PM marker. 14:05 becomes 02:05 PM. A uses a 24-hour field; B chooses the wrong half-day; C incorrectly rejects supported fields.",
+        "distractors": {
+          "A": "hh cannot print 14.",
+          "B": "14:05 is PM.",
+          "C": "Fields are supported.",
+          "D": "Correct: 02:05 PM."
+        },
+        "example": "```java\nLocalTime.MIDNIGHT.format(DateTimeFormatter.ofPattern(\"hh:mm a\",Locale.US)); // 12:00 AM\n```",
+        "transfer": {
+          "question": "Change LocalTime.of(14,5) to LocalTime.of(0,5).",
+          "answer": "12:05 AM; midnight uses twelve."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      },
+      "ru": {
+        "theory": "hh использует 12-часовой формат",
+        "rule": "hh использует 12-часовой формат",
+        "reasoning": "hh — 12-часовой формат, mm дополняет минуты нулём, a даёт US-маркер AM/PM. 14:05 превращается в 02:05 PM. A использует 24-часовое поле; B выбирает неверную половину суток; C ошибочно отклоняет поддерживаемые поля.",
+        "distractors": {
+          "A": "hh не выводит 14.",
+          "B": "14:05 относится к PM.",
+          "C": "Поля поддерживаются.",
+          "D": "Верно: 02:05 PM."
+        },
+        "example": "```java\nLocalTime.MIDNIGHT.format(DateTimeFormatter.ofPattern(\"hh:mm a\",Locale.US)); // 12:00 AM\n```",
+        "transfer": {
+          "question": "Замените LocalTime.of(14,5) на LocalTime.of(0,5).",
+          "answer": "12:05 AM: полночь обозначается двенадцатью."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      }
+    },
+    "OCP25-J08-052": {
+      "en": {
+        "theory": "HH is hour-of-day; mm pads minutes",
+        "rule": "HH is hour-of-day; mm pads minutes",
+        "reasoning": "HH denotes hour-of-day in 24-hour form; mm denotes two-digit minute. The output is 14:05. A uses hh instead; B uses single m; C assumes missing fields despite the LocalTime supplying both.",
+        "distractors": {
+          "A": "Uses twelve-hour field.",
+          "B": "Single m would omit padding.",
+          "C": "Both fields supported.",
+          "D": "Correct: padded minutes."
+        },
+        "example": "```java\nLocalTime.of(4,5).format(DateTimeFormatter.ofPattern(\"HH:mm\")); // 04:05\n```",
+        "transfer": {
+          "question": "Replace HH:mm with H:m.",
+          "answer": "14:5; no minute padding."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      },
+      "ru": {
+        "theory": "HH — час суток; mm дополняет минуты",
+        "rule": "HH — час суток; mm дополняет минуты",
+        "reasoning": "HH — час суток в 24-часовом формате; mm — двузначная минута. Вывод 14:05. A использует hh; B — одиночное m; C предполагает отсутствие полей, хотя LocalTime содержит оба.",
+        "distractors": {
+          "A": "Использует 12-часовое поле.",
+          "B": "Один m не дополняет нулём.",
+          "C": "Оба поля поддерживаются.",
+          "D": "Верно: две цифры минут."
+        },
+        "example": "```java\nLocalTime.of(4,5).format(DateTimeFormatter.ofPattern(\"HH:mm\")); // 04:05\n```",
+        "transfer": {
+          "question": "Замените HH:mm на H:m.",
+          "answer": "14:5: без дополнения минут."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      }
+    },
+    "OCP25-J08-053": {
+      "en": {
+        "theory": "Pattern length selects month name style",
+        "rule": "Pattern length selects month name style",
+        "reasoning": "MMMM formats a full month name in the explicit US locale; March 4 is in March. B corresponds to an abbreviated MMM; C confuses the day with the month; D wrongly rejects a supported month field.",
+        "distractors": {
+          "A": "Correct: full name.",
+          "B": "MMM gives abbreviation.",
+          "C": "04 is day.",
+          "D": "Month is supported."
+        },
+        "example": "```java\nLocalDate.of(2024,9,1).format(DateTimeFormatter.ofPattern(\"MMM\",Locale.US)); // Sep\n```",
+        "transfer": {
+          "question": "Replace MMMM with MMM.",
+          "answer": "Mar; abbreviated name."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      },
+      "ru": {
+        "theory": "Длина шаблона выбирает стиль имени месяца",
+        "rule": "Длина шаблона выбирает стиль имени месяца",
+        "reasoning": "MMMM форматирует полное название месяца в явно заданной US-локали; 4 марта относится к March. B соответствует сокращённому MMM; C путает день с месяцем; D ошибочно отклоняет поддерживаемое поле месяца.",
+        "distractors": {
+          "A": "Верно: полное имя.",
+          "B": "MMM даёт сокращение.",
+          "C": "04 — день.",
+          "D": "Месяц поддерживается."
+        },
+        "example": "```java\nLocalDate.of(2024,9,1).format(DateTimeFormatter.ofPattern(\"MMM\",Locale.US)); // Sep\n```",
+        "transfer": {
+          "question": "Замените MMMM на MMM.",
+          "answer": "Mar: сокращённое имя."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      }
+    },
+    "OCP25-J08-054": {
+      "en": {
+        "theory": "Formatter cannot invent missing fields",
+        "rule": "Formatter cannot invent missing fields",
+        "reasoning": "LocalDate has date fields but no hour-of-day or minute-of-hour. The format call compiles; reading the first required time field fails with UnsupportedTemporalTypeException. A mistakes field support for method lookup; C assumes a default midnight; D assumes the call succeeds despite the ignored return.",
+        "distractors": {
+          "A": "format exists.",
+          "B": "Correct: hour field missing.",
+          "C": "No inferred midnight.",
+          "D": "Ignored return still throws."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).atStartOfDay().format(DateTimeFormatter.ofPattern(\"HH:mm\")); // 00:00\n```",
+        "transfer": {
+          "question": "Insert atStartOfDay() before format and print result.",
+          "answer": "00:00; LocalDateTime supplies time fields."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      },
+      "ru": {
+        "theory": "Formatter не создаёт отсутствующие поля",
+        "rule": "Formatter не создаёт отсутствующие поля",
+        "reasoning": "LocalDate имеет поля даты, но не час и минуту. Вызов format компилируется; чтение первого нужного временного поля приводит к UnsupportedTemporalTypeException. A путает поддержку поля с поиском метода; C предполагает полночь по умолчанию; D предполагает успех вызова при игнорировании результата.",
+        "distractors": {
+          "A": "format существует.",
+          "B": "Верно: нет поля часа.",
+          "C": "Полночь не выводится автоматически.",
+          "D": "Игнорирование результата не отменяет исключение."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).atStartOfDay().format(DateTimeFormatter.ofPattern(\"HH:mm\")); // 00:00\n```",
+        "transfer": {
+          "question": "Добавьте atStartOfDay() перед format и выведите результат.",
+          "answer": "00:00: LocalDateTime предоставляет поля времени."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      }
+    },
+    "OCP25-J08-055": {
+      "en": {
+        "theory": "Explicit locale controls numeric separators",
+        "rule": "Explicit locale controls numeric separators",
+        "reasoning": "The standard US number format groups thousands with comma, uses decimal point, and does not force two fractional digits for this value. A uses decimal comma without grouping; B assumes fixed two-decimal ungrouped formatting; D applies German separators. The explicit locale removes dependence on default locale.",
+        "distractors": {
+          "A": "Wrong decimal separator.",
+          "B": "No forced two decimal digits.",
+          "C": "Correct: US grouping comma and decimal point.",
+          "D": "German separators."
+        },
+        "example": "```java\nNumberFormat.getNumberInstance(Locale.US).format(1000.25); // 1,000.25\n```",
+        "transfer": {
+          "question": "Call f.setGroupingUsed(false) before formatting.",
+          "answer": "1234.5; no grouping."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      },
+      "ru": {
+        "theory": "Явная locale определяет разделители",
+        "rule": "Явная locale определяет разделители",
+        "reasoning": "Стандартный US number format группирует тысячи запятой, использует десятичную точку и не требует двух дробных знаков для этого числа. A использует десятичную запятую без группировки; B предполагает фиксированные два знака без группировки; D применяет немецкие разделители. Явная локаль исключает зависимость от default locale.",
+        "distractors": {
+          "A": "Неверный десятичный знак.",
+          "B": "Нет обязательных двух дробных цифр.",
+          "C": "Верно: запятая группировки и точка US.",
+          "D": "Немецкие разделители."
+        },
+        "example": "```java\nNumberFormat.getNumberInstance(Locale.US).format(1000.25); // 1,000.25\n```",
+        "transfer": {
+          "question": "Вызовите f.setGroupingUsed(false) перед format.",
+          "answer": "1234.5: без группировки."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      }
+    },
+    "OCP25-J08-056": {
+      "en": {
+        "theory": "German grouping dot and decimal comma",
+        "rule": "German grouping dot and decimal comma",
+        "reasoning": "German grouping is a dot and the decimal separator is comma, yielding 1.234,5 in the standard JDK locale provider. A omits grouping and uses the wrong decimal separator; B uses dots for both separators; D applies US conventions.",
+        "distractors": {
+          "A": "Wrong decimal and no grouping.",
+          "B": "Separators differ.",
+          "C": "Correct: German format.",
+          "D": "US format."
+        },
+        "example": "```java\nNumberFormat.getNumberInstance(Locale.GERMANY).format(1000.25); // 1.000,25\n```",
+        "transfer": {
+          "question": "Call f.setGroupingUsed(false) before formatting.",
+          "answer": "1234,5; decimal comma remains."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      },
+      "ru": {
+        "theory": "Немецкая точка группировки и десятичная запятая",
+        "rule": "Немецкая точка группировки и десятичная запятая",
+        "reasoning": "Немецкая группировка — точка, десятичный разделитель — запятая, результат стандартного JDK locale provider 1.234,5. A игнорирует группировку и использует неверный десятичный разделитель; B использует точки для обеих функций; D применяет US-правила.",
+        "distractors": {
+          "A": "Неверный десятичный знак, нет группировки.",
+          "B": "Разделители различаются.",
+          "C": "Верно: немецкий формат.",
+          "D": "Формат US."
+        },
+        "example": "```java\nNumberFormat.getNumberInstance(Locale.GERMANY).format(1000.25); // 1.000,25\n```",
+        "transfer": {
+          "question": "Вызовите f.setGroupingUsed(false) перед format.",
+          "answer": "1234,5: десятичная запятая сохранена."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      }
+    },
+    "OCP25-J08-057": {
+      "en": {
+        "theory": "Quoted placeholders are literal; doubled quotes emit one",
+        "rule": "Quoted placeholders are literal; doubled quotes emit one",
+        "reasoning": "Quoted braces are literal, doubled quotes emit one quote, and argument indices start at zero.",
+        "distractors": {
+          "A": "Substitutes literal placeholder.",
+          "B": "Two quotes emit one.",
+          "C": "Swaps indices.",
+          "D": "Correct: literal braces, B, quoted A, B."
+        },
+        "example": "```java\nnew MessageFormat(\"''{0}''\",Locale.US).format(new Object[]{\"X\"}); // 'X'\n```",
+        "transfer": {
+          "question": "Swap arguments A and B in the Object array.",
+          "answer": "{0} A 'B' A; quoted placeholder is literal."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html"
+      },
+      "ru": {
+        "theory": "Экранированные placeholders буквальны; две кавычки дают одну",
+        "rule": "Экранированные placeholders буквальны; две кавычки дают одну",
+        "reasoning": "Кавычки вокруг {0} делают его буквальным текстом. Две кавычки подряд печатают одну. Индексы начинаются с нуля: {0} — A, {1} — B.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `A B 'A' B`; B = `{0} B ''A'' B`; C = `{0} A 'B' A`): Подставляет экранированный аргумент; сохраняет двойные кавычки; путает индексы.",
+        "distractors": {
+          "A": "Подставляет значение в литерал.",
+          "B": "Две кавычки дают одну.",
+          "C": "Перепутаны индексы.",
+          "D": "Верно: литерал, B, A в кавычках, B."
+        },
+        "example": "```java\nnew MessageFormat(\"''{0}''\",Locale.US).format(new Object[]{\"X\"}); // 'X'\n```",
+        "transfer": {
+          "question": "Поменяйте аргументы A и B в массиве Object.",
+          "answer": "{0} A 'B' A: экранированный placeholder — литерал."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/MessageFormat.html"
+      }
+    },
+    "OCP25-J08-058": {
+      "en": {
+        "theory": "Currency format uses currency fraction digits",
+        "rule": "Currency format uses currency fraction digits",
+        "reasoning": "The standard US currency format uses the dollar symbol and two fraction digits for USD. 12.5 becomes $12.50. B omits the required trailing zero; C uses different locale conventions; D uses plain numeric output without currency.",
+        "distractors": {
+          "A": "Correct: dollar and two digits.",
+          "B": "Missing trailing zero.",
+          "C": "Wrong locale.",
+          "D": "Plain number omits currency."
+        },
+        "example": "```java\nNumberFormat.getCurrencyInstance(Locale.US).format(3); // $3.00\n```",
+        "transfer": {
+          "question": "Change 12.5 to 12.",
+          "answer": "$12.00; two fraction digits."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      },
+      "ru": {
+        "theory": "Currency format учитывает дробные знаки валюты",
+        "rule": "Currency format учитывает дробные знаки валюты",
+        "reasoning": "Стандартный US currency format использует знак доллара и два дробных знака для USD. 12.5 превращается в $12.50. B теряет завершающий ноль; C использует другую локаль; D печатает число без валюты.",
+        "distractors": {
+          "A": "Верно: доллар и две цифры.",
+          "B": "Пропущен ноль.",
+          "C": "Неверная locale.",
+          "D": "Обычное число без валюты."
+        },
+        "example": "```java\nNumberFormat.getCurrencyInstance(Locale.US).format(3); // $3.00\n```",
+        "transfer": {
+          "question": "Замените 12.5 на 12.",
+          "answer": "$12.00: два дробных знака."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      }
+    },
+    "OCP25-J08-059": {
+      "en": {
+        "theory": "Zero pattern positions require digits",
+        "rule": "Zero pattern positions require digits",
+        "reasoning": "The zero placeholders require at least three integer digits and two fractional digits. 7.5 is padded to 007.50 with explicit US decimal symbols. A omits all padding; C omits integer padding; D omits fractional padding. Unlike #, 0 requires a digit in these positions.",
+        "distractors": {
+          "A": "No required padding.",
+          "B": "Correct: three integer and two fractional digits.",
+          "C": "Missing integer zeros.",
+          "D": "Missing fraction zero."
+        },
+        "example": "```java\nnew DecimalFormat(\"00.0\",DecimalFormatSymbols.getInstance(Locale.US)).format(3); // 03.0\n```",
+        "transfer": {
+          "question": "Replace 000.00 with #.##.",
+          "answer": "7.5; optional positions do not pad."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/DecimalFormat.html"
+      },
+      "ru": {
+        "theory": "Позиции 0 требуют цифр",
+        "rule": "Позиции 0 требуют цифр",
+        "reasoning": "Нулевые placeholders требуют минимум три целых и два дробных знака. 7.5 дополняется до 007.50 с явными US-символами. A игнорирует дополнение; C не дополняет целую часть; D не дополняет дробную. В отличие от #, 0 требует цифру в этих позициях.",
+        "distractors": {
+          "A": "Нет обязательного дополнения.",
+          "B": "Верно: три целых и два дробных знака.",
+          "C": "Нет целых нулей.",
+          "D": "Нет дробного нуля."
+        },
+        "example": "```java\nnew DecimalFormat(\"00.0\",DecimalFormatSymbols.getInstance(Locale.US)).format(3); // 03.0\n```",
+        "transfer": {
+          "question": "Замените 000.00 на #.##.",
+          "answer": "7.5: необязательные позиции не дополняются."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/DecimalFormat.html"
+      }
+    },
+    "OCP25-J08-060": {
+      "en": {
+        "theory": "NumberFormat.parse accepts numeric prefix",
+        "rule": "NumberFormat.parse accepts numeric prefix",
+        "reasoning": "parse(String) can consume a numeric prefix without requiring the entire input. It consumes 12, leaves abc and returns a Number; intValue yields 12. A,C true; B,D incorrectly require full consumption; E ignores main's throws Exception declaration. To enforce full parsing, use ParsePosition and compare its index with the input length.",
+        "distractors": {
+          "A": "Correct: 12 parsed.",
+          "B": "Full consumption not required.",
+          "C": "Correct: prefix parsing allowed.",
+          "D": "Trailing letters may remain.",
+          "E": "main declares Exception."
+        },
+        "example": "```java\nvar p=new ParsePosition(0);NumberFormat.getNumberInstance(Locale.US).parse(\"42x\",p);System.out.print(p.getIndex()); // 2\n```",
+        "transfer": {
+          "question": "Change input 12abc to abc12.",
+          "answer": "ParseException; no numeric prefix at zero."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      },
+      "ru": {
+        "theory": "NumberFormat.parse принимает числовой префикс",
+        "rule": "NumberFormat.parse принимает числовой префикс",
+        "reasoning": "parse(String) может разобрать числовой префикс без требования потребить всю строку. Он читает 12, оставляет abc и возвращает Number; intValue даёт 12. A,C верны; B,D ошибочно требуют полного потребления; E игнорирует throws Exception у main. Для строгого полного разбора используйте ParsePosition и сравнение index с длиной входа.",
+        "distractors": {
+          "A": "Верно: разобрано 12.",
+          "B": "Полное потребление не требуется.",
+          "C": "Верно: parse префикса допустим.",
+          "D": "Хвостовые буквы могут остаться.",
+          "E": "main объявляет Exception."
+        },
+        "example": "```java\nvar p=new ParsePosition(0);NumberFormat.getNumberInstance(Locale.US).parse(\"42x\",p);System.out.print(p.getIndex()); // 2\n```",
+        "transfer": {
+          "question": "Замените вход 12abc на abc12.",
+          "answer": "ParseException: нет числового префикса с нуля."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+      }
+    },
+    "OCP25-J08-061": {
+      "en": {
+        "theory": "Language and region are distinct tag components",
+        "rule": "Language and region are distinct tag components",
+        "reasoning": "The BCP 47 tag en-US has separate language en and region US. The methods return each component, concatenated with colon. A treats the full tag as language; B reverses components; D uses the wrong canonical casing.",
+        "distractors": {
+          "A": "Full tag is not language.",
+          "B": "Reversed components.",
+          "C": "Correct: language then region.",
+          "D": "Wrong casing."
+        },
+        "example": "```java\nLocale.forLanguageTag(\"fr-CA\").getCountry(); // CA\n```",
+        "transfer": {
+          "question": "Replace en-US with fr-CA.",
+          "answer": "fr:CA; canonical casing."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      },
+      "ru": {
+        "theory": "Язык и регион — разные компоненты тега",
+        "rule": "Язык и регион — разные компоненты тега",
+        "reasoning": "Тег BCP 47 en-US содержит отдельные язык en и регион US. Методы возвращают компоненты, соединённые двоеточием. A считает весь тег языком; B меняет компоненты местами; D использует неверный канонический регистр.",
+        "distractors": {
+          "A": "Полный тег не язык.",
+          "B": "Компоненты перепутаны.",
+          "C": "Верно: язык, затем регион.",
+          "D": "Неверный регистр."
+        },
+        "example": "```java\nLocale.forLanguageTag(\"fr-CA\").getCountry(); // CA\n```",
+        "transfer": {
+          "question": "Замените en-US на fr-CA.",
+          "answer": "fr:CA: канонический регистр."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      }
+    },
+    "OCP25-J08-062": {
+      "en": {
+        "theory": "Script uses title case",
+        "rule": "Script uses title case",
+        "reasoning": "zh is the language, Hant is the script, TW is the region. getScript returns Hant in title case. A is the language, B the region, C incorrectly uppercases the entire script code.",
+        "distractors": {
+          "A": "zh is language.",
+          "B": "TW is region.",
+          "C": "Script uses title case.",
+          "D": "Correct: Hant."
+        },
+        "example": "```java\nLocale.forLanguageTag(\"sr-Latn-RS\").getScript(); // Latn\n```",
+        "transfer": {
+          "question": "Replace getScript() with getCountry().",
+          "answer": "TW; region is distinct."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      },
+      "ru": {
+        "theory": "Script имеет регистр с первой прописной",
+        "rule": "Script имеет регистр с первой прописной",
+        "reasoning": "zh — язык, Hant — письменность, TW — регион. getScript возвращает Hant с заглавной первой буквой. A — язык, B — регион, C ошибочно переводит весь код письменности в верхний регистр.",
+        "distractors": {
+          "A": "zh — язык.",
+          "B": "TW — регион.",
+          "C": "Первая буква script прописная.",
+          "D": "Верно: Hant."
+        },
+        "example": "```java\nLocale.forLanguageTag(\"sr-Latn-RS\").getScript(); // Latn\n```",
+        "transfer": {
+          "question": "Замените getScript() на getCountry().",
+          "answer": "TW: отдельный регион."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      }
+    },
+    "OCP25-J08-063": {
+      "en": {
+        "theory": "Builder normalizes valid subtags",
+        "rule": "Builder normalizes valid subtags",
+        "reasoning": "EN and us satisfy the syntax requirements and are normalized to language en and region US. toLanguageTag joins them with a hyphen. B retains the wrong casing; C uses the Locale.toString-style underscore; D mistakes capitalization for invalid syntax.",
+        "distractors": {
+          "A": "Correct: normalized BCP47 tag.",
+          "B": "Case normalized.",
+          "C": "Tag uses hyphen.",
+          "D": "Uppercase input valid."
+        },
+        "example": "```java\nnew Locale.Builder().setLanguage(\"FR\").setRegion(\"ca\").build().toLanguageTag(); // fr-CA\n```",
+        "transfer": {
+          "question": "Replace toLanguageTag() with toString().",
+          "answer": "en_US; underscore for these components."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.Builder.html"
+      },
+      "ru": {
+        "theory": "Builder нормализует допустимые subtags",
+        "rule": "Builder нормализует допустимые subtags",
+        "reasoning": "EN и us соответствуют синтаксису и нормализуются в язык en и регион US. toLanguageTag соединяет дефисом. B сохраняет неправильный регистр; C использует подчёркивание в стиле Locale.toString; D путает регистр с недопустимым синтаксисом.",
+        "distractors": {
+          "A": "Верно: нормализованный тег BCP47.",
+          "B": "Регистр нормализуется.",
+          "C": "Тег использует дефис.",
+          "D": "Прописной вход допустим."
+        },
+        "example": "```java\nnew Locale.Builder().setLanguage(\"FR\").setRegion(\"ca\").build().toLanguageTag(); // fr-CA\n```",
+        "transfer": {
+          "question": "Замените toLanguageTag() на toString().",
+          "answer": "en_US: подчёркивание для этих компонентов."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.Builder.html"
+      }
+    },
+    "OCP25-J08-064": {
+      "en": {
+        "theory": "Builder validates language immediately",
+        "rule": "Builder validates language immediately",
+        "reasoning": "setLanguage validates the language subtag immediately; a digits-only string does not satisfy the alphabetic language syntax. The exact exception is IllformedLocaleException. B assumes validation is delayed or skipped; C names the wrong exception; D confuses runtime validation with compilation.",
+        "distractors": {
+          "A": "Correct: invalid language syntax.",
+          "B": "Validation occurs in setLanguage.",
+          "C": "Wrong exception.",
+          "D": "String argument compiles."
+        },
+        "example": "```java\nnew Locale.Builder().setLanguage(\"en\").build();\n```",
+        "transfer": {
+          "question": "Replace 123 with en.",
+          "answer": "Normal completion; valid language."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.Builder.html"
+      },
+      "ru": {
+        "theory": "Builder проверяет язык сразу",
+        "rule": "Builder проверяет язык сразу",
+        "reasoning": "setLanguage сразу проверяет под-тег языка; строка только из цифр не соответствует буквенной форме. Точный тип — IllformedLocaleException. B предполагает отложенную или отсутствующую проверку; C называет другой тип; D путает runtime-проверку с компиляцией.",
+        "distractors": {
+          "A": "Верно: недопустимый синтаксис.",
+          "B": "Проверка в setLanguage.",
+          "C": "Неверное исключение.",
+          "D": "Аргумент String компилируется."
+        },
+        "example": "```java\nnew Locale.Builder().setLanguage(\"en\").build();\n```",
+        "transfer": {
+          "question": "Замените 123 на en.",
+          "answer": "Нормальное завершение: язык допустим."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.Builder.html"
+      }
+    },
+    "OCP25-J08-065": {
+      "en": {
+        "theory": "ROOT has empty components, not null",
+        "rule": "ROOT has empty components, not null",
+        "reasoning": "ROOT is a locale with empty language, region and variant. getLanguage returns the empty String and isEmpty returns true. A ignores the valid API; C assumes a named language; D assumes a null language rather than an empty string.",
+        "distractors": {
+          "A": "API valid.",
+          "B": "Correct: empty language.",
+          "C": "ROOT has no named language.",
+          "D": "Empty String is non-null."
+        },
+        "example": "```java\nLocale.ROOT.getCountry().isEmpty(); // true\n```",
+        "transfer": {
+          "question": "Replace getLanguage() with getCountry().",
+          "answer": "true; root region is empty."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      },
+      "ru": {
+        "theory": "ROOT содержит пустые компоненты, не null",
+        "rule": "ROOT содержит пустые компоненты, не null",
+        "reasoning": "ROOT — локаль с пустыми языком, регионом и вариантом. getLanguage возвращает пустой String, isEmpty — true. A игнорирует API; C предполагает заданный язык; D предполагает null вместо пустой строки.",
+        "distractors": {
+          "A": "API допустим.",
+          "B": "Верно: язык пуст.",
+          "C": "ROOT не имеет именованного языка.",
+          "D": "Пустая строка не null."
+        },
+        "example": "```java\nLocale.ROOT.getCountry().isEmpty(); // true\n```",
+        "transfer": {
+          "question": "Замените getLanguage() на getCountry().",
+          "answer": "true: регион ROOT пуст."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      }
+    },
+    "OCP25-J08-066": {
+      "en": {
+        "theory": "Display language differs from raw code",
+        "rule": "Display language differs from raw code",
+        "reasoning": "getDisplayLanguage returns the human-readable language name in the supplied display locale, US English. The result is English. A names the region code; B the country display name; D the raw language code from getLanguage.",
+        "distractors": {
+          "A": "Region code.",
+          "B": "Display country.",
+          "C": "Correct: English.",
+          "D": "Raw language code."
+        },
+        "example": "```java\nLocale.forLanguageTag(\"en-US\").getLanguage(); // en\n```",
+        "transfer": {
+          "question": "Replace getDisplayLanguage(Locale.US) with getDisplayCountry(Locale.US).",
+          "answer": "United States; display country."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      },
+      "ru": {
+        "theory": "Display language отличается от исходного кода",
+        "rule": "Display language отличается от исходного кода",
+        "reasoning": "getDisplayLanguage возвращает человекочитаемое название языка в указанной display-локали, US English. Результат English. A — код региона; B — отображаемое имя страны; D — код языка из getLanguage.",
+        "distractors": {
+          "A": "Код региона.",
+          "B": "Отображаемая страна.",
+          "C": "Верно: English.",
+          "D": "Исходный код языка."
+        },
+        "example": "```java\nLocale.forLanguageTag(\"en-US\").getLanguage(); // en\n```",
+        "transfer": {
+          "question": "Замените getDisplayLanguage(Locale.US) на getDisplayCountry(Locale.US).",
+          "answer": "United States: отображаемая страна."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Locale.html"
+      }
+    },
+    "OCP25-J08-067": {
+      "en": {
+        "theory": "Resource lookup traverses parents, not children",
+        "rule": "Resource lookup traverses parents, not children",
+        "reasoning": "Child lookup and containsKey search the parent chain; parents never search their children.",
+        "distractors": {
+          "A": "Correct: child sees parent, not reverse.",
+          "B": "containsKey searches parents.",
+          "C": "Parent cannot see child-only name.",
+          "D": "Both keys resolve."
+        },
+        "example": "```java\nc.containsKey(\"base\"); // true for the shown child\n```",
+        "transfer": {
+          "question": "Replace p.containsKey(\"name\") with p.containsKey(\"base\").",
+          "answer": "child:P:true:true; parent owns base."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      },
+      "ru": {
+        "theory": "Поиск ресурсов идёт к родителям, не к детям",
+        "rule": "Поиск ресурсов идёт к родителям, не к детям",
+        "reasoning": "name найден локально, base — у родителя. containsKey также проверяет родительскую цепочку. Родитель не ищет ключи в дочернем bundle.\n\nПравильный ответ — A. Неверные варианты по порядку (B = `child:P:false:false`; C = `child:P:true:true`; D = `MissingResourceException`): Игнорирует родительские ключи; делает поиск двусторонним; игнорирует fallback.",
+        "distractors": {
+          "A": "Верно: ребёнок видит родителя, не наоборот.",
+          "B": "containsKey ищет в родителях.",
+          "C": "Родитель не видит name ребёнка.",
+          "D": "Оба ключа найдены."
+        },
+        "example": "```java\nc.containsKey(\"base\"); // true for the shown child\n```",
+        "transfer": {
+          "question": "Замените p.containsKey(\"name\") на p.containsKey(\"base\").",
+          "answer": "child:P:true:true: base принадлежит родителю."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      }
+    },
+    "OCP25-J08-068": {
+      "en": {
+        "theory": "MissingResourceException signals absent key",
+        "rule": "MissingResourceException signals absent key",
+        "reasoning": "getString delegates to resource lookup, which searches the current bundle and any parent chain. The requested missing key exists nowhere in this fixture, so MissingResourceException is thrown. A assumes null return; B assumes silent success; C incorrectly treats an unchecked exception as a required declaration.",
+        "distractors": {
+          "A": "Missing key does not return null.",
+          "B": "Lookup throws even if ignored.",
+          "C": "Unchecked needs no declaration.",
+          "D": "Correct: key absent."
+        },
+        "example": "```java\nb.containsKey(\"missing\"); // false for shown bundle\n```",
+        "transfer": {
+          "question": "Replace b.getString(\"missing\") with System.out.print(b.getString(\"key\")).",
+          "answer": "value; existing key resolves."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      },
+      "ru": {
+        "theory": "MissingResourceException сигнализирует отсутствующий ключ",
+        "rule": "MissingResourceException сигнализирует отсутствующий ключ",
+        "reasoning": "getString использует поиск ресурса в текущем bundle и цепочке родителей. Ключ missing нигде не существует в примере, возникает MissingResourceException. A предполагает null; B — молчаливый успех; C ошибочно требует объявления unchecked exception.",
+        "distractors": {
+          "A": "Отсутствующий ключ не возвращает null.",
+          "B": "Поиск падает даже при игнорировании.",
+          "C": "Unchecked не требует объявления.",
+          "D": "Верно: ключ отсутствует."
+        },
+        "example": "```java\nb.containsKey(\"missing\"); // false for shown bundle\n```",
+        "transfer": {
+          "question": "Замените b.getString(\"missing\") на System.out.print(b.getString(\"key\")).",
+          "answer": "value: существующий ключ найден."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      }
+    },
+    "OCP25-J08-069": {
+      "en": {
+        "theory": "getString casts, not converts",
+        "rule": "getString casts, not converts",
+        "reasoning": "getObject would retrieve the boxed Integer 7. getString instead casts the retrieved object to String, so ClassCastException occurs. B assumes automatic conversion to text; C assumes absence; D mistakes the runtime cast for a compile error.",
+        "distractors": {
+          "A": "Correct: Integer cannot cast to String.",
+          "B": "No automatic toString.",
+          "C": "Key exists.",
+          "D": "Cast occurs at runtime."
+        },
+        "example": "```java\nb.getObject(\"n\"); // Integer 7 for shown bundle\n```",
+        "transfer": {
+          "question": "Replace b.getString(\"n\") with System.out.print(b.getObject(\"n\")).",
+          "answer": "7; print(Object) renders Integer."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      },
+      "ru": {
+        "theory": "getString выполняет cast, не преобразование",
+        "rule": "getString выполняет cast, не преобразование",
+        "reasoning": "getObject получил бы boxed Integer 7. getString приводит полученный объект к String, поэтому возникает ClassCastException. B предполагает автоматическое преобразование в текст; C предполагает отсутствие; D путает runtime cast с ошибкой компиляции.",
+        "distractors": {
+          "A": "Верно: Integer нельзя привести к String.",
+          "B": "Нет автоматического toString.",
+          "C": "Ключ существует.",
+          "D": "Cast выполняется при запуске."
+        },
+        "example": "```java\nb.getObject(\"n\"); // Integer 7 for shown bundle\n```",
+        "transfer": {
+          "question": "Замените b.getString(\"n\") на System.out.print(b.getObject(\"n\")).",
+          "answer": "7: print(Object) выводит Integer."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      }
+    },
+    "OCP25-J08-070": {
+      "en": {
+        "theory": "Local values override parent values",
+        "rule": "Local values override parent values",
+        "reasoning": "The child contains child=C and has parent p with base=P. The first lookup resolves locally; the second searches the parent because base is absent locally. Concatenation yields CP. B,D true; A ignores parent lookup; C assumes immediate failure; E denies the specified inheritance of resource values.",
+        "distractors": {
+          "A": "Parent searched on local miss.",
+          "B": "Correct: C then inherited P.",
+          "C": "Local miss triggers parent search.",
+          "D": "Correct: parent supplies base.",
+          "E": "Parent values participate."
+        },
+        "example": "```java\nb.containsKey(\"base\"); // true for shown bundle\n```",
+        "transfer": {
+          "question": "Add {\"base\",\"B\"} to the child's getContents array.",
+          "answer": "CB; local base shadows parent."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      },
+      "ru": {
+        "theory": "Локальные значения перекрывают родительские",
+        "rule": "Локальные значения перекрывают родительские",
+        "reasoning": "Дочерний bundle содержит child=C и имеет родителя p с base=P. Первый поиск локальный; второй обращается к родителю, поскольку base отсутствует локально. Конкатенация даёт CP. B,D верны; A игнорирует родителя; C предполагает немедленную ошибку; E отрицает предусмотренное наследование значений.",
+        "distractors": {
+          "A": "Родитель проверяется при локальном промахе.",
+          "B": "Верно: C, затем унаследованное P.",
+          "C": "Локальный промах запускает поиск у родителя.",
+          "D": "Верно: родитель предоставляет base.",
+          "E": "Значения родителя участвуют."
+        },
+        "example": "```java\nb.containsKey(\"base\"); // true for shown bundle\n```",
+        "transfer": {
+          "question": "Добавьте {\"base\",\"B\"} в getContents дочернего bundle.",
+          "answer": "CB: локальный base перекрывает родительский."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ResourceBundle.html"
+      }
+    }
+  }
+}
