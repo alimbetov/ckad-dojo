@@ -25,3 +25,11 @@ class CertificationDashboardTests(unittest.TestCase):
         self.assertEqual(html.count('class="edge"'),18)
         self.assertNotIn('/spring/zones/',galaxy_html(report(),None))
         self.assertNotIn('/spring/exam',dashboard_html(report(),None,{"due":0,"scheduled":0,"mastered":0}))
+
+    def test_dashboard_hides_planned_catalog_section(self):
+        html=dashboard_html(report(),report(True),{"due":0,"scheduled":0,"mastered":0})
+        self.assertNotIn("<h2>Certification catalog</h2>",html)
+        self.assertNotIn("Oracle SQL / PL/SQL",html)
+        self.assertNotIn("CKAD / CKA",html)
+        self.assertIn('data-track="java"',html)
+        self.assertIn('data-track="spring"',html)
