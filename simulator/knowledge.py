@@ -89,6 +89,7 @@ EXACT_PRACTICE_MODULES={
     "J10": ("interactive-transfer-pilot.json","j10/r728-exact-transfer.json",70,48713293891),
     "J09": ("interactive-transfer-j09.json","j09/r727-exact-transfer.json",90,48713293928),
     "J05": ("interactive-transfer-j05.json","j05/r725-exact-transfer.json",100,48713293878),
+    "J06": ("interactive-transfer-j06.json","j06/r725b-exact-transfer.json",110,48713293892),
 }
 HISTORICAL_RUNTIME_SHA="16071b1d970de8091363938d73b90a46264c2872"
 J09_HEADING="What happens when this modified Java SE 25 program is compiled and run? Assume normal scheduling progress, no resource exhaustion and no external interruption. Select one."

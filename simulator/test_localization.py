@@ -52,9 +52,9 @@ class LocalizationTests(unittest.TestCase):
     def test_complete_bank_and_pairs_render_audit(self):
         items=[*self.items,*(p["variant"] for p in load_interactive_pairs(self.items).values())]
         r=audit(items,load_translations(items))
-        self.assertEqual(r["questions"],1269)
+        self.assertEqual(r["questions"],1379)
         self.assertEqual(r["canonical_questions"],1000)
-        self.assertEqual(r["options"],5187)
+        self.assertEqual(r["options"],5627)
         self.assertEqual(r["problems"],[])
         self.assertEqual(r["independent_reviewed"],0)
     def test_fallback(self):
