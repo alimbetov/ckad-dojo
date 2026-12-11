@@ -27,3 +27,6 @@ Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individua
 
 ## R1.4C–D — Boot author closure
 55 original EN/RU drafts SPR-S06-066–120. Config precedence, binding, conditional configuration, data and MVC integration, packaging and Actuator health/metrics/security. Version-specific Boot 2.5.7 documentation; these are historical exam-study examples, not production version recommendations. All earlier 325 items unchanged. Author difficulty and coverage are provisional; no semantic independence or executed examples claimed.
+
+## R1.5B–D — MVC author closure and Boot source correction
+61 original EN/RU drafts SPR-S03-020–080. Servlet dispatch, mappings and binding, validation, exception resolution, views, interceptors, converters, multipart, asynchronous MVC, CORS, HTTP semantics, RestTemplate and traditional deployment. All remain DRAFT; level labels provisional; no independent semantic or executed-example qualification. Corrected SPR-S06-102 against Boot 2.5.7 Actuator reference section 2.2: default web exposure is health only (not health and info). The previous answer snapshot remains historical; current revision changes appropriately. Remaining original 379 questions unchanged.

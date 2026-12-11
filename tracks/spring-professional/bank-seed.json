@@ -20412,13 +20412,13 @@
       "options": {
         "en": [
           "Every enabled endpoint",
-          "health and info",
+          "health only",
           "Only heapdump",
           "Only shutdown"
         ],
         "ru": [
           "Каждый enabled endpoint",
-          "health и info",
+          "Только health",
           "Только heapdump",
           "Только shutdown"
         ]
@@ -20428,22 +20428,22 @@
       ],
       "explanation": {
         "en": {
-          "rule": "Boot 2.5 has a narrow default web exposure set; endpoint enablement alone does not imply web exposure.",
-          "reasoning": "Boot 2.5 has a narrow default web exposure set; endpoint enablement alone does not imply web exposure.",
+          "rule": "In Boot 2.5.7 the default management.endpoints.web.exposure.include is health. Other endpoints such as info require explicit web exposure.",
+          "reasoning": "In Boot 2.5.7 the default management.endpoints.web.exposure.include is health. Other endpoints such as info require explicit web exposure.",
           "options": [
             "Incorrect: Most enabled endpoints are not exposed by default.",
-            "Correct: Boot 2.5 has a narrow default web exposure set; endpoint enablement alone does not imply web exposure.",
+            "Correct: In Boot 2.5.7 the default management.endpoints.web.exposure.include is health. Other endpoints such as info require explicit web exposure.",
             "Incorrect: Heapdump is not in the default set.",
             "Incorrect: Shutdown is not exposed by default."
           ],
           "transfer": "Explicitly include metrics and verify security."
         },
         "ru": {
-          "rule": "Boot 2.5 имеет узкий default web exposure set; endpoint enablement само не означает web exposure.",
-          "reasoning": "Boot 2.5 имеет узкий default web exposure set; endpoint enablement само не означает web exposure.",
+          "rule": "В Boot 2.5.7 значение management.endpoints.web.exposure.include по умолчанию — health. Другие endpoints, например info, требуют явного HTTP exposure.",
+          "reasoning": "В Boot 2.5.7 значение management.endpoints.web.exposure.include по умолчанию — health. Другие endpoints, например info, требуют явного HTTP exposure.",
           "options": [
             "Неверно: Большинство enabled endpoints не exposed по умолчанию.",
-            "Верно: Boot 2.5 имеет узкий default web exposure set; endpoint enablement само не означает web exposure.",
+            "Верно: В Boot 2.5.7 значение management.endpoints.web.exposure.include по умолчанию — health. Другие endpoints, например info, требуют явного HTTP exposure.",
             "Неверно: Heapdump не входит в default set.",
             "Неверно: Shutdown не exposed по умолчанию."
           ],
@@ -21442,6 +21442,3361 @@
       },
       "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
       "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-020",
+      "module": "S03",
+      "topic": "DispatcherServlet front controller",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which servlet coordinates the normal Spring MVC request dispatch?",
+        "ru": "Какой servlet координирует обычную обработку Spring MVC request?"
+      },
+      "options": {
+        "en": [
+          "ContextLoaderListener",
+          "JdbcTemplate",
+          "ViewResolver",
+          "DispatcherServlet"
+        ],
+        "ru": [
+          "ContextLoaderListener",
+          "JdbcTemplate",
+          "ViewResolver",
+          "DispatcherServlet"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DispatcherServlet orchestrates handler selection, invocation and response handling.",
+          "reasoning": "DispatcherServlet orchestrates handler selection, invocation and response handling.",
+          "options": [
+            "Incorrect: This initializes a root context, not each request.",
+            "Incorrect: JDBC utility handles SQL.",
+            "Incorrect: ViewResolver resolves views, not overall dispatch.",
+            "Correct: DispatcherServlet orchestrates handler selection, invocation and response handling."
+          ],
+          "transfer": "Trace a REST response without a view."
+        },
+        "ru": {
+          "rule": "DispatcherServlet координирует выбор handler, вызов и обработку response.",
+          "reasoning": "DispatcherServlet координирует выбор handler, вызов и обработку response.",
+          "options": [
+            "Неверно: Это инициализация root context, не обработка каждого request.",
+            "Неверно: JDBC utility работает с SQL.",
+            "Неверно: ViewResolver разрешает views, не весь dispatch.",
+            "Верно: DispatcherServlet координирует выбор handler, вызов и обработку response."
+          ],
+          "transfer": "Проследите REST response без view."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-021",
+      "module": "S03",
+      "topic": "HTTP method mismatch",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Only @GetMapping(\"/orders\") exists. An otherwise valid POST /orders arrives without matching alternatives or security rejection. Which status normally results?",
+        "ru": "Есть только @GetMapping(\"/orders\"). Поступает корректный POST /orders без альтернативных mappings и security rejection. Какой status обычно получается?"
+      },
+      "options": {
+        "en": [
+          "405 Method Not Allowed",
+          "404 Not Found necessarily",
+          "415 Unsupported Media Type",
+          "200 OK"
+        ],
+        "ru": [
+          "405 Method Not Allowed",
+          "Обязательно 404 Not Found",
+          "415 Unsupported Media Type",
+          "200 OK"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A recognized route with unsupported method can produce 405; route absence differs.",
+          "reasoning": "A recognized route with unsupported method can produce 405; route absence differs.",
+          "options": [
+            "Correct: A recognized route with unsupported method can produce 405; route absence differs.",
+            "Incorrect: The path itself is known.",
+            "Incorrect: Content-Type is not the stated mismatch.",
+            "Incorrect: The method is unsupported."
+          ],
+          "transfer": "Inspect the Allow response header."
+        },
+        "ru": {
+          "rule": "Известный route с неподдерживаемым method может дать 405; отсутствие route — другой случай.",
+          "reasoning": "Известный route с неподдерживаемым method может дать 405; отсутствие route — другой случай.",
+          "options": [
+            "Верно: Известный route с неподдерживаемым method может дать 405; отсутствие route — другой случай.",
+            "Неверно: Path известен.",
+            "Неверно: Content-Type не указанный конфликт.",
+            "Неверно: Method не поддерживается."
+          ],
+          "transfer": "Проверьте Allow response header."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-022",
+      "module": "S03",
+      "topic": "Combined request mapping",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A controller has @RequestMapping(\"/api\") and a method @GetMapping(\"/orders/{id}\"). What is the combined path?",
+        "ru": "Controller имеет @RequestMapping(\"/api\") и метод @GetMapping(\"/orders/{id}\"). Каков объединённый path?"
+      },
+      "options": {
+        "en": [
+          "/orders/{id} only",
+          "/api/orders/{id}",
+          "/api only",
+          "/orders/api/{id}"
+        ],
+        "ru": [
+          "Только /orders/{id}",
+          "/api/orders/{id}",
+          "Только /api",
+          "/orders/api/{id}"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Type and method mappings combine to form the request mapping.",
+          "reasoning": "Type and method mappings combine to form the request mapping.",
+          "options": [
+            "Incorrect: Type-level prefix applies.",
+            "Correct: Type and method mappings combine to form the request mapping.",
+            "Incorrect: Method-level path contributes.",
+            "Incorrect: The type prefix precedes the method path."
+          ],
+          "transfer": "Add a class-level produces constraint."
+        },
+        "ru": {
+          "rule": "Type и method mappings объединяются в request mapping.",
+          "reasoning": "Type и method mappings объединяются в request mapping.",
+          "options": [
+            "Неверно: Type-level prefix применяется.",
+            "Верно: Type и method mappings объединяются в request mapping.",
+            "Неверно: Method-level path добавляется.",
+            "Неверно: Type prefix предшествует method path."
+          ],
+          "transfer": "Добавьте class-level produces constraint."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-023",
+      "module": "S03",
+      "topic": "Mapping parameter condition",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two GET /orders handlers differ only by params=\"summary\" and params=\"!summary\". Request has ?summary=true. Which matches?",
+        "ru": "Два GET /orders handlers отличаются params=\"summary\" и params=\"!summary\". Request имеет ?summary=true. Какой совпадает?"
+      },
+      "options": {
+        "en": [
+          "params=\"!summary\"",
+          "Both necessarily",
+          "params=\"summary\"",
+          "Neither"
+        ],
+        "ru": [
+          "params=\"!summary\"",
+          "Обязательно оба",
+          "params=\"summary\"",
+          "Ни один"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A positive parameter condition tests presence; the negated condition tests absence.",
+          "reasoning": "A positive parameter condition tests presence; the negated condition tests absence.",
+          "options": [
+            "Incorrect: Negation fails because summary exists.",
+            "Incorrect: The conditions are mutually exclusive.",
+            "Correct: A positive parameter condition tests presence; the negated condition tests absence.",
+            "Incorrect: The positive condition matches."
+          ],
+          "transfer": "Omit the parameter."
+        },
+        "ru": {
+          "rule": "Положительное parameter condition проверяет наличие; отрицательное — отсутствие.",
+          "reasoning": "Положительное parameter condition проверяет наличие; отрицательное — отсутствие.",
+          "options": [
+            "Неверно: Отрицание не выполняется, summary присутствует.",
+            "Неверно: Conditions взаимоисключающие.",
+            "Верно: Положительное parameter condition проверяет наличие; отрицательное — отсутствие.",
+            "Неверно: Положительное condition совпадает."
+          ],
+          "transfer": "Уберите parameter."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-024",
+      "module": "S03",
+      "topic": "Mapping header condition",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A mapping uses headers=\"X-Mode=fast\". What additional request constraint must match?",
+        "ru": "Mapping использует headers=\"X-Mode=fast\". Какое дополнительное request constraint должно совпасть?"
+      },
+      "options": {
+        "en": [
+          "Query parameter X-Mode equals fast",
+          "Body must be fast",
+          "Path must end with fast",
+          "Header X-Mode equals fast"
+        ],
+        "ru": [
+          "Query parameter X-Mode равен fast",
+          "Body должно быть fast",
+          "Path должен заканчиваться fast",
+          "Header X-Mode равен fast"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Mapping header conditions constrain HTTP headers, not body or query values.",
+          "reasoning": "Mapping header conditions constrain HTTP headers, not body or query values.",
+          "options": [
+            "Incorrect: Query parameters use params conditions.",
+            "Incorrect: Body parsing is separate.",
+            "Incorrect: Path conditions are separate.",
+            "Correct: Mapping header conditions constrain HTTP headers, not body or query values."
+          ],
+          "transfer": "Send X-Mode=slow and predict the match."
+        },
+        "ru": {
+          "rule": "Mapping header conditions ограничивают HTTP headers, не body или query values.",
+          "reasoning": "Mapping header conditions ограничивают HTTP headers, не body или query values.",
+          "options": [
+            "Неверно: Query parameters используют params conditions.",
+            "Неверно: Body parsing отдельно.",
+            "Неверно: Path conditions отдельно.",
+            "Верно: Mapping header conditions ограничивают HTTP headers, не body или query values."
+          ],
+          "transfer": "Отправьте X-Mode=slow и предскажите совпадение."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-025",
+      "module": "S03",
+      "topic": "Path specificity",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "GET /orders/new and GET /orders/{id} are mapped with otherwise equal conditions. Which matches /orders/new preferentially?",
+        "ru": "GET /orders/new и GET /orders/{id} отображены с одинаковыми остальными conditions. Какой предпочтительно совпадает с /orders/new?"
+      },
+      "options": {
+        "en": [
+          "Literal /orders/new",
+          "Template always wins",
+          "Both execute sequentially",
+          "Most recently declared always wins"
+        ],
+        "ru": [
+          "Literal /orders/new",
+          "Template всегда побеждает",
+          "Оба выполняются последовательно",
+          "Последний объявленный всегда побеждает"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MVC selects the more specific matching path when comparing these patterns.",
+          "reasoning": "MVC selects the more specific matching path when comparing these patterns.",
+          "options": [
+            "Correct: MVC selects the more specific matching path when comparing these patterns.",
+            "Incorrect: A literal is more specific here.",
+            "Incorrect: One best handler is selected.",
+            "Incorrect: Declaration order is not this specificity rule."
+          ],
+          "transfer": "Request /orders/42 instead."
+        },
+        "ru": {
+          "rule": "MVC выбирает более конкретный совпавший path при сравнении этих patterns.",
+          "reasoning": "MVC выбирает более конкретный совпавший path при сравнении этих patterns.",
+          "options": [
+            "Верно: MVC выбирает более конкретный совпавший path при сравнении этих patterns.",
+            "Неверно: Literal здесь конкретнее.",
+            "Неверно: Выбирается один лучший handler.",
+            "Неверно: Declaration order не это правило specificity."
+          ],
+          "transfer": "Запросите /orders/42."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-026",
+      "module": "S03",
+      "topic": "Path variable type conversion",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "@GetMapping(\"/orders/{id}\") accepts @PathVariable long id. Request uses /orders/abc. No custom handlers. What is expected?",
+        "ru": "@GetMapping(\"/orders/{id}\") принимает @PathVariable long id. Request использует /orders/abc. Custom handlers нет. Что ожидается?"
+      },
+      "options": {
+        "en": [
+          "id becomes zero",
+          "400 from type conversion failure",
+          "id becomes null in primitive",
+          "Successful handler invocation necessarily"
+        ],
+        "ru": [
+          "id становится zero",
+          "400 из-за type conversion failure",
+          "id становится null в primitive",
+          "Обязательно успешный handler invocation"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MVC converts path text to the declared type before invoking the handler.",
+          "reasoning": "MVC converts path text to the declared type before invoking the handler.",
+          "options": [
+            "Incorrect: Invalid conversion is not a numeric default.",
+            "Correct: MVC converts path text to the declared type before invoking the handler.",
+            "Incorrect: A primitive cannot be null.",
+            "Incorrect: Conversion fails before normal invocation."
+          ],
+          "transfer": "Change id to String."
+        },
+        "ru": {
+          "rule": "MVC преобразует path text в объявленный type до вызова handler.",
+          "reasoning": "MVC преобразует path text в объявленный type до вызова handler.",
+          "options": [
+            "Неверно: Неверное преобразование не numeric default.",
+            "Верно: MVC преобразует path text в объявленный type до вызова handler.",
+            "Неверно: Primitive не может быть null.",
+            "Неверно: Conversion завершается ошибкой до normal invocation."
+          ],
+          "transfer": "Измените id на String."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-027",
+      "module": "S03",
+      "topic": "Required request parameter",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "@RequestParam(\"page\") int page has no default. Query omits page. What normally happens?",
+        "ru": "@RequestParam(\"page\") int page без default. Query не содержит page. Что обычно происходит?"
+      },
+      "options": {
+        "en": [
+          "page=-1 automatically",
+          "200 with null primitive",
+          "400 missing required parameter",
+          "404 because path is absent"
+        ],
+        "ru": [
+          "page=-1 автоматически",
+          "200 с null primitive",
+          "400 отсутствует required parameter",
+          "404 потому что path отсутствует"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RequestParam is required by default without a default value; missing parameters fail argument resolution.",
+          "reasoning": "RequestParam is required by default without a default value; missing parameters fail argument resolution.",
+          "options": [
+            "Incorrect: No -1 default is declared.",
+            "Incorrect: Primitive cannot hold null.",
+            "Correct: RequestParam is required by default without a default value; missing parameters fail argument resolution.",
+            "Incorrect: Route may match despite missing argument."
+          ],
+          "transfer": "Use Optional or a default value."
+        },
+        "ru": {
+          "rule": "RequestParam по умолчанию required без default value; отсутствие вызывает ошибку argument resolution.",
+          "reasoning": "RequestParam по умолчанию required без default value; отсутствие вызывает ошибку argument resolution.",
+          "options": [
+            "Неверно: Default -1 не объявлен.",
+            "Неверно: Primitive не хранит null.",
+            "Верно: RequestParam по умолчанию required без default value; отсутствие вызывает ошибку argument resolution.",
+            "Неверно: Route может совпасть несмотря на отсутствие argument."
+          ],
+          "transfer": "Используйте Optional или default value."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-028",
+      "module": "S03",
+      "topic": "Repeated query values",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "GET /orders?tag=a&tag=b reaches @RequestParam(\"tag\") List<String> tags. What is bound normally?",
+        "ru": "GET /orders?tag=a&tag=b поступает в @RequestParam(\"tag\") List<String> tags. Что обычно связывается?"
+      },
+      "options": {
+        "en": [
+          "Only b necessarily",
+          "No values",
+          "One database record",
+          "Both a and b"
+        ],
+        "ru": [
+          "Обязательно только b",
+          "Нет values",
+          "Одна database record",
+          "a и b"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Collection-valued request parameters support repeated parameter values.",
+          "reasoning": "Collection-valued request parameters support repeated parameter values.",
+          "options": [
+            "Incorrect: A list can hold multiple values.",
+            "Incorrect: Both parameters are present.",
+            "Incorrect: Binding is not a database lookup.",
+            "Correct: Collection-valued request parameters support repeated parameter values."
+          ],
+          "transfer": "Try a single tag value."
+        },
+        "ru": {
+          "rule": "Collection-valued request parameters поддерживают повторяющиеся values.",
+          "reasoning": "Collection-valued request parameters поддерживают повторяющиеся values.",
+          "options": [
+            "Неверно: List может хранить несколько values.",
+            "Неверно: Оба parameters присутствуют.",
+            "Неверно: Binding не database lookup.",
+            "Верно: Collection-valued request parameters поддерживают повторяющиеся values."
+          ],
+          "transfer": "Попробуйте один tag value."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-029",
+      "module": "S03",
+      "topic": "Request header argument",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which annotation binds the HTTP header X-Request-Id to a handler parameter?",
+        "ru": "Какая аннотация связывает HTTP header X-Request-Id с параметром handler?"
+      },
+      "options": {
+        "en": [
+          "@RequestHeader(\"X-Request-Id\")",
+          "@PathVariable(\"X-Request-Id\")",
+          "@RequestBody",
+          "@ModelAttribute only"
+        ],
+        "ru": [
+          "@RequestHeader(\"X-Request-Id\")",
+          "@PathVariable(\"X-Request-Id\")",
+          "@RequestBody",
+          "Только @ModelAttribute"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RequestHeader resolves HTTP header values into handler arguments.",
+          "reasoning": "RequestHeader resolves HTTP header values into handler arguments.",
+          "options": [
+            "Correct: RequestHeader resolves HTTP header values into handler arguments.",
+            "Incorrect: PathVariable extracts URI variables.",
+            "Incorrect: RequestBody reads body content.",
+            "Incorrect: ModelAttribute uses model binding."
+          ],
+          "transfer": "Specify required=false for an optional header."
+        },
+        "ru": {
+          "rule": "RequestHeader разрешает HTTP header values в handler arguments.",
+          "reasoning": "RequestHeader разрешает HTTP header values в handler arguments.",
+          "options": [
+            "Верно: RequestHeader разрешает HTTP header values в handler arguments.",
+            "Неверно: PathVariable извлекает URI variables.",
+            "Неверно: RequestBody читает body content.",
+            "Неверно: ModelAttribute использует model binding."
+          ],
+          "transfer": "Задайте required=false для optional header."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-030",
+      "module": "S03",
+      "topic": "Cookie argument binding",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which annotation binds a cookie named locale to a handler argument?",
+        "ru": "Какая аннотация связывает cookie с именем locale с handler argument?"
+      },
+      "options": {
+        "en": [
+          "@RequestParam(\"locale\") necessarily",
+          "@CookieValue(\"locale\")",
+          "@PathVariable(\"locale\")",
+          "@ResponseBody"
+        ],
+        "ru": [
+          "Обязательно @RequestParam(\"locale\")",
+          "@CookieValue(\"locale\")",
+          "@PathVariable(\"locale\")",
+          "@ResponseBody"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CookieValue resolves a named request cookie and may convert its value.",
+          "reasoning": "CookieValue resolves a named request cookie and may convert its value.",
+          "options": [
+            "Incorrect: Query parameters are not cookies.",
+            "Correct: CookieValue resolves a named request cookie and may convert its value.",
+            "Incorrect: URI variables are not cookies.",
+            "Incorrect: ResponseBody is output handling."
+          ],
+          "transfer": "Consider an absent required cookie."
+        },
+        "ru": {
+          "rule": "CookieValue разрешает named request cookie и может преобразовать value.",
+          "reasoning": "CookieValue разрешает named request cookie и может преобразовать value.",
+          "options": [
+            "Неверно: Query parameters не cookies.",
+            "Верно: CookieValue разрешает named request cookie и может преобразовать value.",
+            "Неверно: URI variables не cookies.",
+            "Неверно: ResponseBody — output handling."
+          ],
+          "transfer": "Рассмотрите отсутствующую required cookie."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-031",
+      "module": "S03",
+      "topic": "Request attribute argument",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A trusted filter sets request attribute tenantId. Which annotation accesses it in a controller?",
+        "ru": "Доверенный filter задаёт request attribute tenantId. Какая аннотация получает его в controller?"
+      },
+      "options": {
+        "en": [
+          "@RequestParam(\"tenantId\")",
+          "@SessionAttribute(\"tenantId\") necessarily",
+          "@RequestAttribute(\"tenantId\")",
+          "@PathVariable(\"tenantId\")"
+        ],
+        "ru": [
+          "@RequestParam(\"tenantId\")",
+          "Обязательно @SessionAttribute(\"tenantId\")",
+          "@RequestAttribute(\"tenantId\")",
+          "@PathVariable(\"tenantId\")"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RequestAttribute accesses an attribute stored in the servlet request, not arbitrary user input parameters.",
+          "reasoning": "RequestAttribute accesses an attribute stored in the servlet request, not arbitrary user input parameters.",
+          "options": [
+            "Incorrect: Query parameter binding is different.",
+            "Incorrect: Session scope is different.",
+            "Correct: RequestAttribute accesses an attribute stored in the servlet request, not arbitrary user input parameters.",
+            "Incorrect: Path value is separate."
+          ],
+          "transfer": "Compare @SessionAttribute for session state."
+        },
+        "ru": {
+          "rule": "RequestAttribute получает attribute servlet request, не произвольные user input parameters.",
+          "reasoning": "RequestAttribute получает attribute servlet request, не произвольные user input parameters.",
+          "options": [
+            "Неверно: Query parameter binding отличается.",
+            "Неверно: Session scope отличается.",
+            "Верно: RequestAttribute получает attribute servlet request, не произвольные user input parameters.",
+            "Неверно: Path value отдельно."
+          ],
+          "transfer": "Сравните @SessionAttribute для session state."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-032",
+      "module": "S03",
+      "topic": "Session attributes lifecycle",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A form controller uses @SessionAttributes(\"draft\"). Which argument allows its conversation attributes to be cleared on successful completion?",
+        "ru": "Form controller использует @SessionAttributes(\"draft\"). Какой argument позволяет очистить conversation attributes при успешном завершении?"
+      },
+      "options": {
+        "en": [
+          "BindingResult.clear()",
+          "ResponseEntity.noContent() alone",
+          "EntityManager.clear()",
+          "SessionStatus and setComplete()"
+        ],
+        "ru": [
+          "BindingResult.clear()",
+          "Только ResponseEntity.noContent()",
+          "EntityManager.clear()",
+          "SessionStatus и setComplete()"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SessionStatus.setComplete marks the controller-managed session conversation complete.",
+          "reasoning": "SessionStatus.setComplete marks the controller-managed session conversation complete.",
+          "options": [
+            "Incorrect: BindingResult handles binding errors.",
+            "Incorrect: HTTP status alone does not finish the conversation.",
+            "Incorrect: Persistence context clearing is unrelated.",
+            "Correct: SessionStatus.setComplete marks the controller-managed session conversation complete."
+          ],
+          "transfer": "Distinguish this from invalidating the whole HTTP session."
+        },
+        "ru": {
+          "rule": "SessionStatus.setComplete помечает controller-managed session conversation завершённой.",
+          "reasoning": "SessionStatus.setComplete помечает controller-managed session conversation завершённой.",
+          "options": [
+            "Неверно: BindingResult обрабатывает binding errors.",
+            "Неверно: HTTP status сам не завершает conversation.",
+            "Неверно: Очистка persistence context не связана.",
+            "Верно: SessionStatus.setComplete помечает controller-managed session conversation завершённой."
+          ],
+          "transfer": "Отличите это от invalidation всей HTTP session."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-033",
+      "module": "S03",
+      "topic": "Model attribute initialization",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A controller method annotated @ModelAttribute(\"countries\") supplies a list used by form views. When is it typically invoked?",
+        "ru": "Controller method с @ModelAttribute(\"countries\") предоставляет list для form views. Когда он обычно вызывается?"
+      },
+      "options": {
+        "en": [
+          "Before handler invocation to populate the model",
+          "Only after view rendering",
+          "Only on application shutdown",
+          "Only during JPA flush"
+        ],
+        "ru": [
+          "До handler invocation для заполнения model",
+          "Только после view rendering",
+          "Только при shutdown",
+          "Только при JPA flush"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ModelAttribute methods can initialize model data before mapped handler methods execute.",
+          "reasoning": "ModelAttribute methods can initialize model data before mapped handler methods execute.",
+          "options": [
+            "Correct: ModelAttribute methods can initialize model data before mapped handler methods execute.",
+            "Incorrect: The view needs the data earlier.",
+            "Incorrect: This is request handling, not shutdown.",
+            "Incorrect: No database flush is implied."
+          ],
+          "transfer": "Place shared model initialization in ControllerAdvice."
+        },
+        "ru": {
+          "rule": "ModelAttribute methods могут инициализировать model data до mapped handler methods.",
+          "reasoning": "ModelAttribute methods могут инициализировать model data до mapped handler methods.",
+          "options": [
+            "Верно: ModelAttribute methods могут инициализировать model data до mapped handler methods.",
+            "Неверно: View требует данные раньше.",
+            "Неверно: Это request handling, не shutdown.",
+            "Неверно: Database flush не подразумевается."
+          ],
+          "transfer": "Разместите shared model initialization в ControllerAdvice."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-034",
+      "module": "S03",
+      "topic": "Form binding boundary",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An entity contains an administrative flag that users must never set through form binding. Which approach limits unintended mass assignment?",
+        "ru": "Entity содержит administrative flag, который users не должны задавать через form binding. Какой подход ограничивает mass assignment?"
+      },
+      "options": {
+        "en": [
+          "Bind every writable property of the entity",
+          "Use an explicit input DTO or binder allowlist",
+          "Trust hidden form fields",
+          "Disable all authentication"
+        ],
+        "ru": [
+          "Связать каждое writable property entity",
+          "Использовать явный input DTO или binder allowlist",
+          "Доверять hidden form fields",
+          "Отключить всю authentication"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Restrict binding to intended input fields; client-supplied values do not define privileges.",
+          "reasoning": "Restrict binding to intended input fields; client-supplied values do not define privileges.",
+          "options": [
+            "Incorrect: Broad binding risks unintended writes.",
+            "Correct: Restrict binding to intended input fields; client-supplied values do not define privileges.",
+            "Incorrect: Hidden fields can be modified by clients.",
+            "Incorrect: Authentication is not a binding solution."
+          ],
+          "transfer": "Design a DTO containing only allowed profile fields."
+        },
+        "ru": {
+          "rule": "Ограничивайте binding предназначенными input fields; client-supplied values не определяют privileges.",
+          "reasoning": "Ограничивайте binding предназначенными input fields; client-supplied values не определяют privileges.",
+          "options": [
+            "Неверно: Широкий binding создаёт риск unintended writes.",
+            "Верно: Ограничивайте binding предназначенными input fields; client-supplied values не определяют privileges.",
+            "Неверно: Hidden fields могут изменяться clients.",
+            "Неверно: Authentication не решение binding."
+          ],
+          "transfer": "Спроектируйте DTO только с разрешёнными profile fields."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-035",
+      "module": "S03",
+      "topic": "Binder allowed fields",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which WebDataBinder method defines an allowlist of fields eligible for binding?",
+        "ru": "Какой WebDataBinder method задаёт allowlist полей, разрешённых для binding?"
+      },
+      "options": {
+        "en": [
+          "setRequiredType",
+          "setViewName",
+          "setAllowedFields",
+          "setRollbackOnly"
+        ],
+        "ru": [
+          "setRequiredType",
+          "setViewName",
+          "setAllowedFields",
+          "setRollbackOnly"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Allowed fields restrict data binding to specified property paths.",
+          "reasoning": "Allowed fields restrict data binding to specified property paths.",
+          "options": [
+            "Incorrect: This is not the binder allowlist API.",
+            "Incorrect: View naming is separate.",
+            "Correct: Allowed fields restrict data binding to specified property paths.",
+            "Incorrect: Rollback is transaction control."
+          ],
+          "transfer": "Apply the allowlist in InitBinder."
+        },
+        "ru": {
+          "rule": "Allowed fields ограничивают data binding заданными property paths.",
+          "reasoning": "Allowed fields ограничивают data binding заданными property paths.",
+          "options": [
+            "Неверно: Это не API allowlist binder.",
+            "Неверно: View naming отдельно.",
+            "Верно: Allowed fields ограничивают data binding заданными property paths.",
+            "Неверно: Rollback — transaction control."
+          ],
+          "transfer": "Примените allowlist в InitBinder."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-036",
+      "module": "S03",
+      "topic": "Local binder customization",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A controller requires a special date editor for its form data. Which annotation customizes its WebDataBinder?",
+        "ru": "Controller требует special date editor для form data. Какая аннотация настраивает WebDataBinder?"
+      },
+      "options": {
+        "en": [
+          "@ResponseStatus",
+          "@RequestMapping alone",
+          "@EnableCaching",
+          "@InitBinder"
+        ],
+        "ru": [
+          "@ResponseStatus",
+          "Только @RequestMapping",
+          "@EnableCaching",
+          "@InitBinder"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "InitBinder methods customize binder behavior for applicable controller arguments.",
+          "reasoning": "InitBinder methods customize binder behavior for applicable controller arguments.",
+          "options": [
+            "Incorrect: ResponseStatus sets HTTP status.",
+            "Incorrect: RequestMapping chooses handler mappings.",
+            "Incorrect: Caching does not configure binding.",
+            "Correct: InitBinder methods customize binder behavior for applicable controller arguments."
+          ],
+          "transfer": "Compare global formatter registration."
+        },
+        "ru": {
+          "rule": "InitBinder methods настраивают binder behavior для применимых controller arguments.",
+          "reasoning": "InitBinder methods настраивают binder behavior для применимых controller arguments.",
+          "options": [
+            "Неверно: ResponseStatus задаёт HTTP status.",
+            "Неверно: RequestMapping выбирает handler mappings.",
+            "Неверно: Caching не настраивает binding.",
+            "Верно: InitBinder methods настраивают binder behavior для применимых controller arguments."
+          ],
+          "transfer": "Сравните global formatter registration."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-037",
+      "module": "S03",
+      "topic": "Formatter registration",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Spring MVC application needs a custom Converter<String,Money> for argument conversion. Which WebMvcConfigurer hook registers it?",
+        "ru": "Spring MVC application требует custom Converter<String,Money> для argument conversion. Какой WebMvcConfigurer hook регистрирует его?"
+      },
+      "options": {
+        "en": [
+          "addFormatters(FormatterRegistry)",
+          "addInterceptors only",
+          "configureViewResolvers only",
+          "addResourceHandlers only"
+        ],
+        "ru": [
+          "addFormatters(FormatterRegistry)",
+          "Только addInterceptors",
+          "Только configureViewResolvers",
+          "Только addResourceHandlers"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "addFormatters contributes converters and formatters to MVC conversion services.",
+          "reasoning": "addFormatters contributes converters and formatters to MVC conversion services.",
+          "options": [
+            "Correct: addFormatters contributes converters and formatters to MVC conversion services.",
+            "Incorrect: Interceptors wrap handler processing.",
+            "Incorrect: View resolvers resolve views.",
+            "Incorrect: Resource handlers serve resources."
+          ],
+          "transfer": "Compare a custom JSON deserializer."
+        },
+        "ru": {
+          "rule": "addFormatters добавляет converters и formatters в MVC conversion services.",
+          "reasoning": "addFormatters добавляет converters и formatters в MVC conversion services.",
+          "options": [
+            "Верно: addFormatters добавляет converters и formatters в MVC conversion services.",
+            "Неверно: Interceptors оборачивают handler processing.",
+            "Неверно: View resolvers разрешают views.",
+            "Неверно: Resource handlers отдают resources."
+          ],
+          "transfer": "Сравните custom JSON deserializer."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-038",
+      "module": "S03",
+      "topic": "Malformed JSON handling",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "POST has application/json but syntactically malformed JSON for @RequestBody. Default exception resolution applies. Which status?",
+        "ru": "POST имеет application/json, но синтаксически неверный JSON для @RequestBody. Применяется default exception resolution. Какой status?"
+      },
+      "options": {
+        "en": [
+          "415 necessarily",
+          "400 Bad Request",
+          "201 Created",
+          "404 Not Found"
+        ],
+        "ru": [
+          "Обязательно 415",
+          "400 Bad Request",
+          "201 Created",
+          "404 Not Found"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A message converter cannot read malformed input; default MVC resolution maps unreadable request bodies to 400.",
+          "reasoning": "A message converter cannot read malformed input; default MVC resolution maps unreadable request bodies to 400.",
+          "options": [
+            "Incorrect: The media type can still be supported.",
+            "Correct: A message converter cannot read malformed input; default MVC resolution maps unreadable request bodies to 400.",
+            "Incorrect: The payload is invalid.",
+            "Incorrect: A handler mapping can exist."
+          ],
+          "transfer": "Compare invalid JSON with unsupported media type."
+        },
+        "ru": {
+          "rule": "Message converter не читает неверный input; default MVC resolution отображает unreadable request bodies в 400.",
+          "reasoning": "Message converter не читает неверный input; default MVC resolution отображает unreadable request bodies в 400.",
+          "options": [
+            "Неверно: Media type всё ещё может поддерживаться.",
+            "Верно: Message converter не читает неверный input; default MVC resolution отображает unreadable request bodies в 400.",
+            "Неверно: Payload неверен.",
+            "Неверно: Handler mapping может существовать."
+          ],
+          "transfer": "Сравните неверный JSON с unsupported media type."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-039",
+      "module": "S03",
+      "topic": "Request body optionality",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A handler has @RequestBody(required=false) OrderDto dto. No body is supplied. Which value may be passed?",
+        "ru": "Handler имеет @RequestBody(required=false) OrderDto dto. Body не передано. Какое value может передаваться?"
+      },
+      "options": {
+        "en": [
+          "New DTO with default fields guaranteed",
+          "Always 400 for missing body",
+          "null",
+          "The entire request URI"
+        ],
+        "ru": [
+          "Гарантированно новый DTO с default fields",
+          "Всегда 400 для missing body",
+          "null",
+          "Весь request URI"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A nonrequired body permits absence; code must handle null for a reference parameter.",
+          "reasoning": "A nonrequired body permits absence; code must handle null for a reference parameter.",
+          "options": [
+            "Incorrect: No automatic DTO creation is promised.",
+            "Incorrect: required=false permits absence.",
+            "Correct: A nonrequired body permits absence; code must handle null for a reference parameter.",
+            "Incorrect: Body is not the URI."
+          ],
+          "transfer": "Change required to true."
+        },
+        "ru": {
+          "rule": "Необязательное body допускает отсутствие; code должен обрабатывать null для reference parameter.",
+          "reasoning": "Необязательное body допускает отсутствие; code должен обрабатывать null для reference parameter.",
+          "options": [
+            "Неверно: Автоматическое DTO creation не обещано.",
+            "Неверно: required=false допускает отсутствие.",
+            "Верно: Необязательное body допускает отсутствие; code должен обрабатывать null для reference parameter.",
+            "Неверно: Body не URI."
+          ],
+          "transfer": "Измените required на true."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-040",
+      "module": "S03",
+      "topic": "ResponseEntity headers",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A REST handler must return HTTP 202, a Location header, and no body. Which return value represents all three?",
+        "ru": "REST handler должен вернуть HTTP 202, Location header и без body. Какой return value представляет всё?"
+      },
+      "options": {
+        "en": [
+          "A String view name only",
+          "A void JPA repository result",
+          "@RequestBody annotation",
+          "ResponseEntity.accepted().location(uri).build()"
+        ],
+        "ru": [
+          "Только String view name",
+          "Void JPA repository result",
+          "Аннотация @RequestBody",
+          "ResponseEntity.accepted().location(uri).build()"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ResponseEntity controls HTTP status, headers and optional body explicitly.",
+          "reasoning": "ResponseEntity controls HTTP status, headers and optional body explicitly.",
+          "options": [
+            "Incorrect: A view name alone does not encode these headers.",
+            "Incorrect: Repository result is not an HTTP response contract.",
+            "Incorrect: RequestBody handles input.",
+            "Correct: ResponseEntity controls HTTP status, headers and optional body explicitly."
+          ],
+          "transfer": "Return 201 instead for a completed creation."
+        },
+        "ru": {
+          "rule": "ResponseEntity явно управляет HTTP status, headers и optional body.",
+          "reasoning": "ResponseEntity явно управляет HTTP status, headers и optional body.",
+          "options": [
+            "Неверно: View name сам не кодирует эти headers.",
+            "Неверно: Repository result не HTTP response contract.",
+            "Неверно: RequestBody обрабатывает input.",
+            "Верно: ResponseEntity явно управляет HTTP status, headers и optional body."
+          ],
+          "transfer": "Верните 201 вместо этого для завершённого создания."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-041",
+      "module": "S03",
+      "topic": "ResponseStatus method",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A handler returns a DTO and declares @ResponseStatus(HttpStatus.CREATED), without other status overrides. Which successful status?",
+        "ru": "Handler возвращает DTO и объявляет @ResponseStatus(HttpStatus.CREATED) без других status overrides. Какой successful status?"
+      },
+      "options": {
+        "en": [
+          "201",
+          "200 always",
+          "202",
+          "204"
+        ],
+        "ru": [
+          "201",
+          "Всегда 200",
+          "202",
+          "204"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ResponseStatus can specify the HTTP status for a handler result.",
+          "reasoning": "ResponseStatus can specify the HTTP status for a handler result.",
+          "options": [
+            "Correct: ResponseStatus can specify the HTTP status for a handler result.",
+            "Incorrect: The annotation overrides the ordinary success default.",
+            "Incorrect: ACCEPTED would be a different status.",
+            "Incorrect: NO_CONTENT is a different status."
+          ],
+          "transfer": "Compare explicit ResponseEntity creation."
+        },
+        "ru": {
+          "rule": "ResponseStatus может задавать HTTP status handler result.",
+          "reasoning": "ResponseStatus может задавать HTTP status handler result.",
+          "options": [
+            "Верно: ResponseStatus может задавать HTTP status handler result.",
+            "Неверно: Аннотация переопределяет обычный success default.",
+            "Неверно: ACCEPTED — другой status.",
+            "Неверно: NO_CONTENT — другой status."
+          ],
+          "transfer": "Сравните явное создание ResponseEntity."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-042",
+      "module": "S03",
+      "topic": "RestControllerAdvice output",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An exception handler in RestControllerAdvice returns ErrorDto. How is it normally handled?",
+        "ru": "Exception handler в RestControllerAdvice возвращает ErrorDto. Как он обычно обрабатывается?"
+      },
+      "options": {
+        "en": [
+          "Interpreted as a view name necessarily",
+          "Converted to a response body",
+          "Persisted automatically",
+          "Used as a request mapping path"
+        ],
+        "ru": [
+          "Обязательно интерпретируется как view name",
+          "Преобразуется в response body",
+          "Автоматически сохраняется",
+          "Используется как request mapping path"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RestControllerAdvice combines ControllerAdvice and ResponseBody semantics.",
+          "reasoning": "RestControllerAdvice combines ControllerAdvice and ResponseBody semantics.",
+          "options": [
+            "Incorrect: Body conversion replaces default view semantics here.",
+            "Correct: RestControllerAdvice combines ControllerAdvice and ResponseBody semantics.",
+            "Incorrect: Return value is not automatic persistence.",
+            "Incorrect: Exception output is not mapping declaration."
+          ],
+          "transfer": "Choose an HTTP status with ResponseEntity."
+        },
+        "ru": {
+          "rule": "RestControllerAdvice объединяет ControllerAdvice и ResponseBody semantics.",
+          "reasoning": "RestControllerAdvice объединяет ControllerAdvice и ResponseBody semantics.",
+          "options": [
+            "Неверно: Body conversion заменяет default view semantics здесь.",
+            "Верно: RestControllerAdvice объединяет ControllerAdvice и ResponseBody semantics.",
+            "Неверно: Return value не automatic persistence.",
+            "Неверно: Exception output не mapping declaration."
+          ],
+          "transfer": "Выберите HTTP status через ResponseEntity."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-043",
+      "module": "S03",
+      "topic": "Advice selector scope",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An exception advice should apply only to controllers annotated with RestController. Which ControllerAdvice selector supports this?",
+        "ru": "Exception advice должна применяться только к controllers с RestController. Какой ControllerAdvice selector это поддерживает?"
+      },
+      "options": {
+        "en": [
+          "@Profile(\"RestController\") only",
+          "@Primary alone",
+          "annotations=RestController.class",
+          "@Transactional"
+        ],
+        "ru": [
+          "Только @Profile(\"RestController\")",
+          "Только @Primary",
+          "annotations=RestController.class",
+          "@Transactional"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ControllerAdvice can restrict target controllers using annotations, base packages or assignable types.",
+          "reasoning": "ControllerAdvice can restrict target controllers using annotations, base packages or assignable types.",
+          "options": [
+            "Incorrect: Profiles select environment-specific beans.",
+            "Incorrect: Primary selects injection candidates.",
+            "Correct: ControllerAdvice can restrict target controllers using annotations, base packages or assignable types.",
+            "Incorrect: Transactions are separate."
+          ],
+          "transfer": "Restrict advice by base package instead."
+        },
+        "ru": {
+          "rule": "ControllerAdvice может ограничивать controllers через annotations, base packages или assignable types.",
+          "reasoning": "ControllerAdvice может ограничивать controllers через annotations, base packages или assignable types.",
+          "options": [
+            "Неверно: Profiles выбирают environment-specific beans.",
+            "Неверно: Primary выбирает injection candidates.",
+            "Верно: ControllerAdvice может ограничивать controllers через annotations, base packages или assignable types.",
+            "Неверно: Transactions отдельно."
+          ],
+          "transfer": "Ограничьте advice через base package."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-044",
+      "module": "S03",
+      "topic": "Advice ordering",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two applicable ControllerAdvice beans both match the same exception at the root level, with order 1 and 10. Which advice has precedence?",
+        "ru": "Два применимых ControllerAdvice beans совпадают с одним root exception, order 1 и 10. Какой advice приоритетнее?"
+      },
+      "options": {
+        "en": [
+          "Order 10",
+          "Both always execute",
+          "Alphabetical name always decides",
+          "Order 1"
+        ],
+        "ru": [
+          "Order 10",
+          "Оба всегда выполняются",
+          "Всегда решает алфавитное имя",
+          "Order 1"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Applicable advice beans are consulted in precedence order; lower order value is higher precedence.",
+          "reasoning": "Applicable advice beans are consulted in precedence order; lower order value is higher precedence.",
+          "options": [
+            "Incorrect: 10 is lower precedence.",
+            "Incorrect: One matching handler resolves the exception.",
+            "Incorrect: Explicit order governs this case.",
+            "Correct: Applicable advice beans are consulted in precedence order; lower order value is higher precedence."
+          ],
+          "transfer": "Add a matching controller-local handler."
+        },
+        "ru": {
+          "rule": "Applicable advice beans рассматриваются по приоритету; меньший order означает больший приоритет.",
+          "reasoning": "Applicable advice beans рассматриваются по приоритету; меньший order означает больший приоритет.",
+          "options": [
+            "Неверно: 10 имеет меньший приоритет.",
+            "Неверно: Один matching handler разрешает exception.",
+            "Неверно: Явный order управляет этим случаем.",
+            "Верно: Applicable advice beans рассматриваются по приоритету; меньший order означает больший приоритет."
+          ],
+          "transfer": "Добавьте matching controller-local handler."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-045",
+      "module": "S03",
+      "topic": "Exception cause matching",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A root RuntimeException wraps IOException several levels deep. In Spring MVC 5.3, can an IOException ExceptionHandler match a nested cause if no higher-priority handler resolves it?",
+        "ru": "Root RuntimeException оборачивает IOException на нескольких уровнях. В Spring MVC 5.3 может ли IOException ExceptionHandler совпасть с nested cause, если higher-priority handler не разрешил exception?"
+      },
+      "options": {
+        "en": [
+          "Yes, arbitrary cause levels may be considered",
+          "No, only the exact root class ever matches",
+          "No, causes are never examined",
+          "Only if IOException is a bean"
+        ],
+        "ru": [
+          "Да, могут учитываться произвольные уровни cause",
+          "Нет, совпадает только точный root class",
+          "Нет, causes никогда не исследуются",
+          "Только если IOException — bean"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring MVC 5.3 can match nested causes at arbitrary levels, subject to handler resolution precedence.",
+          "reasoning": "Spring MVC 5.3 can match nested causes at arbitrary levels, subject to handler resolution precedence.",
+          "options": [
+            "Correct: Spring MVC 5.3 can match nested causes at arbitrary levels, subject to handler resolution precedence.",
+            "Incorrect: Cause matching is supported.",
+            "Incorrect: Causes can be examined.",
+            "Incorrect: Exceptions need not be registered beans."
+          ],
+          "transfer": "Compare root and cause matches in one advice."
+        },
+        "ru": {
+          "rule": "Spring MVC 5.3 может сопоставлять nested causes произвольной глубины с учётом precedence handler resolution.",
+          "reasoning": "Spring MVC 5.3 может сопоставлять nested causes произвольной глубины с учётом precedence handler resolution.",
+          "options": [
+            "Верно: Spring MVC 5.3 может сопоставлять nested causes произвольной глубины с учётом precedence handler resolution.",
+            "Неверно: Cause matching поддерживается.",
+            "Неверно: Causes могут исследоваться.",
+            "Неверно: Exceptions не обязаны быть registered beans."
+          ],
+          "transfer": "Сравните root и cause matches в одном advice."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-046",
+      "module": "S03",
+      "topic": "ResponseEntityExceptionHandler extension",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A REST application needs consistent response bodies for standard MVC exceptions. Which base class offers dedicated override hooks?",
+        "ru": "REST application требует consistent response bodies для стандартных MVC exceptions. Какой base class предоставляет override hooks?"
+      },
+      "options": {
+        "en": [
+          "SimpleJpaRepository",
+          "ResponseEntityExceptionHandler",
+          "OncePerRequestFilter necessarily",
+          "BeanFactoryPostProcessor"
+        ],
+        "ru": [
+          "SimpleJpaRepository",
+          "ResponseEntityExceptionHandler",
+          "Обязательно OncePerRequestFilter",
+          "BeanFactoryPostProcessor"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Extending ResponseEntityExceptionHandler in an advice allows customization of standard MVC exception responses.",
+          "reasoning": "Extending ResponseEntityExceptionHandler in an advice allows customization of standard MVC exception responses.",
+          "options": [
+            "Incorrect: Repository concerns persistence.",
+            "Correct: Extending ResponseEntityExceptionHandler in an advice allows customization of standard MVC exception responses.",
+            "Incorrect: Servlet filter is not the MVC exception base class.",
+            "Incorrect: Bean definitions are unrelated."
+          ],
+          "transfer": "Customize a validation failure response."
+        },
+        "ru": {
+          "rule": "Расширение ResponseEntityExceptionHandler в advice позволяет настраивать standard MVC exception responses.",
+          "reasoning": "Расширение ResponseEntityExceptionHandler в advice позволяет настраивать standard MVC exception responses.",
+          "options": [
+            "Неверно: Repository касается persistence.",
+            "Верно: Расширение ResponseEntityExceptionHandler в advice позволяет настраивать standard MVC exception responses.",
+            "Неверно: Servlet filter не base class MVC exceptions.",
+            "Неверно: Bean definitions не связаны."
+          ],
+          "transfer": "Настройте validation failure response."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-047",
+      "module": "S03",
+      "topic": "ResponseStatusException use",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A controller wants to signal a missing order with a status chosen at runtime. Which exception supports explicit status?",
+        "ru": "Controller хочет сигнализировать об отсутствии order со status, выбранным в runtime. Какой exception поддерживает явный status?"
+      },
+      "options": {
+        "en": [
+          "new IllegalArgumentException(\"404\") alone",
+          "new SQLException(\"404\") necessarily",
+          "new ResponseStatusException(HttpStatus.NOT_FOUND)",
+          "new NullPointerException(\"404\")"
+        ],
+        "ru": [
+          "Только new IllegalArgumentException(\"404\")",
+          "Обязательно new SQLException(\"404\")",
+          "new ResponseStatusException(HttpStatus.NOT_FOUND)",
+          "new NullPointerException(\"404\")"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ResponseStatusException expresses HTTP status in the exception; MVC can resolve it using its status resolver.",
+          "reasoning": "ResponseStatusException expresses HTTP status in the exception; MVC can resolve it using its status resolver.",
+          "options": [
+            "Incorrect: A message string does not set HTTP status.",
+            "Incorrect: SQL exceptions do not imply 404.",
+            "Correct: ResponseStatusException expresses HTTP status in the exception; MVC can resolve it using its status resolver.",
+            "Incorrect: NullPointerException message does not define status."
+          ],
+          "transfer": "Compare an exception type annotated ResponseStatus."
+        },
+        "ru": {
+          "rule": "ResponseStatusException выражает HTTP status в exception; MVC может разрешить его status resolver.",
+          "reasoning": "ResponseStatusException выражает HTTP status в exception; MVC может разрешить его status resolver.",
+          "options": [
+            "Неверно: Message string не задаёт HTTP status.",
+            "Неверно: SQL exceptions не подразумевают 404.",
+            "Верно: ResponseStatusException выражает HTTP status в exception; MVC может разрешить его status resolver.",
+            "Неверно: Message NullPointerException не определяет status."
+          ],
+          "transfer": "Сравните exception type с ResponseStatus."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-048",
+      "module": "S03",
+      "topic": "View resolver responsibility",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A controller returns logical view name orders/list. Which MVC component resolves it to a View?",
+        "ru": "Controller возвращает logical view name orders/list. Какой MVC component разрешает его в View?"
+      },
+      "options": {
+        "en": [
+          "HandlerMapping",
+          "HandlerAdapter",
+          "PasswordEncoder",
+          "ViewResolver"
+        ],
+        "ru": [
+          "HandlerMapping",
+          "HandlerAdapter",
+          "PasswordEncoder",
+          "ViewResolver"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A ViewResolver maps a logical view name to a concrete View for rendering.",
+          "reasoning": "A ViewResolver maps a logical view name to a concrete View for rendering.",
+          "options": [
+            "Incorrect: HandlerMapping selects handlers.",
+            "Incorrect: HandlerAdapter invokes handlers.",
+            "Incorrect: PasswordEncoder handles credentials.",
+            "Correct: A ViewResolver maps a logical view name to a concrete View for rendering."
+          ],
+          "transfer": "Compare returning ResponseBody instead."
+        },
+        "ru": {
+          "rule": "ViewResolver отображает logical view name в конкретную View для rendering.",
+          "reasoning": "ViewResolver отображает logical view name в конкретную View для rendering.",
+          "options": [
+            "Неверно: HandlerMapping выбирает handlers.",
+            "Неверно: HandlerAdapter вызывает handlers.",
+            "Неверно: PasswordEncoder обрабатывает credentials.",
+            "Верно: ViewResolver отображает logical view name в конкретную View для rendering."
+          ],
+          "transfer": "Сравните возврат ResponseBody вместо этого."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-049",
+      "module": "S03",
+      "topic": "Flash attributes redirect",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A form POST redirects to GET and needs a one-time success message without adding it to the query string. Which feature fits?",
+        "ru": "Form POST перенаправляет на GET и требует одноразовое success message без добавления в query string. Какая возможность подходит?"
+      },
+      "options": {
+        "en": [
+          "RedirectAttributes.addFlashAttribute",
+          "RedirectAttributes.addAttribute only",
+          "RequestBody alone",
+          "EntityManager.persist"
+        ],
+        "ru": [
+          "RedirectAttributes.addFlashAttribute",
+          "Только RedirectAttributes.addAttribute",
+          "Только RequestBody",
+          "EntityManager.persist"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Flash attributes pass temporary data across the redirect, typically via a FlashMap backed by session state.",
+          "reasoning": "Flash attributes pass temporary data across the redirect, typically via a FlashMap backed by session state.",
+          "options": [
+            "Correct: Flash attributes pass temporary data across the redirect, typically via a FlashMap backed by session state.",
+            "Incorrect: Normal redirect attributes can become URI values or query parameters.",
+            "Incorrect: RequestBody binds input.",
+            "Incorrect: Persistence is not redirect-scoped messaging."
+          ],
+          "transfer": "Consider a later unrelated request after the flash is consumed."
+        },
+        "ru": {
+          "rule": "Flash attributes передают временные data через redirect, обычно через FlashMap на session state.",
+          "reasoning": "Flash attributes передают временные data через redirect, обычно через FlashMap на session state.",
+          "options": [
+            "Верно: Flash attributes передают временные data через redirect, обычно через FlashMap на session state.",
+            "Неверно: Обычные redirect attributes могут стать URI values или query parameters.",
+            "Неверно: RequestBody связывает input.",
+            "Неверно: Persistence не redirect-scoped messaging."
+          ],
+          "transfer": "Рассмотрите более поздний unrelated request после использования flash."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-050",
+      "module": "S03",
+      "topic": "Post redirect get",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Why redirect after successful form submission instead of rendering the result directly from POST?",
+        "ru": "Зачем перенаправлять после успешного form submission вместо прямого rendering результата из POST?"
+      },
+      "options": {
+        "en": [
+          "It guarantees exactly-once writes across all failures",
+          "A refresh can repeat the GET instead of resubmitting the POST",
+          "It eliminates all authorization",
+          "It prevents every network retry"
+        ],
+        "ru": [
+          "Это гарантирует exactly-once writes при всех сбоях",
+          "Refresh может повторить GET вместо повторной отправки POST",
+          "Это устраняет всю authorization",
+          "Это предотвращает каждый network retry"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Post/Redirect/Get reduces accidental form resubmission; server-side idempotency is a separate concern.",
+          "reasoning": "Post/Redirect/Get reduces accidental form resubmission; server-side idempotency is a separate concern.",
+          "options": [
+            "Incorrect: Redirect alone is not exactly-once delivery.",
+            "Correct: Post/Redirect/Get reduces accidental form resubmission; server-side idempotency is a separate concern.",
+            "Incorrect: Authorization remains required.",
+            "Incorrect: Clients and networks can still retry."
+          ],
+          "transfer": "Design an idempotent create operation separately."
+        },
+        "ru": {
+          "rule": "Post/Redirect/Get уменьшает случайную повторную отправку формы; server-side idempotency отдельно.",
+          "reasoning": "Post/Redirect/Get уменьшает случайную повторную отправку формы; server-side idempotency отдельно.",
+          "options": [
+            "Неверно: Redirect сам не exactly-once delivery.",
+            "Верно: Post/Redirect/Get уменьшает случайную повторную отправку формы; server-side idempotency отдельно.",
+            "Неверно: Authorization остаётся обязательной.",
+            "Неверно: Clients и networks всё ещё могут повторять."
+          ],
+          "transfer": "Отдельно спроектируйте idempotent create operation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-051",
+      "module": "S03",
+      "topic": "Interceptor post handling",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A normal synchronous MVC handler returns a ModelAndView without exception. Which interceptor callback can modify it before rendering?",
+        "ru": "Обычный synchronous MVC handler возвращает ModelAndView без exception. Какой interceptor callback может изменить его до rendering?"
+      },
+      "options": {
+        "en": [
+          "preHandle",
+          "afterCompletion only",
+          "postHandle",
+          "afterPropertiesSet"
+        ],
+        "ru": [
+          "preHandle",
+          "Только afterCompletion",
+          "postHandle",
+          "afterPropertiesSet"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "postHandle follows successful handler invocation and precedes rendering for view-based handling.",
+          "reasoning": "postHandle follows successful handler invocation and precedes rendering for view-based handling.",
+          "options": [
+            "Incorrect: preHandle occurs before the handler.",
+            "Incorrect: afterCompletion occurs after completion.",
+            "Correct: postHandle follows successful handler invocation and precedes rendering for view-based handling.",
+            "Incorrect: This is a bean lifecycle callback."
+          ],
+          "transfer": "What differs for a response body already written?"
+        },
+        "ru": {
+          "rule": "postHandle следует после успешного handler invocation и до rendering view.",
+          "reasoning": "postHandle следует после успешного handler invocation и до rendering view.",
+          "options": [
+            "Неверно: preHandle выполняется до handler.",
+            "Неверно: afterCompletion выполняется после completion.",
+            "Верно: postHandle следует после успешного handler invocation и до rendering view.",
+            "Неверно: Это bean lifecycle callback."
+          ],
+          "transfer": "Что отличается для уже записанного response body?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-052",
+      "module": "S03",
+      "topic": "Interceptor completion order",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Interceptors A then B both return true from preHandle. A synchronous handler succeeds. In what order do their afterCompletion callbacks run?",
+        "ru": "Interceptors A затем B возвращают true из preHandle. Synchronous handler успешен. В каком порядке выполняются afterCompletion callbacks?"
+      },
+      "options": {
+        "en": [
+          "A then B",
+          "Only A",
+          "Neither",
+          "B then A"
+        ],
+        "ru": [
+          "A затем B",
+          "Только A",
+          "Ни один",
+          "B затем A"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Completion callbacks unwind the successfully entered interceptor chain in reverse order.",
+          "reasoning": "Completion callbacks unwind the successfully entered interceptor chain in reverse order.",
+          "options": [
+            "Incorrect: Entry order differs from completion order.",
+            "Incorrect: B entered successfully too.",
+            "Incorrect: Both eligible callbacks run.",
+            "Correct: Completion callbacks unwind the successfully entered interceptor chain in reverse order."
+          ],
+          "transfer": "What if B returns false from preHandle?"
+        },
+        "ru": {
+          "rule": "Completion callbacks разворачивают успешно пройденную interceptor chain в обратном порядке.",
+          "reasoning": "Completion callbacks разворачивают успешно пройденную interceptor chain в обратном порядке.",
+          "options": [
+            "Неверно: Entry order отличается от completion order.",
+            "Неверно: B также успешно вошёл.",
+            "Неверно: Оба применимых callbacks выполняются.",
+            "Верно: Completion callbacks разворачивают успешно пройденную interceptor chain в обратном порядке."
+          ],
+          "transfer": "Что если B возвращает false из preHandle?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-053",
+      "module": "S03",
+      "topic": "Filter versus MVC interceptor",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A request must be wrapped before servlet processing, including non-MVC resources. Which abstraction is generally appropriate?",
+        "ru": "Request нужно обернуть до servlet processing, включая non-MVC resources. Какая abstraction обычно подходит?"
+      },
+      "options": {
+        "en": [
+          "Servlet Filter",
+          "HandlerInterceptor only",
+          "ViewResolver",
+          "RestControllerAdvice"
+        ],
+        "ru": [
+          "Servlet Filter",
+          "Только HandlerInterceptor",
+          "ViewResolver",
+          "RestControllerAdvice"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Servlet filters operate at the servlet chain boundary; MVC interceptors depend on handler mapping and are not general servlet wrappers.",
+          "reasoning": "Servlet filters operate at the servlet chain boundary; MVC interceptors depend on handler mapping and are not general servlet wrappers.",
+          "options": [
+            "Correct: Servlet filters operate at the servlet chain boundary; MVC interceptors depend on handler mapping and are not general servlet wrappers.",
+            "Incorrect: Interceptors are MVC handler-oriented.",
+            "Incorrect: ViewResolver resolves views.",
+            "Incorrect: Advice handles controller concerns."
+          ],
+          "transfer": "Compare a handler-specific timing interceptor."
+        },
+        "ru": {
+          "rule": "Servlet filters работают на границе servlet chain; MVC interceptors зависят от handler mapping и не общие servlet wrappers.",
+          "reasoning": "Servlet filters работают на границе servlet chain; MVC interceptors зависят от handler mapping и не общие servlet wrappers.",
+          "options": [
+            "Верно: Servlet filters работают на границе servlet chain; MVC interceptors зависят от handler mapping и не общие servlet wrappers.",
+            "Неверно: Interceptors ориентированы на MVC handlers.",
+            "Неверно: ViewResolver разрешает views.",
+            "Неверно: Advice обрабатывает controller concerns."
+          ],
+          "transfer": "Сравните handler-specific timing interceptor."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-054",
+      "module": "S03",
+      "topic": "Message converter extension",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A WebMvcConfigurer needs to retain default message converters while adjusting their list. Which hook is designed to extend the configured list?",
+        "ru": "WebMvcConfigurer должен сохранить default message converters, изменив list. Какой hook предназначен для расширения configured list?"
+      },
+      "options": {
+        "en": [
+          "configureViewResolvers",
+          "extendMessageConverters",
+          "addResourceHandlers",
+          "addInterceptors"
+        ],
+        "ru": [
+          "configureViewResolvers",
+          "extendMessageConverters",
+          "addResourceHandlers",
+          "addInterceptors"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "extendMessageConverters permits customization of the list after standard converter configuration.",
+          "reasoning": "extendMessageConverters permits customization of the list after standard converter configuration.",
+          "options": [
+            "Incorrect: View resolver configuration is separate.",
+            "Correct: extendMessageConverters permits customization of the list after standard converter configuration.",
+            "Incorrect: Resource handlers do not configure body conversion.",
+            "Incorrect: Interceptors are not message converters."
+          ],
+          "transfer": "Compare configureMessageConverters and its default-list implications."
+        },
+        "ru": {
+          "rule": "extendMessageConverters позволяет настроить list после standard converter configuration.",
+          "reasoning": "extendMessageConverters позволяет настроить list после standard converter configuration.",
+          "options": [
+            "Неверно: View resolver configuration отдельно.",
+            "Верно: extendMessageConverters позволяет настроить list после standard converter configuration.",
+            "Неверно: Resource handlers не настраивают body conversion.",
+            "Неверно: Interceptors не message converters."
+          ],
+          "transfer": "Сравните configureMessageConverters и его влияние на default list."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-055",
+      "module": "S03",
+      "topic": "Body conversion versus parameter conversion",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "JSON DTO mapping requires customization of object deserialization. Why is a Converter<String,OrderDto> for MVC query binding not generally enough?",
+        "ru": "JSON DTO mapping требует настройки object deserialization. Почему Converter<String,OrderDto> для MVC query binding обычно недостаточно?"
+      },
+      "options": {
+        "en": [
+          "RequestBody always ignores JSON",
+          "Only a JPA converter can read HTTP body",
+          "RequestBody uses HTTP message conversion rather than ordinary query parameter conversion",
+          "JSON DTOs cannot be deserialized"
+        ],
+        "ru": [
+          "RequestBody всегда игнорирует JSON",
+          "Только JPA converter читает HTTP body",
+          "RequestBody использует HTTP message conversion, не обычную query parameter conversion",
+          "JSON DTOs нельзя десериализовать"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Select the converter layer that actually processes the input: body converters and argument conversion serve different contracts.",
+          "reasoning": "Select the converter layer that actually processes the input: body converters and argument conversion serve different contracts.",
+          "options": [
+            "Incorrect: JSON bodies are supported.",
+            "Incorrect: JPA conversion handles persistence representation.",
+            "Correct: Select the converter layer that actually processes the input: body converters and argument conversion serve different contracts.",
+            "Incorrect: Jackson can deserialize suitable DTOs."
+          ],
+          "transfer": "Customize ObjectMapper for the JSON body case."
+        },
+        "ru": {
+          "rule": "Выберите converter layer, реально обрабатывающий input: body converters и argument conversion имеют разные контракты.",
+          "reasoning": "Выберите converter layer, реально обрабатывающий input: body converters и argument conversion имеют разные контракты.",
+          "options": [
+            "Неверно: JSON bodies поддерживаются.",
+            "Неверно: JPA conversion обрабатывает persistence representation.",
+            "Верно: Выберите converter layer, реально обрабатывающий input: body converters и argument conversion имеют разные контракты.",
+            "Неверно: Jackson может десериализовать подходящие DTOs."
+          ],
+          "transfer": "Настройте ObjectMapper для JSON body."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-056",
+      "module": "S03",
+      "topic": "Multipart argument",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A multipart/form-data request has a file part named attachment. Which argument is suitable for the uploaded file in Servlet MVC?",
+        "ru": "Multipart/form-data request имеет file part attachment. Какой argument подходит для uploaded file в Servlet MVC?"
+      },
+      "options": {
+        "en": [
+          "@PathVariable(\"attachment\") long id",
+          "@ResponseStatus MultipartFile file",
+          "@RequestHeader(\"attachment\") int size",
+          "@RequestParam(\"attachment\") MultipartFile file"
+        ],
+        "ru": [
+          "@PathVariable(\"attachment\") long id",
+          "@ResponseStatus MultipartFile file",
+          "@RequestHeader(\"attachment\") int size",
+          "@RequestParam(\"attachment\") MultipartFile file"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MultipartFile represents uploaded file content when multipart resolution is available.",
+          "reasoning": "MultipartFile represents uploaded file content when multipart resolution is available.",
+          "options": [
+            "Incorrect: URI variables are not file parts.",
+            "Incorrect: ResponseStatus sets output status.",
+            "Incorrect: A header is not uploaded file content.",
+            "Correct: MultipartFile represents uploaded file content when multipart resolution is available."
+          ],
+          "transfer": "Add an explicit file size policy."
+        },
+        "ru": {
+          "rule": "MultipartFile представляет uploaded file content при доступном multipart resolution.",
+          "reasoning": "MultipartFile представляет uploaded file content при доступном multipart resolution.",
+          "options": [
+            "Неверно: URI variables не file parts.",
+            "Неверно: ResponseStatus задаёт output status.",
+            "Неверно: Header не uploaded file content.",
+            "Верно: MultipartFile представляет uploaded file content при доступном multipart resolution."
+          ],
+          "transfer": "Добавьте явную file size policy."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-057",
+      "module": "S03",
+      "topic": "Multipart JSON part",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A multipart request contains an application/json metadata part and a file. Which annotation can deserialize the metadata part using message converters?",
+        "ru": "Multipart request содержит application/json metadata part и file. Какая аннотация может десериализовать metadata part через message converters?"
+      },
+      "options": {
+        "en": [
+          "@RequestPart(\"metadata\") OrderDto dto",
+          "@PathVariable(\"metadata\") OrderDto dto",
+          "@RequestHeader(\"metadata\") int id",
+          "@ResponseBody on the DTO argument"
+        ],
+        "ru": [
+          "@RequestPart(\"metadata\") OrderDto dto",
+          "@PathVariable(\"metadata\") OrderDto dto",
+          "@RequestHeader(\"metadata\") int id",
+          "@ResponseBody на DTO argument"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RequestPart applies message conversion to a named multipart part, using its part content type.",
+          "reasoning": "RequestPart applies message conversion to a named multipart part, using its part content type.",
+          "options": [
+            "Correct: RequestPart applies message conversion to a named multipart part, using its part content type.",
+            "Incorrect: PathVariable accesses the URI.",
+            "Incorrect: Header is a different request component.",
+            "Incorrect: ResponseBody handles return values."
+          ],
+          "transfer": "Validate the metadata DTO with @Valid."
+        },
+        "ru": {
+          "rule": "RequestPart применяет message conversion к named multipart part с его content type.",
+          "reasoning": "RequestPart применяет message conversion к named multipart part с его content type.",
+          "options": [
+            "Верно: RequestPart применяет message conversion к named multipart part с его content type.",
+            "Неверно: PathVariable обращается к URI.",
+            "Неверно: Header другой request component.",
+            "Неверно: ResponseBody обрабатывает return values."
+          ],
+          "transfer": "Проверьте metadata DTO через @Valid."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-058",
+      "module": "S03",
+      "topic": "Callable async MVC",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A servlet MVC controller returns Callable<OrderDto>. What is the intended execution behavior?",
+        "ru": "Servlet MVC controller возвращает Callable<OrderDto>. Каково предполагаемое выполнение?"
+      },
+      "options": {
+        "en": [
+          "The callable is stored forever without execution",
+          "MVC starts async processing and executes the callable via an async executor",
+          "The servlet thread necessarily blocks until all work completes",
+          "JPA automatically creates a separate transaction"
+        ],
+        "ru": [
+          "Callable хранится навсегда без выполнения",
+          "MVC запускает async processing и выполняет callable через async executor",
+          "Servlet thread обязательно блокируется до завершения всей работы",
+          "JPA автоматически создаёт отдельную transaction"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Callable return support lets MVC release the original request thread while another executor performs the work.",
+          "reasoning": "Callable return support lets MVC release the original request thread while another executor performs the work.",
+          "options": [
+            "Incorrect: Callable is executed by the async infrastructure.",
+            "Correct: Callable return support lets MVC release the original request thread while another executor performs the work.",
+            "Incorrect: The model is async dispatch, not mandatory blocking.",
+            "Incorrect: Transaction propagation requires separate design."
+          ],
+          "transfer": "Compare DeferredResult supplied by an external producer."
+        },
+        "ru": {
+          "rule": "Поддержка Callable позволяет MVC освободить исходный request thread, пока другой executor выполняет работу.",
+          "reasoning": "Поддержка Callable позволяет MVC освободить исходный request thread, пока другой executor выполняет работу.",
+          "options": [
+            "Неверно: Callable выполняется async infrastructure.",
+            "Верно: Поддержка Callable позволяет MVC освободить исходный request thread, пока другой executor выполняет работу.",
+            "Неверно: Модель — async dispatch, не обязательная блокировка.",
+            "Неверно: Transaction propagation требует отдельного дизайна."
+          ],
+          "transfer": "Сравните DeferredResult от внешнего producer."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-059",
+      "module": "S03",
+      "topic": "DeferredResult producer",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A callback from an external message system will complete an HTTP response later. Which MVC return type lets application code set the result?",
+        "ru": "Callback внешней message system завершит HTTP response позже. Какой MVC return type позволяет application code задать результат?"
+      },
+      "options": {
+        "en": [
+          "ViewResolver",
+          "BeanDefinition",
+          "DeferredResult<OrderDto>",
+          "TransactionStatus"
+        ],
+        "ru": [
+          "ViewResolver",
+          "BeanDefinition",
+          "DeferredResult<OrderDto>",
+          "TransactionStatus"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DeferredResult represents an async result that another thread can complete.",
+          "reasoning": "DeferredResult represents an async result that another thread can complete.",
+          "options": [
+            "Incorrect: ViewResolver resolves logical views.",
+            "Incorrect: BeanDefinition describes a bean.",
+            "Correct: DeferredResult represents an async result that another thread can complete.",
+            "Incorrect: TransactionStatus controls transaction state."
+          ],
+          "transfer": "Set an error result on timeout."
+        },
+        "ru": {
+          "rule": "DeferredResult представляет async result, который другой thread может завершить.",
+          "reasoning": "DeferredResult представляет async result, который другой thread может завершить.",
+          "options": [
+            "Неверно: ViewResolver разрешает logical views.",
+            "Неверно: BeanDefinition описывает bean.",
+            "Верно: DeferredResult представляет async result, который другой thread может завершить.",
+            "Неверно: TransactionStatus управляет transaction state."
+          ],
+          "transfer": "Задайте error result при timeout."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-060",
+      "module": "S03",
+      "topic": "Server-sent event emitter",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A servlet MVC endpoint needs to emit multiple SSE events over one response. Which return type supports this?",
+        "ru": "Servlet MVC endpoint должен отправить несколько SSE events в одном response. Какой return type поддерживает это?"
+      },
+      "options": {
+        "en": [
+          "ResponseEntity<Void> only",
+          "HandlerMapping",
+          "EntityManager",
+          "SseEmitter"
+        ],
+        "ru": [
+          "Только ResponseEntity<Void>",
+          "HandlerMapping",
+          "EntityManager",
+          "SseEmitter"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SseEmitter supports server-sent events using MVC async response handling.",
+          "reasoning": "SseEmitter supports server-sent events using MVC async response handling.",
+          "options": [
+            "Incorrect: Void response alone cannot emit the stream.",
+            "Incorrect: HandlerMapping selects handlers.",
+            "Incorrect: EntityManager is persistence infrastructure.",
+            "Correct: SseEmitter supports server-sent events using MVC async response handling."
+          ],
+          "transfer": "Handle client disconnect and emitter completion."
+        },
+        "ru": {
+          "rule": "SseEmitter поддерживает server-sent events через MVC async response handling.",
+          "reasoning": "SseEmitter поддерживает server-sent events через MVC async response handling.",
+          "options": [
+            "Неверно: Void response сам не отправляет stream.",
+            "Неверно: HandlerMapping выбирает handlers.",
+            "Неверно: EntityManager — persistence infrastructure.",
+            "Верно: SseEmitter поддерживает server-sent events через MVC async response handling."
+          ],
+          "transfer": "Обработайте client disconnect и emitter completion."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-061",
+      "module": "S03",
+      "topic": "Streaming output",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An MVC handler needs to stream a generated file directly to the response OutputStream. Which return contract supports writing asynchronously?",
+        "ru": "MVC handler должен stream generated file напрямую в response OutputStream. Какой return contract поддерживает асинхронную запись?"
+      },
+      "options": {
+        "en": [
+          "StreamingResponseBody",
+          "BindingResult",
+          "ModelAndView only",
+          "HandlerInterceptor"
+        ],
+        "ru": [
+          "StreamingResponseBody",
+          "BindingResult",
+          "Только ModelAndView",
+          "HandlerInterceptor"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "StreamingResponseBody allows application code to write to the response stream through MVC async handling.",
+          "reasoning": "StreamingResponseBody allows application code to write to the response stream through MVC async handling.",
+          "options": [
+            "Correct: StreamingResponseBody allows application code to write to the response stream through MVC async handling.",
+            "Incorrect: BindingResult contains input errors.",
+            "Incorrect: ModelAndView is view rendering metadata.",
+            "Incorrect: Interceptor is not the streaming body contract."
+          ],
+          "transfer": "Configure a suitable task executor for slow clients."
+        },
+        "ru": {
+          "rule": "StreamingResponseBody позволяет application code писать в response stream через MVC async handling.",
+          "reasoning": "StreamingResponseBody позволяет application code писать в response stream через MVC async handling.",
+          "options": [
+            "Верно: StreamingResponseBody позволяет application code писать в response stream через MVC async handling.",
+            "Неверно: BindingResult содержит input errors.",
+            "Неверно: ModelAndView — view rendering metadata.",
+            "Неверно: Interceptor не streaming body contract."
+          ],
+          "transfer": "Настройте подходящий task executor для медленных clients."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-062",
+      "module": "S03",
+      "topic": "Async request timeout",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A DeferredResult never receives a result before its configured timeout. Why must the application define timeout handling?",
+        "ru": "DeferredResult не получает result до configured timeout. Зачем application определять timeout handling?"
+      },
+      "options": {
+        "en": [
+          "Timeout guarantees eventual successful result",
+          "The async request can time out; completion and error policy must be explicit",
+          "A servlet thread waits forever by default in every case",
+          "Timeout automatically retries every business action"
+        ],
+        "ru": [
+          "Timeout гарантирует eventual successful result",
+          "Async request может истечь по timeout; completion и error policy должны быть явными",
+          "Servlet thread всегда ждёт бесконечно",
+          "Timeout автоматически повторяет каждое business action"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Async completion is bounded by timeout and error handling; a timeout is not evidence of business completion.",
+          "reasoning": "Async completion is bounded by timeout and error handling; a timeout is not evidence of business completion.",
+          "options": [
+            "Incorrect: Failure can occur instead.",
+            "Correct: Async completion is bounded by timeout and error handling; a timeout is not evidence of business completion.",
+            "Incorrect: Async processing releases the original thread.",
+            "Incorrect: Automatic business retry is not implied."
+          ],
+          "transfer": "Choose a safe fallback for a delayed read."
+        },
+        "ru": {
+          "rule": "Async completion ограничено timeout и error handling; timeout не доказательство business completion.",
+          "reasoning": "Async completion ограничено timeout и error handling; timeout не доказательство business completion.",
+          "options": [
+            "Неверно: Вместо этого может быть failure.",
+            "Верно: Async completion ограничено timeout и error handling; timeout не доказательство business completion.",
+            "Неверно: Async processing освобождает original thread.",
+            "Неверно: Автоматический business retry не подразумевается."
+          ],
+          "transfer": "Выберите safe fallback для delayed read."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-063",
+      "module": "S03",
+      "topic": "Web MVC CORS configuration",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A controller should allow browser requests from a specific frontend origin. Which MVC annotation defines such a local CORS rule?",
+        "ru": "Controller должен разрешать browser requests от конкретного frontend origin. Какая MVC annotation задаёт local CORS rule?"
+      },
+      "options": {
+        "en": [
+          "@ResponseStatus(HttpStatus.OK)",
+          "@Transactional",
+          "@CrossOrigin(origins=\"https://app.example.com\")",
+          "@Primary"
+        ],
+        "ru": [
+          "@ResponseStatus(HttpStatus.OK)",
+          "@Transactional",
+          "@CrossOrigin(origins=\"https://app.example.com\")",
+          "@Primary"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CrossOrigin defines CORS policy for applicable MVC handlers; security integration must still be configured.",
+          "reasoning": "CrossOrigin defines CORS policy for applicable MVC handlers; security integration must still be configured.",
+          "options": [
+            "Incorrect: Status does not set CORS policy.",
+            "Incorrect: Transactions are unrelated.",
+            "Correct: CrossOrigin defines CORS policy for applicable MVC handlers; security integration must still be configured.",
+            "Incorrect: Primary selects beans."
+          ],
+          "transfer": "Compare local and global CORS configuration."
+        },
+        "ru": {
+          "rule": "CrossOrigin задаёт CORS policy применимых MVC handlers; security integration всё ещё требует настройки.",
+          "reasoning": "CrossOrigin задаёт CORS policy применимых MVC handlers; security integration всё ещё требует настройки.",
+          "options": [
+            "Неверно: Status не задаёт CORS policy.",
+            "Неверно: Transactions не связаны.",
+            "Верно: CrossOrigin задаёт CORS policy применимых MVC handlers; security integration всё ещё требует настройки.",
+            "Неверно: Primary выбирает beans."
+          ],
+          "transfer": "Сравните local и global CORS configuration."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-064",
+      "module": "S03",
+      "topic": "Credentialed CORS wildcard",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Spring MVC CORS configuration allows credentials. Why is allowedOrigins(\"*\") incompatible with this policy?",
+        "ru": "Spring MVC CORS configuration разрешает credentials. Почему allowedOrigins(\"*\") несовместим с этой policy?"
+      },
+      "options": {
+        "en": [
+          "Cookies cannot ever be sent cross-origin",
+          "Wildcard disables every request automatically",
+          "CORS substitutes authentication",
+          "Credentialed CORS requires a concrete allowed origin in the response"
+        ],
+        "ru": [
+          "Cookies никогда не отправляются cross-origin",
+          "Wildcard автоматически отключает каждый request",
+          "CORS заменяет authentication",
+          "Credentialed CORS требует конкретный allowed origin в response"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The wildcard Access-Control-Allow-Origin cannot be used with credentialed browser CORS; configure trusted origins appropriately.",
+          "reasoning": "The wildcard Access-Control-Allow-Origin cannot be used with credentialed browser CORS; configure trusted origins appropriately.",
+          "options": [
+            "Incorrect: Credentialed requests are possible with a proper policy.",
+            "Incorrect: Wildcard can support noncredentialed policies.",
+            "Incorrect: CORS is not authentication.",
+            "Correct: The wildcard Access-Control-Allow-Origin cannot be used with credentialed browser CORS; configure trusted origins appropriately."
+          ],
+          "transfer": "Use an explicit trusted frontend origin."
+        },
+        "ru": {
+          "rule": "Wildcard Access-Control-Allow-Origin нельзя использовать с credentialed browser CORS; настройте trusted origins соответствующим образом.",
+          "reasoning": "Wildcard Access-Control-Allow-Origin нельзя использовать с credentialed browser CORS; настройте trusted origins соответствующим образом.",
+          "options": [
+            "Неверно: Credentialed requests возможны при корректной policy.",
+            "Неверно: Wildcard может поддерживать noncredentialed policies.",
+            "Неверно: CORS не authentication.",
+            "Верно: Wildcard Access-Control-Allow-Origin нельзя использовать с credentialed browser CORS; настройте trusted origins соответствующим образом."
+          ],
+          "transfer": "Используйте явный trusted frontend origin."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-065",
+      "module": "S03",
+      "topic": "Conditional GET ETag",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A read endpoint checks If-None-Match against the current ETag. The validator matches and the GET representation is unchanged. What response is appropriate?",
+        "ru": "Read endpoint проверяет If-None-Match по current ETag. Validator совпадает, GET representation не изменилась. Какой response подходит?"
+      },
+      "options": {
+        "en": [
+          "304 Not Modified without representation body",
+          "201 Created",
+          "412 necessarily for this GET",
+          "200 with mandatory full body"
+        ],
+        "ru": [
+          "304 Not Modified без representation body",
+          "201 Created",
+          "Обязательно 412 для этого GET",
+          "200 с обязательным полным body"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Conditional GET can avoid retransmitting unchanged representation data when its validator matches.",
+          "reasoning": "Conditional GET can avoid retransmitting unchanged representation data when its validator matches.",
+          "options": [
+            "Correct: Conditional GET can avoid retransmitting unchanged representation data when its validator matches.",
+            "Incorrect: No creation occurred.",
+            "Incorrect: If-None-Match for an unchanged GET uses 304.",
+            "Incorrect: A full body need not be retransmitted."
+          ],
+          "transfer": "Compare stale If-Match on an update."
+        },
+        "ru": {
+          "rule": "Conditional GET может избежать повторной передачи неизменённых representation data при совпадении validator.",
+          "reasoning": "Conditional GET может избежать повторной передачи неизменённых representation data при совпадении validator.",
+          "options": [
+            "Верно: Conditional GET может избежать повторной передачи неизменённых representation data при совпадении validator.",
+            "Неверно: Создания не произошло.",
+            "Неверно: If-None-Match для неизменённого GET использует 304.",
+            "Неверно: Полное body не требуется повторно передавать."
+          ],
+          "transfer": "Сравните stale If-Match при update."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-066",
+      "module": "S03",
+      "topic": "Conditional update If-Match",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A PUT request includes an If-Match validator that does not match the current representation. The server enforces that precondition. What status?",
+        "ru": "PUT request содержит If-Match validator, который не совпадает с current representation. Server применяет precondition. Какой status?"
+      },
+      "options": {
+        "en": [
+          "304 Not Modified",
+          "412 Precondition Failed",
+          "201 Created necessarily",
+          "200 regardless of mismatch"
+        ],
+        "ru": [
+          "304 Not Modified",
+          "412 Precondition Failed",
+          "Обязательно 201 Created",
+          "200 независимо от mismatch"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "If-Match can protect updates against stale representation validators; failed preconditions reject the operation.",
+          "reasoning": "If-Match can protect updates against stale representation validators; failed preconditions reject the operation.",
+          "options": [
+            "Incorrect: 304 applies to certain conditional reads.",
+            "Correct: If-Match can protect updates against stale representation validators; failed preconditions reject the operation.",
+            "Incorrect: The update must not be blindly applied.",
+            "Incorrect: The condition is explicitly enforced."
+          ],
+          "transfer": "Compare optimistic locking at the database layer."
+        },
+        "ru": {
+          "rule": "If-Match может защищать updates от stale representation validators; failed preconditions отклоняют операцию.",
+          "reasoning": "If-Match может защищать updates от stale representation validators; failed preconditions отклоняют операцию.",
+          "options": [
+            "Неверно: 304 относится к некоторым conditional reads.",
+            "Верно: If-Match может защищать updates от stale representation validators; failed preconditions отклоняют операцию.",
+            "Неверно: Update нельзя применять вслепую.",
+            "Неверно: Condition явно применяется."
+          ],
+          "transfer": "Сравните optimistic locking в database layer."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-067",
+      "module": "S03",
+      "topic": "Safe versus idempotent methods",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which statement about HTTP DELETE is correct when the endpoint implements standard semantics?",
+        "ru": "Какое утверждение о HTTP DELETE верно при стандартной семантике endpoint?"
+      },
+      "options": {
+        "en": [
+          "It is safe because it changes nothing",
+          "It is necessarily non-idempotent because the second status may differ",
+          "It is idempotent but not safe",
+          "It always returns 201"
+        ],
+        "ru": [
+          "Он safe, потому что ничего не меняет",
+          "Он обязательно non-idempotent, так как второй status может отличаться",
+          "Он idempotent, но не safe",
+          "Он всегда возвращает 201"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Idempotency concerns intended server state effect, not identical response status; DELETE changes state and is not safe.",
+          "reasoning": "Idempotency concerns intended server state effect, not identical response status; DELETE changes state and is not safe.",
+          "options": [
+            "Incorrect: DELETE can change state.",
+            "Incorrect: Different status does not defeat idempotent effect.",
+            "Correct: Idempotency concerns intended server state effect, not identical response status; DELETE changes state and is not safe.",
+            "Incorrect: 201 is a creation response."
+          ],
+          "transfer": "Compare repeated DELETE resulting in 204 then 404."
+        },
+        "ru": {
+          "rule": "Idempotency касается предполагаемого эффекта на server state, не одинакового response status; DELETE меняет state и не safe.",
+          "reasoning": "Idempotency касается предполагаемого эффекта на server state, не одинакового response status; DELETE меняет state и не safe.",
+          "options": [
+            "Неверно: DELETE может менять state.",
+            "Неверно: Разный status не отменяет idempotent effect.",
+            "Верно: Idempotency касается предполагаемого эффекта на server state, не одинакового response status; DELETE меняет state и не safe.",
+            "Неверно: 201 — creation response."
+          ],
+          "transfer": "Сравните повторный DELETE с 204, затем 404."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-068",
+      "module": "S03",
+      "topic": "Accepted asynchronous operation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A REST API accepts a long-running export job but processing has not finished. Which status best expresses acceptance without completion?",
+        "ru": "REST API принимает длительный export job, но processing не завершён. Какой status лучше выражает acceptance без completion?"
+      },
+      "options": {
+        "en": [
+          "201 Created necessarily for the export itself",
+          "204 guarantees completion",
+          "301 Moved Permanently",
+          "202 Accepted"
+        ],
+        "ru": [
+          "Обязательно 201 Created для самого export",
+          "204 гарантирует completion",
+          "301 Moved Permanently",
+          "202 Accepted"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "202 indicates accepted processing that is not yet completed; provide a way to inspect job status when appropriate.",
+          "reasoning": "202 indicates accepted processing that is not yet completed; provide a way to inspect job status when appropriate.",
+          "options": [
+            "Incorrect: Export completion is not established.",
+            "Incorrect: 204 is a successful no-content response, not explicit pending processing.",
+            "Incorrect: 301 means permanent redirection.",
+            "Correct: 202 indicates accepted processing that is not yet completed; provide a way to inspect job status when appropriate."
+          ],
+          "transfer": "Expose a job status resource."
+        },
+        "ru": {
+          "rule": "202 означает принятое, но незавершённое processing; при необходимости предоставьте способ проверить job status.",
+          "reasoning": "202 означает принятое, но незавершённое processing; при необходимости предоставьте способ проверить job status.",
+          "options": [
+            "Неверно: Export completion не установлен.",
+            "Неверно: 204 — successful no-content response, не явное pending processing.",
+            "Неверно: 301 означает permanent redirection.",
+            "Верно: 202 означает принятое, но незавершённое processing; при необходимости предоставьте способ проверить job status."
+          ],
+          "transfer": "Предоставьте job status resource."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-069",
+      "module": "S03",
+      "topic": "REST conflict response",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A create request is valid but a business uniqueness rule conflicts with an existing resource. Which status is a suitable explicit API choice?",
+        "ru": "Create request корректен, но business uniqueness rule конфликтует с existing resource. Какой status подходит как явный API choice?"
+      },
+      "options": {
+        "en": [
+          "409 Conflict",
+          "415 Unsupported Media Type",
+          "304 Not Modified",
+          "200 necessarily"
+        ],
+        "ru": [
+          "409 Conflict",
+          "415 Unsupported Media Type",
+          "304 Not Modified",
+          "Обязательно 200"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A conflict with current resource state can be represented by 409; map domain failures deliberately.",
+          "reasoning": "A conflict with current resource state can be represented by 409; map domain failures deliberately.",
+          "options": [
+            "Correct: A conflict with current resource state can be represented by 409; map domain failures deliberately.",
+            "Incorrect: The content type is not the issue.",
+            "Incorrect: This is not a conditional read.",
+            "Incorrect: The operation failed its business constraint."
+          ],
+          "transfer": "Distinguish a syntax failure from a state conflict."
+        },
+        "ru": {
+          "rule": "Конфликт с current resource state может представляться 409; явно отображайте domain failures.",
+          "reasoning": "Конфликт с current resource state может представляться 409; явно отображайте domain failures.",
+          "options": [
+            "Верно: Конфликт с current resource state может представляться 409; явно отображайте domain failures.",
+            "Неверно: Content type не проблема.",
+            "Неверно: Это не conditional read.",
+            "Неверно: Операция нарушила business constraint."
+          ],
+          "transfer": "Отличите syntax failure от state conflict."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-070",
+      "module": "S03",
+      "topic": "RestTemplate POST location",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A remote create endpoint responds with a Location URI. Which RestTemplate method returns that URI directly?",
+        "ru": "Remote create endpoint отвечает Location URI. Какой RestTemplate method возвращает этот URI напрямую?"
+      },
+      "options": {
+        "en": [
+          "getForObject",
+          "postForLocation",
+          "delete",
+          "headForHeaders only"
+        ],
+        "ru": [
+          "getForObject",
+          "postForLocation",
+          "delete",
+          "Только headForHeaders"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "postForLocation performs POST and extracts the Location header as a URI.",
+          "reasoning": "postForLocation performs POST and extracts the Location header as a URI.",
+          "options": [
+            "Incorrect: getForObject performs GET and returns body.",
+            "Correct: postForLocation performs POST and extracts the Location header as a URI.",
+            "Incorrect: delete sends DELETE.",
+            "Incorrect: headForHeaders uses HEAD."
+          ],
+          "transfer": "Use postForEntity if status and body are needed."
+        },
+        "ru": {
+          "rule": "postForLocation выполняет POST и извлекает Location header как URI.",
+          "reasoning": "postForLocation выполняет POST и извлекает Location header как URI.",
+          "options": [
+            "Неверно: getForObject выполняет GET и возвращает body.",
+            "Верно: postForLocation выполняет POST и извлекает Location header как URI.",
+            "Неверно: delete отправляет DELETE.",
+            "Неверно: headForHeaders использует HEAD."
+          ],
+          "transfer": "Используйте postForEntity если нужны status и body."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-071",
+      "module": "S03",
+      "topic": "RestTemplate custom HTTP headers",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A RestTemplate call must send Accept and a bearer token using a request entity. Which method supports an explicit HTTP method and HttpEntity?",
+        "ru": "RestTemplate call должен отправить Accept и bearer token через request entity. Какой method поддерживает явный HTTP method и HttpEntity?"
+      },
+      "options": {
+        "en": [
+          "getForObject with URI only",
+          "headForHeaders with URI only",
+          "exchange",
+          "setErrorHandler only"
+        ],
+        "ru": [
+          "getForObject только с URI",
+          "headForHeaders только с URI",
+          "exchange",
+          "Только setErrorHandler"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "exchange supports explicit HTTP method, request headers/body and typed response handling.",
+          "reasoning": "exchange supports explicit HTTP method, request headers/body and typed response handling.",
+          "options": [
+            "Incorrect: URI-only GET cannot supply the specified request entity.",
+            "Incorrect: HEAD-only API is not the general method call.",
+            "Correct: exchange supports explicit HTTP method, request headers/body and typed response handling.",
+            "Incorrect: Error handler does not create request headers."
+          ],
+          "transfer": "Build a request using HttpHeaders and HttpEntity."
+        },
+        "ru": {
+          "rule": "exchange поддерживает явный HTTP method, request headers/body и typed response handling.",
+          "reasoning": "exchange поддерживает явный HTTP method, request headers/body и typed response handling.",
+          "options": [
+            "Неверно: GET только с URI не передаёт указанный request entity.",
+            "Неверно: HEAD-only API не общий method call.",
+            "Верно: exchange поддерживает явный HTTP method, request headers/body и typed response handling.",
+            "Неверно: Error handler не создаёт request headers."
+          ],
+          "transfer": "Создайте request через HttpHeaders и HttpEntity."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-072",
+      "module": "S03",
+      "topic": "Generic REST response type",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A RestTemplate response contains List<OrderDto>. Why use ParameterizedTypeReference<List<OrderDto>> with exchange?",
+        "ru": "RestTemplate response содержит List<OrderDto>. Зачем использовать ParameterizedTypeReference<List<OrderDto>> с exchange?"
+      },
+      "options": {
+        "en": [
+          "Disable generic type information",
+          "Force every element into String",
+          "Replace the HTTP method",
+          "Preserve element type information for deserialization"
+        ],
+        "ru": [
+          "Отключить generic type information",
+          "Принудительно превратить каждый element в String",
+          "Заменить HTTP method",
+          "Сохранить element type information для deserialization"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ParameterizedTypeReference carries generic type information beyond the raw List class.",
+          "reasoning": "ParameterizedTypeReference carries generic type information beyond the raw List class.",
+          "options": [
+            "Incorrect: The purpose is to retain type information.",
+            "Incorrect: Element type is OrderDto.",
+            "Incorrect: Type capture does not choose HTTP method.",
+            "Correct: ParameterizedTypeReference carries generic type information beyond the raw List class."
+          ],
+          "transfer": "Compare deserializing with raw List.class."
+        },
+        "ru": {
+          "rule": "ParameterizedTypeReference передаёт generic type information помимо raw List class.",
+          "reasoning": "ParameterizedTypeReference передаёт generic type information помимо raw List class.",
+          "options": [
+            "Неверно: Цель — сохранить type information.",
+            "Неверно: Element type — OrderDto.",
+            "Неверно: Type capture не выбирает HTTP method.",
+            "Верно: ParameterizedTypeReference передаёт generic type information помимо raw List class."
+          ],
+          "transfer": "Сравните deserialization через raw List.class."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-073",
+      "module": "S03",
+      "topic": "RestTemplate default error handling",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A RestTemplate GET receives HTTP 404 with the default ResponseErrorHandler. Does getForObject normally return a successful null body?",
+        "ru": "RestTemplate GET получает HTTP 404 с default ResponseErrorHandler. Возвращает ли getForObject обычно успешное null body?"
+      },
+      "options": {
+        "en": [
+          "No, an HTTP client error exception is normally raised",
+          "Yes, all 4xx statuses become null",
+          "Yes, 404 is converted to 200",
+          "No, it always starts a database rollback"
+        ],
+        "ru": [
+          "Нет, обычно выбрасывается HTTP client error exception",
+          "Да, все 4xx statuses становятся null",
+          "Да, 404 преобразуется в 200",
+          "Нет, он всегда запускает database rollback"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The default error handler treats 4xx and 5xx as errors, with status-specific exception families.",
+          "reasoning": "The default error handler treats 4xx and 5xx as errors, with status-specific exception families.",
+          "options": [
+            "Correct: The default error handler treats 4xx and 5xx as errors, with status-specific exception families.",
+            "Incorrect: Errors are not universally null.",
+            "Incorrect: HTTP status is not rewritten to success.",
+            "Incorrect: Transaction behavior depends on caller context."
+          ],
+          "transfer": "Handle an expected 404 separately from 503."
+        },
+        "ru": {
+          "rule": "Default error handler считает 4xx и 5xx ошибками с соответствующими exception families.",
+          "reasoning": "Default error handler считает 4xx и 5xx ошибками с соответствующими exception families.",
+          "options": [
+            "Верно: Default error handler считает 4xx и 5xx ошибками с соответствующими exception families.",
+            "Неверно: Errors не всегда null.",
+            "Неверно: HTTP status не меняется на success.",
+            "Неверно: Transaction behavior зависит от caller context."
+          ],
+          "transfer": "Обработайте ожидаемый 404 отдельно от 503."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-074",
+      "module": "S03",
+      "topic": "RestTemplate timeout responsibility",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A remote call stalls and consumes worker capacity. Where should a RestTemplate client configure network timeouts?",
+        "ru": "Remote call зависает и занимает worker capacity. Где RestTemplate client должен настраивать network timeouts?"
+      },
+      "options": {
+        "en": [
+          "On a ViewResolver",
+          "On the client request factory or underlying HTTP client",
+          "Only on @ResponseStatus",
+          "Only on entity fetch type"
+        ],
+        "ru": [
+          "На ViewResolver",
+          "На client request factory или underlying HTTP client",
+          "Только на @ResponseStatus",
+          "Только на entity fetch type"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Connect and read timeout configuration belongs to the HTTP transport used by RestTemplate.",
+          "reasoning": "Connect and read timeout configuration belongs to the HTTP transport used by RestTemplate.",
+          "options": [
+            "Incorrect: ViewResolver does not control remote sockets.",
+            "Correct: Connect and read timeout configuration belongs to the HTTP transport used by RestTemplate.",
+            "Incorrect: Response status annotation does not set transport timeouts.",
+            "Incorrect: Persistence fetch type is unrelated."
+          ],
+          "transfer": "Distinguish connection timeout from response timeout."
+        },
+        "ru": {
+          "rule": "Connect и read timeout configuration относятся к HTTP transport RestTemplate.",
+          "reasoning": "Connect и read timeout configuration относятся к HTTP transport RestTemplate.",
+          "options": [
+            "Неверно: ViewResolver не управляет remote sockets.",
+            "Верно: Connect и read timeout configuration относятся к HTTP transport RestTemplate.",
+            "Неверно: Response status annotation не задаёт transport timeouts.",
+            "Неверно: Persistence fetch type не связан."
+          ],
+          "transfer": "Отличите connection timeout от response timeout."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-075",
+      "module": "S03",
+      "topic": "RestTemplate client interceptor",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A client needs to attach a correlation ID to outgoing RestTemplate requests centrally. Which extension point fits?",
+        "ru": "Client должен централизованно добавлять correlation ID в исходящие RestTemplate requests. Какая extension point подходит?"
+      },
+      "options": {
+        "en": [
+          "HandlerInterceptor on an unrelated server",
+          "BeanFactoryPostProcessor only",
+          "ClientHttpRequestInterceptor",
+          "ViewResolver"
+        ],
+        "ru": [
+          "HandlerInterceptor на несвязанном server",
+          "Только BeanFactoryPostProcessor",
+          "ClientHttpRequestInterceptor",
+          "ViewResolver"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Client request interceptors can inspect and decorate outgoing client requests and responses.",
+          "reasoning": "Client request interceptors can inspect and decorate outgoing client requests and responses.",
+          "options": [
+            "Incorrect: HandlerInterceptor processes server MVC handlers.",
+            "Incorrect: Bean definitions are not per-request HTTP processing.",
+            "Correct: Client request interceptors can inspect and decorate outgoing client requests and responses.",
+            "Incorrect: View resolution is server rendering."
+          ],
+          "transfer": "Avoid leaking sensitive headers to untrusted destinations."
+        },
+        "ru": {
+          "rule": "Client request interceptors могут проверять и дополнять исходящие client requests и responses.",
+          "reasoning": "Client request interceptors могут проверять и дополнять исходящие client requests и responses.",
+          "options": [
+            "Неверно: HandlerInterceptor обрабатывает server MVC handlers.",
+            "Неверно: Bean definitions не per-request HTTP processing.",
+            "Верно: Client request interceptors могут проверять и дополнять исходящие client requests и responses.",
+            "Неверно: View resolution — server rendering."
+          ],
+          "transfer": "Избегайте утечки sensitive headers недоверенным destinations."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-076",
+      "module": "S03",
+      "topic": "URI template expansion",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A RestTemplate URL template contains /orders/{id}. How should a variable ID be passed without manual string concatenation?",
+        "ru": "RestTemplate URL template содержит /orders/{id}. Как передать variable ID без ручной string concatenation?"
+      },
+      "options": {
+        "en": [
+          "Set a JPA query parameter only",
+          "Concatenate arbitrary unencoded user input",
+          "Set Content-Type to the ID",
+          "Pass URI template variables to the client method"
+        ],
+        "ru": [
+          "Только задать JPA query parameter",
+          "Конкатенировать произвольный unencoded user input",
+          "Задать Content-Type равным ID",
+          "Передать URI template variables в client method"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "URI template expansion separates variable values from the URI template; encoding policy must suit the client configuration.",
+          "reasoning": "URI template expansion separates variable values from the URI template; encoding policy must suit the client configuration.",
+          "options": [
+            "Incorrect: JPA parameters do not expand HTTP URLs.",
+            "Incorrect: Raw concatenation can produce invalid paths or unsafe delimiters.",
+            "Incorrect: Content-Type describes representation media type.",
+            "Correct: URI template expansion separates variable values from the URI template; encoding policy must suit the client configuration."
+          ],
+          "transfer": "Test an ID with reserved characters."
+        },
+        "ru": {
+          "rule": "URI template expansion отделяет variable values от URI template; encoding policy должна соответствовать client configuration.",
+          "reasoning": "URI template expansion отделяет variable values от URI template; encoding policy должна соответствовать client configuration.",
+          "options": [
+            "Неверно: JPA parameters не расширяют HTTP URLs.",
+            "Неверно: Raw concatenation может создать invalid paths или unsafe delimiters.",
+            "Неверно: Content-Type описывает representation media type.",
+            "Верно: URI template expansion отделяет variable values от URI template; encoding policy должна соответствовать client configuration."
+          ],
+          "transfer": "Проверьте ID с reserved characters."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-077",
+      "module": "S03",
+      "topic": "URI builder query parameters",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A REST client must construct a URI with optional query filters. Which Spring utility supports structured URI building?",
+        "ru": "REST client должен создать URI с optional query filters. Какой Spring utility поддерживает structured URI building?"
+      },
+      "options": {
+        "en": [
+          "UriComponentsBuilder",
+          "HandlerMapping",
+          "EntityManagerFactory",
+          "TransactionTemplate"
+        ],
+        "ru": [
+          "UriComponentsBuilder",
+          "HandlerMapping",
+          "EntityManagerFactory",
+          "TransactionTemplate"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "UriComponentsBuilder builds URI components explicitly and supports variable expansion and encoding choices.",
+          "reasoning": "UriComponentsBuilder builds URI components explicitly and supports variable expansion and encoding choices.",
+          "options": [
+            "Correct: UriComponentsBuilder builds URI components explicitly and supports variable expansion and encoding choices.",
+            "Incorrect: HandlerMapping selects server handlers.",
+            "Incorrect: EntityManagerFactory creates persistence contexts.",
+            "Incorrect: TransactionTemplate controls transactions."
+          ],
+          "transfer": "Build a URI with a query containing spaces."
+        },
+        "ru": {
+          "rule": "UriComponentsBuilder явно строит URI components и поддерживает variable expansion и encoding choices.",
+          "reasoning": "UriComponentsBuilder явно строит URI components и поддерживает variable expansion и encoding choices.",
+          "options": [
+            "Верно: UriComponentsBuilder явно строит URI components и поддерживает variable expansion и encoding choices.",
+            "Неверно: HandlerMapping выбирает server handlers.",
+            "Неверно: EntityManagerFactory создаёт persistence contexts.",
+            "Неверно: TransactionTemplate управляет transactions."
+          ],
+          "transfer": "Создайте URI с query, содержащим пробелы."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html#rest-client-access",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-078",
+      "module": "S03",
+      "topic": "Servlet context path mapping",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A WAR is deployed at context path /shop; DispatcherServlet is mapped to / and controller path is /orders. What external URL path normally reaches the controller?",
+        "ru": "WAR развёрнут с context path /shop; DispatcherServlet отображён на /, controller path /orders. Какой внешний URL path обычно достигает controller?"
+      },
+      "options": {
+        "en": [
+          "/orders necessarily",
+          "/shop/orders",
+          "/shop/shop/orders",
+          "/actuator/orders"
+        ],
+        "ru": [
+          "Обязательно /orders",
+          "/shop/orders",
+          "/shop/shop/orders",
+          "/actuator/orders"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "External request paths include the deployment context path before application handler mappings.",
+          "reasoning": "External request paths include the deployment context path before application handler mappings.",
+          "options": [
+            "Incorrect: The deployment prefix is required here.",
+            "Correct: External request paths include the deployment context path before application handler mappings.",
+            "Incorrect: The prefix is applied once.",
+            "Incorrect: Actuator is unrelated."
+          ],
+          "transfer": "Compare deployment at the root context."
+        },
+        "ru": {
+          "rule": "Внешние request paths включают deployment context path перед application handler mappings.",
+          "reasoning": "Внешние request paths включают deployment context path перед application handler mappings.",
+          "options": [
+            "Неверно: Deployment prefix здесь нужен.",
+            "Верно: Внешние request paths включают deployment context path перед application handler mappings.",
+            "Неверно: Prefix применяется один раз.",
+            "Неверно: Actuator не связан."
+          ],
+          "transfer": "Сравните deployment в root context."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-079",
+      "module": "S03",
+      "topic": "Servlet MVC configuration registration",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "In traditional Servlet MVC deployment, which initializer base class can configure root and servlet configuration classes and servlet mappings without web.xml?",
+        "ru": "В traditional Servlet MVC deployment какой initializer base class может задать root и servlet configuration classes и servlet mappings без web.xml?"
+      },
+      "options": {
+        "en": [
+          "SimpleJpaRepository",
+          "HandlerMethodArgumentResolver",
+          "AbstractAnnotationConfigDispatcherServletInitializer",
+          "ResponseEntityExceptionHandler"
+        ],
+        "ru": [
+          "SimpleJpaRepository",
+          "HandlerMethodArgumentResolver",
+          "AbstractAnnotationConfigDispatcherServletInitializer",
+          "ResponseEntityExceptionHandler"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The initializer registers DispatcherServlet and annotation-based context configuration in a Servlet 3+ environment.",
+          "reasoning": "The initializer registers DispatcherServlet and annotation-based context configuration in a Servlet 3+ environment.",
+          "options": [
+            "Incorrect: Repository manages data access.",
+            "Incorrect: Argument resolver binds handler arguments.",
+            "Correct: The initializer registers DispatcherServlet and annotation-based context configuration in a Servlet 3+ environment.",
+            "Incorrect: Exception handler customizes error responses."
+          ],
+          "transfer": "Separate shared root services from servlet-local MVC configuration."
+        },
+        "ru": {
+          "rule": "Initializer регистрирует DispatcherServlet и annotation-based context configuration в Servlet 3+ environment.",
+          "reasoning": "Initializer регистрирует DispatcherServlet и annotation-based context configuration в Servlet 3+ environment.",
+          "options": [
+            "Неверно: Repository управляет data access.",
+            "Неверно: Argument resolver связывает handler arguments.",
+            "Верно: Initializer регистрирует DispatcherServlet и annotation-based context configuration в Servlet 3+ environment.",
+            "Неверно: Exception handler настраивает error responses."
+          ],
+          "transfer": "Отделите shared root services от servlet-local MVC configuration."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S03-080",
+      "module": "S03",
+      "topic": "Proxy and MVC validation distinction",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A direct Java call to a controller bypasses servlet request binding. The same controller calls a Spring-managed proxied service with method authorization. Which statement holds?",
+        "ru": "Прямой Java call controller обходит servlet request binding. Тот же controller вызывает Spring-managed proxied service с method authorization. Какое утверждение верно?"
+      },
+      "options": {
+        "en": [
+          "All security is necessarily bypassed throughout the call",
+          "MVC always validates a direct Java call",
+          "A database transaction automatically validates HTTP JSON",
+          "MVC argument validation is bypassed but service proxy authorization can still apply"
+        ],
+        "ru": [
+          "Вся security обязательно обходится во всём call",
+          "MVC всегда проверяет direct Java call",
+          "Database transaction автоматически проверяет HTTP JSON",
+          "MVC argument validation обходится, но service proxy authorization всё ещё может применяться"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MVC argument handling and service proxy interception are separate boundaries; exercising one does not establish the other.",
+          "reasoning": "MVC argument handling and service proxy interception are separate boundaries; exercising one does not establish the other.",
+          "options": [
+            "Incorrect: A separately invoked service proxy can enforce policy.",
+            "Incorrect: Direct invocation omits the servlet argument pipeline.",
+            "Incorrect: Transactions do not parse HTTP bodies.",
+            "Correct: MVC argument handling and service proxy interception are separate boundaries; exercising one does not establish the other."
+          ],
+          "transfer": "Compare MockMvc with a direct unit test of the controller."
+        },
+        "ru": {
+          "rule": "MVC argument handling и service proxy interception — отдельные boundaries; проверка одной не доказывает другую.",
+          "reasoning": "MVC argument handling и service proxy interception — отдельные boundaries; проверка одной не доказывает другую.",
+          "options": [
+            "Неверно: Отдельно вызванный service proxy может применять policy.",
+            "Неверно: Direct invocation исключает servlet argument pipeline.",
+            "Неверно: Transactions не разбирают HTTP bodies.",
+            "Верно: MVC argument handling и service proxy interception — отдельные boundaries; проверка одной не доказывает другую."
+          ],
+          "transfer": "Сравните MockMvc с direct unit test controller."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
+      "baseline": "Spring Framework 5.3 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
     }
   ]
