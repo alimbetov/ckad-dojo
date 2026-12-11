@@ -52,7 +52,7 @@ def progress(snapshot,history,now):
         for i,q in enumerate(a["questions"]):
             chosen=a["answers"].get(str(i),[])
             # Require a complete selection, not a blank or partial multi-select.
-            if not chosen or len(chosen)!=len(q["correct"]):continue
+            if not chosen or len(chosen)!=len(q["correct"]) or len(set(chosen))!=len(chosen) or not set(chosen)<=set(q["options"]):continue
             key=(q["id"],revision(q))
             for k in possible:
                 target=keys[k].get(key)
@@ -79,6 +79,8 @@ class Missions:
         if size not in (10,20):raise ValueError("Mission size must be 10 or 20")
         self.motivation=motivation;self.learning=learning;self.db=motivation.db;self.size=size
         self.db.executescript("""
+        CREATE TABLE IF NOT EXISTS motivation_rest_day(
+          day TEXT PRIMARY KEY, planned_at REAL NOT NULL, timezone TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS motivation_mission_calendar(
           id INTEGER PRIMARY KEY CHECK(id=1), timezone TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS motivation_mission_day(
@@ -92,6 +94,10 @@ class Missions:
         with self.db:
             self.db.execute("INSERT OR IGNORE INTO motivation_mission_calendar VALUES(1,?)",(motivation.zone.key,))
         self.zone=ZoneInfo(self.db.execute("SELECT timezone FROM motivation_mission_calendar WHERE id=1").fetchone()[0])
+    def is_rest(self,day):
+        key=day.isoformat()
+        row=self.db.execute("SELECT planned_at,timezone FROM motivation_rest_day WHERE day=?",(key,)).fetchone()
+        return bool(row and row["timezone"]==self.zone.key and row["planned_at"]<midnight(day,self.zone))
     def _load_day(self,key):
         r=self.db.execute("SELECT * FROM motivation_mission_day WHERE day=?",(key,)).fetchone()
         if r is None:return None
@@ -100,6 +106,9 @@ class Missions:
         key=day.isoformat()
         existing=self._load_day(key)
         if existing is not None:return existing
+        if self.is_rest(day):
+            return dict(day=key,created=now,end=midnight(day+timedelta(days=1),self.zone),
+                        size=self.size,goals={k:[] for k in KINDS},temporary=True,rest=True)
         # This is the canonical existing queue, including its cooldown and active exclusions.
         plan=study_plan(self.learning,self.motivation.items,self.motivation.pairs,self.size)
         goals=definition(plan,self.motivation.pairs)
@@ -121,7 +130,7 @@ class Missions:
         initial=self.db.execute("SELECT * FROM motivation_mission_week WHERE week=?",(key,)).fetchone()
         goals=snapshot["goals"]
         if initial is None and any(goals[k] for k in CORE) and not snapshot.get("temporary"):
-            days=min(5,(next_monday-day).days)
+            days=min(5,sum(not self.is_rest(day+timedelta(days=i)) for i in range((next_monday-day).days)))
             # Conservative visible goals; no extrapolation of future due cards.
             # New and review targets are the first planned day's eligible counts.
             targets=dict(DAYS=days,NEW=len(goals["NEW"]),REVIEW=len(goals["REVIEW"]))
@@ -148,6 +157,7 @@ class Missions:
         snap=self._ensure(day,now)
         history=self.motivation.store.history()
         daily=progress(snap,history,now)
+        daily["rest"]=bool(snap.get("rest"))
         current={q["id"]:revision(q) for q in self.motivation.items}
         current.update({p["id"]:revision(p["variant"]) for p in self.motivation.pairs.values()})
         for row in daily["goals"]:

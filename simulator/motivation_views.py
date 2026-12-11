@@ -37,6 +37,7 @@ def dashboard_html(report,missions=None):
         return "".join(out)
     daily=missions["day"];week=missions["week"]
     return ('<h1>Daily Missions / Миссии дня</h1><p>'+h(daily["day"])+' · '+h(missions["timezone"])+'</p>'
+        +('<p>Planned rest / Запланированный отдых. Training remains optional / Тренировка необязательна.</p>' if daily.get('rest') else '')+
         '<p>Practice completion is not mastery / Выполнение задания не означает освоение знания.</p>'
         '<p><a href="/study">Open adaptive study / Открыть адаптивную тренировку</a></p>'
         +cards(daily["goals"])+'<h2>Weekly Goals / Недельные цели</h2><p>Week of / Неделя с '+h(week["week"])+'</p>'

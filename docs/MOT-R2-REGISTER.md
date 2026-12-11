@@ -9,3 +9,6 @@ Base: a2d130f696288da13cd6a532c6fb1ecd7ebda561. Base push 19 workflows (18 queue
 Eight mission test methods (including week boundary and stale target display), plus two R1 regression vectors (timezone preservation and two independent SQLite connections) and one real HTTP journey added. Exact-SHA execution pending; browser/Docker, process-kill injection, independent review not claimed. 
 ## Known gaps
 Lazy snapshot at first dashboard visit; no retrospective mission credit, no forced historical plan generation, stale targets explicitly displayed; no automatic plan refresh after question revisions, no separate recovery/reading mission, no planned rest yet. Weekly target is deliberately conservative and provisional; independent pedagogical evaluation needed. Full R2 acceptance requires execution of added unit/HTTP tests, browser tests, additional transfer mission coverage and pilot. No runtime bank changes. R3 not implemented.
+
+## R3 integration / R2 remediation
+Planned future rest suppresses new daily mission snapshot for the rest date. Weekly initial target excludes already scheduled rest, without rewriting historical targets. Complete selections additionally checked for distinct valid options. Current stale target visibility retained; configurable budget and full stale plan replanning remain open. R2 exact-SHA status pending at implementation.\n

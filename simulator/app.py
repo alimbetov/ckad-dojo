@@ -623,11 +623,14 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     personal_spring=None
     motivation=None
     missions=None
+    activity=None
     if motivation_enabled and academy is None:
         from motivation_store import Motivation
         motivation=Motivation(store,items,pairs,motivation_timezone)
         from motivation_missions import Missions
         missions=Missions(motivation,learning)
+        from motivation_activity import Activity
+        activity=Activity(missions)
     def get_spring():
         nonlocal personal_spring
         if personal_spring is None:
@@ -670,7 +673,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             path=urlparse(self.path).path
             if academy is None and path=="/motivation" and motivation is not None:
                 from motivation_views import dashboard_html as motivation_html
-                return self.send_html(page("Knowledge XP",motivation_html(motivation.report(),missions.report())))
+                from motivation_activity_views import activity_html
+                return self.send_html(page("Knowledge XP",activity_html(activity.report(),token)+motivation_html(motivation.report(),missions.report())))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
@@ -752,6 +756,11 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
                 if session is not None and session.track=="spring-professional":return self.redirect(academy.spring_post(session,self.path,f))
+                if self.path=="/motivation/rest" and activity is not None and academy is None:
+                    action=f["action"][0]
+                    if action not in ("plan","cancel"):raise ValueError("Rest action")
+                    activity.set_rest(f["day"][0],action=="plan")
+                    return self.redirect("/motivation")
                 if self.path=="/pair-source":
                     source=pairs[f["pair"][0]]["source"]
                     active=next((a["id"] for a in store.history() if a["form"]==0 and a["finished"] is None and len(a["questions"])==1

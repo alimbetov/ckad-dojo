@@ -12,3 +12,5 @@ Run python -m unittest discover -s simulator -p 'test_motivation.py' -v; then fu
 
 ## R1D successor / R2 candidate
 Added timezone preservation and independent concurrent connection reconciliation tests. R1 exact-SHA acceptance remains open; no workflow result assumed. Daily missions are implemented separately in motivation_missions.py and consume existing study_plan. See MOT-R2-REGISTER.md.\n
+## Historical exact-SHA simulator evidence
+SHA a2d130f696288da13cd6a532c6fb1ecd7ebda561, push run [48779741457](https://github.com/alimbetov/ckad-dojo/actions/runs/48779741457): simulator and browser jobs GREEN, exact candidate checkout and full unittest discovery successful. Browser covers existing simulator, not complete motivation UX. Global CI and independent acceptance remain open; successor requires fresh evidence.\n
