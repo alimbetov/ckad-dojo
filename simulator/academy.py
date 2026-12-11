@@ -129,7 +129,7 @@ def expert_html(q,render):
     entry=q.get("expert")
     if entry is None:return ""
     validate_expert(entry,q["options"])
-    body='<section><h3>Expert lesson / Углублённый микроурок</h3>'
+    body='<section class="expert-lesson"><h3>Expert lesson / Углублённый микроурок</h3>'
     labels={"en":["Theory","Rule","Reasoning","Example"],"ru":["Теория","Правило","Ход решения","Пример"]}
     for lang in ("en","ru"):
         e=entry[lang]

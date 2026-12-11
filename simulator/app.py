@@ -57,6 +57,10 @@ main{max-width:1400px}
 .tok-kw{color:#0033a0;font-weight:600}.tok-string{color:#06733a}.tok-number{color:#174bad}.tok-comment{color:#626f7e;font-style:italic}.tok-attr{color:#75420c}
 .inline-code{font:0.94em Consolas,"Liberation Mono",monospace;background:#edf1f7;color:#24344e;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
 .explanation{line-height:1.65;overflow-wrap:anywhere}
+.answer-review,.answer-review details,.expert-lesson{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.answer-review select,.answer-review button{max-width:100%;white-space:normal}
+.answer-review .code-frame{max-width:100%}
+@media(max-width:450px){.answer-review .expert-lesson{padding:10px}}
 .explanation p{margin:8px 0 13px}
 .explanation h4{margin:18px 0 8px;color:#334155}
 .language-toolbar{margin:10px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -394,7 +398,7 @@ def results(a,learning=None,token="",translations=None):
             body+=f'<p>{label}: <strong>{"Reached" if s["threshold"][k] else "Not reached"}</strong></p>'
         body+='<p class="muted">Practice score comparison only. A correct guess is not evidence of transferable knowledge; no independent readiness claim.</p>'
     if a["form"]==TRANSFER_FORM:body+='<p class="warn">Published paired practice only. No independent transfer or mastery promotion.</p><p><a href="/knowledge">Return to paired practice</a></p>'
-    body+='</section><section><h2>Answer review — EN/RU</h2>'
+    body+='</section><section class="answer-review"><h2>Answer review — EN/RU</h2>'
     for i,x in enumerate(s["details"],1):
         q=x["question"];t=translation_for(q,translations) if learning_mode else None
         body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>'

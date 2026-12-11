@@ -12,7 +12,15 @@ from app import make_server
 ARTIFACT=Path("simulator-browser-evidence")
 
 def check_width(page):
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "Document overflows viewport"
+    width = page.evaluate("""() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        overflow: [...document.querySelectorAll("main *")].filter(el => {
+            const r=el.getBoundingClientRect();
+            return r.width && r.right > window.innerWidth+1 && !el.closest(".code-frame,.table-scroll");
+        }).slice(0,12).map(el => ({tag:el.tagName,cls:String(el.className),right:Math.round(el.getBoundingClientRect().right)}))
+    })""")
+    assert width["document"] <= width["viewport"]+1, f"Document overflows viewport: {width}"
 
 def main():
     items,_=load_bank();forms=practice_forms(items);full=full_bank_forms(items)
