@@ -5353,48 +5353,49 @@
       "module": "S02",
       "topic": "N+1 evidence",
       "prompt": {
-        "en": "One query loads 40 orders. Accessing each lazy customer triggers 40 more selects. What is the observed problem?",
-        "ru": "Один запрос загружает 40 заказов. Обращение к lazy customer каждого запускает ещё 40 SELECT. Что наблюдается?"
+        "en": "A trace shows one SELECT for 40 orders and 40 further SELECTs when accessing their lazy customers. Which two statements are correct?",
+        "ru": "Трассировка показывает один SELECT для 40 заказов и ещё 40 SELECT при обращении к lazy customers. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Optimistic lock failure",
-          "N+1 selects",
-          "Dirty checking",
-          "One batched SQL statement"
+          "The trace contains 41 SELECT statements",
+          "LAZY always guarantees just one query",
+          "The trace proves an optimistic locking conflict",
+          "This is an observed N+1 query pattern"
         ],
         "ru": [
-          "Optimistic lock failure",
-          "N+1 запросов",
-          "Dirty checking",
-          "Один batch SQL"
+          "Трассировка содержит 41 SELECT",
+          "LAZY всегда гарантирует один запрос",
+          "Трассировка доказывает конфликт optimistic locking",
+          "Это наблюдаемый N+1 query pattern"
         ]
       },
       "correct": [
-        1
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "The trace shows 1+40 statements. Loading strategy alone is not proof; actual query counts expose N+1.",
-          "reasoning": "The trace shows 1+40 statements. Loading strategy alone is not proof; actual query counts expose N+1.",
+          "rule": "One initial query plus forty association queries yields forty-one. Repeated association fetching is the observed N+1 pattern.",
+          "reasoning": "One initial query plus forty association queries yields forty-one. Repeated association fetching is the observed N+1 pattern.",
           "example": "Measure Hibernate SQL/statistics while traversing orders.",
           "options": [
-            "No version conflict is described",
-            "Correct: one parent query plus repeated association queries",
-            "No mutation is involved",
-            "41 statements were observed"
+            "Correct: One initial query plus forty association queries yields forty-one.",
+            "Incorrect: Lazy fetching can trigger additional queries on access.",
+            "Incorrect: Query counts alone do not establish a version conflict.",
+            "Correct: Repeated association fetching is the observed N+1 pattern."
           ],
           "transfer": "If batching reduces selects to four, is the original 41-query trace still proof of the new execution? No; measure again."
         },
         "ru": {
-          "rule": "Трасса показывает 1+40 запросов. Стратегия загрузки сама не доказывает N+1; доказательство — число запросов.",
-          "reasoning": "Трасса показывает 1+40 запросов. Стратегия загрузки сама не доказывает N+1; доказательство — число запросов.",
+          "rule": "Один начальный запрос и сорок запросов ассоциаций дают 41. Повторная загрузка ассоциаций образует наблюдаемый N+1.",
+          "reasoning": "Один начальный запрос и сорок запросов ассоциаций дают 41. Повторная загрузка ассоциаций образует наблюдаемый N+1.",
           "example": "Измерьте SQL/statistics Hibernate при обходе заказов.",
           "options": [
-            "Конфликт версии не описан",
-            "Верно: один запрос родителей и повторные запросы связей",
-            "Изменений нет",
-            "Наблюдается 41 запрос"
+            "Верно: Один начальный запрос и сорок запросов ассоциаций дают 41.",
+            "Неверно: Lazy fetching может запускать дополнительные запросы при обращении.",
+            "Неверно: Количество запросов не доказывает конфликт версий.",
+            "Верно: Повторная загрузка ассоциаций образует наблюдаемый N+1."
           ],
           "transfer": "Если batching сокращает SELECT до четырёх, доказывает ли старая трасса новое исполнение? Нет, измерьте заново."
         }
@@ -5473,48 +5474,49 @@
       "module": "S02",
       "topic": "Entity graph",
       "prompt": {
-        "en": "A repository method has @EntityGraph(attributePaths=\"customer\"). What can you conclude without a SQL trace?",
-        "ru": "Repository method имеет @EntityGraph(attributePaths=\"customer\"). Какой вывод допустим без SQL-трассы?"
+        "en": "A Spring Data JPA query uses @EntityGraph(attributePaths=\"customer\"). No SQL trace is available. Which two statements are correct?",
+        "ru": "Запрос Spring Data JPA использует @EntityGraph(attributePaths=\"customer\"). SQL-трассировки нет. Какие два утверждения верны?"
       },
       "options": {
         "en": [
+          "The graph requests customer in the fetch plan",
           "Exactly one SELECT is guaranteed",
-          "The query becomes native SQL",
-          "The entity becomes detached",
-          "A fetch plan requests customer loading"
+          "The provider determines the physical fetching strategy",
+          "The annotation converts JPQL into native SQL by contract"
         ],
         "ru": [
+          "Graph запрашивает customer в fetch plan",
           "Гарантирован ровно один SELECT",
-          "Запрос становится native SQL",
-          "Entity становится detached",
-          "Fetch plan запрашивает загрузку customer"
+          "Provider определяет физическую стратегию загрузки",
+          "Аннотация по контракту превращает JPQL в native SQL"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "An entity graph specifies attributes to fetch; the provider controls physical fetching and may use additional SQL.",
-          "reasoning": "An entity graph specifies attributes to fetch; the provider controls physical fetching and may use additional SQL.",
+          "rule": "Entity graphs describe attributes to fetch. A graph does not prescribe a fixed SQL statement count.",
+          "reasoning": "Entity graphs describe attributes to fetch. A graph does not prescribe a fixed SQL statement count.",
           "example": "Compare SQL trace with and without @EntityGraph.",
           "options": [
-            "Statement count is not specified",
-            "Graph does not change JPQL into native SQL",
-            "No detach operation",
-            "Correct: graph controls fetch plan"
+            "Correct: Entity graphs describe attributes to fetch.",
+            "Incorrect: SQL count requires observation of the actual provider execution.",
+            "Correct: A graph does not prescribe a fixed SQL statement count.",
+            "Incorrect: Graph metadata changes fetching rather than query language."
           ],
           "transfer": "Can an entity graph solve every N+1 case? No; qualify the actual query plan and association paths."
         },
         "ru": {
-          "rule": "Entity graph определяет атрибуты для загрузки; provider управляет физической загрузкой и может использовать дополнительный SQL.",
-          "reasoning": "Entity graph определяет атрибуты для загрузки; provider управляет физической загрузкой и может использовать дополнительный SQL.",
+          "rule": "Entity graph описывает загружаемые атрибуты. Graph не задаёт фиксированное число SQL.",
+          "reasoning": "Entity graph описывает загружаемые атрибуты. Graph не задаёт фиксированное число SQL.",
           "example": "Сравните SQL-трассу с @EntityGraph и без неё.",
           "options": [
-            "Число запросов не задано",
-            "Graph не превращает JPQL в native SQL",
-            "Detach отсутствует",
-            "Верно: graph управляет fetch plan"
+            "Верно: Entity graph описывает загружаемые атрибуты.",
+            "Неверно: Число SQL требует наблюдения реального выполнения provider.",
+            "Верно: Graph не задаёт фиксированное число SQL.",
+            "Неверно: Graph меняет загрузку, а не язык запроса."
           ],
           "transfer": "Решает ли entity graph любой N+1? Нет; квалифицируйте фактический план и association paths."
         }
@@ -5533,48 +5535,49 @@
       "module": "S02",
       "topic": "Collection fetch pagination",
       "prompt": {
-        "en": "A Page<Order> query fetch-joins Order.items, a to-many association. What is the main risk?",
-        "ru": "Запрос Page<Order> использует fetch join Order.items, to-many связь. Каков главный риск?"
+        "en": "A paged Order query fetch-joins a to-many items association. Which two statements are correct?",
+        "ru": "Постраничный запрос Order использует fetch join to-many ассоциации items. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "SQL row limits may not match parent-entity page limits",
-          "Page always fetches exactly one SQL row per order",
-          "DISTINCT guarantees efficient parent pagination",
-          "Fetch join disables all count queries"
+          "A collection join always has one row per parent",
+          "One parent order may expand into multiple joined SQL rows",
+          "DISTINCT guarantees efficient SQL parent pagination on every provider",
+          "Selecting a page of parent IDs before fetching associations can avoid this row-limit mismatch"
         ],
         "ru": [
-          "SQL row limits могут не совпадать с лимитом parent entities",
-          "Page всегда загружает одну SQL-строку на заказ",
-          "DISTINCT гарантирует эффективную parent pagination",
-          "Fetch join отключает все count-запросы"
+          "Collection join всегда даёт одну строку на родителя",
+          "Один заказ может развернуться в несколько joined SQL rows",
+          "DISTINCT гарантирует эффективную SQL pagination родителей у любого provider",
+          "Выбор страницы ID родителей до загрузки ассоциаций может устранить этот конфликт лимитов"
         ]
       },
       "correct": [
-        0
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "One parent can expand into many joined rows. A provider may paginate in memory or reject an unsafe query; plan a separate parent-ID page when needed.",
-          "reasoning": "One parent can expand into many joined rows. A provider may paginate in memory or reject an unsafe query; plan a separate parent-ID page when needed.",
+          "rule": "Each child can contribute a joined row. A separate parent-ID page applies limits before association expansion.",
+          "reasoning": "Each child can contribute a joined row. A separate parent-ID page applies limits before association expansion.",
           "example": "First page order IDs; then fetch associations by those IDs and restore order.",
           "options": [
-            "Correct: different cardinalities",
-            "One-to-many duplicates parent rows",
-            "DISTINCT is not a universal limit fix",
-            "Page may require a count query"
+            "Incorrect: To-many cardinality permits multiple child rows.",
+            "Correct: Each child can contribute a joined row.",
+            "Incorrect: Distinct entity results do not guarantee efficient SQL pagination.",
+            "Correct: A separate parent-ID page applies limits before association expansion."
           ],
           "transfer": "Would Slice avoid all collection-fetch pagination risks? No; SQL row versus parent cardinality still differs."
         },
         "ru": {
-          "rule": "Один родитель может раскрыться в много joined rows. Provider может применять in-memory pagination или отклонить запрос; при необходимости сначала получите страницу parent ID.",
-          "reasoning": "Один родитель может раскрыться в много joined rows. Provider может применять in-memory pagination или отклонить запрос; при необходимости сначала получите страницу parent ID.",
+          "rule": "Каждый дочерний элемент может давать строку join. Отдельная страница ID родителей применяет лимит до раскрытия ассоциаций.",
+          "reasoning": "Каждый дочерний элемент может давать строку join. Отдельная страница ID родителей применяет лимит до раскрытия ассоциаций.",
           "example": "Сначала страница order ID; затем fetch связей по ID и восстановление порядка.",
           "options": [
-            "Верно: разные cardinality",
-            "One-to-many дублирует строки родителей",
-            "DISTINCT не универсальная коррекция limit",
-            "Page может требовать count"
+            "Неверно: To-many допускает несколько дочерних строк.",
+            "Верно: Каждый дочерний элемент может давать строку join.",
+            "Неверно: Уникальность entity результата не гарантирует эффективную SQL pagination.",
+            "Верно: Отдельная страница ID родителей применяет лимит до раскрытия ассоциаций."
           ],
           "transfer": "Устранит ли Slice все риски? Нет; cardinality SQL rows и родителей всё ещё различна."
         }
@@ -5833,48 +5836,49 @@
       "module": "S02",
       "topic": "Independent REQUIRES_NEW",
       "prompt": {
-        "en": "A proxied audit method uses REQUIRES_NEW while an order transaction is active. Its transaction commits successfully; the outer order later rolls back. What is true?",
-        "ru": "Proxied audit method использует REQUIRES_NEW при активной order transaction. Audit commit успешен; внешний order затем rollback. Что верно?"
+        "en": "A separate proxied method uses REQUIRES_NEW with a transaction manager supporting suspension. Its transaction commits; the outer transaction later rolls back. Which two statements are correct?",
+        "ru": "Отдельный proxied метод использует REQUIRES_NEW с manager, поддерживающим suspension. Его транзакция фиксируется; внешняя позже откатывается. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Both calls use the same physical transaction",
-          "The inner commit is independent and may remain durable",
-          "The audit is always rolled back with the order",
-          "It is only a savepoint"
+          "The inner transaction is physically independent",
+          "The inner committed changes may remain durable after outer rollback",
+          "The inner method only creates a savepoint in the outer transaction",
+          "The outer rollback necessarily undoes the committed inner changes"
         ],
         "ru": [
-          "Оба вызова используют одну physical transaction",
-          "Внутренний commit независим и может сохраниться",
-          "Audit всегда откатывается с order",
-          "Это только savepoint"
+          "Внутренняя транзакция физически независима",
+          "Зафиксированные внутренние изменения могут сохраниться после внешнего rollback",
+          "Внутренний метод только создаёт savepoint внешней транзакции",
+          "Внешний rollback обязательно отменяет зафиксированные внутренние изменения"
         ]
       },
       "correct": [
+        0,
         1
       ],
       "explanation": {
         "en": {
-          "rule": "REQUIRES_NEW suspends the outer resource transaction and starts an independent one when supported. The outer rollback does not undo an already committed inner transaction.",
-          "reasoning": "REQUIRES_NEW suspends the outer resource transaction and starts an independent one when supported. The outer rollback does not undo an already committed inner transaction.",
+          "rule": "REQUIRES_NEW starts a distinct transaction with suspension. An outer rollback cannot roll back an already committed independent transaction.",
+          "reasoning": "REQUIRES_NEW starts a distinct transaction with suspension. An outer rollback cannot roll back an already committed independent transaction.",
           "example": "Use separate bean for auditService.saveAudit().",
           "options": [
-            "Transactions are separate",
-            "Correct: distinct physical transaction",
-            "Outer rollback cannot undo committed inner",
-            "Savepoints relate to NESTED where supported"
+            "Correct: REQUIRES_NEW starts a distinct transaction with suspension.",
+            "Correct: An outer rollback cannot roll back an already committed independent transaction.",
+            "Incorrect: Savepoints are associated with supported NESTED behavior, not REQUIRES_NEW.",
+            "Incorrect: The transaction boundaries are separate."
           ],
           "transfer": "Why can REQUIRES_NEW exhaust a pool? Suspended outer work may retain a connection while the inner transaction acquires another."
         },
         "ru": {
-          "rule": "REQUIRES_NEW при поддержке приостанавливает внешнюю транзакцию ресурса и начинает независимую. Внешний rollback не отменяет уже committed внутреннюю.",
-          "reasoning": "REQUIRES_NEW при поддержке приостанавливает внешнюю транзакцию ресурса и начинает независимую. Внешний rollback не отменяет уже committed внутреннюю.",
+          "rule": "REQUIRES_NEW запускает отдельную транзакцию с suspension. Внешний rollback не откатывает уже зафиксированную независимую транзакцию.",
+          "reasoning": "REQUIRES_NEW запускает отдельную транзакцию с suspension. Внешний rollback не откатывает уже зафиксированную независимую транзакцию.",
           "example": "Используйте отдельный bean для auditService.saveAudit().",
           "options": [
-            "Транзакции раздельны",
-            "Верно: отдельная physical transaction",
-            "Внешний rollback не отменяет committed inner",
-            "Savepoint относится к NESTED при поддержке"
+            "Верно: REQUIRES_NEW запускает отдельную транзакцию с suspension.",
+            "Верно: Внешний rollback не откатывает уже зафиксированную независимую транзакцию.",
+            "Неверно: Savepoints относятся к поддерживаемому NESTED, а не REQUIRES_NEW.",
+            "Неверно: Границы транзакций разделены."
           ],
           "transfer": "Почему REQUIRES_NEW может исчерпать pool? Приостановленная outer transaction может удерживать connection, пока inner получает новую."
         }
@@ -5893,48 +5897,49 @@
       "module": "S02",
       "topic": "Default rollback rules",
       "prompt": {
-        "en": "A transactional method throws a checked IOException to its interceptor; no rollback rule is configured and no rollback-only marker exists. What is the default policy?",
-        "ru": "Transactional method выбрасывает checked IOException в interceptor; rollback rule не настроено и rollback-only отсутствует. Какова политика по умолчанию?"
+        "en": "An exception escapes a proxied transactional method. Assume default rollback rules and no pre-existing rollback-only marker. Which two statements are correct?",
+        "ru": "Исключение выходит из proxied transactional метода. Действуют стандартные rollback rules, предварительного rollback-only нет. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "IOException is unchecked",
-          "Only Error permits commit",
-          "Checked exception does not trigger rollback by default",
-          "All Throwable types trigger rollback"
+          "All checked exceptions trigger rollback by default",
+          "An Error always permits commit",
+          "RuntimeException triggers rollback by default",
+          "A checked IOException does not trigger rollback by default"
         ],
         "ru": [
-          "IOException является unchecked",
-          "Только Error допускает commit",
-          "Checked exception по умолчанию не инициирует rollback",
-          "Все Throwable вызывают rollback"
+          "Все checked exceptions вызывают rollback по умолчанию",
+          "Error всегда допускает commit",
+          "RuntimeException вызывает rollback по умолчанию",
+          "Checked IOException не вызывает rollback по умолчанию"
         ]
       },
       "correct": [
-        2
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Spring's default rules roll back on RuntimeException and Error, not ordinary checked exceptions. A commit attempt may still fail for other reasons.",
-          "reasoning": "Spring's default rules roll back on RuntimeException and Error, not ordinary checked exceptions. A commit attempt may still fail for other reasons.",
+          "rule": "Unchecked runtime exceptions match the default rollback rule. Ordinary checked exceptions require an explicit rule for rollback on that exception.",
+          "reasoning": "Unchecked runtime exceptions match the default rollback rule. Ordinary checked exceptions require an explicit rule for rollback on that exception.",
           "example": "@Transactional public void save() throws IOException { ... }",
           "options": [
-            "IOException is checked",
-            "Error is rollback-triggering",
-            "Correct: default checked policy",
-            "Not all exceptions"
+            "Incorrect: Checked exceptions are not included in the default rollback rule.",
+            "Incorrect: Error also matches the default rollback rule.",
+            "Correct: Unchecked runtime exceptions match the default rollback rule.",
+            "Correct: Ordinary checked exceptions require an explicit rule for rollback on that exception."
           ],
           "transfer": "How require rollback on IOException? Use rollbackFor=IOException.class."
         },
         "ru": {
-          "rule": "Default rules Spring откатывают RuntimeException и Error, а не обычные checked exceptions. Попытка commit всё равно может завершиться ошибкой по другим причинам.",
-          "reasoning": "Default rules Spring откатывают RuntimeException и Error, а не обычные checked exceptions. Попытка commit всё равно может завершиться ошибкой по другим причинам.",
+          "rule": "Unchecked runtime exceptions соответствуют стандартному правилу rollback. Обычным checked exceptions нужно явное правило rollback по этому исключению.",
+          "reasoning": "Unchecked runtime exceptions соответствуют стандартному правилу rollback. Обычным checked exceptions нужно явное правило rollback по этому исключению.",
           "example": "@Transactional public void save() throws IOException { ... }",
           "options": [
-            "IOException checked",
-            "Error инициирует rollback",
-            "Верно: default checked policy",
-            "Не все исключения"
+            "Неверно: Checked exceptions не входят в стандартное правило rollback.",
+            "Неверно: Error также соответствует стандартному правилу rollback.",
+            "Верно: Unchecked runtime exceptions соответствуют стандартному правилу rollback.",
+            "Верно: Обычным checked exceptions нужно явное правило rollback по этому исключению."
           ],
           "transfer": "Как потребовать rollback при IOException? Используйте rollbackFor=IOException.class."
         }
@@ -9404,53 +9409,54 @@
       "module": "S04",
       "topic": "Password upgrade detection",
       "prompt": {
-        "en": "A stored password hash uses an old work factor. Which PasswordEncoder method asks whether re-encoding is desirable?",
-        "ru": "Сохранённый хеш пароля использует старый work factor. Какой метод PasswordEncoder проверяет необходимость повторного кодирования?"
+        "en": "A stored password hash uses an old work factor. A trusted login flow has access to the presented raw password. Which two statements are correct?",
+        "ru": "Хеш пароля использует старый work factor. Доверенный login flow имеет доступ к предъявленному raw password. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "encode(encodedPassword) and compare strings",
-          "matches(encodedPassword, encodedPassword)",
-          "getAuthorities()",
-          "upgradeEncoding(encodedPassword)"
+          "Re-encoding the stored hash itself is equivalent to encoding the raw password",
+          "The hash must be decrypted to recover the password",
+          "upgradeEncoding can indicate that re-encoding is desirable",
+          "After successful verification a new hash can be produced from the presented raw password"
         ],
         "ru": [
-          "encode(encodedPassword) и сравнение строк",
-          "matches(encodedPassword, encodedPassword)",
-          "getAuthorities()",
-          "upgradeEncoding(encodedPassword)"
+          "Повторное кодирование сохранённого хеша эквивалентно кодированию raw password",
+          "Хеш нужно расшифровать для восстановления пароля",
+          "upgradeEncoding может указать желательность повторного кодирования",
+          "После успешной проверки новый хеш можно получить из предъявленного raw password"
         ]
       },
       "correct": [
+        2,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "upgradeEncoding is a signal for a password storage upgrade; obtaining a new hash requires the raw password at a trusted verification point.",
-          "reasoning": "upgradeEncoding is a signal for a password storage upgrade; obtaining a new hash requires the raw password at a trusted verification point.",
+          "rule": "PasswordEncoder exposes an upgrade signal. A trusted verified raw password permits a fresh encoding.",
+          "reasoning": "PasswordEncoder exposes an upgrade signal. A trusted verified raw password permits a fresh encoding.",
           "options": [
-            "Incorrect: encode(encodedPassword) and compare strings. upgradeEncoding is a signal for a password storage upgrade; obtaining a new hash requires the raw password at a trusted verification point.",
-            "Incorrect: matches(encodedPassword, encodedPassword). upgradeEncoding is a signal for a password storage upgrade; obtaining a new hash requires the raw password at a trusted verification point.",
-            "Incorrect: getAuthorities(). upgradeEncoding is a signal for a password storage upgrade; obtaining a new hash requires the raw password at a trusted verification point.",
-            "Correct: upgradeEncoding is a signal for a password storage upgrade; obtaining a new hash requires the raw password at a trusted verification point."
+            "Incorrect: Hashing the hash changes the input and is not the same operation.",
+            "Incorrect: Password hashing is designed as a one-way function.",
+            "Correct: PasswordEncoder exposes an upgrade signal.",
+            "Correct: A trusted verified raw password permits a fresh encoding."
           ],
           "transfer": "When can a successful login safely trigger migration?"
         },
         "ru": {
-          "rule": "upgradeEncoding сигнализирует о необходимости обновить хранение пароля; новый хеш требует открытого пароля в доверенной точке проверки.",
-          "reasoning": "upgradeEncoding сигнализирует о необходимости обновить хранение пароля; новый хеш требует открытого пароля в доверенной точке проверки.",
+          "rule": "PasswordEncoder предоставляет сигнал обновления. Проверенный raw password позволяет создать новое кодирование.",
+          "reasoning": "PasswordEncoder предоставляет сигнал обновления. Проверенный raw password позволяет создать новое кодирование.",
           "options": [
-            "Неверно: encode(encodedPassword) и сравнение строк. upgradeEncoding сигнализирует о необходимости обновить хранение пароля; новый хеш требует открытого пароля в доверенной точке проверки.",
-            "Неверно: matches(encodedPassword, encodedPassword). upgradeEncoding сигнализирует о необходимости обновить хранение пароля; новый хеш требует открытого пароля в доверенной точке проверки.",
-            "Неверно: getAuthorities(). upgradeEncoding сигнализирует о необходимости обновить хранение пароля; новый хеш требует открытого пароля в доверенной точке проверки.",
-            "Верно: upgradeEncoding сигнализирует о необходимости обновить хранение пароля; новый хеш требует открытого пароля в доверенной точке проверки."
+            "Неверно: Хеширование хеша меняет вход и не эквивалентно операции.",
+            "Неверно: Password hashing предназначен быть односторонней функцией.",
+            "Верно: PasswordEncoder предоставляет сигнал обновления.",
+            "Верно: Проверенный raw password позволяет создать новое кодирование."
           ],
           "transfer": "Когда успешный вход может безопасно запустить миграцию?"
         }
       },
       "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
       "status": "DRAFT",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "baseline": "Spring Security 5.5 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
     },
@@ -9459,46 +9465,47 @@
       "module": "S04",
       "topic": "Password work factor",
       "prompt": {
-        "en": "Why is an adaptive password hashing algorithm configured to be deliberately expensive?",
-        "ru": "Зачем adaptive password hashing algorithm настраивается на намеренно высокую стоимость вычисления?"
+        "en": "An application uses an adaptive password hashing algorithm such as bcrypt. Which two statements are correct?",
+        "ru": "Приложение использует adaptive password hashing, например bcrypt. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Increase the cost of offline password guesses",
-          "Encrypt all HTTP packets",
-          "Eliminate authorization checks",
-          "Make every password hash identical"
+          "The algorithm replaces TLS transport security",
+          "A higher work factor can increase the cost of offline guessing",
+          "The work factor should be tuned against legitimate verification cost",
+          "Every password encoding must yield the same hash string"
         ],
         "ru": [
-          "Увеличить стоимость offline-подбора паролей",
-          "Шифровать все HTTP-пакеты",
-          "Устранить проверки авторизации",
-          "Сделать все хеши паролей одинаковыми"
+          "Алгоритм заменяет TLS transport security",
+          "Более высокий work factor может увеличить стоимость offline guessing",
+          "Work factor нужно настраивать с учётом стоимости штатной проверки",
+          "Каждое кодирование пароля обязано давать одинаковую строку хеша"
         ]
       },
       "correct": [
-        0
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Adaptive hashing raises the cost of guessing after a credential store compromise; tune the work factor for the deployment.",
-          "reasoning": "Adaptive hashing raises the cost of guessing after a credential store compromise; tune the work factor for the deployment.",
+          "rule": "Adaptive work slows each password guess. Verification latency is a deployment trade-off.",
+          "reasoning": "Adaptive work slows each password guess. Verification latency is a deployment trade-off.",
           "options": [
-            "Correct: Adaptive hashing raises the cost of guessing after a credential store compromise; tune the work factor for the deployment.",
-            "Incorrect: Encrypt all HTTP packets. Adaptive hashing raises the cost of guessing after a credential store compromise; tune the work factor for the deployment.",
-            "Incorrect: Eliminate authorization checks. Adaptive hashing raises the cost of guessing after a credential store compromise; tune the work factor for the deployment.",
-            "Incorrect: Make every password hash identical. Adaptive hashing raises the cost of guessing after a credential store compromise; tune the work factor for the deployment."
+            "Incorrect: Password hashing protects stored credentials, not transport.",
+            "Correct: Adaptive work slows each password guess.",
+            "Correct: Verification latency is a deployment trade-off.",
+            "Incorrect: Salted encodings can differ for the same password."
           ],
           "transfer": "What trade-off exists between login throughput and work factor?"
         },
         "ru": {
-          "rule": "Adaptive hashing увеличивает стоимость подбора при компрометации хранилища credentials; настройте work factor под окружение.",
-          "reasoning": "Adaptive hashing увеличивает стоимость подбора при компрометации хранилища credentials; настройте work factor под окружение.",
+          "rule": "Adaptive work замедляет каждую попытку подбора. Задержка проверки — компромисс при эксплуатации.",
+          "reasoning": "Adaptive work замедляет каждую попытку подбора. Задержка проверки — компромисс при эксплуатации.",
           "options": [
-            "Верно: Adaptive hashing увеличивает стоимость подбора при компрометации хранилища credentials; настройте work factor под окружение.",
-            "Неверно: Шифровать все HTTP-пакеты. Adaptive hashing увеличивает стоимость подбора при компрометации хранилища credentials; настройте work factor под окружение.",
-            "Неверно: Устранить проверки авторизации. Adaptive hashing увеличивает стоимость подбора при компрометации хранилища credentials; настройте work factor под окружение.",
-            "Неверно: Сделать все хеши паролей одинаковыми. Adaptive hashing увеличивает стоимость подбора при компрометации хранилища credentials; настройте work factor под окружение."
+            "Неверно: Password hashing защищает хранимые credentials, а не транспорт.",
+            "Верно: Adaptive work замедляет каждую попытку подбора.",
+            "Верно: Задержка проверки — компромисс при эксплуатации.",
+            "Неверно: Salted encodings могут различаться для одного пароля."
           ],
           "transfer": "Каков компромисс между производительностью login и work factor?"
         }
@@ -9569,53 +9576,54 @@
       "module": "S04",
       "topic": "Bearer token validation",
       "prompt": {
-        "en": "A JWT resource server receives a token signed by an untrusted key. Its payload declares an ADMIN scope. What should happen?",
-        "ru": "JWT resource server получает токен, подписанный недоверенным ключом. Payload объявляет ADMIN scope. Что должно произойти?"
+        "en": "A resource server receives a signed JWT whose signature fails validation; the payload contains ADMIN scope. Which two statements are correct?",
+        "ru": "Resource server получает подписанный JWT с невалидной подписью; payload содержит ADMIN scope. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Trust ADMIN because the JSON parses",
-          "Ignore the signature for HTTPS requests",
-          "Reject the invalid token before trusting claims",
-          "Treat every JWT as anonymous but grant ADMIN"
+          "The token must fail authentication",
+          "HTTPS alone makes the invalid signature acceptable",
+          "Parsing the JSON payload proves authentication",
+          "Claims must not grant authorities before successful token validation"
         ],
         "ru": [
-          "Доверять ADMIN, так как JSON разбирается",
-          "Игнорировать подпись для HTTPS-запросов",
-          "Отклонить неверный токен до доверия claims",
-          "Считать каждый JWT anonymous, но выдавать ADMIN"
+          "Token должен не пройти authentication",
+          "Одного HTTPS достаточно для принятия невалидной подписи",
+          "Разбор JSON payload доказывает authentication",
+          "Claims не должны давать authorities до успешной валидации token"
         ]
       },
       "correct": [
-        2
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Signed JWT claims require successful validation before conversion to authorities; parsing alone is not authentication.",
-          "reasoning": "Signed JWT claims require successful validation before conversion to authorities; parsing alone is not authentication.",
+          "rule": "Signature verification is part of JWT validation. Authority conversion must rely on trusted validated claims.",
+          "reasoning": "Signature verification is part of JWT validation. Authority conversion must rely on trusted validated claims.",
           "options": [
-            "Incorrect: Trust ADMIN because the JSON parses. Signed JWT claims require successful validation before conversion to authorities; parsing alone is not authentication.",
-            "Incorrect: Ignore the signature for HTTPS requests. Signed JWT claims require successful validation before conversion to authorities; parsing alone is not authentication.",
-            "Correct: Signed JWT claims require successful validation before conversion to authorities; parsing alone is not authentication.",
-            "Incorrect: Treat every JWT as anonymous but grant ADMIN. Signed JWT claims require successful validation before conversion to authorities; parsing alone is not authentication."
+            "Correct: Signature verification is part of JWT validation.",
+            "Incorrect: TLS does not replace token signature validation.",
+            "Incorrect: Decoding is not verification.",
+            "Correct: Authority conversion must rely on trusted validated claims."
           ],
           "transfer": "What if the signature is valid but the token is expired?"
         },
         "ru": {
-          "rule": "Claims подписанного JWT требуют успешной проверки до преобразования в authorities; parsing сам по себе не является authentication.",
-          "reasoning": "Claims подписанного JWT требуют успешной проверки до преобразования в authorities; parsing сам по себе не является authentication.",
+          "rule": "Проверка подписи входит в JWT validation. Authority conversion должна опираться на доверенные проверенные claims.",
+          "reasoning": "Проверка подписи входит в JWT validation. Authority conversion должна опираться на доверенные проверенные claims.",
           "options": [
-            "Неверно: Доверять ADMIN, так как JSON разбирается. Claims подписанного JWT требуют успешной проверки до преобразования в authorities; parsing сам по себе не является authentication.",
-            "Неверно: Игнорировать подпись для HTTPS-запросов. Claims подписанного JWT требуют успешной проверки до преобразования в authorities; parsing сам по себе не является authentication.",
-            "Верно: Claims подписанного JWT требуют успешной проверки до преобразования в authorities; parsing сам по себе не является authentication.",
-            "Неверно: Считать каждый JWT anonymous, но выдавать ADMIN. Claims подписанного JWT требуют успешной проверки до преобразования в authorities; parsing сам по себе не является authentication."
+            "Верно: Проверка подписи входит в JWT validation.",
+            "Неверно: TLS не заменяет проверку подписи token.",
+            "Неверно: Декодирование не является проверкой.",
+            "Верно: Authority conversion должна опираться на доверенные проверенные claims."
           ],
           "transfer": "Что если подпись корректна, но токен просрочен?"
         }
       },
       "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
       "status": "DRAFT",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "baseline": "Spring Security 5.5 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
     },
@@ -9624,46 +9632,47 @@
       "module": "S04",
       "topic": "JWT scope conversion",
       "prompt": {
-        "en": "With default JWT scope conversion, a validated token contains scope 'read write'. Which authority represents read?",
-        "ru": "При стандартном преобразовании JWT scopes проверенный токен содержит scope 'read write'. Какая authority представляет read?"
+        "en": "A validated JWT contains scope 'read write'. Spring Security 5.5 uses its default scope-to-authority converter. Which two statements are correct?",
+        "ru": "Проверенный JWT содержит scope 'read write'. Spring Security 5.5 использует стандартный scope-to-authority converter. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "ROLE_read automatically",
-          "readOnlyTransaction",
-          "AUTHENTICATED_ADMIN",
-          "SCOPE_read"
+          "SCOPE_read is a granted authority",
+          "ROLE_read is automatically granted by the default scope converter",
+          "SCOPE_write is a granted authority",
+          "The two scopes are combined into one authority SCOPE_read write"
         ],
         "ru": [
-          "ROLE_read автоматически",
-          "readOnlyTransaction",
-          "AUTHENTICATED_ADMIN",
-          "SCOPE_read"
+          "SCOPE_read является granted authority",
+          "ROLE_read автоматически выдаётся стандартным scope converter",
+          "SCOPE_write является granted authority",
+          "Два scope объединяются в одну authority SCOPE_read write"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "The default resource-server converter maps scopes to authorities prefixed with SCOPE_. A different mapping requires configuration.",
-          "reasoning": "The default resource-server converter maps scopes to authorities prefixed with SCOPE_. A different mapping requires configuration.",
+          "rule": "Default mapping prefixes each scope with SCOPE_. Each space-delimited scope becomes its own authority.",
+          "reasoning": "Default mapping prefixes each scope with SCOPE_. Each space-delimited scope becomes its own authority.",
           "options": [
-            "Incorrect: ROLE_read automatically. The default resource-server converter maps scopes to authorities prefixed with SCOPE_. A different mapping requires configuration.",
-            "Incorrect: readOnlyTransaction. The default resource-server converter maps scopes to authorities prefixed with SCOPE_. A different mapping requires configuration.",
-            "Incorrect: AUTHENTICATED_ADMIN. The default resource-server converter maps scopes to authorities prefixed with SCOPE_. A different mapping requires configuration.",
-            "Correct: The default resource-server converter maps scopes to authorities prefixed with SCOPE_. A different mapping requires configuration."
+            "Correct: Default mapping prefixes each scope with SCOPE_.",
+            "Incorrect: ROLE_ is not the default JWT scope prefix.",
+            "Correct: Each space-delimited scope becomes its own authority.",
+            "Incorrect: The scope string is split into individual scope values."
           ],
           "transfer": "Which hasAuthority expression checks the write scope?"
         },
         "ru": {
-          "rule": "Стандартный resource-server converter преобразует scopes в authorities с префиксом SCOPE_. Другое отображение требует настройки.",
-          "reasoning": "Стандартный resource-server converter преобразует scopes в authorities с префиксом SCOPE_. Другое отображение требует настройки.",
+          "rule": "Стандартное сопоставление добавляет SCOPE_ к каждому scope. Каждый scope, разделённый пробелом, становится отдельной authority.",
+          "reasoning": "Стандартное сопоставление добавляет SCOPE_ к каждому scope. Каждый scope, разделённый пробелом, становится отдельной authority.",
           "options": [
-            "Неверно: ROLE_read автоматически. Стандартный resource-server converter преобразует scopes в authorities с префиксом SCOPE_. Другое отображение требует настройки.",
-            "Неверно: readOnlyTransaction. Стандартный resource-server converter преобразует scopes в authorities с префиксом SCOPE_. Другое отображение требует настройки.",
-            "Неверно: AUTHENTICATED_ADMIN. Стандартный resource-server converter преобразует scopes в authorities с префиксом SCOPE_. Другое отображение требует настройки.",
-            "Верно: Стандартный resource-server converter преобразует scopes в authorities с префиксом SCOPE_. Другое отображение требует настройки."
+            "Верно: Стандартное сопоставление добавляет SCOPE_ к каждому scope.",
+            "Неверно: ROLE_ не является стандартным префиксом JWT scope.",
+            "Верно: Каждый scope, разделённый пробелом, становится отдельной authority.",
+            "Неверно: Строка scope разделяется на отдельные значения."
           ],
           "transfer": "Какое выражение hasAuthority проверит write scope?"
         }
@@ -9844,53 +9853,54 @@
       "module": "S04",
       "topic": "Method argument authorization",
       "prompt": {
-        "en": "A proxied method uses @PreAuthorize(\"#owner == authentication.name\") with the parameter name owner discoverable. The caller is bob and owner is alice. What happens?",
-        "ru": "Метод через proxy использует @PreAuthorize(\"#owner == authentication.name\"), имя параметра owner доступно. Caller — bob, owner — alice. Что происходит?"
+        "en": "A proxied method uses @PreAuthorize(\"#owner == authentication.name\"). Method security is enabled and owner is discoverable. Caller bob passes alice. Which two statements are correct?",
+        "ru": "Proxied метод использует @PreAuthorize(\"#owner == authentication.name\"). Method security включена, имя owner доступно. Caller bob передаёт alice. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "The owner argument becomes bob",
-          "Access is granted because bob is authenticated",
-          "Only the returned object is filtered",
-          "Access is denied before invocation"
+          "Authentication alone makes the ownership expression true",
+          "The method security expression evaluates to false",
+          "The interceptor changes alice to bob before invoking the method",
+          "The method body is not invoked through this denied proxy call"
         ],
         "ru": [
-          "Аргумент owner становится bob",
-          "Доступ разрешён, так как bob аутентифицирован",
-          "Фильтруется только возвращённый объект",
-          "Доступ запрещён до вызова"
+          "Одной authentication достаточно для истинности ownership expression",
+          "Method security expression вычисляется в false",
+          "Interceptor заменяет alice на bob перед вызовом метода",
+          "Тело метода не вызывается через этот запрещённый proxy call"
         ]
       },
       "correct": [
+        1,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "Method expressions can compare actual arguments with the current authentication. Passing an identity check is not equivalent to satisfying an ownership rule.",
-          "reasoning": "Method expressions can compare actual arguments with the current authentication. Passing an identity check is not equivalent to satisfying an ownership rule.",
+          "rule": "The argument value differs from the authentication name. PreAuthorize checks access before invocation.",
+          "reasoning": "The argument value differs from the authentication name. PreAuthorize checks access before invocation.",
           "options": [
-            "Incorrect: The owner argument becomes bob. Method expressions can compare actual arguments with the current authentication. Passing an identity check is not equivalent to satisfying an ownership rule.",
-            "Incorrect: Access is granted because bob is authenticated. Method expressions can compare actual arguments with the current authentication. Passing an identity check is not equivalent to satisfying an ownership rule.",
-            "Incorrect: Only the returned object is filtered. Method expressions can compare actual arguments with the current authentication. Passing an identity check is not equivalent to satisfying an ownership rule.",
-            "Correct: Method expressions can compare actual arguments with the current authentication. Passing an identity check is not equivalent to satisfying an ownership rule."
+            "Incorrect: Being authenticated does not satisfy arbitrary ownership rules.",
+            "Correct: The argument value differs from the authentication name.",
+            "Incorrect: The expression evaluates arguments rather than rewriting them.",
+            "Correct: PreAuthorize checks access before invocation."
           ],
           "transfer": "What if the caller and owner are both alice?"
         },
         "ru": {
-          "rule": "Method expressions могут сравнивать фактические аргументы с текущей аутентификацией. Установление личности не означает выполнение правила владения.",
-          "reasoning": "Method expressions могут сравнивать фактические аргументы с текущей аутентификацией. Установление личности не означает выполнение правила владения.",
+          "rule": "Значение аргумента отличается от authentication name. PreAuthorize проверяет доступ до вызова.",
+          "reasoning": "Значение аргумента отличается от authentication name. PreAuthorize проверяет доступ до вызова.",
           "options": [
-            "Неверно: Аргумент owner становится bob. Method expressions могут сравнивать фактические аргументы с текущей аутентификацией. Установление личности не означает выполнение правила владения.",
-            "Неверно: Доступ разрешён, так как bob аутентифицирован. Method expressions могут сравнивать фактические аргументы с текущей аутентификацией. Установление личности не означает выполнение правила владения.",
-            "Неверно: Фильтруется только возвращённый объект. Method expressions могут сравнивать фактические аргументы с текущей аутентификацией. Установление личности не означает выполнение правила владения.",
-            "Верно: Method expressions могут сравнивать фактические аргументы с текущей аутентификацией. Установление личности не означает выполнение правила владения."
+            "Неверно: Authentication не удовлетворяет произвольным ownership rules.",
+            "Верно: Значение аргумента отличается от authentication name.",
+            "Неверно: Expression вычисляет аргументы, а не переписывает их.",
+            "Верно: PreAuthorize проверяет доступ до вызова."
           ],
           "transfer": "Что если caller и owner — alice?"
         }
       },
       "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
       "status": "DRAFT",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "baseline": "Spring Security 5.5 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
     },
@@ -14189,49 +14199,50 @@
       "id": "SPR-S05-044",
       "module": "S05",
       "topic": "Real test database preservation",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "DataJpaTest must preserve a configured isolated PostgreSQL DataSource. Which Boot 2.5 setting?",
-        "ru": "DataJpaTest должен сохранить настроенный isolated PostgreSQL DataSource. Какая настройка Boot 2.5?"
+        "en": "A Boot 2.5 @DataJpaTest must use a configured isolated PostgreSQL DataSource instead of an embedded replacement. Which two statements are correct?",
+        "ru": "Boot 2.5 @DataJpaTest должен использовать настроенный изолированный PostgreSQL DataSource вместо embedded replacement. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "replace=ANY",
-          "@MockBean(DataSource.class)",
-          "@WebMvcTest",
-          "@AutoConfigureTestDatabase(replace=NONE)"
+          "@AutoConfigureTestDatabase(replace=NONE) prevents test database replacement",
+          "The configured PostgreSQL instance must be explicitly available to the test",
+          "replace=ANY preserves every configured DataSource",
+          "@WebMvcTest is the JPA repository slice"
         ],
         "ru": [
-          "replace=ANY",
-          "@MockBean(DataSource.class)",
-          "@WebMvcTest",
-          "@AutoConfigureTestDatabase(replace=NONE)"
+          "@AutoConfigureTestDatabase(replace=NONE) предотвращает замену тестовой БД",
+          "Настроенный PostgreSQL должен быть доступен тесту",
+          "replace=ANY сохраняет любой настроенный DataSource",
+          "@WebMvcTest является JPA repository slice"
         ]
       },
       "correct": [
-        3
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "Replace.NONE prevents test database replacement; ensure the resource is isolated from production.",
-          "reasoning": "Replace.NONE prevents test database replacement; ensure the resource is isolated from production.",
+          "rule": "NONE disables test database replacement. The annotation does not provision a PostgreSQL instance by itself.",
+          "reasoning": "NONE disables test database replacement. The annotation does not provision a PostgreSQL instance by itself.",
           "options": [
-            "Incorrect: ANY permits replacement.",
-            "Incorrect: A mock is not real PostgreSQL.",
-            "Incorrect: MVC slice does not select JPA databases.",
-            "Correct: Replace.NONE prevents test database replacement; ensure the resource is isolated from production."
+            "Correct: NONE disables test database replacement.",
+            "Correct: The annotation does not provision a PostgreSQL instance by itself.",
+            "Incorrect: ANY permits replacement even for explicitly configured data sources.",
+            "Incorrect: WebMvcTest targets MVC rather than JPA repositories."
           ],
           "transfer": "Name a PostgreSQL-specific constraint to test."
         },
         "ru": {
-          "rule": "Replace.NONE предотвращает замену test database; ресурс должен быть изолирован от production.",
-          "reasoning": "Replace.NONE предотвращает замену test database; ресурс должен быть изолирован от production.",
+          "rule": "NONE отключает замену тестовой БД. Аннотация сама не разворачивает PostgreSQL.",
+          "reasoning": "NONE отключает замену тестовой БД. Аннотация сама не разворачивает PostgreSQL.",
           "options": [
-            "Неверно: ANY допускает замену.",
-            "Неверно: Mock не реальный PostgreSQL.",
-            "Неверно: MVC slice не выбирает JPA databases.",
-            "Верно: Replace.NONE предотвращает замену test database; ресурс должен быть изолирован от production."
+            "Верно: NONE отключает замену тестовой БД.",
+            "Верно: Аннотация сама не разворачивает PostgreSQL.",
+            "Неверно: ANY допускает замену даже явно настроенного DataSource.",
+            "Неверно: WebMvcTest ориентирован на MVC, а не JPA repositories."
           ],
           "transfer": "Назовите PostgreSQL-specific constraint для проверки."
         }
@@ -14299,49 +14310,50 @@
       "id": "SPR-S05-046",
       "module": "S05",
       "topic": "Condition test runner",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Test auto-configuration under feature.enabled=true and false using isolated lightweight contexts. Which utility?",
-        "ru": "Проверьте auto-configuration с feature.enabled=true и false в isolated lightweight contexts. Какой utility?"
+        "en": "An auto-configuration is tested with feature.enabled=true and feature.enabled=false using ApplicationContextRunner. Which two statements are correct?",
+        "ru": "Автоконфигурация тестируется с feature.enabled=true и feature.enabled=false через ApplicationContextRunner. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "TestRestTemplate",
-          "ApplicationContextRunner",
-          "SecurityContextHolder",
-          "TransactionTemplate"
+          "A real HTTP server is required for every run",
+          "The runner automatically validates production database contents",
+          "The runner can supply different property values for independent runs",
+          "Assertions can check whether a conditional bean is present in each context"
         ],
         "ru": [
-          "TestRestTemplate",
-          "ApplicationContextRunner",
-          "SecurityContextHolder",
-          "TransactionTemplate"
+          "Для каждого запуска обязателен реальный HTTP server",
+          "Runner автоматически проверяет содержимое production database",
+          "Runner может передавать разные значения properties для независимых запусков",
+          "Assertions могут проверять наличие conditional bean в каждом контексте"
         ]
       },
       "correct": [
-        1
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "ApplicationContextRunner creates independent contexts with configurable properties and user beans.",
-          "reasoning": "ApplicationContextRunner creates independent contexts with configurable properties and user beans.",
+          "rule": "withPropertyValues configures context-specific properties. The callback exposes the resulting context for assertions.",
+          "reasoning": "withPropertyValues configures context-specific properties. The callback exposes the resulting context for assertions.",
           "options": [
-            "Incorrect: An HTTP client does not create test contexts.",
-            "Correct: ApplicationContextRunner creates independent contexts with configurable properties and user beans.",
-            "Incorrect: This stores security context.",
-            "Incorrect: This manages transactions."
+            "Incorrect: The basic runner is designed for lightweight non-web context tests.",
+            "Incorrect: Context tests do not inherently verify external production data.",
+            "Correct: withPropertyValues configures context-specific properties.",
+            "Correct: The callback exposes the resulting context for assertions."
           ],
           "transfer": "Verify backoff with withUserConfiguration."
         },
         "ru": {
-          "rule": "ApplicationContextRunner создаёт independent contexts с настраиваемыми properties и user beans.",
-          "reasoning": "ApplicationContextRunner создаёт independent contexts с настраиваемыми properties и user beans.",
+          "rule": "withPropertyValues задаёт properties конкретного контекста. Callback предоставляет результирующий context для assertions.",
+          "reasoning": "withPropertyValues задаёт properties конкретного контекста. Callback предоставляет результирующий context для assertions.",
           "options": [
-            "Неверно: HTTP client не создаёт test contexts.",
-            "Верно: ApplicationContextRunner создаёт independent contexts с настраиваемыми properties и user beans.",
-            "Неверно: Это хранит security context.",
-            "Неверно: Это управляет transactions."
+            "Неверно: Базовый runner предназначен для lightweight non-web context tests.",
+            "Неверно: Context tests сами не проверяют внешние production data.",
+            "Верно: withPropertyValues задаёт properties конкретного контекста.",
+            "Верно: Callback предоставляет результирующий context для assertions."
           ],
           "transfer": "Проверьте backoff через withUserConfiguration."
         }
@@ -14467,46 +14479,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Does a default servlet SpringBootTest start a listening HTTP server?",
-        "ru": "Запускает ли стандартный servlet SpringBootTest слушающий HTTP server?"
+        "en": "A default @SpringBootTest targets a servlet web application in Boot 2.5. Which two statements are correct?",
+        "ru": "Стандартный @SpringBootTest нацелен на servlet web application в Boot 2.5. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "No, MOCK is default",
-          "Yes, DEFINED_PORT is default",
-          "Yes, port 8080 always",
-          "No context is loaded at all"
+          "DEFINED_PORT is the default",
+          "The default WebEnvironment is MOCK",
+          "A listening HTTP server is not started by default",
+          "No ApplicationContext is loaded"
         ],
         "ru": [
-          "Нет, MOCK — default",
-          "Да, DEFINED_PORT — default",
-          "Да, всегда порт 8080",
-          "Context вообще не загружается"
+          "DEFINED_PORT — стандартный режим",
+          "Стандартный WebEnvironment — MOCK",
+          "Listening HTTP server по умолчанию не запускается",
+          "ApplicationContext не загружается"
         ]
       },
       "correct": [
-        0
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "MOCK prepares a mock web environment without a real server.",
-          "reasoning": "MOCK prepares a mock web environment without a real server.",
+          "rule": "MOCK is the documented default web environment. A mock web context does not require a listening server.",
+          "reasoning": "MOCK is the documented default web environment. A mock web context does not require a listening server.",
           "options": [
-            "Correct: MOCK prepares a mock web environment without a real server.",
-            "Incorrect: DEFINED_PORT is an explicit alternative.",
-            "Incorrect: MOCK does not bind a real port.",
-            "Incorrect: The application context loads."
+            "Incorrect: DEFINED_PORT requires explicit selection.",
+            "Correct: MOCK is the documented default web environment.",
+            "Correct: A mock web context does not require a listening server.",
+            "Incorrect: SpringBootTest still loads an application context."
           ],
           "transfer": "Compare RANDOM_PORT and NONE."
         },
         "ru": {
-          "rule": "MOCK подготавливает mock web environment без реального server.",
-          "reasoning": "MOCK подготавливает mock web environment без реального server.",
+          "rule": "MOCK — документированный стандартный web environment. Mock web context не требует listening server.",
+          "reasoning": "MOCK — документированный стандартный web environment. Mock web context не требует listening server.",
           "options": [
-            "Верно: MOCK подготавливает mock web environment без реального server.",
-            "Неверно: DEFINED_PORT — явная альтернатива.",
-            "Неверно: MOCK не занимает реальный порт.",
-            "Неверно: Application context загружается."
+            "Неверно: DEFINED_PORT нужно выбрать явно.",
+            "Верно: MOCK — документированный стандартный web environment.",
+            "Верно: Mock web context не требует listening server.",
+            "Неверно: SpringBootTest всё равно загружает application context."
           ],
           "transfer": "Сравните RANDOM_PORT и NONE."
         }
@@ -14574,49 +14587,50 @@
       "id": "SPR-S05-051",
       "module": "S05",
       "topic": "Excluded MockMvc filters",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "With @AutoConfigureMockMvc(addFilters=false), what does a passing request NOT prove?",
-        "ru": "При @AutoConfigureMockMvc(addFilters=false) чего НЕ доказывает успешный request?"
+        "en": "A Boot MVC integration test uses @AutoConfigureMockMvc(addFilters=false). Which two statements are correct?",
+        "ru": "Boot MVC integration test использует @AutoConfigureMockMvc(addFilters=false). Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "MVC routing could work",
-          "A response can be produced",
-          "Execution of application servlet filters",
-          "The test can run without network HTTP"
+          "MockMvc omits application-context servlet filters from its configured chain",
+          "A successful request proves every servlet security filter executed",
+          "The option disables all possible Spring authorization mechanisms",
+          "Method security can still apply independently of servlet filters"
         ],
         "ru": [
-          "MVC routing может работать",
-          "Response может быть получен",
-          "Выполнение application servlet filters",
-          "Тест может выполняться без network HTTP"
+          "MockMvc исключает servlet filters из application context из своей цепочки",
+          "Успешный запрос доказывает выполнение всех servlet security filters",
+          "Параметр отключает все возможные механизмы Spring authorization",
+          "Method security может по-прежнему применяться независимо от servlet filters"
         ]
       },
       "correct": [
-        2
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "addFilters=false omits application-context filters from MockMvc; method security can still apply separately.",
-          "reasoning": "addFilters=false omits application-context filters from MockMvc; method security can still apply separately.",
+          "rule": "The flag controls filter registration with MockMvc. Method security uses a separate interception mechanism.",
+          "reasoning": "The flag controls filter registration with MockMvc. Method security uses a separate interception mechanism.",
           "options": [
-            "Incorrect: MVC routing can still run.",
-            "Incorrect: Response assertions remain possible.",
-            "Correct: addFilters=false omits application-context filters from MockMvc; method security can still apply separately.",
-            "Incorrect: MockMvc uses mock transport."
+            "Correct: The flag controls filter registration with MockMvc.",
+            "Incorrect: Omitted filters are not exercised by this setup.",
+            "Incorrect: Filter registration is not a global switch for all authorization.",
+            "Correct: Method security uses a separate interception mechanism."
           ],
           "transfer": "Test the actual CSRF filter chain."
         },
         "ru": {
-          "rule": "addFilters=false исключает filters context из MockMvc; method security может действовать отдельно.",
-          "reasoning": "addFilters=false исключает filters context из MockMvc; method security может действовать отдельно.",
+          "rule": "Флаг управляет регистрацией filters в MockMvc. Method security использует отдельный механизм перехвата.",
+          "reasoning": "Флаг управляет регистрацией filters в MockMvc. Method security использует отдельный механизм перехвата.",
           "options": [
-            "Неверно: MVC routing всё ещё работает.",
-            "Неверно: Response assertions остаются возможными.",
-            "Верно: addFilters=false исключает filters context из MockMvc; method security может действовать отдельно.",
-            "Неверно: MockMvc использует mock transport."
+            "Верно: Флаг управляет регистрацией filters в MockMvc.",
+            "Неверно: Исключённые filters не проверяются этой конфигурацией.",
+            "Неверно: Регистрация filters не является глобальным переключателем authorization.",
+            "Верно: Method security использует отдельный механизм перехвата."
           ],
           "transfer": "Проверьте фактическую CSRF filter chain."
         }
@@ -14687,46 +14701,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Response body is {\"id\":42,\"state\":\"OPEN\"}. Which matcher checks state independent of field order?",
-        "ru": "Response body равен {\"id\":42,\"state\":\"OPEN\"}. Какой matcher проверяет state независимо от порядка полей?"
+        "en": "A MockMvc response body is JSON {\"id\":42,\"state\":\"OPEN\"}. Tests must verify both values independently of object field order. Which two statements are correct?",
+        "ru": "Тело ответа MockMvc — JSON {\"id\":42,\"state\":\"OPEN\"}. Тесты должны проверить оба значения независимо от порядка полей. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "jsonPath(\"$.state\").value(\"OPEN\")",
-          "view().name(\"OPEN\")",
-          "header().string(\"state\",\"OPEN\")",
-          "status().isOk() alone"
+          "jsonPath(\"$.state\").value(\"OPEN\") checks state",
+          "status().isOk() alone checks both JSON values",
+          "jsonPath(\"$.id\").value(42) checks id",
+          "view().name(\"OPEN\") verifies the JSON state property"
         ],
         "ru": [
-          "jsonPath(\"$.state\").value(\"OPEN\")",
-          "view().name(\"OPEN\")",
-          "header().string(\"state\",\"OPEN\")",
-          "Только status().isOk()"
+          "jsonPath(\"$.state\").value(\"OPEN\") проверяет state",
+          "Одного status().isOk() достаточно для проверки обоих JSON values",
+          "jsonPath(\"$.id\").value(42) проверяет id",
+          "view().name(\"OPEN\") проверяет JSON property state"
         ]
       },
       "correct": [
-        0
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "JSONPath asserts a semantic field in the response body.",
-          "reasoning": "JSONPath asserts a semantic field in the response body.",
+          "rule": "JSONPath selects the state member by name. JSONPath selects the numeric id member independently.",
+          "reasoning": "JSONPath selects the state member by name. JSONPath selects the numeric id member independently.",
           "options": [
-            "Correct: JSONPath asserts a semantic field in the response body.",
-            "Incorrect: View name is not a body field.",
-            "Incorrect: The field is not a header.",
-            "Incorrect: Status does not check state."
+            "Correct: JSONPath selects the state member by name.",
+            "Incorrect: HTTP status does not assert body fields.",
+            "Correct: JSONPath selects the numeric id member independently.",
+            "Incorrect: View matchers inspect view metadata rather than JSON body members."
           ],
           "transfer": "Write an assertion for numeric id."
         },
         "ru": {
-          "rule": "JSONPath проверяет семантическое поле response body.",
-          "reasoning": "JSONPath проверяет семантическое поле response body.",
+          "rule": "JSONPath выбирает поле state по имени. JSONPath независимо выбирает числовое поле id.",
+          "reasoning": "JSONPath выбирает поле state по имени. JSONPath независимо выбирает числовое поле id.",
           "options": [
-            "Верно: JSONPath проверяет семантическое поле response body.",
-            "Неверно: View name не поле body.",
-            "Неверно: Поле не header.",
-            "Неверно: Status не проверяет state."
+            "Верно: JSONPath выбирает поле state по имени.",
+            "Неверно: HTTP status не проверяет поля тела.",
+            "Верно: JSONPath независимо выбирает числовое поле id.",
+            "Неверно: View matchers проверяют метаданные view, а не поля JSON."
           ],
           "transfer": "Напишите assertion для числового id."
         }
@@ -16665,49 +16680,50 @@
       "id": "SPR-S06-044",
       "module": "S06",
       "topic": "List binding precedence",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A base ConfigurationProperties list has two elements; a higher-priority profile source defines a one-element list. What is the normal result?",
-        "ru": "Base ConfigurationProperties list содержит два элемента; higher-priority profile source задаёт list из одного элемента. Каков обычный результат?"
+        "en": "Boot 2.5 binds a list from a higher-priority profile source and a map from sources with distinct keys. Which two statements are correct?",
+        "ru": "Boot 2.5 связывает list из profile source более высокого приоритета и map из источников с различными ключами. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Lists always concatenate",
-          "Only index zero is supported by Boot",
-          "List becomes a map automatically",
-          "Higher-priority list replaces the lower list"
+          "Lists are always concatenated",
+          "A higher-priority list replaces the lower-priority list",
+          "Maps always discard all lower-priority keys",
+          "Distinct map keys may be combined across property sources"
         ],
         "ru": [
-          "Lists всегда объединяются",
-          "Boot поддерживает только index zero",
-          "List автоматически становится map",
-          "Higher-priority list заменяет lower list"
+          "Lists всегда конкатенируются",
+          "List более высокого приоритета заменяет list низкого приоритета",
+          "Maps всегда отбрасывают все ключи низкого приоритета",
+          "Различные map keys могут объединяться из property sources"
         ]
       },
       "correct": [
+        1,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "Boot binds lists as a whole from the higher-priority configuration; map behavior differs.",
-          "reasoning": "Boot binds lists as a whole from the higher-priority configuration; map behavior differs.",
+          "rule": "List binding selects the higher-priority list as a whole. Map binding can retain nonconflicting keys.",
+          "reasoning": "List binding selects the higher-priority list as a whole. Map binding can retain nonconflicting keys.",
           "options": [
-            "Incorrect: Automatic concatenation is not normal list override.",
-            "Incorrect: Multiple indexes are supported.",
-            "Incorrect: Target type remains a list.",
-            "Correct: Boot binds lists as a whole from the higher-priority configuration; map behavior differs."
+            "Incorrect: List binding is replacement rather than automatic append.",
+            "Correct: List binding selects the higher-priority list as a whole.",
+            "Incorrect: Nonconflicting map keys can survive from lower-priority sources.",
+            "Correct: Map binding can retain nonconflicting keys."
           ],
           "transfer": "Contrast map merging."
         },
         "ru": {
-          "rule": "Boot связывает list целиком из higher-priority configuration; map ведёт себя иначе.",
-          "reasoning": "Boot связывает list целиком из higher-priority configuration; map ведёт себя иначе.",
+          "rule": "List binding выбирает целиком list более высокого приоритета. Map binding может сохранять неконфликтующие ключи.",
+          "reasoning": "List binding выбирает целиком list более высокого приоритета. Map binding может сохранять неконфликтующие ключи.",
           "options": [
-            "Неверно: Автоматическая конкатенация не является обычным list override.",
-            "Неверно: Несколько indexes поддерживаются.",
-            "Неверно: Target type остаётся list.",
-            "Верно: Boot связывает list целиком из higher-priority configuration; map ведёт себя иначе."
+            "Неверно: List binding заменяет, а не автоматически добавляет.",
+            "Верно: List binding выбирает целиком list более высокого приоритета.",
+            "Неверно: Неконфликтующие map keys могут сохраняться из источников низкого приоритета.",
+            "Верно: Map binding может сохранять неконфликтующие ключи."
           ],
           "transfer": "Сравните map merging."
         }
@@ -16778,46 +16794,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A Duration property is set to 5s. What does Boot bind?",
-        "ru": "Duration property задано как 5s. Что связывает Boot?"
+        "en": "A Boot 2.5 @ConfigurationProperties class contains Duration timeout; no custom converters or unit annotations are configured. Which two statements are correct?",
+        "ru": "Класс Boot 2.5 @ConfigurationProperties содержит Duration timeout; custom converters и unit annotations не настроены. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Five milliseconds",
-          "Five seconds",
-          "Five minutes",
-          "Only the string literal"
+          "A value of 5s binds to five seconds",
+          "A bare numeric value of 5 defaults to five milliseconds",
+          "5s means five minutes",
+          "Duration fields cannot bind from external configuration"
         ],
         "ru": [
-          "Пять миллисекунд",
-          "Пять секунд",
-          "Пять минут",
-          "Только string literal"
+          "Значение 5s связывается с пятью секундами",
+          "Число 5 без единицы означает пять миллисекунд по умолчанию",
+          "5s означает пять минут",
+          "Duration fields не могут связываться из external configuration"
         ]
       },
       "correct": [
+        0,
         1
       ],
       "explanation": {
         "en": {
-          "rule": "Explicit duration units define the quantity converted into the typed Duration.",
-          "reasoning": "Explicit duration units define the quantity converted into the typed Duration.",
+          "rule": "The s suffix explicitly denotes seconds. Milliseconds are the documented default for a bare numeric duration.",
+          "reasoning": "The s suffix explicitly denotes seconds. Milliseconds are the documented default for a bare numeric duration.",
           "options": [
-            "Incorrect: s denotes seconds.",
-            "Correct: Explicit duration units define the quantity converted into the typed Duration.",
-            "Incorrect: Minutes use a different unit.",
-            "Incorrect: The target is Duration."
+            "Correct: The s suffix explicitly denotes seconds.",
+            "Correct: Milliseconds are the documented default for a bare numeric duration.",
+            "Incorrect: Minutes use a different suffix.",
+            "Incorrect: Boot supports typed duration binding."
           ],
           "transfer": "Interpret 500ms."
         },
         "ru": {
-          "rule": "Явные duration units задают величину для преобразования в typed Duration.",
-          "reasoning": "Явные duration units задают величину для преобразования в typed Duration.",
+          "rule": "Суффикс s явно обозначает секунды. Миллисекунды — документированная стандартная единица для числа без суффикса.",
+          "reasoning": "Суффикс s явно обозначает секунды. Миллисекунды — документированная стандартная единица для числа без суффикса.",
           "options": [
-            "Неверно: s означает секунды.",
-            "Верно: Явные duration units задают величину для преобразования в typed Duration.",
-            "Неверно: Минуты используют другую единицу.",
-            "Неверно: Target — Duration."
+            "Верно: Суффикс s явно обозначает секунды.",
+            "Верно: Миллисекунды — документированная стандартная единица для числа без суффикса.",
+            "Неверно: Минуты используют другой суффикс.",
+            "Неверно: Boot поддерживает typed duration binding."
           ],
           "transfer": "Интерпретируйте 500ms."
         }
@@ -16885,49 +16902,50 @@
       "id": "SPR-S06-048",
       "module": "S06",
       "topic": "Constructor binding registration",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An immutable Boot 2.5 class uses @ConstructorBinding and @ConfigurationProperties. How should it be registered?",
-        "ru": "Immutable class Boot 2.5 использует @ConstructorBinding и @ConfigurationProperties. Как зарегистрировать его?"
+        "en": "An immutable Boot 2.5 class uses @ConstructorBinding and @ConfigurationProperties. Which two statements are correct?",
+        "ru": "Immutable класс Boot 2.5 использует @ConstructorBinding и @ConfigurationProperties. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Ordinary Component registration as constructor binding",
-          "RestController on the type",
-          "JPA Entity registration",
-          "ConfigurationPropertiesScan or EnableConfigurationProperties"
+          "Ordinary @Component registration is the supported way to use constructor binding here",
+          "@Entity is required for constructor binding",
+          "@EnableConfigurationProperties can register the type for binding",
+          "@ConfigurationPropertiesScan can discover and register an eligible type"
         ],
         "ru": [
-          "Обычная Component registration как constructor binding",
-          "RestController на типе",
-          "JPA Entity registration",
-          "ConfigurationPropertiesScan или EnableConfigurationProperties"
+          "Обычная регистрация @Component — поддерживаемый способ constructor binding здесь",
+          "@Entity обязателен для constructor binding",
+          "@EnableConfigurationProperties может зарегистрировать тип для binding",
+          "@ConfigurationPropertiesScan может обнаружить и зарегистрировать подходящий тип"
         ]
       },
       "correct": [
+        2,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "Boot 2.5 constructor binding uses configuration-properties registration, not normal component constructor injection.",
-          "reasoning": "Boot 2.5 constructor binding uses configuration-properties registration, not normal component constructor injection.",
+          "rule": "Explicit enabling is a configuration-properties registration mechanism. Configuration properties scanning provides the alternative registration path.",
+          "reasoning": "Explicit enabling is a configuration-properties registration mechanism. Configuration properties scanning provides the alternative registration path.",
           "options": [
-            "Incorrect: Regular beans follow dependency injection.",
-            "Incorrect: MVC does not bind typed settings this way.",
-            "Incorrect: JPA maps persistent state.",
-            "Correct: Boot 2.5 constructor binding uses configuration-properties registration, not normal component constructor injection."
+            "Incorrect: Historical constructor binding is not supported for regular Spring-created components.",
+            "Incorrect: Persistence entity mapping is unrelated to properties binding.",
+            "Correct: Explicit enabling is a configuration-properties registration mechanism.",
+            "Correct: Configuration properties scanning provides the alternative registration path."
           ],
           "transfer": "Contrast mutable JavaBean binding."
         },
         "ru": {
-          "rule": "Constructor binding Boot 2.5 использует configuration-properties registration, не обычное внедрение через конструктор component.",
-          "reasoning": "Constructor binding Boot 2.5 использует configuration-properties registration, не обычное внедрение через конструктор component.",
+          "rule": "Явное включение — механизм регистрации configuration properties. Configuration properties scanning предоставляет альтернативный путь регистрации.",
+          "reasoning": "Явное включение — механизм регистрации configuration properties. Configuration properties scanning предоставляет альтернативный путь регистрации.",
           "options": [
-            "Неверно: Обычные beans следуют dependency injection.",
-            "Неверно: MVC не связывает typed settings так.",
-            "Неверно: JPA отображает persistent state.",
-            "Верно: Constructor binding Boot 2.5 использует configuration-properties registration, не обычное внедрение через конструктор component."
+            "Неверно: Исторический constructor binding не поддерживается для обычных Spring-created components.",
+            "Неверно: Persistence entity mapping не относится к properties binding.",
+            "Верно: Явное включение — механизм регистрации configuration properties.",
+            "Верно: Configuration properties scanning предоставляет альтернативный путь регистрации."
           ],
           "transfer": "Сравните mutable JavaBean binding."
         }
@@ -17105,49 +17123,50 @@
       "id": "SPR-S06-052",
       "module": "S06",
       "topic": "Conditional primary candidate",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two DataSource beans exist, one primary. Can ConditionalOnSingleCandidate(DataSource.class) match?",
-        "ru": "Существуют два DataSource beans, один primary. Может ли ConditionalOnSingleCandidate(DataSource.class) совпасть?"
+        "en": "Boot 2.5 evaluates @ConditionalOnSingleCandidate(DataSource.class). Two visible eligible DataSource beans exist, exactly one primary. Which two statements are correct?",
+        "ru": "Boot 2.5 вычисляет @ConditionalOnSingleCandidate(DataSource.class). Два видимых подходящих DataSource beans, ровно один primary. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "No, always exactly one definition is required",
-          "Yes, all ambiguity is ignored",
-          "Primary disables conditions",
-          "Yes, one primary candidate can satisfy it"
+          "The condition requires exactly one bean definition in all cases",
+          "The condition can match with two candidates when one is primary",
+          "With two equally eligible non-primary candidates the condition normally does not match",
+          "Primary prevents the condition from matching"
         ],
         "ru": [
-          "Нет, всегда нужна ровно одна definition",
-          "Да, любая неоднозначность игнорируется",
-          "Primary отключает conditions",
-          "Да, один primary candidate может удовлетворить условию"
+          "Condition во всех случаях требует ровно одно определение bean",
+          "Condition может совпасть при двух кандидатах, когда один primary",
+          "При двух равноправных non-primary кандидатах condition обычно не совпадает",
+          "Primary препятствует совпадению condition"
         ]
       },
       "correct": [
-        3
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "A uniquely primary candidate can satisfy SingleCandidate among visible bean definitions.",
-          "reasoning": "A uniquely primary candidate can satisfy SingleCandidate among visible bean definitions.",
+          "rule": "A unique primary can establish the single autowire candidate. No unique preferred candidate exists in the second case.",
+          "reasoning": "A unique primary can establish the single autowire candidate. No unique preferred candidate exists in the second case.",
           "options": [
-            "Incorrect: One primary is a disambiguation case.",
-            "Incorrect: Multiple nonprimary candidates may fail.",
-            "Incorrect: Primary can enable selection.",
-            "Correct: A uniquely primary candidate can satisfy SingleCandidate among visible bean definitions."
+            "Incorrect: Single candidate is not identical to a single definition.",
+            "Correct: A unique primary can establish the single autowire candidate.",
+            "Correct: No unique preferred candidate exists in the second case.",
+            "Incorrect: Primary resolves rather than creates this ambiguity."
           ],
           "transfer": "Remove the primary marker."
         },
         "ru": {
-          "rule": "Уникальный primary candidate может удовлетворить SingleCandidate среди видимых bean definitions.",
-          "reasoning": "Уникальный primary candidate может удовлетворить SingleCandidate среди видимых bean definitions.",
+          "rule": "Уникальный primary может определить единственного autowire candidate. Во втором случае отсутствует уникальный предпочтительный кандидат.",
+          "reasoning": "Уникальный primary может определить единственного autowire candidate. Во втором случае отсутствует уникальный предпочтительный кандидат.",
           "options": [
-            "Неверно: Один primary — случай разрешения неоднозначности.",
-            "Неверно: Несколько nonprimary candidates могут не пройти.",
-            "Неверно: Primary может обеспечить выбор.",
-            "Верно: Уникальный primary candidate может удовлетворить SingleCandidate среди видимых bean definitions."
+            "Неверно: Single candidate не равнозначен одному определению.",
+            "Верно: Уникальный primary может определить единственного autowire candidate.",
+            "Верно: Во втором случае отсутствует уникальный предпочтительный кандидат.",
+            "Неверно: Primary разрешает, а не создаёт эту неоднозначность."
           ],
           "transfer": "Удалите primary marker."
         }
@@ -17270,49 +17289,50 @@
       "id": "SPR-S06-055",
       "module": "S06",
       "topic": "Ready event timing",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A startup listener should execute after application runners complete successfully. Which event?",
-        "ru": "Startup listener должен выполняться после успешного завершения application runners. Какое event?"
+        "en": "A Spring Boot 2.5 application starts normally and its application runners complete successfully. Which two statements are correct?",
+        "ru": "Приложение Spring Boot 2.5 нормально запускается, application runners успешно завершаются. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "ApplicationStartingEvent",
-          "ApplicationEnvironmentPreparedEvent",
-          "ApplicationReadyEvent",
-          "ApplicationContextInitializedEvent"
+          "ApplicationStartedEvent occurs before application runners",
+          "ApplicationStartingEvent occurs after ApplicationReadyEvent",
+          "ApplicationReadyEvent must precede context refresh",
+          "ApplicationReadyEvent occurs after application runners"
         ],
         "ru": [
-          "ApplicationStartingEvent",
-          "ApplicationEnvironmentPreparedEvent",
-          "ApplicationReadyEvent",
-          "ApplicationContextInitializedEvent"
+          "ApplicationStartedEvent происходит до application runners",
+          "ApplicationStartingEvent происходит после ApplicationReadyEvent",
+          "ApplicationReadyEvent обязан предшествовать context refresh",
+          "ApplicationReadyEvent происходит после application runners"
         ]
       },
       "correct": [
-        2
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "ApplicationReadyEvent follows runner execution; distinguish it from ApplicationStartedEvent before runners.",
-          "reasoning": "ApplicationReadyEvent follows runner execution; distinguish it from ApplicationStartedEvent before runners.",
+          "rule": "Started is published after refresh but before runners. Ready follows successful execution of runners.",
+          "reasoning": "Started is published after refresh but before runners. Ready follows successful execution of runners.",
           "options": [
-            "Incorrect: Starting is very early.",
-            "Incorrect: Environment preparation precedes context creation.",
-            "Correct: ApplicationReadyEvent follows runner execution; distinguish it from ApplicationStartedEvent before runners.",
-            "Incorrect: Initialization precedes refresh."
+            "Correct: Started is published after refresh but before runners.",
+            "Incorrect: Starting is an early startup event.",
+            "Incorrect: Ready occurs late, after context refresh and runners.",
+            "Correct: Ready follows successful execution of runners."
           ],
           "transfer": "Which event occurs before runners but after refresh?"
         },
         "ru": {
-          "rule": "ApplicationReadyEvent следует после runners; отличайте его от ApplicationStartedEvent до runners.",
-          "reasoning": "ApplicationReadyEvent следует после runners; отличайте его от ApplicationStartedEvent до runners.",
+          "rule": "Started публикуется после refresh, но до runners. Ready следует после успешного выполнения runners.",
+          "reasoning": "Started публикуется после refresh, но до runners. Ready следует после успешного выполнения runners.",
           "options": [
-            "Неверно: Starting происходит рано.",
-            "Неверно: Environment preparation предшествует context creation.",
-            "Верно: ApplicationReadyEvent следует после runners; отличайте его от ApplicationStartedEvent до runners.",
-            "Неверно: Initialization предшествует refresh."
+            "Верно: Started публикуется после refresh, но до runners.",
+            "Неверно: Starting — раннее событие запуска.",
+            "Неверно: Ready происходит поздно, после refresh контекста и runners.",
+            "Верно: Ready следует после успешного выполнения runners."
           ],
           "transfer": "Какое event происходит до runners, но после refresh?"
         }
@@ -22771,49 +22791,50 @@
       "id": "SPR-S03-044",
       "module": "S03",
       "topic": "Advice ordering",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two applicable ControllerAdvice beans both match the same exception at the root level, with order 1 and 10. Which advice has precedence?",
-        "ru": "Два применимых ControllerAdvice beans совпадают с одним root exception, order 1 и 10. Какой advice приоритетнее?"
+        "en": "Two applicable @ControllerAdvice beans have order values 1 and 10 and both have a matching exception handler. Which two statements are correct?",
+        "ru": "Два применимых @ControllerAdvice имеют order 1 и 10, у обоих подходящий exception handler. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Order 10",
-          "Both always execute",
-          "Alphabetical name always decides",
-          "Order 1"
+          "Order 10 necessarily wins",
+          "Order 1 has higher precedence",
+          "Once a matching handler resolves the exception, both handlers need not run",
+          "Alphabetical bean name overrides these different order values"
         ],
         "ru": [
-          "Order 10",
-          "Оба всегда выполняются",
-          "Всегда решает алфавитное имя",
-          "Order 1"
+          "Order 10 обязательно побеждает",
+          "Order 1 имеет более высокий приоритет",
+          "После разрешения исключения подходящим handler оба handler не обязаны запускаться",
+          "Алфавитный порядок имён переопределяет эти разные order"
         ]
       },
       "correct": [
-        3
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Applicable advice beans are consulted in precedence order; lower order value is higher precedence.",
-          "reasoning": "Applicable advice beans are consulted in precedence order; lower order value is higher precedence.",
+          "rule": "Lower order values have higher precedence. Resolution chooses a matching handler rather than broadcasting the exception.",
+          "reasoning": "Lower order values have higher precedence. Resolution chooses a matching handler rather than broadcasting the exception.",
           "options": [
-            "Incorrect: 10 is lower precedence.",
-            "Incorrect: One matching handler resolves the exception.",
-            "Incorrect: Explicit order governs this case.",
-            "Correct: Applicable advice beans are consulted in precedence order; lower order value is higher precedence."
+            "Incorrect: A higher numeric order value has lower precedence.",
+            "Correct: Lower order values have higher precedence.",
+            "Correct: Resolution chooses a matching handler rather than broadcasting the exception.",
+            "Incorrect: Explicit order values determine precedence in this scenario."
           ],
           "transfer": "Add a matching controller-local handler."
         },
         "ru": {
-          "rule": "Applicable advice beans рассматриваются по приоритету; меньший order означает больший приоритет.",
-          "reasoning": "Applicable advice beans рассматриваются по приоритету; меньший order означает больший приоритет.",
+          "rule": "Меньшие значения order имеют больший приоритет. Разрешение выбирает handler, а не рассылает исключение всем.",
+          "reasoning": "Меньшие значения order имеют больший приоритет. Разрешение выбирает handler, а не рассылает исключение всем.",
           "options": [
-            "Неверно: 10 имеет меньший приоритет.",
-            "Неверно: Один matching handler разрешает exception.",
-            "Неверно: Явный order управляет этим случаем.",
-            "Верно: Applicable advice beans рассматриваются по приоритету; меньший order означает больший приоритет."
+            "Неверно: Большее число order имеет меньший приоритет.",
+            "Верно: Меньшие значения order имеют больший приоритет.",
+            "Верно: Разрешение выбирает handler, а не рассылает исключение всем.",
+            "Неверно: В данном сценарии приоритет задают явные order."
           ],
           "transfer": "Добавьте matching controller-local handler."
         }
@@ -22991,49 +23012,50 @@
       "id": "SPR-S03-048",
       "module": "S03",
       "topic": "View resolver responsibility",
-      "difficulty": "L2",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A controller returns logical view name orders/list. Which MVC component resolves it to a View?",
-        "ru": "Controller возвращает logical view name orders/list. Какой MVC component разрешает его в View?"
+        "en": "A classic MVC controller returns a logical view name rather than a response body. Which two statements are correct?",
+        "ru": "Обычный MVC controller возвращает логическое имя view, а не response body. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "HandlerMapping",
-          "HandlerAdapter",
-          "PasswordEncoder",
-          "ViewResolver"
+          "ViewResolver can map the name to a View",
+          "HandlerMapping renders the HTML model itself",
+          "PasswordEncoder resolves logical view names",
+          "The resolved View is responsible for rendering the model"
         ],
         "ru": [
-          "HandlerMapping",
-          "HandlerAdapter",
-          "PasswordEncoder",
-          "ViewResolver"
+          "ViewResolver может сопоставить имя с View",
+          "HandlerMapping сам рендерит HTML-модель",
+          "PasswordEncoder разрешает логические имена view",
+          "Разрешённый View отвечает за rendering модели"
         ]
       },
       "correct": [
+        0,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "A ViewResolver maps a logical view name to a concrete View for rendering.",
-          "reasoning": "A ViewResolver maps a logical view name to a concrete View for rendering.",
+          "rule": "View resolution maps names to view objects. View rendering consumes model data.",
+          "reasoning": "View resolution maps names to view objects. View rendering consumes model data.",
           "options": [
-            "Incorrect: HandlerMapping selects handlers.",
-            "Incorrect: HandlerAdapter invokes handlers.",
-            "Incorrect: PasswordEncoder handles credentials.",
-            "Correct: A ViewResolver maps a logical view name to a concrete View for rendering."
+            "Correct: View resolution maps names to view objects.",
+            "Incorrect: HandlerMapping selects handlers, not views for rendering.",
+            "Incorrect: PasswordEncoder handles password encoding and matching.",
+            "Correct: View rendering consumes model data."
           ],
           "transfer": "Compare returning ResponseBody instead."
         },
         "ru": {
-          "rule": "ViewResolver отображает logical view name в конкретную View для rendering.",
-          "reasoning": "ViewResolver отображает logical view name в конкретную View для rendering.",
+          "rule": "View resolution сопоставляет имена с объектами view. View rendering использует данные модели.",
+          "reasoning": "View resolution сопоставляет имена с объектами view. View rendering использует данные модели.",
           "options": [
-            "Неверно: HandlerMapping выбирает handlers.",
-            "Неверно: HandlerAdapter вызывает handlers.",
-            "Неверно: PasswordEncoder обрабатывает credentials.",
-            "Верно: ViewResolver отображает logical view name в конкретную View для rendering."
+            "Верно: View resolution сопоставляет имена с объектами view.",
+            "Неверно: HandlerMapping выбирает handler, а не view для рендеринга.",
+            "Неверно: PasswordEncoder отвечает за кодирование и проверку паролей.",
+            "Верно: View rendering использует данные модели."
           ],
           "transfer": "Сравните возврат ResponseBody вместо этого."
         }
@@ -23046,49 +23068,50 @@
       "id": "SPR-S03-049",
       "module": "S03",
       "topic": "Flash attributes redirect",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A form POST redirects to GET and needs a one-time success message without adding it to the query string. Which feature fits?",
-        "ru": "Form POST перенаправляет на GET и требует одноразовое success message без добавления в query string. Какая возможность подходит?"
+        "en": "A form POST redirects to GET and must convey a one-time success message without including it in the URL. Which two statements are correct?",
+        "ru": "POST формы перенаправляется на GET и должен передать одноразовое сообщение без включения в URL. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "RedirectAttributes.addFlashAttribute",
-          "RedirectAttributes.addAttribute only",
-          "RequestBody alone",
-          "EntityManager.persist"
+          "RedirectAttributes.addFlashAttribute is appropriate",
+          "Ordinary addAttribute is guaranteed to keep the value out of the URL",
+          "A FlashMap can carry attributes to the matching redirect request",
+          "EntityManager.persist implements MVC flash attributes"
         ],
         "ru": [
-          "RedirectAttributes.addFlashAttribute",
-          "Только RedirectAttributes.addAttribute",
-          "Только RequestBody",
-          "EntityManager.persist"
+          "RedirectAttributes.addFlashAttribute подходит",
+          "Обычный addAttribute гарантированно исключает значение из URL",
+          "FlashMap может передать атрибуты соответствующему redirect request",
+          "EntityManager.persist реализует MVC flash attributes"
         ]
       },
       "correct": [
-        0
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Flash attributes pass temporary data across the redirect, typically via a FlashMap backed by session state.",
-          "reasoning": "Flash attributes pass temporary data across the redirect, typically via a FlashMap backed by session state.",
+          "rule": "Flash attributes are intended for redirect-scoped temporary data. The FlashMap mechanism supports the next matching request.",
+          "reasoning": "Flash attributes are intended for redirect-scoped temporary data. The FlashMap mechanism supports the next matching request.",
           "options": [
-            "Correct: Flash attributes pass temporary data across the redirect, typically via a FlashMap backed by session state.",
-            "Incorrect: Normal redirect attributes can become URI values or query parameters.",
-            "Incorrect: RequestBody binds input.",
-            "Incorrect: Persistence is not redirect-scoped messaging."
+            "Correct: Flash attributes are intended for redirect-scoped temporary data.",
+            "Incorrect: Ordinary redirect attributes may expand URI variables or appear in the query string.",
+            "Correct: The FlashMap mechanism supports the next matching request.",
+            "Incorrect: EntityManager handles persistence rather than MVC redirect state."
           ],
           "transfer": "Consider a later unrelated request after the flash is consumed."
         },
         "ru": {
-          "rule": "Flash attributes передают временные data через redirect, обычно через FlashMap на session state.",
-          "reasoning": "Flash attributes передают временные data через redirect, обычно через FlashMap на session state.",
+          "rule": "Flash attributes предназначены для временных данных redirect. Механизм FlashMap поддерживает следующий соответствующий запрос.",
+          "reasoning": "Flash attributes предназначены для временных данных redirect. Механизм FlashMap поддерживает следующий соответствующий запрос.",
           "options": [
-            "Верно: Flash attributes передают временные data через redirect, обычно через FlashMap на session state.",
-            "Неверно: Обычные redirect attributes могут стать URI values или query parameters.",
-            "Неверно: RequestBody связывает input.",
-            "Неверно: Persistence не redirect-scoped messaging."
+            "Верно: Flash attributes предназначены для временных данных redirect.",
+            "Неверно: Обычные redirect attributes могут подставляться в URI или query string.",
+            "Верно: Механизм FlashMap поддерживает следующий соответствующий запрос.",
+            "Неверно: EntityManager отвечает за persistence, а не состояние redirect."
           ],
           "transfer": "Рассмотрите более поздний unrelated request после использования flash."
         }
@@ -23211,49 +23234,50 @@
       "id": "SPR-S03-052",
       "module": "S03",
       "topic": "Interceptor completion order",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Interceptors A then B both return true from preHandle. A synchronous handler succeeds. In what order do their afterCompletion callbacks run?",
-        "ru": "Interceptors A затем B возвращают true из preHandle. Synchronous handler успешен. В каком порядке выполняются afterCompletion callbacks?"
+        "en": "Synchronous MVC interceptors A and B both return true from preHandle. The handler succeeds and renders a view. Which two statements are correct?",
+        "ru": "Синхронные MVC interceptors A и B оба возвращают true из preHandle. Handler успешно выполняется и рендерит view. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "A then B",
-          "Only A",
-          "Neither",
-          "B then A"
+          "afterCompletion runs only A",
+          "preHandle runs A then B",
+          "preHandle runs after rendering",
+          "afterCompletion runs B then A"
         ],
         "ru": [
-          "A затем B",
-          "Только A",
-          "Ни один",
-          "B затем A"
+          "afterCompletion выполняется только у A",
+          "preHandle выполняется A затем B",
+          "preHandle выполняется после rendering",
+          "afterCompletion выполняется B затем A"
         ]
       },
       "correct": [
+        1,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "Completion callbacks unwind the successfully entered interceptor chain in reverse order.",
-          "reasoning": "Completion callbacks unwind the successfully entered interceptor chain in reverse order.",
+          "rule": "The chain is entered in registration order. Completion unwinds successfully entered interceptors in reverse order.",
+          "reasoning": "The chain is entered in registration order. Completion unwinds successfully entered interceptors in reverse order.",
           "options": [
-            "Incorrect: Entry order differs from completion order.",
-            "Incorrect: B entered successfully too.",
-            "Incorrect: Both eligible callbacks run.",
-            "Correct: Completion callbacks unwind the successfully entered interceptor chain in reverse order."
+            "Incorrect: Both entered interceptors receive completion callbacks.",
+            "Correct: The chain is entered in registration order.",
+            "Incorrect: Pre-handle occurs before handler invocation.",
+            "Correct: Completion unwinds successfully entered interceptors in reverse order."
           ],
           "transfer": "What if B returns false from preHandle?"
         },
         "ru": {
-          "rule": "Completion callbacks разворачивают успешно пройденную interceptor chain в обратном порядке.",
-          "reasoning": "Completion callbacks разворачивают успешно пройденную interceptor chain в обратном порядке.",
+          "rule": "Цепочка входит в порядке регистрации. Completion разворачивает успешно пройденные interceptors в обратном порядке.",
+          "reasoning": "Цепочка входит в порядке регистрации. Completion разворачивает успешно пройденные interceptors в обратном порядке.",
           "options": [
-            "Неверно: Entry order отличается от completion order.",
-            "Неверно: B также успешно вошёл.",
-            "Неверно: Оба применимых callbacks выполняются.",
-            "Верно: Completion callbacks разворачивают успешно пройденную interceptor chain в обратном порядке."
+            "Неверно: Оба пройденных interceptor получают completion callbacks.",
+            "Верно: Цепочка входит в порядке регистрации.",
+            "Неверно: Pre-handle происходит до вызова handler.",
+            "Верно: Completion разворачивает успешно пройденные interceptors в обратном порядке."
           ],
           "transfer": "Что если B возвращает false из preHandle?"
         }
@@ -23376,49 +23400,50 @@
       "id": "SPR-S03-055",
       "module": "S03",
       "topic": "Body conversion versus parameter conversion",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "JSON DTO mapping requires customization of object deserialization. Why is a Converter<String,OrderDto> for MVC query binding not generally enough?",
-        "ru": "JSON DTO mapping требует настройки object deserialization. Почему Converter<String,OrderDto> для MVC query binding обычно недостаточно?"
+        "en": "An MVC endpoint receives a JSON DTO via @RequestBody; another endpoint binds a query parameter to a domain value. Which two statements are correct?",
+        "ru": "MVC endpoint получает JSON DTO через @RequestBody; другой endpoint связывает query parameter с domain value. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "RequestBody always ignores JSON",
-          "Only a JPA converter can read HTTP body",
-          "RequestBody uses HTTP message conversion rather than ordinary query parameter conversion",
-          "JSON DTOs cannot be deserialized"
+          "HTTP message converters handle the JSON request body",
+          "The MVC conversion service can support query parameter conversion",
+          "A query binding converter necessarily replaces Jackson body deserialization",
+          "A JPA AttributeConverter automatically handles both HTTP input paths"
         ],
         "ru": [
-          "RequestBody всегда игнорирует JSON",
-          "Только JPA converter читает HTTP body",
-          "RequestBody использует HTTP message conversion, не обычную query parameter conversion",
-          "JSON DTOs нельзя десериализовать"
+          "HTTP message converters обрабатывают JSON request body",
+          "MVC conversion service может поддерживать преобразование query parameter",
+          "Query binding converter обязательно заменяет Jackson body deserialization",
+          "JPA AttributeConverter автоматически обрабатывает оба HTTP input path"
         ]
       },
       "correct": [
-        2
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "Select the converter layer that actually processes the input: body converters and argument conversion serve different contracts.",
-          "reasoning": "Select the converter layer that actually processes the input: body converters and argument conversion serve different contracts.",
+          "rule": "RequestBody is read by configured HttpMessageConverters. Argument binding can use MVC conversion facilities.",
+          "reasoning": "RequestBody is read by configured HttpMessageConverters. Argument binding can use MVC conversion facilities.",
           "options": [
-            "Incorrect: JSON bodies are supported.",
-            "Incorrect: JPA conversion handles persistence representation.",
-            "Correct: Select the converter layer that actually processes the input: body converters and argument conversion serve different contracts.",
-            "Incorrect: Jackson can deserialize suitable DTOs."
+            "Correct: RequestBody is read by configured HttpMessageConverters.",
+            "Correct: Argument binding can use MVC conversion facilities.",
+            "Incorrect: Body conversion and query argument binding are distinct mechanisms.",
+            "Incorrect: JPA conversion concerns persistence mapping."
           ],
           "transfer": "Customize ObjectMapper for the JSON body case."
         },
         "ru": {
-          "rule": "Выберите converter layer, реально обрабатывающий input: body converters и argument conversion имеют разные контракты.",
-          "reasoning": "Выберите converter layer, реально обрабатывающий input: body converters и argument conversion имеют разные контракты.",
+          "rule": "RequestBody читается настроенными HttpMessageConverters. Argument binding может использовать MVC conversion.",
+          "reasoning": "RequestBody читается настроенными HttpMessageConverters. Argument binding может использовать MVC conversion.",
           "options": [
-            "Неверно: JSON bodies поддерживаются.",
-            "Неверно: JPA conversion обрабатывает persistence representation.",
-            "Верно: Выберите converter layer, реально обрабатывающий input: body converters и argument conversion имеют разные контракты.",
-            "Неверно: Jackson может десериализовать подходящие DTOs."
+            "Верно: RequestBody читается настроенными HttpMessageConverters.",
+            "Верно: Argument binding может использовать MVC conversion.",
+            "Неверно: Body conversion и query binding — разные механизмы.",
+            "Неверно: JPA conversion относится к persistence mapping."
           ],
           "transfer": "Настройте ObjectMapper для JSON body."
         }
@@ -27122,46 +27147,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A @Bean method accepts PaymentClient client. How is that parameter normally supplied?",
-        "ru": "Метод @Bean принимает PaymentClient client. Как обычно передаётся этот параметр?"
+        "en": "A Java configuration @Bean factory method accepts a required PaymentClient parameter. Which two statements are correct?",
+        "ru": "Метод-фабрика @Bean в Java configuration принимает обязательный параметр PaymentClient. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Automatically constructed with new for every call",
-          "Always null",
-          "Read directly from an HTTP request",
-          "Resolved from the container as a dependency"
+          "The container resolves the parameter as a dependency",
+          "The parameter is always null",
+          "A matching bean can be supplied without @Autowired on the factory method",
+          "The container reads it directly from the HTTP request"
         ],
         "ru": [
-          "Автоматически создаётся через new при каждом call",
-          "Всегда null",
-          "Читается напрямую из HTTP request",
-          "Разрешается из container как dependency"
+          "Контейнер разрешает параметр как зависимость",
+          "Параметр всегда null",
+          "Подходящий bean может передаваться без @Autowired на методе-фабрике",
+          "Контейнер читает его напрямую из HTTP-запроса"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Factory method parameters are dependency injection points in Java configuration.",
-          "reasoning": "Factory method parameters are dependency injection points in Java configuration.",
+          "rule": "Factory method parameters are injection points. The @Bean factory method signature is sufficient for dependency resolution.",
+          "reasoning": "Factory method parameters are injection points. The @Bean factory method signature is sufficient for dependency resolution.",
           "options": [
-            "Incorrect: Container candidate resolution is used.",
-            "Incorrect: Required dependencies must resolve.",
-            "Incorrect: No web request is implied.",
-            "Correct: Factory method parameters are dependency injection points in Java configuration."
+            "Correct: Factory method parameters are injection points.",
+            "Incorrect: A required unresolved dependency causes creation failure, not an automatic null.",
+            "Correct: The @Bean factory method signature is sufficient for dependency resolution.",
+            "Incorrect: Factory method dependencies are resolved by the bean factory, not request argument binding."
           ],
           "transfer": "Introduce two clients and a qualifier."
         },
         "ru": {
-          "rule": "Параметры factory method — dependency injection points в Java configuration.",
-          "reasoning": "Параметры factory method — dependency injection points в Java configuration.",
+          "rule": "Параметры метода-фабрики являются точками внедрения. Сигнатуры @Bean достаточно для разрешения зависимостей.",
+          "reasoning": "Параметры метода-фабрики являются точками внедрения. Сигнатуры @Bean достаточно для разрешения зависимостей.",
           "options": [
-            "Неверно: Используется container candidate resolution.",
-            "Неверно: Required dependencies должны разрешиться.",
-            "Неверно: Web request не подразумевается.",
-            "Верно: Параметры factory method — dependency injection points в Java configuration."
+            "Верно: Параметры метода-фабрики являются точками внедрения.",
+            "Неверно: Неразрешённая обязательная зависимость вызывает ошибку создания, а не автоматический null.",
+            "Верно: Сигнатуры @Bean достаточно для разрешения зависимостей.",
+            "Неверно: Зависимости разрешает bean factory, а не HTTP argument binding."
           ],
           "transfer": "Добавьте два clients и qualifier."
         }
@@ -27177,46 +27203,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "@Bean(name={\"billing\",\"payments\"}) declares one singleton. What do the names represent?",
-        "ru": "@Bean(name={\"billing\",\"payments\"}) объявляет один singleton. Что представляют имена?"
+        "en": "A non-lazy singleton is declared with @Bean(name={\"billing\",\"payments\"}). No other definitions use these names. Which two statements are correct?",
+        "ru": "Non-lazy singleton объявлен через @Bean(name={\"billing\",\"payments\"}). Других определений с этими именами нет. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "One bean name and an alias",
-          "Two independently created singletons",
-          "Two different Java classes",
-          "Two application contexts"
+          "Each name creates its own singleton",
+          "payments is an alias for billing",
+          "The annotation creates a second context",
+          "Both name lookups return the same singleton instance"
         ],
         "ru": [
-          "Одно bean name и alias",
-          "Два независимо созданных singletons",
-          "Два разных Java classes",
-          "Два application contexts"
+          "Каждое имя создаёт собственный singleton",
+          "payments является alias для billing",
+          "Аннотация создаёт второй контекст",
+          "Поиск по обоим именам возвращает один singleton"
         ]
       },
       "correct": [
-        0
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Multiple names on Bean can expose the same definition under aliases.",
-          "reasoning": "Multiple names on Bean can expose the same definition under aliases.",
+          "rule": "The first name is the primary name and subsequent names are aliases. Aliases resolve to one singleton definition.",
+          "reasoning": "The first name is the primary name and subsequent names are aliases. Aliases resolve to one singleton definition.",
           "options": [
-            "Correct: Multiple names on Bean can expose the same definition under aliases.",
-            "Incorrect: Aliases do not create extra instances.",
-            "Incorrect: Naming does not change Java type.",
-            "Incorrect: The definition resides in one container."
+            "Incorrect: An alias is not another bean definition.",
+            "Correct: The first name is the primary name and subsequent names are aliases.",
+            "Incorrect: Naming beans does not instantiate another application context.",
+            "Correct: Aliases resolve to one singleton definition."
           ],
           "transfer": "Compare getBean(\"billing\") and getBean(\"payments\")."
         },
         "ru": {
-          "rule": "Несколько имён Bean могут предоставлять одну definition через aliases.",
-          "reasoning": "Несколько имён Bean могут предоставлять одну definition через aliases.",
+          "rule": "Первое имя основное, последующие — aliases. Aliases разрешаются в одно singleton-определение.",
+          "reasoning": "Первое имя основное, последующие — aliases. Aliases разрешаются в одно singleton-определение.",
           "options": [
-            "Верно: Несколько имён Bean могут предоставлять одну definition через aliases.",
-            "Неверно: Aliases не создают дополнительные instances.",
-            "Неверно: Naming не меняет Java type.",
-            "Неверно: Definition находится в одном container."
+            "Неверно: Alias не является дополнительным определением bean.",
+            "Верно: Первое имя основное, последующие — aliases.",
+            "Неверно: Именование bean не создаёт другой контекст.",
+            "Верно: Aliases разрешаются в одно singleton-определение."
           ],
           "transfer": "Сравните getBean(\"billing\") и getBean(\"payments\")."
         }
@@ -27232,46 +27259,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A configuration in com.acme.billing has @ComponentScan without base packages. A component in com.acme.shipping is not imported otherwise. Is it discovered by that scan?",
-        "ru": "Configuration в com.acme.billing имеет @ComponentScan без base packages. Component в com.acme.shipping иначе не imported. Обнаружится ли он этим scan?"
+        "en": "A configuration in com.acme.billing declares @ComponentScan with no explicit base packages. Default filters apply. Which two statements are correct?",
+        "ru": "Конфигурация в com.acme.billing объявляет @ComponentScan без явных base packages. Действуют стандартные фильтры. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Yes, all JVM classes are scanned",
-          "No, the default root is com.acme.billing",
-          "Yes, all com.acme siblings are included",
-          "Only if it is a final class"
+          "Eligible components in com.acme.billing.sub can be discovered",
+          "com.acme.shipping is outside the default scan root",
+          "All com.acme sibling packages are scanned automatically",
+          "All classes on the JVM classpath become beans"
         ],
         "ru": [
-          "Да, сканируются все JVM classes",
-          "Нет, default root — com.acme.billing",
-          "Да, включены все соседние com.acme packages",
-          "Только если class final"
+          "Подходящие компоненты com.acme.billing.sub могут обнаруживаться",
+          "com.acme.shipping находится вне стандартного корня сканирования",
+          "Все соседние пакеты com.acme сканируются автоматически",
+          "Все классы JVM classpath становятся beans"
         ]
       },
       "correct": [
+        0,
         1
       ],
       "explanation": {
         "en": {
-          "rule": "The declaring configuration package is the default scan root, including its descendants.",
-          "reasoning": "The declaring configuration package is the default scan root, including its descendants.",
+          "rule": "Scanning includes descendants of the declaring package. Sibling packages are outside that subtree.",
+          "reasoning": "Scanning includes descendants of the declaring package. Sibling packages are outside that subtree.",
           "options": [
-            "Incorrect: Scanning is bounded by roots.",
-            "Correct: The declaring configuration package is the default scan root, including its descendants.",
-            "Incorrect: Sibling packages are outside that root.",
-            "Incorrect: Finality does not determine package inclusion."
+            "Correct: Scanning includes descendants of the declaring package.",
+            "Correct: Sibling packages are outside that subtree.",
+            "Incorrect: The default root is billing, not com.acme.",
+            "Incorrect: Scanning is limited by package boundaries and candidate filters."
           ],
           "transfer": "Set basePackageClasses to a shared marker."
         },
         "ru": {
-          "rule": "Package объявляющей configuration — default scan root, включая потомков.",
-          "reasoning": "Package объявляющей configuration — default scan root, включая потомков.",
+          "rule": "Сканируются подпакеты пакета объявления. Соседние пакеты находятся вне этого поддерева.",
+          "reasoning": "Сканируются подпакеты пакета объявления. Соседние пакеты находятся вне этого поддерева.",
           "options": [
-            "Неверно: Scanning ограничен roots.",
-            "Верно: Package объявляющей configuration — default scan root, включая потомков.",
-            "Неверно: Соседние packages вне этого root.",
-            "Неверно: Finality не определяет package inclusion."
+            "Верно: Сканируются подпакеты пакета объявления.",
+            "Верно: Соседние пакеты находятся вне этого поддерева.",
+            "Неверно: Стандартный корень billing, а не com.acme.",
+            "Неверно: Сканирование ограничено пакетами и фильтрами кандидатов."
           ],
           "transfer": "Задайте basePackageClasses общим marker."
         }
@@ -27397,46 +27425,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A Spring-managed component has exactly one constructor with required bean dependencies. Is @Autowired mandatory on that constructor in Spring 5.3?",
-        "ru": "Spring-managed component имеет ровно один constructor с required bean dependencies. Обязателен ли @Autowired на нём в Spring 5.3?"
+        "en": "A Spring-managed class has exactly one constructor with required bean dependencies in Framework 5.3. Which two statements are correct?",
+        "ru": "Spring-managed класс имеет единственный конструктор с обязательными зависимостями в Framework 5.3. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "No, the single constructor can be used implicitly",
-          "Yes, always",
-          "No, because dependencies are never injected",
-          "Only if the class extends ApplicationContext"
+          "The container must use a nonexistent no-arg constructor",
+          "Missing required beans are silently ignored",
+          "The constructor can be selected without @Autowired",
+          "The required dependencies must still be resolvable"
         ],
         "ru": [
-          "Нет, single constructor может использоваться неявно",
-          "Да, всегда",
-          "Нет, потому что dependencies никогда не внедряются",
-          "Только если class extends ApplicationContext"
+          "Контейнер обязан использовать отсутствующий конструктор без аргументов",
+          "Отсутствующие обязательные beans молча игнорируются",
+          "Конструктор может выбираться без @Autowired",
+          "Обязательные зависимости всё равно должны разрешаться"
         ]
       },
       "correct": [
-        0
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "A single constructor can be selected automatically for injection; dependencies still need resolution.",
-          "reasoning": "A single constructor can be selected automatically for injection; dependencies still need resolution.",
+          "rule": "A single constructor is implicitly eligible. Constructor selection does not eliminate dependency resolution.",
+          "reasoning": "A single constructor is implicitly eligible. Constructor selection does not eliminate dependency resolution.",
           "options": [
-            "Correct: A single constructor can be selected automatically for injection; dependencies still need resolution.",
-            "Incorrect: The annotation is not required in this case.",
-            "Incorrect: Constructor injection remains active.",
-            "Incorrect: No container inheritance is required."
+            "Incorrect: The single declared constructor is the injection point.",
+            "Incorrect: Unsatisfied required dependencies prevent successful creation.",
+            "Correct: A single constructor is implicitly eligible.",
+            "Correct: Constructor selection does not eliminate dependency resolution."
           ],
           "transfer": "Add an alternative constructor and examine candidate selection."
         },
         "ru": {
-          "rule": "Single constructor может выбираться автоматически для injection; dependencies всё ещё нужно разрешить.",
-          "reasoning": "Single constructor может выбираться автоматически для injection; dependencies всё ещё нужно разрешить.",
+          "rule": "Единственный конструктор подходит неявно. Выбор конструктора не устраняет разрешение зависимостей.",
+          "reasoning": "Единственный конструктор подходит неявно. Выбор конструктора не устраняет разрешение зависимостей.",
           "options": [
-            "Верно: Single constructor может выбираться автоматически для injection; dependencies всё ещё нужно разрешить.",
-            "Неверно: Annotation в этом случае не обязательна.",
-            "Неверно: Constructor injection остаётся активным.",
-            "Неверно: Наследование container не требуется."
+            "Неверно: Единственный объявленный конструктор является точкой внедрения.",
+            "Неверно: Неудовлетворённые обязательные зависимости препятствуют созданию.",
+            "Верно: Единственный конструктор подходит неявно.",
+            "Верно: Выбор конструктора не устраняет разрешение зависимостей."
           ],
           "transfer": "Добавьте альтернативный constructor и изучите candidate selection."
         }
@@ -27504,49 +27533,50 @@
       "id": "SPR-S01-051",
       "module": "S01",
       "topic": "Lazy dependency lookup",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A singleton needs a fresh prototype for each job. Which injected abstraction supports repeated container lookup?",
-        "ru": "Singleton нужен свежий prototype для каждого job. Какая injected abstraction поддерживает повторный container lookup?"
+        "en": "A singleton needs a new container-managed prototype Job on every operation. Which two statements are correct?",
+        "ru": "Singleton нуждается в новом container-managed prototype Job при каждой операции. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "A direct Job field injected once",
-          "A static final Job initialized once",
-          "ObjectProvider<Job> with getObject() per job",
-          "A String bean name used as the job instance"
+          "A prototype field automatically changes on every read",
+          "ObjectProvider<Job>.getObject() can resolve a new prototype each time",
+          "A direct injection into the singleton normally resolves a prototype only once",
+          "Prototype scope makes Job thread-safe"
         ],
         "ru": [
-          "Direct Job field, внедрённое один раз",
-          "Static final Job, созданный один раз",
-          "ObjectProvider<Job> с getObject() для каждого job",
-          "String bean name как job instance"
+          "Prototype field автоматически меняется при каждом чтении",
+          "ObjectProvider<Job>.getObject() может разрешать новый prototype каждый раз",
+          "Прямое внедрение в singleton обычно разрешает prototype один раз",
+          "Prototype scope делает Job потокобезопасным"
         ]
       },
       "correct": [
+        1,
         2
       ],
       "explanation": {
         "en": {
-          "rule": "ObjectProvider resolves the target on demand; prototype lookup can create a new instance each time.",
-          "reasoning": "ObjectProvider resolves the target on demand; prototype lookup can create a new instance each time.",
+          "rule": "Provider lookup is deferred until getObject. Direct dependency injection occurs when the singleton is wired.",
+          "reasoning": "Provider lookup is deferred until getObject. Direct dependency injection occurs when the singleton is wired.",
           "options": [
-            "Incorrect: Direct injection captures one dependency instance.",
-            "Incorrect: Static allocation does not invoke the container.",
-            "Correct: ObjectProvider resolves the target on demand; prototype lookup can create a new instance each time.",
-            "Incorrect: A name is not the bean object."
+            "Incorrect: Ordinary field access does not call the container.",
+            "Correct: Provider lookup is deferred until getObject.",
+            "Correct: Direct dependency injection occurs when the singleton is wired.",
+            "Incorrect: Scope controls instance lifecycle, not thread safety."
           ],
           "transfer": "Compare a singleton target returned by ObjectProvider."
         },
         "ru": {
-          "rule": "ObjectProvider разрешает target по требованию; prototype lookup может создавать новый instance каждый раз.",
-          "reasoning": "ObjectProvider разрешает target по требованию; prototype lookup может создавать новый instance каждый раз.",
+          "rule": "Provider откладывает lookup до getObject. Прямое внедрение происходит при связывании singleton.",
+          "reasoning": "Provider откладывает lookup до getObject. Прямое внедрение происходит при связывании singleton.",
           "options": [
-            "Неверно: Direct injection захватывает один dependency instance.",
-            "Неверно: Static allocation не вызывает container.",
-            "Верно: ObjectProvider разрешает target по требованию; prototype lookup может создавать новый instance каждый раз.",
-            "Неверно: Name не bean object."
+            "Неверно: Обычное чтение поля не вызывает контейнер.",
+            "Верно: Provider откладывает lookup до getObject.",
+            "Верно: Прямое внедрение происходит при связывании singleton.",
+            "Неверно: Scope управляет жизненным циклом, а не потокобезопасностью."
           ],
           "transfer": "Сравните singleton target из ObjectProvider."
         }
