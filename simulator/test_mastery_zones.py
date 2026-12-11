@@ -1,5 +1,5 @@
 import unittest
-from mastery_zones import java_evidence,spring_evidence,metrics,zone,zone_detail,trend
+from mastery_zones import java_evidence,spring_evidence,metrics,zone,zone_detail,trend,evidence_threshold,evidence,coverage_band,cell
 
 def q(i):
     return dict(id=f"Q{i}",module="J05",topic="Generics",level="L4",prompt=f"prompt {i}",options={"A":"one","B":"two"},correct=["A"])
@@ -43,5 +43,48 @@ class ZoneTests(unittest.TestCase):
         s=dict(id="S1",module="S04",prompt={"en":"Q","ru":"Q"},options={"en":["A","B"],"ru":["A","B"]},correct=[0])
         r=spring_evidence([s],[dict(finished=1,questions=[s],answers={"0":0})])
         self.assertEqual(metrics(r["rows"])["latest"],1)
-        self.assertEqual(zone(metrics(r["rows"]))[0],"none")
+        self.assertEqual(zone(metrics(r["rows"]))[0],"green")
+        self.assertEqual(evidence(metrics(r["rows"]))[0],"small")
         self.assertIn("нет данных",zone_detail(r,"S04","token","/spring/zones",True))
+
+    def test_adaptive_threshold_and_independent_coverage(self):
+        for total,threshold in ((0,0),(1,1),(2,2),(3,3),(9,3),(10,3),(15,3),(16,4),(70,14),(100,20),(110,22)):
+            self.assertEqual(evidence_threshold(total),threshold)
+        for correct,expected in ((0,"red"),(39,"red"),(40,"orange"),(59,"orange"),(60,"yellow"),(79,"yellow"),(80,"lime"),(89,"lime"),(90,"green"),(100,"green")):
+            m=dict(total=100,answered=100,finalized=100,latest=correct)
+            self.assertEqual(zone(m)[0],expected)
+            self.assertEqual(coverage_band(m),"full")
+        for n,expected in ((0,"none"),(1,"low"),(49,"low"),(50,"mid"),(79,"mid"),(80,"high"),(99,"high"),(100,"full")):
+            self.assertEqual(coverage_band(dict(total=100,answered=n)),expected)
+        partial=dict(total=100,answered=20,finalized=20,latest=20)
+        self.assertEqual((zone(partial)[0],coverage_band(partial),evidence(partial)[0]),("green","low","preliminary"))
+        self.assertIn("Нет заданий",cell([]))
+        self.assertIn("Нет данных",cell([dict(answered=False,first=None,latest=None)]))
+
+    def test_real_inventory_all_groups_can_color(self):
+        from collections import defaultdict
+        from bank import load_bank
+        from catalog import spring_seed
+        items,_=load_bank()
+        groups=defaultdict(list)
+        for q in items:groups[(q["module"],q["topic"],q["level"])].append(q)
+        self.assertEqual(len(groups),283)
+        self.assertEqual(sum(len(g) for g in groups.values()),1000)
+        for key,group in groups.items():
+            with self.subTest(group=key):
+                n=len(group)
+                blank=metrics([dict(answered=False,first=None,latest=None)]*n)
+                self.assertEqual(zone(blank)[0],"none")
+                for ok,color in ((True,"green"),(False,"red")):
+                    full=metrics([dict(answered=True,first=ok,latest=ok)]*n)
+                    self.assertEqual(zone(full)[0],color)
+                    self.assertEqual(coverage_band(full),"full")
+        modules=defaultdict(list)
+        for q in spring_seed():modules[q["module"]].append(q)
+        self.assertEqual(len(modules),6)
+        for module,group in modules.items():
+            with self.subTest(module=module):
+                a=dict(finished=1,questions=group,answers={str(i):q["correct"][0] for i,q in enumerate(group)})
+                m=metrics(spring_evidence(group,[a])["rows"])
+                self.assertEqual((zone(m)[0],coverage_band(m)),("green","full"))
+                if len(group)<10:self.assertEqual(evidence(m)[0],"small")

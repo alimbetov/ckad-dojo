@@ -22,7 +22,24 @@ ZONE_CSS="""
 .zone-card .zone-name{font-weight:650;display:block;margin:6px 0}
 .zone-card small{display:block}
 .zone-track{display:block;height:7px;background:#00000018;border-radius:5px;overflow:hidden;margin:10px 0}
-.zone-fill{display:block;height:100%;background:var(--zone-text)}
+.zone-fill{display:block;height:100%;background:#64748b}
+.coverage-none .zone-fill{background:#94a3b8}
+.coverage-low .zone-fill{background:#a78bfa}
+.coverage-mid .zone-fill{background:#818cf8}
+.coverage-high .zone-fill{background:#4f46e5}
+.coverage-full .zone-fill{background:#312e81}
+.zone-coverage{display:block;margin:8px 0;color:#334155;font-size:12px}
+.zone-coverage .zone-track{background:#dbe2ef;margin:5px 0}
+.zone-evidence{display:block;font-size:12px;font-weight:600;margin:5px 0}
+.zone-evidence[data-evidence=small]{border-left:3px solid #64748b;padding-left:6px}
+.zone-evidence[data-evidence=preliminary]{border-left:3px dashed #64748b;padding-left:6px}
+.zone-cell .zone-evidence{white-space:normal;text-align:left}
+.zone-cell .zone-coverage{font-size:11px}
+.zone-cell .zone-track{height:5px}
+.zone-cell{min-width:118px}
+.zone-coverage-legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:12px}
+.zone-coverage-legend span{display:inline-flex;align-items:center;gap:5px}
+.zone-coverage-legend i{display:block;width:15px;height:7px;border-radius:3px}
 .zone-none{--zone-bg:#f1f5f9;--zone-edge:#cbd5e1;--zone-text:#475569}
 .zone-red{--zone-bg:#fee2e2;--zone-edge:#fca5a5;--zone-text:#991b1b}
 .zone-orange{--zone-bg:#ffedd5;--zone-edge:#fdba74;--zone-text:#9a3412}
@@ -41,7 +58,11 @@ ZONE_CSS="""
 """
 def h(s):return escape(str(s),quote=True)
 def pct(n,d):return 100*n/d if d else None
-def percentage(n,d):return f"{pct(n,d):.0f}%" if d else "—"
+def percentage(n,d):
+    if not d:return "—"
+    # Truncate to one decimal so displayed accuracy never crosses a zone boundary.
+    tenths=1000*n//d
+    return f"{tenths//10}.{tenths%10}%" if tenths%10 else f"{tenths//10}%"
 
 def metrics(rows):
     total=len(rows);seen=sum(r["answered"] for r in rows)
@@ -52,16 +73,52 @@ def metrics(rows):
     return dict(total=total,answered=seen,finalized=finalized,first=first,latest=latest,
                 retained=retained,due=sum(r.get("due",False) for r in rows))
 
+def evidence_threshold(total):
+    """Inventory-aware pedagogical threshold, not statistical confidence."""
+    return min(total,max(3,(total+4)//5))
+
+def evidence(m):
+    total=m["total"];answered=m["answered"];threshold=evidence_threshold(total)
+    if not total:return "empty","Нет заданий"
+    if not m["finalized"]:return "none",f"Нет данных · порог {threshold}"
+    if answered<threshold:return "insufficient",f"Мало данных · {answered}/{threshold} для зоны"
+    if total<10 or answered<10:return "small",f"Малая выборка · {answered}/{total}"
+    if 5*answered<4*total:return "preliminary",f"Предварительно · {answered}/{total}"
+    return "broad",f"Широкий охват · {answered}/{total}"
+
 def zone(m):
-    # Small inventories cannot support a high-confidence zone either.
-    if not m["finalized"]:return "none","Нет данных"
-    if m["answered"]<10 or 5*m["answered"]<m["total"]:return "none","Мало данных"
+    status,label=evidence(m)
+    if status in ("empty","none","insufficient"):return "none",label
     p=pct(m["latest"],m["finalized"])
-    if p<40:return "red","Критические пробелы"
-    if p<60:return "orange","Слабая зона"
-    if p<80:return "yellow","Частичное освоение"
+    if p<40:return "red","Низкая точность"
+    if p<60:return "orange","Слабая точность"
+    if p<80:return "yellow","Средняя точность"
     if p<90:return "lime","Хорошая точность"
     return "green","Высокая точность"
+
+def coverage_band(m):
+    n=m["answered"];d=m["total"]
+    if not d or not n:return "none"
+    if n==d:return "full"
+    if 2*n<d:return "low"
+    if 5*n<4*d:return "mid"
+    return "high"
+
+def coverage_html(m):
+    width=pct(m["answered"],m["total"]) or 0
+    band=coverage_band(m)
+    return (f'<span class="zone-coverage coverage-{band}" data-coverage="{band}">'
+            f'Охват {m["answered"]}/{m["total"]} · {percentage(m["answered"],m["total"])}'
+            f'<span class="zone-track" role="progressbar" aria-label="Охват вопросов" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{width:.2f}"><span class="zone-fill" style="width:{width:.2f}%"></span></span></span>')
+
+def evidence_html(m):
+    status,label=evidence(m)
+    return f'<span class="zone-evidence" data-evidence="{status}">{h(label)}</span>'
+
+def coverage_legend():
+    return '<div class="zone-coverage-legend" aria-label="Градиент охвата">'+''.join(
+        f'<span><i style="background:{color}"></i>{label}</span>' for color,label in (
+        ("#94a3b8","0%"),("#a78bfa","1–49%"),("#818cf8","50–79%"),("#4f46e5","80–99%"),("#312e81","100%")))+'</div>'
 
 def java_evidence(items,history,now,pairs=None):
     canonical=[a for a in history if a["form"]!=30]
@@ -120,11 +177,10 @@ def zone_overview(report,base,spring=False):
     rows=report["rows"];allm=metrics(rows)
     body='<section id="knowledge-zones"><h2>Knowledge zones / Карта знаний</h2>'
     body+=f'<p>Охват: <strong>{allm["answered"]}/{allm["total"]}</strong> · Первая попытка: <strong>{percentage(allm["first"],allm["finalized"])}</strong> · Последняя попытка: <strong>{percentage(allm["latest"],allm["finalized"])}</strong></p>'
-    body+='<p class="muted">Цвет — последняя точность по уникальным заданиям текущей редакции. Пропуск считается ошибкой; активные попытки не учитываются. Зона окрашивается только при ≥10 отвеченных заданиях и ≥20% охвата. Это учебный ориентир, не прогноз сдачи.</p>'+legend()+'<div class="zone-grid">'
+    body+='<p class="muted">Фон — последняя точность по уникальным заданиям текущей редакции; пропуски считаются ошибками. Фиолетовая шкала — независимый охват отвеченных вопросов. Порог окраски: минимум из размера группы и максимума (3, 20% группы с округлением вверх). При малой выборке или неполном охвате цвет предварительный. Активные попытки не учитываются. Это не прогноз сдачи.</p>'+legend()+coverage_legend()+'<div class="zone-grid">'
     for module,rs in group_rows(rows,"module").items():
         m=metrics(rs);color,label=zone(m)
-        width=pct(m["answered"],m["total"]) or 0
-        body+=f'<a class="zone-card zone-{color}" href="{h(href(base,module,spring))}"><span class="zone-name">{h(module)} · {h(NAMES.get(module,module))}</span><strong>{percentage(m["latest"],m["finalized"])}</strong><small>{h(label)} · {m["latest"]}/{m["finalized"]} верно</small><span class="zone-track"><span class="zone-fill" style="width:{width:.2f}%"></span></span><small>Охват {m["answered"]}/{m["total"]} · первая {percentage(m["first"],m["finalized"])}</small>'
+        body+=f'<a class="zone-card zone-{color}" href="{h(href(base,module,spring))}"><span class="zone-name">{h(module)} · {h(NAMES.get(module,module))}</span><strong>{percentage(m["latest"],m["finalized"])}</strong><small>{h(label)} · {m["latest"]}/{m["finalized"]} верно</small>'+coverage_html(m)+evidence_html(m)+f'<small>Первая точность {percentage(m["first"],m["finalized"])}</small>'
         if not spring:
             t=metrics(report["transfer"].get(module,[]))
             body+=f'<small>Закреплено {m["retained"]}/{m["total"]} · Transfer {percentage(t["first"],t["finalized"])} ({t["finalized"]}/{t["total"]})</small>'
@@ -145,7 +201,8 @@ def train(module,token,spring,total):
 
 def cell(rs):
     m=metrics(rs);color,label=zone(m)
-    return f'<span class="zone-cell zone-{color}" title="{h(label)}">{percentage(m["latest"],m["finalized"])}<small>{m["latest"]}/{m["finalized"]} · охват {m["answered"]}/{m["total"]}</small></span>'
+    if not m["total"]:return '<span class="zone-cell zone-none" data-evidence="empty">—<small>Нет заданий</small></span>'
+    return f'<span class="zone-cell zone-{color}" title="{h(label)}">{percentage(m["latest"],m["finalized"])}<small>{m["latest"]}/{m["finalized"]} верно</small>'+coverage_html(m)+evidence_html(m)+'</span>'
 
 def trend(rows):
     # Cumulative first-attempt score and unique answered coverage by UTC day.
@@ -177,7 +234,7 @@ def zone_detail(report,module,token,base,spring=False):
         else:body+='<p class="muted">Spring: история не содержит времени, уверенности и интервального закрепления. Эти показатели не рассчитываются.</p>'
         return body
     rows=groups[module];m=metrics(rows);color,label=zone(m)
-    body+=f'<section><p><a href="{h(base)}">Все модули</a></p><h2>{h(module)} · {h(NAMES.get(module,module))}</h2><div class="zone-card zone-{color}"><strong>{percentage(m["latest"],m["finalized"])}</strong>{h(label)} · последняя точность {m["latest"]}/{m["finalized"]}</div><p>Охват {m["answered"]}/{m["total"]} · первая точность {percentage(m["first"],m["finalized"])} ({m["first"]}/{m["finalized"]})</p>'
+    body+=f'<section><p><a href="{h(base)}">Все модули</a></p><h2>{h(module)} · {h(NAMES.get(module,module))}</h2><div class="zone-card zone-{color}"><strong>{percentage(m["latest"],m["finalized"])}</strong>{h(label)} · последняя точность {m["latest"]}/{m["finalized"]}'+coverage_html(m)+evidence_html(m)+f'</div><p>Первая точность {percentage(m["first"],m["finalized"])} ({m["first"]}/{m["finalized"]})</p>'
     if not spring:
         t=metrics(report["transfer"].get(module,[]))
         body+=f'<p>Закреплено (актуально) {m["retained"]}/{m["total"]} · к повторению {m["due"]} · Transfer, первая попытка {percentage(t["first"],t["finalized"])} ({t["first"]}/{t["finalized"]}), охват {t["answered"]}/{t["total"]}</p>'
@@ -187,12 +244,12 @@ def zone_detail(report,module,token,base,spring=False):
     if any(r["level"] in LEVELS for r in rows):
         levels=list(LEVELS)
         extra=sorted({r["level"] for r in rows}-set(LEVELS));levels+=extra
-        body+='<section><h2>Темы × сложность / Topic heatmap</h2>'+legend()+'<div class="table-scroll"><table class="zone-table"><tr><th>Тема</th>'+''.join('<th>'+h(l)+'</th>' for l in levels)+'</tr>'
+        body+='<section><h2>Темы × сложность / Topic heatmap</h2>'+legend()+coverage_legend()+'<div class="table-scroll"><table class="zone-table"><tr><th>Тема</th>'+''.join('<th>'+h(l)+'</th>' for l in levels)+'</tr>'
         for topic,rs in topics.items():
             body+='<tr><th>'+h(topic)+'</th>'+''.join('<td>'+cell([r for r in rs if r["level"]==l])+'</td>' for l in levels)+'</tr>'
-        body+='</table></div><p class="muted">В каждой ячейке: последняя точность, верно/завершено, охват. Нет вопросов или малая выборка — серый.</p></section>'
+        body+='</table></div><p class="muted">В каждой ячейке: последняя точность, верно/завершено, независимый охват и статус выборки. Пустая группа и недостаток данных различаются. Цвет малой выборки не подтверждает освоение темы.</p></section>'
     else:
-        body+='<section><h2>Темы / Topics</h2><div class="table-scroll"><table><tr><th>Тема</th><th>Точность и охват</th></tr>'
+        body+='<section><h2>Темы / Topics</h2>'+legend()+coverage_legend()+'<div class="table-scroll"><table><tr><th>Тема</th><th>Точность и охват</th></tr>'
         for topic,rs in topics.items():body+='<tr><th>'+h(topic)+'</th><td>'+cell(rs)+'</td></tr>'
         body+='</table></div></section>'
     if not spring:body+='<section><h2>Динамика по дням</h2>'+trend(rows)+'</section>'
