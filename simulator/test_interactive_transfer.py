@@ -15,8 +15,8 @@ class InteractiveTransferTests(unittest.TestCase):
         cls.pairs=load_interactive_pairs(cls.items)
     def test_inventory_and_no_answer_leak(self):
         self.assertEqual(len(load_pairs(self.items)),9)
-        self.assertEqual(len(self.pairs),669)
-        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),660)
+        self.assertEqual(len(self.pairs),749)
+        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),740)
         pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J10"]
         self.assertEqual(len(pilot),70)
         self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J10-%03d"%n for n in range(1,71)})
@@ -142,6 +142,26 @@ class InteractiveTransferTests(unittest.TestCase):
                     self.assertEqual(score(store.get(aid))["correct"],1)
                     self.assertIsNone(score(store.get(aid))["threshold"])
                 finally:store.close()
+    def test_j01_inventory_contract_and_outcomes(self):
+        pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J01"]
+        self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J01-%03d"%n for n in range(1,81)})
+        for n,expected in [(1,'Output: "-3\\n"'),(3,"Compilation fails"),(6,"Uncaught main exception: ArithmeticException; no stdout"),(14,"Either true or false is permitted; identity is not guaranteed")]:
+            q=self.pairs["TRANSFER-EXACT-J01-%03d"%n]["variant"]
+            self.assertEqual(q["options"][q["correct"][0]],expected)
+        p=self.pairs["TRANSFER-EXACT-J01-014"];q=p["variant"]
+        self.assertIn("guaranteed by Java SE 25",q["prompt"])
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"db",lambda:1000)
+            try:
+                aid=store.start_generated(TRANSFER_FORM,[q],configuration(p))
+                html=question(store.get(aid),0,"token",1000,load_translations([q]))
+                self.assertIn("гарантирует Java SE 25",html)
+                self.assertNotIn(q["ru"],html)
+                store.save(aid,0,q["correct"],confidence="SURE")
+                store.finish(aid)
+                self.assertEqual(score(store.get(aid))["correct"],1)
+                self.assertIsNone(score(store.get(aid))["threshold"])
+            finally:store.close()
     def test_stale_source_rejected(self):
         changed=[{**q,"prompt":q["prompt"]+" changed"} if q["id"]=="OCP25-J10-001" else q for q in self.items]
         with self.assertRaisesRegex(ValueError,"Stale interactive"):

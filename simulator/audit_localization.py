@@ -47,6 +47,6 @@ def main():
     items=[*items,*(p["variant"] for p in load_interactive_pairs(items).values())]
     r=audit(items,load_translations(items));r["cases"]=cases
     print(json.dumps(r,ensure_ascii=False,indent=2))
-    if r["problems"] or r["questions"]!=1669:raise SystemExit(1)
+    if r["problems"] or r["questions"]!=1749:raise SystemExit(1)
 
 if __name__=="__main__":main()

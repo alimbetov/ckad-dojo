@@ -86,6 +86,7 @@ def pair_report(pairs,items,history,now):
 
 # Explicit module admission policy. Legacy J10 options and prompts remain unchanged.
 EXACT_PRACTICE_MODULES={
+    "J01": ("interactive-transfer-j01.json","j01/audit-r710a-exact-transfer.json",80,48727430957),
     "J10": ("interactive-transfer-pilot.json","j10/r728-exact-transfer.json",70,48713293891),
     "J09": ("interactive-transfer-j09.json","j09/r727-exact-transfer.json",90,48713293928),
     "J05": ("interactive-transfer-j05.json","j05/r725-exact-transfer.json",100,48713293878),
@@ -160,6 +161,10 @@ def load_interactive_pairs(items,track=TRACK):
                 expected=c["exception"] or (c["stdout"] if c["stdout"]!="" else "Normal completion; no output")
                 original_pilot=sid in {"OCP25-J10-%03d"%n for n in (1,2,4,5,10,11,14,15,16,18)}
                 heading=("What is the exact output of this modified Java SE 25 program? Assume normal execution in a fresh Linux workspace. Select one." if original_pilot else "What happens when this modified Java SE 25 program is compiled and run in a fresh Linux workspace? Select one.")
+            elif module=="J01":
+                from j01_transfer import j01_outcome,J01_HEADING,J01_CONTRACT_HEADING
+                expected=j01_outcome(c)
+                heading=J01_CONTRACT_HEADING if c["expected"]["kind"]=="allowed_stdout" else J01_HEADING
             elif module not in ("J11","J12"):
                 expected=exact_outcome(c)
                 heading={"J07":"What happens when this modified Java SE 25 program is compiled and run without preview, with assertions disabled (default)? Select one.","J08":"What happens when this modified Java SE 25 program is compiled and run without preview? Use the locale and zone specified by the code. Select one.","J09":J09_HEADING}.get(module,"What happens when this modified Java SE 25 program is compiled and run without preview? Select one.")
@@ -168,6 +173,7 @@ def load_interactive_pairs(items,track=TRACK):
             if (set(options)!=set("ABCD") or len(set(options.values()))!=4 or correct!=[k for k,v in options.items() if v==expected] or len(correct)!=1):
                 raise ValueError("Interactive variant answer mismatch "+sid)
             evidence_sha="ac1a4163a81f28859dffcd8fa4ae23029d39b65b" if module in ("J11","J12") else HISTORICAL_RUNTIME_SHA
+            if module=="J01":evidence_sha="a6cb62561337f8f43e62ce76abf4990e636b55d6"
             if entry["runtime_evidence"]!={"sha":evidence_sha,"run":run}:
                 raise ValueError("Interactive runtime evidence pin")
             variant=dict(id=identity,module=q["module"],topic=q["topic"],rule=q["rule"],level=q["level"],

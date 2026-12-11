@@ -23,3 +23,18 @@ def j01_source(q,case):
     source=fragment if full else "class Test {\npublic static void main(String[] args) throws Exception {\n"+fragment+"}\n}\n"
     require(source==case["source"],identity+": executable source drift")
     return source
+
+J01_HEADING="What happens when this Java SE 25 transfer exercise is compiled and run without preview? Output options are JSON strings (\\n denotes a line feed). Select one."
+J01_CONTRACT_HEADING="Which statement is guaranteed by Java SE 25 about this boxing example, rather than merely observed on one JVM? Select one."
+
+def j01_outcome(case):
+    import json
+    e=case["expected"]
+    if e["kind"]=="allowed_stdout":
+        require(case["id"]=="OCP25-J01-014" and set(e["values"])=={"true\n","false\n"},"Unreviewed allowed outcome")
+        return "Either true or false is permitted; identity is not guaranteed"
+    if e["kind"]=="compile_error":return "Compilation fails"
+    if e["kind"]=="exception":
+        return "Uncaught main exception: "+e["exception"]+("; no stdout" if e["stdout"]=="" else "; stdout: "+json.dumps(e["stdout"],ensure_ascii=False))
+    require(e["kind"]=="stdout","Unknown J01 outcome")
+    return "Normal completion; no output" if e["stdout"]=="" else "Output: "+json.dumps(e["stdout"],ensure_ascii=False)

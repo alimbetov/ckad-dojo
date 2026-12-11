@@ -189,7 +189,7 @@ class HttpTests(unittest.TestCase):
         pair=load_pairs(self.items)["TRANSFER-J05-004"]
         token=self.token();data={"csrf":token,"pair":pair["id"]}
         status,_,body=self.request("GET","/knowledge")
-        self.assertEqual(status,200);self.assertIn("669 published variants",body)
+        self.assertEqual(status,200);self.assertIn("749 published variants",body)
         self.assertIn("Study source",body);self.assertNotIn(pair["variant"]["ru"],body)
         self.assertEqual(self.request("POST","/transfer",data)[0],400)
         status,h,_=self.request("POST","/pair-source",data)

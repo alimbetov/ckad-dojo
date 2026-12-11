@@ -1,6 +1,7 @@
 """Answer permutation integrity, including persisted old and new attempts."""
 import copy
 import itertools
+from html import escape
 import json
 import tempfile
 import unittest
@@ -59,7 +60,7 @@ class AnswerPermutationTests(unittest.TestCase):
                 self.assertNotIn(q["ru"],html)
                 for label,k,v in display_options(snap):
                     self.assertIn('name="choice" value="'+label+'"',html)
-                    self.assertIn(translations[q["id"]]["options_ru"][k].replace('"',"&quot;"),html) if '"' not in translations[q["id"]]["options_ru"][k] else None
+                    self.assertIn(escape(translations[q["id"]]["options_ru"][k]),html)
                 shown=display_choices(snap,q["correct"])
                 store.save(aid,0,canonical_choices(snap,shown),confidence="SURE")
                 store.close()
