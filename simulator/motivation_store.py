@@ -35,14 +35,14 @@ class Motivation:
         with self.db:
             self.db.execute("INSERT OR IGNORE INTO motivation_activation VALUES(1,?)",(store.clock(),))
     def sync(self):
-        # Expire due attempts using the existing engine, then read a consistent finalized snapshot.
+        # Expire due attempts using the existing engine, then read a consistent snapshot including active pair attempts.
         self.store.history()
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             # No store.get() or history() inside the transaction: those may finalize and commit.
             import json
             history=[]
-            for row in self.db.execute("SELECT * FROM attempt WHERE finished IS NOT NULL"):
+            for row in self.db.execute("SELECT * FROM attempt"):
                 a=dict(row)
                 for k in ("questions","answers","confidence","generation"):
                     a[k]=json.loads(a[k])
