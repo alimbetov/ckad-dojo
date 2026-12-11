@@ -624,6 +624,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     motivation=None
     missions=None
     activity=None
+    campaign=None
     if motivation_enabled and academy is None:
         from motivation_store import Motivation
         motivation=Motivation(store,items,pairs,motivation_timezone)
@@ -631,6 +632,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
         missions=Missions(motivation,learning)
         from motivation_activity import Activity
         activity=Activity(missions)
+        from motivation_campaign import Campaign
+        campaign=Campaign(missions)
+        missions.campaign_budget=campaign.active_budget
     def get_spring():
         nonlocal personal_spring
         if personal_spring is None:
@@ -674,7 +678,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if academy is None and path=="/motivation" and motivation is not None:
                 from motivation_views import dashboard_html as motivation_html
                 from motivation_activity_views import activity_html
-                return self.send_html(page("Knowledge XP",activity_html(activity.report(),token)+motivation_html(motivation.report(),missions.report())))
+                from motivation_campaign_views import campaign_html
+                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+activity_html(activity.report(),token)+motivation_html(motivation.report(),missions.report())))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
@@ -756,6 +761,15 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
                 if session is not None and session.track=="spring-professional":return self.redirect(academy.spring_post(session,self.path,f))
+                if self.path=="/motivation/campaign" and campaign is not None and academy is None:
+                    action=f["action"][0]
+                    if action=="CREATE_PRESET":campaign.create(int(f["minutes"][0]),preset=int(f["preset"][0]))
+                    elif action=="CREATE_CUSTOM":campaign.create(int(f["minutes"][0]),target=f["target"][0])
+                    else:
+                        campaign.change(int(f["cid"][0]),int(f["version"][0]),action,
+                                        minutes=int(f["minutes"][0]) if action=="EDIT" else None,
+                                        target=f["target"][0] if action=="EDIT" else None)
+                    return self.redirect("/motivation")
                 if self.path=="/motivation/rest" and activity is not None and academy is None:
                     action=f["action"][0]
                     if action not in ("plan","cancel"):raise ValueError("Rest action")

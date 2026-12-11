@@ -63,6 +63,23 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
         self.assertIn(FIELD,q)
         return display_choices(q,keys)
+    def test_motivation_campaign_http_lifecycle(self):
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        token=self.token();path="/motivation/campaign"
+        data={"csrf":token,"action":"CREATE_PRESET","preset":42,"minutes":60}
+        self.assertEqual(self.request("POST",path,{**data,"csrf":"invalid"})[0],403)
+        self.assertEqual(self.request("POST",path,data,host="bad.invalid")[0],403)
+        self.assertEqual(self.request("POST",path,data)[0],303)
+        self.assertEqual(self.request("POST",path,data)[0],400)
+        body=self.request("GET","/motivation")[2]
+        self.assertIn("Certification Campaign",body);self.assertIn("42 calendar days",body)
+        pause={"csrf":token,"action":"PAUSE","cid":1,"version":1}
+        self.assertEqual(self.request("POST",path,pause)[0],303)
+        self.assertEqual(self.request("POST",path,pause)[0],400)
+        self.stop_server();self.start_server();token=self.token()
+        self.assertIn("PAUSED",self.request("GET","/motivation")[2])
+        self.assertEqual(self.request("POST",path,{"csrf":token,"action":"RESUME","cid":1,"version":2})[0],303)
+        self.assertIn("ACTIVE",self.request("GET","/motivation")[2])
     def test_motivation_rest_http_security_and_persistence(self):
         from datetime import timedelta
         from zoneinfo import ZoneInfo

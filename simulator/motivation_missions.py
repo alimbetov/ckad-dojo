@@ -93,6 +93,7 @@ class Missions:
         """)
         with self.db:
             self.db.execute("INSERT OR IGNORE INTO motivation_mission_calendar VALUES(1,?)",(motivation.zone.key,))
+        self.campaign_budget=None
         self.zone=ZoneInfo(self.db.execute("SELECT timezone FROM motivation_mission_calendar WHERE id=1").fetchone()[0])
     def is_rest(self,day):
         key=day.isoformat()
@@ -110,7 +111,14 @@ class Missions:
             return dict(day=key,created=now,end=midnight(day+timedelta(days=1),self.zone),
                         size=self.size,goals={k:[] for k in KINDS},temporary=True,rest=True)
         # This is the canonical existing queue, including its cooldown and active exclusions.
-        plan=study_plan(self.learning,self.motivation.items,self.motivation.pairs,self.size)
+        minutes=self.campaign_budget() if self.campaign_budget is not None else None
+        size=self.size if minutes is None else (10 if minutes//3<=10 else 20)
+        plan=study_plan(self.learning,self.motivation.items,self.motivation.pairs,size)
+        if minutes is not None:
+            cap=min(size,minutes//3)
+            plan={**plan,"selected":plan["selected"][:cap]}
+            remaining=max(0,minutes*60-len(plan["selected"])*180)
+            plan["pairs"]=plan["pairs"][:remaining//144]
         goals=definition(plan,self.motivation.pairs)
         # Do not freeze an empty day while an eligible training session is already active.
         # No synthetic daily history is generated for dates not actually visited.
@@ -122,7 +130,7 @@ class Missions:
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             self.db.execute("INSERT OR IGNORE INTO motivation_mission_day VALUES(?,?,?,?,?,?,?)",
-                            (key,now,end,self.zone.key,VERSION,self.size,encode(goals)))
+                            (key,now,end,self.zone.key,VERSION,size,encode(goals)))
         return self._load_day(key)
     def _week(self,day,snapshot,history,now):
         monday=day-timedelta(days=day.weekday());next_monday=monday+timedelta(days=7)
