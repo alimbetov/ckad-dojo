@@ -59,7 +59,10 @@ class NavigationTests(unittest.TestCase):
                 self.assertEqual(request("POST","/spring/start",{"csrf":java_token})[0],403)
                 status,headers,_=request("POST","/spring/start",{"csrf":spring_token})
                 self.assertEqual(status,303);spring_attempt=headers["Location"]
-                self.assertEqual(request("GET",spring_attempt)[0],200)
+                status,_,active=request("GET",spring_attempt)
+                self.assertEqual(status,200)
+                self.assertNotIn('class="review-option ',active)
+                self.assertNotIn('data-correct="true"',active)
                 self.assertEqual(request("GET","/spring/library")[0],200)
                 self.assertEqual(request("GET","/spring/library/assets/labs")[0],200)
                 self.assertEqual(request("GET","/spring/no-such-route")[0],404)
@@ -67,6 +70,17 @@ class NavigationTests(unittest.TestCase):
                 self.assertEqual(request("POST","/start",{"csrf":java_token,"form":1})[1]["Location"],java_attempt)
                 self.assertEqual(request("POST","/spring/start",{"csrf":spring_token})[1]["Location"],spring_attempt)
                 self.assertTrue((root/"spring.sqlite3").exists())
+                from catalog import spring_seed
+                seed=spring_seed()
+                submitted={"csrf":spring_token,"revision":0}
+                submitted.update({"q"+str(i):q["correct"][0] if i%2==0 else next(k for k in range(len(q["options"]["en"])) if k not in q["correct"]) for i,q in enumerate(seed)})
+                self.assertEqual(request("POST",spring_attempt,submitted)[0],303)
+                status,_,review=request("GET",spring_attempt)
+                self.assertEqual(status,200)
+                self.assertIn("Result: 60/119",review)
+                self.assertEqual(review.count('data-state="correct-selected"'),60)
+                self.assertEqual(review.count('data-state="wrong-selected"'),59)
+                self.assertEqual(review.count('data-state="correct-missed"'),59)
             finally:
                 server.shutdown();thread.join(timeout=10)
                 self.assertFalse(thread.is_alive())

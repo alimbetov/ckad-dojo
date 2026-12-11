@@ -12,6 +12,7 @@ from spring_practice import SpringPractice
 from spring_library import SpringLibrary
 from learning import Learning
 from expert_explanation import validate_expert
+from answer_review import answer_option_html, review_legend
 
 @dataclass
 class Session:
@@ -38,13 +39,13 @@ class SpringWorkspace:
         if not path.startswith("/spring/attempt/"):raise KeyError(path)
         a=store.get(path.split("/")[-1])
         if a["finished"]:
-            body+='<h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'
+            body+='<h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'+review_legend()
         else:body+='<form method="post" action="'+escape(path)+'">'+csrf+'<input type="hidden" name="revision" value="'+str(a["revision"])+'">'
         for i,q in enumerate(a["questions"]):
             body+='<section><h2>'+escape(q["id"])+'</h2><p>'+escape(q["prompt"]["en"])+'</p><p>'+escape(q["prompt"]["ru"])+'</p>'
             for k,opt in enumerate(q["options"]["en"]):
                 label=escape(opt)+" / "+escape(q["options"]["ru"][k])
-                if a["finished"]:body+='<p>'+label+'</p>'
+                if a["finished"]:body+=answer_option_html(chr(65+k),label,k in q["correct"],a["answers"].get(str(i))==k)
                 else:body+='<label class="option"><input type="radio" required name="q'+str(i)+'" value="'+str(k)+'">'+label+'</label>'
             if a["finished"]:
                 body+='<p>Correct / Верно: '+escape(", ".join(q["options"]["en"][k] for k in q["correct"]))+'</p>'

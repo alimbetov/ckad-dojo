@@ -19,6 +19,7 @@ from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
 from academy import Academy, PersonalSpring, expert_html
 from navigation import NAV_CSS, navigation_html, catalog_html
+from answer_review import REVIEW_CSS, answer_option_html, review_legend
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
@@ -92,7 +93,7 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
-CSS += NAV_CSS
+CSS += NAV_CSS + REVIEW_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar dojo-brand"><a href="/">CERT DOJO</a><span class="muted">LOCAL PRACTICE</span></div><!--dojo-navigation-->'+body+'</main></body></html>'
@@ -401,14 +402,17 @@ def results(a,learning=None,token="",translations=None):
             body+=f'<p>{label}: <strong>{"Reached" if s["threshold"][k] else "Not reached"}</strong></p>'
         body+='<p class="muted">Practice score comparison only. A correct guess is not evidence of transferable knowledge; no independent readiness claim.</p>'
     if a["form"]==TRANSFER_FORM:body+='<p class="warn">Published paired practice only. No independent transfer or mastery promotion.</p><p><a href="/knowledge">Return to paired practice</a></p>'
-    body+='</section><section class="answer-review"><h2>Answer review — EN/RU</h2>'
+    body+='</section><section class="answer-review"><h2>Answer review — EN/RU</h2>'+review_legend()
     for i,x in enumerate(s["details"],1):
         q=x["question"];t=translation_for(q,translations) if learning_mode else None
         body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>'
         body+=localized_prompt(q,t) if learning_mode else prompt_html(q["prompt"])
         if learning_mode and not t:body+=language_span("Русский перевод пока недоступен. Показан английский оригинал.","missing",True,False)
+        body+='<div class="review-options">'
         for label,k,v in display_options(q):
-            body+=f'<p class="option-text">{h(label)}. {localized_option(v,t["options_ru"][k]) if t else h(v)}</p>'
+            # Display labels may be shuffled; stored choices and keys are canonical.
+            body+=answer_option_html(label,localized_option(v,t["options_ru"][k]) if t else h(v),k in q["correct"],k in x["chosen"])
+        body+='</div>'
         if FIELD in q:
             legend=", ".join(label+" → "+key for label,key in permutation(q).items())
             body+=f'<p class="muted">Attempt letters → original reference letters: {h(legend)}. Explanations use original reference letters. / Пояснения используют исходные буквы.</p>'
