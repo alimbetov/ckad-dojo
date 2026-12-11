@@ -1,0 +1,1272 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J07-001": {
+      "en": {
+        "theory": "Checked exceptions create a compile-time obligation at the point they can escape a method.",
+        "rule": "Catch or declare",
+        "reasoning": "Creating IOException is legal; the throw statement can complete abruptly with a checked exception. main has neither a catch nor a compatible throws clause, so javac rejects the method before execution.",
+        "distractors": {
+          "A": "Assumes checked exceptions may escape undeclared.",
+          "C": "No conversion to an unchecked exception occurs.",
+          "D": "Entry points obey ordinary exception checking.",
+          "B": "Correct. Creating IOException is legal; the throw statement can complete abruptly with a checked exception. main has neither a catch nor a compatible throws clause, so javac rejects the method before execution."
+        },
+        "example": "```java\nvoid read() throws java.io.IOException { throw new java.io.IOException(); }\n```",
+        "transfer": {
+          "question": "Add throws IOException to main. What happens?",
+          "answer": "Compilation succeeds; the uncaught IOException terminates main."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      },
+      "ru": {
+        "theory": "Проверяемое исключение создаёт обязанность при компиляции в месте, где оно может покинуть метод.",
+        "rule": "Перехвати или объяви",
+        "reasoning": "Создание IOException допустимо; именно throw приводит к аварийному завершению с checked exception. У main нет ни catch, ни подходящего throws, поэтому javac отклоняет метод до запуска.",
+        "distractors": {
+          "A": "Предполагает, что checked exception может выйти без объявления.",
+          "C": "Преобразования в unchecked exception нет.",
+          "D": "Точка входа подчиняется обычной проверке исключений.",
+          "B": "Верно. Создание IOException допустимо; именно throw приводит к аварийному завершению с checked exception. У main нет ни catch, ни подходящего throws, поэтому javac отклоняет метод до запуска."
+        },
+        "example": "```java\nvoid read() throws java.io.IOException { throw new java.io.IOException(); }\n```",
+        "transfer": {
+          "question": "Добавьте throws IOException к main. Что произойдёт?",
+          "answer": "Компиляция успешна; необработанное IOException завершает main."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      }
+    },
+    "OCP25-J07-002": {
+      "en": {
+        "theory": "RuntimeException and its subclasses need no catch or declaration, but still interrupt normal execution when thrown.",
+        "rule": "Unchecked does not mean ignored",
+        "reasoning": "IllegalArgumentException extends RuntimeException, so no throws clause is necessary. Construction succeeds and throw transfers control out of main with that actual exception.",
+        "distractors": {
+          "A": "Checked-exception rules do not apply to RuntimeException subtypes.",
+          "B": "A superclass does not replace the actual exception object.",
+          "D": "throw interrupts execution.",
+          "C": "Correct. IllegalArgumentException extends RuntimeException, so no throws clause is necessary. Construction succeeds and throw transfers control out of main with that actual exception."
+        },
+        "example": "```java\nthrow new IllegalStateException(\"bad state\");\n```",
+        "transfer": {
+          "question": "Replace IllegalArgumentException with IOException without changing main's declaration.",
+          "answer": "Compilation fails because IOException is checked."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1"
+      },
+      "ru": {
+        "theory": "RuntimeException и его подтипы не требуют catch или throws, но при выбрасывании прерывают нормальное выполнение.",
+        "rule": "Unchecked не означает игнорирование",
+        "reasoning": "IllegalArgumentException наследует RuntimeException, поэтому throws не нужен. Объект создаётся, throw выводит управление из main с этим фактическим исключением.",
+        "distractors": {
+          "A": "Правила checked не применяются к подтипам RuntimeException.",
+          "B": "Надтип не заменяет фактический объект исключения.",
+          "D": "throw прерывает выполнение.",
+          "C": "Верно. IllegalArgumentException наследует RuntimeException, поэтому throws не нужен. Объект создаётся, throw выводит управление из main с этим фактическим исключением."
+        },
+        "example": "```java\nthrow new IllegalStateException(\"bad state\");\n```",
+        "transfer": {
+          "question": "Замените IllegalArgumentException на IOException, не меняя объявление main.",
+          "answer": "Ошибка компиляции: IOException является checked."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1"
+      }
+    },
+    "OCP25-J07-003": {
+      "en": {
+        "theory": "The assertion switch controls assert statements, not explicit throw expressions constructing AssertionError.",
+        "rule": "Error is a separate unchecked branch",
+        "reasoning": "AssertionError extends Error, another unchecked branch of Throwable. Explicit throw executes regardless of whether assertion checking is enabled; it is not an assert statement.",
+        "distractors": {
+          "A": "Error subtypes need no checked declaration.",
+          "B": "The code explicitly constructs and throws the object.",
+          "C": "Error is not a RuntimeException.",
+          "D": "Correct. AssertionError extends Error, another unchecked branch of Throwable. Explicit throw executes regardless of whether assertion checking is enabled; it is not an assert statement."
+        },
+        "example": "```java\nassert false : \"disabled unless enabled\";\n```",
+        "transfer": {
+          "question": "Replace throw new AssertionError() with assert false; run without -ea.",
+          "answer": "Normal completion; assertions are disabled by default."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1"
+      },
+      "ru": {
+        "theory": "Флаг assertions управляет операторами assert, а не явным throw с созданием AssertionError.",
+        "rule": "Error — отдельная unchecked-ветвь",
+        "reasoning": "AssertionError наследует Error, другую unchecked ветвь Throwable. Явный throw выполняется независимо от включения assertions: это не оператор assert.",
+        "distractors": {
+          "A": "Подтипы Error не требуют объявления.",
+          "B": "Код явно создаёт и выбрасывает объект.",
+          "C": "Error не является RuntimeException.",
+          "D": "Верно. AssertionError наследует Error, другую unchecked ветвь Throwable. Явный throw выполняется независимо от включения assertions: это не оператор assert."
+        },
+        "example": "```java\nassert false : \"disabled unless enabled\";\n```",
+        "transfer": {
+          "question": "Замените throw new AssertionError() на assert false; запустите без -ea.",
+          "answer": "Нормальное завершение: assertions по умолчанию отключены."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1"
+      }
+    },
+    "OCP25-J07-004": {
+      "en": {
+        "theory": "An exception object is data until a throw or another abrupt operation actually propagates an exception.",
+        "rule": "Construct ≠ throw",
+        "reasoning": "The expression constructs an IOException but never throws it. instanceof checks whether that object is an Exception, which is true because IOException extends Exception.",
+        "distractors": {
+          "A": "IOException is an Exception even though it is checked.",
+          "B": "Construction alone does not require handling this exception.",
+          "C": "No throw statement exists.",
+          "D": "Correct. The expression constructs an IOException but never throws it. instanceof checks whether that object is an Exception, which is true because IOException extends Exception."
+        },
+        "example": "```java\nException e = new java.io.IOException(\"data\");\n```",
+        "transfer": {
+          "question": "Replace the print expression with throw new IOException();. Does main compile?",
+          "answer": "No, main neither catches nor declares the checked exception."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      },
+      "ru": {
+        "theory": "Объект исключения остаётся данными, пока throw или другое аварийное действие не распространит исключение.",
+        "rule": "Создать ≠ выбросить",
+        "reasoning": "Выражение создаёт IOException, но не выбрасывает его. instanceof проверяет принадлежность объекта к Exception: результат true, поскольку IOException наследует Exception.",
+        "distractors": {
+          "A": "IOException является Exception, хотя оно checked.",
+          "B": "Само создание не требует обработки этого исключения.",
+          "C": "Оператора throw нет.",
+          "D": "Верно. Выражение создаёт IOException, но не выбрасывает его. instanceof проверяет принадлежность объекта к Exception: результат true, поскольку IOException наследует Exception."
+        },
+        "example": "```java\nException e = new java.io.IOException(\"data\");\n```",
+        "transfer": {
+          "question": "Замените вывод на throw new IOException();. Компилируется ли main?",
+          "answer": "Нет: main не перехватывает и не объявляет checked-исключение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      }
+    },
+    "OCP25-J07-005": {
+      "en": {
+        "theory": "instanceof tests membership in a reference type, not whether a Throwable was ever thrown.",
+        "rule": "Check the runtime class",
+        "reasoning": "ArithmeticException directly extends RuntimeException. instanceof evaluates to true; creating an exception object does not itself trigger exception handling.",
+        "distractors": {
+          "B": "ArithmeticException is in the unchecked RuntimeException branch.",
+          "C": "The object is created, not thrown.",
+          "D": "The tested types are compatible.",
+          "A": "Correct. ArithmeticException directly extends RuntimeException. instanceof evaluates to true; creating an exception object does not itself trigger exception handling."
+        },
+        "example": "```java\nThrowable t = new ArithmeticException();\nSystem.out.print(t instanceof Exception); // true\n```",
+        "transfer": {
+          "question": "Store the ArithmeticException in Throwable t and print t instanceof Error.",
+          "answer": "false; the object is not in the Error branch."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      },
+      "ru": {
+        "theory": "instanceof проверяет принадлежность ссылочному типу, а не факт выбрасывания Throwable.",
+        "rule": "Проверь фактический класс",
+        "reasoning": "ArithmeticException непосредственно наследует RuntimeException. instanceof возвращает true; создание объекта исключения само по себе не запускает обработку.",
+        "distractors": {
+          "B": "ArithmeticException находится в unchecked ветви RuntimeException.",
+          "C": "Объект создан, не выброшен.",
+          "D": "Проверяемые типы совместимы.",
+          "A": "Верно. ArithmeticException непосредственно наследует RuntimeException. instanceof возвращает true; создание объекта исключения само по себе не запускает обработку."
+        },
+        "example": "```java\nThrowable t = new ArithmeticException();\nSystem.out.print(t instanceof Exception); // true\n```",
+        "transfer": {
+          "question": "Сохраните ArithmeticException в Throwable t и выведите t instanceof Error.",
+          "answer": "false: объект не принадлежит ветви Error."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      }
+    },
+    "OCP25-J07-006": {
+      "en": {
+        "theory": "The static type controls whether instanceof is legal; the runtime type controls the result.",
+        "rule": "Throwable has sibling branches",
+        "reasoning": "The variable type Throwable permits the instanceof test, but its runtime object is Error. Error and Exception are sibling branches, so the test returns false.",
+        "distractors": {
+          "A": "Not every Throwable is an Exception.",
+          "C": "The operand static type is Throwable, not Error.",
+          "D": "instanceof tests compatibility without a failing cast.",
+          "B": "Correct. The variable type Throwable permits the instanceof test, but its runtime object is Error. Error and Exception are sibling branches, so the test returns false."
+        },
+        "example": "```java\nThrowable t = new Exception();\nSystem.out.print(t instanceof Error); // false\n```",
+        "transfer": {
+          "question": "Change the initializer to new IOException(). What prints?",
+          "answer": "true; IOException is an Exception."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      },
+      "ru": {
+        "theory": "Статический тип определяет допустимость instanceof, фактический — результат.",
+        "rule": "Ветви Throwable не вложены друг в друга",
+        "reasoning": "Тип переменной Throwable допускает instanceof, но фактический объект — Error. Error и Exception находятся в разных ветвях, поэтому результат false.",
+        "distractors": {
+          "A": "Не каждый Throwable является Exception.",
+          "C": "Статический тип операнда Throwable, не Error.",
+          "D": "instanceof проверяет совместимость без ошибочного cast.",
+          "B": "Верно. Тип переменной Throwable допускает instanceof, но фактический объект — Error. Error и Exception находятся в разных ветвях, поэтому результат false."
+        },
+        "example": "```java\nThrowable t = new Exception();\nSystem.out.print(t instanceof Error); // false\n```",
+        "transfer": {
+          "question": "Замените инициализатор на new IOException(). Что выводится?",
+          "answer": "true: IOException наследует Exception."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      }
+    },
+    "OCP25-J07-007": {
+      "en": {
+        "theory": "A normal local reference declared Exception can denote multiple checked subtypes; its current initializer does not narrow the throw obligation.",
+        "rule": "Static type governs checked throws",
+        "reasoning": "The reference e is declared as Exception and holds IOException. The ordinary throw of e is checked against its static type; this is not a precise-rethrow catch parameter. main neither catches nor declares Exception.",
+        "distractors": {
+          "A": "The runtime object would matter only after compilation succeeds.",
+          "B": "The declaration does not change the runtime class, and compilation already fails.",
+          "D": "throw transfers control; references do not bypass exception checking.",
+          "C": "Correct. The reference e is declared as Exception and holds IOException. The ordinary throw of e is checked against its static type; this is not a precise-rethrow catch parameter. main neither catches nor declares Exception."
+        },
+        "example": "```java\nvoid f(Exception e) throws Exception { throw e; }\n```",
+        "transfer": {
+          "question": "Add throws IOException to main but retain Exception e. Does it compile?",
+          "answer": "No; the declared type Exception is broader than IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      },
+      "ru": {
+        "theory": "Обычная локальная ссылка типа Exception может указывать на разные checked-подтипы; инициализатор не сужает обязанность throw.",
+        "rule": "Checked throw проверяется по статическому типу",
+        "reasoning": "Ссылка e объявлена как Exception и хранит IOException. Обычный throw e проверяется по статическому типу; это не catch-параметр precise rethrow. main не ловит и не объявляет Exception.",
+        "distractors": {
+          "A": "Фактический объект имел бы значение только после компиляции.",
+          "B": "Объявление не меняет класс объекта, а компиляция уже не проходит.",
+          "D": "throw передаёт управление; ссылка не отменяет проверку.",
+          "C": "Верно. Ссылка e объявлена как Exception и хранит IOException. Обычный throw e проверяется по статическому типу; это не catch-параметр precise rethrow. main не ловит и не объявляет Exception."
+        },
+        "example": "```java\nvoid f(Exception e) throws Exception { throw e; }\n```",
+        "transfer": {
+          "question": "Добавьте throws IOException к main, сохранив Exception e. Компилируется?",
+          "answer": "Нет: объявленный тип Exception шире IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      }
+    },
+    "OCP25-J07-008": {
+      "en": {
+        "theory": "Throwing a reference does not wrap or convert its object to the reference's declared superclass.",
+        "rule": "Static type for compilation, actual type for propagation",
+        "reasoning": "The declared type RuntimeException is unchecked. The object was constructed as IllegalStateException; throw propagates that exact object, not a new instance of the declared superclass.",
+        "distractors": {
+          "A": "No checked exception is declared by the thrown expression.",
+          "B": "Static reference type does not change actual class.",
+          "D": "No handler absorbs the exception.",
+          "C": "Correct. The declared type RuntimeException is unchecked. The object was constructed as IllegalStateException; throw propagates that exact object, not a new instance of the declared superclass."
+        },
+        "example": "```java\nRuntimeException e = new NumberFormatException();\nSystem.out.print(e.getClass().getSimpleName()); // NumberFormatException\n```",
+        "transfer": {
+          "question": "Change RuntimeException e to Exception e, keeping the initializer. Does it compile?",
+          "answer": "No; throw e now has a checked static type."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.3"
+      },
+      "ru": {
+        "theory": "Выбрасывание ссылки не оборачивает и не преобразует объект в объявленный надтип.",
+        "rule": "Статический тип для компиляции, фактический для распространения",
+        "reasoning": "Объявленный тип RuntimeException непроверяемый. Объект создан как IllegalStateException; throw распространяет именно его, а не новый экземпляр надтипа.",
+        "distractors": {
+          "A": "Выражение throw не требует checked-обработки.",
+          "B": "Тип ссылки не меняет фактический класс.",
+          "D": "Обработчика исключения нет.",
+          "C": "Верно. Объявленный тип RuntimeException непроверяемый. Объект создан как IllegalStateException; throw распространяет именно его, а не новый экземпляр надтипа."
+        },
+        "example": "```java\nRuntimeException e = new NumberFormatException();\nSystem.out.print(e.getClass().getSimpleName()); // NumberFormatException\n```",
+        "transfer": {
+          "question": "Замените RuntimeException e на Exception e, сохранив инициализатор. Компилируется?",
+          "answer": "Нет: throw e теперь имеет checked статический тип."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.3"
+      }
+    },
+    "OCP25-J07-009": {
+      "en": {
+        "theory": "The null reference cannot designate an exception object, so executing throw null causes NullPointerException.",
+        "rule": "throw null → NPE",
+        "reasoning": "null is permitted as the throw expression. At runtime there is no Throwable instance to propagate, so Java produces a NullPointerException. The code does not throw a null object.",
+        "distractors": {
+          "A": "The null type is allowed in this throw expression.",
+          "B": "No Throwable instance is supplied by the expression.",
+          "C": "throw null is not a no-op.",
+          "D": "Correct. null is permitted as the throw expression. At runtime there is no Throwable instance to propagate, so Java produces a NullPointerException. The code does not throw a null object."
+        },
+        "example": "```java\ntry { throw null; } catch (NullPointerException e) { System.out.print(\"N\"); }\n```",
+        "transfer": {
+          "question": "Wrap throw null in try/catch(RuntimeException e) and print e.getClass().getSimpleName().",
+          "answer": "NullPointerException; the catch matches the generated unchecked exception."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.18"
+      },
+      "ru": {
+        "theory": "Ссылка null не обозначает объект исключения, поэтому выполнение throw null вызывает NullPointerException.",
+        "rule": "throw null → NPE",
+        "reasoning": "null допустим в выражении throw. При выполнении отсутствует экземпляр Throwable для распространения, поэтому Java создаёт NullPointerException. Null-объект не выбрасывается.",
+        "distractors": {
+          "A": "Null type допустим в данном throw.",
+          "B": "Выражение не предоставляет экземпляр Throwable.",
+          "C": "throw null не является no-op.",
+          "D": "Верно. null допустим в выражении throw. При выполнении отсутствует экземпляр Throwable для распространения, поэтому Java создаёт NullPointerException. Null-объект не выбрасывается."
+        },
+        "example": "```java\ntry { throw null; } catch (NullPointerException e) { System.out.print(\"N\"); }\n```",
+        "transfer": {
+          "question": "Оберните throw null в try/catch(RuntimeException e) и выведите e.getClass().getSimpleName().",
+          "answer": "NullPointerException: catch перехватывает созданное unchecked-исключение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.18"
+      }
+    },
+    "OCP25-J07-010": {
+      "en": {
+        "theory": "Integer division and floating-point division have distinct zero-divisor semantics. The print invocation cannot proceed if argument evaluation throws.",
+        "rule": "Integer zero divisor throws",
+        "reasoning": "Both operands are int. The divisor is zero, so integer division fails before print receives an argument. ArithmeticException is unchecked and therefore does not require a throws clause.",
+        "distractors": {
+          "B": "Infinity is a floating-point result, not integer division.",
+          "C": "Integer division by zero has no numeric result.",
+          "D": "The division is legal source; n is evaluated at runtime.",
+          "A": "Correct. Both operands are int. The divisor is zero, so integer division fails before print receives an argument. ArithmeticException is unchecked and therefore does not require a throws clause."
+        },
+        "example": "```java\nSystem.out.print(2.0 / 0); // Infinity\n```",
+        "transfer": {
+          "question": "Change 1/n to 1.0/n while n stays zero.",
+          "answer": "Infinity; numeric promotion selects double division."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2"
+      },
+      "ru": {
+        "theory": "Целочисленное и вещественное деление имеют разные правила нулевого делителя. При исключении во время вычисления аргумента print не вызывается.",
+        "rule": "Нулевой целый делитель вызывает исключение",
+        "reasoning": "Оба операнда int. Делитель нулевой, поэтому деление падает до передачи аргумента в print. ArithmeticException непроверяемое и не требует throws.",
+        "distractors": {
+          "B": "Infinity относится к вещественному, не целочисленному делению.",
+          "C": "Целочисленное деление на ноль не даёт числа.",
+          "D": "Выражение синтаксически допустимо; n вычисляется при запуске.",
+          "A": "Верно. Оба операнда int. Делитель нулевой, поэтому деление падает до передачи аргумента в print. ArithmeticException непроверяемое и не требует throws."
+        },
+        "example": "```java\nSystem.out.print(2.0 / 0); // Infinity\n```",
+        "transfer": {
+          "question": "Замените 1/n на 1.0/n, оставив n равным нулю.",
+          "answer": "Infinity: числовое продвижение выбирает деление double."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2"
+      }
+    },
+    "OCP25-J07-011": {
+      "en": {
+        "theory": "Nonzero floating-point divided by zero gives signed infinity; zero divided by zero yields NaN.",
+        "rule": "Floating-point zero follows IEEE 754",
+        "reasoning": "The literals are double, so IEEE 754 floating-point division applies. Positive nonzero divided by positive zero yields positive infinity. print(double) renders Infinity; no exception is thrown.",
+        "distractors": {
+          "A": "Integer division by zero is the relevant contrasting rule.",
+          "C": "NaN would result from zero divided by zero, not positive nonzero over zero.",
+          "D": "Both operands have positive signs.",
+          "B": "Correct. The literals are double, so IEEE 754 floating-point division applies. Positive nonzero divided by positive zero yields positive infinity. print(double) renders Infinity; no exception is thrown."
+        },
+        "example": "```java\nSystem.out.print(-2.0 / 0.0); // -Infinity\n```",
+        "transfer": {
+          "question": "Change 1.0 to 0.0. What prints?",
+          "answer": "NaN; neither operand supplies a nonzero numerator."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2"
+      },
+      "ru": {
+        "theory": "Ненулевое вещественное число при делении на ноль даёт знаковую бесконечность, ноль на ноль — NaN.",
+        "rule": "Вещественный ноль подчиняется IEEE 754",
+        "reasoning": "Литералы имеют тип double, поэтому действует вещественное деление IEEE 754. Положительное ненулевое число, делённое на положительный ноль, даёт +∞. print(double) выводит Infinity без исключения.",
+        "distractors": {
+          "A": "Это правило целочисленного деления на ноль.",
+          "C": "NaN получился бы при нуле, делённом на ноль, а не ненулевом числе.",
+          "D": "Оба операнда положительного знака.",
+          "B": "Верно. Литералы имеют тип double, поэтому действует вещественное деление IEEE 754. Положительное ненулевое число, делённое на положительный ноль, даёт +∞. print(double) выводит Infinity без исключения."
+        },
+        "example": "```java\nSystem.out.print(-2.0 / 0.0); // -Infinity\n```",
+        "transfer": {
+          "question": "Замените 1.0 на 0.0. Что выводится?",
+          "answer": "NaN: числитель тоже равен нулю."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.17.2"
+      }
+    },
+    "OCP25-J07-012": {
+      "en": {
+        "theory": "Compile-time member lookup uses String, but instance invocation needs a non-null receiver at runtime.",
+        "rule": "Null reference is not empty content",
+        "reasoning": "The compiler resolves String.length successfully. At runtime s is null, and the instance method invocation fails before its int result can be passed to print.",
+        "distractors": {
+          "A": "null is not an empty String.",
+          "C": "The static type String has an accessible length method.",
+          "D": "The argument is s.length(), not s itself.",
+          "B": "Correct. The compiler resolves String.length successfully. At runtime s is null, and the instance method invocation fails before its int result can be passed to print."
+        },
+        "example": "```java\nString s = \"\";\nSystem.out.print(s.length()); // 0\n```",
+        "transfer": {
+          "question": "Replace s.length() with String.valueOf(s). What prints?",
+          "answer": "null (text); the Object overload converts the null reference."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4"
+      },
+      "ru": {
+        "theory": "Поиск метода при компиляции использует String, однако вызов экземпляра требует ненулевой ссылки при выполнении.",
+        "rule": "Null — не пустое содержимое",
+        "reasoning": "Компилятор успешно разрешает String.length. При выполнении s равно null; вызов instance method падает до передачи int-результата в print.",
+        "distractors": {
+          "A": "null не является пустой строкой.",
+          "C": "Статический тип String имеет доступный length.",
+          "D": "Аргумент — s.length(), а не s.",
+          "B": "Верно. Компилятор успешно разрешает String.length. При выполнении s равно null; вызов instance method падает до передачи int-результата в print."
+        },
+        "example": "```java\nString s = \"\";\nSystem.out.print(s.length()); // 0\n```",
+        "transfer": {
+          "question": "Замените s.length() на String.valueOf(s). Что выводится?",
+          "answer": "null (текст): перегрузка Object преобразует нулевую ссылку."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4"
+      }
+    },
+    "OCP25-J07-013": {
+      "en": {
+        "theory": "A caller must satisfy declared checked exceptions even when the callee's current implementation never throws.",
+        "rule": "Read the declared throws contract",
+        "reasoning": "The method declaration advertises checked IOException. Call-site analysis uses that signature, not a proof that the current empty body cannot throw. main must catch or declare it.",
+        "distractors": {
+          "A": "An empty method body does not remove the declared checked obligation.",
+          "B": "A throws clause does not itself throw an exception.",
+          "D": "Static methods obey the same exception checking rules.",
+          "C": "Correct. The method declaration advertises checked IOException. Call-site analysis uses that signature, not a proof that the current empty body cannot throw. main must catch or declare it."
+        },
+        "example": "```java\nvoid f() throws java.io.IOException {}\nvoid g() throws java.io.IOException { f(); }\n```",
+        "transfer": {
+          "question": "Add throws Exception to main. What happens?",
+          "answer": "Normal completion without output; the broader declaration covers IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.1"
+      },
+      "ru": {
+        "theory": "Вызывающий обязан учитывать объявленные checked-исключения, даже если текущая реализация метода ничего не выбрасывает.",
+        "rule": "Читай контракт throws",
+        "reasoning": "Объявление метода содержит checked IOException. Анализ места вызова использует сигнатуру, а не доказательство безопасности пустого тела. main обязан перехватить или объявить исключение.",
+        "distractors": {
+          "A": "Пустое тело не устраняет объявленное checked-требование.",
+          "B": "Throws сам по себе ничего не выбрасывает.",
+          "D": "Статические методы подчиняются тем же правилам.",
+          "C": "Верно. Объявление метода содержит checked IOException. Анализ места вызова использует сигнатуру, а не доказательство безопасности пустого тела. main обязан перехватить или объявить исключение."
+        },
+        "example": "```java\nvoid f() throws java.io.IOException {}\nvoid g() throws java.io.IOException { f(); }\n```",
+        "transfer": {
+          "question": "Добавьте throws Exception к main. Что произойдёт?",
+          "answer": "Нормальное завершение без вывода: более широкое объявление покрывает IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.1"
+      }
+    },
+    "OCP25-J07-014": {
+      "en": {
+        "theory": "A declared unchecked exception adds no mandatory handling and does not imply that any exception actually occurs.",
+        "rule": "throws is a declaration, not an action",
+        "reasoning": "The throws clause names an unchecked type; callers are not required to catch it. f has an empty body and returns normally, so print executes once with D.",
+        "distractors": {
+          "A": "Unchecked declarations impose no handling obligation.",
+          "B": "A throws clause is a declaration, not a throw statement.",
+          "C": "After f returns, print runs.",
+          "D": "Correct. The throws clause names an unchecked type; callers are not required to catch it. f has an empty body and returns normally, so print executes once with D."
+        },
+        "example": "```java\nvoid f() throws IllegalStateException { System.out.print(\"X\"); }\n```",
+        "transfer": {
+          "question": "Change throws RuntimeException to throws IOException while leaving the body empty.",
+          "answer": "Compilation fails at f() because the caller must handle or declare IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      },
+      "ru": {
+        "theory": "Объявление unchecked-исключения не требует обязательной обработки и не означает, что исключение реально возникнет.",
+        "rule": "throws — объявление, не действие",
+        "reasoning": "Throws именует unchecked-тип; вызывающий не обязан его перехватывать. Пустое тело f нормально завершается, поэтому print один раз выводит D.",
+        "distractors": {
+          "A": "Unchecked-объявление не требует обработки.",
+          "B": "Throws — объявление, не оператор throw.",
+          "C": "После возврата f выполняется print.",
+          "D": "Верно. Throws именует unchecked-тип; вызывающий не обязан его перехватывать. Пустое тело f нормально завершается, поэтому print один раз выводит D."
+        },
+        "example": "```java\nvoid f() throws IllegalStateException { System.out.print(\"X\"); }\n```",
+        "transfer": {
+          "question": "Замените throws RuntimeException на throws IOException, оставив тело пустым.",
+          "answer": "Ошибка компиляции при f(): вызывающий должен обработать или объявить IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      }
+    },
+    "OCP25-J07-015": {
+      "en": {
+        "theory": "The throws clause describes exceptional control flow with Throwable-compatible types, not arbitrary objects.",
+        "rule": "Only Throwable types in throws",
+        "reasoning": "A throws clause may name exception types derived from Throwable (or appropriately bounded type variables). String is not such a type; the declaration is invalid regardless of the empty body or whether f is called.",
+        "distractors": {
+          "B": "An empty body cannot repair an invalid declaration.",
+          "C": "String cannot be thrown as a Throwable.",
+          "D": "Declarations are checked even if unused.",
+          "A": "Correct. A throws clause may name exception types derived from Throwable (or appropriately bounded type variables). String is not such a type; the declaration is invalid regardless of the empty body or whether f is called."
+        },
+        "example": "```java\nstatic <E extends Throwable> void f(E e) throws E { throw e; }\n```",
+        "transfer": {
+          "question": "Replace throws String with throws IllegalArgumentException. What happens?",
+          "answer": "Compilation succeeds; the empty f returns normally with no output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.6"
+      },
+      "ru": {
+        "theory": "Throws описывает аварийный поток управления типами, совместимыми с Throwable, а не произвольными объектами.",
+        "rule": "В throws только типы Throwable",
+        "reasoning": "Throws допускает типы исключений, наследующие Throwable (или подходяще ограниченные type variables). String не такой тип; объявление некорректно независимо от пустого тела и вызова f.",
+        "distractors": {
+          "B": "Пустое тело не исправляет неправильное объявление.",
+          "C": "String нельзя выбросить как Throwable.",
+          "D": "Объявления проверяются даже без использования.",
+          "A": "Верно. Throws допускает типы исключений, наследующие Throwable (или подходяще ограниченные type variables). String не такой тип; объявление некорректно независимо от пустого тела и вызова f."
+        },
+        "example": "```java\nstatic <E extends Throwable> void f(E e) throws E { throw e; }\n```",
+        "transfer": {
+          "question": "Замените throws String на throws IllegalArgumentException. Что произойдёт?",
+          "answer": "Компиляция успешна: пустой f нормально завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.6"
+      }
+    },
+    "OCP25-J07-016": {
+      "en": {
+        "theory": "A catch matches the actual thrown object's type against the catch parameter type, including subclasses.",
+        "rule": "First compatible handler",
+        "reasoning": "The unchecked exception is thrown from try. RuntimeException is a superclass of IllegalArgumentException and its catch matches; R prints, the handler completes normally, and no exception escapes.",
+        "distractors": {
+          "B": "The superclass catch matches the actual subtype.",
+          "C": "Catching a superclass is legal.",
+          "D": "The handler explicitly prints R.",
+          "A": "Correct. The unchecked exception is thrown from try. RuntimeException is a superclass of IllegalArgumentException and its catch matches; R prints, the handler completes normally, and no exception escapes."
+        },
+        "example": "```java\ntry { throw new NumberFormatException(); } catch (IllegalArgumentException e) { System.out.print(\"I\"); }\n```",
+        "transfer": {
+          "question": "Replace catch(RuntimeException e) with catch(IllegalStateException e).",
+          "answer": "Uncaught IllegalArgumentException; sibling subclasses do not match."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.1"
+      },
+      "ru": {
+        "theory": "Catch сопоставляет фактический тип выброшенного объекта с типом параметра, включая подтипы.",
+        "rule": "Первый совместимый обработчик",
+        "reasoning": "Из try выбрасывается unchecked exception. RuntimeException — надтип IllegalArgumentException, catch подходит; печатается R, обработчик нормально завершается, исключение наружу не выходит.",
+        "distractors": {
+          "B": "Catch надтипа подходит фактическому подтипу.",
+          "C": "Перехват надтипа допустим.",
+          "D": "Обработчик явно печатает R.",
+          "A": "Верно. Из try выбрасывается unchecked exception. RuntimeException — надтип IllegalArgumentException, catch подходит; печатается R, обработчик нормально завершается, исключение наружу не выходит."
+        },
+        "example": "```java\ntry { throw new NumberFormatException(); } catch (IllegalArgumentException e) { System.out.print(\"I\"); }\n```",
+        "transfer": {
+          "question": "Замените catch(RuntimeException e) на catch(IllegalStateException e).",
+          "answer": "Необработанное IllegalArgumentException: соседний подтип не совпадает."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.1"
+      }
+    },
+    "OCP25-J07-017": {
+      "en": {
+        "theory": "A later catch cannot handle a type already covered by an earlier catch. This restriction is checked before execution.",
+        "rule": "Specific before general",
+        "reasoning": "A is true: Exception is a supertype of RuntimeException. D is true: the second catch is already covered and is rejected. B and E wrongly assume catch fall-through or reverse selection; C wrongly predicts a runtime outcome for invalid source.",
+        "distractors": {
+          "A": "Correct: Exception is a superclass of RuntimeException.",
+          "B": "Only one matching handler can run, and this code does not compile.",
+          "C": "Compilation fails before any runtime propagation.",
+          "D": "Correct: the second catch is covered by the first.",
+          "E": "Catch selection does not run in reverse order."
+        },
+        "example": "```java\ntry { throw new NumberFormatException(); } catch (NumberFormatException e) {} catch (RuntimeException e) {}\n```",
+        "transfer": {
+          "question": "Reverse the two catch clauses, keeping their bodies. What prints?",
+          "answer": "R; RuntimeException is now the first applicable handler."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      },
+      "ru": {
+        "theory": "Последующий catch не может обрабатывать тип, уже покрытый предыдущим catch. Это проверяется до запуска.",
+        "rule": "От частного к общему",
+        "reasoning": "A верно: Exception — надтип RuntimeException. D верно: второй catch уже покрыт и отклоняется. B и E ошибочно предполагают переход между catch или обратный порядок; C предсказывает runtime-результат для некомпилируемого исходника.",
+        "distractors": {
+          "A": "Верно: Exception — надтип RuntimeException.",
+          "B": "Выполняется только один подходящий catch, а здесь компиляция не проходит.",
+          "C": "До распространения исключения выполнение не доходит.",
+          "D": "Верно: второй catch уже покрыт первым.",
+          "E": "Catch не выбираются в обратном порядке."
+        },
+        "example": "```java\ntry { throw new NumberFormatException(); } catch (NumberFormatException e) {} catch (RuntimeException e) {}\n```",
+        "transfer": {
+          "question": "Поменяйте два catch местами, сохранив их тела. Что выводится?",
+          "answer": "R: RuntimeException теперь первый подходящий обработчик."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      }
+    },
+    "OCP25-J07-018": {
+      "en": {
+        "theory": "Handlers are considered in source order; after the selected handler completes, the following handlers are not executed.",
+        "rule": "One catch, no fall-through",
+        "reasoning": "IOException is checked, but the first catch handles it. Catching Exception afterward is legal because it can cover other exceptions; only the first matching handler executes, printing I.",
+        "distractors": {
+          "A": "Catch handlers do not fall through like colon switch labels.",
+          "B": "The more specific first catch already matches.",
+          "D": "Subtype-before-supertype ordering is legal.",
+          "C": "Correct. IOException is checked, but the first catch handles it. Catching Exception afterward is legal because it can cover other exceptions; only the first matching handler executes, printing I."
+        },
+        "example": "```java\ntry { throw new IllegalArgumentException(); } catch (RuntimeException e) { System.out.print(\"R\"); } catch (Exception e) {}\n```",
+        "transfer": {
+          "question": "Swap the two catch clauses. Does it compile?",
+          "answer": "No; Exception already covers IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.1"
+      },
+      "ru": {
+        "theory": "Обработчики рассматриваются в порядке записи; после завершения выбранного catch следующие не выполняются.",
+        "rule": "Один catch, без проваливания",
+        "reasoning": "IOException checked, но первый catch его обрабатывает. Следующий catch Exception допустим: он может обрабатывать другие исключения. Выполняется только первый подходящий обработчик, печатается I.",
+        "distractors": {
+          "A": "Catch не проваливается в следующий обработчик как colon switch.",
+          "B": "Первый более конкретный catch уже подходит.",
+          "D": "Порядок подтип перед надтипом допустим.",
+          "C": "Верно. IOException checked, но первый catch его обрабатывает. Следующий catch Exception допустим: он может обрабатывать другие исключения. Выполняется только первый подходящий обработчик, печатается I."
+        },
+        "example": "```java\ntry { throw new IllegalArgumentException(); } catch (RuntimeException e) { System.out.print(\"R\"); } catch (Exception e) {}\n```",
+        "transfer": {
+          "question": "Поменяйте два catch местами. Компилируется?",
+          "answer": "Нет: Exception уже покрывает IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.1"
+      }
+    },
+    "OCP25-J07-019": {
+      "en": {
+        "theory": "The compiler examines the declared exception behavior of the try block, rather than guessing about physical I/O failures.",
+        "rule": "A narrow checked catch needs a possible source",
+        "reasoning": "PrintStream.print does not declare IOException. The try body has no operation that can throw that specific checked exception for compile-time analysis, so its IOException catch is rejected. The same reasoning does not prohibit a RuntimeException or Exception catch.",
+        "distractors": {
+          "A": "This would occur if the invalid checked catch were removed.",
+          "B": "No handler runs merely because try completes.",
+          "C": "PrintStream does not expose checked IOException through this signature.",
+          "D": "Correct. PrintStream.print does not declare IOException. The try body has no operation that can throw that specific checked exception for compile-time analysis, so its IOException catch is rejected. The same reasoning does not prohibit a RuntimeException or Exception catch."
+        },
+        "example": "```java\ntry { throw new java.io.IOException(); } catch (java.io.IOException e) {}\n```",
+        "transfer": {
+          "question": "Replace catch(IOException e) with catch(RuntimeException e).",
+          "answer": "T; the unchecked handler is legal but not entered."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      },
+      "ru": {
+        "theory": "Компилятор анализирует объявленное поведение try, а не предполагает физические ошибки ввода-вывода.",
+        "rule": "Узкий checked catch требует возможного источника",
+        "reasoning": "PrintStream.print не объявляет IOException. В try нет операции, которая для статического анализа может выбросить именно это checked exception, поэтому catch IOException отклоняется. Это правило не запрещает catch RuntimeException или Exception.",
+        "distractors": {
+          "A": "Так было бы после удаления недопустимого checked catch.",
+          "B": "Обработчик не запускается при обычном завершении try.",
+          "C": "PrintStream не объявляет checked IOException в этой сигнатуре.",
+          "D": "Верно. PrintStream.print не объявляет IOException. В try нет операции, которая для статического анализа может выбросить именно это checked exception, поэтому catch IOException отклоняется. Это правило не запрещает catch RuntimeException или Exception."
+        },
+        "example": "```java\ntry { throw new java.io.IOException(); } catch (java.io.IOException e) {}\n```",
+        "transfer": {
+          "question": "Замените catch(IOException e) на catch(RuntimeException e).",
+          "answer": "T: unchecked-обработчик допустим, но не выполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      }
+    },
+    "OCP25-J07-020": {
+      "en": {
+        "theory": "Normal completion of try bypasses catch; a legal handler is not guaranteed to run.",
+        "rule": "Catch is conditional",
+        "reasoning": "The unchecked catch is allowed even if the try has no explicit throw. print completes normally, so catch is skipped; T is the entire output.",
+        "distractors": {
+          "A": "Catch does not run after normal completion.",
+          "B": "No RuntimeException is thrown here.",
+          "C": "The unreachable-checked-exception restriction does not apply to this catch.",
+          "D": "Correct. The unchecked catch is allowed even if the try has no explicit throw. print completes normally, so catch is skipped; T is the entire output."
+        },
+        "example": "```java\ntry { int x=1; } catch (RuntimeException e) { System.out.print(\"R\"); }\n```",
+        "transfer": {
+          "question": "Insert throw new IllegalStateException() after print(\"T\") in try.",
+          "answer": "TR; the throw now selects the handler after T."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      },
+      "ru": {
+        "theory": "Нормальное завершение try пропускает catch; допустимость обработчика не гарантирует его выполнение.",
+        "rule": "Catch выполняется условно",
+        "reasoning": "Unchecked catch разрешён даже без явного throw в try. Print нормально завершается, catch пропускается; весь вывод — T.",
+        "distractors": {
+          "A": "Catch не выполняется после нормального завершения.",
+          "B": "Здесь RuntimeException не выбрасывается.",
+          "C": "Ограничение на checked catch здесь не применяется.",
+          "D": "Верно. Unchecked catch разрешён даже без явного throw в try. Print нормально завершается, catch пропускается; весь вывод — T."
+        },
+        "example": "```java\ntry { int x=1; } catch (RuntimeException e) { System.out.print(\"R\"); }\n```",
+        "transfer": {
+          "question": "Добавьте throw new IllegalStateException() после print(\"T\") внутри try.",
+          "answer": "TR: после T исключение выбирает обработчик."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      }
+    },
+    "OCP25-J07-021": {
+      "en": {
+        "theory": "Exception is a special permissible broad catch even if a try block has no specific checked exception source.",
+        "rule": "Broad Exception catch is permitted",
+        "reasoning": "A catch for Exception (or its superclass Throwable) is permitted even when the try does not declare a checked exception. Here print succeeds and catch is skipped.",
+        "distractors": {
+          "B": "The specification makes this broad catch permissible.",
+          "C": "Normal completion does not execute catch.",
+          "D": "The try prints T and does not throw.",
+          "A": "Correct. A catch for Exception (or its superclass Throwable) is permitted even when the try does not declare a checked exception. Here print succeeds and catch is skipped."
+        },
+        "example": "```java\ntry { int x=1; } catch (Throwable t) {}\n```",
+        "transfer": {
+          "question": "Replace catch(Exception e) with catch(IOException e). Does it compile?",
+          "answer": "No; this specific checked exception is not thrown by the try."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      },
+      "ru": {
+        "theory": "Exception — допустимый широкий catch даже при отсутствии конкретного источника checked-исключения в try.",
+        "rule": "Широкий catch Exception допустим",
+        "reasoning": "Catch Exception (или надтипа Throwable) разрешён даже без объявленного checked exception в try. Здесь print успешен и catch пропущен.",
+        "distractors": {
+          "B": "Спецификация допускает такой широкий catch.",
+          "C": "Нормальное завершение не вызывает catch.",
+          "D": "Try печатает T и не выбрасывает исключение.",
+          "A": "Верно. Catch Exception (или надтипа Throwable) разрешён даже без объявленного checked exception в try. Здесь print успешен и catch пропущен."
+        },
+        "example": "```java\ntry { int x=1; } catch (Throwable t) {}\n```",
+        "transfer": {
+          "question": "Замените catch(Exception e) на catch(IOException e). Компилируется?",
+          "answer": "Нет: это конкретное checked-исключение не выбрасывается try."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.3"
+      }
+    },
+    "OCP25-J07-022": {
+      "en": {
+        "theory": "Multi-catch allows checked and unchecked types together if no listed alternative is a subtype of another.",
+        "rule": "Unrelated union alternatives",
+        "reasoning": "IOException and RuntimeException are unrelated by subtyping, so the union catch is legal. The thrown IOException matches the first alternative; the shared handler prints M once.",
+        "distractors": {
+          "A": "Checked and unchecked unrelated alternatives may coexist.",
+          "C": "One matching handler runs once, not once per alternative.",
+          "D": "IOException is explicitly covered.",
+          "B": "Correct. IOException and RuntimeException are unrelated by subtyping, so the union catch is legal. The thrown IOException matches the first alternative; the shared handler prints M once."
+        },
+        "example": "```java\ntry { throw new IllegalStateException(); } catch (IllegalStateException | NumberFormatException e) {}\n```",
+        "transfer": {
+          "question": "Change the throw to new IllegalArgumentException() while keeping the union catch.",
+          "answer": "Compilation succeeds with M as output; the RuntimeException alternative covers it."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      },
+      "ru": {
+        "theory": "Multi-catch допускает checked и unchecked вместе, если ни одна альтернатива не является подтипом другой.",
+        "rule": "Несвязанные альтернативы union",
+        "reasoning": "IOException и RuntimeException не являются подтипами друг друга, union catch допустим. IOException совпадает с первой альтернативой; общий обработчик печатает M один раз.",
+        "distractors": {
+          "A": "Несвязанные checked и unchecked альтернативы могут сосуществовать.",
+          "C": "Один подходящий обработчик выполняется один раз, не для каждой альтернативы.",
+          "D": "IOException явно покрыто.",
+          "B": "Верно. IOException и RuntimeException не являются подтипами друг друга, union catch допустим. IOException совпадает с первой альтернативой; общий обработчик печатает M один раз."
+        },
+        "example": "```java\ntry { throw new IllegalStateException(); } catch (IllegalStateException | NumberFormatException e) {}\n```",
+        "transfer": {
+          "question": "Замените throw на new IllegalArgumentException(), сохранив union catch.",
+          "answer": "Компиляция успешна, вывод M: альтернатива RuntimeException покрывает исключение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      }
+    },
+    "OCP25-J07-023": {
+      "en": {
+        "theory": "A union catch is a disjunction of unrelated types; a superclass already includes its descendants, making their simultaneous listing invalid.",
+        "rule": "No ancestor and descendant in one union",
+        "reasoning": "A is true because IOException extends Exception; C follows because a union catch cannot contain related alternatives. B and D assume a runtime resolution that cannot occur. E is false: unrelated checked and unchecked types can share a catch.",
+        "distractors": {
+          "A": "Correct: IOException extends Exception.",
+          "B": "Related union alternatives are rejected at compile time.",
+          "C": "Correct: related alternatives violate the union catch rule.",
+          "D": "No runtime output from invalid source.",
+          "E": "A checked and an unrelated unchecked type may be combined."
+        },
+        "example": "```java\ntry { throw new java.io.IOException(); } catch (java.io.IOException | IllegalStateException e) {}\n```",
+        "transfer": {
+          "question": "Replace Exception in the union with IllegalArgumentException. What prints?",
+          "answer": "M; the alternatives are unrelated and IOException matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      },
+      "ru": {
+        "theory": "Union catch объединяет несвязанные типы; надтип уже включает потомков, поэтому перечислять их вместе запрещено.",
+        "rule": "В union нельзя надтип и подтип",
+        "reasoning": "A верно: IOException наследует Exception; C следует из запрета связанных альтернатив union catch. B и D предполагают runtime-разрешение, которого не будет. E неверно: несвязанные checked и unchecked типы могут иметь общий catch.",
+        "distractors": {
+          "A": "Верно: IOException наследует Exception.",
+          "B": "Связанные альтернативы отклоняются при компиляции.",
+          "C": "Верно: связанные альтернативы нарушают правило union catch.",
+          "D": "Некорректный исходник не выполняется.",
+          "E": "Checked и несвязанный unchecked тип можно объединить."
+        },
+        "example": "```java\ntry { throw new java.io.IOException(); } catch (java.io.IOException | IllegalStateException e) {}\n```",
+        "transfer": {
+          "question": "Замените Exception в union на IllegalArgumentException. Что выводится?",
+          "answer": "M: альтернативы не связаны наследованием, IOException подходит."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      }
+    },
+    "OCP25-J07-024": {
+      "en": {
+        "theory": "A multi-catch parameter cannot be reassigned, even to an object of a type explicitly listed in the union.",
+        "rule": "Union parameter is implicitly final",
+        "reasoning": "The alternatives themselves are legal, but the multi-catch parameter e is implicitly final. Assigning a new IOException to it is rejected even though that type belongs to the union.",
+        "distractors": {
+          "A": "This assumes the illegal assignment is allowed.",
+          "B": "The catch would match, but the program cannot compile.",
+          "D": "Type compatibility does not override finality.",
+          "C": "Correct. The alternatives themselves are legal, but the multi-catch parameter e is implicitly final. Assigning a new IOException to it is rejected even though that type belongs to the union."
+        },
+        "example": "```java\ntry { throw new IllegalStateException(); } catch (IllegalStateException | IllegalArgumentException e) { System.out.print(e.getClass().getSimpleName()); }\n```",
+        "transfer": {
+          "question": "Replace e=new IOException() with System.out.print(e.getClass().getSimpleName()).",
+          "answer": "IOException; reading the implicitly final reference is legal."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      },
+      "ru": {
+        "theory": "Параметр multi-catch нельзя переназначать даже на объект явно перечисленного типа.",
+        "rule": "Параметр union неявно final",
+        "reasoning": "Альтернативы допустимы, но параметр multi-catch e неявно final. Присваивание нового IOException запрещено, даже если тип входит в union.",
+        "distractors": {
+          "A": "Предполагается допустимость запрещённого присваивания.",
+          "B": "Catch подошёл бы, но программа не компилируется.",
+          "D": "Совместимость типа не отменяет finality.",
+          "C": "Верно. Альтернативы допустимы, но параметр multi-catch e неявно final. Присваивание нового IOException запрещено, даже если тип входит в union."
+        },
+        "example": "```java\ntry { throw new IllegalStateException(); } catch (IllegalStateException | IllegalArgumentException e) { System.out.print(e.getClass().getSimpleName()); }\n```",
+        "transfer": {
+          "question": "Замените e=new IOException() на System.out.print(e.getClass().getSimpleName()).",
+          "answer": "IOException: чтение неявно final-ссылки допустимо."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      }
+    },
+    "OCP25-J07-025": {
+      "en": {
+        "theory": "Unlike multi-catch, an ordinary catch parameter can be reassigned unless explicitly declared final.",
+        "rule": "Single-catch parameter is mutable unless final",
+        "reasoning": "A single-catch parameter is an ordinary local parameter unless explicitly final. It initially refers to the caught IOException, then is reassigned to a new IOException with message B. getMessage reads the new object.",
+        "distractors": {
+          "A": "Implicit finality applies to multi-catch, not ordinary single-catch.",
+          "B": "The original exception has no message, but e was reassigned.",
+          "C": "Constructing a replacement does not throw it.",
+          "D": "Correct. A single-catch parameter is an ordinary local parameter unless explicitly final. It initially refers to the caught IOException, then is reassigned to a new IOException with message B. getMessage reads the new object."
+        },
+        "example": "```java\ntry { throw new RuntimeException(); } catch (RuntimeException e) { e = new RuntimeException(\"X\"); }\n```",
+        "transfer": {
+          "question": "Add final before IOException in the catch parameter.",
+          "answer": "Compilation fails because the reassignment is no longer allowed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      },
+      "ru": {
+        "theory": "В отличие от multi-catch, параметр обычного catch можно переназначить, если он явно не final.",
+        "rule": "Обычный catch изменяем, если не final",
+        "reasoning": "Параметр одиночного catch — обычный локальный параметр, если явно не final. Сначала он ссылается на пойманное IOException, затем получает новый объект с сообщением B. getMessage читает новый объект.",
+        "distractors": {
+          "A": "Неявный final действует для multi-catch, не обычного catch.",
+          "B": "Исходное исключение без сообщения, но e переназначен.",
+          "C": "Создание замены не выбрасывает её.",
+          "D": "Верно. Параметр одиночного catch — обычный локальный параметр, если явно не final. Сначала он ссылается на пойманное IOException, затем получает новый объект с сообщением B. getMessage читает новый объект."
+        },
+        "example": "```java\ntry { throw new RuntimeException(); } catch (RuntimeException e) { e = new RuntimeException(\"X\"); }\n```",
+        "transfer": {
+          "question": "Добавьте final перед IOException в параметре catch.",
+          "answer": "Ошибка компиляции: переназначение теперь запрещено."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20"
+      }
+    },
+    "OCP25-J07-026": {
+      "en": {
+        "theory": "A try-finally statement requires no catch. Finally runs when control leaves the try normally or by ordinary abrupt completion.",
+        "rule": "Normal try still runs finally",
+        "reasoning": "try prints T and completes normally. finally then prints F. Since finally also completes normally, the entire statement finishes normally with TF.",
+        "distractors": {
+          "B": "finally executes even on normal try completion.",
+          "C": "finally runs after try, not before.",
+          "D": "try-finally without catch is valid.",
+          "A": "Correct. try prints T and completes normally. finally then prints F. Since finally also completes normally, the entire statement finishes normally with TF."
+        },
+        "example": "```java\ntry { System.out.print(\"A\"); } finally { System.out.print(\"B\"); } // AB\n```",
+        "transfer": {
+          "question": "Add System.out.print(\"D\") after the finally block.",
+          "answer": "TFD; both blocks complete normally and the next statement runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      },
+      "ru": {
+        "theory": "Try-finally не требует catch. Finally выполняется при нормальном или обычном аварийном выходе из try.",
+        "rule": "Нормальный try тоже выполняет finally",
+        "reasoning": "Try печатает T и нормально завершается. Затем finally печатает F. Поскольку finally тоже завершается нормально, весь оператор заканчивается с выводом TF.",
+        "distractors": {
+          "B": "Finally выполняется и при нормальном завершении try.",
+          "C": "Finally выполняется после try, не до него.",
+          "D": "Try-finally без catch допустим.",
+          "A": "Верно. Try печатает T и нормально завершается. Затем finally печатает F. Поскольку finally тоже завершается нормально, весь оператор заканчивается с выводом TF."
+        },
+        "example": "```java\ntry { System.out.print(\"A\"); } finally { System.out.print(\"B\"); } // AB\n```",
+        "transfer": {
+          "question": "Добавьте System.out.print(\"D\") после блока finally.",
+          "answer": "TFD: оба блока завершаются нормально, затем выполняется следующий оператор."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    "OCP25-J07-027": {
+      "en": {
+        "theory": "When finally completes normally, the earlier abrupt completion remains the reason control exits the statement.",
+        "rule": "Normal finally preserves pending throw",
+        "reasoning": "The try throws IllegalStateException and has no catch. Before propagation exits the statement, finally prints F. Because finally completes normally, the original pending exception continues outward.",
+        "distractors": {
+          "A": "The pending exception does not skip finally.",
+          "C": "Normal finally does not swallow an earlier exception.",
+          "D": "try-finally is valid and the exception is unchecked.",
+          "B": "Correct. The try throws IllegalStateException and has no catch. Before propagation exits the statement, finally prints F. Because finally completes normally, the original pending exception continues outward."
+        },
+        "example": "```java\ntry { throw new RuntimeException(\"T\"); } finally { System.out.print(\"cleanup\"); }\n```",
+        "transfer": {
+          "question": "Replace the finally print with throw new IllegalArgumentException().",
+          "answer": "Uncaught IllegalArgumentException without F; the abrupt finally replaces the pending exception."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      },
+      "ru": {
+        "theory": "При нормальном завершении finally прежняя причина аварийного завершения сохраняется.",
+        "rule": "Нормальный finally сохраняет ожидающий throw",
+        "reasoning": "Try выбрасывает IllegalStateException без catch. До выхода из оператора finally печатает F. Поскольку finally завершается нормально, исходное ожидающее исключение продолжает распространяться.",
+        "distractors": {
+          "A": "Ожидающее исключение не пропускает finally.",
+          "C": "Нормальный finally не поглощает предыдущее исключение.",
+          "D": "Try-finally допустим, исключение unchecked.",
+          "B": "Верно. Try выбрасывает IllegalStateException без catch. До выхода из оператора finally печатает F. Поскольку finally завершается нормально, исходное ожидающее исключение продолжает распространяться."
+        },
+        "example": "```java\ntry { throw new RuntimeException(\"T\"); } finally { System.out.print(\"cleanup\"); }\n```",
+        "transfer": {
+          "question": "Замените вывод в finally на throw new IllegalArgumentException().",
+          "answer": "Необработанное IllegalArgumentException без F: аварийный finally заменяет исходное исключение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    "OCP25-J07-028": {
+      "en": {
+        "theory": "An applicable catch runs before finally; if both complete normally, the previously caught exception does not escape.",
+        "rule": "Selected catch then finally",
+        "reasoning": "The try throws IllegalStateException, which matches RuntimeException. The handler prints C and completes normally. Finally prints F afterward, yielding CF and no uncaught exception.",
+        "distractors": {
+          "A": "The selected catch runs before finally.",
+          "C": "The exception is handled by the catch.",
+          "D": "Finally is not skipped after a successful catch.",
+          "B": "Correct. The try throws IllegalStateException, which matches RuntimeException. The handler prints C and completes normally. Finally prints F afterward, yielding CF and no uncaught exception."
+        },
+        "example": "```java\ntry { throw new IllegalStateException(); } catch (Exception e) { System.out.print(\"X\"); } finally { System.out.print(\"Y\"); }\n```",
+        "transfer": {
+          "question": "Insert throw new IllegalArgumentException() after printing C inside catch.",
+          "answer": "CF followed by uncaught IllegalArgumentException; finally still runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      },
+      "ru": {
+        "theory": "Подходящий catch выполняется перед finally; если оба завершаются нормально, перехваченное исключение не выходит наружу.",
+        "rule": "Сначала выбранный catch, затем finally",
+        "reasoning": "Try выбрасывает IllegalStateException, подходящее catch RuntimeException. Обработчик печатает C и нормально завершается. Затем finally печатает F; результат CF без необработанного исключения.",
+        "distractors": {
+          "A": "Подходящий catch выполняется перед finally.",
+          "C": "Исключение обработано catch.",
+          "D": "Finally не пропускается после успешного catch.",
+          "B": "Верно. Try выбрасывает IllegalStateException, подходящее catch RuntimeException. Обработчик печатает C и нормально завершается. Затем finally печатает F; результат CF без необработанного исключения."
+        },
+        "example": "```java\ntry { throw new IllegalStateException(); } catch (Exception e) { System.out.print(\"X\"); } finally { System.out.print(\"Y\"); }\n```",
+        "transfer": {
+          "question": "Добавьте throw new IllegalArgumentException() после вывода C внутри catch.",
+          "answer": "CF, затем необработанное IllegalArgumentException: finally всё равно выполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    "OCP25-J07-029": {
+      "en": {
+        "theory": "A return in finally completes that block abruptly and overrides an earlier pending return, even though both expressions were evaluated.",
+        "rule": "Abrupt finally overrides pending return",
+        "reasoning": "C and D are true: the try computes 1, then finally returns 2, replacing the pending return. A is false because a call returns one value; B ignores the override; E mistakes a discouraged construct for illegal syntax.",
+        "distractors": {
+          "A": "One method invocation returns only one value.",
+          "B": "The pending 1 is overridden by the finally return.",
+          "C": "Correct: the later return supplies 2.",
+          "D": "Correct: abrupt finally supersedes pending completion.",
+          "E": "Returning from finally is legal, although discouraged."
+        },
+        "example": "```java\nint f() { try { return 4; } finally { return 5; } } // 5\n```",
+        "transfer": {
+          "question": "Replace return 2 in finally with System.out.print(\"F\");.",
+          "answer": "F1; finally completes normally, so the original return survives."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      },
+      "ru": {
+        "theory": "Return в finally аварийно завершает блок и заменяет ожидающий return, хотя оба выражения вычислены.",
+        "rule": "Аварийный finally заменяет ожидающий return",
+        "reasoning": "C и D верны: try вычисляет 1, затем finally возвращает 2, заменяя ожидающий return. A неверно: вызов возвращает одно значение; B игнорирует замену; E путает нежелательную конструкцию с запрещённой.",
+        "distractors": {
+          "A": "Один вызов возвращает только одно значение.",
+          "B": "Ожидающий результат 1 заменяется return из finally.",
+          "C": "Верно: последующий return возвращает 2.",
+          "D": "Верно: аварийный finally заменяет ожидающее завершение.",
+          "E": "Return в finally допустим, хотя нежелателен."
+        },
+        "example": "```java\nint f() { try { return 4; } finally { return 5; } } // 5\n```",
+        "transfer": {
+          "question": "Замените return 2 в finally на System.out.print(\"F\");.",
+          "answer": "F1: finally завершается нормально, исходный return сохраняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    "OCP25-J07-030": {
+      "en": {
+        "theory": "The evaluated primitive return value is saved before finally executes; updating the local variable cannot change that saved value.",
+        "rule": "Primitive return value is evaluated before finally",
+        "reasoning": "return n evaluates the primitive value 1 before transferring control. finally changes local n to 2 and completes normally; it does not re-evaluate the saved return value. f returns 1.",
+        "distractors": {
+          "A": "This assumes the return expression is evaluated after finally.",
+          "B": "The method is invoked once and print receives one int.",
+          "C": "Assigning a local in finally is legal.",
+          "D": "Correct. return n evaluates the primitive value 1 before transferring control. finally changes local n to 2 and completes normally; it does not re-evaluate the saved return value. f returns 1."
+        },
+        "example": "```java\nint f() { int x=4; try { return x; } finally { x=9; } } // 4\n```",
+        "transfer": {
+          "question": "Replace n=2 in finally with return 2.",
+          "answer": "2; an explicit return overrides the previously saved value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      },
+      "ru": {
+        "theory": "Вычисленное примитивное значение return сохраняется до finally; изменение локальной переменной не меняет сохранённое значение.",
+        "rule": "Примитивный результат вычисляется до finally",
+        "reasoning": "Return n вычисляет примитивное значение 1 до передачи управления. Finally меняет локальную n на 2 и нормально завершается; сохранённое значение return заново не вычисляется. f возвращает 1.",
+        "distractors": {
+          "A": "Предполагается вычисление return после finally.",
+          "B": "Метод вызван один раз, print получает один int.",
+          "C": "Присваивание локальной переменной в finally допустимо.",
+          "D": "Верно. Return n вычисляет примитивное значение 1 до передачи управления. Finally меняет локальную n на 2 и нормально завершается; сохранённое значение return заново не вычисляется. f возвращает 1."
+        },
+        "example": "```java\nint f() { int x=4; try { return x; } finally { x=9; } } // 4\n```",
+        "transfer": {
+          "question": "Замените n=2 в finally на return 2.",
+          "answer": "2: явный return заменяет сохранённое значение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      }
+    },
+    "OCP25-J07-031": {
+      "en": {
+        "theory": "Returning a reference saves the reference value; finally can mutate the same object before the caller receives it.",
+        "rule": "A saved reference is not a snapshot",
+        "reasoning": "The return expression saves the reference to the StringBuilder containing A. Finally appends B to that same object; it does not replace the saved reference. print observes its current contents AB.",
+        "distractors": {
+          "B": "The saved reference is not a snapshot of mutable contents.",
+          "C": "append adds to A, it does not replace A.",
+          "D": "Mutating the object through a local reference is allowed.",
+          "A": "Correct. The return expression saves the reference to the StringBuilder containing A. Finally appends B to that same object; it does not replace the saved reference. print observes its current contents AB."
+        },
+        "example": "```java\nStringBuilder f() { var b=new StringBuilder(\"X\"); try { return b; } finally { b.append(\"Y\"); } }\n```",
+        "transfer": {
+          "question": "Replace b.append(\"B\") with b=new StringBuilder(\"C\").",
+          "answer": "A; reassignment changes only the local variable, not the saved reference."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      },
+      "ru": {
+        "theory": "Return ссылочного типа сохраняет значение ссылки; finally может изменить тот же объект до передачи вызывающему.",
+        "rule": "Сохранённая ссылка не снимок объекта",
+        "reasoning": "Return сохраняет ссылку на StringBuilder с A. Finally дописывает B к тому же объекту, не заменяя сохранённую ссылку. Print наблюдает текущее содержимое AB.",
+        "distractors": {
+          "B": "Сохранённая ссылка не является снимком изменяемого содержимого.",
+          "C": "Append добавляет к A, не заменяет A.",
+          "D": "Изменение объекта через локальную ссылку допустимо.",
+          "A": "Верно. Return сохраняет ссылку на StringBuilder с A. Finally дописывает B к тому же объекту, не заменяя сохранённую ссылку. Print наблюдает текущее содержимое AB."
+        },
+        "example": "```java\nStringBuilder f() { var b=new StringBuilder(\"X\"); try { return b; } finally { b.append(\"Y\"); } }\n```",
+        "transfer": {
+          "question": "Замените b.append(\"B\") на b=new StringBuilder(\"C\").",
+          "answer": "A: переназначение изменяет локальную переменную, но не сохранённую ссылку."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      }
+    },
+    "OCP25-J07-032": {
+      "en": {
+        "theory": "An abrupt finally replaces the earlier abrupt completion; automatic suppression is a different try-with-resources mechanism.",
+        "rule": "Ordinary finally does not suppress automatically",
+        "reasoning": "The pending IllegalStateException T is replaced when finally throws IllegalArgumentException F. Ordinary finally does not automatically attach T as a cause or suppressed exception. Only F propagates.",
+        "distractors": {
+          "B": "The abrupt finally replaces the pending throw.",
+          "C": "Suppression is not automatic in ordinary finally.",
+          "D": "An abruptly completing finally is legal.",
+          "A": "Correct. The pending IllegalStateException T is replaced when finally throws IllegalArgumentException F. Ordinary finally does not automatically attach T as a cause or suppressed exception. Only F propagates."
+        },
+        "example": "```java\ntry { throw new RuntimeException(\"primary\"); } finally { throw new IllegalStateException(\"replacement\"); }\n```",
+        "transfer": {
+          "question": "Replace the finally throw with System.out.print(\"F\").",
+          "answer": "F followed by uncaught IllegalStateException with message T."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      },
+      "ru": {
+        "theory": "Аварийный finally заменяет прежнюю причину выхода; автоматическое подавление относится к другому механизму try-with-resources.",
+        "rule": "Обычный finally не добавляет suppressed автоматически",
+        "reasoning": "Ожидающее IllegalStateException T заменяется, когда finally выбрасывает IllegalArgumentException F. Обычный finally не прикрепляет T автоматически как cause или suppressed. Распространяется только F.",
+        "distractors": {
+          "B": "Аварийный finally заменяет ожидающий throw.",
+          "C": "В обычном finally suppression не автоматический.",
+          "D": "Аварийно завершающийся finally допустим.",
+          "A": "Верно. Ожидающее IllegalStateException T заменяется, когда finally выбрасывает IllegalArgumentException F. Обычный finally не прикрепляет T автоматически как cause или suppressed. Распространяется только F."
+        },
+        "example": "```java\ntry { throw new RuntimeException(\"primary\"); } finally { throw new IllegalStateException(\"replacement\"); }\n```",
+        "transfer": {
+          "question": "Замените throw в finally на System.out.print(\"F\").",
+          "answer": "F, затем необработанное IllegalStateException с сообщением T."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    "OCP25-J07-033": {
+      "en": {
+        "theory": "A finally return can erase a pending exception from the caller's observable control flow. Avoid this construct in production.",
+        "rule": "Return in finally can hide failures",
+        "reasoning": "The try throws RuntimeException, but finally completes abruptly by returning 3. That return replaces the pending exception. The caller receives 3 and print executes; this legal pattern can hide failures in real code.",
+        "distractors": {
+          "A": "The later abrupt finally overrides the earlier throw.",
+          "C": "A return in finally is legal despite being poor practice.",
+          "D": "The caller prints the returned value.",
+          "B": "Correct. The try throws RuntimeException, but finally completes abruptly by returning 3. That return replaces the pending exception. The caller receives 3 and print executes; this legal pattern can hide failures in real code."
+        },
+        "example": "```java\nint f() { try { throw new IllegalStateException(); } finally { return 7; } }\n```",
+        "transfer": {
+          "question": "Replace return 3 with System.out.print(\"F\").",
+          "answer": "F followed by uncaught RuntimeException; the original throw is restored."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      },
+      "ru": {
+        "theory": "Return в finally может скрыть ожидающее исключение от вызывающего. В production такой конструкции следует избегать.",
+        "rule": "Return в finally может скрыть ошибку",
+        "reasoning": "Try выбрасывает RuntimeException, но finally аварийно завершается через return 3. Return заменяет ожидающее исключение. Вызывающий получает 3 и print выполняется; такой допустимый код способен скрывать сбои.",
+        "distractors": {
+          "A": "Поздний аварийный finally переопределяет предыдущий throw.",
+          "C": "Return в finally допустим, хотя это плохая практика.",
+          "D": "Вызывающий печатает возвращённое значение.",
+          "B": "Верно. Try выбрасывает RuntimeException, но finally аварийно завершается через return 3. Return заменяет ожидающее исключение. Вызывающий получает 3 и print выполняется; такой допустимый код способен скрывать сбои."
+        },
+        "example": "```java\nint f() { try { throw new IllegalStateException(); } finally { return 7; } }\n```",
+        "transfer": {
+          "question": "Замените return 3 на System.out.print(\"F\").",
+          "answer": "F, затем необработанное RuntimeException: исходный throw сохраняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    "OCP25-J07-034": {
+      "en": {
+        "theory": "The loop update is reached only after finally completes normally when continue exits the try.",
+        "rule": "continue passes through finally",
+        "reasoning": "For i=0, continue first transfers control through finally, which prints 0, then the loop update increments i. The same happens for i=1. At i=2 the condition is false. Output is 01.",
+        "distractors": {
+          "A": "continue does not bypass finally.",
+          "B": "The update runs after finally, not before printing.",
+          "D": "continue is inside the enclosing loop and is legal here.",
+          "C": "Correct. For i=0, continue first transfers control through finally, which prints 0, then the loop update increments i. The same happens for i=1. At i=2 the condition is false. Output is 01."
+        },
+        "example": "```java\nfor(int i=0;i<3;i++){try{continue;}finally{System.out.print(i);}} // 012\n```",
+        "transfer": {
+          "question": "Replace continue with break. What prints?",
+          "answer": "0; finally runs once and the loop exits before its update."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      },
+      "ru": {
+        "theory": "Обновление цикла выполняется после нормального завершения finally при выходе из try по continue.",
+        "rule": "continue проходит через finally",
+        "reasoning": "При i=0 continue сначала проходит через finally, который печатает 0, затем update увеличивает i. То же для i=1. При i=2 условие ложно. Вывод 01.",
+        "distractors": {
+          "A": "Continue не обходит finally.",
+          "B": "Update выполняется после finally, не перед печатью.",
+          "D": "Continue находится внутри цикла и допустим.",
+          "C": "Верно. При i=0 continue сначала проходит через finally, который печатает 0, затем update увеличивает i. То же для i=1. При i=2 условие ложно. Вывод 01."
+        },
+        "example": "```java\nfor(int i=0;i<3;i++){try{continue;}finally{System.out.print(i);}} // 012\n```",
+        "transfer": {
+          "question": "Замените continue на break. Что выводится?",
+          "answer": "0: finally выполняется один раз, цикл завершается до обновления."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      }
+    },
+    "OCP25-J07-035": {
+      "en": {
+        "theory": "A local declared inside try is invisible in catch. Move shared data to an enclosing scope with definite assignment.",
+        "rule": "Try and catch have distinct lexical scopes",
+        "reasoning": "The local x is declared inside the try block. Its scope ends at that block's closing brace, so the catch cannot resolve x. Whether the catch actually runs is irrelevant to compilation.",
+        "distractors": {
+          "A": "The invalid reference is checked even on an unexecuted path.",
+          "B": "Try-local scope does not extend into catch.",
+          "C": "Local variables do not get a default value in catch.",
+          "D": "Correct. The local x is declared inside the try block. Its scope ends at that block's closing brace, so the catch cannot resolve x. Whether the catch actually runs is irrelevant to compilation."
+        },
+        "example": "```java\nint x=2; try { throw new RuntimeException(); } catch (Exception e) { System.out.print(x); }\n```",
+        "transfer": {
+          "question": "Move int x=1 before try and leave its body empty. What happens?",
+          "answer": "Compilation succeeds; normal completion with no output because no exception is thrown."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      },
+      "ru": {
+        "theory": "Локальная переменная внутри try недоступна в catch. Общие данные следует объявить во внешней области и обеспечить definite assignment.",
+        "rule": "Try и catch имеют разные лексические области",
+        "reasoning": "Локальная x объявлена в блоке try. Её область видимости заканчивается на закрывающей скобке; catch не может разрешить x. Фактическое выполнение catch для компиляции неважно.",
+        "distractors": {
+          "A": "Недопустимая ссылка проверяется даже на невыполняемом пути.",
+          "B": "Область try-local не продолжается в catch.",
+          "C": "Локальная переменная не получает значение по умолчанию в catch.",
+          "D": "Верно. Локальная x объявлена в блоке try. Её область видимости заканчивается на закрывающей скобке; catch не может разрешить x. Фактическое выполнение catch для компиляции неважно."
+        },
+        "example": "```java\nint x=2; try { throw new RuntimeException(); } catch (Exception e) { System.out.print(x); }\n```",
+        "transfer": {
+          "question": "Перенесите int x=1 перед try, оставив его тело пустым. Что произойдёт?",
+          "answer": "Компиляция успешна; нормальное завершение без вывода, так как исключение не выброшено."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      }
+    }
+  }
+}
