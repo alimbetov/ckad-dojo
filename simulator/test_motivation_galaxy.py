@@ -72,6 +72,22 @@ class GalaxyProgressionTests(unittest.TestCase):
                 items[0]={**items[0],"prompt":"Revised"}
                 self.assertEqual(read()["total"]["answered"],0)
             finally:store.close()
+    def test_pair_report_preserves_active_first_fence(self):
+        from knowledge import configuration
+        source={**q(1),"topic":"T"};variant={**source,"id":"TRANSFER-GALAXY","prompt":"Variant"}
+        pair=dict(id=variant["id"],source=source,variant=variant,concept="test",title="Test",case_id="test")
+        cfg=configuration(pair)
+        def a(id,start,end,form,question,generation=None):
+            return dict(id=id,started=start,finished=end,form=form,questions=[question],
+                        answers={"0":["A"]},confidence={"0":"SURE"},generation=generation or {})
+        first=a("first",3,None,30,variant,cfg)
+        history=[a("source",1,2,0,source),first,a("second",4,5,30,variant,cfg)]
+        pairs={pair["id"]:pair}
+        def report():
+            return project(java_evidence([source],history,10,pairs),[source],pairs,history,10)
+        self.assertEqual(report()["total"]["pair_confirmed"],0)
+        first["finished"]=6
+        self.assertEqual(report()["total"]["pair_confirmed"],1)
     def test_html_drilldown_and_escaping(self):
         java={"rows":[row(1,"<unsafe>")],"transfer":{}}
         p=progression(java,[])

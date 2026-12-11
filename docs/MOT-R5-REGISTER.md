@@ -11,3 +11,6 @@ Base 0adda94639abebb019dd21f1597317437c3f298a. R1 historical simulator/compose P
 
 ## Qualification hardening
 Docker explicitly installs IANA tzdata for Asia/Almaty and optional calendar settings. Browser rank assertion accepts any valid internal rank because the shared browser fixture contains earlier practice evidence. Heatmap gains a tinted background while keeping textual state codes. No qualification result inferred from these changes.
+
+## R6 successor remediation
+Preserve active first-started pair in qualification ordering, without treating it as completed evidence. Added active-fence fingerprint and regression test; current qualification recalculates, historical grants remain unchanged. Exact-SHA test execution pending.

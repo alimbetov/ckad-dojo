@@ -8,7 +8,7 @@ from learning import Learning,DAY
 from motivation_store import Motivation
 from motivation_missions import Missions
 from motivation_activity import Activity
-from motivation_achievements import Achievements,ACHIEVEMENTS,RANKS,rank_report
+from motivation_achievements import Achievements,ACHIEVEMENTS,RANKS,rank_report,evidence
 from motivation_achievement_views import gallery_html
 from test_motivation import q
 
@@ -76,6 +76,22 @@ class AchievementTests(unittest.TestCase):
         self.assertEqual(self.badge("FRESH_10")["state"],"CURRENT")
         self.now+=31*DAY
         self.assertEqual(self.badge("FRESH_10")["state"],"HISTORICAL")
+    def test_active_first_pair_fences_later_completed_pair(self):
+        from knowledge import configuration
+        source=self.items[0];variant={**source,"id":"TRANSFER-FENCE","prompt":"Variant"}
+        pair=dict(id=variant["id"],source=source,variant=variant,concept="test",title="Test",case_id="test")
+        cfg=configuration(pair)
+        def attempt(id,start,end,form,question,generation=None):
+            return dict(id=id,started=start,finished=end,form=form,questions=[question],
+                        answers={"0":["A"]},confidence={"0":"SURE"},generation=generation or {})
+        first=attempt("first",3,None,30,variant,cfg)
+        history=[attempt("source",1,2,0,source),first,attempt("second",4,5,30,variant,cfg)]
+        activity=dict(qualified_days=0,longest_streak=0)
+        def report():
+            return evidence(self.items,history,10,0,activity,[],{pair["id"]:pair})[0]
+        self.assertEqual(report()["pairs"],0)
+        first["finished"]=6
+        self.assertEqual(report()["pairs"],1)
     def test_gallery(self):
         html=gallery_html(self.report())
         self.assertIn("Career Rank",html);self.assertIn("Achievement Gallery",html)

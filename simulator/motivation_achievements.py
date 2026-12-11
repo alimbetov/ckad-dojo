@@ -56,13 +56,17 @@ def rank_report(metrics):
             dict(metric=k,actual=metrics.get(k),target=v,met=gate(metrics,{k:v})) for k,v in nxt[2].items()]))
 
 def evidence(items,history,now,xp,activity,recoveries,pairs):
-    admitted=[a for a in history if a["finished"] is not None and a["finished"]<=now and a["form"] in PRACTICE_FORMS | {30}]
+    # Keep an earlier active pair in the ordering fence; only finalized evidence
+    # contributes to mastery and achievement counters.
+    eligible=[a for a in history if a["started"]<=now and a["form"] in PRACTICE_FORMS | {30}
+              and (a["finished"] is None or a["finished"]<=now)]
+    admitted=[a for a in eligible if a["finished"] is not None]
     master=mastery_report(items,admitted,now);s=master["summary"]
     fresh=sum(r["state"]=="RETAINED" and not r["overdue"] for r in master["rows"])
     byid={r["id"]:r for r in master["rows"]}
     current={q["id"]:revision(q) for q in items}
     recoveries={qid for qid,rev in recoveries if current.get(qid)==rev and byid[qid]["stage"]>=3 and not byid[qid]["overdue"]}
-    confirmed=sum(r["first_confident_pair"] for r in pair_report(pairs,items,admitted,now))
+    confirmed=sum(r["first_confident_pair"] for r in pair_report(pairs,items,eligible,now))
     metrics=dict(xp=xp,answered=s["answered"],inventory=s["total"],
         coverage=100*s["answered"]/s["total"] if s["total"] else None,
         first_total=s["first_total"],first_correct=s["first_correct"],
@@ -76,7 +80,8 @@ def evidence(items,history,now,xp,activity,recoveries,pairs):
     # observed aggregate reproducible against retained immutable snapshots.
     fingerprints=dict(bank=hashlib.sha256(json.dumps(sorted(current.items())).encode()).hexdigest(),
         attempts=hashlib.sha256(json.dumps(sorted(str(a["id"]) for a in admitted)).encode()).hexdigest(),
-        attempt_count=len(admitted))
+        attempt_count=len(admitted),
+        active_fence=hashlib.sha256(json.dumps(sorted(str(a["id"]) for a in eligible if a["finished"] is None)).encode()).hexdigest())
     return metrics,fingerprints
 
 class Achievements:
