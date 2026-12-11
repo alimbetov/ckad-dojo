@@ -32,7 +32,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         def run():
             store=Store(Path(d)/"browser.db")
-            server=make_server(store,forms,0,items,spring_db=Path(d)/"spring.db");ready.put(server)
+            server=make_server(store,forms,0,items,spring_db=Path(d)/"spring.db",motivation_enabled=True);ready.put(server)
             try:server.serve_forever(poll_interval=.05)
             finally:server.server_close();store.close()
         thread=threading.Thread(target=run,daemon=True);thread.start()
@@ -359,6 +359,24 @@ def main():
                 page.set_viewport_size({"width":390,"height":844})
                 check_width(page)
                 page.screenshot(path=str(ARTIFACT/"mobile-cert-analytics.png"),full_page=True)
+                # Dedicated opt-in motivation journey, native forms even without JS.
+                mp=browser.new_page(viewport={"width":1440,"height":900},java_script_enabled=False)
+                mp.goto(base+"/motivation")
+                expect(mp.locator("#career-rank")).to_contain_text("Java Explorer")
+                expect(mp.locator("[data-achievement]")).to_have_count(17)
+                expect(mp.locator("#training-activity [role=listitem]")).to_have_count(84)
+                mp.locator('form[action="/motivation/campaign"]').first.get_by_role("button").click()
+                expect(mp.locator("#certification-campaign")).to_contain_text("ACTIVE")
+                mp.locator('form[action="/motivation/rest"]').first.get_by_role("button").click()
+                expect(mp.locator("#training-activity")).to_contain_text("Cancel / Отменить")
+                mp.reload()
+                expect(mp.locator("#certification-campaign")).to_contain_text("ACTIVE")
+                check_width(mp)
+                mp.screenshot(path=str(ARTIFACT/"desktop-motivation.png"),full_page=True)
+                mp.set_viewport_size({"width":390,"height":844})
+                check_width(mp)
+                mp.screenshot(path=str(ARTIFACT/"mobile-motivation.png"),full_page=True)
+                mp.close()
                 assert not errors,errors
                 browser.close()
         finally:

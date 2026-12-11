@@ -63,6 +63,15 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
         self.assertIn(FIELD,q)
         return display_choices(q,keys)
+    def test_motivation_achievement_gallery_http(self):
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        status,headers,body=self.request("GET","/motivation")
+        self.assertEqual(status,200);self.assertIn("Java Explorer",body)
+        self.assertEqual(body.count("data-achievement="),17)
+        self.assertEqual(headers["Cache-Control"],"no-store")
+        token=self.token()
+        self.assertEqual(self.request("POST","/motivation/achievement",{"csrf":token,"code":"DAY_30"})[0],400)
+        self.assertEqual(self.request("GET","/motivation",host="bad.invalid")[0],403)
     def test_motivation_campaign_http_lifecycle(self):
         self.stop_server();self.motivation_enabled=True;self.start_server()
         token=self.token();path="/motivation/campaign"

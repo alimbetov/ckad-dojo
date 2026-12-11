@@ -8,7 +8,7 @@ def xp_html(report):
         '<h2>'+h(report["balance"])+' XP</h2><p>OCP Java 25 · Practice only / Только практика. '
         'XP is not mastery or exam readiness / XP не является допуском к экзамену.</p>'
         '<p>Spring: unavailable / Недоступно. Policy: '+h(report["policy"])+' · '+h(report["timezone"])+'</p>'
-        '<div style="overflow-x:auto"><table><thead><tr><th>Date / Дата</th><th>Item</th><th>Reward</th><th>XP</th><th>Evidence / Причина</th></tr></thead><tbody>'
+        '<div class="table-scroll" style="overflow-x:auto"><table><thead><tr><th>Date / Дата</th><th>Item</th><th>Reward</th><th>XP</th><th>Evidence / Причина</th></tr></thead><tbody>'
         +rows+'</tbody></table></div>' if rows else
         '<h1>Knowledge XP / Очки знаний</h1><p><a href="/dashboard">Dashboard / Панель</a> · <a href="/study">Study / Тренировка</a></p>'
         '<p>0 XP · No eligible events / Нет подходящих событий. Spring unavailable / Недоступно.</p>'

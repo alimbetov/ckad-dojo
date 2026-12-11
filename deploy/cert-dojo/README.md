@@ -123,3 +123,7 @@ If restore fails, do not start the app until original directory is restored or v
 
 ## Qualification boundary
 New exact-SHA workflow checks auth on both tracks, CSRF separation, isolated ports, uid, three session persistence, offline backup/restore and resumed sessions. No real server deployment, certificate, registry publishing or automated rollback yet. Images use mutable base tags; native unified ARM64 qualification is separate. Study-only, no independent exam admission.
+
+## Optional Motivation MVP / Мотивационный модуль
+
+After backup and qualification of the selected SHA, set `CERT_DOJO_MOTIVATION=1` in the existing `.env` (do not replace credentials), then `docker compose up -d --wait`. Open http://127.0.0.1:8080/motivation with existing Basic authentication. `CERT_DOJO_MOTIVATION_TZ=Asia/Almaty` is the default; mission calendar is pinned on first use. Disabling the flag preserves the additive SQLite tables. The feature is Java-only and never changes exam readiness. Dedicated qualification uses `motivation_smoke.py` only on a disposable volume; never run CI cleanup on real data.

@@ -22,7 +22,7 @@ def activity_html(r,token):
             '<p>One session with 5 distinct complete answers, or a completed smaller due/transfer mission. '
             'Одна сессия с 5 различными полными ответами или завершённая малая миссия повторения/переноса. Это активность, не mastery.</p>'
             '<h3>Activity Heatmap / Календарь активности (84 days)</h3>'
-            '<div style="overflow-x:auto"><div role="list" aria-label="84-day activity calendar" style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(12,minmax(30px,1fr));gap:3px;min-width:390px">'+''.join(cells)+'</div></div>'
+            '<div class="table-scroll" style="overflow-x:auto"><div role="list" aria-label="84-day activity calendar" style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(12,minmax(30px,1fr));gap:3px;min-width:390px">'+''.join(cells)+'</div></div>'
             '<p>Q — qualified / зачёт; R — rest / отдых; R+ — rest with practice / отдых с практикой; · — today / сегодня; – — no qualified session / нет зачёта; ? — not tracked / не отслеживалось.</p>'
             '<h3>Plan rest / Запланировать отдых</h3><p>Future dates only; rest neither advances nor breaks a streak. / Только будущие даты; отдых не увеличивает и не прерывает серию.</p>'
             '<form method="post" action="/motivation/rest">'+hidden+'<label> Date / Дата <input required type="date" name="day" min="'+h(r["min_rest"])+'" max="'+h(r["max_rest"])+'" value="'+h(r["min_rest"])+'"></label> '

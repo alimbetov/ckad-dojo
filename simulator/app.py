@@ -625,6 +625,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     missions=None
     activity=None
     campaign=None
+    achievements=None
     if motivation_enabled and academy is None:
         from motivation_store import Motivation
         motivation=Motivation(store,items,pairs,motivation_timezone)
@@ -635,6 +636,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
         from motivation_campaign import Campaign
         campaign=Campaign(missions)
         missions.campaign_budget=campaign.active_budget
+        from motivation_achievements import Achievements
+        achievements=Achievements(motivation)
     def get_spring():
         nonlocal personal_spring
         if personal_spring is None:
@@ -679,7 +682,10 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 from motivation_views import dashboard_html as motivation_html
                 from motivation_activity_views import activity_html
                 from motivation_campaign_views import campaign_html
-                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+activity_html(activity.report(),token)+motivation_html(motivation.report(),missions.report())))
+                from motivation_achievement_views import gallery_html
+                xp=motivation.report();daily=missions.report();active=activity.report()
+                awards=achievements.report(xp,active)
+                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+gallery_html(awards)+activity_html(active,token)+motivation_html(xp,daily)))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
