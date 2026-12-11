@@ -15,9 +15,11 @@ class InteractiveTransferTests(unittest.TestCase):
         cls.pairs=load_interactive_pairs(cls.items)
     def test_inventory_and_no_answer_leak(self):
         self.assertEqual(len(load_pairs(self.items)),9)
-        self.assertEqual(len(self.pairs),19)
+        self.assertEqual(len(self.pairs),79)
         pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE"]
-        self.assertEqual(len(pilot),10)
+        self.assertEqual(len(pilot),70)
+        self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J10-%03d"%n for n in range(1,71)})
+        self.assertEqual(sum(p["variant"]["options"][p["variant"]["correct"][0]] in ("NullPointerException","IllegalArgumentException","NoSuchFileException","FileAlreadyExistsException","NotSerializableException") for p in pilot),7)
         with tempfile.TemporaryDirectory() as tmp:
             store=Store(Path(tmp)/"db",lambda:1000)
             try:

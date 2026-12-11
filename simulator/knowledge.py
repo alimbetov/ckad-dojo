@@ -114,16 +114,20 @@ def load_interactive_pairs(items,track=TRACK):
         if len(sources)!=1 or components or sources[0]!=entry["variant_code"]:
             raise ValueError("Interactive variant source drift "+sid)
         options=entry["options"];correct=entry["correct"]
-        if (not c["compile"] or c["exception"] is not None or set(options)!=set("ABCD")
-                or len(set(options.values()))!=4 or correct!=[k for k,v in options.items() if v==c["stdout"]]
+        expected=c["exception"] or (c["stdout"] if c["stdout"]!="" else "Normal completion; no output")
+        if (not c["compile"] or (c["exception"] is not None and c["stdout"]!="") or set(options)!=set("ABCD")
+                or len(set(options.values()))!=4 or correct!=[k for k,v in options.items() if v==expected]
                 or len(correct)!=1):
             raise ValueError("Interactive variant answer mismatch "+sid)
         if entry["runtime_evidence"]!={"sha":"16071b1d970de8091363938d73b90a46264c2872","run":48713293891}:
             raise ValueError("Interactive runtime evidence pin")
+        # Preserve original ten prompt revisions and their stored history.
+        original_pilot=sid in {"OCP25-J10-%03d"%n for n in (1,2,4,5,10,11,14,15,16,18)}
+        heading=("What is the exact output of this modified Java SE 25 program? Assume normal execution in a fresh Linux workspace. Select one." if original_pilot else "What happens when this modified Java SE 25 program is compiled and run in a fresh Linux workspace? Select one.")
         variant=dict(id=identity,module=q["module"],topic=q["topic"],rule=q["rule"],level=q["level"],
-            prompt="What is the exact output of this modified Java SE 25 program? Assume normal execution in a fresh Linux workspace. Select one."+"\n\n\x60\x60\x60java\n"+sources[0]+"\x60\x60\x60",
+            prompt=heading+"\n\n\x60\x60\x60java\n"+sources[0]+"\x60\x60\x60",
             options=options,correct=correct,en=c["transfer"]["en"]["answer"],ru=c["transfer"]["ru"]["answer"])
         pairs[identity]=dict(id=identity,concept="exact:"+sid,title="Exact Transfer (draft): "+q["topic"],
             source=q,variant=variant,case_id="EXACT:"+sid,classification="PUBLISHED_EXACT_PRACTICE")
-    if len(seen)!=10:raise ValueError("Interactive pilot inventory")
+    if seen!={"OCP25-J10-%03d"%n for n in range(1,71)}:raise ValueError("Interactive J10 inventory")
     return pairs

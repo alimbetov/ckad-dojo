@@ -141,6 +141,8 @@ def main():
             result = execute(case, variant, release, expected)
             results.append(result)
             print(case["id"], release, "PASS" if result["pass"] else "FAIL", flush=True)
+            if not result["pass"]:
+                print(json.dumps({k:result.get(k) for k in ("id","release","compile_exit","diagnostics","run_exit","stdout","stderr","error")},ensure_ascii=False),flush=True)
     accepted = {c["id"] for c, _ in cases
                 if all(r["pass"] for r in results if r["id"] == c["id"])}
     report = {"head_sha": sha, "platform": sys.platform,
