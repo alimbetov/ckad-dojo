@@ -5052,52 +5052,51 @@
     {
       "id": "SPR-S02-040",
       "module": "S02",
-      "topic": "Self-invocation and propagation change",
+      "topic": "Proxy self-invocation and propagation",
       "prompt": {
-        "en": "With Spring proxy-based transaction management, an externally invoked public outer() method starts a REQUIRED transaction. Its body calls this.inner(), where public inner() is annotated REQUIRES_NEW. Both methods use the same manager, and no AspectJ weaving, self-proxy call or programmatic transaction is involved. What happens?",
-        "ru": "При Spring proxy-based transaction management внешний вызов public outer() начинает REQUIRED transaction. Внутри вызывается this.inner(), где public inner() помечен REQUIRES_NEW. Оба используют один manager, без AspectJ weaving, вызова через self-proxy или программной транзакции. Что происходит?"
+        "en": "A public outer() method enters its Spring proxy and starts a REQUIRED transaction. It calls this.inner(), annotated REQUIRES_NEW. Both use the same manager; no weaving or self-proxy is present. Which two statements are correct?",
+        "ru": "Публичный outer() вызывается через Spring proxy и начинает REQUIRED-транзакцию. Он вызывает this.inner(), помеченный REQUIRES_NEW. Manager один; weaving и self-proxy отсутствуют. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "The inner always suspends outer and begins a new transaction",
-          "The JVM rejects this.inner() because propagation differs",
-          "The internal call bypasses the proxy, so REQUIRES_NEW is not applied at that boundary",
-          "The outer transaction is automatically committed before inner"
+          "The outer transaction remains active during the ordinary inner call",
+          "The outer transaction is automatically committed before inner()",
+          "REQUIRES_NEW is not independently applied at this self-invocation boundary",
+          "The JVM rejects the invocation"
         ],
         "ru": [
-          "Inner всегда приостанавливает outer и начинает новую транзакцию",
-          "JVM отклоняет this.inner(), поскольку propagation отличается",
-          "Внутренний вызов обходит proxy, поэтому REQUIRES_NEW на этой границе не применяется",
-          "Outer transaction автоматически фиксируется до inner"
+          "Внешняя транзакция остаётся активной при обычном внутреннем вызове",
+          "Внешняя транзакция автоматически фиксируется до inner()",
+          "REQUIRES_NEW отдельно не применяется на границе self-invocation",
+          "JVM отклоняет вызов"
         ]
       },
       "correct": [
+        0,
         2
       ],
       "explanation": {
         "en": {
-          "rule": "Proxy-mode transaction advice intercepts calls crossing the proxy. A direct call on this does not create another intercepted boundary.",
-          "reasoning": "The external outer call is advised, but the target's this.inner call is ordinary Java dispatch. It executes in the already active outer transaction unless another explicit transactional mechanism intervenes. The annotation alone does not suspend the caller.",
-          "example": "Move inner to a separate injected Spring bean and test that its independent commit survives an intentional outer rollback; qualify database connection pool sizing.",
+          "rule": "Proxy advice intercepts external calls through the proxy; self-invocation does not start an independent transaction.",
+          "reasoning": "Proxy advice intercepts external calls through the proxy; self-invocation does not start an independent transaction.",
           "options": [
-            "Requires a separate intercepted REQUIRES_NEW boundary.",
-            "Annotation differences do not make a Java call illegal.",
-            "Correct: no second proxy interception.",
-            "Self-invocation does not commit the outer transaction."
+            "Correct: The ordinary method call remains on the same thread inside the outer transaction.",
+            "Incorrect: No interceptor commits the outer transaction at this boundary.",
+            "Correct: Self-invocation bypasses the transaction proxy.",
+            "Incorrect: Annotations do not make this Java invocation illegal."
           ],
-          "transfer": "If inner is called through a separately injected proxy with REQUIRES_NEW support, can its committed change survive outer rollback? Yes; it uses an independent physical transaction under the stated assumptions."
+          "transfer": "Move inner() to another proxied bean and compare the transaction boundaries."
         },
         "ru": {
-          "rule": "Transaction advice в proxy-mode перехватывает вызовы через proxy. Прямой вызов this не создаёт другую перехватываемую границу.",
-          "reasoning": "Внешний outer call перехвачен, но this.inner внутри target — обычный Java dispatch. Он выполняется в уже активной outer transaction, если не вмешивается другой явный транзакционный механизм. Одна аннотация не приостанавливает caller.",
-          "example": "Перенесите inner в отдельный injected Spring bean и проверьте, что его независимый commit переживает намеренный rollback outer; проверьте размер DB connection pool.",
+          "rule": "Proxy advice перехватывает внешние вызовы через proxy; self-invocation не запускает независимую транзакцию.",
+          "reasoning": "Proxy advice перехватывает внешние вызовы через proxy; self-invocation не запускает независимую транзакцию.",
           "options": [
-            "Требует отдельной перехваченной границы REQUIRES_NEW.",
-            "Различие аннотаций не делает Java-вызов недопустимым.",
-            "Верно: второго proxy interception нет.",
-            "Self-invocation не фиксирует outer transaction."
+            "Верно: Обычный вызов выполняется в том же потоке внутри внешней транзакции.",
+            "Неверно: На этой границе interceptor не фиксирует внешнюю транзакцию.",
+            "Верно: Self-invocation обходит транзакционный proxy.",
+            "Неверно: Аннотации не делают этот вызов Java недопустимым."
           ],
-          "transfer": "Если inner вызывается через отдельно внедрённый proxy с поддержкой REQUIRES_NEW, может ли его committed change пережить outer rollback? Да; при указанных условиях используется независимая физическая транзакция."
+          "transfer": "Перенесите inner() в другой proxied bean и сравните границы транзакций."
         }
       },
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#transaction-declarative-annotations",
@@ -9237,50 +9236,51 @@
     {
       "id": "SPR-S04-041",
       "module": "S04",
-      "topic": "Credential erasure",
+      "topic": "ProviderManager credential erasure",
       "prompt": {
-        "en": "ProviderManager successfully authenticates a token implementing CredentialsContainer. With default eraseCredentialsAfterAuthentication, what happens?",
-        "ru": "ProviderManager успешно аутентифицирует токен с CredentialsContainer. Что происходит при стандартном eraseCredentialsAfterAuthentication?"
+        "en": "ProviderManager authenticates a token successfully. The result implements CredentialsContainer and eraseCredentialsAfterAuthentication is true. Which two statements describe the default behavior?",
+        "ru": "ProviderManager успешно аутентифицирует token. Результат реализует CredentialsContainer, eraseCredentialsAfterAuthentication=true. Какие два утверждения описывают стандартное поведение?"
       },
       "options": {
         "en": [
-          "Credentials are erased from the returned object where supported",
-          "Authorities are erased instead",
-          "The user is removed from the database",
-          "The token must contain the raw password forever"
+          "ProviderManager calls eraseCredentials() on the result",
+          "Authorities must be removed as part of authentication",
+          "The raw password must remain in the token forever",
+          "Credential erasure reduces retention of sensitive proof of identity"
         ],
         "ru": [
-          "Credentials очищаются из возвращённого объекта при поддержке",
-          "Вместо этого очищаются authorities",
-          "Пользователь удаляется из БД",
-          "Токен обязан навсегда содержать открытый пароль"
+          "ProviderManager вызывает eraseCredentials() у результата",
+          "Granted authorities обязательно удаляются при аутентификации",
+          "Исходный пароль должен навсегда оставаться в token",
+          "Очистка credentials уменьшает хранение чувствительного доказательства личности"
         ]
       },
       "correct": [
-        0
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Credential erasure reduces retention of secret material; custom cached UserDetails objects require care because referenced credentials may also be erased.",
-          "reasoning": "Credential erasure reduces retention of secret material; custom cached UserDetails objects require care because referenced credentials may also be erased.",
+          "rule": "ProviderManager invokes the CredentialsContainer contract on a successful result when erasure is enabled; authority information remains conceptually distinct.",
+          "reasoning": "ProviderManager invokes the CredentialsContainer contract on a successful result when erasure is enabled; authority information remains conceptually distinct.",
           "options": [
-            "Correct: Credential erasure reduces retention of secret material; custom cached UserDetails objects require care because referenced credentials may also be erased.",
-            "Incorrect: Authorities are erased instead. Credential erasure reduces retention of secret material; custom cached UserDetails objects require care because referenced credentials may also be erased.",
-            "Incorrect: The user is removed from the database. Credential erasure reduces retention of secret material; custom cached UserDetails objects require care because referenced credentials may also be erased.",
-            "Incorrect: The token must contain the raw password forever. Credential erasure reduces retention of secret material; custom cached UserDetails objects require care because referenced credentials may also be erased."
+            "Correct: The default successful path invokes the credential-erasure contract.",
+            "Incorrect: Granted authorities are not credentials.",
+            "Incorrect: Credential erasure is intended to avoid unnecessary retention.",
+            "Correct: Removing unneeded secrets reduces exposure."
           ],
-          "transfer": "Why should a cache not depend on a mutable shared credential object?"
+          "transfer": "Explain why a cached mutable UserDetails object can be affected by credential erasure."
         },
         "ru": {
-          "rule": "Очистка credentials уменьшает хранение секретных данных; с кешируемыми UserDetails нужна осторожность, так как связанные credentials также могут очиститься.",
-          "reasoning": "Очистка credentials уменьшает хранение секретных данных; с кешируемыми UserDetails нужна осторожность, так как связанные credentials также могут очиститься.",
+          "rule": "ProviderManager вызывает контракт CredentialsContainer у успешного результата при включённой очистке; сведения о правах концептуально отличаются от credentials.",
+          "reasoning": "ProviderManager вызывает контракт CredentialsContainer у успешного результата при включённой очистке; сведения о правах концептуально отличаются от credentials.",
           "options": [
-            "Верно: Очистка credentials уменьшает хранение секретных данных; с кешируемыми UserDetails нужна осторожность, так как связанные credentials также могут очиститься.",
-            "Неверно: Вместо этого очищаются authorities. Очистка credentials уменьшает хранение секретных данных; с кешируемыми UserDetails нужна осторожность, так как связанные credentials также могут очиститься.",
-            "Неверно: Пользователь удаляется из БД. Очистка credentials уменьшает хранение секретных данных; с кешируемыми UserDetails нужна осторожность, так как связанные credentials также могут очиститься.",
-            "Неверно: Токен обязан навсегда содержать открытый пароль. Очистка credentials уменьшает хранение секретных данных; с кешируемыми UserDetails нужна осторожность, так как связанные credentials также могут очиститься."
+            "Верно: Стандартный успешный путь вызывает контракт очистки credentials.",
+            "Неверно: Granted authorities не являются credentials.",
+            "Неверно: Очистка credentials предназначена для устранения ненужного хранения.",
+            "Верно: Удаление ненужных секретов уменьшает риск утечки."
           ],
-          "transfer": "Почему кеш не должен зависеть от общего изменяемого credential object?"
+          "transfer": "Объясните, почему очистка credentials может затронуть кэшированный mutable UserDetails."
         }
       },
       "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
@@ -14077,52 +14077,53 @@
     {
       "id": "SPR-S05-042",
       "module": "S05",
-      "topic": "Persistence identity false positive",
-      "difficulty": "L4",
+      "topic": "Persistence context and database verification",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A JPA test persists then finds an entity in the same context. What can hide incorrect database mapping?",
-        "ru": "JPA test сохраняет и ищет entity в том же context. Что может скрыть неверный database mapping?"
+        "en": "A JPA integration test persists an entity and immediately finds it in the same persistence context. Which two statements are correct?",
+        "ru": "Интеграционный JPA-тест сохраняет entity и сразу выполняет find в том же persistence context. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Find always commits",
-          "First-level cache can avoid a database reload",
-          "JPA lacks a persistence context",
-          "Find deletes the entity"
+          "find() always forces a commit",
+          "The first-level cache may satisfy the lookup without reloading the row",
+          "A flush followed by clear and a new find helps test actual database mapping",
+          "Clearing the context automatically commits the transaction"
         ],
         "ru": [
-          "Find всегда фиксирует transaction",
-          "First-level cache может избежать повторной загрузки БД",
-          "JPA не имеет persistence context",
-          "Find удаляет entity"
+          "find() всегда принудительно фиксирует транзакцию",
+          "Кэш первого уровня может выполнить поиск без повторной загрузки строки",
+          "flush, затем clear и новый find помогают проверить фактический database mapping",
+          "Очистка контекста автоматически фиксирует транзакцию"
         ]
       },
       "correct": [
-        1
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Flush then clear before reloading when verifying a database round trip.",
-          "reasoning": "Flush then clear before reloading when verifying a database round trip.",
+          "rule": "A persistence context can hide mapping or synchronization defects unless tests explicitly flush and reload; flush is not transaction commit.",
+          "reasoning": "A persistence context can hide mapping or synchronization defects unless tests explicitly flush and reload; flush is not transaction commit.",
           "options": [
-            "Incorrect: Find can join the existing transaction.",
-            "Correct: Flush then clear before reloading when verifying a database round trip.",
-            "Incorrect: JPA maintains a context.",
-            "Incorrect: Find reads, not deletes."
+            "Incorrect: Lookup does not imply commit.",
+            "Correct: The persistence context tracks managed entities by identity.",
+            "Correct: Flush sends pending changes; clear removes managed instances before a new lookup.",
+            "Incorrect: clear() detaches managed entities; it is not commit."
           ],
-          "transfer": "What additional evidence does a separate transaction provide?"
+          "transfer": "Add a database constraint failure and compare assertions before and after flush."
         },
         "ru": {
-          "rule": "Выполните flush и clear перед загрузкой при проверке database round trip.",
-          "reasoning": "Выполните flush и clear перед загрузкой при проверке database round trip.",
+          "rule": "Persistence context может скрыть дефекты mapping или синхронизации без явного flush и повторной загрузки; flush не является commit.",
+          "reasoning": "Persistence context может скрыть дефекты mapping или синхронизации без явного flush и повторной загрузки; flush не является commit.",
           "options": [
-            "Неверно: Find может участвовать в текущей transaction.",
-            "Верно: Выполните flush и clear перед загрузкой при проверке database round trip.",
-            "Неверно: JPA поддерживает context.",
-            "Неверно: Find читает, а не удаляет."
+            "Неверно: Поиск не означает commit.",
+            "Верно: Persistence context отслеживает managed entities по идентичности.",
+            "Верно: Flush отправляет ожидающие изменения; clear удаляет managed instances перед новым поиском.",
+            "Неверно: clear() отсоединяет managed entities; это не commit."
           ],
-          "transfer": "Какие дополнительные доказательства даёт отдельная transaction?"
+          "transfer": "Добавьте нарушение ограничения БД и сравните assertions до и после flush."
         }
       },
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
@@ -16497,52 +16498,53 @@
     {
       "id": "SPR-S06-041",
       "module": "S06",
-      "topic": "Profile group expansion",
+      "topic": "Boot profile groups",
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A Boot 2.5 profile group production contains proddb and prodmq. What happens when production is activated?",
-        "ru": "Profile group production в Boot 2.5 содержит proddb и prodmq. Что происходит при активации production?"
+        "en": "In Spring Boot 2.5 a profile group production contains proddb and prodmq. The group is declared in a non-profile-specific document and production is activated. Which two statements are correct?",
+        "ru": "В Spring Boot 2.5 группа профилей production содержит proddb и prodmq. Группа объявлена в документе без привязки к профилю; production активирован. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Its two member profiles are activated too",
-          "Only default is activated",
-          "Neither member activates",
-          "Every declared profile activates"
+          "proddb and prodmq are activated",
+          "Every unrelated declared profile is activated",
+          "production remains an active profile",
+          "Profile groups replace the Environment with a new process"
         ],
         "ru": [
-          "Два member profiles также активируются",
-          "Активируется только default",
-          "Ни один member не активируется",
-          "Активируются все объявленные profiles"
+          "proddb и prodmq активируются",
+          "Активируются все несвязанные объявленные профили",
+          "production остаётся активным профилем",
+          "Группы профилей заменяют Environment новым процессом"
         ]
       },
       "correct": [
-        0
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Profile groups expand a logical profile into a configured collection of active profiles.",
-          "reasoning": "Profile groups expand a logical profile into a configured collection of active profiles.",
+          "rule": "Profile groups let a logical profile activate related member profiles without enabling unrelated profiles.",
+          "reasoning": "Profile groups let a logical profile activate related member profiles without enabling unrelated profiles.",
           "options": [
-            "Correct: Profile groups expand a logical profile into a configured collection of active profiles.",
-            "Incorrect: Explicit active profiles are not replaced by default.",
-            "Incorrect: Members are the purpose of a group.",
-            "Incorrect: Only configured group members are included."
+            "Correct: Activating a group activates its members.",
+            "Incorrect: Unrelated profiles are not implied by this group.",
+            "Correct: The group name itself is active.",
+            "Incorrect: Profile expansion is configuration, not process replacement."
           ],
-          "transfer": "Define a local group for database and messaging."
+          "transfer": "Compare @Profile(\"production\") and @Profile(\"proddb\") when production is active."
         },
         "ru": {
-          "rule": "Profile groups расширяют logical profile до настроенного набора active profiles.",
-          "reasoning": "Profile groups расширяют logical profile до настроенного набора active profiles.",
+          "rule": "Группы профилей позволяют логическому профилю активировать связанные профили без включения несвязанных профилей.",
+          "reasoning": "Группы профилей позволяют логическому профилю активировать связанные профили без включения несвязанных профилей.",
           "options": [
-            "Верно: Profile groups расширяют logical profile до настроенного набора active profiles.",
-            "Неверно: Явные active profiles не заменяются default.",
-            "Неверно: Members — назначение group.",
-            "Неверно: Включаются только настроенные members."
+            "Верно: Активация группы активирует её участников.",
+            "Неверно: Несвязанные профили не подразумеваются этой группой.",
+            "Верно: Имя группы тоже активно.",
+            "Неверно: Расширение профилей — конфигурация, а не замена процесса."
           ],
-          "transfer": "Определите local group для database и messaging."
+          "transfer": "Сравните @Profile(\"production\") и @Profile(\"proddb\") при активном production."
         }
       },
       "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
@@ -22547,52 +22549,53 @@
     {
       "id": "SPR-S03-040",
       "module": "S03",
-      "topic": "ResponseEntity headers",
+      "topic": "ResponseEntity accepted response",
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A REST handler must return HTTP 202, a Location header, and no body. Which return value represents all three?",
-        "ru": "REST handler должен вернуть HTTP 202, Location header и без body. Какой return value представляет всё?"
+        "en": "A REST handler returns ResponseEntity.accepted().location(uri).build(). Which two properties does the resulting ResponseEntity specify?",
+        "ru": "REST handler возвращает ResponseEntity.accepted().location(uri).build(). Какие два свойства задаёт результирующий ResponseEntity?"
       },
       "options": {
         "en": [
-          "A String view name only",
-          "A void JPA repository result",
-          "@RequestBody annotation",
-          "ResponseEntity.accepted().location(uri).build()"
+          "HTTP 201 Created",
+          "HTTP 202 Accepted",
+          "Location header equal to uri",
+          "A mandatory JSON representation of uri in the body"
         ],
         "ru": [
-          "Только String view name",
-          "Void JPA repository result",
-          "Аннотация @RequestBody",
-          "ResponseEntity.accepted().location(uri).build()"
+          "HTTP 201 Created",
+          "HTTP 202 Accepted",
+          "Заголовок Location со значением uri",
+          "Обязательное JSON-представление uri в теле"
         ]
       },
       "correct": [
-        3
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "ResponseEntity controls HTTP status, headers and optional body explicitly.",
-          "reasoning": "ResponseEntity controls HTTP status, headers and optional body explicitly.",
+          "rule": "ResponseEntity builders express status, headers and optional body independently.",
+          "reasoning": "ResponseEntity builders express status, headers and optional body independently.",
           "options": [
-            "Incorrect: A view name alone does not encode these headers.",
-            "Incorrect: Repository result is not an HTTP response contract.",
-            "Incorrect: RequestBody handles input.",
-            "Correct: ResponseEntity controls HTTP status, headers and optional body explicitly."
+            "Incorrect: accepted() specifies 202, not 201.",
+            "Correct: The factory selects Accepted.",
+            "Correct: location() sets the Location header.",
+            "Incorrect: build() supplies no body."
           ],
-          "transfer": "Return 201 instead for a completed creation."
+          "transfer": "Compare accepted().location(uri).build() with created(uri).build()."
         },
         "ru": {
-          "rule": "ResponseEntity явно управляет HTTP status, headers и optional body.",
-          "reasoning": "ResponseEntity явно управляет HTTP status, headers и optional body.",
+          "rule": "Builders ResponseEntity независимо задают статус, заголовки и необязательное тело.",
+          "reasoning": "Builders ResponseEntity независимо задают статус, заголовки и необязательное тело.",
           "options": [
-            "Неверно: View name сам не кодирует эти headers.",
-            "Неверно: Repository result не HTTP response contract.",
-            "Неверно: RequestBody обрабатывает input.",
-            "Верно: ResponseEntity явно управляет HTTP status, headers и optional body."
+            "Неверно: accepted() задаёт 202, а не 201.",
+            "Верно: Фабрика выбирает Accepted.",
+            "Верно: location() задаёт заголовок Location.",
+            "Неверно: build() не задаёт тело."
           ],
-          "transfer": "Верните 201 вместо этого для завершённого создания."
+          "transfer": "Сравните accepted().location(uri).build() с created(uri).build()."
         }
       },
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
@@ -26894,51 +26897,52 @@
       "id": "SPR-S01-040",
       "module": "S01",
       "topic": "ApplicationContext capabilities",
-      "difficulty": "L2",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Which container abstraction extends BeanFactory with event publication and message resolution?",
-        "ru": "Какая container abstraction расширяет BeanFactory публикацией events и разрешением messages?"
+        "en": "Which two capabilities are provided by ApplicationContext beyond the basic BeanFactory contract?",
+        "ru": "Какие две возможности ApplicationContext добавляет к базовому контракту BeanFactory?"
       },
       "options": {
         "en": [
-          "BeanDefinition",
-          "BeanWrapper",
-          "BeanPostProcessor",
-          "ApplicationContext"
+          "Application event publication",
+          "Automatic synchronization of every singleton method",
+          "Message resolution via MessageSource",
+          "Automatic database transaction for every bean method"
         ],
         "ru": [
-          "BeanDefinition",
-          "BeanWrapper",
-          "BeanPostProcessor",
-          "ApplicationContext"
+          "Публикация событий приложения",
+          "Автоматическая синхронизация каждого метода singleton",
+          "Разрешение сообщений через MessageSource",
+          "Автоматическая транзакция БД для каждого метода bean"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "ApplicationContext combines bean management with additional application services.",
-          "reasoning": "ApplicationContext combines bean management with additional application services.",
+          "rule": "ApplicationContext extends BeanFactory-related facilities with application events and message resolution; it does not impose concurrency or transaction semantics.",
+          "reasoning": "ApplicationContext extends BeanFactory-related facilities with application events and message resolution; it does not impose concurrency or transaction semantics.",
           "options": [
-            "Incorrect: Definition is metadata.",
-            "Incorrect: Wrapper exposes bean properties.",
-            "Incorrect: Postprocessor is a lifecycle extension.",
-            "Correct: ApplicationContext combines bean management with additional application services."
+            "Correct: ApplicationEventPublisher is part of the context contract.",
+            "Incorrect: Bean scope does not serialize method calls.",
+            "Correct: The context extends MessageSource.",
+            "Incorrect: Transactions require appropriate infrastructure and advice."
           ],
-          "transfer": "Compare a minimal BeanFactory."
+          "transfer": "Compare a plain DefaultListableBeanFactory with a refreshed ApplicationContext."
         },
         "ru": {
-          "rule": "ApplicationContext объединяет bean management с дополнительными application services.",
-          "reasoning": "ApplicationContext объединяет bean management с дополнительными application services.",
+          "rule": "ApplicationContext дополняет возможности BeanFactory событиями приложения и разрешением сообщений; он не навязывает семантику конкурентности или транзакций.",
+          "reasoning": "ApplicationContext дополняет возможности BeanFactory событиями приложения и разрешением сообщений; он не навязывает семантику конкурентности или транзакций.",
           "options": [
-            "Неверно: Definition — metadata.",
-            "Неверно: Wrapper предоставляет bean properties.",
-            "Неверно: Postprocessor — lifecycle extension.",
-            "Верно: ApplicationContext объединяет bean management с дополнительными application services."
+            "Верно: ApplicationEventPublisher входит в контракт контекста.",
+            "Неверно: Область видимости bean не сериализует вызовы методов.",
+            "Верно: Контекст расширяет MessageSource.",
+            "Неверно: Транзакции требуют соответствующей инфраструктуры и advice."
           ],
-          "transfer": "Сравните минимальную BeanFactory."
+          "transfer": "Сравните обычный DefaultListableBeanFactory с обновлённым ApplicationContext."
         }
       },
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
@@ -27003,52 +27007,53 @@
     {
       "id": "SPR-S01-042",
       "module": "S01",
-      "topic": "Refresh timing",
+      "topic": "Annotation configuration lifecycle",
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An empty AnnotationConfigApplicationContext registers Config.class via register(). When is normal bean initialization triggered?",
-        "ru": "Пустой AnnotationConfigApplicationContext регистрирует Config.class через register(). Когда запускается обычная bean initialization?"
+        "en": "An empty AnnotationConfigApplicationContext registers a configuration class declaring a non-lazy singleton. Which two statements are correct for the normal registration and refresh sequence?",
+        "ru": "Пустой AnnotationConfigApplicationContext регистрирует класс конфигурации с non-lazy singleton. Какие два утверждения верны для обычной последовательности регистрации и refresh?"
       },
       "options": {
         "en": [
-          "On register alone in every case",
-          "On refresh()",
-          "On closing the context",
-          "On first SQL query only"
+          "register() alone completes singleton initialization",
+          "refresh() performs normal initialization of non-lazy singleton beans",
+          "A successful refresh requires closing the context first",
+          "register() registers annotated bean definitions before refresh"
         ],
         "ru": [
-          "Всегда только при register",
-          "При refresh()",
-          "При закрытии context",
-          "Только при первом SQL query"
+          "register() сам завершает инициализацию singleton",
+          "refresh() выполняет обычную инициализацию non-lazy singleton beans",
+          "Для успешного refresh() сначала нужно закрыть контекст",
+          "register() регистрирует аннотированные определения bean до refresh"
         ]
       },
       "correct": [
-        1
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "The explicit registration flow requires refresh to initialize the context and its regular eager singletons.",
-          "reasoning": "The explicit registration flow requires refresh to initialize the context and its regular eager singletons.",
+          "rule": "An explicitly constructed empty annotation context needs registration followed by refresh; normal eager singleton creation occurs during refresh.",
+          "reasoning": "An explicitly constructed empty annotation context needs registration followed by refresh; normal eager singleton creation occurs during refresh.",
           "options": [
-            "Incorrect: Register supplies configuration definitions.",
-            "Correct: The explicit registration flow requires refresh to initialize the context and its regular eager singletons.",
-            "Incorrect: Close shuts down the context.",
-            "Incorrect: SQL is unrelated to bootstrap."
+            "Incorrect: Registration does not perform the full refresh lifecycle.",
+            "Correct: Refresh includes pre-instantiation of remaining non-lazy singletons.",
+            "Incorrect: Closing is not a prerequisite for initial refresh.",
+            "Correct: Registration contributes bean definitions."
           ],
-          "transfer": "Compare the constructor taking configuration classes."
+          "transfer": "Contrast this sequence with the constructor that accepts configuration classes."
         },
         "ru": {
-          "rule": "Явная registration требует refresh для инициализации context и обычных eager singletons.",
-          "reasoning": "Явная registration требует refresh для инициализации context и обычных eager singletons.",
+          "rule": "Для явно созданного пустого annotation context нужны регистрация и refresh; обычное eager-создание singleton происходит при refresh.",
+          "reasoning": "Для явно созданного пустого annotation context нужны регистрация и refresh; обычное eager-создание singleton происходит при refresh.",
           "options": [
-            "Неверно: Register передаёт configuration definitions.",
-            "Верно: Явная registration требует refresh для инициализации context и обычных eager singletons.",
-            "Неверно: Close завершает context.",
-            "Неверно: SQL не связан с bootstrap."
+            "Неверно: Регистрация не выполняет полный жизненный цикл refresh.",
+            "Верно: Refresh включает создание оставшихся non-lazy singleton.",
+            "Неверно: Закрытие не является условием первоначального refresh.",
+            "Верно: Регистрация добавляет определения bean."
           ],
-          "transfer": "Сравните конструктор, принимающий configuration classes."
+          "transfer": "Сравните эту последовательность с конструктором, принимающим классы конфигурации."
         }
       },
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
