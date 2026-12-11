@@ -18,9 +18,13 @@ jobs:
           java-version: '25'
       - name: Verify J10 executable cases
         run: python3 tools/qualify_j10.py
+      - name: Verify exact J10 textual transfer variants (001–070)
+        run: python3 tools/qualify_j10_exact_transfer.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: j10-qualification-report
-          path: j10-qualification-report.json
+          path: |
+            j10-qualification-report.json
+            j10-exact-transfer-report.json
           if-no-files-found: warn
