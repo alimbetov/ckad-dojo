@@ -89,6 +89,22 @@ class MissionTests(unittest.TestCase):
         self.items[0]=q(1,prompt="Revised")
         self.assertEqual(self.goal("NEW")["stale"],1)
         self.assertEqual(self.goal("NEW")["target"],3)
+    def test_published_transfer_is_optional_and_bound(self):
+        from knowledge import configuration
+        source=self.items[0]
+        self.answer(source)
+        variant=dict(q(),id="TRANSFER-MISSION-TEST",prompt="Variant")
+        pair=dict(id=variant["id"],source=source,variant=variant,concept="test",title="Test",case_id="test")
+        self.m.pairs={pair["id"]:pair}
+        r=self.missions.report()
+        self.assertEqual(self.goal("TRANSFER",r)["target"],1)
+        self.assertTrue(self.goal("TRANSFER",r)["optional"])
+        for item in self.items[1:]:self.answer(item)
+        self.assertTrue(self.missions.report()["day"]["completed"])
+        self.now+=1;aid=self.store.start_generated(30,[variant],configuration(pair))
+        self.store.save(aid,0,["A"],confidence="SURE");self.now+=1;self.store.finish(aid)
+        self.assertEqual(self.goal("TRANSFER")["achieved"],1)
+        self.assertEqual(self.goal("TRANSFER")["confirmed"],1)
     def test_calendar_pinned_and_weekly_no_duplicate(self):
         r=self.missions.report();self.answer(self.items[0])
         m=Motivation(self.store,self.items,timezone_name="UTC")

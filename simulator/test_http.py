@@ -63,6 +63,28 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
         self.assertIn(FIELD,q)
         return display_choices(q,keys)
+    def test_motivation_rest_http_security_and_persistence(self):
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        from motivation_missions import local_date,midnight
+        zone=ZoneInfo("Asia/Almaty")
+        self.assertEqual(self.request("GET","/motivation")[0],404)
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        token=self.token()
+        day=local_date(self.now,zone);future=(day+timedelta(days=1)).isoformat()
+        status,_,body=self.request("GET","/motivation")
+        self.assertEqual(status,200);self.assertIn("Training Streak",body)
+        self.assertIn("Activity Heatmap",body)
+        self.assertEqual(self.request("POST","/motivation/rest",{"csrf":"invalid","day":future,"action":"plan"})[0],403)
+        self.assertEqual(self.request("POST","/motivation/rest",{"csrf":token,"day":day.isoformat(),"action":"plan"})[0],400)
+        self.assertEqual(self.request("POST","/motivation/rest",{"csrf":token,"day":future,"action":"plan"},host="bad.invalid")[0],403)
+        self.assertEqual(self.request("POST","/motivation/rest",{"csrf":token,"day":future,"action":"plan"})[0],303)
+        self.assertIn(future+" · Cancel",self.request("GET","/motivation")[2])
+        self.stop_server();self.start_server();token=self.token()
+        self.assertIn(future+" · Cancel",self.request("GET","/motivation")[2])
+        self.now=midnight(day+timedelta(days=1),zone)+60
+        self.assertIn("Planned rest / Запланированный отдых",self.request("GET","/motivation")[2])
+        self.assertEqual(self.request("POST","/motivation/rest",{"csrf":token,"day":future,"action":"cancel"})[0],400)
     def test_motivation_opt_in_and_finalized_progress(self):
         self.assertEqual(self.request("GET","/motivation")[0],404)
         self.stop_server();self.motivation_enabled=True;self.start_server()

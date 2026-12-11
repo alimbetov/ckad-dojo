@@ -8,3 +8,6 @@ Base: 1c0e941c9c149a8b4c6edf01d5d43ccfb0641f7d. R1 historical simulator run 4877
 - R2 remediation: rest-aware daily snapshot and initial weekly target; no mandatory rest training. Invalid duplicate selections excluded. Mission budget, prospective timezone migration, stale-target replanning and independent transfer/reading remain open. Existing weekly goal targets are frozen; rest booked after weekly target creation does not rewrite it.
 ## Qualification
 Eight R3 test methods cover real Store, qualification, repeated IDs, blank sessions, planned rest, restart, current open day, missed day, due mission, future-only rest, calendar boundaries, historical revision, timezone/DST and leap-day conversion. No tests claimed executed in this commit. Browser dedicated motivation flow, Docker, crash-process and independent review remain required. Existing opt-in CERT_DOJO_MOTIVATION=1. /motivation displays rest settings and calendar. No Spring activity support. Activity replay scans history; performance benchmark pending. R4 not started.
+
+## Successor test additions
+Added real HTTP rest planning, invalid CSRF/Host and historical-date rejection, persistence across restart, and optional published-transfer mission coverage. Qualified-day total now excludes planned rest consistently with streak and consistency denominators. All new tests require exact-SHA execution.\n

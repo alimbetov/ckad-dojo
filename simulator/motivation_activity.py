@@ -80,7 +80,7 @@ def summarize(rows,today):
         key=(today-timedelta(days=offset)).isoformat()
         cells.append(by_day.get(key,dict(day=key,state="BEFORE_ACTIVATION",planned_rest=False,qualified=False,items=0,pairs=0,sessions=0)))
     return dict(current_streak=streak,longest_streak=longest,week=consistency(7),month=consistency(30),
-                cells=cells,qualified_days=sum(r["qualified"] for r in rows),today=by_day.get(today.isoformat()))
+                cells=cells,qualified_days=sum(r["qualified"] and not r["planned_rest"] for r in rows),today=by_day.get(today.isoformat()))
 
 class Activity:
     def __init__(self,missions):
