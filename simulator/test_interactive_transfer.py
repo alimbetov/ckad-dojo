@@ -15,8 +15,8 @@ class InteractiveTransferTests(unittest.TestCase):
         cls.pairs=load_interactive_pairs(cls.items)
     def test_inventory_and_no_answer_leak(self):
         self.assertEqual(len(load_pairs(self.items)),9)
-        self.assertEqual(len(self.pairs),379)
-        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),371)
+        self.assertEqual(len(self.pairs),519)
+        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),510)
         pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J10"]
         self.assertEqual(len(pilot),70)
         self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J10-%03d"%n for n in range(1,71)})
@@ -90,6 +90,26 @@ class InteractiveTransferTests(unittest.TestCase):
                 aid=store.start_generated(TRANSFER_FORM,[q],configuration(p))
                 html=question(store.get(aid),0,"token",1000,load_translations([q]))
                 self.assertIn("Что произойдёт",html)
+                self.assertNotIn(q["ru"],html)
+                store.save(aid,0,q["correct"],confidence="SURE")
+                store.finish(aid)
+                self.assertEqual(score(store.get(aid))["correct"],1)
+                self.assertIsNone(score(store.get(aid))["threshold"])
+            finally:store.close()
+    def test_j07_j08_inventory_and_outcomes(self):
+        for module in ("J07","J08"):
+            pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]==module]
+            self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-"+module+"-%03d"%n for n in range(1,71)})
+        for identity,expected in [("J07-002","Compilation fails"),("J07-003","Normal completion; no output"),("J07-028",'Uncaught main exception: IllegalArgumentException; stdout: "CF"'),("J08-013","Uncaught main exception: DateTimeParseException; no stdout"),("J08-001",'Output: "2028-02-29"')]:
+            q=self.pairs["TRANSFER-EXACT-"+identity]["variant"]
+            self.assertEqual(q["options"][q["correct"][0]],expected)
+        p=self.pairs["TRANSFER-EXACT-J07-028"];q=p["variant"]
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"db",lambda:1000)
+            try:
+                aid=store.start_generated(TRANSFER_FORM,[q],configuration(p))
+                html=question(store.get(aid),0,"token",1000,load_translations([q]))
+                self.assertIn("отключёнными assertions",html)
                 self.assertNotIn(q["ru"],html)
                 store.save(aid,0,q["correct"],confidence="SURE")
                 store.finish(aid)
