@@ -37,6 +37,8 @@ jobs:
           python3 tracks/ocp-java25/expert/qualification/j01/r719_transfer_checks.py | tee -a j01-transfer-report.txt
           grep -Fx 'R7.19 total: 20' j01-transfer-report.txt
           python3 -c 'import re; from pathlib import Path; ids=re.findall(r"^J01-(\d{3}) PASS$",Path("j01-transfer-report.txt").read_text(),re.M); assert len(ids)==80 and set(ids)=={f"{i:03}" for i in range(1,81)}, ids; print("J01 unique sample IDs: 80/80")'
+      - name: Verify exact J01 transfer exercises (001–080)
+        run: python3 tools/qualify_j01_exact_transfer.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,4 +46,5 @@ jobs:
           path: |
             j01-qualification-report.json
             j01-transfer-report.txt
+            j01-exact-transfer-report.json
           if-no-files-found: warn
