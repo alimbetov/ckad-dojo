@@ -106,13 +106,30 @@ class SpringWorkspace:
 
 class PersonalSpring(SpringWorkspace):
     """Single local learner; uses a separate SQLite DB and independent CSRF."""
-    def __init__(self,path):
+    def __init__(self,path,clock=time.time):
         self.seed=spring_seed()
         self.library=SpringLibrary()
         path=Path(path)
         path.parent.mkdir(parents=True,exist_ok=True)
         self.session=Session("","","spring-professional",secrets.token_urlsafe(32),0,SpringPractice(path))
-    def close(self):self.session.store.close()
+        self.timed_path=path.with_name(path.stem+"-timed.sqlite3")
+        self.timed_clock=clock
+        self._timed=None
+    def timed(self):
+        if self._timed is None:
+            from spring_timed_exam import SpringTimedExam
+            self._timed=SpringTimedExam(self.timed_path,self.timed_clock)
+        return self._timed
+    def spring_page(self,page,session,path="/"):
+        if path=="/spring":
+            def with_link(title,body):
+                return page(title,'<section><h2>Timed Spring Exam</h2><p>60 questions · 130 minutes · English · Draft practice</p><a class="btn" href="/spring/exam">Open timed exam</a></section>'+body)
+            return super().spring_page(with_link,session,path)
+        return super().spring_page(page,session,path)
+    def close(self):
+        try:
+            if self._timed is not None:self._timed.close()
+        finally:self.session.store.close()
 
 class Academy(SpringWorkspace):
     def __init__(self,root):

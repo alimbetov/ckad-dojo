@@ -1,6 +1,6 @@
 """Local Spring timed draft session adapter over the shared Java session store.
 
-No HTTP route, user authentication or readiness admission in this increment.
+Local HTTP integration is separate; no user authentication or readiness admission.
 Use a dedicated SQLite path. The trusted local operator can read the database.
 """
 from collections import Counter, defaultdict
@@ -86,6 +86,12 @@ class SpringTimedExam:
             "selected": list(a["answers"].get(str(i), [])), "flagged": i in a["flags"],
             "review": review_summary(a),
         }
+
+    def history(self):
+        return [{"id": a["id"], "finished": a["finished"] is not None,
+                 "started": a["started"]}
+                for a in self._store.history() if a["form"] == SPRING_FORM
+                and a["generation"].get("policy") == POLICY]
 
     @staticmethod
     def _revision(expected_revision):

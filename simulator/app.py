@@ -18,6 +18,7 @@ from knowledge import load_interactive_pairs,reference_graph,pair_report,configu
 from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
 from academy import Academy, PersonalSpring, expert_html
+from spring_exam_web import exam_get, exam_post
 from navigation import NAV_CSS, navigation_html, catalog_html
 from answer_review import REVIEW_CSS, answer_option_html, review_legend
 from usability import UX_CSS, review_tools, review_script, question_state, result_metrics, spring_selection
@@ -615,7 +616,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     def get_spring():
         nonlocal personal_spring
         if personal_spring is None:
-            personal_spring=PersonalSpring(spring_db)
+            personal_spring=PersonalSpring(spring_db,store.clock)
         return personal_spring
     class Handler(BaseHTTPRequestHandler):
         def send_html(self,body,status=200):
@@ -657,8 +658,11 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if spring_db is not None and (path=="/spring" or path.startswith("/spring/")):
                 try:
                     workspace=get_spring()
+                    if path=="/spring/exam" or path.startswith("/spring/exam/"):
+                        return self.send_html(exam_get(workspace,page,path))
                     return self.send_html(workspace.spring_page(page,workspace.session,path))
                 except KeyError:return self.send_html(page("Not found","Spring route unavailable"),404)
+                except ValueError:return self.send_html(page("Invalid request","Invalid Spring exam request"),400)
             if session is not None and session.track!="ocp-java25":
                 try:return self.send_html(academy.spring_page(page,session,path))
                 except KeyError:return self.send_html(page("Not found","Track route unavailable"),404)
@@ -700,6 +704,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                     workspace=get_spring()
                     if not secrets.compare_digest(f.get("csrf",[""])[0],workspace.session.csrf):
                         return self.send_html(page("Forbidden","Refresh the page"),403)
+                    if self.path=="/spring/exam" or self.path.startswith("/spring/exam/"):
+                        return self.redirect(exam_post(workspace,self.path,f))
                     return self.redirect(workspace.spring_post(workspace.session,self.path,f))
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
