@@ -16,6 +16,7 @@ class InteractiveTransferTests(unittest.TestCase):
     def test_inventory_and_no_answer_leak(self):
         self.assertEqual(len(load_pairs(self.items)),9)
         self.assertEqual(len(self.pairs),169)
+        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),167)
         pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J10"]
         self.assertEqual(len(pilot),70)
         self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J10-%03d"%n for n in range(1,71)})
