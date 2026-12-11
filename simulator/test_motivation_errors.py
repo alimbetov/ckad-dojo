@@ -75,5 +75,18 @@ class ErrorTests(unittest.TestCase):
         self.assertEqual(len(j01),80);self.assertEqual(set(J01),{x["id"] for x in j01})
         self.assertTrue(all(skill("J01",x["topic"],x)["status"]=="AUTHOR_FAMILY" for x in j01))
         self.assertEqual(skill("J01",j01[0]["topic"],{**j01[0],"prompt":"changed"})["status"],"UNMAPPED")
+        self.assertEqual(skill("J01",j01[0]["topic"],{**j01[0],"options":{**j01[0]["options"],"A":"changed"}})["status"],"UNMAPPED")
+        new_key=next(k for k in j01[0]["options"] if k not in j01[0]["correct"])
+        self.assertEqual(skill("J01",j01[0]["topic"],{**j01[0],"correct":[new_key]})["status"],"UNMAPPED")
+    def test_author_family_inventory(self):
+        from collections import Counter
+        from motivation_galaxy import project
+        from mastery_zones import java_evidence
+        items,_=load_bank()
+        counts=Counter(skill(q["module"],q["topic"],q)["status"] for q in items)
+        self.assertEqual(counts,{"AUTHOR_FAMILY":1000})
+        r=project(java_evidence(items,[],self.now,{}),items,{},[],self.now)
+        self.assertEqual(r["unmapped"],0)
+        self.assertEqual(sum(s["total"] for m in r["modules"].values() for s in m["skills"]),1000)
 
 if __name__=="__main__":unittest.main()

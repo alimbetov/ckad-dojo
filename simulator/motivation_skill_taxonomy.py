@@ -6,7 +6,7 @@ Specific skills not in the explicit family registry remain separate authored lea
 from hashlib import sha256
 import json
 from pathlib import Path
-VERSION="MOT-SKILL-v2"
+VERSION="MOT-SKILL-v3"
 J01=json.loads(Path(__file__).with_name("motivation_j01_skills.json").read_text(encoding="utf-8"))
 # Broad curriculum families, not assertions that all listed topics are synonymous.
 FAMILIES={
@@ -237,6 +237,89 @@ FAMILIES.update({
   }
 })
 
+# Explicit remaining labels from source inventory. Combined topics are broad.
+ADDITIONAL={
+  "J03": {
+    "MEMBER_CONTRACTS": [
+      "Classes, Fields, Methods"
+    ],
+    "REFERENCE_ALIASING": [
+      "Final reference and record aliasing"
+    ]
+  },
+  "J04": {
+    "ARRAY_COVARIANCE": [
+      "Array covariance and caught store failure"
+    ],
+    "PATTERN_GUARDS": [
+      "Record pattern guard and fallback"
+    ],
+    "COMBINED": [
+      "Expert Combined Traps"
+    ]
+  },
+  "J05": {
+    "ARRAYS": [
+      "Arrays, Covariance, Reified Types"
+    ],
+    "TYPE_INFERENCE": [
+      "Type inference and target type"
+    ],
+    "COLLECTIONS": [
+      "List, Set, Map, Queue, Deque"
+    ],
+    "ORDERING": [
+      "Comparable, Comparator, Sequenced Collections"
+    ]
+  },
+  "J06": {
+    "FUNCTIONAL_INTERFACES": [
+      "Lambdas and Functional Interfaces"
+    ],
+    "PIPELINES": [
+      "Stream Pipelines, Laziness, Short-Circuiting"
+    ],
+    "OPTIONAL_PRIMITIVES": [
+      "Optional, Primitive Streams"
+    ]
+  },
+  "J09": {
+    "CONCURRENT_COLLECTIONS": [
+      "Concurrent collections"
+    ],
+    "SCOPED_VALUE": [
+      "ScopedValue dynamic extent and ordinary thread isolation"
+    ],
+    "COMBINED": [
+      "Expert concurrency traps"
+    ]
+  },
+  "J11": {
+    "PROTECTED_ACCESS": [
+      "Protected access through subclass receiver across modules",
+      "Protected receiver restriction despite exported package"
+    ]
+  },
+  "J12": {
+    "JAVA_EVOLUTION": [
+      "Java 21–25 evolution"
+    ],
+    "LAMBDA_REDUCTION": [
+      "Unnamed lambda parameter, target typing and stream reduction"
+    ],
+    "GATHERERS": [
+      "Gatherer windowFixed, flattening and partial final window"
+    ],
+    "SCOPED_VALUE": [
+      "ScopedValue nested binding and restoration"
+    ]
+  }
+}
+for module,families in ADDITIONAL.items():
+    for code,labels in families.items():
+        if code in FAMILIES[module]:raise ValueError("Duplicate family code")
+        FAMILIES[module][code]=labels
+
 def index():
     result={}
     for module,families in FAMILIES.items():
@@ -250,7 +333,7 @@ ALIASES=index()
 def skill(module,topic,q=None):
     if module=="J01" and q is not None:
         entry=J01.get(q["id"])
-        if entry and entry["prompt"]==q["prompt"]:
+        if entry and entry["prompt"]==q["prompt"] and entry["options"]==q["options"] and entry["correct"]==sorted(q["correct"]):
             code=entry["family"]
             return dict(id=module+":"+code,label=code.replace("_"," ").title(),status="AUTHOR_FAMILY")
         return dict(id=module+":UNMAPPED",label="Unmapped / Требует классификации",status="UNMAPPED")
