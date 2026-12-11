@@ -115,3 +115,7 @@ Normal local launch (`python simulator/app.py`) now shows top-level navigation f
 ## UI answer review colors
 
 After final submission or Java timeout only, correct options are green and incorrect options red. Explicit bilingual text distinguishes selected correct, missed correct, selected wrong and unselected wrong. Color is a presentation layer over stored canonical answer keys, including shuffled Java options, multi-select and historical snapshots; no scoring or schema change. Active exams and pre-submit review never render these status attributes or answer labels. Spring uses the same presentation on completed attempts. No new dependencies.
+
+## UI comfort pass
+
+The Java home page now starts with active attempts and short adaptive sessions, followed by direct section links. Exam mode forms are arranged in a responsive grid. Completed Java and Spring sessions have counts and filters for errors, unanswered and correct responses, plus expand/collapse for the visible questions. Filters run locally in the browser without altering results; all answers remain available without JavaScript. Java result screens also expose the existing code font size control. Spring starts with 10/20/50/all questions and optional module selection, preferring unseen IDs; one existing active session is resumed as before. Spring still saves answers only on final submission, clearly stated in the UI. No database migration or scoring changes.

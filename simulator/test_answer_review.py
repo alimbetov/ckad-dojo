@@ -10,11 +10,28 @@ from learning import revision
 from answer_permutation import display_options,display_choices,canonical_choices
 from app import question,results
 from answer_review import answer_option_html
+from usability import question_state, result_metrics, review_tools, spring_selection
 
 class ReverseShuffle:
     def shuffle(self,keys):keys.reverse()
 
 class AnswerReviewTests(unittest.TestCase):
+    def test_result_filters_and_spring_selection(self):
+        states=[question_state(True,True),question_state(False,True),question_state(False,False)]
+        self.assertEqual(states,["correct","wrong","blank"])
+        self.assertIn('Errors / Ошибки (1)',review_tools(states))
+        self.assertIn('Unanswered / Пропущено (1)',review_tools(states))
+        self.assertIn('metric-correct',result_metrics(states))
+        from catalog import spring_seed
+        seed=spring_seed()
+        first=spring_selection(seed,[],"10","all")
+        self.assertEqual(len(first),10)
+        next_batch=spring_selection(seed,[{"finished":True,"questions":first}],"10","all")
+        self.assertFalse({q["id"] for q in first}&{q["id"] for q in next_batch})
+        self.assertTrue(all(q["module"]=="S04" for q in spring_selection(seed,[],"50","S04")))
+        self.assertEqual(len(spring_selection(seed,[],"all","all")),len(seed))
+        with self.assertRaises(ValueError):spring_selection(seed,[],"999","all")
+
     def test_four_states_and_safe_label(self):
         for correct,selected,state in ((True,True,"correct-selected"),(True,False,"correct-missed"),(False,True,"wrong-selected"),(False,False,"wrong-unselected")):
             html=answer_option_html("<A>","&lt;safe&gt;",correct,selected)

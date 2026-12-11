@@ -20,6 +20,7 @@ from datetime import datetime
 from academy import Academy, PersonalSpring, expert_html
 from navigation import NAV_CSS, navigation_html, catalog_html
 from answer_review import REVIEW_CSS, answer_option_html, review_legend
+from usability import UX_CSS, review_tools, review_script, question_state, result_metrics, spring_selection
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
@@ -93,7 +94,7 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
-CSS += NAV_CSS + REVIEW_CSS
+CSS += NAV_CSS + REVIEW_CSS + UX_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar dojo-brand"><a href="/">CERT DOJO</a><span class="muted">LOCAL PRACTICE</span></div><!--dojo-navigation-->'+body+'</main></body></html>'
@@ -129,7 +130,7 @@ def generation_html(items,history,token):
     expert=sum(q.get("level") in EXPERT_LEVELS for q in items)
     latest=latest_outcomes(items,history)
     mistakes=sum(not ok or conf in ("GUESS","UNSURE") for ok,conf,_ in latest.values())
-    body='<section><h2>Intelligent exam generation</h2><p>Study-bank practice only. Generated forms can overlap previous attempts. Random and expert forms prefer unassigned current revisions within module quotas.</p>'
+    body='<section id="exam-modes"><h2>Intelligent exam generation</h2><p>Study-bank practice only. Generated forms can overlap previous attempts. Random and expert forms prefer unassigned current revisions within module quotas.</p><div class="dojo-mode-grid">'
     for mode,label,description in (("module","Module Exam","Choose one or more modules."),("expert","Expert Exam",f"{expert} available L4–L5 questions."),("balanced","Random Balanced Exam","Proportional module quotas from the current bank."),("mistakes","Mistakes &amp; Guesses Exam",f"{mistakes} eligible current questions; latest wrong or uncertain outcome.")):
         body+=f'<form method="post" action="/generate" class="generated-form">{csrf(token)}{hidden("mode",mode)}<h3>{label}</h3><p>{description}</p>'
         if mode=="module":
@@ -139,18 +140,34 @@ def generation_html(items,history,token):
             body+='</fieldset>'
         body+='<label>Questions <select name="size"><option>10</option><option>20</option><option selected>50</option></select></label> '
         body+=f'<button>{"Start / Resume "+label}</button></form>'
-    return body+'<p class="muted">2m 24s per question (50 = 120 min). Mistakes mode may contain fewer than requested questions; no unrelated filler. No paid-exam readiness claim.</p></section>'
+    return body+'</div><p class="muted">2m 24s per question (50 = 120 min). Mistakes mode may contain fewer than requested questions; no unrelated filler. No paid-exam readiness claim.</p></section>'
 
 def home(store,token,learning=None,items=(),full_forms=(),translations=None):
     history=store.history()
-    body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/study">Daily study plan</a> <a class="btn" href="/mastery">Mastery dashboard</a> <a class="btn" href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
+    body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/study">Daily study plan</a> <a class="btn" href="/mastery">Mastery dashboard</a> <a class="btn" href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p>'
+    active_attempts=[a for a in history if a["finished"] is None]
+    body+='<section class="dojo-quick"><h2>Start or continue / Начать или продолжить</h2>'
+    if active_attempts:
+        body+='<div class="dojo-resume">'
+        for a in active_attempts[:5]:
+            state=review_summary(a)
+            body+=f'<a class="btn" href="/attempt/{h(a["id"])}">Resume / Продолжить: {h(form_label(a["form"]))} · {state["complete"]}/{len(a["questions"])}</a>'
+        body+='</div>'
+    body+='<div class="dojo-jumps"><a href="#exam-modes">Exam modes / Режимы</a><a href="#marathon">Marathon / Марафон</a><a href="#attempt-history">History / История</a></div>'
+    if learning is not None:
+        d=learning.dashboard(items)
+        body+=f'<h3>Adaptive learning</h3><p>Due: {d["due"]} · Scheduled: {d["scheduled"]} · Review cycle completed: {d["mastered"]}</p>'
+        for n in (10,20):
+            body+=f'<form method="post" action="/adaptive" style="display:inline-block;margin:5px">{csrf(token)}{hidden("size",n)}<button>Adaptive {n} questions</button></form>'
+        body+='<p><a href="/learning">Learning analytics & error journal</a></p>'
+    body+='</section><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
     for i in range(1,6):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
     if items:
         body+=f'<section><h2>Learning Mode — EN / RU / EN + RU</h2><p>Russian question translations: {sum(q["id"] in (translations or {}) for q in items)}/{len(items)}. Draft translations are for study, not official exam wording. Full bank marathon, Module Exam, Mistakes and adaptive learning support language selection; unavailable translations fall back to English. Legacy practice forms, Expert and Random Balanced remain English-only.</p></section>'
     if full_forms:
-        body+='<section><h2>Full bank marathon</h2><p>20 disjoint study forms × 50 questions = all 1,000 questions. Each form has 120 minutes. The five legacy forms overlap this bank; none are independent mock exams.</p><div class="table-scroll"><table><tr><th>Form</th><th>Current content status</th><th>Action</th></tr>'
+        body+='<section id="marathon"><h2>Full bank marathon</h2><p>20 disjoint study forms × 50 questions = all 1,000 questions. Each form has 120 minutes. The five legacy forms overlap this bank; none are independent mock exams.</p><div class="table-scroll"><table><tr><th>Form</th><th>Current content status</th><th>Action</th></tr>'
         for j,form in enumerate(full_forms,LEGACY_FORM_COUNT+1):
             attempts=[a for a in history if a["form"]==j]
             active=next((a for a in attempts if a["finished"] is None),None)
@@ -168,13 +185,7 @@ def home(store,token,learning=None,items=(),full_forms=(),translations=None):
     if items:
         body+=generation_html(items,history,token)
         body+=coverage_html(bank_coverage(items,history))
-    if learning is not None:
-        d=learning.dashboard(items)
-        body+=f'<section><h2>Adaptive learning</h2><p>Due: {d["due"]} · Scheduled: {d["scheduled"]} · Review cycle completed: {d["mastered"]}</p>'
-        for n in (10,20):
-            body+=f'<form method="post" action="/adaptive" style="display:inline-block;margin:5px">{csrf(token)}{hidden("size",n)}<button>Adaptive {n} questions</button></form>'
-        body+='<p><a href="/learning">Learning analytics & error journal</a></p></section>'
-    body+='<section><h2>Attempt history</h2>'
+    body+='<section id="attempt-history"><h2>Attempt history</h2>'
     for a in history:
         url=f'/attempt/{a["id"]}'
         name=form_label(a["form"])
@@ -185,7 +196,7 @@ def home(store,token,learning=None,items=(),full_forms=(),translations=None):
         else:label=f'{name} — {score(a)["correct"]}/{total} — practice only'
         body+=f'<p><a href="{url}">{h(label)}</a></p>'
     return learning_ui_page("Exam Dojo",body+'</section>')
-EXAM_SCRIPT="""<script>
+EXAM_SCRIPT=r"""<script>
 (()=>{const clock=document.getElementById("clock");
 if(clock){const end=performance.now()+Number(clock.dataset.seconds)*1000;
 let expired=false;function tick(){const s=Math.max(0,Math.ceil((end-performance.now())/1000));
@@ -402,10 +413,13 @@ def results(a,learning=None,token="",translations=None):
             body+=f'<p>{label}: <strong>{"Reached" if s["threshold"][k] else "Not reached"}</strong></p>'
         body+='<p class="muted">Practice score comparison only. A correct guess is not evidence of transferable knowledge; no independent readiness claim.</p>'
     if a["form"]==TRANSFER_FORM:body+='<p class="warn">Published paired practice only. No independent transfer or mastery promotion.</p><p><a href="/knowledge">Return to paired practice</a></p>'
-    body+='</section><section class="answer-review"><h2>Answer review — EN/RU</h2>'+review_legend()
+    body+='</section><section class="answer-review" data-review-root><h2>Answer review — EN/RU</h2>'+review_legend()
+    states=[question_state(x["correct"],bool(x["chosen"])) for x in s["details"]]
+    body+=result_metrics(states)+review_tools(states)
+    body+='<div class="language-toolbar"><label>Code size <select id="code-size"><option>12</option><option selected>14</option><option>16</option><option>18</option></select></label></div>'
     for i,x in enumerate(s["details"],1):
         q=x["question"];t=translation_for(q,translations) if learning_mode else None
-        body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>'
+        body+=f'<details data-review-kind="{states[i-1]}"><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>'
         body+=localized_prompt(q,t) if learning_mode else prompt_html(q["prompt"])
         if learning_mode and not t:body+=language_span("Русский перевод пока недоступен. Показан английский оригинал.","missing",True,False)
         body+='<div class="review-options">'
@@ -425,7 +439,8 @@ def results(a,learning=None,token="",translations=None):
             body+='</select></label> <button>Save category</button></form>'
         body+=expert_html(q,prompt_html)
         body+='</details>'
-    return (learning_ui_page if learning_mode else page)("Exam results",body+'</section>')
+    body+='</section>'+review_script()
+    return learning_ui_page("Exam results",body) if learning_mode else page("Exam results",body+EXAM_SCRIPT)
 def learning_page(learning,items):
     d=learning.dashboard(items)
     body=f'<h1>Learning analytics</h1><p><a href="/mastery">Mastery dashboard & confidence calibration</a></p><section><h2>Review queue</h2><p>Due now: {d["due"]} · Scheduled: {d["scheduled"]} · Completed cycles: {d["mastered"]}</p><p class="muted">1 → 3 → 7 → 14 days between successful due reviews. A wrong answer resets the cycle. Wrong, guessed and unsure answers are scheduled for review; a guessed correct answer still scores as correct. Completion is not certification readiness.</p></section><section><h2>Module accuracy — current revisions</h2><table><tr><th>Module</th><th>First attempt</th><th>All attempts</th></tr>'

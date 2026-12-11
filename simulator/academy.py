@@ -13,6 +13,7 @@ from spring_library import SpringLibrary
 from learning import Learning
 from expert_explanation import validate_expert
 from answer_review import answer_option_html, review_legend
+from usability import review_tools, review_script, question_state, result_metrics, spring_selection
 
 @dataclass
 class Session:
@@ -33,16 +34,35 @@ class SpringWorkspace:
         body='<h1>Spring Professional — Draft practice / Учебный черновик</h1><p>Not an official mock or readiness assessment.</p>'
         if path in ("/","/spring"):
             body+=f'<section><h2>Spring study banks / Учебные банки</h2><p>{len(self.seed)} practice questions · {len(self.library.cards)} study cards · {len(self.library.labs)} labs</p><p><a class="btn" href="/spring/library">Knowledge Library / Библиотека знаний</a> <a class="btn" href="/spring/library/assets/labs">Labs / Лаборатории</a></p></section>'
-            body+='<form method="post" action="/spring/start">'+csrf+'<button>Start / Resume practice</button></form>'
-            for a in store.history():body+='<p><a href="/spring/attempt/'+escape(a["id"])+'">'+escape(a["id"])+'</a> — '+("Finished" if a["finished"] else "Active")+'</p>'
+            history=store.history()
+            active=next((a for a in history if not a["finished"]),None)
+            body+='<section class="dojo-quick"><h2>Practice / Тренировка</h2>'
+            if active:
+                body+=f'<p>Active session / Текущая сессия: {len(active["questions"])} questions</p><a class="btn" href="/spring/attempt/{escape(active["id"])}">Resume / Продолжить</a>'
+            else:
+                body+='<form method="post" action="/spring/start">'+csrf+'<label>Questions / Вопросы <select name="size"><option>10</option><option>20</option><option>50</option><option value="all">All / Все</option></select></label> <label>Module / Модуль <select name="module"><option value="all">All / Все</option>'
+                names={"S01":"Core, DI, AOP","S02":"Data & Transactions","S03":"MVC & REST","S04":"Security","S05":"Testing","S06":"Boot & Actuator"}
+                for module in sorted({q["module"] for q in self.seed}):
+                    body+=f'<option value="{escape(module)}">{escape(module+" — "+names.get(module,module))}</option>'
+                body+='</select></label> <button>Start / Resume practice</button></form><p class="muted">New sessions prefer unseen questions. Small modules may contain fewer questions. / Сначала неизученные вопросы; в малых модулях заданий может быть меньше.</p>'
+            body+='<p class="warn">Answers are saved only on final submission. / Ответы сохраняются только при завершении сессии.</p></section><section><h2>History / История</h2>'
+            for a in history:
+                label=f'{store.score(a)}/{len(a["questions"])} — Finished / Завершено' if a["finished"] else f'{len(a["questions"])} — Active / Активно'
+                body+='<p><a href="/spring/attempt/'+escape(a["id"])+'">'+escape(label)+'</a></p>'
+            body+='</section>'
             return page("Spring practice",body)
         if not path.startswith("/spring/attempt/"):raise KeyError(path)
         a=store.get(path.split("/")[-1])
         if a["finished"]:
-            body+='<h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'+review_legend()
-        else:body+='<form method="post" action="'+escape(path)+'">'+csrf+'<input type="hidden" name="revision" value="'+str(a["revision"])+'">'
+            states=[question_state(a["answers"].get(str(i)) in q["correct"],str(i) in a["answers"]) for i,q in enumerate(a["questions"])]
+            body+='<section class="answer-review" data-review-root><h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'+review_legend()+result_metrics(states)+review_tools(states)
+        else:body+='<p class="warn">Answers are saved only on final submission. / Ответы сохраняются только при завершении сессии.</p><form method="post" action="'+escape(path)+'">'+csrf+'<input type="hidden" name="revision" value="'+str(a["revision"])+'">'
         for i,q in enumerate(a["questions"]):
-            body+='<section><h2>'+escape(q["id"])+'</h2><p>'+escape(q["prompt"]["en"])+'</p><p>'+escape(q["prompt"]["ru"])+'</p>'
+            if a["finished"]:
+                state=states[i]
+                body+=f'<details data-review-kind="{state}"><summary class="{"ok" if state=="correct" else "bad"}">{i+1}. {escape(q["id"])} — {"Correct / Верно" if state=="correct" else "Incorrect / Неверно"}</summary>'
+            else:body+=f'<section><h2>{i+1}/{len(a["questions"])} · {escape(q["id"])}</h2>'
+            body+='<p>'+escape(q["prompt"]["en"])+'</p><p>'+escape(q["prompt"]["ru"])+'</p>'
             for k,opt in enumerate(q["options"]["en"]):
                 label=escape(opt)+" / "+escape(q["options"]["ru"][k])
                 if a["finished"]:body+=answer_option_html(chr(65+k),label,k in q["correct"],a["answers"].get(str(i))==k)
@@ -58,11 +78,15 @@ class SpringWorkspace:
                     for opt in e["options"]:body+='<li>'+escape(opt)+'</li>'
                     body+='</ol><p>'+escape(e["transfer"])+'</p>'
                 body+='<p>'+escape(q["reference"])+'</p>'
-            body+='</section>'
+            body+='</details>' if a["finished"] else '</section>'
         if not a["finished"]:body+='<button>Submit / Завершить</button></form>'
+        else:body+='</section>'+review_script()
         return page("Spring practice",body)
     def spring_post(self,session,path,f):
-        if path=="/spring/start":return "/spring/attempt/"+session.store.start(self.seed)
+        if path=="/spring/start":
+            size=f.get("size",["all"])[0];module=f.get("module",["all"])[0]
+            questions=spring_selection(self.seed,session.store.history(),size,module)
+            return "/spring/attempt/"+session.store.start(questions)
         if not path.startswith("/spring/attempt/"):raise KeyError(path)
         aid=path.split("/")[-1]
         session.store.finish(aid,int(f["revision"][0]),f)
