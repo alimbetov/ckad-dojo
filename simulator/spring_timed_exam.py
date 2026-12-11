@@ -93,6 +93,10 @@ class SpringTimedExam:
                 for a in self._store.history() if a["form"] == SPRING_FORM
                 and a["generation"].get("policy") == POLICY]
 
+    def learning_evidence(self, questions):
+        from spring_timed_evidence import timed_evidence
+        return timed_evidence(questions, self._store.history())
+
     @staticmethod
     def _revision(expected_revision):
         if type(expected_revision) is not int or expected_revision < 0:

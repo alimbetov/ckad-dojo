@@ -350,6 +350,7 @@ def main():
                 expect(page.locator("#error-time-machine")).to_be_visible()
                 expect(page.locator("#readiness-evidence")).to_contain_text("NO-GO")
                 expect(page.get_by_role("heading",name="Spring Timed Exam History")).to_be_visible()
+                expect(page.locator("#spring-combined-evidence")).to_be_visible()
                 check_width(page)
                 page.screenshot(path=str(ARTIFACT/"desktop-cert-analytics.png"),full_page=True)
                 page.set_viewport_size({"width":390,"height":844})

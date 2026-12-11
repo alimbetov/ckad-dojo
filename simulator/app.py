@@ -667,6 +667,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if spring_db is not None:
                     workspace=get_spring()
                     spring=spring_evidence(workspace.seed,workspace.session.store.history())
+                    if path in ("/dashboard","/analytics"):
+                        spring["timed"]=workspace.timed().learning_evidence(workspace.seed)
                 if path=="/analytics":
                     timed=[]
                     if spring_db is not None:

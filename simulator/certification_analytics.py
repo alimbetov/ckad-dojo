@@ -126,6 +126,19 @@ def readiness_html(spring_available):
         body+=f'<tr><th scope="row">{label}</th><td>{j}</td>'+ (f'<td>{s}</td>' if spring_available else '')+'</tr>'
     return body+'</table></div><p>References: project docs/EXAM-ASSURANCE.md, docs/SIM-R6-ARCHITECTURE.md and tracks/spring-professional/R2-EXAM-ASSURANCE.md. No probability of passing is computed.</p></section>'
 
+def spring_combined_html(report):
+    from spring_timed_evidence import combined_coverage
+    timed=report["timed"];c=combined_coverage(report,timed)
+    body='<section id="spring-combined-evidence"><h2>Spring combined knowledge evidence</h2><p class="cert-muted">Union of answered IDs across both modes. Accuracy remains separate because legacy untimed sessions lack timestamps. Timed events require full snapshot and source digest parity; untimed evidence uses the existing question revision contract.</p><div class="cert-stats">'
+    body+=stat("Combined answered",f'{c["answered"]}/{c["total"]}')+stat("Timed answered",c["timed"])+stat("Overlap",c["overlap"])+'</div>'
+    body+=f'<p>Excluded timed events (stale or invalid): {timed["excluded_events"]}</p><div class="table-scroll"><table><tr><th>Module</th><th>Combined coverage</th><th>Untimed latest</th><th>Timed latest</th></tr>'
+    u=group_rows(report["rows"],"module");t=group_rows(timed["rows"],"module")
+    for mod,rows in u.items():
+        other=t.get(mod,[]);um=metrics(rows);tm=metrics(other)
+        combined=combined_coverage({"rows":rows},{"rows":other})
+        body+=f'<tr><th scope="row">{h(mod)}</th><td>{combined["answered"]}/{combined["total"]}</td><td>{percentage(um["latest"],um["finalized"])} ({um["latest"]}/{um["finalized"]})</td><td>{percentage(tm["latest"],tm["finalized"])} ({tm["latest"]}/{tm["finalized"]})</td></tr>'
+    return body+'</table></div></section>'
+
 def timed_html(timed):
     body='<section><h2>Spring Timed Exam History</h2><p class="cert-muted">Finalized draft sessions, separate from untimed current-revision evidence. Historical snapshot scores are raw exact-set scores, not scaled Broadcom results.</p>'
     body+=f'<p>Completed sessions: {len(timed)}</p><div class="table-scroll"><table><tr><th>Start UTC</th><th>Score</th><th>Completion</th><th>Elapsed</th></tr>'
@@ -144,5 +157,7 @@ def analytics_html(items,history,now,java,spring,daily,timed):
     body+=memory_html(mastery["rows"],retention,now,daily["cards"])+'<div class="analysis-grid">'+radar_html(java)
     if spring is not None:body+=radar_html(spring,True)
     body+='</div>'+error_html(items,daily["errors"])
-    if spring is not None:body+=timed_html(timed)
+    if spring is not None:
+        if "timed" in spring:body+=spring_combined_html(spring)
+        body+=timed_html(timed)
     return shell("Learning Performance & Memory",body+readiness_html(spring is not None))

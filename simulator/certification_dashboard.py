@@ -77,7 +77,11 @@ def track_card(report,spring=False):
     body+=stat("Questions",m["total"])+stat("Answered",f'{m["answered"]}/{m["total"]}')+stat("Latest accuracy",percentage(m["latest"],m["finalized"]))+'</div>'
     body+=meter(m)+f'<p class="cert-muted">First accuracy: {percentage(m["first"],m["finalized"])} · Finalized current questions: {m["finalized"]}/{m["total"]}</p>'
     if spring:
-        body+='<p class="cert-muted">Untimed practice evidence only; timed attempts not yet included.</p><div class="cert-actions">'+link("/spring","Spring practice",True)+link("/spring/exam","Timed exam")+link("/spring/zones","Knowledge zones")+'</div>'
+        body+='<p class="cert-muted">Untimed practice evidence only for the accuracy above.</p><div class="cert-actions">'+link("/spring","Spring practice",True)+link("/spring/exam","Timed exam")+link("/spring/zones","Knowledge zones")+'</div>'
+        if "timed" in report:
+            from spring_timed_evidence import combined_coverage
+            c=combined_coverage(report,report["timed"])
+            body+=f'<p data-spring-combined>Combined answered: {c["answered"]}/{c["total"]} · timed: {c["timed"]} · overlap: {c["overlap"]}</p>'
     else:
         body+=f'<p class="cert-muted">Retained, not overdue: {m["retained"]}/{m["total"]}</p><div class="cert-actions">'+link("/","Java simulator",True)+link("/study","Daily plan")+link("/zones","Knowledge zones")+'</div>'
     return body+'</article>'
