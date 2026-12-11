@@ -597,7 +597,7 @@ def study_page(learning,items,pairs,token,query):
         if m!="ALL":body+=f'<tr><td>{h(m)}</td><td>{g["fresh_retained"]}/{g["total"]}</td><td>{g["overdue_retained"]}</td><td>{g["due"]}</td><td>{g["correct"]}/{g["checks"]}</td><td>{g["confirmed"]}/{g["checks"]}</td><td>{g["regressions"]}</td></tr>'
     return learning_ui_page("Daily study plan",body+'</table></div></section>')
 
-def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None,spring_db=None):
+def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None,spring_db=None,private_proxy_spring=False):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_interactive_pairs(items)
@@ -614,8 +614,10 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     token=secrets.token_urlsafe(32)
     if academy_root is not None and private_proxy_network:
         raise ValueError('Trusted profile mode is local only')
-    if spring_db is not None and (academy_root is not None or private_proxy_network):
-        raise ValueError('Personal Spring is local-only and separate from Academy')
+    if private_proxy_spring and (not private_proxy_network or spring_db is None or academy_root is not None):
+        raise ValueError('Private proxy Spring requires explicit personal isolated proxy mode')
+    if spring_db is not None and (academy_root is not None or private_proxy_network and not private_proxy_spring):
+        raise ValueError('Personal Spring requires local or explicitly opted-in private proxy mode')
     academy=Academy(academy_root) if academy_root is not None else None
     personal_spring=None
     def get_spring():
@@ -810,11 +812,12 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             finally:super().server_close()
     return ManagedServer(("0.0.0.0" if private_proxy_network else "127.0.0.1",port),Handler)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");p.add_argument("--academy-root",type=Path,help="Opt-in local trusted profiles; never expose publicly");args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");p.add_argument("--academy-root",type=Path,help="Opt-in local trusted profiles; never expose publicly");p.add_argument("--private-proxy-spring",action="store_true",help="Explicitly enable single-person Spring behind the isolated authenticated proxy");args=p.parse_args()
+    if args.private_proxy_spring and (not args.private_proxy_network or args.academy_root is not None):p.error("--private-proxy-spring requires --private-proxy-network and no Academy profiles")
     items,cases=load_bank();forms=practice_forms(items)
     args.db.parent.mkdir(parents=True,exist_ok=True);store=Store(args.db)
-    spring_db=args.db.with_name(args.db.stem+"-spring.sqlite3") if args.academy_root is None and not args.private_proxy_network else None
-    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db)
+    spring_db=args.db.with_name(args.db.stem+"-spring.sqlite3") if args.academy_root is None and (not args.private_proxy_network or args.private_proxy_spring) else None
+    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db,private_proxy_spring=args.private_proxy_spring)
     location="Private reverse-proxy backend (do not expose directly)" if args.private_proxy_network else f"Open http://127.0.0.1:{server.server_port}"
     print(f"Loaded {len(items)} study questions / {cases} cases. {location}",flush=True)
     try:server.serve_forever()
