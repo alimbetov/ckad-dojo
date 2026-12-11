@@ -29,6 +29,7 @@ def navigation_html(active,personal_spring,academy,session=None):
     java,spring=track_links(personal_spring,academy,session)
     entries=[("java",java,"OCP Java 25"),("spring",spring,"Spring Professional"),("catalog","/catalog","Все направления / Catalog")]
     if academy:entries.append(("academy","/academy","Профиль / Track"))
+    else:entries.insert(0,("dashboard","/dashboard","Dashboard / Подготовка"))
     html='<nav class="dojo-nav" aria-label="Certification navigation">'
     for key,url,label in entries:
         if url is not None:
