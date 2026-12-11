@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from bank import load_bank
-from knowledge import load_interactive_pairs,load_pairs,configuration,TRANSFER_FORM,pair_report
+from knowledge import load_interactive_pairs,load_pairs,configuration,TRANSFER_FORM,pair_report,exact_outcome
 from engine import Store,score
 from app import question
 from localization import load_translations
@@ -15,8 +15,8 @@ class InteractiveTransferTests(unittest.TestCase):
         cls.pairs=load_interactive_pairs(cls.items)
     def test_inventory_and_no_answer_leak(self):
         self.assertEqual(len(load_pairs(self.items)),9)
-        self.assertEqual(len(self.pairs),79)
-        pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE"]
+        self.assertEqual(len(self.pairs),169)
+        pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J10"]
         self.assertEqual(len(pilot),70)
         self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J10-%03d"%n for n in range(1,71)})
         self.assertEqual(sum(p["variant"]["options"][p["variant"]["correct"][0]] in ("NullPointerException","IllegalArgumentException","NoSuchFileException","FileAlreadyExistsException","NotSerializableException") for p in pilot),7)
@@ -27,6 +27,28 @@ class InteractiveTransferTests(unittest.TestCase):
                 aid=store.start_generated(TRANSFER_FORM,[q],configuration(p))
                 html=question(store.get(aid),0,"token",1000,load_translations([q]))
                 self.assertIn("Каков точный вывод",html)
+                self.assertNotIn(q["en"],html)
+                self.assertNotIn(q["ru"],html)
+                store.save(aid,0,q["correct"],confidence="SURE")
+                store.finish(aid)
+                self.assertEqual(score(store.get(aid))["correct"],1)
+                self.assertIsNone(score(store.get(aid))["threshold"])
+            finally:store.close()
+    def test_j09_inventory_and_worker_exception(self):
+        pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J09"]
+        self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J09-%03d"%n for n in range(1,91)})
+        self.assertEqual(len(pilot),90)
+        q=self.pairs["TRANSFER-EXACT-J09-075"]["variant"]
+        self.assertEqual(q["options"][q["correct"][0]],"Uncaught worker exception: NullPointerException; main completes; no stdout")
+        self.assertEqual(exact_outcome({"compile":False}),"Compilation fails")
+        self.assertEqual(exact_outcome({"compile":True,"stdout":"X","exception":"IllegalStateException"}),'Uncaught main exception: IllegalStateException; stdout: "X"')
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"db",lambda:1000)
+            try:
+                p=self.pairs["TRANSFER-EXACT-J09-075"]
+                aid=store.start_generated(TRANSFER_FORM,[q],configuration(p))
+                html=question(store.get(aid),0,"token",1000,load_translations([q]))
+                self.assertIn("Что произойдёт",html)
                 self.assertNotIn(q["en"],html)
                 self.assertNotIn(q["ru"],html)
                 store.save(aid,0,q["correct"],confidence="SURE")

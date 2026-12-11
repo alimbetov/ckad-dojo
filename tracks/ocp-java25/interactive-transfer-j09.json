@@ -1,0 +1,3885 @@
+{
+  "schema": 1,
+  "classification": "PUBLISHED_EXACT_PRACTICE",
+  "status": "EDITORIAL_DRAFT",
+  "entries": [
+    {
+      "id": "TRANSFER-EXACT-J09-001",
+      "source_id": "OCP25-J09-001",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});System.out.print(t.getState());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-001",
+        "edits": [
+          [
+            "new Thread(()->{})",
+            "Thread.ofVirtual().unstarted(()->{})"
+          ]
+        ],
+        "compile": true,
+        "stdout": "NEW",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace construction with Thread.ofVirtual().unstarted(()->{}).",
+            "answer": "NEW; virtual threads also have an unstarted lifecycle state."
+          },
+          "ru": {
+            "question": "Замените создание на Thread.ofVirtual().unstarted(()->{}).",
+            "answer": "NEW: виртуальные потоки также имеют состояние до запуска."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.getState());\n}\n}\n",
+      "options": {
+        "A": "Output: \"NEW\"",
+        "B": "Output: \"RUNNABLE\"",
+        "C": "Output: \"TERMINATED\"",
+        "D": "Output: \"WAITING\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-002",
+      "source_id": "OCP25-J09-002",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x,y;\npublic static void main(String[] args) throws Exception {\nx=7;Thread t=new Thread(()->y=x+1);t.start();t.join();System.out.print(y);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-002",
+        "edits": [
+          [
+            "x=7;",
+            "x=10;"
+          ]
+        ],
+        "compile": true,
+        "stdout": "11",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Change x=7 to x=10.",
+            "answer": "11; start publishes x and join publishes y."
+          },
+          "ru": {
+            "question": "Замените x=7 на x=10.",
+            "answer": "11: start публикует x, join публикует y."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x,y;\npublic static void main(String[] args) throws Exception {\nx=10;Thread t=new Thread(()->y=x+1);t.start();t.join();System.out.print(y);\n}\n}\n",
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Output: \"8\"",
+        "C": "Output: \"11\"",
+        "D": "Output: \"0\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-003",
+      "source_id": "OCP25-J09-003",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.start();t.join();t.start();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-003",
+        "edits": [
+          [
+            "t.join();t.start();",
+            "t.join();System.out.print(t.getState());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "TERMINATED",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the second t.start() with System.out.print(t.getState()).",
+            "answer": "TERMINATED; join has completed."
+          },
+          "ru": {
+            "question": "Замените второй t.start() на System.out.print(t.getState()).",
+            "answer": "TERMINATED: join завершён."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.start();t.join();System.out.print(t.getState());\n}\n}\n",
+      "options": {
+        "A": "Output: \"RUNNABLE\"",
+        "B": "Output: \"NEW\"",
+        "C": "Output: \"TERMINATED\"",
+        "D": "Output: \"WAITING\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-004",
+      "source_id": "OCP25-J09-004",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->System.out.print(Thread.currentThread().getName().equals(\"worker\")),\"worker\");t.run();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-004",
+        "edits": [
+          [
+            "t.run();",
+            "t.start();t.join();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace t.run() with t.start();t.join();.",
+            "answer": "true; the Runnable now runs in the named worker."
+          },
+          "ru": {
+            "question": "Замените t.run() на t.start();t.join();.",
+            "answer": "true: Runnable теперь выполняется в worker."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->System.out.print(Thread.currentThread().getName().equals(\"worker\")),\"worker\");t.start();t.join();\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Output: \"true\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: IllegalThreadStateException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-005",
+      "source_id": "OCP25-J09-005",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x,y;\npublic static void main(String[] args) throws Exception {\nx=5;try(var pool=Executors.newSingleThreadExecutor()){Future<?> f=pool.submit(()->{y=x*2;});f.get();System.out.print(y);}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-005",
+        "edits": [
+          [
+            "x=5;",
+            "x=6;"
+          ]
+        ],
+        "compile": true,
+        "stdout": "12",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Change x=5 to x=6.",
+            "answer": "12; submission and successful get establish the required ordering."
+          },
+          "ru": {
+            "question": "Замените x=5 на x=6.",
+            "answer": "12: submission и успешный get обеспечивают нужный порядок."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x,y;\npublic static void main(String[] args) throws Exception {\nx=6;try(var pool=Executors.newSingleThreadExecutor()){Future<?> f=pool.submit(()->{y=x*2;});f.get();System.out.print(y);}\n}\n}\n",
+      "options": {
+        "A": "Output: \"12\"",
+        "B": "Output: \"6\"",
+        "C": "Output: \"0\"",
+        "D": "Output: \"11\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-006",
+      "source_id": "OCP25-J09-006",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->System.out.print(\"R\");r.run();r.run();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-006",
+        "edits": [
+          [
+            "r.run();r.run();",
+            "r.run();r.run();r.run();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "RRR",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Add a third r.run().",
+            "answer": "RRR; each invocation runs the task."
+          },
+          "ru": {
+            "question": "Добавьте третий r.run().",
+            "answer": "RRR: каждый вызов выполняет задачу."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->System.out.print(\"R\");r.run();r.run();r.run();\n}\n}\n",
+      "options": {
+        "A": "Output: \"R\"",
+        "B": "Output: \"RR\"",
+        "C": "Output: \"RRR\"",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-007",
+      "source_id": "OCP25-J09-007",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{return 1;};r.run();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-007",
+        "edits": [
+          [
+            "Runnable r=()->{return 1;};r.run();",
+            "Callable<Integer> r=()->{return 1;};System.out.print(r.call());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace Runnable r with Callable<Integer> r and r.run() with System.out.print(r.call()).",
+            "answer": "1; the new target type permits a returned value."
+          },
+          "ru": {
+            "question": "Замените Runnable r на Callable<Integer> r, r.run() на System.out.print(r.call()).",
+            "answer": "1: новый целевой тип допускает возвращаемое значение."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nCallable<Integer> r=()->{return 1;};System.out.print(r.call());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Normal completion; no output",
+        "C": "Compilation fails",
+        "D": "Output: \"0\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-008",
+      "source_id": "OCP25-J09-008",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nCallable<Integer> c=()->7;System.out.print(c.call());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-008",
+        "edits": [
+          [
+            "c=()->7",
+            "c=()->null"
+          ]
+        ],
+        "compile": true,
+        "stdout": "null",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Change the lambda to ()->null.",
+            "answer": "null; Integer is a reference type."
+          },
+          "ru": {
+            "question": "Замените лямбду на ()->null.",
+            "answer": "null: Integer является ссылочным типом."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nCallable<Integer> c=()->null;System.out.print(c.call());\n}\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"null\"",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-009",
+      "source_id": "OCP25-J09-009",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{throw new IOException();};r.run();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-009",
+        "edits": [
+          [
+            "throw new IOException()",
+            "throw new IllegalStateException()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "IllegalStateException",
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace IOException with IllegalStateException.",
+            "answer": "Uncaught IllegalStateException; unchecked exceptions are compatible with Runnable."
+          },
+          "ru": {
+            "question": "Замените IOException на IllegalStateException.",
+            "answer": "Необработанное IllegalStateException: unchecked совместим с Runnable."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{throw new IllegalStateException();};r.run();\n}\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: IOException; no stdout",
+        "C": "Uncaught main exception: IllegalStateException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-010",
+      "source_id": "OCP25-J09-010",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nCallable<Integer> c=()->{throw new IOException(\"I\");};c.call();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-010",
+        "edits": [
+          [
+            ";c.call();",
+            ";try{c.call();}catch(IOException e){System.out.print(e.getMessage());}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "I",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Wrap c.call() in catch(IOException e) and print e.getMessage().",
+            "answer": "I; the original exception is caught directly."
+          },
+          "ru": {
+            "question": "Оберните c.call() в catch(IOException e) и выведите e.getMessage().",
+            "answer": "I: исходное исключение перехвачено напрямую."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nCallable<Integer> c=()->{throw new IOException(\"I\");};try{c.call();}catch(IOException e){System.out.print(e.getMessage());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"I\"",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: IOException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-011",
+      "source_id": "OCP25-J09-011",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.setDaemon(true);System.out.print(t.isDaemon());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-011",
+        "edits": [
+          [
+            "setDaemon(true)",
+            "setDaemon(false)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace setDaemon(true) with setDaemon(false).",
+            "answer": "false; the thread has not started."
+          },
+          "ru": {
+            "question": "Замените setDaemon(true) на setDaemon(false).",
+            "answer": "false: поток ещё не запущен."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.setDaemon(false);System.out.print(t.isDaemon());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: IllegalThreadStateException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-012",
+      "source_id": "OCP25-J09-012",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.start();t.join();System.out.print(t.isAlive());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-012",
+        "edits": [
+          [
+            "t.isAlive()",
+            "t.getState()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "TERMINATED",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace t.isAlive() with t.getState().",
+            "answer": "TERMINATED; join waited for completion."
+          },
+          "ru": {
+            "question": "Замените t.isAlive() на t.getState().",
+            "answer": "TERMINATED: join дождался завершения."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.start();t.join();System.out.print(t.getState());\n}\n}\n",
+      "options": {
+        "A": "Output: \"NEW\"",
+        "B": "Output: \"RUNNABLE\"",
+        "C": "Output: \"WAITING\"",
+        "D": "Output: \"TERMINATED\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-013",
+      "source_id": "OCP25-J09-013",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.interrupted()+\":\"+Thread.interrupted());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-013",
+        "edits": [
+          [
+            "Thread.interrupted()+\":\"+Thread.interrupted()",
+            "Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace both Thread.interrupted() calls with Thread.currentThread().isInterrupted().",
+            "answer": "true:true; neither observation clears the flag."
+          },
+          "ru": {
+            "question": "Замените оба Thread.interrupted() на Thread.currentThread().isInterrupted().",
+            "answer": "true:true: ни одно чтение не сбрасывает флаг."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:true\"",
+        "B": "Output: \"true:false\"",
+        "C": "Output: \"false:true\"",
+        "D": "Output: \"false:false\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-014",
+      "source_id": "OCP25-J09-014",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-014",
+        "edits": [
+          [
+            "Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted()",
+            "Thread.interrupted()+\":\"+Thread.interrupted()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace both isInterrupted checks with Thread.interrupted().",
+            "answer": "true:false; first call clears current status."
+          },
+          "ru": {
+            "question": "Замените обе проверки isInterrupted на Thread.interrupted().",
+            "answer": "true:false: первый вызов сбрасывает статус."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.interrupted()+\":\"+Thread.interrupted());\n}\n}\n",
+      "options": {
+        "A": "Output: \"false:false\"",
+        "B": "Output: \"true:false\"",
+        "C": "Output: \"true:true\"",
+        "D": "Output: \"false:true\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-015",
+      "source_id": "OCP25-J09-015",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();try{Thread.sleep(1);}catch(InterruptedException e){System.out.print(Thread.currentThread().isInterrupted());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-015",
+        "edits": [
+          [
+            "catch(InterruptedException e){System.out.print",
+            "catch(InterruptedException e){Thread.currentThread().interrupt();System.out.print"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Insert Thread.currentThread().interrupt() before printing in catch.",
+            "answer": "true; the handler explicitly restores the flag."
+          },
+          "ru": {
+            "question": "Добавьте Thread.currentThread().interrupt() перед выводом в catch.",
+            "answer": "true: обработчик явно восстанавливает флаг."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();try{Thread.sleep(1);}catch(InterruptedException e){Thread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: InterruptedException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-016",
+      "source_id": "OCP25-J09-016",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<Integer> f=e.submit(()->42);System.out.print(f.get());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-016",
+        "edits": [
+          [
+            "Future<Integer> f=e.submit(()->42)",
+            "Future<?> f=e.submit((Runnable)()->{})"
+          ]
+        ],
+        "compile": true,
+        "stdout": "null",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the declaration with Future<?> f=e.submit((Runnable)()->{}).",
+            "answer": "null; successful one-argument Runnable submission has no result value."
+          },
+          "ru": {
+            "question": "Замените объявление на Future<?> f=e.submit((Runnable)()->{}).",
+            "answer": "null: успешный одноаргументный submit Runnable не имеет результата."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<?> f=e.submit((Runnable)()->{});System.out.print(f.get());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"42\"",
+        "B": "Output: \"null\"",
+        "C": "Output: \"0\"",
+        "D": "Uncaught main exception: ExecutionException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-017",
+      "source_id": "OCP25-J09-017",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<?> f=e.submit((Runnable)()->{});System.out.print(f.get());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-017",
+        "edits": [
+          [
+            "e.submit((Runnable)()->{})",
+            "e.submit(()->{},\"OK\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "OK",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace e.submit((Runnable)()->{}) with e.submit(()->{},\"OK\").",
+            "answer": "OK; the two-argument overload stores the supplied result."
+          },
+          "ru": {
+            "question": "Замените e.submit((Runnable)()->{}) на e.submit(()->{},\"OK\").",
+            "answer": "OK: двухаргументная перегрузка сохраняет переданный результат."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<?> f=e.submit(()->{},\"OK\");System.out.print(f.get());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"null\"",
+        "B": "Output: \"OK\"",
+        "C": "Normal completion; no output",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-018",
+      "source_id": "OCP25-J09-018",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<String> f=e.submit(()->{},\"OK\");System.out.print(f.get());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-018",
+        "edits": [
+          [
+            "submit(()->{},\"OK\")",
+            "submit(()->\"VALUE\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "VALUE",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace submit(()->{},\"OK\") with submit(()->\"VALUE\").",
+            "answer": "VALUE; Callable computes the result."
+          },
+          "ru": {
+            "question": "Замените submit(()->{},\"OK\") на submit(()->\"VALUE\").",
+            "answer": "VALUE: Callable вычисляет результат."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<String> f=e.submit(()->\"VALUE\");System.out.print(f.get());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"VALUE\"",
+        "B": "Output: \"OK\"",
+        "C": "Output: \"null\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-019",
+      "source_id": "OCP25-J09-019",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{throw new IOException(\"I\");});try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-019",
+        "edits": [
+          [
+            "new IOException(\"I\")",
+            "new IllegalStateException(\"I\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "IllegalStateException",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace IOException(\"I\") with IllegalStateException(\"I\").",
+            "answer": "IllegalStateException; the same wrapper exposes the new cause type."
+          },
+          "ru": {
+            "question": "Замените IOException(\"I\") на IllegalStateException(\"I\").",
+            "answer": "IllegalStateException: та же обёртка предоставляет новый тип cause."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{throw new IllegalStateException(\"I\");});try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}\n}\n}\n",
+      "options": {
+        "A": "Output: \"ExecutionException\"",
+        "B": "Output: \"IOException\"",
+        "C": "Output: \"IllegalStateException\"",
+        "D": "Uncaught main exception: IllegalStateException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-020",
+      "source_id": "OCP25-J09-020",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);System.out.print(f.isDone());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-020",
+        "edits": [
+          [
+            "System.out.print(f.isDone());",
+            "f.run();System.out.print(f.isDone());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Insert f.run() before printing isDone().",
+            "answer": "true; run completes the computation."
+          },
+          "ru": {
+            "question": "Добавьте f.run() перед выводом isDone().",
+            "answer": "true: run завершает вычисление."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();System.out.print(f.isDone());\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Output: \"true\"",
+        "C": "Normal completion; no output",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-021",
+      "source_id": "OCP25-J09-021",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();f.run();System.out.print(f.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-021",
+        "edits": [
+          [
+            "new FutureTask<>(()->1)",
+            "new FutureTask<>(()->{System.out.print(\"X\");return 1;})"
+          ]
+        ],
+        "compile": true,
+        "stdout": "X1",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Change Callable to ()->{System.out.print(\"X\");return 1;}.",
+            "answer": "X1; task executes once and get returns cached 1."
+          },
+          "ru": {
+            "question": "Замените Callable на ()->{System.out.print(\"X\");return 1;}.",
+            "answer": "X1: задача выполняется один раз, get возвращает сохранённое 1."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->{System.out.print(\"X\");return 1;});f.run();f.run();System.out.print(f.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"XX1\"",
+        "C": "Output: \"X1\"",
+        "D": "Output: \"X\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-022",
+      "source_id": "OCP25-J09-022",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.cancel(false);System.out.print(f.isDone()+\":\"+f.isCancelled());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-022",
+        "edits": [
+          [
+            "f.cancel(false);",
+            "f.run();f.cancel(false);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Insert f.run() before f.cancel(false).",
+            "answer": "true:false; successful completion prevents later cancellation."
+          },
+          "ru": {
+            "question": "Добавьте f.run() перед f.cancel(false).",
+            "answer": "true:false: успешное завершение препятствует последующей отмене."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();f.cancel(false);System.out.print(f.isDone()+\":\"+f.isCancelled());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:false\"",
+        "B": "Output: \"false:true\"",
+        "C": "Output: \"true:true\"",
+        "D": "Output: \"false:false\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-023",
+      "source_id": "OCP25-J09-023",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.cancel(false);f.get();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-023",
+        "edits": [
+          [
+            "f.cancel(false);f.get();",
+            "f.run();System.out.print(f.get());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace f.cancel(false);f.get(); with f.run();System.out.print(f.get());.",
+            "answer": "1; successful result is available."
+          },
+          "ru": {
+            "question": "Замените f.cancel(false);f.get(); на f.run();System.out.print(f.get());.",
+            "answer": "1: успешный результат доступен."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();System.out.print(f.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Uncaught main exception: CancellationException; no stdout",
+        "C": "Normal completion; no output",
+        "D": "Output: \"0\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-024",
+      "source_id": "OCP25-J09-024",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.get(0,TimeUnit.MILLISECONDS);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-024",
+        "edits": [
+          [
+            "f.get(0,TimeUnit.MILLISECONDS);",
+            "try{f.get(0,TimeUnit.MILLISECONDS);}catch(TimeoutException e){System.out.print(f.isDone()+\":\"+f.isCancelled());}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false:false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Catch TimeoutException and print f.isDone()+\":\"+f.isCancelled().",
+            "answer": "false:false; timeout alone does not change task state."
+          },
+          "ru": {
+            "question": "Перехватите TimeoutException и выведите f.isDone()+\":\"+f.isCancelled().",
+            "answer": "false:false: timeout сам по себе не меняет состояние."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);try{f.get(0,TimeUnit.MILLISECONDS);}catch(TimeoutException e){System.out.print(f.isDone()+\":\"+f.isCancelled());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:false\"",
+        "B": "Output: \"false:true\"",
+        "C": "Output: \"false:false\"",
+        "D": "Output: \"true:true\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-025",
+      "source_id": "OCP25-J09-025",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);f.run();System.out.print(f.resultNow());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-025",
+        "edits": [
+          [
+            "f.run();",
+            ""
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "IllegalStateException",
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Remove f.run().",
+            "answer": "IllegalStateException; resultNow does not wait."
+          },
+          "ru": {
+            "question": "Удалите f.run().",
+            "answer": "IllegalStateException: resultNow не ожидает."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);System.out.print(f.resultNow());\n}\n}\n",
+      "options": {
+        "A": "Uncaught main exception: IllegalStateException; no stdout",
+        "B": "Uncaught main exception: TimeoutException; no stdout",
+        "C": "Output: \"3\"",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-026",
+      "source_id": "OCP25-J09-026",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);f.resultNow();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-026",
+        "edits": [
+          [
+            "f.resultNow();",
+            "f.run();System.out.print(f.resultNow());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "3",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Insert f.run() and print f.resultNow().",
+            "answer": "3; successful completion now precedes retrieval."
+          },
+          "ru": {
+            "question": "Добавьте f.run() и выведите f.resultNow().",
+            "answer": "3: успешное завершение теперь предшествует чтению."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);f.run();System.out.print(f.resultNow());\n}\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"3\"",
+        "C": "Uncaught main exception: IllegalStateException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-027",
+      "source_id": "OCP25-J09-027",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();System.out.print(e.isShutdown());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-027",
+        "edits": [
+          [
+            "e.shutdown();",
+            ""
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Remove e.shutdown() before printing isShutdown().",
+            "answer": "false; close happens after the print."
+          },
+          "ru": {
+            "question": "Удалите e.shutdown() перед выводом isShutdown().",
+            "answer": "false: close происходит после вывода."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.isShutdown());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: RejectedExecutionException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-028",
+      "source_id": "OCP25-J09-028",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();e.submit(()->1);}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-028",
+        "edits": [
+          [
+            "e.shutdown();e.submit(()->1);",
+            "System.out.print(e.submit(()->1).get());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace shutdown and submit with System.out.print(e.submit(()->1).get()).",
+            "answer": "1; task is accepted before shutdown."
+          },
+          "ru": {
+            "question": "Замените shutdown и submit на System.out.print(e.submit(()->1).get()).",
+            "answer": "1: задача принята до shutdown."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit(()->1).get());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"null\"",
+        "B": "Output: \"0\"",
+        "C": "Output: \"1\"",
+        "D": "Uncaught main exception: RejectedExecutionException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-029",
+      "source_id": "OCP25-J09-029",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();try(var e=Executors.newSingleThreadExecutor()){e.submit(a::incrementAndGet);}System.out.print(a.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-029",
+        "edits": [
+          [
+            "e.submit(a::incrementAndGet);",
+            "e.submit(a::incrementAndGet);e.submit(a::incrementAndGet);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Add a second e.submit(a::incrementAndGet) inside try.",
+            "answer": "2; both increments finish before normal close returns."
+          },
+          "ru": {
+            "question": "Добавьте второй e.submit(a::incrementAndGet) внутри try.",
+            "answer": "2: оба инкремента завершаются до возврата close."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();try(var e=Executors.newSingleThreadExecutor()){e.submit(a::incrementAndGet);e.submit(a::incrementAndGet);}System.out.print(a.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"0\"",
+        "C": "Output: \"3\"",
+        "D": "Output: \"2\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-030",
+      "source_id": "OCP25-J09-030",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newFixedThreadPool(2)){var fs=e.invokeAll(List.<Callable<Integer>>of(()->2,()->1));System.out.print(fs.get(0).get()+\":\"+fs.get(1).get());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-030",
+        "edits": [
+          [
+            "of(()->2,()->1)",
+            "of(()->1,()->2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1:2",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Reverse the callable list to ()->1,()->2.",
+            "answer": "1:2; results follow the input list."
+          },
+          "ru": {
+            "question": "Поменяйте порядок Callable на ()->1,()->2.",
+            "answer": "1:2: результаты следуют порядку входного списка."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newFixedThreadPool(2)){var fs=e.invokeAll(List.<Callable<Integer>>of(()->1,()->2));System.out.print(fs.get(0).get()+\":\"+fs.get(1).get());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"2:1\"",
+        "B": "Output: \"1:2\"",
+        "C": "Output: \"1:1\"",
+        "D": "Output: \"2:2\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-031",
+      "source_id": "OCP25-J09-031",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic volatile int n; static final CountDownLatch read=new CountDownLatch(2); static void update(){int old=n;read.countDown();try{read.await();}catch(InterruptedException e){throw new AssertionError(e);}n=old+1;}\npublic static void main(String[] args) throws Exception {\nThread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-031",
+        "edits": [
+          [
+            "static volatile int n;",
+            "static volatile int n=5;"
+          ]
+        ],
+        "compile": true,
+        "stdout": "6",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Initialize n to 5, leaving both latch operations unchanged.",
+            "answer": "6; both threads capture 5 before either writes, then both store 6."
+          },
+          "ru": {
+            "question": "Инициализируйте n значением 5, сохранив обе операции latch.",
+            "answer": "6: оба потока читают 5 до первой записи, затем оба записывают 6."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic volatile int n=5; static final CountDownLatch read=new CountDownLatch(2); static void update(){int old=n;read.countDown();try{read.await();}catch(InterruptedException e){throw new AssertionError(e);}n=old+1;}\npublic static void main(String[] args) throws Exception {\nThread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n);\n}\n}\n",
+      "options": {
+        "A": "Output: \"6\"",
+        "B": "Output: \"7\"",
+        "C": "Output: \"5\"",
+        "D": "Output: \"6 or 7\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-032",
+      "source_id": "OCP25-J09-032",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final AtomicInteger n=new AtomicInteger(); static final CountDownLatch ready=new CountDownLatch(2);static void update(){ready.countDown();try{ready.await();}catch(InterruptedException e){throw new AssertionError(e);}n.incrementAndGet();}\npublic static void main(String[] args) throws Exception {\nThread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-032",
+        "edits": [
+          [
+            "new AtomicInteger()",
+            "new AtomicInteger(5)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "7",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Initialize AtomicInteger with 5.",
+            "answer": "7; each increment contributes once."
+          },
+          "ru": {
+            "question": "Инициализируйте AtomicInteger значением 5.",
+            "answer": "7: каждый инкремент учитывается один раз."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final AtomicInteger n=new AtomicInteger(5); static final CountDownLatch ready=new CountDownLatch(2);static void update(){ready.countDown();try{ready.await();}catch(InterruptedException e){throw new AssertionError(e);}n.incrementAndGet();}\npublic static void main(String[] args) throws Exception {\nThread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"5\"",
+        "B": "Output: \"6\"",
+        "C": "Output: \"7\"",
+        "D": "Output: \"6 or 7\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-033",
+      "source_id": "OCP25-J09-033",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();try{synchronized(l){throw new RuntimeException();}}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-033",
+        "edits": [
+          [
+            "try{synchronized(l){throw new RuntimeException();}}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}",
+            "synchronized(l){try{throw new RuntimeException();}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Move try/catch inside synchronized(l), keeping the print in catch.",
+            "answer": "true; the handler executes before leaving the synchronized block."
+          },
+          "ru": {
+            "question": "Перенесите try/catch внутрь synchronized(l), сохранив вывод в catch.",
+            "answer": "true: обработчик выполняется до выхода из synchronized."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){try{throw new RuntimeException();}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}}\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: IllegalMonitorStateException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-034",
+      "source_id": "OCP25-J09-034",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();try{System.out.print(l.tryLock()+\":\"+l.getHoldCount()+\":\");l.unlock();System.out.print(l.isHeldByCurrentThread());}finally{l.unlock();}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-034",
+        "edits": [
+          [
+            "l.unlock();System.out.print(l.isHeldByCurrentThread());",
+            "System.out.print(l.getHoldCount()+\":\");System.out.print(l.isHeldByCurrentThread());l.unlock();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:2:2:true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the first l.unlock() inside try with System.out.print(l.getHoldCount()+\":\"); and insert a matching l.unlock() before finally.",
+            "answer": "true:2:2:true; the extra count is read before either release."
+          },
+          "ru": {
+            "question": "Замените первый l.unlock() внутри try на System.out.print(l.getHoldCount()+\":\"); и добавьте соответствующий l.unlock() перед finally.",
+            "answer": "true:2:2:true: дополнительный счётчик читается до освобождения."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();try{System.out.print(l.tryLock()+\":\"+l.getHoldCount()+\":\");System.out.print(l.getHoldCount()+\":\");System.out.print(l.isHeldByCurrentThread());l.unlock();}finally{l.unlock();}\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:2:1:true\"",
+        "B": "Output: \"true:2:2:true\"",
+        "C": "Output: \"false:1:1:true\"",
+        "D": "Output: \"true:2:2:false\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-035",
+      "source_id": "OCP25-J09-035",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){synchronized(l){System.out.print(Thread.holdsLock(l));}}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-035",
+        "edits": [
+          [
+            "synchronized(l){synchronized(l){System.out.print(Thread.holdsLock(l));}}",
+            "synchronized(l){synchronized(l){}}System.out.print(Thread.holdsLock(l));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Move the print after both synchronized blocks.",
+            "answer": "false; both monitor acquisitions have been released."
+          },
+          "ru": {
+            "question": "Перенесите вывод после обоих synchronized-блоков.",
+            "answer": "false: оба захвата монитора освобождены."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){synchronized(l){}}System.out.print(Thread.holdsLock(l));\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: IllegalMonitorStateException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-036",
+      "source_id": "OCP25-J09-036",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();var result=new AtomicBoolean(true);l.lock();try{Thread t=new Thread(()->{boolean got=l.tryLock();try{result.set(got);}finally{if(got)l.unlock();}});t.start();t.join();System.out.print(result.get()+\":\"+l.isHeldByCurrentThread());}finally{l.unlock();}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-036",
+        "edits": [
+          [
+            "System.out.print(result.get()+\":\"+l.isHeldByCurrentThread());",
+            "System.out.print(l.tryLock()+\":\"+l.isHeldByCurrentThread());l.unlock();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace result.get() in the print with l.tryLock(), then balance that extra acquisition with l.unlock() before finally.",
+            "answer": "true:true; main is the owner and may reacquire, unlike the worker."
+          },
+          "ru": {
+            "question": "Замените result.get() в выводе на l.tryLock(), затем освободите дополнительный захват через l.unlock() перед finally.",
+            "answer": "true:true: main владеет lock и может захватить его повторно, в отличие от worker."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();var result=new AtomicBoolean(true);l.lock();try{Thread t=new Thread(()->{boolean got=l.tryLock();try{result.set(got);}finally{if(got)l.unlock();}});t.start();t.join();System.out.print(l.tryLock()+\":\"+l.isHeldByCurrentThread());l.unlock();}finally{l.unlock();}\n}\n}\n",
+      "options": {
+        "A": "Output: \"false:true\"",
+        "B": "Output: \"true:false\"",
+        "C": "Output: \"false:false\"",
+        "D": "Output: \"true:true\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-037",
+      "source_id": "OCP25-J09-037",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();l.wait(1);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-037",
+        "edits": [
+          [
+            "l.wait(1);",
+            "l.notifyAll();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "IllegalMonitorStateException",
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace l.wait(1) with l.notifyAll().",
+            "answer": "IllegalMonitorStateException; notifyAll also requires ownership."
+          },
+          "ru": {
+            "question": "Замените l.wait(1) на l.notifyAll().",
+            "answer": "IllegalMonitorStateException: notifyAll также требует владения монитором."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();l.notifyAll();\n}\n}\n",
+      "options": {
+        "A": "Uncaught main exception: IllegalMonitorStateException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: InterruptedException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-038",
+      "source_id": "OCP25-J09-038",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){Thread.sleep(1);System.out.print(Thread.holdsLock(l));}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-038",
+        "edits": [
+          [
+            "Thread.sleep(1);",
+            "l.wait(1);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace Thread.sleep(1) with l.wait(1).",
+            "answer": "true; wait releases l while waiting and reacquires it before returning."
+          },
+          "ru": {
+            "question": "Замените Thread.sleep(1) на l.wait(1).",
+            "answer": "true: wait освобождает l при ожидании и захватывает снова до возврата."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));}\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Output: \"true\"",
+        "C": "Uncaught main exception: IllegalMonitorStateException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-039",
+      "source_id": "OCP25-J09-039",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-039",
+        "edits": [
+          [
+            "Object l=new Object();synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));}",
+            "Object l=new Object();Object other=new Object();synchronized(other){synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(other));}}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Add Object other=new Object(); acquire it in an outer synchronized(other) around synchronized(l), and replace the original print with System.out.print(Thread.holdsLock(other)) after l.wait(1).",
+            "answer": "true; waiting on l does not release other."
+          },
+          "ru": {
+            "question": "Добавьте Object other=new Object(); захватите его внешним synchronized(other) вокруг synchronized(l) и замените исходный вывод на System.out.print(Thread.holdsLock(other)) после l.wait(1).",
+            "answer": "true: ожидание на l не освобождает other."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();Object other=new Object();synchronized(other){synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(other));}}\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: IllegalMonitorStateException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-040",
+      "source_id": "OCP25-J09-040",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-040",
+        "edits": [
+          [
+            "try{System.out.print(l.getHoldCount());}finally{l.unlock();}",
+            "try{}finally{l.unlock();}System.out.print(l.getHoldCount());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "0",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Move the print after the finally block, leaving the try body empty.",
+            "answer": "0; the only acquisition has been released."
+          },
+          "ru": {
+            "question": "Перенесите вывод после finally, оставив тело try пустым.",
+            "answer": "0: единственный захват освобождён."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();try{}finally{l.unlock();}System.out.print(l.getHoldCount());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"2\"",
+        "C": "Output: \"0\"",
+        "D": "Uncaught main exception: IllegalMonitorStateException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-041",
+      "source_id": "OCP25-J09-041",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();l.unlock();}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-041",
+        "edits": [
+          [
+            "try{System.out.print(l.getHoldCount());}finally{l.unlock();l.unlock();}",
+            "try{l.unlock();System.out.print(l.getHoldCount());}finally{l.unlock();}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Move one unlock from finally to immediately before printing in try.",
+            "answer": "1; one of two holds remains."
+          },
+          "ru": {
+            "question": "Перенесите один unlock из finally непосредственно перед выводом в try.",
+            "answer": "1: остаётся одно из двух удержаний."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();l.lock();try{l.unlock();System.out.print(l.getHoldCount());}finally{l.unlock();}\n}\n}\n",
+      "options": {
+        "A": "Output: \"2\"",
+        "B": "Output: \"0\"",
+        "C": "Uncaught main exception: IllegalMonitorStateException; no stdout",
+        "D": "Output: \"1\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-042",
+      "source_id": "OCP25-J09-042",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nString a=new String(\"x\"),b=new String(\"x\");var r=new AtomicReference<>(a);System.out.print(a.equals(b)+\":\"+r.compareAndSet(b,\"y\")+\":\"+r.compareAndSet(a,\"z\")+\":\"+r.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-042",
+        "edits": [
+          [
+            "b=new String(\"x\")",
+            "b=a"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:true:false:y",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace b=new String(\"x\") with b=a.",
+            "answer": "true:true:false:y; the first CAS succeeds and the second no longer matches."
+          },
+          "ru": {
+            "question": "Замените b=new String(\"x\") на b=a.",
+            "answer": "true:true:false:y: первый CAS успешен, второй больше не совпадает."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nString a=new String(\"x\"),b=a;var r=new AtomicReference<>(a);System.out.print(a.equals(b)+\":\"+r.compareAndSet(b,\"y\")+\":\"+r.compareAndSet(a,\"z\")+\":\"+r.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:true:false:y\"",
+        "B": "Output: \"true:false:true:z\"",
+        "C": "Output: \"true:true:true:z\"",
+        "D": "Output: \"false:true:false:y\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-043",
+      "source_id": "OCP25-J09-043",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();boolean ok=l.tryLock();try{System.out.print(ok);}finally{if(ok)l.unlock();}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-043",
+        "edits": [
+          [
+            "System.out.print(ok)",
+            "System.out.print(l.isHeldByCurrentThread())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the print of ok with l.isHeldByCurrentThread().",
+            "answer": "true; successful tryLock acquires ownership."
+          },
+          "ru": {
+            "question": "Замените вывод ok на l.isHeldByCurrentThread().",
+            "answer": "true: успешный tryLock устанавливает владение."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();boolean ok=l.tryLock();try{System.out.print(l.isHeldByCurrentThread());}finally{if(ok)l.unlock();}\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Output: \"true\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: InterruptedException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-044",
+      "source_id": "OCP25-J09-044",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.getAndIncrement()+\":\"+a.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-044",
+        "edits": [
+          [
+            "getAndIncrement()",
+            "getAndAdd(3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2:5",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace getAndIncrement() with getAndAdd(3).",
+            "answer": "2:5; old value returned, three added atomically."
+          },
+          "ru": {
+            "question": "Замените getAndIncrement() на getAndAdd(3).",
+            "answer": "2:5: возвращено старое значение, атомарно добавлено три."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.getAndAdd(3)+\":\"+a.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"5:5\"",
+        "B": "Output: \"5:2\"",
+        "C": "Output: \"2:5\"",
+        "D": "Output: \"2:2\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-045",
+      "source_id": "OCP25-J09-045",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.incrementAndGet()+\":\"+a.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-045",
+        "edits": [
+          [
+            "incrementAndGet()",
+            "addAndGet(3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "5:5",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace incrementAndGet() with addAndGet(3).",
+            "answer": "5:5; both reads see the updated value."
+          },
+          "ru": {
+            "question": "Замените incrementAndGet() на addAndGet(3).",
+            "answer": "5:5: оба чтения видят обновлённое значение."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.addAndGet(3)+\":\"+a.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"2:5\"",
+        "B": "Output: \"5:2\"",
+        "C": "Output: \"2:2\"",
+        "D": "Output: \"5:5\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-046",
+      "source_id": "OCP25-J09-046",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.compareAndSet(2,5)+\":\"+a.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-046",
+        "edits": [
+          [
+            "compareAndSet(2,5)",
+            "compareAndSet(2,2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:2",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace compareAndSet(2,5) with compareAndSet(2,2).",
+            "answer": "true:2; the expected value matches even when the replacement is identical."
+          },
+          "ru": {
+            "question": "Замените compareAndSet(2,5) на compareAndSet(2,2).",
+            "answer": "true:2: ожидаемое значение совпадает, даже если новое идентично."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.compareAndSet(2,2)+\":\"+a.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:2\"",
+        "B": "Output: \"false:2\"",
+        "C": "Output: \"true:5\"",
+        "D": "Output: \"false:5\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-047",
+      "source_id": "OCP25-J09-047",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.compareAndSet(3,5)+\":\"+a.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-047",
+        "edits": [
+          [
+            "compareAndSet(3,5)",
+            "compareAndExchange(3,5)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2:2",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace compareAndSet(3,5) with compareAndExchange(3,5).",
+            "answer": "2:2; compareAndExchange returns the witness value, not a boolean."
+          },
+          "ru": {
+            "question": "Замените compareAndSet(3,5) на compareAndExchange(3,5).",
+            "answer": "2:2: compareAndExchange возвращает наблюдавшееся значение, не boolean."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.compareAndExchange(3,5)+\":\"+a.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"false:2\"",
+        "B": "Output: \"2:2\"",
+        "C": "Output: \"3:5\"",
+        "D": "Output: \"2:5\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-048",
+      "source_id": "OCP25-J09-048",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();Runnable r=()->{for(int i=0;i<100;i++)a.incrementAndGet();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(a.get());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-048",
+        "edits": [
+          [
+            "i<100",
+            "i<150"
+          ]
+        ],
+        "compile": true,
+        "stdout": "300",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Change the loop bound from 100 to 150.",
+            "answer": "300; two threads each contribute 150 atomic increments."
+          },
+          "ru": {
+            "question": "Замените границу цикла 100 на 150.",
+            "answer": "300: два потока выполняют по 150 атомарных инкрементов."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();Runnable r=()->{for(int i=0;i<150;i++)a.incrementAndGet();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(a.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"150\"",
+        "B": "Output: \"200\"",
+        "C": "Output: \"300\"",
+        "D": "Output: \"150 or 300\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-049",
+      "source_id": "OCP25-J09-049",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int n;static synchronized void inc(){n++;}\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{for(int i=0;i<100;i++)inc();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(n);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-049",
+        "edits": [
+          [
+            "n++",
+            "n+=2"
+          ]
+        ],
+        "compile": true,
+        "stdout": "400",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace n++ in inc with n+=2.",
+            "answer": "400; 200 serialized additions of two."
+          },
+          "ru": {
+            "question": "Замените n++ в inc на n+=2.",
+            "answer": "400: 200 последовательных прибавлений по два."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int n;static synchronized void inc(){n+=2;}\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{for(int i=0;i<100;i++)inc();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(n);\n}\n}\n",
+      "options": {
+        "A": "Output: \"200\"",
+        "B": "Output: \"400\"",
+        "C": "Output: \"100\"",
+        "D": "Output: \"200 or 400\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-050",
+      "source_id": "OCP25-J09-050",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new LongAdder();a.add(2);a.increment();System.out.print(a.sum());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-050",
+        "edits": [
+          [
+            "System.out.print(a.sum());",
+            "System.out.print(a.sumThenReset()+\":\"+a.sum());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "3:0",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.sum() with a.sumThenReset()+\":\"+a.sum().",
+            "answer": "3:0; quiescent sumThenReset returns total and resets it."
+          },
+          "ru": {
+            "question": "Замените a.sum() на a.sumThenReset()+\":\"+a.sum().",
+            "answer": "3:0: sumThenReset без конкурентных обновлений возвращает сумму и сбрасывает её."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new LongAdder();a.add(2);a.increment();System.out.print(a.sumThenReset()+\":\"+a.sum());\n}\n}\n",
+      "options": {
+        "A": "Output: \"3:3\"",
+        "B": "Output: \"0:3\"",
+        "C": "Output: \"0:0\"",
+        "D": "Output: \"3:0\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-051",
+      "source_id": "OCP25-J09-051",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",null);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-051",
+        "edits": [
+          [
+            "m.put(\"x\",null);",
+            "m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace m.put(\"x\",null) with m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()).",
+            "answer": "true; null computed result means no mapping, unlike put."
+          },
+          "ru": {
+            "question": "Замените m.put(\"x\",null) на m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()).",
+            "answer": "true: вычисленный null означает отсутствие mapping, в отличие от put."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-052",
+      "source_id": "OCP25-J09-052",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(null,1);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-052",
+        "edits": [
+          [
+            "m.put(null,1);",
+            "System.out.print(m.get(\"missing\"));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "null",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace m.put(null,1) with System.out.print(m.get(\"missing\")).",
+            "answer": "null; a nonnull absent key returns the absence sentinel."
+          },
+          "ru": {
+            "question": "Замените m.put(null,1) на System.out.print(m.get(\"missing\")).",
+            "answer": "null: отсутствующий ненулевой ключ возвращает признак отсутствия."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();System.out.print(m.get(\"missing\"));\n}\n}\n",
+      "options": {
+        "A": "Output: \"null\"",
+        "B": "Output: \"0\"",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-053",
+      "source_id": "OCP25-J09-053",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();System.out.print(m.putIfAbsent(\"x\",1)+\":\"+m.putIfAbsent(\"x\",2)+\":\"+m.get(\"x\"));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-053",
+        "edits": [
+          [
+            "m.putIfAbsent(\"x\",2)",
+            "m.put(\"x\",2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "null:1:2",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the second putIfAbsent(\"x\",2) with put(\"x\",2).",
+            "answer": "null:1:2; ordinary put replaces the existing value."
+          },
+          "ru": {
+            "question": "Замените второй putIfAbsent(\"x\",2) на put(\"x\",2).",
+            "answer": "null:1:2: обычный put заменяет существующее значение."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();System.out.print(m.putIfAbsent(\"x\",1)+\":\"+m.put(\"x\",2)+\":\"+m.get(\"x\"));\n}\n}\n",
+      "options": {
+        "A": "Output: \"null:1:1\"",
+        "B": "Output: \"null:1:2\"",
+        "C": "Output: \"1:2:2\"",
+        "D": "Output: \"null:2:2\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-054",
+      "source_id": "OCP25-J09-054",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->null);System.out.print(m.containsKey(\"x\"));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-054",
+        "edits": [
+          [
+            "k->null",
+            "k->7"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace k->null with k->7.",
+            "answer": "true; a nonnull computed value installs a mapping."
+          },
+          "ru": {
+            "question": "Замените k->null на k->7.",
+            "answer": "true: ненулевое вычисленное значение создаёт mapping."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->7);System.out.print(m.containsKey(\"x\"));\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Uncaught main exception: NullPointerException; no stdout",
+        "C": "Output: \"true\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-055",
+      "source_id": "OCP25-J09-055",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);m.compute(\"x\",(k,v)->null);System.out.print(m.containsKey(\"x\"));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-055",
+        "edits": [
+          [
+            "(k,v)->null",
+            "(k,v)->v+1"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace (k,v)->null with (k,v)->v+1.",
+            "answer": "true; x now maps to 2."
+          },
+          "ru": {
+            "question": "Замените (k,v)->null на (k,v)->v+1.",
+            "answer": "true: x теперь отображается в 2."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);m.compute(\"x\",(k,v)->v+1);System.out.print(m.containsKey(\"x\"));\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-056",
+      "source_id": "OCP25-J09-056",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.replace(\"x\",2,3)+\":\"+m.get(\"x\"));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-056",
+        "edits": [
+          [
+            "m.replace(\"x\",2,3)",
+            "m.replace(\"x\",1,3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:3",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace m.replace(\"x\",2,3) with m.replace(\"x\",1,3).",
+            "answer": "true:3; expected value matches."
+          },
+          "ru": {
+            "question": "Замените m.replace(\"x\",2,3) на m.replace(\"x\",1,3).",
+            "answer": "true:3: ожидаемое значение совпадает."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.replace(\"x\",1,3)+\":\"+m.get(\"x\"));\n}\n}\n",
+      "options": {
+        "A": "Output: \"false:1\"",
+        "B": "Output: \"true:1\"",
+        "C": "Output: \"false:3\"",
+        "D": "Output: \"true:3\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-057",
+      "source_id": "OCP25-J09-057",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1,2));var it=a.iterator();a.add(3);var b=new ArrayList<Integer>();it.forEachRemaining(b::add);System.out.print(b);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-057",
+        "edits": [
+          [
+            "var it=a.iterator();a.add(3);",
+            "a.add(3);var it=a.iterator();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 2, 3]",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Move a.add(3) before var it=a.iterator().",
+            "answer": "[1, 2, 3]; the snapshot now includes the added element."
+          },
+          "ru": {
+            "question": "Перенесите a.add(3) перед var it=a.iterator().",
+            "answer": "[1, 2, 3]: снимок теперь включает добавленный элемент."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1,2));a.add(3);var it=a.iterator();var b=new ArrayList<Integer>();it.forEachRemaining(b::add);System.out.print(b);\n}\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2]\"",
+        "B": "Output: \"[1, 2, 3]\"",
+        "C": "Uncaught main exception: ConcurrentModificationException; no stdout",
+        "D": "Output: \"[3]\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-058",
+      "source_id": "OCP25-J09-058",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1));var it=a.iterator();it.next();it.remove();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-058",
+        "edits": [
+          [
+            "it.remove();",
+            "a.remove(Integer.valueOf(1));System.out.print(a.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "0",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace it.remove() with a.remove(Integer.valueOf(1));System.out.print(a.size()).",
+            "answer": "0; list mutation is permitted even though iterator mutation is not."
+          },
+          "ru": {
+            "question": "Замените it.remove() на a.remove(Integer.valueOf(1));System.out.print(a.size()).",
+            "answer": "0: изменение списка допустимо, в отличие от изменения через итератор."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1));var it=a.iterator();it.next();a.remove(Integer.valueOf(1));System.out.print(a.size());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"0\"",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Uncaught main exception: IllegalStateException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-059",
+      "source_id": "OCP25-J09-059",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1));System.out.print(a.addIfAbsent(1)+\":\"+a.size());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-059",
+        "edits": [
+          [
+            "addIfAbsent(1)",
+            "addIfAbsent(2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:2",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace addIfAbsent(1) with addIfAbsent(2).",
+            "answer": "true:2; the distinct element is appended."
+          },
+          "ru": {
+            "question": "Замените addIfAbsent(1) на addIfAbsent(2).",
+            "answer": "true:2: отличный элемент добавляется."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1));System.out.print(a.addIfAbsent(2)+\":\"+a.size());\n}\n}\n",
+      "options": {
+        "A": "Output: \"false:1\"",
+        "B": "Output: \"true:1\"",
+        "C": "Output: \"true:2\"",
+        "D": "Output: \"false:2\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-060",
+      "source_id": "OCP25-J09-060",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.offer(1)+\":\"+q.offer(2));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-060",
+        "edits": [
+          [
+            "q.offer(2)",
+            "q.add(2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "IllegalStateException",
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the second q.offer(2) with q.add(2).",
+            "answer": "The prefix true: is not printed because argument evaluation throws IllegalStateException before print is invoked; stdout is empty."
+          },
+          "ru": {
+            "question": "Замените второй q.offer(2) на q.add(2).",
+            "answer": "Префикс true: не выводится: вычисление аргумента вызывает IllegalStateException до вызова print; stdout пуст."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.offer(1)+\":\"+q.add(2));\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:false\"",
+        "B": "Uncaught main exception: IllegalStateException; no stdout",
+        "C": "Output: \"true:true\"",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-061",
+      "source_id": "OCP25-J09-061",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);q.add(1);q.add(2);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-061",
+        "edits": [
+          [
+            "q.add(2);",
+            "System.out.print(q.offer(2));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace q.add(2) with System.out.print(q.offer(2)).",
+            "answer": "false; offer reports full capacity without throwing."
+          },
+          "ru": {
+            "question": "Замените q.add(2) на System.out.print(q.offer(2)).",
+            "answer": "false: offer сообщает о переполнении без исключения."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);q.add(1);System.out.print(q.offer(2));\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Uncaught main exception: IllegalStateException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-062",
+      "source_id": "OCP25-J09-062",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.poll(0,TimeUnit.MILLISECONDS));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-062",
+        "edits": [
+          [
+            "System.out.print(q.poll",
+            "q.add(8);System.out.print(q.poll"
+          ]
+        ],
+        "compile": true,
+        "stdout": "8",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Insert q.add(8) before the timed poll.",
+            "answer": "8; an immediately available element is removed even with zero wait."
+          },
+          "ru": {
+            "question": "Добавьте q.add(8) перед timed poll.",
+            "answer": "8: доступный элемент извлекается даже при нулевом времени ожидания."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);q.add(8);System.out.print(q.poll(0,TimeUnit.MILLISECONDS));\n}\n}\n",
+      "options": {
+        "A": "Output: \"null\"",
+        "B": "Output: \"0\"",
+        "C": "Output: \"8\"",
+        "D": "Uncaught main exception: TimeoutException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-063",
+      "source_id": "OCP25-J09-063",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new LinkedBlockingQueue<Integer>();q.put(1);System.out.print(q.take());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-063",
+        "edits": [
+          [
+            "System.out.print(q.take());",
+            "System.out.print(q.take()+\":\"+q.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1:0",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the print with System.out.print(q.take()+\":\"+q.size()).",
+            "answer": "1:0; take removes the only element."
+          },
+          "ru": {
+            "question": "Замените вывод на System.out.print(q.take()+\":\"+q.size()).",
+            "answer": "1:0: take удаляет единственный элемент."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new LinkedBlockingQueue<Integer>();q.put(1);System.out.print(q.take()+\":\"+q.size());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1:1\"",
+        "B": "Output: \"0:1\"",
+        "C": "Output: \"null:0\"",
+        "D": "Output: \"1:0\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-064",
+      "source_id": "OCP25-J09-064",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ConcurrentLinkedQueue<Integer>();q.offer(2);q.offer(1);System.out.print(q.poll()+\":\"+q.poll());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-064",
+        "edits": [
+          [
+            "q.poll()+\":\"+q.poll()",
+            "q.peek()+\":\"+q.poll()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2:2",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the first q.poll() in the print with q.peek().",
+            "answer": "2:2; peek observes without removing, then poll removes 2."
+          },
+          "ru": {
+            "question": "Замените первый q.poll() в выводе на q.peek().",
+            "answer": "2:2: peek читает без удаления, затем poll извлекает 2."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ConcurrentLinkedQueue<Integer>();q.offer(2);q.offer(1);System.out.print(q.peek()+\":\"+q.poll());\n}\n}\n",
+      "options": {
+        "A": "Output: \"2:2\"",
+        "B": "Output: \"2:1\"",
+        "C": "Output: \"1:2\"",
+        "D": "Output: \"1:1\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-065",
+      "source_id": "OCP25-J09-065",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new PriorityBlockingQueue<Integer>();q.put(2);q.put(1);System.out.print(q.take()+\":\"+q.take());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-065",
+        "edits": [
+          [
+            "new PriorityBlockingQueue<Integer>()",
+            "new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2:1",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Construct the queue with new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder()).",
+            "answer": "2:1; reverse comparator prioritizes the larger value."
+          },
+          "ru": {
+            "question": "Создайте очередь через new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder()).",
+            "answer": "2:1: обратный компаратор отдаёт приоритет большему значению."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder());q.put(2);q.put(1);System.out.print(q.take()+\":\"+q.take());\n}\n}\n",
+      "options": {
+        "A": "Output: \"1:2\"",
+        "B": "Output: \"2:1\"",
+        "C": "Output: \"2:2\"",
+        "D": "Output: \"1:1\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-066",
+      "source_id": "OCP25-J09-066",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+\":\"+t.getState());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-066",
+        "edits": [
+          [
+            "System.out.print(t.isVirtual()",
+            "t.start();t.join();System.out.print(t.isVirtual()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:TERMINATED",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Insert t.start();t.join(); before the print.",
+            "answer": "true:TERMINATED; the thread stays virtual after termination."
+          },
+          "ru": {
+            "question": "Добавьте t.start();t.join(); перед выводом.",
+            "answer": "true:TERMINATED: после завершения поток остаётся виртуальным."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});t.start();t.join();System.out.print(t.isVirtual()+\":\"+t.getState());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:NEW\"",
+        "B": "Output: \"false:TERMINATED\"",
+        "C": "Output: \"true:TERMINATED\"",
+        "D": "Output: \"true:RUNNABLE\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-067",
+      "source_id": "OCP25-J09-067",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofPlatform().unstarted(()->{});System.out.print(t.isVirtual());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-067",
+        "edits": [
+          [
+            "ofPlatform()",
+            "ofVirtual()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace ofPlatform() with ofVirtual().",
+            "answer": "true; the selected builder determines the thread kind."
+          },
+          "ru": {
+            "question": "Замените ofPlatform() на ofVirtual().",
+            "answer": "true: выбранный builder определяет тип потока."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-068",
+      "source_id": "OCP25-J09-068",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nThread t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+\":\"+t.isDaemon()+\":\");t.setDaemon(false);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-068",
+        "edits": [
+          [
+            "setDaemon(false)",
+            "setDaemon(true)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:true:",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace t.setDaemon(false) with t.setDaemon(true).",
+            "answer": "true:true: then normal completion; setting the existing daemon status is permitted."
+          },
+          "ru": {
+            "question": "Замените t.setDaemon(false) на t.setDaemon(true).",
+            "answer": "true:true: затем нормальное завершение; установка уже существующего daemon-статуса допустима."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nThread t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+\":\"+t.isDaemon()+\":\");t.setDaemon(true);\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:false:\"",
+        "B": "Output: \"true:true:\"",
+        "C": "Output: \"true:true\"",
+        "D": "Uncaught main exception: IllegalArgumentException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-069",
+      "source_id": "OCP25-J09-069",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isDaemon());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-069",
+        "edits": [
+          [
+            "ofVirtual()",
+            "ofPlatform().daemon(false)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace ofVirtual() with ofPlatform().daemon(false).",
+            "answer": "false; an explicitly non-daemon platform thread is allowed."
+          },
+          "ru": {
+            "question": "Замените ofVirtual() на ofPlatform().daemon(false).",
+            "answer": "false: явно non-daemon platform thread допустим."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofPlatform().daemon(false).unstarted(()->{});System.out.print(t.isDaemon());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Compilation fails",
+        "C": "Output: \"false\"",
+        "D": "Uncaught main exception: IllegalArgumentException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-070",
+      "source_id": "OCP25-J09-070",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});t.setDaemon(false);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-070",
+        "edits": [
+          [
+            "t.setDaemon(false);",
+            "t.setDaemon(true);System.out.print(t.isDaemon());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace false with true and print t.isDaemon() afterward.",
+            "answer": "true; no attempt to change daemon status to false remains."
+          },
+          "ru": {
+            "question": "Замените false на true и затем выведите t.isDaemon().",
+            "answer": "true: попытки установить daemon=false больше нет."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});t.setDaemon(true);System.out.print(t.isDaemon());\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Uncaught main exception: IllegalArgumentException; no stdout",
+        "C": "Normal completion; no output",
+        "D": "Output: \"true\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-071",
+      "source_id": "OCP25-J09-071",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final InheritableThreadLocal<String> K=new InheritableThreadLocal<>();\npublic static void main(String[] args) throws Exception {\nK.set(\"A\");Thread t=Thread.ofVirtual().inheritInheritableThreadLocals(false).unstarted(()->System.out.print(K.get()));K.set(\"B\");t.start();t.join();System.out.print(\":\"+K.get());K.remove();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-071",
+        "edits": [
+          [
+            "inheritInheritableThreadLocals(false)",
+            "inheritInheritableThreadLocals(true)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "A:B",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Change inheritInheritableThreadLocals(false) to true.",
+            "answer": "A:B; the child inherits the value at construction, not at start."
+          },
+          "ru": {
+            "question": "Замените inheritInheritableThreadLocals(false) на true.",
+            "answer": "A:B: ребёнок наследует значение при создании, не при start."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final InheritableThreadLocal<String> K=new InheritableThreadLocal<>();\npublic static void main(String[] args) throws Exception {\nK.set(\"A\");Thread t=Thread.ofVirtual().inheritInheritableThreadLocals(true).unstarted(()->System.out.print(K.get()));K.set(\"B\");t.start();t.join();System.out.print(\":\"+K.get());K.remove();\n}\n}\n",
+      "options": {
+        "A": "Output: \"A:B\"",
+        "B": "Output: \"B:B\"",
+        "C": "Output: \"null:B\"",
+        "D": "Output: \"A:A\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-072",
+      "source_id": "OCP25-J09-072",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){var f=e.submit(()->Thread.currentThread().isVirtual());System.out.print(f.get());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-072",
+        "edits": [
+          [
+            "newVirtualThreadPerTaskExecutor()",
+            "newSingleThreadExecutor()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace newVirtualThreadPerTaskExecutor() with newSingleThreadExecutor().",
+            "answer": "false; default thread factory creates platform threads."
+          },
+          "ru": {
+            "question": "Замените newVirtualThreadPerTaskExecutor() на newSingleThreadExecutor().",
+            "answer": "false: стандартная thread factory создаёт platform threads."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->Thread.currentThread().isVirtual());System.out.print(f.get());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: RejectedExecutionException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-073",
+      "source_id": "OCP25-J09-073",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){var a=e.submit(()->Thread.currentThread());var b=e.submit(()->Thread.currentThread());System.out.print(a.get()==b.get());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-073",
+        "edits": [
+          [
+            "newVirtualThreadPerTaskExecutor()",
+            "newSingleThreadExecutor()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace newVirtualThreadPerTaskExecutor() with newSingleThreadExecutor().",
+            "answer": "true; under normal execution both successful tasks use the same single worker."
+          },
+          "ru": {
+            "question": "Замените newVirtualThreadPerTaskExecutor() на newSingleThreadExecutor().",
+            "answer": "true: при нормальном выполнении обе успешные задачи используют один worker."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var a=e.submit(()->Thread.currentThread());var b=e.submit(()->Thread.currentThread());System.out.print(a.get()==b.get());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Normal completion; no output",
+        "C": "Output: \"true\"",
+        "D": "Uncaught main exception: ExecutionException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-074",
+      "source_id": "OCP25-J09-074",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? Assume normal scheduling progress and no external interruption. (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,\"A\").run(()->{System.out.print(K.get()+\":\");Thread t=Thread.startVirtualThread(()->System.out.print(K.isBound()+\":\"));try{t.join();}catch(InterruptedException e){throw new AssertionError(e);}ScopedValue.where(K,\"B\").run(()->System.out.print(K.get()+\":\"));System.out.print(K.get()+\":\");});System.out.print(K.isBound());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-074",
+        "edits": [
+          [
+            "where(K,\"B\")",
+            "where(K,\"C\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "A:false:C:A:false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the nested binding B with C.",
+            "answer": "A:false:C:A:false; nested scope shadows then restores A, and ordinary child is unbound."
+          },
+          "ru": {
+            "question": "Замените вложенный binding B на C.",
+            "answer": "A:false:C:A:false: вложенная область затеняет и восстанавливает A, обычный ребёнок не связан."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,\"A\").run(()->{System.out.print(K.get()+\":\");Thread t=Thread.startVirtualThread(()->System.out.print(K.isBound()+\":\"));try{t.join();}catch(InterruptedException e){throw new AssertionError(e);}ScopedValue.where(K,\"C\").run(()->System.out.print(K.get()+\":\"));System.out.print(K.get()+\":\");});System.out.print(K.isBound());\n}\n}\n",
+      "options": {
+        "A": "Output: \"A:true:C:A:false\"",
+        "B": "Output: \"A:false:B:A:false\"",
+        "C": "Output: \"A:false:C:C:true\"",
+        "D": "Output: \"A:false:C:A:false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-075",
+      "source_id": "OCP25-J09-075",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new ThreadLocal<Integer>();local.set(7);var t=Thread.startVirtualThread(()->System.out.print(local.get()));t.join();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-075",
+        "edits": [
+          [
+            "System.out.print(local.get())",
+            "System.out.print(local.get().intValue())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": "NullPointerException",
+        "transfer": {
+          "en": {
+            "question": "Replace local.get() inside print with local.get().intValue().",
+            "answer": "The child throws NullPointerException; stdout is empty. The uncaught child exception does not propagate through join."
+          },
+          "ru": {
+            "question": "Замените local.get() внутри print на local.get().intValue().",
+            "answer": "Дочерний поток выбрасывает NullPointerException; stdout пуст. Необработанное исключение ребёнка не передаётся через join."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new ThreadLocal<Integer>();local.set(7);var t=Thread.startVirtualThread(()->System.out.print(local.get().intValue()));t.join();\n}\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: NullPointerException; no stdout",
+        "C": "Uncaught worker exception: NullPointerException; main completes; no stdout",
+        "D": "Output: \"null\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-076",
+      "source_id": "OCP25-J09-076",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(true).start(()->System.out.print(local.get()));t.join();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-076",
+        "edits": [
+          [
+            "inheritInheritableThreadLocals(true)",
+            "inheritInheritableThreadLocals(false)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "null",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Change true to false in inheritInheritableThreadLocals.",
+            "answer": "null; no inherited mapping is installed."
+          },
+          "ru": {
+            "question": "Замените true на false в inheritInheritableThreadLocals.",
+            "answer": "null: унаследованное отображение не создаётся."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(false).start(()->System.out.print(local.get()));t.join();\n}\n}\n",
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Output: \"null\"",
+        "C": "Output: \"0\"",
+        "D": "Uncaught main exception: NullPointerException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-077",
+      "source_id": "OCP25-J09-077",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(false).start(()->System.out.print(local.get()));t.join();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-077",
+        "edits": [
+          [
+            "new InheritableThreadLocal<Integer>()",
+            "new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "5",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the local constructor with new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}.",
+            "answer": "5; disabled inheritance does not disable the child's initialValue."
+          },
+          "ru": {
+            "question": "Замените конструктор local на new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}.",
+            "answer": "5: отключённое наследование не отключает initialValue ребёнка."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}};local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(false).start(()->System.out.print(local.get()));t.join();\n}\n}\n",
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Output: \"null\"",
+        "C": "Output: \"5\"",
+        "D": "Output: \"0\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-078",
+      "source_id": "OCP25-J09-078",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});t.start();t.join();t.start();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-078",
+        "edits": [
+          [
+            "t.join();t.start();",
+            "t.join();System.out.print(t.isAlive());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the final t.start() with System.out.print(t.isAlive()).",
+            "answer": "false; the virtual thread terminated before the read."
+          },
+          "ru": {
+            "question": "Замените последний t.start() на System.out.print(t.isAlive()).",
+            "answer": "false: виртуальный поток завершён до чтения."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});t.start();t.join();System.out.print(t.isAlive());\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Uncaught main exception: IllegalThreadStateException; no stdout",
+        "C": "Output: \"TERMINATED\"",
+        "D": "Output: \"false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-079",
+      "source_id": "OCP25-J09-079",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->System.out.print(KEY.get()));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-079",
+        "edits": [
+          [
+            "KEY.get()",
+            "KEY.isBound()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace KEY.get() inside the print with KEY.isBound().",
+            "answer": "true; KEY is bound during run's dynamic extent."
+          },
+          "ru": {
+            "question": "Замените KEY.get() в выводе на KEY.isBound().",
+            "answer": "true: KEY связан в динамической области run."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->System.out.print(KEY.isBound()));\n}\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: NoSuchElementException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-080",
+      "source_id": "OCP25-J09-080",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->{});System.out.print(KEY.isBound());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-080",
+        "edits": [
+          [
+            "KEY.isBound()",
+            "KEY.get()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "NoSuchElementException",
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace KEY.isBound() after run with KEY.get().",
+            "answer": "NoSuchElementException; no binding remains after run."
+          },
+          "ru": {
+            "question": "Замените KEY.isBound() после run на KEY.get().",
+            "answer": "NoSuchElementException: после run binding отсутствует."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->{});System.out.print(KEY.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Uncaught main exception: NoSuchElementException; no stdout",
+        "C": "Output: \"true\"",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-081",
+      "source_id": "OCP25-J09-081",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->x=7);t.start();t.join();System.out.print(x);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-081",
+        "edits": [
+          [
+            "x=7",
+            "x=12"
+          ]
+        ],
+        "compile": true,
+        "stdout": "12",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace worker assignment x=7 with x=12.",
+            "answer": "12; successful join guarantees visibility of that write."
+          },
+          "ru": {
+            "question": "Замените присваивание worker x=7 на x=12.",
+            "answer": "12: успешный join гарантирует видимость записи."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->x=12);t.start();t.join();System.out.print(x);\n}\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"7\"",
+        "C": "Output: \"12\"",
+        "D": "Output: \"0 or 12\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-082",
+      "source_id": "OCP25-J09-082",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nx=9;Thread t=new Thread(()->System.out.print(x));t.start();t.join();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-082",
+        "edits": [
+          [
+            "t.start();t.join();",
+            "t.run();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "9",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace t.start();t.join(); with t.run();.",
+            "answer": "9; direct platform Thread.run executes in main, so program order suffices."
+          },
+          "ru": {
+            "question": "Замените t.start();t.join(); на t.run();.",
+            "answer": "9: прямой platform Thread.run выполняется в main, поэтому достаточно program order."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nx=9;Thread t=new Thread(()->System.out.print(x));t.run();\n}\n}\n",
+      "options": {
+        "A": "Output: \"9\"",
+        "B": "Output: \"0\"",
+        "C": "Output: \"0 or 9\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-083",
+      "source_id": "OCP25-J09-083",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{x=4;});f.get();System.out.print(x);}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-083",
+        "edits": [
+          [
+            "x=4",
+            "x=8"
+          ]
+        ],
+        "compile": true,
+        "stdout": "8",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace x=4 in the submitted task with x=8.",
+            "answer": "8; successful get orders the task write before the caller read."
+          },
+          "ru": {
+            "question": "Замените x=4 в отправленной задаче на x=8.",
+            "answer": "8: успешный get упорядочивает запись задачи перед чтением вызывающего."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{x=8;});f.get();System.out.print(x);}\n}\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"4\"",
+        "C": "Output: \"0 or 8\"",
+        "D": "Output: \"8\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-084",
+      "source_id": "OCP25-J09-084",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nvar l=new CountDownLatch(1);Thread t=new Thread(()->{x=6;l.countDown();});t.start();l.await();t.join();System.out.print(x);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-084",
+        "edits": [
+          [
+            "t.join();",
+            ""
+          ]
+        ],
+        "compile": true,
+        "stdout": "6",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Remove t.join(), retaining l.await().",
+            "answer": "6; the latch alone publishes the write preceding countDown."
+          },
+          "ru": {
+            "question": "Удалите t.join(), сохранив l.await().",
+            "answer": "6: одного latch достаточно для публикации записи до countDown."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nvar l=new CountDownLatch(1);Thread t=new Thread(()->{x=6;l.countDown();});t.start();l.await();System.out.print(x);\n}\n}\n",
+      "options": {
+        "A": "Output: \"6\"",
+        "B": "Output: \"0\"",
+        "C": "Output: \"0 or 6\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-085",
+      "source_id": "OCP25-J09-085",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new CountDownLatch(1);l.countDown();l.countDown();System.out.print(l.getCount());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-085",
+        "edits": [
+          [
+            "new CountDownLatch(1)",
+            "new CountDownLatch(3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace new CountDownLatch(1) with new CountDownLatch(3).",
+            "answer": "1; two decrements from three leave one."
+          },
+          "ru": {
+            "question": "Замените new CountDownLatch(1) на new CountDownLatch(3).",
+            "answer": "1: два уменьшения из трёх оставляют один."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new CountDownLatch(3);l.countDown();l.countDown();System.out.print(l.getCount());\n}\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"1\"",
+        "C": "Output: \"2\"",
+        "D": "Output: \"-1\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-086",
+      "source_id": "OCP25-J09-086",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new Semaphore(1);System.out.print(s.tryAcquire()+\":\"+s.tryAcquire());s.release();\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-086",
+        "edits": [
+          [
+            "new Semaphore(1)",
+            "new Semaphore(2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true:true",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace new Semaphore(1) with new Semaphore(2).",
+            "answer": "true:true; two permits permit both acquisitions."
+          },
+          "ru": {
+            "question": "Замените new Semaphore(1) на new Semaphore(2).",
+            "answer": "true:true: два permit позволяют оба захвата."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new Semaphore(2);System.out.print(s.tryAcquire()+\":\"+s.tryAcquire());s.release();\n}\n}\n",
+      "options": {
+        "A": "Output: \"true:false\"",
+        "B": "Output: \"false:true\"",
+        "C": "Output: \"true:true\"",
+        "D": "Output: \"false:false\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-087",
+      "source_id": "OCP25-J09-087",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new Semaphore(0);s.release();System.out.print(s.availablePermits());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-087",
+        "edits": [
+          [
+            "s.release()",
+            "s.release(3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "3",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace s.release() with s.release(3).",
+            "answer": "3; release increases the permit count without requiring prior ownership."
+          },
+          "ru": {
+            "question": "Замените s.release() на s.release(3).",
+            "answer": "3: release увеличивает счётчик без требования предварительного владения."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new Semaphore(0);s.release(3);System.out.print(s.availablePermits());\n}\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"1\"",
+        "C": "Output: \"2\"",
+        "D": "Output: \"3\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-088",
+      "source_id": "OCP25-J09-088",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.completedFuture(2).thenApply(x->x*3);System.out.print(f.join());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-088",
+        "edits": [
+          [
+            "thenApply(x->x*3)",
+            "thenCompose(x->CompletableFuture.completedFuture(x*4))"
+          ]
+        ],
+        "compile": true,
+        "stdout": "8",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace thenApply(x->x*3) with thenCompose(x->CompletableFuture.completedFuture(x*4)).",
+            "answer": "8; composition flattens the returned successful stage."
+          },
+          "ru": {
+            "question": "Замените thenApply(x->x*3) на thenCompose(x->CompletableFuture.completedFuture(x*4)).",
+            "answer": "8: композиция разворачивает возвращённую успешную стадию."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.completedFuture(2).thenCompose(x->CompletableFuture.completedFuture(x*4));System.out.print(f.join());\n}\n}\n",
+      "options": {
+        "A": "Output: \"8\"",
+        "B": "Output: \"6\"",
+        "C": "Output: \"2\"",
+        "D": "Output: \"CompletableFuture\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-089",
+      "source_id": "OCP25-J09-089",
+      "source_prompt": "What is the result of compiling and executing the following complete class? Assume no external interruption or resource exhaustion. (Select one.)\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.<Integer>failedFuture(new IOException(\"I\"));try{f.join();}catch(CompletionException e){System.out.print(e.getCause().getClass().getSimpleName());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-089",
+        "edits": [
+          [
+            "try{f.join();}catch(CompletionException e)",
+            "try{f.get();}catch(ExecutionException e)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "IOException",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace f.join() with f.get() and catch(CompletionException e) with catch(ExecutionException e).",
+            "answer": "IOException; get changes the wrapper, not the original cause."
+          },
+          "ru": {
+            "question": "Замените f.join() на f.get(), а catch(CompletionException e) на catch(ExecutionException e).",
+            "answer": "IOException: get меняет обёртку, но не исходный cause."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.<Integer>failedFuture(new IOException(\"I\"));try{f.get();}catch(ExecutionException e){System.out.print(e.getCause().getClass().getSimpleName());}\n}\n}\n",
+      "options": {
+        "A": "Output: \"CompletionException\"",
+        "B": "Output: \"IOException\"",
+        "C": "Output: \"ExecutionException\"",
+        "D": "Uncaught main exception: IOException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J09-090",
+      "source_id": "OCP25-J09-090",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.) Assume no external interruption or resource exhaustion.\n\n```java\nimport java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic volatile int n;\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{for(int i=0;i<100;i++)n++;};Thread a=new Thread(r),b=new Thread(r);a.start();b.start();a.join();b.join();System.out.print(n<=200&&n>0);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J09-090",
+        "edits": [
+          [
+            "static volatile int n;",
+            "static final AtomicInteger n=new AtomicInteger();"
+          ],
+          [
+            "n++",
+            "n.incrementAndGet()"
+          ],
+          [
+            "System.out.print(n<=200&&n>0)",
+            "System.out.print(n.get())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "200",
+        "exception": null,
+        "diagnostic": null,
+        "worker_exception": null,
+        "transfer": {
+          "en": {
+            "question": "Replace static volatile int n with static final AtomicInteger n=new AtomicInteger(); replace n++ with n.incrementAndGet() and print n.get() after both joins.",
+            "answer": "200; all 200 atomic updates contribute once. A single original passing run cannot prove atomicity."
+          },
+          "ru": {
+            "question": "Замените static volatile int n на static final AtomicInteger n=new AtomicInteger(); замените n++ на n.incrementAndGet() и выведите n.get() после обоих join.",
+            "answer": "200: все 200 атомарных обновлений учитываются по одному разу. Один успешный исходный запуск не доказывает атомарность."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final AtomicInteger n=new AtomicInteger();\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{for(int i=0;i<100;i++)n.incrementAndGet();};Thread a=new Thread(r),b=new Thread(r);a.start();b.start();a.join();b.join();System.out.print(n.get());\n}\n}\n",
+      "options": {
+        "A": "Output: \"100\"",
+        "B": "Output: \"100 or 200\"",
+        "C": "Output: \"200\"",
+        "D": "Output: \"199\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293928
+      }
+    }
+  ]
+}

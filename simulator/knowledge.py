@@ -84,50 +84,76 @@ def pair_report(pairs,items,history,now):
             latest_attempt=latest["id"] if latest else None))
     return sorted(result,key=lambda x:x["id"])
 
-def load_interactive_pairs(items,track=TRACK):
-    """Legacy published pairs plus explicitly authored exact-variant MCQs.
+# Explicit module admission policy. Legacy J10 options and prompts remain unchanged.
+EXACT_PRACTICE_MODULES={
+    "J10": ("interactive-transfer-pilot.json","j10/r728-exact-transfer.json",70,48713293891),
+    "J09": ("interactive-transfer-j09.json","j09/r727-exact-transfer.json",90,48713293928),
+}
+HISTORICAL_RUNTIME_SHA="16071b1d970de8091363938d73b90a46264c2872"
+J09_HEADING="What happens when this modified Java SE 25 program is compiled and run? Assume normal scheduling progress, no resource exhaustion and no external interruption. Select one."
 
-    Runtime evidence pins historical qualification; editorial admission and
-    independent readiness are deliberately separate.
+def exact_outcome(case):
+    """Distinguish stdout, compiler rejection, main and worker failures."""
+    if not case["compile"]:
+        return "Compilation fails"
+    stdout=case["stdout"]
+    suffix="; no stdout" if stdout=="" else "; stdout: "+json.dumps(stdout,ensure_ascii=False)
+    main=case.get("exception")
+    worker=case.get("worker_exception")
+    if main and worker:
+        raise ValueError("Combined exception outcome requires explicit admission")
+    if main:return "Uncaught main exception: "+main+suffix
+    if worker:return "Uncaught worker exception: "+worker+"; main completes"+suffix
+    return "Normal completion; no output" if stdout=="" else "Output: "+json.dumps(stdout,ensure_ascii=False)
+
+def load_interactive_pairs(items,track=TRACK):
+    """Explicit module manifests, source-bound edits and historical runtime pins.
+
+    All variants are published study material, never blind readiness evidence.
     """
     from exposure_corpus import reconstruct
     pairs=load_pairs(items,track)
-    data=json.loads((track/"interactive-transfer-pilot.json").read_text(encoding="utf-8"))
-    manifest=json.loads((track/"expert/qualification/j10/r728-exact-transfer.json").read_text(encoding="utf-8"))
-    if data["schema"]!=1 or data["classification"]!="PUBLISHED_EXACT_PRACTICE" or data["status"]!="EDITORIAL_DRAFT":
-        raise ValueError("Interactive transfer schema")
-    cases={c["id"]:c for c in manifest["cases"]}
     byid={q["id"]:q for q in items}
-    seen=set()
-    for entry in data["entries"]:
-        sid=entry["source_id"];identity=entry["id"]
-        if identity in pairs or sid in seen or identity!="TRANSFER-EXACT-"+sid[6:]:
-            raise ValueError("Interactive transfer identity")
-        seen.add(sid)
-        if sid not in byid:
-            if len(items)==sum(TARGETS):raise ValueError("Missing interactive source")
-            continue
-        q=byid[sid];c=entry["case"]
-        if entry["source_prompt"]!=q["prompt"] or c!=cases[sid] or c["transfer"]!={l:q["expert"][l]["transfer"] for l in ("en","ru")}:
-            raise ValueError("Stale interactive source or transfer "+sid)
-        sources,components,_=reconstruct(q,c)
-        if len(sources)!=1 or components or sources[0]!=entry["variant_code"]:
-            raise ValueError("Interactive variant source drift "+sid)
-        options=entry["options"];correct=entry["correct"]
-        expected=c["exception"] or (c["stdout"] if c["stdout"]!="" else "Normal completion; no output")
-        if (not c["compile"] or (c["exception"] is not None and c["stdout"]!="") or set(options)!=set("ABCD")
-                or len(set(options.values()))!=4 or correct!=[k for k,v in options.items() if v==expected]
-                or len(correct)!=1):
-            raise ValueError("Interactive variant answer mismatch "+sid)
-        if entry["runtime_evidence"]!={"sha":"16071b1d970de8091363938d73b90a46264c2872","run":48713293891}:
-            raise ValueError("Interactive runtime evidence pin")
-        # Preserve original ten prompt revisions and their stored history.
-        original_pilot=sid in {"OCP25-J10-%03d"%n for n in (1,2,4,5,10,11,14,15,16,18)}
-        heading=("What is the exact output of this modified Java SE 25 program? Assume normal execution in a fresh Linux workspace. Select one." if original_pilot else "What happens when this modified Java SE 25 program is compiled and run in a fresh Linux workspace? Select one.")
-        variant=dict(id=identity,module=q["module"],topic=q["topic"],rule=q["rule"],level=q["level"],
-            prompt=heading+"\n\n\x60\x60\x60java\n"+sources[0]+"\x60\x60\x60",
-            options=options,correct=correct,en=c["transfer"]["en"]["answer"],ru=c["transfer"]["ru"]["answer"])
-        pairs[identity]=dict(id=identity,concept="exact:"+sid,title="Exact Transfer (draft): "+q["topic"],
-            source=q,variant=variant,case_id="EXACT:"+sid,classification="PUBLISHED_EXACT_PRACTICE")
-    if seen!={"OCP25-J10-%03d"%n for n in range(1,71)}:raise ValueError("Interactive J10 inventory")
+    for module,(name,manifest_name,total,run) in EXACT_PRACTICE_MODULES.items():
+        data=json.loads((track/name).read_text(encoding="utf-8"))
+        manifest=json.loads((track/"expert/qualification"/manifest_name).read_text(encoding="utf-8"))
+        if data["schema"]!=1 or data["classification"]!="PUBLISHED_EXACT_PRACTICE" or data["status"]!="EDITORIAL_DRAFT":
+            raise ValueError("Interactive transfer schema")
+        cases={c["id"]:c for c in manifest["cases"]}
+        seen=set()
+        for entry in data["entries"]:
+            sid=entry["source_id"];identity=entry["id"]
+            if identity in pairs or sid in seen or identity!="TRANSFER-EXACT-"+sid[6:] or not sid.startswith("OCP25-"+module+"-"):
+                raise ValueError("Interactive transfer identity")
+            seen.add(sid)
+            if sid not in byid:
+                if len(items)==sum(TARGETS):raise ValueError("Missing interactive source")
+                continue
+            q=byid[sid];c=entry["case"]
+            if q["module"]!=module or entry["source_prompt"]!=q["prompt"] or c!=cases[sid] or c["transfer"]!={l:q["expert"][l]["transfer"] for l in ("en","ru")}:
+                raise ValueError("Stale interactive source or transfer "+sid)
+            sources,components,_=reconstruct(q,c)
+            if len(sources)!=1 or components or sources[0]!=entry["variant_code"]:
+                raise ValueError("Interactive variant source drift "+sid)
+            options=entry["options"];correct=entry["correct"]
+            if module=="J10":
+                if not c["compile"] or c.get("worker_exception") or (c["exception"] is not None and c["stdout"]!=""):
+                    raise ValueError("Unsupported legacy J10 outcome")
+                expected=c["exception"] or (c["stdout"] if c["stdout"]!="" else "Normal completion; no output")
+                original_pilot=sid in {"OCP25-J10-%03d"%n for n in (1,2,4,5,10,11,14,15,16,18)}
+                heading=("What is the exact output of this modified Java SE 25 program? Assume normal execution in a fresh Linux workspace. Select one." if original_pilot else "What happens when this modified Java SE 25 program is compiled and run in a fresh Linux workspace? Select one.")
+            else:
+                expected=exact_outcome(c)
+                heading=J09_HEADING
+            if (set(options)!=set("ABCD") or len(set(options.values()))!=4 or correct!=[k for k,v in options.items() if v==expected] or len(correct)!=1):
+                raise ValueError("Interactive variant answer mismatch "+sid)
+            if entry["runtime_evidence"]!={"sha":HISTORICAL_RUNTIME_SHA,"run":run}:
+                raise ValueError("Interactive runtime evidence pin")
+            variant=dict(id=identity,module=q["module"],topic=q["topic"],rule=q["rule"],level=q["level"],
+                prompt=heading+"\n\n\x60\x60\x60java\n"+sources[0]+"\x60\x60\x60",
+                options=options,correct=correct,en=c["transfer"]["en"]["answer"],ru=c["transfer"]["ru"]["answer"])
+            pairs[identity]=dict(id=identity,concept="exact:"+sid,title="Exact Transfer (draft): "+q["topic"],
+                source=q,variant=variant,case_id="EXACT:"+sid,classification="PUBLISHED_EXACT_PRACTICE")
+        if seen!={"OCP25-"+module+"-%03d"%n for n in range(1,total+1)}:
+            raise ValueError("Interactive "+module+" inventory")
     return pairs
