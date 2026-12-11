@@ -31288,6 +31288,2261 @@
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
       "baseline": "Spring Framework 5.3 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-120",
+      "module": "S01",
+      "topic": "Aspect registration and activation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A class is annotated @Aspect and is a managed bean. In plain Java configuration, what enables standard proxy-based recognition of its advice?",
+        "ru": "Class аннотирован @Aspect и является managed bean. Что включает стандартное proxy-based распознавание advice в plain Java configuration?"
+      },
+      "options": {
+        "en": [
+          "@EnableScheduling",
+          "@EnableCaching alone",
+          "@Primary",
+          "@EnableAspectJAutoProxy"
+        ],
+        "ru": [
+          "@EnableScheduling",
+          "Только @EnableCaching",
+          "@Primary",
+          "@EnableAspectJAutoProxy"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "EnableAspectJAutoProxy activates the proxy-based AspectJ annotation processing infrastructure.",
+          "reasoning": "EnableAspectJAutoProxy activates the proxy-based AspectJ annotation processing infrastructure.",
+          "options": [
+            "Incorrect: Scheduling is for scheduled jobs.",
+            "Incorrect: Cache advice alone does not activate arbitrary AspectJ aspects.",
+            "Incorrect: Primary selects injection candidates.",
+            "Correct: EnableAspectJAutoProxy activates the proxy-based AspectJ annotation processing infrastructure."
+          ],
+          "transfer": "Remove the aspect bean registration."
+        },
+        "ru": {
+          "rule": "EnableAspectJAutoProxy включает infrastructure proxy-based обработки AspectJ annotations.",
+          "reasoning": "EnableAspectJAutoProxy включает infrastructure proxy-based обработки AspectJ annotations.",
+          "options": [
+            "Неверно: Scheduling предназначен для scheduled jobs.",
+            "Неверно: Cache advice сам не включает произвольные AspectJ aspects.",
+            "Неверно: Primary выбирает injection candidates.",
+            "Верно: EnableAspectJAutoProxy включает infrastructure proxy-based обработки AspectJ annotations."
+          ],
+          "transfer": "Удалите регистрацию aspect bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-121",
+      "module": "S01",
+      "topic": "Aspect annotation versus bean discovery",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An aspect class has @Aspect but no component stereotype, explicit bean declaration or other registration. Does normal component scanning necessarily register it?",
+        "ru": "Aspect class имеет @Aspect без component stereotype, явного bean declaration или другой registration. Обязательно ли ordinary component scanning регистрирует его?"
+      },
+      "options": {
+        "en": [
+          "No, Aspect alone is not a component stereotype",
+          "Yes, Aspect implies Component",
+          "Yes, every Java class is a bean",
+          "Only if its pointcut matches every method"
+        ],
+        "ru": [
+          "Нет, Aspect сам не component stereotype",
+          "Да, Aspect подразумевает Component",
+          "Да, каждый Java class является bean",
+          "Только если pointcut совпадает с каждым method"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "An aspect must be registered as a Spring bean; Aspect identifies aspect metadata rather than component scanning eligibility alone.",
+          "reasoning": "An aspect must be registered as a Spring bean; Aspect identifies aspect metadata rather than component scanning eligibility alone.",
+          "options": [
+            "Correct: An aspect must be registered as a Spring bean; Aspect identifies aspect metadata rather than component scanning eligibility alone.",
+            "Incorrect: Aspect does not imply Component.",
+            "Incorrect: Scanning requires eligible candidates.",
+            "Incorrect: Pointcut matching is later than registration."
+          ],
+          "transfer": "Register the aspect using a Bean method."
+        },
+        "ru": {
+          "rule": "Aspect должен быть зарегистрирован как Spring bean; Aspect определяет metadata, а не eligibility для component scanning.",
+          "reasoning": "Aspect должен быть зарегистрирован как Spring bean; Aspect определяет metadata, а не eligibility для component scanning.",
+          "options": [
+            "Верно: Aspect должен быть зарегистрирован как Spring bean; Aspect определяет metadata, а не eligibility для component scanning.",
+            "Неверно: Aspect не подразумевает Component.",
+            "Неверно: Scanning требует eligible candidates.",
+            "Неверно: Pointcut matching происходит позже registration."
+          ],
+          "transfer": "Зарегистрируйте aspect через Bean method."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-122",
+      "module": "S01",
+      "topic": "Execution pointcut signature",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which AspectJ pointcut selects executions of public methods returning any type on OrderService?",
+        "ru": "Какой AspectJ pointcut выбирает executions public methods с любым return type в OrderService?"
+      },
+      "options": {
+        "en": [
+          "within(com.acme.OrderService) alone as a public-only restriction",
+          "execution(public * com.acme.OrderService.*(..))",
+          "args(public)",
+          "bean(public)"
+        ],
+        "ru": [
+          "within(com.acme.OrderService) как public-only restriction",
+          "execution(public * com.acme.OrderService.*(..))",
+          "args(public)",
+          "bean(public)"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Execution can express modifiers, return type, declaring type, method name and parameter pattern.",
+          "reasoning": "Execution can express modifiers, return type, declaring type, method name and parameter pattern.",
+          "options": [
+            "Incorrect: within alone does not impose public-only signatures.",
+            "Correct: Execution can express modifiers, return type, declaring type, method name and parameter pattern.",
+            "Incorrect: args matches argument types or values, not visibility.",
+            "Incorrect: bean matches a bean name pattern."
+          ],
+          "transfer": "Restrict the expression to save methods."
+        },
+        "ru": {
+          "rule": "Execution может выражать modifiers, return type, declaring type, method name и parameter pattern.",
+          "reasoning": "Execution может выражать modifiers, return type, declaring type, method name и parameter pattern.",
+          "options": [
+            "Неверно: within сам не ограничивает public signatures.",
+            "Верно: Execution может выражать modifiers, return type, declaring type, method name и parameter pattern.",
+            "Неверно: args сопоставляет argument types или values, не visibility.",
+            "Неверно: bean сопоставляет bean name pattern."
+          ],
+          "transfer": "Ограничьте expression методами save."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-123",
+      "module": "S01",
+      "topic": "Within pointcut packages",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "What does within(com.acme.service..*) constrain in Spring proxy AOP?",
+        "ru": "Что ограничивает within(com.acme.service..*) в Spring proxy AOP?"
+      },
+      "options": {
+        "en": [
+          "Only argument values containing service",
+          "Only methods returning strings",
+          "Matching types within the package and its subpackages",
+          "Bean names containing dots only"
+        ],
+        "ru": [
+          "Только argument values с service",
+          "Только methods, возвращающие strings",
+          "Matching types внутри package и subpackages",
+          "Только bean names с точками"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "within constrains join points by the declaring type pattern within Spring's supported method-execution model.",
+          "reasoning": "within constrains join points by the declaring type pattern within Spring's supported method-execution model.",
+          "options": [
+            "Incorrect: Argument matching uses args.",
+            "Incorrect: Return type constraints can use execution.",
+            "Correct: within constrains join points by the declaring type pattern within Spring's supported method-execution model.",
+            "Incorrect: Bean names use bean designator."
+          ],
+          "transfer": "Compare a pattern without the recursive package wildcard."
+        },
+        "ru": {
+          "rule": "within ограничивает join points по declaring type pattern в поддерживаемой Spring модели method execution.",
+          "reasoning": "within ограничивает join points по declaring type pattern в поддерживаемой Spring модели method execution.",
+          "options": [
+            "Неверно: Argument matching использует args.",
+            "Неверно: Return type constraints могут использовать execution.",
+            "Верно: within ограничивает join points по declaring type pattern в поддерживаемой Spring модели method execution.",
+            "Неверно: Bean names используют bean designator."
+          ],
+          "transfer": "Сравните pattern без recursive package wildcard."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-124",
+      "module": "S01",
+      "topic": "Annotation pointcut selection",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An advice should apply to execution of methods annotated with a custom Audited annotation. Which designator expresses this?",
+        "ru": "Advice должен применяться к execution methods с custom annotation Audited. Какой designator это выражает?"
+      },
+      "options": {
+        "en": [
+          "@within(com.acme.Audited) as an exact method-annotation test",
+          "args(com.acme.Audited)",
+          "bean(com.acme.Audited)",
+          "@annotation(com.acme.Audited)"
+        ],
+        "ru": [
+          "@within(com.acme.Audited) как exact method-annotation test",
+          "args(com.acme.Audited)",
+          "bean(com.acme.Audited)",
+          "@annotation(com.acme.Audited)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The annotation pointcut matches method execution based on its annotation.",
+          "reasoning": "The annotation pointcut matches method execution based on its annotation.",
+          "options": [
+            "Incorrect: @within constrains annotations on types.",
+            "Incorrect: args matches arguments.",
+            "Incorrect: bean matches bean names.",
+            "Correct: The annotation pointcut matches method execution based on its annotation."
+          ],
+          "transfer": "Compare a type-level marker with @within."
+        },
+        "ru": {
+          "rule": "Annotation pointcut сопоставляет method execution по его annotation.",
+          "reasoning": "Annotation pointcut сопоставляет method execution по его annotation.",
+          "options": [
+            "Неверно: @within ограничивает annotations на types.",
+            "Неверно: args сопоставляет arguments.",
+            "Неверно: bean сопоставляет bean names.",
+            "Верно: Annotation pointcut сопоставляет method execution по его annotation."
+          ],
+          "transfer": "Сравните type-level marker с @within."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-125",
+      "module": "S01",
+      "topic": "Runtime arguments pointcut",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A method is declared accept(Object value) but is called with a String. Which designator can match the actual runtime argument type?",
+        "ru": "Method объявлен accept(Object value), но вызывается со String. Какой designator может сопоставить actual runtime argument type?"
+      },
+      "options": {
+        "en": [
+          "args(java.lang.String)",
+          "execution(* *(java.lang.String)) as the same signature test",
+          "bean(java.lang.String)",
+          "within(java.lang.String)"
+        ],
+        "ru": [
+          "args(java.lang.String)",
+          "execution(* *(java.lang.String)) как тот же signature test",
+          "bean(java.lang.String)",
+          "within(java.lang.String)"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "args constrains runtime arguments whereas execution constrains the declared method signature.",
+          "reasoning": "args constrains runtime arguments whereas execution constrains the declared method signature.",
+          "options": [
+            "Correct: args constrains runtime arguments whereas execution constrains the declared method signature.",
+            "Incorrect: The declared parameter is Object, not String.",
+            "Incorrect: bean tests names.",
+            "Incorrect: within tests declaring types."
+          ],
+          "transfer": "Call accept with an Integer."
+        },
+        "ru": {
+          "rule": "args ограничивает runtime arguments, тогда как execution ограничивает declared method signature.",
+          "reasoning": "args ограничивает runtime arguments, тогда как execution ограничивает declared method signature.",
+          "options": [
+            "Верно: args ограничивает runtime arguments, тогда как execution ограничивает declared method signature.",
+            "Неверно: Declared parameter — Object, не String.",
+            "Неверно: bean проверяет names.",
+            "Неверно: within проверяет declaring types."
+          ],
+          "transfer": "Вызовите accept с Integer."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-126",
+      "module": "S01",
+      "topic": "Bean name pointcut",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two service beans implement the same interface. Advice should select only the bean named premiumService. Which Spring-specific designator helps?",
+        "ru": "Два service beans реализуют один interface. Advice должен выбрать только bean premiumService. Какой Spring-specific designator помогает?"
+      },
+      "options": {
+        "en": [
+          "args(premiumService)",
+          "bean(premiumService)",
+          "execution(premiumService) alone",
+          "@annotation(premiumService)"
+        ],
+        "ru": [
+          "args(premiumService)",
+          "bean(premiumService)",
+          "Только execution(premiumService)",
+          "@annotation(premiumService)"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring proxy AOP supports bean name matching via the bean designator.",
+          "reasoning": "Spring proxy AOP supports bean name matching via the bean designator.",
+          "options": [
+            "Incorrect: args matches argument types and values.",
+            "Correct: Spring proxy AOP supports bean name matching via the bean designator.",
+            "Incorrect: execution uses method signature patterns.",
+            "Incorrect: @annotation matches annotations."
+          ],
+          "transfer": "Use a bean-name wildcard for a controlled group of services."
+        },
+        "ru": {
+          "rule": "Spring proxy AOP поддерживает matching bean name через designator bean.",
+          "reasoning": "Spring proxy AOP поддерживает matching bean name через designator bean.",
+          "options": [
+            "Неверно: args сопоставляет argument types и values.",
+            "Верно: Spring proxy AOP поддерживает matching bean name через designator bean.",
+            "Неверно: execution использует method signature patterns.",
+            "Неверно: @annotation сопоставляет annotations."
+          ],
+          "transfer": "Используйте bean-name wildcard для контролируемой группы services."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-127",
+      "module": "S01",
+      "topic": "Pointcut logical combination",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two named pointcuts readOperation() and auditedMethod() exist. Which expression requires both conditions?",
+        "ru": "Есть два named pointcuts readOperation() и auditedMethod(). Какое expression требует оба conditions?"
+      },
+      "options": {
+        "en": [
+          "readOperation() OR auditedMethod()",
+          "!readOperation()",
+          "readOperation() && auditedMethod()",
+          "auditedMethod() alone"
+        ],
+        "ru": [
+          "readOperation() OR auditedMethod()",
+          "!readOperation()",
+          "readOperation() && auditedMethod()",
+          "Только auditedMethod()"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Logical AND combines pointcut restrictions so both must match.",
+          "reasoning": "Logical AND combines pointcut restrictions so both must match.",
+          "options": [
+            "Incorrect: OR would permit either match.",
+            "Incorrect: Negation excludes reads.",
+            "Correct: Logical AND combines pointcut restrictions so both must match.",
+            "Incorrect: The second pointcut alone does not require readOperation."
+          ],
+          "transfer": "Exclude a named internal-operation pointcut."
+        },
+        "ru": {
+          "rule": "Logical AND объединяет pointcut restrictions, требуя оба совпадения.",
+          "reasoning": "Logical AND объединяет pointcut restrictions, требуя оба совпадения.",
+          "options": [
+            "Неверно: OR допустил бы любое совпадение.",
+            "Неверно: Negation исключает reads.",
+            "Верно: Logical AND объединяет pointcut restrictions, требуя оба совпадения.",
+            "Неверно: Второй pointcut сам не требует readOperation."
+          ],
+          "transfer": "Исключите named internal-operation pointcut."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-128",
+      "module": "S01",
+      "topic": "Proxy this versus target",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An advised target implements Service and uses a JDK interface proxy. What distinguishes this(ServiceImpl) from target(ServiceImpl) if ServiceImpl is the concrete target type?",
+        "ru": "Advised target реализует Service и использует JDK interface proxy. Чем this(ServiceImpl) отличается от target(ServiceImpl), если ServiceImpl — concrete target type?"
+      },
+      "options": {
+        "en": [
+          "Both always test the target only",
+          "this always tests the target and target the proxy",
+          "Both test method argument types",
+          "target can match the implementation; this tests the proxy type"
+        ],
+        "ru": [
+          "Оба всегда проверяют только target",
+          "this всегда проверяет target, target — proxy",
+          "Оба проверяют method argument types",
+          "target может совпасть с implementation; this проверяет proxy type"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring AOP distinguishes the proxy object (this) from the underlying target object (target).",
+          "reasoning": "Spring AOP distinguishes the proxy object (this) from the underlying target object (target).",
+          "options": [
+            "Incorrect: JDK proxy is not the concrete implementation type.",
+            "Incorrect: The roles are reversed in that assertion.",
+            "Incorrect: args handles argument matching.",
+            "Correct: Spring AOP distinguishes the proxy object (this) from the underlying target object (target)."
+          ],
+          "transfer": "Compare a class-based proxy."
+        },
+        "ru": {
+          "rule": "Spring AOP различает proxy object (this) и underlying target object (target).",
+          "reasoning": "Spring AOP различает proxy object (this) и underlying target object (target).",
+          "options": [
+            "Неверно: JDK proxy не concrete implementation type.",
+            "Неверно: Роли в утверждении перепутаны.",
+            "Неверно: args обрабатывает argument matching.",
+            "Верно: Spring AOP различает proxy object (this) и underlying target object (target)."
+          ],
+          "transfer": "Сравните class-based proxy."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-129",
+      "module": "S01",
+      "topic": "Spring AOP unsupported field join point",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A requirement intercepts every assignment to a private Java field, not method calls. Can ordinary Spring proxy AOP supply that join point?",
+        "ru": "Требование перехватывает каждое присваивание private Java field, не method calls. Может ли обычный Spring proxy AOP предоставить такой join point?"
+      },
+      "options": {
+        "en": [
+          "No, Spring proxy AOP supports method execution join points",
+          "Yes, every field write is intercepted by proxies",
+          "Yes, if the bean is singleton",
+          "Only if the field is annotated Primary"
+        ],
+        "ru": [
+          "Нет, Spring proxy AOP поддерживает method execution join points",
+          "Да, каждый field write перехватывается proxies",
+          "Да, если bean singleton",
+          "Только если field аннотирован Primary"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Proxy AOP intercepts supported method calls, not arbitrary field access; weaving is a different technique.",
+          "reasoning": "Proxy AOP intercepts supported method calls, not arbitrary field access; weaving is a different technique.",
+          "options": [
+            "Correct: Proxy AOP intercepts supported method calls, not arbitrary field access; weaving is a different technique.",
+            "Incorrect: Field assignment does not traverse a method proxy.",
+            "Incorrect: Scope does not expand join point support.",
+            "Incorrect: Primary is candidate selection metadata."
+          ],
+          "transfer": "Move the state mutation behind an advised public operation."
+        },
+        "ru": {
+          "rule": "Proxy AOP перехватывает поддерживаемые method calls, не произвольный field access; weaving — другая техника.",
+          "reasoning": "Proxy AOP перехватывает поддерживаемые method calls, не произвольный field access; weaving — другая техника.",
+          "options": [
+            "Верно: Proxy AOP перехватывает поддерживаемые method calls, не произвольный field access; weaving — другая техника.",
+            "Неверно: Field assignment не проходит через method proxy.",
+            "Неверно: Scope не расширяет поддержку join points.",
+            "Неверно: Primary — candidate selection metadata."
+          ],
+          "transfer": "Вынесите state mutation за advised public operation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-130",
+      "module": "S01",
+      "topic": "Before advice failure",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A matching Before advice throws an exception before the target method is invoked. What can happen?",
+        "ru": "Matching Before advice выбрасывает exception до вызова target method. Что может произойти?"
+      },
+      "options": {
+        "en": [
+          "The target always executes regardless",
+          "The target invocation is prevented",
+          "The exception automatically becomes a successful return",
+          "The pointcut is permanently removed"
+        ],
+        "ru": [
+          "Target всегда выполняется",
+          "Target invocation предотвращается",
+          "Exception автоматически становится successful return",
+          "Pointcut навсегда удаляется"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Before advice can prevent the invocation by throwing; ordinary before advice cannot otherwise substitute a return value.",
+          "reasoning": "Before advice can prevent the invocation by throwing; ordinary before advice cannot otherwise substitute a return value.",
+          "options": [
+            "Incorrect: The advice failure interrupts normal invocation.",
+            "Correct: Before advice can prevent the invocation by throwing; ordinary before advice cannot otherwise substitute a return value.",
+            "Incorrect: Failure is not success by default.",
+            "Incorrect: One failure does not remove pointcut metadata."
+          ],
+          "transfer": "Compare around advice that deliberately skips proceed."
+        },
+        "ru": {
+          "rule": "Before advice может предотвратить invocation через exception; обычный before advice иначе не заменяет return value.",
+          "reasoning": "Before advice может предотвратить invocation через exception; обычный before advice иначе не заменяет return value.",
+          "options": [
+            "Неверно: Advice failure прерывает normal invocation.",
+            "Верно: Before advice может предотвратить invocation через exception; обычный before advice иначе не заменяет return value.",
+            "Неверно: Failure не success по умолчанию.",
+            "Неверно: Одна ошибка не удаляет pointcut metadata."
+          ],
+          "transfer": "Сравните around advice, намеренно пропускающий proceed."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-131",
+      "module": "S01",
+      "topic": "After throwing type restriction",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An AfterThrowing advice binds an IOException parameter. A matched target throws an unrelated IllegalStateException. Is this typed advice necessarily invoked?",
+        "ru": "AfterThrowing advice связывает IOException parameter. Matching target выбрасывает несвязанный IllegalStateException. Обязательно ли вызывается этот typed advice?"
+      },
+      "options": {
+        "en": [
+          "Yes, every exception matches every binding",
+          "Yes, IOException is automatically created",
+          "No, the thrown exception must match the bound type",
+          "No, AfterThrowing never runs"
+        ],
+        "ru": [
+          "Да, каждый exception совпадает с каждым binding",
+          "Да, IOException автоматически создаётся",
+          "Нет, thrown exception должен совпасть с bound type",
+          "Нет, AfterThrowing никогда не выполняется"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Typed throwing bindings restrict applicable exceptions; advice does not manufacture a matching exception type.",
+          "reasoning": "Typed throwing bindings restrict applicable exceptions; advice does not manufacture a matching exception type.",
+          "options": [
+            "Incorrect: Unrelated exception types do not match the binding.",
+            "Incorrect: No automatic conversion is implied.",
+            "Correct: Typed throwing bindings restrict applicable exceptions; advice does not manufacture a matching exception type.",
+            "Incorrect: Matching exceptions can trigger advice."
+          ],
+          "transfer": "Throw an IOException instead."
+        },
+        "ru": {
+          "rule": "Typed throwing bindings ограничивают applicable exceptions; advice не создаёт matching exception type.",
+          "reasoning": "Typed throwing bindings ограничивают applicable exceptions; advice не создаёт matching exception type.",
+          "options": [
+            "Неверно: Unrelated exception types не совпадают с binding.",
+            "Неверно: Automatic conversion не подразумевается.",
+            "Верно: Typed throwing bindings ограничивают applicable exceptions; advice не создаёт matching exception type.",
+            "Неверно: Matching exceptions могут запускать advice."
+          ],
+          "transfer": "Выбросьте IOException вместо этого."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-132",
+      "module": "S01",
+      "topic": "After returning reference substitution",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An AfterReturning advice receives the returned object as a parameter. Can assigning a different object to that local advice parameter replace the caller's return value?",
+        "ru": "AfterReturning advice получает returned object как parameter. Может ли присваивание другого object локальному advice parameter заменить return value caller?"
+      },
+      "options": {
+        "en": [
+          "Yes, local reference reassignment replaces the caller result",
+          "Yes, every Java parameter is passed by reference",
+          "No, return values cannot be inspected",
+          "No, use Around advice to substitute the return value"
+        ],
+        "ru": [
+          "Да, local reference reassignment заменяет caller result",
+          "Да, каждый Java parameter передаётся по reference",
+          "Нет, return values нельзя исследовать",
+          "Нет, используйте Around advice для замены return value"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "AfterReturning can inspect or mutate a referenced mutable result but does not replace the returned reference through parameter reassignment.",
+          "reasoning": "AfterReturning can inspect or mutate a referenced mutable result but does not replace the returned reference through parameter reassignment.",
+          "options": [
+            "Incorrect: Java reference values are passed by value.",
+            "Incorrect: Java does not pass variables by reference.",
+            "Incorrect: Return binding supports inspection.",
+            "Correct: AfterReturning can inspect or mutate a referenced mutable result but does not replace the returned reference through parameter reassignment."
+          ],
+          "transfer": "Implement an Around advice returning a different immutable value."
+        },
+        "ru": {
+          "rule": "AfterReturning может исследовать или изменить referenced mutable result, но не заменяет returned reference через parameter reassignment.",
+          "reasoning": "AfterReturning может исследовать или изменить referenced mutable result, но не заменяет returned reference через parameter reassignment.",
+          "options": [
+            "Неверно: Java reference values передаются по value.",
+            "Неверно: Java не передаёт variables по reference.",
+            "Неверно: Return binding поддерживает inspection.",
+            "Верно: AfterReturning может исследовать или изменить referenced mutable result, но не заменяет returned reference через parameter reassignment."
+          ],
+          "transfer": "Реализуйте Around advice, возвращающий другое immutable value."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-133",
+      "module": "S01",
+      "topic": "After finally behavior",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A matching target method fails with an exception. Which advice kind is intended to execute regardless of normal or exceptional completion?",
+        "ru": "Matching target method завершается exception. Какой advice предназначен для выполнения независимо от normal или exceptional completion?"
+      },
+      "options": {
+        "en": [
+          "@After",
+          "@AfterReturning only",
+          "@Before as cleanup",
+          "@Pointcut declaration itself"
+        ],
+        "ru": [
+          "@After",
+          "Только @AfterReturning",
+          "@Before как cleanup",
+          "Само @Pointcut declaration"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "After has finally-style completion semantics, useful for bounded cleanup.",
+          "reasoning": "After has finally-style completion semantics, useful for bounded cleanup.",
+          "options": [
+            "Correct: After has finally-style completion semantics, useful for bounded cleanup.",
+            "Incorrect: AfterReturning requires normal completion.",
+            "Incorrect: Before happens before invocation.",
+            "Incorrect: Pointcut declarations describe matching."
+          ],
+          "transfer": "Compare AfterThrowing for failure-specific logging."
+        },
+        "ru": {
+          "rule": "After имеет finally-style completion semantics, полезную для bounded cleanup.",
+          "reasoning": "After имеет finally-style completion semantics, полезную для bounded cleanup.",
+          "options": [
+            "Верно: After имеет finally-style completion semantics, полезную для bounded cleanup.",
+            "Неверно: AfterReturning требует normal completion.",
+            "Неверно: Before происходит до invocation.",
+            "Неверно: Pointcut declarations описывают matching."
+          ],
+          "transfer": "Сравните AfterThrowing для failure-specific logging."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-134",
+      "module": "S01",
+      "topic": "Around argument replacement",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An Around advice intercepts a one-argument method and calls proceed(new Object[]{normalized}). What is its intent?",
+        "ru": "Around advice перехватывает one-argument method и вызывает proceed(new Object[]{normalized}). Каково назначение?"
+      },
+      "options": {
+        "en": [
+          "Always invoke the target with original arguments",
+          "Invoke the next operation with the supplied replacement argument",
+          "Skip invocation and return normalized automatically",
+          "Change the bean name"
+        ],
+        "ru": [
+          "Всегда вызывать target с original arguments",
+          "Вызвать следующую operation с supplied replacement argument",
+          "Пропустить invocation и автоматически вернуть normalized",
+          "Изменить bean name"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Around advice can pass replacement arguments to proceed, provided they satisfy the invocation contract.",
+          "reasoning": "Around advice can pass replacement arguments to proceed, provided they satisfy the invocation contract.",
+          "options": [
+            "Incorrect: The replacement array is meaningful.",
+            "Correct: Around advice can pass replacement arguments to proceed, provided they satisfy the invocation contract.",
+            "Incorrect: proceed invokes the chain; the advice chooses its own return.",
+            "Incorrect: Bean naming is unrelated."
+          ],
+          "transfer": "Supply an incompatible argument type and examine failure."
+        },
+        "ru": {
+          "rule": "Around advice может передать replacement arguments в proceed при соблюдении invocation contract.",
+          "reasoning": "Around advice может передать replacement arguments в proceed при соблюдении invocation contract.",
+          "options": [
+            "Неверно: Replacement array имеет значение.",
+            "Верно: Around advice может передать replacement arguments в proceed при соблюдении invocation contract.",
+            "Неверно: proceed вызывает chain; advice выбирает return.",
+            "Неверно: Bean naming не связано."
+          ],
+          "transfer": "Передайте несовместимый argument type и исследуйте failure."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-135",
+      "module": "S01",
+      "topic": "Around multiple proceed",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An Around advice calls proceed twice around a method that inserts a record. What risk does this create?",
+        "ru": "Around advice вызывает proceed дважды вокруг метода, вставляющего record. Какой риск возникает?"
+      },
+      "options": {
+        "en": [
+          "Spring always collapses proceed calls into one",
+          "Second proceed can only read cached result",
+          "The target operation can execute twice and duplicate side effects",
+          "Proceed calls never reach target methods"
+        ],
+        "ru": [
+          "Spring всегда объединяет proceed calls в один",
+          "Второй proceed может только читать cached result",
+          "Target operation может выполниться дважды и дублировать side effects",
+          "Proceed calls никогда не достигают target methods"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Around advice controls invocation count; retries require idempotency and explicit transaction semantics.",
+          "reasoning": "Around advice controls invocation count; retries require idempotency and explicit transaction semantics.",
+          "options": [
+            "Incorrect: No universal deduplication exists.",
+            "Incorrect: Caching is not implied by proceed.",
+            "Correct: Around advice controls invocation count; retries require idempotency and explicit transaction semantics.",
+            "Incorrect: Proceed can reach the target."
+          ],
+          "transfer": "Compare a pure read operation with an irreversible write."
+        },
+        "ru": {
+          "rule": "Around advice управляет числом invocations; retries требуют idempotency и явной transaction semantics.",
+          "reasoning": "Around advice управляет числом invocations; retries требуют idempotency и явной transaction semantics.",
+          "options": [
+            "Неверно: Universal deduplication отсутствует.",
+            "Неверно: Caching не подразумевается proceed.",
+            "Верно: Around advice управляет числом invocations; retries требуют idempotency и явной transaction semantics.",
+            "Неверно: Proceed может достигать target."
+          ],
+          "transfer": "Сравните pure read operation с irreversible write."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-136",
+      "module": "S01",
+      "topic": "Ordered aspect nesting",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Aspect A has order 1 and B order 10. Both around advice calls proceed exactly once. What is the normal nesting?",
+        "ru": "Aspect A имеет order 1, B — order 10. Оба around advice вызывают proceed ровно один раз. Какова normal nesting?"
+      },
+      "options": {
+        "en": [
+          "B enters first and A exits first",
+          "A and B necessarily run in parallel",
+          "Order only affects bean destruction",
+          "A enters, B enters, target, B exits, A exits"
+        ],
+        "ru": [
+          "B входит первым и A выходит первым",
+          "A и B обязательно выполняются параллельно",
+          "Order влияет только на bean destruction",
+          "A входит, B входит, target, B выходит, A выходит"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Higher precedence advice enters first and exits last around the lower-precedence invocation chain.",
+          "reasoning": "Higher precedence advice enters first and exits last around the lower-precedence invocation chain.",
+          "options": [
+            "Incorrect: A has higher precedence here.",
+            "Incorrect: This is nested synchronous invocation.",
+            "Incorrect: Aspect order governs advice precedence.",
+            "Correct: Higher precedence advice enters first and exits last around the lower-precedence invocation chain."
+          ],
+          "transfer": "Switch the two order values."
+        },
+        "ru": {
+          "rule": "Advice с higher precedence входит первым и выходит последним вокруг lower-precedence invocation chain.",
+          "reasoning": "Advice с higher precedence входит первым и выходит последним вокруг lower-precedence invocation chain.",
+          "options": [
+            "Неверно: A здесь имеет higher precedence.",
+            "Неверно: Это nested synchronous invocation.",
+            "Неверно: Aspect order управляет advice precedence.",
+            "Верно: Advice с higher precedence входит первым и выходит последним вокруг lower-precedence invocation chain."
+          ],
+          "transfer": "Поменяйте два order values."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-137",
+      "module": "S01",
+      "topic": "JDK proxy concrete injection",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bean is exposed through a JDK proxy implementing BillingService. A consumer requests BillingServiceImpl, the concrete target class. Why can injection fail?",
+        "ru": "Bean exposed через JDK proxy, реализующий BillingService. Consumer запрашивает BillingServiceImpl, concrete target class. Почему injection может завершиться ошибкой?"
+      },
+      "options": {
+        "en": [
+          "The exposed proxy is not assignable to the implementation class",
+          "All proxies subclass concrete targets",
+          "Interfaces cannot be injected",
+          "BillingServiceImpl always refers to a prototype"
+        ],
+        "ru": [
+          "Exposed proxy не assignable к implementation class",
+          "Все proxies наследуют concrete targets",
+          "Interfaces нельзя внедрять",
+          "BillingServiceImpl всегда относится к prototype"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JDK dynamic proxies implement interfaces; injection should match the exposed proxy type or use a suitable class-proxy policy.",
+          "reasoning": "JDK dynamic proxies implement interfaces; injection should match the exposed proxy type or use a suitable class-proxy policy.",
+          "options": [
+            "Correct: JDK dynamic proxies implement interfaces; injection should match the exposed proxy type or use a suitable class-proxy policy.",
+            "Incorrect: Class-based proxies are a different strategy.",
+            "Incorrect: Interface injection is supported.",
+            "Incorrect: Scope is unrelated to this type mismatch."
+          ],
+          "transfer": "Change injection to BillingService."
+        },
+        "ru": {
+          "rule": "JDK dynamic proxies реализуют interfaces; injection должен соответствовать exposed proxy type или подходящей class-proxy policy.",
+          "reasoning": "JDK dynamic proxies реализуют interfaces; injection должен соответствовать exposed proxy type или подходящей class-proxy policy.",
+          "options": [
+            "Верно: JDK dynamic proxies реализуют interfaces; injection должен соответствовать exposed proxy type или подходящей class-proxy policy.",
+            "Неверно: Class-based proxies — другая strategy.",
+            "Неверно: Interface injection поддерживается.",
+            "Неверно: Scope не связан с type mismatch."
+          ],
+          "transfer": "Измените injection на BillingService."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-138",
+      "module": "S01",
+      "topic": "Final class proxy limitation",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A final service class requires class-based Spring AOP proxying. Why can this fail?",
+        "ru": "Final service class требует class-based Spring AOP proxying. Почему это может не сработать?"
+      },
+      "options": {
+        "en": [
+          "Final means every method is automatically advised",
+          "Class-based proxying needs a subclass and final classes cannot be subclassed",
+          "Java final classes can always be subclassed by proxies",
+          "AOP requires all classes to be final"
+        ],
+        "ru": [
+          "Final означает автоматический advice каждого method",
+          "Class-based proxying требует subclass, а final classes нельзя наследовать",
+          "Java final classes всегда можно наследовать proxies",
+          "AOP требует final всех classes"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Subclass proxies cannot extend a final class; an interface-based proxy may be an alternative for interface operations.",
+          "reasoning": "Subclass proxies cannot extend a final class; an interface-based proxy may be an alternative for interface operations.",
+          "options": [
+            "Incorrect: Finality restricts proxy subclassing.",
+            "Correct: Subclass proxies cannot extend a final class; an interface-based proxy may be an alternative for interface operations.",
+            "Incorrect: Java's final restriction still applies.",
+            "Incorrect: AOP does not require final classes."
+          ],
+          "transfer": "Expose a service interface and use a JDK proxy."
+        },
+        "ru": {
+          "rule": "Subclass proxies не могут расширить final class; interface-based proxy может быть альтернативой для interface operations.",
+          "reasoning": "Subclass proxies не могут расширить final class; interface-based proxy может быть альтернативой для interface operations.",
+          "options": [
+            "Неверно: Finality ограничивает proxy subclassing.",
+            "Верно: Subclass proxies не могут расширить final class; interface-based proxy может быть альтернативой для interface operations.",
+            "Неверно: Ограничение Java final всё ещё действует.",
+            "Неверно: AOP не требует final classes."
+          ],
+          "transfer": "Предоставьте service interface и используйте JDK proxy."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-139",
+      "module": "S01",
+      "topic": "Manual new bypass",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A service instance is created with new instead of obtained from a configured Spring context. It has a matching AOP annotation. Is normal Spring proxy advice guaranteed?",
+        "ru": "Service instance создан через new, а не получен из configured Spring context. Он имеет matching AOP annotation. Гарантирован ли normal Spring proxy advice?"
+      },
+      "options": {
+        "en": [
+          "Yes, annotation syntax changes every Java invocation",
+          "Yes, all new expressions trigger Spring registration",
+          "No, the manually created object has not automatically passed through container proxy creation",
+          "No, annotations are never supported by Spring"
+        ],
+        "ru": [
+          "Да, annotation syntax меняет каждый Java invocation",
+          "Да, все new expressions запускают Spring registration",
+          "Нет, вручную созданный object не прошёл автоматически container proxy creation",
+          "Нет, annotations никогда не поддерживаются Spring"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Proxy advice normally requires a proxy-managed invocation; annotation metadata alone does not intercept direct object calls.",
+          "reasoning": "Proxy advice normally requires a proxy-managed invocation; annotation metadata alone does not intercept direct object calls.",
+          "options": [
+            "Incorrect: Annotations are metadata, not universal weaving.",
+            "Incorrect: Ordinary new does not register a bean.",
+            "Correct: Proxy advice normally requires a proxy-managed invocation; annotation metadata alone does not intercept direct object calls.",
+            "Incorrect: Managed beans can use annotation advice."
+          ],
+          "transfer": "Obtain the managed proxy from dependency injection."
+        },
+        "ru": {
+          "rule": "Proxy advice обычно требует proxy-managed invocation; annotation metadata сама не перехватывает direct object calls.",
+          "reasoning": "Proxy advice обычно требует proxy-managed invocation; annotation metadata сама не перехватывает direct object calls.",
+          "options": [
+            "Неверно: Annotations — metadata, не universal weaving.",
+            "Неверно: Обычный new не регистрирует bean.",
+            "Верно: Proxy advice обычно требует proxy-managed invocation; annotation metadata сама не перехватывает direct object calls.",
+            "Неверно: Managed beans могут использовать annotation advice."
+          ],
+          "transfer": "Получите managed proxy через dependency injection."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-140",
+      "module": "S01",
+      "topic": "Self invocation proxy bypass",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A public advised method is called as this.inner() from another target method. Does ordinary proxy-based AOP intercept that internal call?",
+        "ru": "Public advised method вызывается как this.inner() из другого target method. Перехватывает ли обычный proxy-based AOP внутренний call?"
+      },
+      "options": {
+        "en": [
+          "Yes, every public method always passes through proxy",
+          "Yes, because this means the Spring proxy in target code",
+          "No, because public methods cannot be advised",
+          "No, the call is directly on the target object"
+        ],
+        "ru": [
+          "Да, каждый public method всегда проходит через proxy",
+          "Да, this означает Spring proxy в target code",
+          "Нет, потому что public methods нельзя advise",
+          "Нет, call направлен непосредственно в target object"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Self invocation bypasses the external proxy boundary; separate collaborating beans can preserve interception.",
+          "reasoning": "Self invocation bypasses the external proxy boundary; separate collaborating beans can preserve interception.",
+          "options": [
+            "Incorrect: Visibility alone is insufficient.",
+            "Incorrect: this refers to the current target instance during its ordinary execution.",
+            "Incorrect: Public proxy calls can be advised.",
+            "Correct: Self invocation bypasses the external proxy boundary; separate collaborating beans can preserve interception."
+          ],
+          "transfer": "Extract inner into an injected collaborator."
+        },
+        "ru": {
+          "rule": "Self invocation обходит external proxy boundary; отдельные collaborating beans могут сохранить interception.",
+          "reasoning": "Self invocation обходит external proxy boundary; отдельные collaborating beans могут сохранить interception.",
+          "options": [
+            "Неверно: Visibility сама недостаточна.",
+            "Неверно: this относится к текущему target instance при обычном выполнении.",
+            "Неверно: Public proxy calls могут быть advised.",
+            "Верно: Self invocation обходит external proxy boundary; отдельные collaborating beans могут сохранить interception."
+          ],
+          "transfer": "Вынесите inner в injected collaborator."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-141",
+      "module": "S01",
+      "topic": "Exposed proxy option",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Legacy code calls AopContext.currentProxy() from inside a bean method. What prerequisite is necessary for reliable use of that API?",
+        "ru": "Legacy code вызывает AopContext.currentProxy() внутри bean method. Какое prerequisite необходимо для корректного использования API?"
+      },
+      "options": {
+        "en": [
+          "Proxy exposure must be enabled and the call must be in an exposed proxy invocation",
+          "It works on every plain Java object automatically",
+          "It requires a database transaction only",
+          "It always returns the target rather than the proxy"
+        ],
+        "ru": [
+          "Должен быть включён proxy exposure, а call — внутри exposed proxy invocation",
+          "Он автоматически работает на каждом plain Java object",
+          "Он требует только database transaction",
+          "Он всегда возвращает target вместо proxy"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Current proxy access is conditional on configured exposure and a suitable invocation context; prefer separating collaborators to avoid coupling.",
+          "reasoning": "Current proxy access is conditional on configured exposure and a suitable invocation context; prefer separating collaborators to avoid coupling.",
+          "options": [
+            "Correct: Current proxy access is conditional on configured exposure and a suitable invocation context; prefer separating collaborators to avoid coupling.",
+            "Incorrect: Plain Java objects have no exposed invocation context.",
+            "Incorrect: Transaction presence alone is insufficient.",
+            "Incorrect: The API is for the exposed proxy."
+          ],
+          "transfer": "Compare with an explicit separate bean call."
+        },
+        "ru": {
+          "rule": "Доступ к current proxy зависит от configured exposure и подходящего invocation context; предпочтительнее разделение collaborators.",
+          "reasoning": "Доступ к current proxy зависит от configured exposure и подходящего invocation context; предпочтительнее разделение collaborators.",
+          "options": [
+            "Верно: Доступ к current proxy зависит от configured exposure и подходящего invocation context; предпочтительнее разделение collaborators.",
+            "Неверно: Plain Java objects не имеют exposed invocation context.",
+            "Неверно: Наличия transaction недостаточно.",
+            "Неверно: API предназначен для exposed proxy."
+          ],
+          "transfer": "Сравните с явным вызовом отдельного bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-142",
+      "module": "S01",
+      "topic": "ProxyFactory programmatic advice",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A framework test wants to build a Spring AOP proxy around a target without declaring a full application context. Which class supports programmatic proxy construction?",
+        "ru": "Framework test хочет построить Spring AOP proxy вокруг target без объявления full application context. Какой class поддерживает programmatic proxy construction?"
+      },
+      "options": {
+        "en": [
+          "MessageSource",
+          "ProxyFactory",
+          "BeanWrapper alone",
+          "JdbcTemplate"
+        ],
+        "ru": [
+          "MessageSource",
+          "ProxyFactory",
+          "Только BeanWrapper",
+          "JdbcTemplate"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ProxyFactory supports programmatic Spring AOP proxy creation with advisors or interceptors.",
+          "reasoning": "ProxyFactory supports programmatic Spring AOP proxy creation with advisors or interceptors.",
+          "options": [
+            "Incorrect: MessageSource resolves messages.",
+            "Correct: ProxyFactory supports programmatic Spring AOP proxy creation with advisors or interceptors.",
+            "Incorrect: BeanWrapper manipulates properties.",
+            "Incorrect: JdbcTemplate provides JDBC access."
+          ],
+          "transfer": "Add a MethodInterceptor to a simple target."
+        },
+        "ru": {
+          "rule": "ProxyFactory поддерживает programmatic создание Spring AOP proxy с advisors или interceptors.",
+          "reasoning": "ProxyFactory поддерживает programmatic создание Spring AOP proxy с advisors или interceptors.",
+          "options": [
+            "Неверно: MessageSource разрешает messages.",
+            "Верно: ProxyFactory поддерживает programmatic создание Spring AOP proxy с advisors или interceptors.",
+            "Неверно: BeanWrapper управляет properties.",
+            "Неверно: JdbcTemplate предоставляет JDBC access."
+          ],
+          "transfer": "Добавьте MethodInterceptor к simple target."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html#aop",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-143",
+      "module": "S01",
+      "topic": "Annotation based scheduling activation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bean has @Scheduled(fixedDelay=1000) in plain Spring Java configuration. Which configuration annotation enables scheduled method processing?",
+        "ru": "Bean имеет @Scheduled(fixedDelay=1000) в plain Spring Java configuration. Какая configuration annotation включает scheduled method processing?"
+      },
+      "options": {
+        "en": [
+          "@EnableCaching",
+          "@EnableAspectJAutoProxy alone",
+          "@EnableScheduling",
+          "@EnableWebMvc"
+        ],
+        "ru": [
+          "@EnableCaching",
+          "Только @EnableAspectJAutoProxy",
+          "@EnableScheduling",
+          "@EnableWebMvc"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "EnableScheduling activates infrastructure that detects and schedules eligible annotated methods.",
+          "reasoning": "EnableScheduling activates infrastructure that detects and schedules eligible annotated methods.",
+          "options": [
+            "Incorrect: Cache infrastructure is separate.",
+            "Incorrect: Aspect auto-proxying alone is not scheduling activation.",
+            "Correct: EnableScheduling activates infrastructure that detects and schedules eligible annotated methods.",
+            "Incorrect: MVC configuration is unrelated."
+          ],
+          "transfer": "Compare explicit TaskScheduler registration."
+        },
+        "ru": {
+          "rule": "EnableScheduling включает infrastructure, обнаруживающую и планирующую eligible annotated methods.",
+          "reasoning": "EnableScheduling включает infrastructure, обнаруживающую и планирующую eligible annotated methods.",
+          "options": [
+            "Неверно: Cache infrastructure отдельно.",
+            "Неверно: Aspect auto-proxying сам не включает scheduling.",
+            "Верно: EnableScheduling включает infrastructure, обнаруживающую и планирующую eligible annotated methods.",
+            "Неверно: MVC configuration не связана."
+          ],
+          "transfer": "Сравните explicit TaskScheduler registration."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-144",
+      "module": "S01",
+      "topic": "Fixed delay timing",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A synchronous scheduled job uses fixedDelay=1000 and takes 300 ms to execute. Ignoring scheduler contention, when is the next execution scheduled relative to completion?",
+        "ru": "Synchronous scheduled job использует fixedDelay=1000 и выполняется 300 ms. Без scheduler contention когда планируется следующее выполнение относительно completion?"
+      },
+      "options": {
+        "en": [
+          "Exactly 1000 ms after the previous start",
+          "Immediately on completion",
+          "Only after application restart",
+          "About 1000 ms after completion"
+        ],
+        "ru": [
+          "Ровно 1000 ms после предыдущего start",
+          "Немедленно после completion",
+          "Только после application restart",
+          "Примерно 1000 ms после completion"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Fixed delay measures the interval from completion to the next scheduled start.",
+          "reasoning": "Fixed delay measures the interval from completion to the next scheduled start.",
+          "options": [
+            "Incorrect: Start-based cadence describes fixed rate.",
+            "Incorrect: A delay is configured.",
+            "Incorrect: The job repeats without restart.",
+            "Correct: Fixed delay measures the interval from completion to the next scheduled start."
+          ],
+          "transfer": "Compare fixedRate=1000 for the same execution time."
+        },
+        "ru": {
+          "rule": "Fixed delay измеряет интервал от completion до следующего scheduled start.",
+          "reasoning": "Fixed delay измеряет интервал от completion до следующего scheduled start.",
+          "options": [
+            "Неверно: Start-based cadence описывает fixed rate.",
+            "Неверно: Delay настроен.",
+            "Неверно: Job повторяется без restart.",
+            "Верно: Fixed delay измеряет интервал от completion до следующего scheduled start."
+          ],
+          "transfer": "Сравните fixedRate=1000 при том же execution time."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-145",
+      "module": "S01",
+      "topic": "Cron expression field count",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A standard Spring 5.3 cron expression for @Scheduled uses which field convention?",
+        "ru": "Стандартное Spring 5.3 cron expression для @Scheduled использует какую field convention?"
+      },
+      "options": {
+        "en": [
+          "Six fields including seconds",
+          "Five fields only, without seconds",
+          "Always seven mandatory fields including year",
+          "A single interval number only"
+        ],
+        "ru": [
+          "Шесть fields включая seconds",
+          "Только пять fields без seconds",
+          "Всегда семь обязательных fields включая year",
+          "Только одно interval number"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring's cron expression uses seconds, minutes, hours, day of month, month and day of week.",
+          "reasoning": "Spring's cron expression uses seconds, minutes, hours, day of month, month and day of week.",
+          "options": [
+            "Correct: Spring's cron expression uses seconds, minutes, hours, day of month, month and day of week.",
+            "Incorrect: Traditional Unix cron commonly uses five fields, not this format.",
+            "Incorrect: Year is not a mandatory seventh Spring field.",
+            "Incorrect: Cron is structured scheduling syntax."
+          ],
+          "transfer": "Interpret \"0 0 9 * * *\"."
+        },
+        "ru": {
+          "rule": "Spring cron expression использует seconds, minutes, hours, day of month, month и day of week.",
+          "reasoning": "Spring cron expression использует seconds, minutes, hours, day of month, month и day of week.",
+          "options": [
+            "Верно: Spring cron expression использует seconds, minutes, hours, day of month, month и day of week.",
+            "Неверно: Traditional Unix cron часто использует пять fields, не этот формат.",
+            "Неверно: Year не обязательное седьмое Spring field.",
+            "Неверно: Cron — structured scheduling syntax."
+          ],
+          "transfer": "Интерпретируйте \"0 0 9 * * *\"."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-146",
+      "module": "S01",
+      "topic": "Async activation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An ordinary Spring 5.3 configuration contains an @Async service method. Which annotation activates the normal asynchronous method infrastructure?",
+        "ru": "Обычная Spring 5.3 configuration содержит @Async service method. Какая annotation активирует normal asynchronous method infrastructure?"
+      },
+      "options": {
+        "en": [
+          "@EnableScheduling alone",
+          "@EnableAsync",
+          "@EnableCaching",
+          "@Primary"
+        ],
+        "ru": [
+          "Только @EnableScheduling",
+          "@EnableAsync",
+          "@EnableCaching",
+          "@Primary"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "EnableAsync enables asynchronous method processing, normally through a proxy in default mode.",
+          "reasoning": "EnableAsync enables asynchronous method processing, normally through a proxy in default mode.",
+          "options": [
+            "Incorrect: Scheduling activates scheduled tasks, not async methods by itself.",
+            "Correct: EnableAsync enables asynchronous method processing, normally through a proxy in default mode.",
+            "Incorrect: Caching is separate advice.",
+            "Incorrect: Primary is injection selection."
+          ],
+          "transfer": "Call an async method through another managed bean."
+        },
+        "ru": {
+          "rule": "EnableAsync включает asynchronous method processing, обычно через proxy в default mode.",
+          "reasoning": "EnableAsync включает asynchronous method processing, обычно через proxy в default mode.",
+          "options": [
+            "Неверно: Scheduling включает scheduled tasks, не async methods сам по себе.",
+            "Верно: EnableAsync включает asynchronous method processing, обычно через proxy в default mode.",
+            "Неверно: Caching — отдельный advice.",
+            "Неверно: Primary — injection selection."
+          ],
+          "transfer": "Вызовите async method через другой managed bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-147",
+      "module": "S01",
+      "topic": "Async future result",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An externally invoked @Async service returns CompletableFuture<Order>. How can the caller observe its eventual result or failure?",
+        "ru": "Внешне вызванный @Async service возвращает CompletableFuture<Order>. Как caller может наблюдать eventual result или failure?"
+      },
+      "options": {
+        "en": [
+          "Assume the method already finished when returning",
+          "Read the caller's local stack variable from the worker",
+          "Use the returned future's completion contract",
+          "Rely on a mandatory HTTP response"
+        ],
+        "ru": [
+          "Считать method завершённым при возврате",
+          "Читать caller local stack variable из worker",
+          "Использовать completion contract возвращённого future",
+          "Полагаться на обязательный HTTP response"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Future-based async methods expose completion and exceptional completion through the future.",
+          "reasoning": "Future-based async methods expose completion and exceptional completion through the future.",
+          "options": [
+            "Incorrect: The caller can receive a future before work completes.",
+            "Incorrect: Completion is not shared stack access.",
+            "Correct: Future-based async methods expose completion and exceptional completion through the future.",
+            "Incorrect: No web request is implied."
+          ],
+          "transfer": "Attach a whenComplete handler."
+        },
+        "ru": {
+          "rule": "Future-based async methods предоставляют completion и exceptional completion через future.",
+          "reasoning": "Future-based async methods предоставляют completion и exceptional completion через future.",
+          "options": [
+            "Неверно: Caller может получить future до завершения work.",
+            "Неверно: Completion не shared stack access.",
+            "Верно: Future-based async methods предоставляют completion и exceptional completion через future.",
+            "Неверно: Web request не подразумевается."
+          ],
+          "transfer": "Добавьте whenComplete handler."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-148",
+      "module": "S01",
+      "topic": "Async void exception handling",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A proxied @Async void method throws an uncaught exception on a worker. Can the caller catch it by wrapping the initiating invocation in try/catch?",
+        "ru": "Proxied @Async void method выбрасывает uncaught exception в worker. Может ли caller поймать его через try/catch вокруг initiating invocation?"
+      },
+      "options": {
+        "en": [
+          "Yes, worker failures always propagate synchronously",
+          "Yes, async methods execute in caller thread by contract",
+          "No, void methods cannot throw exceptions",
+          "Not the later worker failure; configure AsyncUncaughtExceptionHandler"
+        ],
+        "ru": [
+          "Да, worker failures всегда передаются синхронно",
+          "Да, async methods по контракту выполняются в caller thread",
+          "Нет, void methods не могут выбрасывать exceptions",
+          "Не позднюю worker failure; настройте AsyncUncaughtExceptionHandler"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A void asynchronous method cannot deliver its later exception through a returned future; configure asynchronous exception handling.",
+          "reasoning": "A void asynchronous method cannot deliver its later exception through a returned future; configure asynchronous exception handling.",
+          "options": [
+            "Incorrect: Worker failure occurs after delegation.",
+            "Incorrect: Async execution uses another task context.",
+            "Incorrect: Void return does not prohibit exceptions.",
+            "Correct: A void asynchronous method cannot deliver its later exception through a returned future; configure asynchronous exception handling."
+          ],
+          "transfer": "Use CompletableFuture when a caller needs explicit failure observation."
+        },
+        "ru": {
+          "rule": "Void asynchronous method не передаёт поздний exception через returned future; настройте asynchronous exception handling.",
+          "reasoning": "Void asynchronous method не передаёт поздний exception через returned future; настройте asynchronous exception handling.",
+          "options": [
+            "Неверно: Worker failure происходит после delegation.",
+            "Неверно: Async execution использует другой task context.",
+            "Неверно: Void return не запрещает exceptions.",
+            "Верно: Void asynchronous method не передаёт поздний exception через returned future; настройте asynchronous exception handling."
+          ],
+          "transfer": "Используйте CompletableFuture, когда caller нужен явный failure observation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-149",
+      "module": "S01",
+      "topic": "Async named executor",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An @Async method should use a specifically configured executor bean named reportingExecutor. Which declaration selects it?",
+        "ru": "@Async method должен использовать специально настроенный executor bean reportingExecutor. Какое declaration выбирает его?"
+      },
+      "options": {
+        "en": [
+          "@Async(\"reportingExecutor\")",
+          "@Scheduled(\"reportingExecutor\")",
+          "@Cacheable(\"reportingExecutor\")",
+          "@Transactional(\"reportingExecutor\")"
+        ],
+        "ru": [
+          "@Async(\"reportingExecutor\")",
+          "@Scheduled(\"reportingExecutor\")",
+          "@Cacheable(\"reportingExecutor\")",
+          "@Transactional(\"reportingExecutor\")"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Async's qualifier value can select the executor by qualifier or name.",
+          "reasoning": "Async's qualifier value can select the executor by qualifier or name.",
+          "options": [
+            "Correct: Async's qualifier value can select the executor by qualifier or name.",
+            "Incorrect: Scheduled is a different task contract.",
+            "Incorrect: Cacheable identifies cache operations.",
+            "Incorrect: Transactional selects transaction infrastructure."
+          ],
+          "transfer": "Configure separate executors for latency-sensitive and bulk jobs."
+        },
+        "ru": {
+          "rule": "Qualifier value Async может выбрать executor по qualifier или name.",
+          "reasoning": "Qualifier value Async может выбрать executor по qualifier или name.",
+          "options": [
+            "Верно: Qualifier value Async может выбрать executor по qualifier или name.",
+            "Неверно: Scheduled — другой task contract.",
+            "Неверно: Cacheable определяет cache operations.",
+            "Неверно: Transactional выбирает transaction infrastructure."
+          ],
+          "transfer": "Настройте отдельные executors для latency-sensitive и bulk jobs."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-150",
+      "module": "S01",
+      "topic": "Cache infrastructure activation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A plain Java-config Spring application declares CacheManager and @Cacheable methods. Which annotation enables normal annotation-driven caching?",
+        "ru": "Plain Java-config Spring application объявляет CacheManager и @Cacheable methods. Какая annotation включает normal annotation-driven caching?"
+      },
+      "options": {
+        "en": [
+          "@EnableAsync",
+          "@EnableCaching",
+          "@EnableScheduling",
+          "@EnableWebMvc"
+        ],
+        "ru": [
+          "@EnableAsync",
+          "@EnableCaching",
+          "@EnableScheduling",
+          "@EnableWebMvc"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "EnableCaching activates annotation-driven cache interception using configured cache infrastructure.",
+          "reasoning": "EnableCaching activates annotation-driven cache interception using configured cache infrastructure.",
+          "options": [
+            "Incorrect: Async handles asynchronous execution.",
+            "Correct: EnableCaching activates annotation-driven cache interception using configured cache infrastructure.",
+            "Incorrect: Scheduling handles timed tasks.",
+            "Incorrect: MVC handles web configuration."
+          ],
+          "transfer": "Verify the method is invoked through its proxy."
+        },
+        "ru": {
+          "rule": "EnableCaching включает annotation-driven cache interception через configured cache infrastructure.",
+          "reasoning": "EnableCaching включает annotation-driven cache interception через configured cache infrastructure.",
+          "options": [
+            "Неверно: Async обрабатывает asynchronous execution.",
+            "Верно: EnableCaching включает annotation-driven cache interception через configured cache infrastructure.",
+            "Неверно: Scheduling обрабатывает timed tasks.",
+            "Неверно: MVC обрабатывает web configuration."
+          ],
+          "transfer": "Проверьте вызов method через proxy."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-151",
+      "module": "S01",
+      "topic": "Default cache key no arguments",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A cacheable method has no arguments and uses the default SimpleKeyGenerator. Which key is produced?",
+        "ru": "Cacheable method не имеет arguments и использует default SimpleKeyGenerator. Какой key создаётся?"
+      },
+      "options": {
+        "en": [
+          "A random UUID for each call",
+          "The current HTTP user automatically",
+          "SimpleKey.EMPTY",
+          "A new database primary key"
+        ],
+        "ru": [
+          "Random UUID для каждого call",
+          "Текущий HTTP user автоматически",
+          "SimpleKey.EMPTY",
+          "Новый database primary key"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The default key generator uses an empty key for zero parameters; shared caches still require appropriate namespacing.",
+          "reasoning": "The default key generator uses an empty key for zero parameters; shared caches still require appropriate namespacing.",
+          "options": [
+            "Incorrect: A random key would defeat stable lookup.",
+            "Incorrect: User identity is not automatically included.",
+            "Correct: The default key generator uses an empty key for zero parameters; shared caches still require appropriate namespacing.",
+            "Incorrect: Cache keys are unrelated to generated DB IDs."
+          ],
+          "transfer": "Compare two no-argument methods sharing one cache."
+        },
+        "ru": {
+          "rule": "Default key generator использует empty key для zero parameters; shared caches всё ещё требуют подходящего namespacing.",
+          "reasoning": "Default key generator использует empty key для zero parameters; shared caches всё ещё требуют подходящего namespacing.",
+          "options": [
+            "Неверно: Random key нарушил бы stable lookup.",
+            "Неверно: User identity автоматически не включается.",
+            "Верно: Default key generator использует empty key для zero parameters; shared caches всё ещё требуют подходящего namespacing.",
+            "Неверно: Cache keys не связаны с generated DB IDs."
+          ],
+          "transfer": "Сравните два no-argument methods в одном cache."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-152",
+      "module": "S01",
+      "topic": "Cache key expression result restriction",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Cacheable method uses key=\"#result.id\". Why is that unsuitable for its initial cache lookup?",
+        "ru": "Cacheable method использует key=\"#result.id\". Почему это неподходяще для initial cache lookup?"
+      },
+      "options": {
+        "en": [
+          "Result is always the first input argument",
+          "Cacheable executes the method first for every hit",
+          "The cache provider can predict arbitrary return values",
+          "The method result does not exist before the cache lookup"
+        ],
+        "ru": [
+          "Result всегда первый input argument",
+          "Cacheable сначала выполняет method для каждого hit",
+          "Cache provider может предсказать arbitrary return values",
+          "Method result ещё не существует до cache lookup"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Cacheable lookup needs a key before target execution; use available method arguments for that key.",
+          "reasoning": "Cacheable lookup needs a key before target execution; use available method arguments for that key.",
+          "options": [
+            "Incorrect: Result is distinct from input parameters.",
+            "Incorrect: A hit can skip target execution.",
+            "Incorrect: No arbitrary prediction exists.",
+            "Correct: Cacheable lookup needs a key before target execution; use available method arguments for that key."
+          ],
+          "transfer": "Compare CachePut where result metadata may be available."
+        },
+        "ru": {
+          "rule": "Cacheable lookup требует key до target execution; используйте доступные method arguments.",
+          "reasoning": "Cacheable lookup требует key до target execution; используйте доступные method arguments.",
+          "options": [
+            "Неверно: Result отличается от input parameters.",
+            "Неверно: Hit может пропустить target execution.",
+            "Неверно: Arbitrary prediction отсутствует.",
+            "Верно: Cacheable lookup требует key до target execution; используйте доступные method arguments."
+          ],
+          "transfer": "Сравните CachePut, где result metadata может быть доступна."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-153",
+      "module": "S01",
+      "topic": "Key generator versus key expression",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Cacheable declaration sets both key and keyGenerator. Why is that invalid?",
+        "ru": "Cacheable declaration задаёт key и keyGenerator одновременно. Почему это неверно?"
+      },
+      "options": {
+        "en": [
+          "They are mutually exclusive key selection mechanisms",
+          "Both must always be set together",
+          "KeyGenerator is only a transaction manager",
+          "Key is ignored whenever specified"
+        ],
+        "ru": [
+          "Это взаимоисключающие key selection mechanisms",
+          "Оба всегда нужно задавать вместе",
+          "KeyGenerator — только transaction manager",
+          "Key игнорируется при задании"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Choose either a SpEL key expression or a custom key generator for the operation, not both.",
+          "reasoning": "Choose either a SpEL key expression or a custom key generator for the operation, not both.",
+          "options": [
+            "Correct: Choose either a SpEL key expression or a custom key generator for the operation, not both.",
+            "Incorrect: The attributes are alternatives.",
+            "Incorrect: Key generation is cache infrastructure.",
+            "Incorrect: A valid explicit key is used."
+          ],
+          "transfer": "Implement a custom tenant-aware KeyGenerator."
+        },
+        "ru": {
+          "rule": "Выберите SpEL key expression или custom key generator для operation, не оба.",
+          "reasoning": "Выберите SpEL key expression или custom key generator для operation, не оба.",
+          "options": [
+            "Верно: Выберите SpEL key expression или custom key generator для operation, не оба.",
+            "Неверно: Attributes — альтернативы.",
+            "Неверно: Key generation — cache infrastructure.",
+            "Неверно: Корректный explicit key используется."
+          ],
+          "transfer": "Реализуйте custom tenant-aware KeyGenerator."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-154",
+      "module": "S01",
+      "topic": "CacheResolver dynamic selection",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A caching operation needs different cache instances selected at invocation based on arguments. Which customization contract selects caches?",
+        "ru": "Caching operation требует разные cache instances, выбранные при invocation по arguments. Какой customization contract выбирает caches?"
+      },
+      "options": {
+        "en": [
+          "KeyGenerator alone",
+          "CacheResolver",
+          "MessageSource",
+          "BeanNameAware"
+        ],
+        "ru": [
+          "Только KeyGenerator",
+          "CacheResolver",
+          "MessageSource",
+          "BeanNameAware"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CacheResolver resolves actual cache instances for an operation, while KeyGenerator calculates the entry key.",
+          "reasoning": "CacheResolver resolves actual cache instances for an operation, while KeyGenerator calculates the entry key.",
+          "options": [
+            "Incorrect: Key generation is not cache selection.",
+            "Correct: CacheResolver resolves actual cache instances for an operation, while KeyGenerator calculates the entry key.",
+            "Incorrect: MessageSource resolves localized messages.",
+            "Incorrect: Name awareness is unrelated."
+          ],
+          "transfer": "Keep tenant identity in the entry key if sharing a cache."
+        },
+        "ru": {
+          "rule": "CacheResolver разрешает actual cache instances operation, а KeyGenerator вычисляет entry key.",
+          "reasoning": "CacheResolver разрешает actual cache instances operation, а KeyGenerator вычисляет entry key.",
+          "options": [
+            "Неверно: Key generation не cache selection.",
+            "Верно: CacheResolver разрешает actual cache instances operation, а KeyGenerator вычисляет entry key.",
+            "Неверно: MessageSource разрешает localized messages.",
+            "Неверно: Name awareness не связано."
+          ],
+          "transfer": "Сохраняйте tenant identity в entry key при shared cache."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-155",
+      "module": "S01",
+      "topic": "Cache evict all entries",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A successful catalog refresh invalidates an entire named cache, not one key. Which CacheEvict option expresses that?",
+        "ru": "Успешный catalog refresh инвалидирует весь named cache, не один key. Какая CacheEvict option выражает это?"
+      },
+      "options": {
+        "en": [
+          "sync=true",
+          "readOnly=true",
+          "allEntries=true",
+          "required=false"
+        ],
+        "ru": [
+          "sync=true",
+          "readOnly=true",
+          "allEntries=true",
+          "required=false"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "AllEntries requests cache-wide eviction rather than eviction of a single generated key.",
+          "reasoning": "AllEntries requests cache-wide eviction rather than eviction of a single generated key.",
+          "options": [
+            "Incorrect: sync concerns cacheable loading, not this eviction flag.",
+            "Incorrect: Read-only is transaction metadata.",
+            "Correct: AllEntries requests cache-wide eviction rather than eviction of a single generated key.",
+            "Incorrect: required is not this eviction attribute."
+          ],
+          "transfer": "Compare key-specific eviction after updating one product."
+        },
+        "ru": {
+          "rule": "AllEntries запрашивает cache-wide eviction вместо eviction одного generated key.",
+          "reasoning": "AllEntries запрашивает cache-wide eviction вместо eviction одного generated key.",
+          "options": [
+            "Неверно: sync касается cacheable loading, не этого eviction flag.",
+            "Неверно: Read-only — transaction metadata.",
+            "Верно: AllEntries запрашивает cache-wide eviction вместо eviction одного generated key.",
+            "Неверно: required не этот eviction attribute."
+          ],
+          "transfer": "Сравните key-specific eviction после update одного product."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-156",
+      "module": "S01",
+      "topic": "Grouped caching operations",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "One update method must evict entries from two caches with distinct key expressions. Which annotation groups multiple cache operations?",
+        "ru": "Один update method должен evict entries из двух caches с разными key expressions. Какая annotation группирует несколько cache operations?"
+      },
+      "options": {
+        "en": [
+          "@CacheConfig alone",
+          "@Primary",
+          "@Profile",
+          "@Caching"
+        ],
+        "ru": [
+          "Только @CacheConfig",
+          "@Primary",
+          "@Profile",
+          "@Caching"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Caching is a container for multiple Cacheable, CachePut and CacheEvict declarations on one method.",
+          "reasoning": "Caching is a container for multiple Cacheable, CachePut and CacheEvict declarations on one method.",
+          "options": [
+            "Incorrect: CacheConfig supplies shared defaults, not a group of operations.",
+            "Incorrect: Primary affects bean injection.",
+            "Incorrect: Profile affects registration.",
+            "Correct: Caching is a container for multiple Cacheable, CachePut and CacheEvict declarations on one method."
+          ],
+          "transfer": "Declare two explicit eviction keys."
+        },
+        "ru": {
+          "rule": "Caching — контейнер нескольких Cacheable, CachePut и CacheEvict declarations на одном method.",
+          "reasoning": "Caching — контейнер нескольких Cacheable, CachePut и CacheEvict declarations на одном method.",
+          "options": [
+            "Неверно: CacheConfig задаёт shared defaults, не группу operations.",
+            "Неверно: Primary влияет на bean injection.",
+            "Неверно: Profile влияет на registration.",
+            "Верно: Caching — контейнер нескольких Cacheable, CachePut и CacheEvict declarations на одном method."
+          ],
+          "transfer": "Объявите два explicit eviction keys."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-157",
+      "module": "S01",
+      "topic": "CacheConfig scope",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A service has @CacheConfig(cacheNames=\"orders\") but a method has no caching operation annotation. Is that method automatically cached?",
+        "ru": "Service имеет @CacheConfig(cacheNames=\"orders\"), но method без caching operation annotation. Кешируется ли method автоматически?"
+      },
+      "options": {
+        "en": [
+          "No, CacheConfig supplies shared defaults for declared operations",
+          "Yes, every method is cacheable automatically",
+          "Yes, every private field is cached",
+          "No, CacheConfig cannot be used at class level"
+        ],
+        "ru": [
+          "Нет, CacheConfig задаёт shared defaults для declared operations",
+          "Да, каждый method автоматически cacheable",
+          "Да, каждый private field кешируется",
+          "Нет, CacheConfig нельзя использовать на class level"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CacheConfig defines common configuration metadata; method operations still need Cacheable or other appropriate declarations.",
+          "reasoning": "CacheConfig defines common configuration metadata; method operations still need Cacheable or other appropriate declarations.",
+          "options": [
+            "Correct: CacheConfig defines common configuration metadata; method operations still need Cacheable or other appropriate declarations.",
+            "Incorrect: Defaults do not create operations by themselves.",
+            "Incorrect: Field caching is not this contract.",
+            "Incorrect: Class-level CacheConfig is supported."
+          ],
+          "transfer": "Add Cacheable to a selected read method."
+        },
+        "ru": {
+          "rule": "CacheConfig определяет common configuration metadata; method operations всё ещё требуют Cacheable или других подходящих declarations.",
+          "reasoning": "CacheConfig определяет common configuration metadata; method operations всё ещё требуют Cacheable или других подходящих declarations.",
+          "options": [
+            "Верно: CacheConfig определяет common configuration metadata; method operations всё ещё требуют Cacheable или других подходящих declarations.",
+            "Неверно: Defaults сами не создают operations.",
+            "Неверно: Field caching не этот contract.",
+            "Неверно: Class-level CacheConfig поддерживается."
+          ],
+          "transfer": "Добавьте Cacheable выбранному read method."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-158",
+      "module": "S01",
+      "topic": "Synchronized caching restrictions",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Cacheable operation sets sync=true and also specifies unless=\"#result == null\". Is that combination supported by Spring's synchronized caching contract?",
+        "ru": "Cacheable operation задаёт sync=true и unless=\"#result == null\". Поддерживается ли комбинация synchronized caching contract Spring?"
+      },
+      "options": {
+        "en": [
+          "Yes, every provider must support every combination",
+          "No, unless is not supported with sync=true",
+          "Yes, sync runs only after unless evaluates",
+          "No, sync disables all cache loading"
+        ],
+        "ru": [
+          "Да, каждый provider обязан поддерживать любую комбинацию",
+          "Нет, unless не поддерживается с sync=true",
+          "Да, sync выполняется только после вычисления unless",
+          "Нет, sync отключает весь cache loading"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Synchronized cache loading has restrictions, including no unless expression, a single cache and no combined cache operations for that method.",
+          "reasoning": "Synchronized cache loading has restrictions, including no unless expression, a single cache and no combined cache operations for that method.",
+          "options": [
+            "Incorrect: Provider support and operation constraints matter.",
+            "Correct: Synchronized cache loading has restrictions, including no unless expression, a single cache and no combined cache operations for that method.",
+            "Incorrect: The combination is not supported.",
+            "Incorrect: Supported synchronized loading can still obtain values."
+          ],
+          "transfer": "Use an unsynchronized operation if result-dependent veto is necessary."
+        },
+        "ru": {
+          "rule": "Synchronized cache loading имеет ограничения: отсутствие unless, один cache и отсутствие combined cache operations для method.",
+          "reasoning": "Synchronized cache loading имеет ограничения: отсутствие unless, один cache и отсутствие combined cache operations для method.",
+          "options": [
+            "Неверно: Provider support и operation constraints важны.",
+            "Верно: Synchronized cache loading имеет ограничения: отсутствие unless, один cache и отсутствие combined cache operations для method.",
+            "Неверно: Комбинация не поддерживается.",
+            "Неверно: Supported synchronized loading всё ещё получает values."
+          ],
+          "transfer": "Используйте unsynchronized operation, если нужен result-dependent veto."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-159",
+      "module": "S01",
+      "topic": "Transaction cache ordering",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An update method is transactional and evicts a cache after normal method return. Without a transaction-aware cache or explicit advice order, can one assume eviction always happens after successful database commit?",
+        "ru": "Update method transactional и evicts cache после normal method return. Без transaction-aware cache или explicit advice order можно ли считать, что eviction всегда происходит после successful database commit?"
+      },
+      "options": {
+        "en": [
+          "Yes, every CacheEvict implies AFTER_COMMIT",
+          "Yes, all cache managers participate in XA automatically",
+          "No, method completion and physical commit are different boundaries",
+          "No, caching and transactions can never coexist"
+        ],
+        "ru": [
+          "Да, каждый CacheEvict подразумевает AFTER_COMMIT",
+          "Да, все cache managers автоматически участвуют в XA",
+          "Нет, method completion и physical commit — разные boundaries",
+          "Нет, caching и transactions никогда не могут сосуществовать"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Advice nesting and transaction participation affect timing; use transaction-aware synchronization or explicit after-commit invalidation when required.",
+          "reasoning": "Advice nesting and transaction participation affect timing; use transaction-aware synchronization or explicit after-commit invalidation when required.",
+          "options": [
+            "Incorrect: Normal return is not necessarily outer commit.",
+            "Incorrect: XA is not automatic.",
+            "Correct: Advice nesting and transaction participation affect timing; use transaction-aware synchronization or explicit after-commit invalidation when required.",
+            "Incorrect: Coexistence is possible with deliberate semantics."
+          ],
+          "transfer": "Consider an outer transaction that later rolls back."
+        },
+        "ru": {
+          "rule": "Advice nesting и transaction participation влияют на timing; используйте transaction-aware synchronization или явную after-commit invalidation при необходимости.",
+          "reasoning": "Advice nesting и transaction participation влияют на timing; используйте transaction-aware synchronization или явную after-commit invalidation при необходимости.",
+          "options": [
+            "Неверно: Normal return не обязательно outer commit.",
+            "Неверно: XA не автоматический.",
+            "Верно: Advice nesting и transaction participation влияют на timing; используйте transaction-aware synchronization или явную after-commit invalidation при необходимости.",
+            "Неверно: Coexistence возможен при осознанной semantics."
+          ],
+          "transfer": "Рассмотрите outer transaction, которая позже откатывается."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-160",
+      "module": "S01",
+      "topic": "Cache failure policy",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A cache lookup fails because its backend is unavailable. A service must decide whether to fail the request or fall back to the origin. Which Spring abstraction customizes cache operation error handling?",
+        "ru": "Cache lookup завершается ошибкой из-за недоступности backend. Service должен решить, отклонить request или fallback к origin. Какая Spring abstraction настраивает cache operation error handling?"
+      },
+      "options": {
+        "en": [
+          "RowMapper",
+          "BeanNameAware",
+          "TransactionDefinition alone",
+          "CacheErrorHandler"
+        ],
+        "ru": [
+          "RowMapper",
+          "BeanNameAware",
+          "Только TransactionDefinition",
+          "CacheErrorHandler"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CacheErrorHandler supports handling cache get, put, evict and clear failures; fallback must consider consistency and origin load.",
+          "reasoning": "CacheErrorHandler supports handling cache get, put, evict and clear failures; fallback must consider consistency and origin load.",
+          "options": [
+            "Incorrect: RowMapper maps JDBC results.",
+            "Incorrect: BeanNameAware receives a bean name.",
+            "Incorrect: TransactionDefinition does not define cache failure handling.",
+            "Correct: CacheErrorHandler supports handling cache get, put, evict and clear failures; fallback must consider consistency and origin load."
+          ],
+          "transfer": "Design bounded origin protection for a cache outage."
+        },
+        "ru": {
+          "rule": "CacheErrorHandler поддерживает обработку cache get, put, evict и clear failures; fallback должен учитывать consistency и origin load.",
+          "reasoning": "CacheErrorHandler поддерживает обработку cache get, put, evict и clear failures; fallback должен учитывать consistency и origin load.",
+          "options": [
+            "Неверно: RowMapper отображает JDBC results.",
+            "Неверно: BeanNameAware получает bean name.",
+            "Неверно: TransactionDefinition не определяет cache failure handling.",
+            "Верно: CacheErrorHandler поддерживает обработку cache get, put, evict и clear failures; fallback должен учитывать consistency и origin load."
+          ],
+          "transfer": "Спроектируйте bounded origin protection при cache outage."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/integration.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
     }
   ]
 }

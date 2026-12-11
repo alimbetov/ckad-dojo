@@ -39,3 +39,6 @@ Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individua
 
 ## R1.6B — Core configuration and framework facilities
 40 original EN/RU drafts SPR-S01-080–119: profiles, property sources, placeholders, SpEL, resources, localization, event publication, conversion, validation and hierarchy boundaries. All prior 519 items preserved. Historical Framework 5.3.24; all author drafts, independent qualification pending.
+
+## R1.6C — 600-item author inventory closure
+41 original EN/RU drafts SPR-S01-120–160: AspectJ pointcuts, advice ordering and binding, proxy limitations, scheduling and async execution, cache key selection and error handling. Historical Framework 5.3.24. All prior 559 items preserved. All six module counts now meet author targets (160/100/80/60/80/120). No independent semantic review, exam weighting claim or executable acceptance. Scheduling, async and provider-specific caching concepts are supplemental until official mapping is verified.
