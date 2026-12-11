@@ -1,0 +1,2175 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J09-001–090",
+  "cases": [
+    {
+      "id": "OCP25-J09-001",
+      "edits": [
+        [
+          "new Thread(()->{})",
+          "Thread.ofVirtual().unstarted(()->{})"
+        ]
+      ],
+      "compile": true,
+      "stdout": "NEW",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace construction with Thread.ofVirtual().unstarted(()->{}).",
+          "answer": "NEW; virtual threads also have an unstarted lifecycle state."
+        },
+        "ru": {
+          "question": "Замените создание на Thread.ofVirtual().unstarted(()->{}).",
+          "answer": "NEW: виртуальные потоки также имеют состояние до запуска."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-002",
+      "edits": [
+        [
+          "x=7;",
+          "x=10;"
+        ]
+      ],
+      "compile": true,
+      "stdout": "11",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Change x=7 to x=10.",
+          "answer": "11; start publishes x and join publishes y."
+        },
+        "ru": {
+          "question": "Замените x=7 на x=10.",
+          "answer": "11: start публикует x, join публикует y."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-003",
+      "edits": [
+        [
+          "t.join();t.start();",
+          "t.join();System.out.print(t.getState());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TERMINATED",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the second t.start() with System.out.print(t.getState()).",
+          "answer": "TERMINATED; join has completed."
+        },
+        "ru": {
+          "question": "Замените второй t.start() на System.out.print(t.getState()).",
+          "answer": "TERMINATED: join завершён."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-004",
+      "edits": [
+        [
+          "t.run();",
+          "t.start();t.join();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace t.run() with t.start();t.join();.",
+          "answer": "true; the Runnable now runs in the named worker."
+        },
+        "ru": {
+          "question": "Замените t.run() на t.start();t.join();.",
+          "answer": "true: Runnable теперь выполняется в worker."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-005",
+      "edits": [
+        [
+          "x=5;",
+          "x=6;"
+        ]
+      ],
+      "compile": true,
+      "stdout": "12",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Change x=5 to x=6.",
+          "answer": "12; submission and successful get establish the required ordering."
+        },
+        "ru": {
+          "question": "Замените x=5 на x=6.",
+          "answer": "12: submission и успешный get обеспечивают нужный порядок."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-006",
+      "edits": [
+        [
+          "r.run();r.run();",
+          "r.run();r.run();r.run();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "RRR",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Add a third r.run().",
+          "answer": "RRR; each invocation runs the task."
+        },
+        "ru": {
+          "question": "Добавьте третий r.run().",
+          "answer": "RRR: каждый вызов выполняет задачу."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-007",
+      "edits": [
+        [
+          "Runnable r=()->{return 1;};r.run();",
+          "Callable<Integer> r=()->{return 1;};System.out.print(r.call());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Runnable r with Callable<Integer> r and r.run() with System.out.print(r.call()).",
+          "answer": "1; the new target type permits a returned value."
+        },
+        "ru": {
+          "question": "Замените Runnable r на Callable<Integer> r, r.run() на System.out.print(r.call()).",
+          "answer": "1: новый целевой тип допускает возвращаемое значение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-008",
+      "edits": [
+        [
+          "c=()->7",
+          "c=()->null"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Change the lambda to ()->null.",
+          "answer": "null; Integer is a reference type."
+        },
+        "ru": {
+          "question": "Замените лямбду на ()->null.",
+          "answer": "null: Integer является ссылочным типом."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-009",
+      "edits": [
+        [
+          "throw new IOException()",
+          "throw new IllegalStateException()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalStateException",
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace IOException with IllegalStateException.",
+          "answer": "Uncaught IllegalStateException; unchecked exceptions are compatible with Runnable."
+        },
+        "ru": {
+          "question": "Замените IOException на IllegalStateException.",
+          "answer": "Необработанное IllegalStateException: unchecked совместим с Runnable."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-010",
+      "edits": [
+        [
+          ";c.call();",
+          ";try{c.call();}catch(IOException e){System.out.print(e.getMessage());}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "I",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Wrap c.call() in catch(IOException e) and print e.getMessage().",
+          "answer": "I; the original exception is caught directly."
+        },
+        "ru": {
+          "question": "Оберните c.call() в catch(IOException e) и выведите e.getMessage().",
+          "answer": "I: исходное исключение перехвачено напрямую."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-011",
+      "edits": [
+        [
+          "setDaemon(true)",
+          "setDaemon(false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace setDaemon(true) with setDaemon(false).",
+          "answer": "false; the thread has not started."
+        },
+        "ru": {
+          "question": "Замените setDaemon(true) на setDaemon(false).",
+          "answer": "false: поток ещё не запущен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-012",
+      "edits": [
+        [
+          "t.isAlive()",
+          "t.getState()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TERMINATED",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace t.isAlive() with t.getState().",
+          "answer": "TERMINATED; join waited for completion."
+        },
+        "ru": {
+          "question": "Замените t.isAlive() на t.getState().",
+          "answer": "TERMINATED: join дождался завершения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-013",
+      "edits": [
+        [
+          "Thread.interrupted()+\":\"+Thread.interrupted()",
+          "Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace both Thread.interrupted() calls with Thread.currentThread().isInterrupted().",
+          "answer": "true:true; neither observation clears the flag."
+        },
+        "ru": {
+          "question": "Замените оба Thread.interrupted() на Thread.currentThread().isInterrupted().",
+          "answer": "true:true: ни одно чтение не сбрасывает флаг."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-014",
+      "edits": [
+        [
+          "Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted()",
+          "Thread.interrupted()+\":\"+Thread.interrupted()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace both isInterrupted checks with Thread.interrupted().",
+          "answer": "true:false; first call clears current status."
+        },
+        "ru": {
+          "question": "Замените обе проверки isInterrupted на Thread.interrupted().",
+          "answer": "true:false: первый вызов сбрасывает статус."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-015",
+      "edits": [
+        [
+          "catch(InterruptedException e){System.out.print",
+          "catch(InterruptedException e){Thread.currentThread().interrupt();System.out.print"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Insert Thread.currentThread().interrupt() before printing in catch.",
+          "answer": "true; the handler explicitly restores the flag."
+        },
+        "ru": {
+          "question": "Добавьте Thread.currentThread().interrupt() перед выводом в catch.",
+          "answer": "true: обработчик явно восстанавливает флаг."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-016",
+      "edits": [
+        [
+          "Future<Integer> f=e.submit(()->42)",
+          "Future<?> f=e.submit((Runnable)()->{})"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the declaration with Future<?> f=e.submit((Runnable)()->{}).",
+          "answer": "null; successful one-argument Runnable submission has no result value."
+        },
+        "ru": {
+          "question": "Замените объявление на Future<?> f=e.submit((Runnable)()->{}).",
+          "answer": "null: успешный одноаргументный submit Runnable не имеет результата."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-017",
+      "edits": [
+        [
+          "e.submit((Runnable)()->{})",
+          "e.submit(()->{},\"OK\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "OK",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace e.submit((Runnable)()->{}) with e.submit(()->{},\"OK\").",
+          "answer": "OK; the two-argument overload stores the supplied result."
+        },
+        "ru": {
+          "question": "Замените e.submit((Runnable)()->{}) на e.submit(()->{},\"OK\").",
+          "answer": "OK: двухаргументная перегрузка сохраняет переданный результат."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-018",
+      "edits": [
+        [
+          "submit(()->{},\"OK\")",
+          "submit(()->\"VALUE\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "VALUE",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace submit(()->{},\"OK\") with submit(()->\"VALUE\").",
+          "answer": "VALUE; Callable computes the result."
+        },
+        "ru": {
+          "question": "Замените submit(()->{},\"OK\") на submit(()->\"VALUE\").",
+          "answer": "VALUE: Callable вычисляет результат."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-019",
+      "edits": [
+        [
+          "new IOException(\"I\")",
+          "new IllegalStateException(\"I\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "IllegalStateException",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace IOException(\"I\") with IllegalStateException(\"I\").",
+          "answer": "IllegalStateException; the same wrapper exposes the new cause type."
+        },
+        "ru": {
+          "question": "Замените IOException(\"I\") на IllegalStateException(\"I\").",
+          "answer": "IllegalStateException: та же обёртка предоставляет новый тип cause."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-020",
+      "edits": [
+        [
+          "System.out.print(f.isDone());",
+          "f.run();System.out.print(f.isDone());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Insert f.run() before printing isDone().",
+          "answer": "true; run completes the computation."
+        },
+        "ru": {
+          "question": "Добавьте f.run() перед выводом isDone().",
+          "answer": "true: run завершает вычисление."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-021",
+      "edits": [
+        [
+          "new FutureTask<>(()->1)",
+          "new FutureTask<>(()->{System.out.print(\"X\");return 1;})"
+        ]
+      ],
+      "compile": true,
+      "stdout": "X1",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Change Callable to ()->{System.out.print(\"X\");return 1;}.",
+          "answer": "X1; task executes once and get returns cached 1."
+        },
+        "ru": {
+          "question": "Замените Callable на ()->{System.out.print(\"X\");return 1;}.",
+          "answer": "X1: задача выполняется один раз, get возвращает сохранённое 1."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-022",
+      "edits": [
+        [
+          "f.cancel(false);",
+          "f.run();f.cancel(false);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Insert f.run() before f.cancel(false).",
+          "answer": "true:false; successful completion prevents later cancellation."
+        },
+        "ru": {
+          "question": "Добавьте f.run() перед f.cancel(false).",
+          "answer": "true:false: успешное завершение препятствует последующей отмене."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-023",
+      "edits": [
+        [
+          "f.cancel(false);f.get();",
+          "f.run();System.out.print(f.get());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace f.cancel(false);f.get(); with f.run();System.out.print(f.get());.",
+          "answer": "1; successful result is available."
+        },
+        "ru": {
+          "question": "Замените f.cancel(false);f.get(); на f.run();System.out.print(f.get());.",
+          "answer": "1: успешный результат доступен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-024",
+      "edits": [
+        [
+          "f.get(0,TimeUnit.MILLISECONDS);",
+          "try{f.get(0,TimeUnit.MILLISECONDS);}catch(TimeoutException e){System.out.print(f.isDone()+\":\"+f.isCancelled());}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false:false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Catch TimeoutException and print f.isDone()+\":\"+f.isCancelled().",
+          "answer": "false:false; timeout alone does not change task state."
+        },
+        "ru": {
+          "question": "Перехватите TimeoutException и выведите f.isDone()+\":\"+f.isCancelled().",
+          "answer": "false:false: timeout сам по себе не меняет состояние."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-025",
+      "edits": [
+        [
+          "f.run();",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalStateException",
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Remove f.run().",
+          "answer": "IllegalStateException; resultNow does not wait."
+        },
+        "ru": {
+          "question": "Удалите f.run().",
+          "answer": "IllegalStateException: resultNow не ожидает."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-026",
+      "edits": [
+        [
+          "f.resultNow();",
+          "f.run();System.out.print(f.resultNow());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Insert f.run() and print f.resultNow().",
+          "answer": "3; successful completion now precedes retrieval."
+        },
+        "ru": {
+          "question": "Добавьте f.run() и выведите f.resultNow().",
+          "answer": "3: успешное завершение теперь предшествует чтению."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-027",
+      "edits": [
+        [
+          "e.shutdown();",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Remove e.shutdown() before printing isShutdown().",
+          "answer": "false; close happens after the print."
+        },
+        "ru": {
+          "question": "Удалите e.shutdown() перед выводом isShutdown().",
+          "answer": "false: close происходит после вывода."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-028",
+      "edits": [
+        [
+          "e.shutdown();e.submit(()->1);",
+          "System.out.print(e.submit(()->1).get());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace shutdown and submit with System.out.print(e.submit(()->1).get()).",
+          "answer": "1; task is accepted before shutdown."
+        },
+        "ru": {
+          "question": "Замените shutdown и submit на System.out.print(e.submit(()->1).get()).",
+          "answer": "1: задача принята до shutdown."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-029",
+      "edits": [
+        [
+          "e.submit(a::incrementAndGet);",
+          "e.submit(a::incrementAndGet);e.submit(a::incrementAndGet);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Add a second e.submit(a::incrementAndGet) inside try.",
+          "answer": "2; both increments finish before normal close returns."
+        },
+        "ru": {
+          "question": "Добавьте второй e.submit(a::incrementAndGet) внутри try.",
+          "answer": "2: оба инкремента завершаются до возврата close."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-030",
+      "edits": [
+        [
+          "of(()->2,()->1)",
+          "of(()->1,()->2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1:2",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Reverse the callable list to ()->1,()->2.",
+          "answer": "1:2; results follow the input list."
+        },
+        "ru": {
+          "question": "Поменяйте порядок Callable на ()->1,()->2.",
+          "answer": "1:2: результаты следуют порядку входного списка."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-031",
+      "edits": [
+        [
+          "static volatile int n;",
+          "static volatile int n=5;"
+        ]
+      ],
+      "compile": true,
+      "stdout": "6",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Initialize n to 5, leaving both latch operations unchanged.",
+          "answer": "6; both threads capture 5 before either writes, then both store 6."
+        },
+        "ru": {
+          "question": "Инициализируйте n значением 5, сохранив обе операции latch.",
+          "answer": "6: оба потока читают 5 до первой записи, затем оба записывают 6."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-032",
+      "edits": [
+        [
+          "new AtomicInteger()",
+          "new AtomicInteger(5)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "7",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Initialize AtomicInteger with 5.",
+          "answer": "7; each increment contributes once."
+        },
+        "ru": {
+          "question": "Инициализируйте AtomicInteger значением 5.",
+          "answer": "7: каждый инкремент учитывается один раз."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-033",
+      "edits": [
+        [
+          "try{synchronized(l){throw new RuntimeException();}}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}",
+          "synchronized(l){try{throw new RuntimeException();}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Move try/catch inside synchronized(l), keeping the print in catch.",
+          "answer": "true; the handler executes before leaving the synchronized block."
+        },
+        "ru": {
+          "question": "Перенесите try/catch внутрь synchronized(l), сохранив вывод в catch.",
+          "answer": "true: обработчик выполняется до выхода из synchronized."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-034",
+      "edits": [
+        [
+          "l.unlock();System.out.print(l.isHeldByCurrentThread());",
+          "System.out.print(l.getHoldCount()+\":\");System.out.print(l.isHeldByCurrentThread());l.unlock();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:2:2:true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the first l.unlock() inside try with System.out.print(l.getHoldCount()+\":\"); and insert a matching l.unlock() before finally.",
+          "answer": "true:2:2:true; the extra count is read before either release."
+        },
+        "ru": {
+          "question": "Замените первый l.unlock() внутри try на System.out.print(l.getHoldCount()+\":\"); и добавьте соответствующий l.unlock() перед finally.",
+          "answer": "true:2:2:true: дополнительный счётчик читается до освобождения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-035",
+      "edits": [
+        [
+          "synchronized(l){synchronized(l){System.out.print(Thread.holdsLock(l));}}",
+          "synchronized(l){synchronized(l){}}System.out.print(Thread.holdsLock(l));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Move the print after both synchronized blocks.",
+          "answer": "false; both monitor acquisitions have been released."
+        },
+        "ru": {
+          "question": "Перенесите вывод после обоих synchronized-блоков.",
+          "answer": "false: оба захвата монитора освобождены."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-036",
+      "edits": [
+        [
+          "System.out.print(result.get()+\":\"+l.isHeldByCurrentThread());",
+          "System.out.print(l.tryLock()+\":\"+l.isHeldByCurrentThread());l.unlock();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace result.get() in the print with l.tryLock(), then balance that extra acquisition with l.unlock() before finally.",
+          "answer": "true:true; main is the owner and may reacquire, unlike the worker."
+        },
+        "ru": {
+          "question": "Замените result.get() в выводе на l.tryLock(), затем освободите дополнительный захват через l.unlock() перед finally.",
+          "answer": "true:true: main владеет lock и может захватить его повторно, в отличие от worker."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-037",
+      "edits": [
+        [
+          "l.wait(1);",
+          "l.notifyAll();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalMonitorStateException",
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace l.wait(1) with l.notifyAll().",
+          "answer": "IllegalMonitorStateException; notifyAll also requires ownership."
+        },
+        "ru": {
+          "question": "Замените l.wait(1) на l.notifyAll().",
+          "answer": "IllegalMonitorStateException: notifyAll также требует владения монитором."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-038",
+      "edits": [
+        [
+          "Thread.sleep(1);",
+          "l.wait(1);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Thread.sleep(1) with l.wait(1).",
+          "answer": "true; wait releases l while waiting and reacquires it before returning."
+        },
+        "ru": {
+          "question": "Замените Thread.sleep(1) на l.wait(1).",
+          "answer": "true: wait освобождает l при ожидании и захватывает снова до возврата."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-039",
+      "edits": [
+        [
+          "Object l=new Object();synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));}",
+          "Object l=new Object();Object other=new Object();synchronized(other){synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(other));}}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Add Object other=new Object(); acquire it in an outer synchronized(other) around synchronized(l), and replace the original print with System.out.print(Thread.holdsLock(other)) after l.wait(1).",
+          "answer": "true; waiting on l does not release other."
+        },
+        "ru": {
+          "question": "Добавьте Object other=new Object(); захватите его внешним synchronized(other) вокруг synchronized(l) и замените исходный вывод на System.out.print(Thread.holdsLock(other)) после l.wait(1).",
+          "answer": "true: ожидание на l не освобождает other."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-040",
+      "edits": [
+        [
+          "try{System.out.print(l.getHoldCount());}finally{l.unlock();}",
+          "try{}finally{l.unlock();}System.out.print(l.getHoldCount());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Move the print after the finally block, leaving the try body empty.",
+          "answer": "0; the only acquisition has been released."
+        },
+        "ru": {
+          "question": "Перенесите вывод после finally, оставив тело try пустым.",
+          "answer": "0: единственный захват освобождён."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-041",
+      "edits": [
+        [
+          "try{System.out.print(l.getHoldCount());}finally{l.unlock();l.unlock();}",
+          "try{l.unlock();System.out.print(l.getHoldCount());}finally{l.unlock();}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Move one unlock from finally to immediately before printing in try.",
+          "answer": "1; one of two holds remains."
+        },
+        "ru": {
+          "question": "Перенесите один unlock из finally непосредственно перед выводом в try.",
+          "answer": "1: остаётся одно из двух удержаний."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-042",
+      "edits": [
+        [
+          "b=new String(\"x\")",
+          "b=a"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true:false:y",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace b=new String(\"x\") with b=a.",
+          "answer": "true:true:false:y; the first CAS succeeds and the second no longer matches."
+        },
+        "ru": {
+          "question": "Замените b=new String(\"x\") на b=a.",
+          "answer": "true:true:false:y: первый CAS успешен, второй больше не совпадает."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-043",
+      "edits": [
+        [
+          "System.out.print(ok)",
+          "System.out.print(l.isHeldByCurrentThread())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the print of ok with l.isHeldByCurrentThread().",
+          "answer": "true; successful tryLock acquires ownership."
+        },
+        "ru": {
+          "question": "Замените вывод ok на l.isHeldByCurrentThread().",
+          "answer": "true: успешный tryLock устанавливает владение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-044",
+      "edits": [
+        [
+          "getAndIncrement()",
+          "getAndAdd(3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:5",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace getAndIncrement() with getAndAdd(3).",
+          "answer": "2:5; old value returned, three added atomically."
+        },
+        "ru": {
+          "question": "Замените getAndIncrement() на getAndAdd(3).",
+          "answer": "2:5: возвращено старое значение, атомарно добавлено три."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-045",
+      "edits": [
+        [
+          "incrementAndGet()",
+          "addAndGet(3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "5:5",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace incrementAndGet() with addAndGet(3).",
+          "answer": "5:5; both reads see the updated value."
+        },
+        "ru": {
+          "question": "Замените incrementAndGet() на addAndGet(3).",
+          "answer": "5:5: оба чтения видят обновлённое значение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-046",
+      "edits": [
+        [
+          "compareAndSet(2,5)",
+          "compareAndSet(2,2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:2",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace compareAndSet(2,5) with compareAndSet(2,2).",
+          "answer": "true:2; the expected value matches even when the replacement is identical."
+        },
+        "ru": {
+          "question": "Замените compareAndSet(2,5) на compareAndSet(2,2).",
+          "answer": "true:2: ожидаемое значение совпадает, даже если новое идентично."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-047",
+      "edits": [
+        [
+          "compareAndSet(3,5)",
+          "compareAndExchange(3,5)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:2",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace compareAndSet(3,5) with compareAndExchange(3,5).",
+          "answer": "2:2; compareAndExchange returns the witness value, not a boolean."
+        },
+        "ru": {
+          "question": "Замените compareAndSet(3,5) на compareAndExchange(3,5).",
+          "answer": "2:2: compareAndExchange возвращает наблюдавшееся значение, не boolean."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-048",
+      "edits": [
+        [
+          "i<100",
+          "i<150"
+        ]
+      ],
+      "compile": true,
+      "stdout": "300",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Change the loop bound from 100 to 150.",
+          "answer": "300; two threads each contribute 150 atomic increments."
+        },
+        "ru": {
+          "question": "Замените границу цикла 100 на 150.",
+          "answer": "300: два потока выполняют по 150 атомарных инкрементов."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-049",
+      "edits": [
+        [
+          "n++",
+          "n+=2"
+        ]
+      ],
+      "compile": true,
+      "stdout": "400",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace n++ in inc with n+=2.",
+          "answer": "400; 200 serialized additions of two."
+        },
+        "ru": {
+          "question": "Замените n++ в inc на n+=2.",
+          "answer": "400: 200 последовательных прибавлений по два."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-050",
+      "edits": [
+        [
+          "System.out.print(a.sum());",
+          "System.out.print(a.sumThenReset()+\":\"+a.sum());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3:0",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace a.sum() with a.sumThenReset()+\":\"+a.sum().",
+          "answer": "3:0; quiescent sumThenReset returns total and resets it."
+        },
+        "ru": {
+          "question": "Замените a.sum() на a.sumThenReset()+\":\"+a.sum().",
+          "answer": "3:0: sumThenReset без конкурентных обновлений возвращает сумму и сбрасывает её."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-051",
+      "edits": [
+        [
+          "m.put(\"x\",null);",
+          "m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace m.put(\"x\",null) with m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()).",
+          "answer": "true; null computed result means no mapping, unlike put."
+        },
+        "ru": {
+          "question": "Замените m.put(\"x\",null) на m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()).",
+          "answer": "true: вычисленный null означает отсутствие mapping, в отличие от put."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-052",
+      "edits": [
+        [
+          "m.put(null,1);",
+          "System.out.print(m.get(\"missing\"));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace m.put(null,1) with System.out.print(m.get(\"missing\")).",
+          "answer": "null; a nonnull absent key returns the absence sentinel."
+        },
+        "ru": {
+          "question": "Замените m.put(null,1) на System.out.print(m.get(\"missing\")).",
+          "answer": "null: отсутствующий ненулевой ключ возвращает признак отсутствия."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-053",
+      "edits": [
+        [
+          "m.putIfAbsent(\"x\",2)",
+          "m.put(\"x\",2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null:1:2",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the second putIfAbsent(\"x\",2) with put(\"x\",2).",
+          "answer": "null:1:2; ordinary put replaces the existing value."
+        },
+        "ru": {
+          "question": "Замените второй putIfAbsent(\"x\",2) на put(\"x\",2).",
+          "answer": "null:1:2: обычный put заменяет существующее значение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-054",
+      "edits": [
+        [
+          "k->null",
+          "k->7"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace k->null with k->7.",
+          "answer": "true; a nonnull computed value installs a mapping."
+        },
+        "ru": {
+          "question": "Замените k->null на k->7.",
+          "answer": "true: ненулевое вычисленное значение создаёт mapping."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-055",
+      "edits": [
+        [
+          "(k,v)->null",
+          "(k,v)->v+1"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace (k,v)->null with (k,v)->v+1.",
+          "answer": "true; x now maps to 2."
+        },
+        "ru": {
+          "question": "Замените (k,v)->null на (k,v)->v+1.",
+          "answer": "true: x теперь отображается в 2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-056",
+      "edits": [
+        [
+          "m.replace(\"x\",2,3)",
+          "m.replace(\"x\",1,3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:3",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace m.replace(\"x\",2,3) with m.replace(\"x\",1,3).",
+          "answer": "true:3; expected value matches."
+        },
+        "ru": {
+          "question": "Замените m.replace(\"x\",2,3) на m.replace(\"x\",1,3).",
+          "answer": "true:3: ожидаемое значение совпадает."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-057",
+      "edits": [
+        [
+          "var it=a.iterator();a.add(3);",
+          "a.add(3);var it=a.iterator();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 2, 3]",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Move a.add(3) before var it=a.iterator().",
+          "answer": "[1, 2, 3]; the snapshot now includes the added element."
+        },
+        "ru": {
+          "question": "Перенесите a.add(3) перед var it=a.iterator().",
+          "answer": "[1, 2, 3]: снимок теперь включает добавленный элемент."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-058",
+      "edits": [
+        [
+          "it.remove();",
+          "a.remove(Integer.valueOf(1));System.out.print(a.size());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace it.remove() with a.remove(Integer.valueOf(1));System.out.print(a.size()).",
+          "answer": "0; list mutation is permitted even though iterator mutation is not."
+        },
+        "ru": {
+          "question": "Замените it.remove() на a.remove(Integer.valueOf(1));System.out.print(a.size()).",
+          "answer": "0: изменение списка допустимо, в отличие от изменения через итератор."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-059",
+      "edits": [
+        [
+          "addIfAbsent(1)",
+          "addIfAbsent(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:2",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace addIfAbsent(1) with addIfAbsent(2).",
+          "answer": "true:2; the distinct element is appended."
+        },
+        "ru": {
+          "question": "Замените addIfAbsent(1) на addIfAbsent(2).",
+          "answer": "true:2: отличный элемент добавляется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-060",
+      "edits": [
+        [
+          "q.offer(2)",
+          "q.add(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalStateException",
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the second q.offer(2) with q.add(2).",
+          "answer": "The prefix true: is not printed because argument evaluation throws IllegalStateException before print is invoked; stdout is empty."
+        },
+        "ru": {
+          "question": "Замените второй q.offer(2) на q.add(2).",
+          "answer": "Префикс true: не выводится: вычисление аргумента вызывает IllegalStateException до вызова print; stdout пуст."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-061",
+      "edits": [
+        [
+          "q.add(2);",
+          "System.out.print(q.offer(2));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace q.add(2) with System.out.print(q.offer(2)).",
+          "answer": "false; offer reports full capacity without throwing."
+        },
+        "ru": {
+          "question": "Замените q.add(2) на System.out.print(q.offer(2)).",
+          "answer": "false: offer сообщает о переполнении без исключения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-062",
+      "edits": [
+        [
+          "System.out.print(q.poll",
+          "q.add(8);System.out.print(q.poll"
+        ]
+      ],
+      "compile": true,
+      "stdout": "8",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Insert q.add(8) before the timed poll.",
+          "answer": "8; an immediately available element is removed even with zero wait."
+        },
+        "ru": {
+          "question": "Добавьте q.add(8) перед timed poll.",
+          "answer": "8: доступный элемент извлекается даже при нулевом времени ожидания."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-063",
+      "edits": [
+        [
+          "System.out.print(q.take());",
+          "System.out.print(q.take()+\":\"+q.size());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1:0",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the print with System.out.print(q.take()+\":\"+q.size()).",
+          "answer": "1:0; take removes the only element."
+        },
+        "ru": {
+          "question": "Замените вывод на System.out.print(q.take()+\":\"+q.size()).",
+          "answer": "1:0: take удаляет единственный элемент."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-064",
+      "edits": [
+        [
+          "q.poll()+\":\"+q.poll()",
+          "q.peek()+\":\"+q.poll()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:2",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the first q.poll() in the print with q.peek().",
+          "answer": "2:2; peek observes without removing, then poll removes 2."
+        },
+        "ru": {
+          "question": "Замените первый q.poll() в выводе на q.peek().",
+          "answer": "2:2: peek читает без удаления, затем poll извлекает 2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-065",
+      "edits": [
+        [
+          "new PriorityBlockingQueue<Integer>()",
+          "new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:1",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Construct the queue with new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder()).",
+          "answer": "2:1; reverse comparator prioritizes the larger value."
+        },
+        "ru": {
+          "question": "Создайте очередь через new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder()).",
+          "answer": "2:1: обратный компаратор отдаёт приоритет большему значению."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-066",
+      "edits": [
+        [
+          "System.out.print(t.isVirtual()",
+          "t.start();t.join();System.out.print(t.isVirtual()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:TERMINATED",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Insert t.start();t.join(); before the print.",
+          "answer": "true:TERMINATED; the thread stays virtual after termination."
+        },
+        "ru": {
+          "question": "Добавьте t.start();t.join(); перед выводом.",
+          "answer": "true:TERMINATED: после завершения поток остаётся виртуальным."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-067",
+      "edits": [
+        [
+          "ofPlatform()",
+          "ofVirtual()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace ofPlatform() with ofVirtual().",
+          "answer": "true; the selected builder determines the thread kind."
+        },
+        "ru": {
+          "question": "Замените ofPlatform() на ofVirtual().",
+          "answer": "true: выбранный builder определяет тип потока."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-068",
+      "edits": [
+        [
+          "setDaemon(false)",
+          "setDaemon(true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true:",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace t.setDaemon(false) with t.setDaemon(true).",
+          "answer": "true:true: then normal completion; setting the existing daemon status is permitted."
+        },
+        "ru": {
+          "question": "Замените t.setDaemon(false) на t.setDaemon(true).",
+          "answer": "true:true: затем нормальное завершение; установка уже существующего daemon-статуса допустима."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-069",
+      "edits": [
+        [
+          "ofVirtual()",
+          "ofPlatform().daemon(false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace ofVirtual() with ofPlatform().daemon(false).",
+          "answer": "false; an explicitly non-daemon platform thread is allowed."
+        },
+        "ru": {
+          "question": "Замените ofVirtual() на ofPlatform().daemon(false).",
+          "answer": "false: явно non-daemon platform thread допустим."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-070",
+      "edits": [
+        [
+          "t.setDaemon(false);",
+          "t.setDaemon(true);System.out.print(t.isDaemon());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace false with true and print t.isDaemon() afterward.",
+          "answer": "true; no attempt to change daemon status to false remains."
+        },
+        "ru": {
+          "question": "Замените false на true и затем выведите t.isDaemon().",
+          "answer": "true: попытки установить daemon=false больше нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-071",
+      "edits": [
+        [
+          "inheritInheritableThreadLocals(false)",
+          "inheritInheritableThreadLocals(true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A:B",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Change inheritInheritableThreadLocals(false) to true.",
+          "answer": "A:B; the child inherits the value at construction, not at start."
+        },
+        "ru": {
+          "question": "Замените inheritInheritableThreadLocals(false) на true.",
+          "answer": "A:B: ребёнок наследует значение при создании, не при start."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-072",
+      "edits": [
+        [
+          "newVirtualThreadPerTaskExecutor()",
+          "newSingleThreadExecutor()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace newVirtualThreadPerTaskExecutor() with newSingleThreadExecutor().",
+          "answer": "false; default thread factory creates platform threads."
+        },
+        "ru": {
+          "question": "Замените newVirtualThreadPerTaskExecutor() на newSingleThreadExecutor().",
+          "answer": "false: стандартная thread factory создаёт platform threads."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-073",
+      "edits": [
+        [
+          "newVirtualThreadPerTaskExecutor()",
+          "newSingleThreadExecutor()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace newVirtualThreadPerTaskExecutor() with newSingleThreadExecutor().",
+          "answer": "true; under normal execution both successful tasks use the same single worker."
+        },
+        "ru": {
+          "question": "Замените newVirtualThreadPerTaskExecutor() на newSingleThreadExecutor().",
+          "answer": "true: при нормальном выполнении обе успешные задачи используют один worker."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-074",
+      "edits": [
+        [
+          "where(K,\"B\")",
+          "where(K,\"C\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A:false:C:A:false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the nested binding B with C.",
+          "answer": "A:false:C:A:false; nested scope shadows then restores A, and ordinary child is unbound."
+        },
+        "ru": {
+          "question": "Замените вложенный binding B на C.",
+          "answer": "A:false:C:A:false: вложенная область затеняет и восстанавливает A, обычный ребёнок не связан."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-075",
+      "edits": [
+        [
+          "System.out.print(local.get())",
+          "System.out.print(local.get().intValue())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": "NullPointerException",
+      "transfer": {
+        "en": {
+          "question": "Replace local.get() inside print with local.get().intValue().",
+          "answer": "The child throws NullPointerException; stdout is empty. The uncaught child exception does not propagate through join."
+        },
+        "ru": {
+          "question": "Замените local.get() внутри print на local.get().intValue().",
+          "answer": "Дочерний поток выбрасывает NullPointerException; stdout пуст. Необработанное исключение ребёнка не передаётся через join."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-076",
+      "edits": [
+        [
+          "inheritInheritableThreadLocals(true)",
+          "inheritInheritableThreadLocals(false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Change true to false in inheritInheritableThreadLocals.",
+          "answer": "null; no inherited mapping is installed."
+        },
+        "ru": {
+          "question": "Замените true на false в inheritInheritableThreadLocals.",
+          "answer": "null: унаследованное отображение не создаётся."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-077",
+      "edits": [
+        [
+          "new InheritableThreadLocal<Integer>()",
+          "new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "5",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the local constructor with new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}.",
+          "answer": "5; disabled inheritance does not disable the child's initialValue."
+        },
+        "ru": {
+          "question": "Замените конструктор local на new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}.",
+          "answer": "5: отключённое наследование не отключает initialValue ребёнка."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-078",
+      "edits": [
+        [
+          "t.join();t.start();",
+          "t.join();System.out.print(t.isAlive());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the final t.start() with System.out.print(t.isAlive()).",
+          "answer": "false; the virtual thread terminated before the read."
+        },
+        "ru": {
+          "question": "Замените последний t.start() на System.out.print(t.isAlive()).",
+          "answer": "false: виртуальный поток завершён до чтения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-079",
+      "edits": [
+        [
+          "KEY.get()",
+          "KEY.isBound()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace KEY.get() inside the print with KEY.isBound().",
+          "answer": "true; KEY is bound during run's dynamic extent."
+        },
+        "ru": {
+          "question": "Замените KEY.get() в выводе на KEY.isBound().",
+          "answer": "true: KEY связан в динамической области run."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-080",
+      "edits": [
+        [
+          "KEY.isBound()",
+          "KEY.get()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NoSuchElementException",
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace KEY.isBound() after run with KEY.get().",
+          "answer": "NoSuchElementException; no binding remains after run."
+        },
+        "ru": {
+          "question": "Замените KEY.isBound() после run на KEY.get().",
+          "answer": "NoSuchElementException: после run binding отсутствует."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-081",
+      "edits": [
+        [
+          "x=7",
+          "x=12"
+        ]
+      ],
+      "compile": true,
+      "stdout": "12",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace worker assignment x=7 with x=12.",
+          "answer": "12; successful join guarantees visibility of that write."
+        },
+        "ru": {
+          "question": "Замените присваивание worker x=7 на x=12.",
+          "answer": "12: успешный join гарантирует видимость записи."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-082",
+      "edits": [
+        [
+          "t.start();t.join();",
+          "t.run();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "9",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace t.start();t.join(); with t.run();.",
+          "answer": "9; direct platform Thread.run executes in main, so program order suffices."
+        },
+        "ru": {
+          "question": "Замените t.start();t.join(); на t.run();.",
+          "answer": "9: прямой platform Thread.run выполняется в main, поэтому достаточно program order."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-083",
+      "edits": [
+        [
+          "x=4",
+          "x=8"
+        ]
+      ],
+      "compile": true,
+      "stdout": "8",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace x=4 in the submitted task with x=8.",
+          "answer": "8; successful get orders the task write before the caller read."
+        },
+        "ru": {
+          "question": "Замените x=4 в отправленной задаче на x=8.",
+          "answer": "8: успешный get упорядочивает запись задачи перед чтением вызывающего."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-084",
+      "edits": [
+        [
+          "t.join();",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "6",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Remove t.join(), retaining l.await().",
+          "answer": "6; the latch alone publishes the write preceding countDown."
+        },
+        "ru": {
+          "question": "Удалите t.join(), сохранив l.await().",
+          "answer": "6: одного latch достаточно для публикации записи до countDown."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-085",
+      "edits": [
+        [
+          "new CountDownLatch(1)",
+          "new CountDownLatch(3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace new CountDownLatch(1) with new CountDownLatch(3).",
+          "answer": "1; two decrements from three leave one."
+        },
+        "ru": {
+          "question": "Замените new CountDownLatch(1) на new CountDownLatch(3).",
+          "answer": "1: два уменьшения из трёх оставляют один."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-086",
+      "edits": [
+        [
+          "new Semaphore(1)",
+          "new Semaphore(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace new Semaphore(1) with new Semaphore(2).",
+          "answer": "true:true; two permits permit both acquisitions."
+        },
+        "ru": {
+          "question": "Замените new Semaphore(1) на new Semaphore(2).",
+          "answer": "true:true: два permit позволяют оба захвата."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-087",
+      "edits": [
+        [
+          "s.release()",
+          "s.release(3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace s.release() with s.release(3).",
+          "answer": "3; release increases the permit count without requiring prior ownership."
+        },
+        "ru": {
+          "question": "Замените s.release() на s.release(3).",
+          "answer": "3: release увеличивает счётчик без требования предварительного владения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-088",
+      "edits": [
+        [
+          "thenApply(x->x*3)",
+          "thenCompose(x->CompletableFuture.completedFuture(x*4))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "8",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace thenApply(x->x*3) with thenCompose(x->CompletableFuture.completedFuture(x*4)).",
+          "answer": "8; composition flattens the returned successful stage."
+        },
+        "ru": {
+          "question": "Замените thenApply(x->x*3) на thenCompose(x->CompletableFuture.completedFuture(x*4)).",
+          "answer": "8: композиция разворачивает возвращённую успешную стадию."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-089",
+      "edits": [
+        [
+          "try{f.join();}catch(CompletionException e)",
+          "try{f.get();}catch(ExecutionException e)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "IOException",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace f.join() with f.get() and catch(CompletionException e) with catch(ExecutionException e).",
+          "answer": "IOException; get changes the wrapper, not the original cause."
+        },
+        "ru": {
+          "question": "Замените f.join() на f.get(), а catch(CompletionException e) на catch(ExecutionException e).",
+          "answer": "IOException: get меняет обёртку, но не исходный cause."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J09-090",
+      "edits": [
+        [
+          "static volatile int n;",
+          "static final AtomicInteger n=new AtomicInteger();"
+        ],
+        [
+          "n++",
+          "n.incrementAndGet()"
+        ],
+        [
+          "System.out.print(n<=200&&n>0)",
+          "System.out.print(n.get())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "200",
+      "exception": null,
+      "diagnostic": null,
+      "worker_exception": null,
+      "transfer": {
+        "en": {
+          "question": "Replace static volatile int n with static final AtomicInteger n=new AtomicInteger(); replace n++ with n.incrementAndGet() and print n.get() after both joins.",
+          "answer": "200; all 200 atomic updates contribute once. A single original passing run cannot prove atomicity."
+        },
+        "ru": {
+          "question": "Замените static volatile int n на static final AtomicInteger n=new AtomicInteger(); замените n++ на n.incrementAndGet() и выведите n.get() после обоих join.",
+          "answer": "200: все 200 атомарных обновлений учитываются по одному разу. Один успешный исходный запуск не доказывает атомарность."
+        }
+      }
+    }
+  ]
+}
