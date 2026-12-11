@@ -71,3 +71,11 @@
 2. Independently review each item against objective, answer, distractors, EN/RU and version-specific references.
 3. Resolve sparse objectives and supplemental status before exam allocation.
 4. Preserve the 600 item inventory. Any subsequent revision must retain routing metadata or explicitly requalify it.
+
+## R2.1B / R2.4A — blueprint cross-check and draft form generator
+
+2026-12-11: official exam page reconfirmed English, 60 questions, 130 minutes, single and multiple choice, scaled score 300. Direct official study-guide URL returned an unreadable shell; historical 2024-01-26 guide copy was readable. Its 57 leaf identifiers match the provisional taxonomy; item-level semantic routing remains unverified. Examples requiring review: SPR-S01-057 (autowire-candidate exclusion versus configuration best practices), SPR-S03-078 (context path versus deployment), SPR-S06-063 (health aggregation versus defining custom health indicators). Do not equate identifier coverage with objective mastery.
+
+Draft generator (not exposed via HTTP) uses six objective-section quotas 12/12/9/8/6/13 and MC quotas 2/2/2/2/1/3. These are internal training assumptions, not Broadcom weights. Exactly 60 distinct items, 48 single and 12 multiple; supplemental items excluded. Hard exclusions fail closed on insufficient inventory. Deterministic seeded selection favors objective diversity, with shuffled question order and coherent EN/RU option, feedback and key permutation. Private snapshot contains keys and must never be rendered in an active session. Bank and routing hashes captured for evidence; these hashes do not independently qualify semantics or guarantee routing freshness after changes. Timer duration is metadata only; actual deadline, persistence, navigation, review and English-only UI are separate increments. No official score equivalence or reserve readiness claim.
+
+Tests cover 20 seeded forms, exact section quotas, key remapping, bilingual parity, hard exclusion, deterministic output, no bank mutation and stale topic detection. Tests authored, not yet executed in GitHub Actions.
