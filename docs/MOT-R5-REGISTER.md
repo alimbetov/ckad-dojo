@@ -8,3 +8,6 @@ Base 0adda94639abebb019dd21f1597317437c3f298a. R1 historical simulator/compose P
 - UI career rank + requirements + 17-card gallery, bilingual, non-color-only states, native progress elements. Existing scoring and readiness untouched. Seven unit methods and one HTTP test added. Dedicated browser journey added to existing qualify_browser.py (desktop/mobile 390px, JS disabled, campaign/rest, screenshots). Browser tests not yet executed.
 - R10B: explicit Compose environment passthrough default off, dedicated opt-in Push/manual workflow on disposable runner, authenticated training, XP/award/campaign snapshot across container recreation and offline backup/restore. No production data touched; workflow has not yet run at author time. Current qualification cannot be inferred from previous generic Compose checks.
 - Remaining: full exact-SHA CI, independent review/pilot, performance, process-level crash injection, complete localized/theme UX, recurring rest, Spring capability qualification. R6 not started.
+
+## Qualification hardening
+Docker explicitly installs IANA tzdata for Asia/Almaty and optional calendar settings. Browser rank assertion accepts any valid internal rank because the shared browser fixture contains earlier practice evidence. Heatmap gains a tinted background while keeping textual state codes. No qualification result inferred from these changes.

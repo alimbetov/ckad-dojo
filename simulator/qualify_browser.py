@@ -362,7 +362,7 @@ def main():
                 # Dedicated opt-in motivation journey, native forms even without JS.
                 mp=browser.new_page(viewport={"width":1440,"height":900},java_script_enabled=False)
                 mp.goto(base+"/motivation")
-                expect(mp.locator("#career-rank")).to_contain_text("Java Explorer")
+                expect(mp.locator("#career-rank strong")).to_have_text(re.compile(r"^Java (Explorer|Apprentice|Practitioner|Advanced|Expert|Mastery Candidate)$"))
                 expect(mp.locator("[data-achievement]")).to_have_count(17)
                 expect(mp.locator("#training-activity [role=listitem]")).to_have_count(84)
                 mp.locator('form[action="/motivation/campaign"]').first.get_by_role("button").click()

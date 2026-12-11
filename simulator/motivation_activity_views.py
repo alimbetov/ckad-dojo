@@ -10,7 +10,7 @@ def activity_html(r,token):
     cells=[]
     for c in r["cells"]:
         label=c["day"]+": "+states[c["state"]]+"; "+str(c["items"])+" items; "+str(c["pairs"])+" pairs"
-        cells.append('<div title="'+h(label)+'" aria-label="'+h(label)+'" role="listitem" style="border:1px solid '+colors[c["state"]]+';border-radius:4px;text-align:center;padding:3px;font-size:12px;min-width:25px"><span aria-hidden="true">'+h(codes[c["state"]])+'</span><br>'+h(c["day"][8:])+'</div>')
+        cells.append('<div title="'+h(label)+'" aria-label="'+h(label)+'" role="listitem" style="border:1px solid '+colors[c["state"]]+';background:color-mix(in srgb,'+colors[c["state"]]+' 22%,transparent);border-radius:4px;text-align:center;padding:3px;font-size:12px;min-width:25px"><span aria-hidden="true">'+h(codes[c["state"]])+'</span><br>'+h(c["day"][8:])+'</div>')
     def ratio(d):
         return str(d["qualified"])+"/"+str(d["planned"])+" ("+("N/A" if d["percent"] is None else str(d["percent"])+"%")+")"
     hidden='<input type="hidden" name="csrf" value="'+h(token)+'">'
