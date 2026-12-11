@@ -12,7 +12,7 @@ def plan_config(size):
     if size not in SIZES:raise ValueError("Study size")
     return dict(mode="study",size=size,policy="R5.6-v1")
 
-def canonical_queue(items,history,cards,now,size):
+def canonical_queue(items,history,cards,now,size,*,eligible_ids=None):
     plan_config(size)
     report=mastery_report(items,history,now)
     current,events=question_evidence(items,history)
@@ -21,6 +21,7 @@ def canonical_queue(items,history,cards,now,size):
     active={(q["id"],revision(q)) for a in history if a["finished"] is None for q in a["questions"]}
     eligible=[];deferred=[];busy=0
     for key,q in current.items():
+        if eligible_ids is not None and q['id'] not in eligible_ids:continue
         if key in active:
             busy+=1;continue
         es=events[key];last=es[-1] if es else None;r=states[q["id"]]

@@ -63,6 +63,17 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
         self.assertIn(FIELD,q)
         return display_choices(q,keys)
+    def test_motivation_error_revenge_http(self):
+        self.assertEqual(self.request("GET","/motivation/errors")[0],404)
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        status,headers,body=self.request("GET","/motivation/errors")
+        self.assertEqual(status,200);self.assertIn("Error Revenge",body)
+        self.assertIn("Comparable Personal Records",body)
+        self.assertEqual(headers["Cache-Control"],"no-store")
+        token=self.token();path="/motivation/errors/start"
+        self.assertEqual(self.request("POST",path,{"csrf":"invalid","size":10})[0],403)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"size":10},host="bad.invalid")[0],403)
+        self.assertEqual(self.request("POST",path,{"csrf":token,"size":10})[0],400)
     def test_motivation_boss_http(self):
         self.assertEqual(self.request("GET","/motivation/boss")[0],404)
         self.stop_server();self.motivation_enabled=True;self.start_server()

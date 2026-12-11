@@ -33,10 +33,11 @@ def summarize(rows,pairs):
         pair_total=len(pairs),pair_attempted=sum(p["attempts"]>0 for p in pairs),
         pair_confirmed=sum(p["first_confident_pair"] for p in pairs))
 
-def progression(java,paired_rows):
+def progression(java,paired_rows,items=None):
     rows=java["rows"]
     by_id={r["id"]:r for r in rows}
     if len(by_id)!=len(rows):raise ValueError("Duplicate Galaxy question ID")
+    inventory={q["id"]:q for q in (items or [])}
     groups=defaultdict(list);topics=defaultdict(list);module_pairs=defaultdict(list);topic_pairs=defaultdict(list)
     for row in rows:
         groups[row["module"]].append(row)
@@ -56,10 +57,10 @@ def progression(java,paired_rows):
                       for (mod,topic),tr in sorted(topics.items()) if mod==module]
         skill_groups=defaultdict(list);skill_pairs=defaultdict(list);definitions={}
         for row in rs:
-            definition=skill(module,row["topic"]);sid=definition["id"]
+            definition=skill(module,row["topic"],inventory.get(row["id"]));sid=definition["id"]
             definitions[sid]=definition;skill_groups[sid].append(row)
         for pair in module_pairs[module]:
-            sid=skill(module,by_id[pair["source_id"]]["topic"])["id"]
+            sid=skill(module,by_id[pair["source_id"]]["topic"],inventory.get(pair["source_id"]))["id"]
             skill_pairs[sid].append(pair)
         m["skills"]=[dict(**definitions[sid],**summarize(sr,skill_pairs[sid]),
                          topics=sorted({row["topic"] for row in sr}))
@@ -78,4 +79,4 @@ def project(java,items,pairs,history,now):
     # Preserve active first-attempt fences for pair_report. No future finalizations.
     admitted=[a for a in history if a["form"] in PRACTICE_FORMS | {30}
               and a["started"]<=now and (a["finished"] is None or a["finished"]<=now)]
-    return progression(java,pair_report(pairs,items,admitted,now))
+    return progression(java,pair_report(pairs,items,admitted,now),items)

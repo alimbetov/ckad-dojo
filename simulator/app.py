@@ -627,6 +627,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     campaign=None
     achievements=None
     bosses=None
+    error_revenge=None
     if motivation_enabled and academy is None:
         from motivation_store import Motivation
         motivation=Motivation(store,items,pairs,motivation_timezone)
@@ -641,6 +642,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
         achievements=Achievements(motivation)
         from motivation_boss import Bosses
         bosses=Bosses(store,items)
+        from motivation_errors import ErrorRevenge
+        error_revenge=ErrorRevenge(motivation,learning)
     def get_spring():
         nonlocal personal_spring
         if personal_spring is None:
@@ -681,6 +684,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if ctx is None:return self.redirect("/academy")
             store,learning,token,session=ctx
             path=urlparse(self.path).path
+            if academy is None and path=="/motivation/errors" and error_revenge is not None:
+                from motivation_error_views import error_html
+                return self.send_html(page("Error Revenge",error_html(error_revenge.report(),token)))
             if academy is None and path=="/motivation/boss" and bosses is not None:
                 from motivation_boss_views import arena_html
                 return self.send_html(page("Boss Battle Arena",arena_html(bosses.report(),token)))
@@ -691,7 +697,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 from motivation_achievement_views import gallery_html
                 xp=motivation.report();daily=missions.report();active=activity.report()
                 awards=achievements.report(xp,active)
-                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+gallery_html(awards)+'<p><a href="/galaxy">Knowledge Galaxy progression / Прогресс знаний</a> · <a href="/motivation/boss">Boss Battle Arena / Арена испытаний</a></p>'+activity_html(active,token)+motivation_html(xp,daily)))
+                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+gallery_html(awards)+'<p><a href="/galaxy">Knowledge Galaxy progression / Прогресс знаний</a> · <a href="/motivation/boss">Boss Battle Arena / Арена испытаний</a> · <a href="/motivation/errors">Error Revenge / Работа над ошибками</a></p>'+activity_html(active,token)+motivation_html(xp,daily)))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
@@ -781,6 +787,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
                 if session is not None and session.track=="spring-professional":return self.redirect(academy.spring_post(session,self.path,f))
+                if self.path=="/motivation/errors/start" and error_revenge is not None and academy is None:
+                    if len(f.get("size",[]))!=1:raise ValueError("Error review size")
+                    return self.redirect("/attempt/"+error_revenge.start(int(f["size"][0])))
                 if self.path=="/motivation/boss/start" and bosses is not None and academy is None:
                     if len(f.get("boss",[]))!=1 or len(f.get("size",[]))!=1:raise ValueError("Challenge parameters")
                     return self.redirect("/attempt/"+bosses.start(f["boss"][0],int(f["size"][0])))

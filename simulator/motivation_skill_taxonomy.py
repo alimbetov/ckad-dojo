@@ -5,7 +5,9 @@ Specific skills not in the explicit family registry remain separate authored lea
 """
 from hashlib import sha256
 import json
-VERSION="MOT-SKILL-v1"
+from pathlib import Path
+VERSION="MOT-SKILL-v2"
+J01=json.loads(Path(__file__).with_name("motivation_j01_skills.json").read_text(encoding="utf-8"))
 # Broad curriculum families, not assertions that all listed topics are synonymous.
 FAMILIES={
  "J05":{
@@ -24,6 +26,217 @@ FAMILIES={
   "VIRTUAL_THREADS":("Virtual threads and Java 21–25","Virtual thread lifecycle and daemon contract","Virtual threads and inheritable thread-local snapshot"),
  },
 }
+FAMILIES.update({
+  "J02": {
+    "FLOW": [
+      "flow"
+    ],
+    "SWITCH": [
+      "switch"
+    ],
+    "PATTERNS": [
+      "pattern"
+    ],
+    "RECORDS": [
+      "record"
+    ],
+    "VERSION": [
+      "version"
+    ]
+  },
+  "J03": {
+    "INITIALIZATION": [
+      "Initialization Order",
+      "Class initialization through inherited static fields",
+      "Constructor dispatch before subclass initialization",
+      "Static constant and class initialization",
+      "Arrays and active class use",
+      "Superclass and subclass initialization order"
+    ],
+    "CONSTRUCTORS": [
+      "Constructors, this, super",
+      "Constructor delegation and shadowing"
+    ],
+    "NESTED_TYPES": [
+      "Nested class and captured outer instance",
+      "Local class captures reference not immutable object",
+      "Anonymous class field shadowing"
+    ],
+    "RECORD_ENUM": [
+      "Records and Enums",
+      "Record compact constructor normalization",
+      "Record auxiliary constructor and canonical normalization",
+      "Nested record static context and explicit outer reference",
+      "Enum constant-specific implementation and construction"
+    ],
+    "FLEXIBLE_CONSTRUCTORS": [
+      "Java 25 Flexible Constructor Bodies",
+      "Flexible constructor prologue and delegation"
+    ]
+  },
+  "J04": {
+    "DISPATCH": [
+      "Inheritance & Polymorphism",
+      "Overload selection versus virtual dispatch",
+      "Private methods versus overriding",
+      "Static hiding and virtual override",
+      "Covariant return and field hiding"
+    ],
+    "OVERLOAD": [
+      "Overloading & Overriding",
+      "Widening, boxing, varargs precedence",
+      "Null, overload specificity and cast",
+      "Generic overload and erasure-sensitive selection",
+      "Varargs fixed-arity null and explicit casts",
+      "Covariant override and narrowed checked exceptions"
+    ],
+    "INTERFACES": [
+      "Abstract Classes & Interfaces",
+      "Interface default specificity and super call",
+      "Class method wins over interface default"
+    ],
+    "SEALED": [
+      "Sealed Classes & Access Modifiers",
+      "Sealed hierarchy and exhaustive switch",
+      "Sealed interface with nonsealed extension and inherited default"
+    ]
+  },
+  "J07": {
+    "EXCEPTION_HIERARCHY": [
+      "Hierarchy, checked and unchecked"
+    ],
+    "HANDLING": [
+      "Try, catch, finally, multi-catch"
+    ],
+    "RESOURCES": [
+      "Try-with-resources, suppressed exceptions"
+    ],
+    "COMBINED": [
+      "Combined traps"
+    ]
+  },
+  "J08": {
+    "CALENDAR": [
+      "LocalDate, LocalTime, LocalDateTime",
+      "Calendar arithmetic"
+    ],
+    "DURATION_PERIOD": [
+      "Duration, Period, Instant",
+      "Period normalization",
+      "Negative Duration decomposition"
+    ],
+    "ZONES": [
+      "ZonedDateTime, DST and time zones",
+      "Period and Duration across DST",
+      "DST overlap and instant equality",
+      "Zone conversion semantics",
+      "OffsetDateTime comparison"
+    ],
+    "FORMATTING": [
+      "DateTimeFormatter and NumberFormat",
+      "Strict year resolution",
+      "SMART versus LENIENT parsing",
+      "Localized partial number parsing",
+      "MessageFormat quotation"
+    ],
+    "LOCALIZATION": [
+      "Locale and ResourceBundle",
+      "ResourceBundle parent chain"
+    ]
+  },
+  "J10": {
+    "STREAM_IO": [
+      "Byte and character streams",
+      "Buffered streams, readers and writers",
+      "Line boundaries and EOF",
+      "Reader and terminal stream consumption",
+      "BufferedReader mark/reset",
+      "Line boundaries and stream lifecycle",
+      "UTF-8 and UTF-16"
+    ],
+    "SERIALIZATION": [
+      "Object serialization",
+      "Deserialization constructors and transient initialization",
+      "Serialization object handles and reset",
+      "Serialization graph and transient fields"
+    ],
+    "PATHS": [
+      "Path and Files",
+      "Normalize and relativize composition",
+      "Absolute resolve and sibling",
+      "Lexical normalization and actual existence",
+      "Component matching versus string prefix"
+    ],
+    "FILES": [
+      "File traversal, attributes and resource management",
+      "Copy collision, replace and append",
+      "Shallow directory copy and walk",
+      "Walk depth and find filtering",
+      "Deletion and nonempty directories",
+      "File attributes and encoded byte length"
+    ],
+    "CONSOLE": [
+      "Console I/O",
+      "PrintWriter and checked I/O errors"
+    ]
+  },
+  "J11": {
+    "MODULE_ACCESS": [
+      "JPMS fundamentals",
+      "Exports, opens, transitive and static",
+      "Transitive readability with qualified export",
+      "Readability is not accessibility",
+      "Non-transitive requires and add-reads",
+      "Opens allows deep reflection without ordinary export",
+      "Exports does not open private members",
+      "Qualified export overridden for one consumer",
+      "Open module and absence of exports"
+    ],
+    "MODULE_RESOLUTION": [
+      "Compile-time optional module absent at runtime",
+      "Optional dependency explicitly resolved",
+      "Runtime mandatory dependency missing"
+    ],
+    "SERVICES": [
+      "Services and ServiceLoader",
+      "Service provider not exported and no direct requires",
+      "Named module service use declaration required",
+      "Service provider factory in named module"
+    ],
+    "PACKAGING": [
+      "JAR, modular JAR, jlink, jdeps",
+      "Multi-file source launch"
+    ],
+    "JDBC": [
+      "JDBC API (no external driver)"
+    ]
+  },
+  "J12": {
+    "MODERN_MAIN": [
+      "Module imports, compact sources and main",
+      "Compact source instance fields and overload selection",
+      "Compact source implicit imports and stream collector",
+      "Compact source field initialization and method reference",
+      "Explicit class instance main and static initialization",
+      "Candidate main preference and argument count",
+      "Instance main with inherited method and constructor"
+    ],
+    "FLEXIBLE_CONSTRUCTORS": [
+      "Flexible constructor body, local validation and epilogue",
+      "Flexible constructor delegation and instance initialization"
+    ],
+    "MODULE_IMPORTS": [
+      "Module import and sequenced collection and reversed view",
+      "Module import and generic collector target type",
+      "Single-type import resolves module-import collision"
+    ],
+    "CROSS_DOMAIN": [
+      "Cross-domain combined problems",
+      "Cross-topic sealed records, pattern matching and streams"
+    ]
+  }
+})
+
 def index():
     result={}
     for module,families in FAMILIES.items():
@@ -34,7 +247,13 @@ def index():
                 result[key]=code
     return result
 ALIASES=index()
-def skill(module,topic):
+def skill(module,topic,q=None):
+    if module=="J01" and q is not None:
+        entry=J01.get(q["id"])
+        if entry and entry["prompt"]==q["prompt"]:
+            code=entry["family"]
+            return dict(id=module+":"+code,label=code.replace("_"," ").title(),status="AUTHOR_FAMILY")
+        return dict(id=module+":UNMAPPED",label="Unmapped / Требует классификации",status="UNMAPPED")
     if not topic or topic==module:
         return dict(id=module+":UNMAPPED",label="Unmapped / Требует классификации",status="UNMAPPED")
     code=ALIASES.get((module,topic))

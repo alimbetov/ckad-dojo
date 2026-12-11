@@ -41,7 +41,7 @@ def details(r,selected="all"):
     for t in m["topics"]:
         out+='<tr data-galaxy-topic="'+h(t["id"])+'"><td>'+h(t["topic"])+'</td><td>'+h(t["answered"])+'/'+h(t["total"])+'</td><td>'+pct(t,"first","finalized")+' / '+pct(t,"latest","finalized")+' · n='+h(t["finalized"])+'</td><td>'+h(t["retained"])+' / '+h(t["due"])+'</td><td>'+h(t["pair_confirmed"])+'/'+h(t["pair_total"])+'</td><td>'+h(LABELS[t["state"]])+' · '+h(t["sample_label"])+'</td></tr>'
     out+='</tbody></table></div></section>'
-    out+='<section id="galaxy-skills"><h2>Skill families / Семейства навыков</h2><p>Author-routed broad families, not verified synonyms or official objectives. / Авторская группировка, не доказанное равенство навыков.</p><div class="table-scroll"><table><thead><tr><th>Family / Семейство</th><th>Source topics / Темы</th><th>Evidence / Данные</th></tr></thead><tbody>'
+    out+='<section id="galaxy-skills"><h2>Skill families / Семейства навыков</h2><p>Author-routed broad families, not verified synonyms or official objectives. J01 mappings are prompt-pinned; changed prompts require review. / Авторская группировка, не доказанное равенство навыков.</p><div class="table-scroll"><table><thead><tr><th>Family / Семейство</th><th>Source topics / Темы</th><th>Evidence / Данные</th></tr></thead><tbody>'
     for s in m.get("skills",[]):
         out+='<tr data-galaxy-skill="'+h(s["id"])+'"><td>'+h(s["label"])+' · '+h(s["status"])+'</td><td>'+h(", ".join(s["topics"]))+'</td><td>'+line(s)+'</td></tr>'
     return out+'</tbody></table></div></section>'
