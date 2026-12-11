@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from bank import load_bank
+from exposure_corpus import expert_documents, exact_documents, reconstruct, MANIFESTS
 from reserve import (CLASSIFICATION,POLICY,QUOTAS,FORM_IDS,digest,validate_package,
                      documents,screen,preflight,exposure_tokens,external_json,
                      content_digest,_profile,_compare,ROOT)
@@ -51,6 +52,35 @@ class ReserveTests(unittest.TestCase):
         self.assertEqual(sum(d["id"].startswith("RATIONALE:") for d in docs),1000)
         self.assertEqual(sum(d["id"].startswith(("FIXTURE:","FILES:")) for d in docs),1170)
         self.assertEqual(len({d["id"] for d in docs}),len(docs))
+        for prefix in ("EXPERT:", "EXPERT-TRANSFER:", "EXPERT-ANSWER:"):
+            self.assertEqual(sum(d["id"].startswith(prefix) for d in docs),2000)
+        self.assertEqual(sum(d["id"].startswith("EXACT:") for d in docs),706)
+        self.assertEqual(sum(MANIFESTS.values()),706)
+        self.assertTrue(any(d["id"].startswith("LEGACY-CASE:") for d in docs))
+        self.assertTrue(any(d["id"].startswith("STAGED:") for d in docs))
+    def test_expert_prompt_and_exact_code_are_screened(self):
+        items,_=load_bank()
+        q=next(q for q in items if q["id"]=="OCP25-J05-001")
+        docs=expert_documents([q])
+        target=q["expert"]["en"]["transfer"]["question"]
+        probe=_profile(dict(id="probe",prompt=target,code=[],content=None))
+        matching=next(d for d in docs if d["id"]=="EXPERT-TRANSFER:"+q["id"]+":en")
+        self.assertIn("EXACT_PROMPT",_compare(probe,_profile(matching))[0])
+        source,components,_=reconstruct(q,{"edits":[["b=a;","b=a.clone();"]]})
+        self.assertIn("b=a.clone();",source[0])
+        self.assertEqual(components,[])
+        exact=next(d for d in exact_documents(items, __import__("bank").TRACK)
+                   if d["id"]=="EXACT:j05/r725-exact-transfer.json:"+q["id"])
+        probe=_profile(dict(id="probe",prompt="Different question",code=source,content=None))
+        self.assertIn("EXACT_CODE",_compare(probe,_profile(exact))[0])
+        with self.assertRaisesRegex(ValueError,"nonunique or missing edit"):
+            reconstruct(q,{"edits":[["not present","replacement"]]})
+    def test_corpus_digest_changes_when_expert_answer_changes(self):
+        items,_=load_bank()
+        q=copy.deepcopy(items[0])
+        before=digest(expert_documents([q]))
+        q["expert"]["ru"]["transfer"]["answer"]+=" changed"
+        self.assertNotEqual(before,digest(expert_documents([q])))
     def test_contract_and_disjoint_quota(self):
         p=synthetic();self.assertEqual(len(validate_package(p)),250)
         p["forms"]["U02"][0]=p["forms"]["U01"][0]

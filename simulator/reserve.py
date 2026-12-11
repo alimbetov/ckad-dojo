@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 from bank import ROOT, TRACK, load_bank
 from knowledge import load_pairs
+from exposure_corpus import expert_documents, exact_documents, other_published_documents
 
 MODULES=tuple(f"J{i:02}" for i in range(1,13))
 QUOTAS={m:5 if m in ("J05","J06") else 4 for m in MODULES}
@@ -94,6 +95,9 @@ def documents(items,track=TRACK):
                     # Exact match on a complete multi-file fixture, not a common module-info fragment.
                     docs.append(dict(id="FILES:"+c["id"],prompt="",code=["\n".join(v for _,v in sorted(files.items()) if isinstance(v,str))],
                                      components=bodies if len(bodies)>1 else [],content=None))
+    docs.extend(expert_documents(items))
+    docs.extend(exact_documents(items,track))
+    docs.extend(other_published_documents(track))
     require(len({d["id"] for d in docs})==len(docs),"Duplicate comparison identity")
     return sorted(docs,key=lambda d:d["id"])
 
