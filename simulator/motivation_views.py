@@ -31,6 +31,7 @@ def dashboard_html(report,missions=None):
                 +(' · Optional / Необязательно' if g.get("optional") else '')
                 +'<br><progress max="100" value="'+str(pct)+'" aria-label="'+h(names[g["kind"]])+'"></progress> '
                 +h(states[g["status"]])
+                +('<br>Unavailable revised items / Изменённые задания недоступны: '+h(g["stale"]) if g.get("stale") else '')
                 +('<br>Correct / Верно: '+h(g["correct"])+' · Confirmed / Уверенно верно: '+h(g["confirmed"]) if "correct" in g else '')
                 +'</section>')
         return "".join(out)

@@ -147,6 +147,13 @@ class Missions:
         now=self.motivation.store.clock();day=local_date(now,self.zone)
         snap=self._ensure(day,now)
         history=self.motivation.store.history()
-        return dict(timezone=self.zone.key,day=progress(snap,history,now),
+        daily=progress(snap,history,now)
+        current={q["id"]:revision(q) for q in self.motivation.items}
+        current.update({p["id"]:revision(p["variant"]) for p in self.motivation.pairs.values()})
+        for row in daily["goals"]:
+            done={(e["id"],e["revision"]) for e in row["evidence"]}
+            row["stale"]=sum(current.get(r["id"])!=r["revision"] and (r["id"],r["revision"]) not in done
+                             for r in snap["goals"][row["kind"]])
+        return dict(timezone=self.zone.key,day=daily,
                     week=self._week(day,snap,history,now),size=snap["size"],
                     readiness="NOT_ELIGIBLE_STUDY_BANK")

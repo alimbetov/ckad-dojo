@@ -29,7 +29,7 @@ class HttpTests(unittest.TestCase):
         ready=queue.Queue()
         def run():
             s=Store(Path(self.tmp.name)/"db.sqlite",lambda:self.now)
-            server=make_server(s,self.forms,0,self.items)
+            server=make_server(s,self.forms,0,self.items,motivation_enabled=getattr(self,'motivation_enabled',False))
             ready.put(server)
             try:server.serve_forever(poll_interval=.05)
             finally:server.server_close();s.close()
@@ -63,6 +63,36 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
         self.assertIn(FIELD,q)
         return display_choices(q,keys)
+    def test_motivation_opt_in_and_finalized_progress(self):
+        self.assertEqual(self.request("GET","/motivation")[0],404)
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        status,headers,body=self.request("GET","/motivation")
+        self.assertEqual(status,200);self.assertIn("Daily Missions",body);self.assertIn("Weekly Goals",body)
+        self.assertIn("0/10",body);self.assertEqual(headers["Cache-Control"],"no-store")
+        self.assertEqual(self.request("GET","/motivation",host="bad.invalid")[0],403)
+        token=self.token()
+        self.assertEqual(self.request("POST","/motivation",{"csrf":token,"xp":999999})[0],400)
+        self.now+=1
+        status,headers,_=self.request("POST","/adaptive",{"csrf":token,"size":10})
+        self.assertEqual(status,303);path=headers["Location"]
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            q=read.get(path.rsplit("/",1)[-1])["questions"][0]
+        _,_,body=self.request("GET",path)
+        self.assertNotIn("Daily Missions",body)
+        self.assertNotIn("Explanation (English)</h3>",body)
+        status,_,_=self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,
+            "choice":self.displayed(path,0,q["correct"]),"confidence":"SURE","review":1})
+        self.assertEqual(status,303)
+        self.assertIn("0/10",self.request("GET","/motivation")[2])
+        _,_,body=self.request("GET",path+"?review=1")
+        self.now+=1
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
+        self.assertIn("Result — 1/10",self.request("GET",path)[2])
+        _,_,body=self.request("GET","/motivation")
+        self.assertIn("1/10",body)
+        self.assertNotIn("999999",body)
+        self.stop_server();self.start_server()
+        self.assertIn("1/10",self.request("GET","/motivation")[2])
     def test_adaptive_http_flow(self):
         token=self.token()
         status,h,_=self.request("POST","/adaptive",{"csrf":token,"size":10})

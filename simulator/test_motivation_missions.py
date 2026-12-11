@@ -5,7 +5,8 @@ from pathlib import Path
 from engine import Store,score
 from learning import Learning,DAY
 from motivation_store import Motivation
-from motivation_missions import Missions
+from motivation_missions import Missions,midnight
+from datetime import timedelta
 from study import plan_config,PLAN_FORM
 from test_motivation import q
 
@@ -70,6 +71,24 @@ class MissionTests(unittest.TestCase):
         changed=q(2,prompt="Revised")
         self.items[1]=changed;self.answer(changed)
         self.assertEqual(self.goal("NEW")["achieved"],0)
+    def test_week_boundary_and_frozen_targets(self):
+        from datetime import date
+        sunday=date(2026,12,13)
+        self.now=midnight(sunday,self.missions.zone)+60
+        r=self.missions.report()
+        self.assertEqual(r["week"]["week"],"2026-12-07")
+        self.assertEqual(r["week"]["goals"][0]["target"],1)
+        for item in self.items:self.answer(item)
+        self.assertEqual(self.missions.report()["week"]["goals"][0]["status"],"COMPLETED")
+        self.now=midnight(sunday+timedelta(days=1),self.missions.zone)+60
+        r2=self.missions.report()
+        self.assertEqual(r2["week"]["week"],"2026-12-14")
+        self.assertEqual(r2["week"]["goals"][0]["achieved"],0)
+    def test_stale_mission_target_visible(self):
+        self.missions.report()
+        self.items[0]=q(1,prompt="Revised")
+        self.assertEqual(self.goal("NEW")["stale"],1)
+        self.assertEqual(self.goal("NEW")["target"],3)
     def test_calendar_pinned_and_weekly_no_duplicate(self):
         r=self.missions.report();self.answer(self.items[0])
         m=Motivation(self.store,self.items,timezone_name="UTC")
