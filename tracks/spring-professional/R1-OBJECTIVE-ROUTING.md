@@ -18,3 +18,6 @@ Next: S04 26 → 60, testing, Boot and MVC gaps. Multi-select and timed 60-quest
 
 ## R1.2B–R1.4A — second author increment
 Security: 26 → 60; Testing: 2 → 26; Boot: 6 → 35. New original single-choice items are version-pinned draft material. Scope-based OAuth2, security testing, and operational observability are included as supplemental learning where the official objective mapping is not verified. Each item has bilingual rule, option feedback and a transfer prompt. No claim of independent review, executable examples, exact exam weighting or multi-select support. Sources: https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/, https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html, https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/. Prior questions unchanged.
+
+## R1.3B–C — Testing author closure
+54 original bilingual single-choice drafts SPR-S05-027–080, Testing total 80. Historical Framework 5.3 / Boot 2.5 documentation references, explicit per-option feedback and changed-case prompts. Existing 231 items preserved. No independent semantic review or executable qualification; author difficulty labels provisional.

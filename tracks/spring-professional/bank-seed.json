@@ -13248,6 +13248,2976 @@
       "difficulty": "L4",
       "baseline": "Spring Boot 2.5 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-027",
+      "module": "S05",
+      "topic": "Listener instance preparation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which TestExecutionListener callback prepares injected fields of a test instance?",
+        "ru": "Какой callback TestExecutionListener подготавливает внедряемые поля экземпляра теста?"
+      },
+      "options": {
+        "en": [
+          "afterTestClass",
+          "afterTestExecution",
+          "prepareTestInstance",
+          "beforeTestClass"
+        ],
+        "ru": [
+          "afterTestClass",
+          "afterTestExecution",
+          "prepareTestInstance",
+          "beforeTestClass"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Injection is performed during instance preparation, before tests run.",
+          "reasoning": "Injection is performed during instance preparation, before tests run.",
+          "options": [
+            "Incorrect: Class cleanup is later.",
+            "Incorrect: Execution has already ended.",
+            "Correct: Injection is performed during instance preparation, before tests run.",
+            "Incorrect: Class preparation does not inject the instance."
+          ],
+          "transfer": "Identify the callback for class cleanup."
+        },
+        "ru": {
+          "rule": "Внедрение выполняется при подготовке экземпляра до тестов.",
+          "reasoning": "Внедрение выполняется при подготовке экземпляра до тестов.",
+          "options": [
+            "Неверно: Очистка класса позже.",
+            "Неверно: Выполнение уже завершено.",
+            "Верно: Внедрение выполняется при подготовке экземпляра до тестов.",
+            "Неверно: Подготовка класса не внедряет поля экземпляра."
+          ],
+          "transfer": "Определите callback очистки класса."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-028",
+      "module": "S05",
+      "topic": "Jupiter constructor resolver",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "With SpringExtension and an @Autowired Jupiter test constructor, who resolves its bean parameters?",
+        "ru": "При SpringExtension и @Autowired конструкторе Jupiter test кто разрешает параметры beans?"
+      },
+      "options": {
+        "en": [
+          "Servlet container",
+          "EntityManager",
+          "Maven compiler",
+          "SpringExtension"
+        ],
+        "ru": [
+          "Servlet container",
+          "EntityManager",
+          "Maven compiler",
+          "SpringExtension"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SpringExtension provides parameter resolution for autowirable test constructors.",
+          "reasoning": "SpringExtension provides parameter resolution for autowirable test constructors.",
+          "options": [
+            "Incorrect: No servlet is needed.",
+            "Incorrect: Persistence is not test injection.",
+            "Incorrect: Compilation does not resolve beans.",
+            "Correct: SpringExtension provides parameter resolution for autowirable test constructors."
+          ],
+          "transfer": "Compare with injection into a test method parameter."
+        },
+        "ru": {
+          "rule": "SpringExtension разрешает параметры autowirable конструкторов теста.",
+          "reasoning": "SpringExtension разрешает параметры autowirable конструкторов теста.",
+          "options": [
+            "Неверно: Servlet не нужен.",
+            "Неверно: Persistence не внедряет зависимости теста.",
+            "Неверно: Компиляция не разрешает beans.",
+            "Верно: SpringExtension разрешает параметры autowirable конструкторов теста."
+          ],
+          "transfer": "Сравните внедрение в параметр test method."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-029",
+      "module": "S05",
+      "topic": "Mixed constructor resolution",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A fully autowirable Jupiter constructor includes TestInfo. Why may resolution fail?",
+        "ru": "Полностью autowirable конструктор Jupiter содержит TestInfo. Почему возможна ошибка?"
+      },
+      "options": {
+        "en": [
+          "Spring claims all constructor parameters",
+          "TestInfo is necessarily a Spring bean",
+          "TestInfo requires a transaction",
+          "Jupiter prohibits constructor arguments"
+        ],
+        "ru": [
+          "Spring берёт на себя все параметры конструктора",
+          "TestInfo обязательно Spring bean",
+          "TestInfo требует transaction",
+          "Jupiter запрещает аргументы конструктора"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring owns resolution for the whole autowirable constructor; other Jupiter resolvers cannot independently supply its parameters.",
+          "reasoning": "Spring owns resolution for the whole autowirable constructor; other Jupiter resolvers cannot independently supply its parameters.",
+          "options": [
+            "Correct: Spring owns resolution for the whole autowirable constructor; other Jupiter resolvers cannot independently supply its parameters.",
+            "Incorrect: Jupiter TestInfo need not be a bean.",
+            "Incorrect: Transactions do not supply TestInfo.",
+            "Incorrect: Parameterized constructors are allowed."
+          ],
+          "transfer": "Move TestInfo to a test method."
+        },
+        "ru": {
+          "rule": "Spring разрешает весь autowirable конструктор; другие resolvers Jupiter не могут независимо передать его параметры.",
+          "reasoning": "Spring разрешает весь autowirable конструктор; другие resolvers Jupiter не могут независимо передать его параметры.",
+          "options": [
+            "Верно: Spring разрешает весь autowirable конструктор; другие resolvers Jupiter не могут независимо передать его параметры.",
+            "Неверно: Jupiter TestInfo не обязан быть bean.",
+            "Неверно: Transactions не предоставляют TestInfo.",
+            "Неверно: Конструкторы с параметрами разрешены."
+          ],
+          "transfer": "Перенесите TestInfo в test method."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-030",
+      "module": "S05",
+      "topic": "Context hierarchy visibility",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two child contexts need the same service bean. Where should it reside?",
+        "ru": "Два child contexts требуют один service bean. Где разместить его?"
+      },
+      "options": {
+        "en": [
+          "Only the first child",
+          "Their parent context",
+          "MockHttpServletResponse",
+          "A JUnit assertion"
+        ],
+        "ru": [
+          "Только первый child",
+          "Их parent context",
+          "MockHttpServletResponse",
+          "JUnit assertion"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Children can resolve parent beans, but siblings cannot directly see each other's local beans.",
+          "reasoning": "Children can resolve parent beans, but siblings cannot directly see each other's local beans.",
+          "options": [
+            "Incorrect: Sibling visibility is not automatic.",
+            "Correct: Children can resolve parent beans, but siblings cannot directly see each other's local beans.",
+            "Incorrect: A response is not a registry.",
+            "Incorrect: Assertions do not register beans."
+          ],
+          "transfer": "Predict local shadowing of a parent bean."
+        },
+        "ru": {
+          "rule": "Children разрешают parent beans, но соседние contexts не видят локальные beans друг друга.",
+          "reasoning": "Children разрешают parent beans, но соседние contexts не видят локальные beans друг друга.",
+          "options": [
+            "Неверно: Видимость между соседями не автоматическая.",
+            "Верно: Children разрешают parent beans, но соседние contexts не видят локальные beans друг друга.",
+            "Неверно: Response не registry.",
+            "Неверно: Assertions не регистрируют beans."
+          ],
+          "transfer": "Предскажите локальное затенение parent bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-031",
+      "module": "S05",
+      "topic": "Hierarchy eviction scope",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "What is the scope of DirtiesContext.HierarchyMode.CURRENT_LEVEL?",
+        "ru": "Какова область DirtiesContext.HierarchyMode.CURRENT_LEVEL?"
+      },
+      "options": {
+        "en": [
+          "All JVMs",
+          "One connection",
+          "Current context and descendants",
+          "One bean only"
+        ],
+        "ru": [
+          "Все JVM",
+          "Одно connection",
+          "Текущий context и потомки",
+          "Только один bean"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CURRENT_LEVEL limits hierarchical eviction to the current context and its descendants.",
+          "reasoning": "CURRENT_LEVEL limits hierarchical eviction to the current context and its descendants.",
+          "options": [
+            "Incorrect: Cache is process-local.",
+            "Incorrect: Eviction concerns contexts.",
+            "Correct: CURRENT_LEVEL limits hierarchical eviction to the current context and its descendants.",
+            "Incorrect: It does not reset individual beans."
+          ],
+          "transfer": "Compare EXHAUSTIVE mode."
+        },
+        "ru": {
+          "rule": "CURRENT_LEVEL ограничивает удаление текущим context и потомками.",
+          "reasoning": "CURRENT_LEVEL ограничивает удаление текущим context и потомками.",
+          "options": [
+            "Неверно: Кеш локален для процесса.",
+            "Неверно: Удаление касается contexts.",
+            "Верно: CURRENT_LEVEL ограничивает удаление текущим context и потомками.",
+            "Неверно: Это не сброс отдельных beans."
+          ],
+          "transfer": "Сравните EXHAUSTIVE."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-032",
+      "module": "S05",
+      "topic": "Inline property inheritance",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Base @TestPropertySource sets mode=base; subclass sets mode=child. Default inheritance. Which wins?",
+        "ru": "Базовый @TestPropertySource задаёт mode=base; подкласс — mode=child. Наследование стандартное. Что победит?"
+      },
+      "options": {
+        "en": [
+          "base",
+          "basechild",
+          "No value",
+          "child"
+        ],
+        "ru": [
+          "base",
+          "basechild",
+          "Нет значения",
+          "child"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Subclass inline properties override matching inherited keys.",
+          "reasoning": "Subclass inline properties override matching inherited keys.",
+          "options": [
+            "Incorrect: Child overrides this key.",
+            "Incorrect: Lookup does not concatenate.",
+            "Incorrect: A value is declared.",
+            "Correct: Subclass inline properties override matching inherited keys."
+          ],
+          "transfer": "Consider inheritProperties=false for other base keys."
+        },
+        "ru": {
+          "rule": "Inline properties подкласса переопределяют совпавшие унаследованные ключи.",
+          "reasoning": "Inline properties подкласса переопределяют совпавшие унаследованные ключи.",
+          "options": [
+            "Неверно: Child переопределяет ключ.",
+            "Неверно: Lookup не объединяет строки.",
+            "Неверно: Значение объявлено.",
+            "Верно: Inline properties подкласса переопределяют совпавшие унаследованные ключи."
+          ],
+          "transfer": "Рассмотрите inheritProperties=false для других base keys."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-033",
+      "module": "S05",
+      "topic": "Active profile inheritance",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Base @ActiveProfiles(\"db\"); child @ActiveProfiles(\"mock\"); inheritProfiles defaults to true. Which profiles apply?",
+        "ru": "Базовый @ActiveProfiles(\"db\"); дочерний @ActiveProfiles(\"mock\"); inheritProfiles по умолчанию true. Какие profiles применяются?"
+      },
+      "options": {
+        "en": [
+          "db and mock",
+          "Only db",
+          "Only mock",
+          "Neither"
+        ],
+        "ru": [
+          "db и mock",
+          "Только db",
+          "Только mock",
+          "Ни один"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default inheritance combines base and child profiles.",
+          "reasoning": "Default inheritance combines base and child profiles.",
+          "options": [
+            "Correct: Default inheritance combines base and child profiles.",
+            "Incorrect: Child adds mock.",
+            "Incorrect: Base db is inherited.",
+            "Incorrect: Both are declared."
+          ],
+          "transfer": "Set inheritProfiles=false."
+        },
+        "ru": {
+          "rule": "Стандартное наследование объединяет base и child profiles.",
+          "reasoning": "Стандартное наследование объединяет base и child profiles.",
+          "options": [
+            "Верно: Стандартное наследование объединяет base и child profiles.",
+            "Неверно: Child добавляет mock.",
+            "Неверно: Base db наследуется.",
+            "Неверно: Оба объявлены."
+          ],
+          "transfer": "Установите inheritProfiles=false."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-034",
+      "module": "S05",
+      "topic": "Listener merge mode",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A custom @TestExecutionListeners list must retain default injection and transaction listeners. Which mode?",
+        "ru": "Custom @TestExecutionListeners должен сохранить стандартные injection и transaction listeners. Какой режим?"
+      },
+      "options": {
+        "en": [
+          "REPLACE_DEFAULTS",
+          "MERGE_WITH_DEFAULTS",
+          "REQUIRES_NEW",
+          "CURRENT_LEVEL"
+        ],
+        "ru": [
+          "REPLACE_DEFAULTS",
+          "MERGE_WITH_DEFAULTS",
+          "REQUIRES_NEW",
+          "CURRENT_LEVEL"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MERGE_WITH_DEFAULTS combines custom and default listeners.",
+          "reasoning": "MERGE_WITH_DEFAULTS combines custom and default listeners.",
+          "options": [
+            "Incorrect: It replaces defaults.",
+            "Correct: MERGE_WITH_DEFAULTS combines custom and default listeners.",
+            "Incorrect: It is transaction propagation.",
+            "Incorrect: It is hierarchy eviction."
+          ],
+          "transfer": "Predict failure if injection listeners are removed."
+        },
+        "ru": {
+          "rule": "MERGE_WITH_DEFAULTS объединяет custom и default listeners.",
+          "reasoning": "MERGE_WITH_DEFAULTS объединяет custom и default listeners.",
+          "options": [
+            "Неверно: Это заменяет defaults.",
+            "Верно: MERGE_WITH_DEFAULTS объединяет custom и default listeners.",
+            "Неверно: Это transaction propagation.",
+            "Неверно: Это удаление иерархии."
+          ],
+          "transfer": "Предскажите ошибку при удалении injection listeners."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-035",
+      "module": "S05",
+      "topic": "Pretransaction inspection",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which annotation executes a test callback before the test-managed transaction begins?",
+        "ru": "Какая аннотация выполняет callback до начала test-managed transaction?"
+      },
+      "options": {
+        "en": [
+          "@BeforeEach",
+          "@AfterTransaction",
+          "@BeforeTransaction",
+          "@PostConstruct"
+        ],
+        "ru": [
+          "@BeforeEach",
+          "@AfterTransaction",
+          "@BeforeTransaction",
+          "@PostConstruct"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "BeforeTransaction runs outside and before the test transaction.",
+          "reasoning": "BeforeTransaction runs outside and before the test transaction.",
+          "options": [
+            "Incorrect: BeforeEach normally runs inside it.",
+            "Incorrect: This follows completion.",
+            "Correct: BeforeTransaction runs outside and before the test transaction.",
+            "Incorrect: This is bean initialization."
+          ],
+          "transfer": "Choose a hook after rollback."
+        },
+        "ru": {
+          "rule": "BeforeTransaction выполняется вне и до test transaction.",
+          "reasoning": "BeforeTransaction выполняется вне и до test transaction.",
+          "options": [
+            "Неверно: BeforeEach обычно внутри неё.",
+            "Неверно: Это после завершения.",
+            "Верно: BeforeTransaction выполняется вне и до test transaction.",
+            "Неверно: Это bean initialization."
+          ],
+          "transfer": "Выберите hook после rollback."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-036",
+      "module": "S05",
+      "topic": "Postrollback inspection",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A transactional test inserts a row and rolls back by default. Which callback verifies absence after rollback?",
+        "ru": "Transactional test вставляет строку и по умолчанию откатывается. Какой callback проверяет отсутствие после rollback?"
+      },
+      "options": {
+        "en": [
+          "@AfterEach alone",
+          "@BeforeTransaction",
+          "@BeforeAll",
+          "@AfterTransaction"
+        ],
+        "ru": [
+          "Только @AfterEach",
+          "@BeforeTransaction",
+          "@BeforeAll",
+          "@AfterTransaction"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "AfterTransaction runs after test transaction completion.",
+          "reasoning": "AfterTransaction runs after test transaction completion.",
+          "options": [
+            "Incorrect: AfterEach normally precedes completion.",
+            "Incorrect: It precedes insertion.",
+            "Incorrect: Not a per-test completion callback.",
+            "Correct: AfterTransaction runs after test transaction completion."
+          ],
+          "transfer": "Change rollback to @Commit."
+        },
+        "ru": {
+          "rule": "AfterTransaction выполняется после завершения test transaction.",
+          "reasoning": "AfterTransaction выполняется после завершения test transaction.",
+          "options": [
+            "Неверно: AfterEach обычно до завершения.",
+            "Неверно: Он предшествует вставке.",
+            "Неверно: Не callback завершения каждого теста.",
+            "Верно: AfterTransaction выполняется после завершения test transaction."
+          ],
+          "transfer": "Замените rollback на @Commit."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-037",
+      "module": "S05",
+      "topic": "Nontransactional method override",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A transactional test class has one method with propagation=NOT_SUPPORTED. What does its test transaction listener do?",
+        "ru": "Transactional test class содержит метод с propagation=NOT_SUPPORTED. Что делает test transaction listener?"
+      },
+      "options": {
+        "en": [
+          "Starts no test-managed transaction",
+          "Starts REQUIRES_NEW",
+          "Creates NESTED savepoint",
+          "Forces read-only"
+        ],
+        "ru": [
+          "Не запускает test-managed transaction",
+          "Запускает REQUIRES_NEW",
+          "Создаёт NESTED savepoint",
+          "Принуждает read-only"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "NOT_SUPPORTED and NEVER avoid a test-managed transaction; application services may still start one.",
+          "reasoning": "NOT_SUPPORTED and NEVER avoid a test-managed transaction; application services may still start one.",
+          "options": [
+            "Correct: NOT_SUPPORTED and NEVER avoid a test-managed transaction; application services may still start one.",
+            "Incorrect: NOT_SUPPORTED suppresses transaction creation here.",
+            "Incorrect: It is not NESTED.",
+            "Incorrect: Read-only is not implied."
+          ],
+          "transfer": "Call a REQUIRED service from that method."
+        },
+        "ru": {
+          "rule": "NOT_SUPPORTED и NEVER исключают test-managed transaction; services могут запустить свою.",
+          "reasoning": "NOT_SUPPORTED и NEVER исключают test-managed transaction; services могут запустить свою.",
+          "options": [
+            "Верно: NOT_SUPPORTED и NEVER исключают test-managed transaction; services могут запустить свою.",
+            "Неверно: NOT_SUPPORTED подавляет создание transaction здесь.",
+            "Неверно: Это не NESTED.",
+            "Неверно: Read-only не подразумевается."
+          ],
+          "transfer": "Вызовите REQUIRED service из метода."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-038",
+      "module": "S05",
+      "topic": "Test manager qualifier",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two transaction managers exist. Select ordersTx for a test transaction.",
+        "ru": "Есть два transaction managers. Выберите ordersTx для test transaction."
+      },
+      "options": {
+        "en": [
+          "@ActiveProfiles(\"ordersTx\") alone",
+          "@Transactional(\"ordersTx\")",
+          "@Sql(\"ordersTx\")",
+          "@TestPropertySource(\"ordersTx\")"
+        ],
+        "ru": [
+          "Только @ActiveProfiles(\"ordersTx\")",
+          "@Transactional(\"ordersTx\")",
+          "@Sql(\"ordersTx\")",
+          "@TestPropertySource(\"ordersTx\")"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Transactional accepts a transaction manager qualifier.",
+          "reasoning": "Transactional accepts a transaction manager qualifier.",
+          "options": [
+            "Incorrect: Profile is not a manager qualifier.",
+            "Correct: Transactional accepts a transaction manager qualifier.",
+            "Incorrect: Sql declares scripts.",
+            "Incorrect: This declares property sources."
+          ],
+          "transfer": "What if the selected manager controls a different resource?"
+        },
+        "ru": {
+          "rule": "Transactional принимает qualifier transaction manager.",
+          "reasoning": "Transactional принимает qualifier transaction manager.",
+          "options": [
+            "Неверно: Profile не qualifier manager.",
+            "Верно: Transactional принимает qualifier transaction manager.",
+            "Неверно: Sql объявляет scripts.",
+            "Неверно: Это объявляет property sources."
+          ],
+          "transfer": "Что если выбранный manager управляет другим ресурсом?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-039",
+      "module": "S05",
+      "topic": "Isolated SQL transaction",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A transactional test runs @Sql with transactionMode=ISOLATED. Why can rows survive test rollback?",
+        "ru": "Transactional test выполняет @Sql с transactionMode=ISOLATED. Почему строки могут пережить rollback?"
+      },
+      "options": {
+        "en": [
+          "Script is skipped",
+          "ISOLATED means memory only",
+          "Independent committed script transaction",
+          "Rollback undoes all independent commits"
+        ],
+        "ru": [
+          "Script пропускается",
+          "ISOLATED означает только память",
+          "Независимая committed script transaction",
+          "Rollback отменяет все independent commits"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ISOLATED executes the script in an independent committed transaction.",
+          "reasoning": "ISOLATED executes the script in an independent committed transaction.",
+          "options": [
+            "Incorrect: The script runs.",
+            "Incorrect: Isolation is transaction participation.",
+            "Correct: ISOLATED executes the script in an independent committed transaction.",
+            "Incorrect: Outer rollback cannot undo independent commits."
+          ],
+          "transfer": "Contrast INFERRED with an active test transaction."
+        },
+        "ru": {
+          "rule": "ISOLATED выполняет script в независимой committed transaction.",
+          "reasoning": "ISOLATED выполняет script в независимой committed transaction.",
+          "options": [
+            "Неверно: Script выполняется.",
+            "Неверно: Isolation — участие в transaction.",
+            "Верно: ISOLATED выполняет script в независимой committed transaction.",
+            "Неверно: Внешний rollback не отменяет independent commits."
+          ],
+          "transfer": "Сравните INFERRED с активной test transaction."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-040",
+      "module": "S05",
+      "topic": "SQL merge mode",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A method-level @Sql should execute together with class-level @Sql. Which annotation setting?",
+        "ru": "Method-level @Sql должен выполняться вместе с class-level @Sql. Какая настройка?"
+      },
+      "options": {
+        "en": [
+          "@Commit",
+          "@DirtiesContext",
+          "@ActiveProfiles",
+          "@SqlMergeMode(MERGE)"
+        ],
+        "ru": [
+          "@Commit",
+          "@DirtiesContext",
+          "@ActiveProfiles",
+          "@SqlMergeMode(MERGE)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MERGE combines class and method script declarations.",
+          "reasoning": "MERGE combines class and method script declarations.",
+          "options": [
+            "Incorrect: Commit controls rollback.",
+            "Incorrect: DirtiesContext evicts contexts.",
+            "Incorrect: Profiles select configuration.",
+            "Correct: MERGE combines class and method script declarations."
+          ],
+          "transfer": "Describe OVERRIDE behavior."
+        },
+        "ru": {
+          "rule": "MERGE объединяет объявления scripts класса и метода.",
+          "reasoning": "MERGE объединяет объявления scripts класса и метода.",
+          "options": [
+            "Неверно: Commit управляет rollback.",
+            "Неверно: DirtiesContext удаляет contexts.",
+            "Неверно: Profiles выбирают configuration.",
+            "Верно: MERGE объединяет объявления scripts класса и метода."
+          ],
+          "transfer": "Опишите OVERRIDE."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-041",
+      "module": "S05",
+      "topic": "SQL classpath location",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "How is @Sql(\"/fixtures/orders.sql\") normally resolved?",
+        "ru": "Как обычно разрешается @Sql(\"/fixtures/orders.sql\")?"
+      },
+      "options": {
+        "en": [
+          "Absolute classpath resource",
+          "Filesystem root necessarily",
+          "Literal SQL statement",
+          "Controller mapping"
+        ],
+        "ru": [
+          "Абсолютный classpath resource",
+          "Обязательно filesystem root",
+          "Литерал SQL statement",
+          "Controller mapping"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A leading slash indicates a classpath-absolute resource for these test scripts.",
+          "reasoning": "A leading slash indicates a classpath-absolute resource for these test scripts.",
+          "options": [
+            "Correct: A leading slash indicates a classpath-absolute resource for these test scripts.",
+            "Incorrect: Filesystem needs an appropriate prefix.",
+            "Incorrect: This is a script location.",
+            "Incorrect: No MVC routing is involved."
+          ],
+          "transfer": "Compare a script path relative to the test package."
+        },
+        "ru": {
+          "rule": "Ведущий slash обозначает classpath-absolute resource для test scripts.",
+          "reasoning": "Ведущий slash обозначает classpath-absolute resource для test scripts.",
+          "options": [
+            "Верно: Ведущий slash обозначает classpath-absolute resource для test scripts.",
+            "Неверно: Filesystem требует соответствующего prefix.",
+            "Неверно: Это location script.",
+            "Неверно: MVC routing не используется."
+          ],
+          "transfer": "Сравните путь script относительно package теста."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-042",
+      "module": "S05",
+      "topic": "Persistence identity false positive",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A JPA test persists then finds an entity in the same context. What can hide incorrect database mapping?",
+        "ru": "JPA test сохраняет и ищет entity в том же context. Что может скрыть неверный database mapping?"
+      },
+      "options": {
+        "en": [
+          "Find always commits",
+          "First-level cache can avoid a database reload",
+          "JPA lacks a persistence context",
+          "Find deletes the entity"
+        ],
+        "ru": [
+          "Find всегда фиксирует transaction",
+          "First-level cache может избежать повторной загрузки БД",
+          "JPA не имеет persistence context",
+          "Find удаляет entity"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Flush then clear before reloading when verifying a database round trip.",
+          "reasoning": "Flush then clear before reloading when verifying a database round trip.",
+          "options": [
+            "Incorrect: Find can join the existing transaction.",
+            "Correct: Flush then clear before reloading when verifying a database round trip.",
+            "Incorrect: JPA maintains a context.",
+            "Incorrect: Find reads, not deletes."
+          ],
+          "transfer": "What additional evidence does a separate transaction provide?"
+        },
+        "ru": {
+          "rule": "Выполните flush и clear перед загрузкой при проверке database round trip.",
+          "reasoning": "Выполните flush и clear перед загрузкой при проверке database round trip.",
+          "options": [
+            "Неверно: Find может участвовать в текущей transaction.",
+            "Верно: Выполните flush и clear перед загрузкой при проверке database round trip.",
+            "Неверно: JPA поддерживает context.",
+            "Неверно: Find читает, а не удаляет."
+          ],
+          "transfer": "Какие дополнительные доказательства даёт отдельная transaction?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-043",
+      "module": "S05",
+      "topic": "JDBC slice selection",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which Boot test slice focuses on JdbcTemplate and JDBC infrastructure without JPA?",
+        "ru": "Какой Boot test slice фокусируется на JdbcTemplate и JDBC infrastructure без JPA?"
+      },
+      "options": {
+        "en": [
+          "@JsonTest",
+          "@WebMvcTest",
+          "@JdbcTest",
+          "@RestClientTest"
+        ],
+        "ru": [
+          "@JsonTest",
+          "@WebMvcTest",
+          "@JdbcTest",
+          "@RestClientTest"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JdbcTest configures focused JDBC testing, typically transactional with a test database.",
+          "reasoning": "JdbcTest configures focused JDBC testing, typically transactional with a test database.",
+          "options": [
+            "Incorrect: JSON serialization is a different slice.",
+            "Incorrect: MVC testing is web-oriented.",
+            "Correct: JdbcTest configures focused JDBC testing, typically transactional with a test database.",
+            "Incorrect: Client HTTP is not JDBC."
+          ],
+          "transfer": "Explicitly import a custom repository."
+        },
+        "ru": {
+          "rule": "JdbcTest настраивает focused JDBC testing, обычно transactional с test database.",
+          "reasoning": "JdbcTest настраивает focused JDBC testing, обычно transactional с test database.",
+          "options": [
+            "Неверно: JSON serialization — другой slice.",
+            "Неверно: MVC testing ориентирован на web.",
+            "Верно: JdbcTest настраивает focused JDBC testing, обычно transactional с test database.",
+            "Неверно: Client HTTP не JDBC."
+          ],
+          "transfer": "Явно импортируйте custom repository."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-044",
+      "module": "S05",
+      "topic": "Real test database preservation",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "DataJpaTest must preserve a configured isolated PostgreSQL DataSource. Which Boot 2.5 setting?",
+        "ru": "DataJpaTest должен сохранить настроенный isolated PostgreSQL DataSource. Какая настройка Boot 2.5?"
+      },
+      "options": {
+        "en": [
+          "replace=ANY",
+          "@MockBean(DataSource.class)",
+          "@WebMvcTest",
+          "@AutoConfigureTestDatabase(replace=NONE)"
+        ],
+        "ru": [
+          "replace=ANY",
+          "@MockBean(DataSource.class)",
+          "@WebMvcTest",
+          "@AutoConfigureTestDatabase(replace=NONE)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Replace.NONE prevents test database replacement; ensure the resource is isolated from production.",
+          "reasoning": "Replace.NONE prevents test database replacement; ensure the resource is isolated from production.",
+          "options": [
+            "Incorrect: ANY permits replacement.",
+            "Incorrect: A mock is not real PostgreSQL.",
+            "Incorrect: MVC slice does not select JPA databases.",
+            "Correct: Replace.NONE prevents test database replacement; ensure the resource is isolated from production."
+          ],
+          "transfer": "Name a PostgreSQL-specific constraint to test."
+        },
+        "ru": {
+          "rule": "Replace.NONE предотвращает замену test database; ресурс должен быть изолирован от production.",
+          "reasoning": "Replace.NONE предотвращает замену test database; ресурс должен быть изолирован от production.",
+          "options": [
+            "Неверно: ANY допускает замену.",
+            "Неверно: Mock не реальный PostgreSQL.",
+            "Неверно: MVC slice не выбирает JPA databases.",
+            "Верно: Replace.NONE предотвращает замену test database; ресурс должен быть изолирован от production."
+          ],
+          "transfer": "Назовите PostgreSQL-specific constraint для проверки."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-045",
+      "module": "S05",
+      "topic": "JPA fixture helper",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which Boot JPA test helper provides persistAndFlush and clear?",
+        "ru": "Какой Boot JPA test helper предоставляет persistAndFlush и clear?"
+      },
+      "options": {
+        "en": [
+          "TestEntityManager",
+          "MockMvc",
+          "MockRestServiceServer",
+          "ApplicationArguments"
+        ],
+        "ru": [
+          "TestEntityManager",
+          "MockMvc",
+          "MockRestServiceServer",
+          "ApplicationArguments"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "TestEntityManager wraps convenient persistence operations for JPA fixtures.",
+          "reasoning": "TestEntityManager wraps convenient persistence operations for JPA fixtures.",
+          "options": [
+            "Correct: TestEntityManager wraps convenient persistence operations for JPA fixtures.",
+            "Incorrect: MockMvc exercises MVC.",
+            "Incorrect: This mocks client HTTP.",
+            "Incorrect: This represents startup arguments."
+          ],
+          "transfer": "Explain why clear matters after flush."
+        },
+        "ru": {
+          "rule": "TestEntityManager оборачивает удобные persistence operations для JPA fixtures.",
+          "reasoning": "TestEntityManager оборачивает удобные persistence operations для JPA fixtures.",
+          "options": [
+            "Верно: TestEntityManager оборачивает удобные persistence operations для JPA fixtures.",
+            "Неверно: MockMvc проверяет MVC.",
+            "Неверно: Это имитирует client HTTP.",
+            "Неверно: Это startup arguments."
+          ],
+          "transfer": "Объясните зачем clear после flush."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-046",
+      "module": "S05",
+      "topic": "Condition test runner",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Test auto-configuration under feature.enabled=true and false using isolated lightweight contexts. Which utility?",
+        "ru": "Проверьте auto-configuration с feature.enabled=true и false в isolated lightweight contexts. Какой utility?"
+      },
+      "options": {
+        "en": [
+          "TestRestTemplate",
+          "ApplicationContextRunner",
+          "SecurityContextHolder",
+          "TransactionTemplate"
+        ],
+        "ru": [
+          "TestRestTemplate",
+          "ApplicationContextRunner",
+          "SecurityContextHolder",
+          "TransactionTemplate"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ApplicationContextRunner creates independent contexts with configurable properties and user beans.",
+          "reasoning": "ApplicationContextRunner creates independent contexts with configurable properties and user beans.",
+          "options": [
+            "Incorrect: An HTTP client does not create test contexts.",
+            "Correct: ApplicationContextRunner creates independent contexts with configurable properties and user beans.",
+            "Incorrect: This stores security context.",
+            "Incorrect: This manages transactions."
+          ],
+          "transfer": "Verify backoff with withUserConfiguration."
+        },
+        "ru": {
+          "rule": "ApplicationContextRunner создаёт independent contexts с настраиваемыми properties и user beans.",
+          "reasoning": "ApplicationContextRunner создаёт independent contexts с настраиваемыми properties и user beans.",
+          "options": [
+            "Неверно: HTTP client не создаёт test contexts.",
+            "Верно: ApplicationContextRunner создаёт independent contexts с настраиваемыми properties и user beans.",
+            "Неверно: Это хранит security context.",
+            "Неверно: Это управляет transactions."
+          ],
+          "transfer": "Проверьте backoff через withUserConfiguration."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-047",
+      "module": "S05",
+      "topic": "Missing class simulation",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which Boot test utility simulates absence of an optional dependency class?",
+        "ru": "Какой Boot test utility имитирует отсутствие класса optional dependency?"
+      },
+      "options": {
+        "en": [
+          "MockHttpSession",
+          "TestTransaction",
+          "FilteredClassLoader",
+          "JacksonTester"
+        ],
+        "ru": [
+          "MockHttpSession",
+          "TestTransaction",
+          "FilteredClassLoader",
+          "JacksonTester"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "FilteredClassLoader hides selected classes from a test context loader.",
+          "reasoning": "FilteredClassLoader hides selected classes from a test context loader.",
+          "options": [
+            "Incorrect: This models servlet sessions.",
+            "Incorrect: This manages test transactions.",
+            "Correct: FilteredClassLoader hides selected classes from a test context loader.",
+            "Incorrect: This tests JSON."
+          ],
+          "transfer": "Predict @ConditionalOnClass behavior with the class hidden."
+        },
+        "ru": {
+          "rule": "FilteredClassLoader скрывает выбранные classes от test context loader.",
+          "reasoning": "FilteredClassLoader скрывает выбранные classes от test context loader.",
+          "options": [
+            "Неверно: Это моделирует servlet sessions.",
+            "Неверно: Это управляет test transactions.",
+            "Верно: FilteredClassLoader скрывает выбранные classes от test context loader.",
+            "Неверно: Это проверяет JSON."
+          ],
+          "transfer": "Предскажите @ConditionalOnClass при скрытом классе."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-048",
+      "module": "S05",
+      "topic": "Boot configuration discovery",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "SpringBootTest has no explicit primary classes. Where does it normally look?",
+        "ru": "SpringBootTest без явно заданных primary classes. Где он обычно ищет?"
+      },
+      "options": {
+        "en": [
+          "Only java.lang",
+          "Database schema",
+          "Working directory only",
+          "Upward through package hierarchy for SpringBootConfiguration"
+        ],
+        "ru": [
+          "Только java.lang",
+          "Схема БД",
+          "Только working directory",
+          "Вверх по package hierarchy в поисках SpringBootConfiguration"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot searches parent packages for primary configuration when none is specified.",
+          "reasoning": "Boot searches parent packages for primary configuration when none is specified.",
+          "options": [
+            "Incorrect: java.lang is not the app search root.",
+            "Incorrect: Database schema is unrelated.",
+            "Incorrect: Package search is not directory lookup.",
+            "Correct: Boot searches parent packages for primary configuration when none is specified."
+          ],
+          "transfer": "Move the test outside the application package tree."
+        },
+        "ru": {
+          "rule": "Boot ищет primary configuration в родительских packages, если она не задана.",
+          "reasoning": "Boot ищет primary configuration в родительских packages, если она не задана.",
+          "options": [
+            "Неверно: java.lang не корень поиска приложения.",
+            "Неверно: Схема БД не связана.",
+            "Неверно: Поиск packages не поиск директории.",
+            "Верно: Boot ищет primary configuration в родительских packages, если она не задана."
+          ],
+          "transfer": "Перенесите тест вне package tree приложения."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-049",
+      "module": "S05",
+      "topic": "Default mock web environment",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Does a default servlet SpringBootTest start a listening HTTP server?",
+        "ru": "Запускает ли стандартный servlet SpringBootTest слушающий HTTP server?"
+      },
+      "options": {
+        "en": [
+          "No, MOCK is default",
+          "Yes, DEFINED_PORT is default",
+          "Yes, port 8080 always",
+          "No context is loaded at all"
+        ],
+        "ru": [
+          "Нет, MOCK — default",
+          "Да, DEFINED_PORT — default",
+          "Да, всегда порт 8080",
+          "Context вообще не загружается"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MOCK prepares a mock web environment without a real server.",
+          "reasoning": "MOCK prepares a mock web environment without a real server.",
+          "options": [
+            "Correct: MOCK prepares a mock web environment without a real server.",
+            "Incorrect: DEFINED_PORT is an explicit alternative.",
+            "Incorrect: MOCK does not bind a real port.",
+            "Incorrect: The application context loads."
+          ],
+          "transfer": "Compare RANDOM_PORT and NONE."
+        },
+        "ru": {
+          "rule": "MOCK подготавливает mock web environment без реального server.",
+          "reasoning": "MOCK подготавливает mock web environment без реального server.",
+          "options": [
+            "Верно: MOCK подготавливает mock web environment без реального server.",
+            "Неверно: DEFINED_PORT — явная альтернатива.",
+            "Неверно: MOCK не занимает реальный порт.",
+            "Неверно: Application context загружается."
+          ],
+          "transfer": "Сравните RANDOM_PORT и NONE."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-050",
+      "module": "S05",
+      "topic": "Nonweb Boot test mode",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A batch SpringBootTest must force a non-web context. Which mode?",
+        "ru": "Batch SpringBootTest должен принудительно использовать non-web context. Какой режим?"
+      },
+      "options": {
+        "en": [
+          "webEnvironment=RANDOM_PORT",
+          "webEnvironment=NONE",
+          "webEnvironment=DEFINED_PORT",
+          "@WebMvcTest"
+        ],
+        "ru": [
+          "webEnvironment=RANDOM_PORT",
+          "webEnvironment=NONE",
+          "webEnvironment=DEFINED_PORT",
+          "@WebMvcTest"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "NONE requests non-web application configuration.",
+          "reasoning": "NONE requests non-web application configuration.",
+          "options": [
+            "Incorrect: RANDOM_PORT starts a real server.",
+            "Correct: NONE requests non-web application configuration.",
+            "Incorrect: DEFINED_PORT starts a real server.",
+            "Incorrect: WebMvcTest targets MVC."
+          ],
+          "transfer": "When would MOCK be appropriate?"
+        },
+        "ru": {
+          "rule": "NONE запрашивает non-web application configuration.",
+          "reasoning": "NONE запрашивает non-web application configuration.",
+          "options": [
+            "Неверно: RANDOM_PORT запускает реальный server.",
+            "Верно: NONE запрашивает non-web application configuration.",
+            "Неверно: DEFINED_PORT запускает реальный server.",
+            "Неверно: WebMvcTest предназначен для MVC."
+          ],
+          "transfer": "Когда подходит MOCK?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-051",
+      "module": "S05",
+      "topic": "Excluded MockMvc filters",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "With @AutoConfigureMockMvc(addFilters=false), what does a passing request NOT prove?",
+        "ru": "При @AutoConfigureMockMvc(addFilters=false) чего НЕ доказывает успешный request?"
+      },
+      "options": {
+        "en": [
+          "MVC routing could work",
+          "A response can be produced",
+          "Execution of application servlet filters",
+          "The test can run without network HTTP"
+        ],
+        "ru": [
+          "MVC routing может работать",
+          "Response может быть получен",
+          "Выполнение application servlet filters",
+          "Тест может выполняться без network HTTP"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "addFilters=false omits application-context filters from MockMvc; method security can still apply separately.",
+          "reasoning": "addFilters=false omits application-context filters from MockMvc; method security can still apply separately.",
+          "options": [
+            "Incorrect: MVC routing can still run.",
+            "Incorrect: Response assertions remain possible.",
+            "Correct: addFilters=false omits application-context filters from MockMvc; method security can still apply separately.",
+            "Incorrect: MockMvc uses mock transport."
+          ],
+          "transfer": "Test the actual CSRF filter chain."
+        },
+        "ru": {
+          "rule": "addFilters=false исключает filters context из MockMvc; method security может действовать отдельно.",
+          "reasoning": "addFilters=false исключает filters context из MockMvc; method security может действовать отдельно.",
+          "options": [
+            "Неверно: MVC routing всё ещё работает.",
+            "Неверно: Response assertions остаются возможными.",
+            "Верно: addFilters=false исключает filters context из MockMvc; method security может действовать отдельно.",
+            "Неверно: MockMvc использует mock transport."
+          ],
+          "transfer": "Проверьте фактическую CSRF filter chain."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-052",
+      "module": "S05",
+      "topic": "Exact creation response",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which MockMvc status matcher expects HTTP 201?",
+        "ru": "Какой MockMvc status matcher ожидает HTTP 201?"
+      },
+      "options": {
+        "en": [
+          "status().isOk()",
+          "status().isNoContent()",
+          "status().isBadRequest()",
+          "status().isCreated()"
+        ],
+        "ru": [
+          "status().isOk()",
+          "status().isNoContent()",
+          "status().isBadRequest()",
+          "status().isCreated()"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "An exact status assertion verifies the creation contract.",
+          "reasoning": "An exact status assertion verifies the creation contract.",
+          "options": [
+            "Incorrect: isOk expects 200.",
+            "Incorrect: isNoContent expects 204.",
+            "Incorrect: isBadRequest expects 400.",
+            "Correct: An exact status assertion verifies the creation contract."
+          ],
+          "transfer": "Verify the Location header as well."
+        },
+        "ru": {
+          "rule": "Точная проверка status подтверждает creation contract.",
+          "reasoning": "Точная проверка status подтверждает creation contract.",
+          "options": [
+            "Неверно: isOk ожидает 200.",
+            "Неверно: isNoContent ожидает 204.",
+            "Неверно: isBadRequest ожидает 400.",
+            "Верно: Точная проверка status подтверждает creation contract."
+          ],
+          "transfer": "Проверьте также Location header."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-053",
+      "module": "S05",
+      "topic": "JSON path field",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Response body is {\"id\":42,\"state\":\"OPEN\"}. Which matcher checks state independent of field order?",
+        "ru": "Response body равен {\"id\":42,\"state\":\"OPEN\"}. Какой matcher проверяет state независимо от порядка полей?"
+      },
+      "options": {
+        "en": [
+          "jsonPath(\"$.state\").value(\"OPEN\")",
+          "view().name(\"OPEN\")",
+          "header().string(\"state\",\"OPEN\")",
+          "status().isOk() alone"
+        ],
+        "ru": [
+          "jsonPath(\"$.state\").value(\"OPEN\")",
+          "view().name(\"OPEN\")",
+          "header().string(\"state\",\"OPEN\")",
+          "Только status().isOk()"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JSONPath asserts a semantic field in the response body.",
+          "reasoning": "JSONPath asserts a semantic field in the response body.",
+          "options": [
+            "Correct: JSONPath asserts a semantic field in the response body.",
+            "Incorrect: View name is not a body field.",
+            "Incorrect: The field is not a header.",
+            "Incorrect: Status does not check state."
+          ],
+          "transfer": "Write an assertion for numeric id."
+        },
+        "ru": {
+          "rule": "JSONPath проверяет семантическое поле response body.",
+          "reasoning": "JSONPath проверяет семантическое поле response body.",
+          "options": [
+            "Верно: JSONPath проверяет семантическое поле response body.",
+            "Неверно: View name не поле body.",
+            "Неверно: Поле не header.",
+            "Неверно: Status не проверяет state."
+          ],
+          "transfer": "Напишите assertion для числового id."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-054",
+      "module": "S05",
+      "topic": "Media type compatibility",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A JSON response may have charset parameters. Which matcher checks media type compatibility?",
+        "ru": "JSON response может иметь charset parameters. Какой matcher проверяет media type compatibility?"
+      },
+      "options": {
+        "en": [
+          "content().string(\"application/json\")",
+          "content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)",
+          "view().name(\"json\")",
+          "status().isOk()"
+        ],
+        "ru": [
+          "content().string(\"application/json\")",
+          "content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)",
+          "view().name(\"json\")",
+          "status().isOk()"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Compatibility checks media type rather than literal body or header equality.",
+          "reasoning": "Compatibility checks media type rather than literal body or header equality.",
+          "options": [
+            "Incorrect: string checks body text.",
+            "Correct: Compatibility checks media type rather than literal body or header equality.",
+            "Incorrect: View name does not check media type.",
+            "Incorrect: 200 does not imply JSON."
+          ],
+          "transfer": "When is exact contentType desirable?"
+        },
+        "ru": {
+          "rule": "Compatibility проверяет media type вместо буквального равенства body или header.",
+          "reasoning": "Compatibility проверяет media type вместо буквального равенства body или header.",
+          "options": [
+            "Неверно: string проверяет body text.",
+            "Верно: Compatibility проверяет media type вместо буквального равенства body или header.",
+            "Неверно: View name не проверяет media type.",
+            "Неверно: 200 не подразумевает JSON."
+          ],
+          "transfer": "Когда нужен точный contentType?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-055",
+      "module": "S05",
+      "topic": "Redirect target matcher",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "POST redirects to /orders/42. Which matcher checks that destination?",
+        "ru": "POST перенаправляет на /orders/42. Какой matcher проверяет destination?"
+      },
+      "options": {
+        "en": [
+          "model().attributeExists(\"orders/42\")",
+          "jsonPath(\"$.redirect\")",
+          "redirectedUrl(\"/orders/42\")",
+          "view().name(\"/orders/42\") alone"
+        ],
+        "ru": [
+          "model().attributeExists(\"orders/42\")",
+          "jsonPath(\"$.redirect\")",
+          "redirectedUrl(\"/orders/42\")",
+          "Только view().name(\"/orders/42\")"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "redirectedUrl verifies the recorded response redirect destination.",
+          "reasoning": "redirectedUrl verifies the recorded response redirect destination.",
+          "options": [
+            "Incorrect: Model data is not redirect target.",
+            "Incorrect: Redirect need not contain JSON.",
+            "Correct: redirectedUrl verifies the recorded response redirect destination.",
+            "Incorrect: View name alone does not verify actual redirect."
+          ],
+          "transfer": "Assert the expected 3xx status too."
+        },
+        "ru": {
+          "rule": "redirectedUrl проверяет записанный redirect destination ответа.",
+          "reasoning": "redirectedUrl проверяет записанный redirect destination ответа.",
+          "options": [
+            "Неверно: Model data не redirect target.",
+            "Неверно: Redirect не обязан содержать JSON.",
+            "Верно: redirectedUrl проверяет записанный redirect destination ответа.",
+            "Неверно: View name сам не проверяет redirect."
+          ],
+          "transfer": "Проверьте ожидаемый 3xx status."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-056",
+      "module": "S05",
+      "topic": "BindingResult assertion",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An orderForm submission has an amount field error. Which matcher verifies it?",
+        "ru": "Отправка orderForm имеет ошибку поля amount. Какой matcher проверяет её?"
+      },
+      "options": {
+        "en": [
+          "status().isOk() alone",
+          "header().exists(\"amount\")",
+          "view().name(\"error\") necessarily",
+          "model().attributeHasFieldErrors(\"orderForm\",\"amount\")"
+        ],
+        "ru": [
+          "Только status().isOk()",
+          "header().exists(\"amount\")",
+          "Обязательно view().name(\"error\")",
+          "model().attributeHasFieldErrors(\"orderForm\",\"amount\")"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Model field-error assertions inspect the attribute's BindingResult.",
+          "reasoning": "Model field-error assertions inspect the attribute's BindingResult.",
+          "options": [
+            "Incorrect: 200 can accompany validation failure.",
+            "Incorrect: Binding errors are not headers.",
+            "Incorrect: A form can return its normal view.",
+            "Correct: Model field-error assertions inspect the attribute's BindingResult."
+          ],
+          "transfer": "Contrast REST validation responses."
+        },
+        "ru": {
+          "rule": "Model field-error assertions проверяют BindingResult attribute.",
+          "reasoning": "Model field-error assertions проверяют BindingResult attribute.",
+          "options": [
+            "Неверно: 200 может сопровождать validation failure.",
+            "Неверно: Binding errors не headers.",
+            "Неверно: Форма может вернуть обычную view.",
+            "Верно: Model field-error assertions проверяют BindingResult attribute."
+          ],
+          "transfer": "Сравните REST validation responses."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-057",
+      "module": "S05",
+      "topic": "Async MockMvc completion",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Callable controller starts async processing. How should MockMvc test the completed response?",
+        "ru": "Callable controller запускает async processing. Как MockMvc проверит завершённый response?"
+      },
+      "options": {
+        "en": [
+          "asyncDispatch(initialMvcResult)",
+          "Assert final body before dispatch",
+          "Disable production async",
+          "Commit a JDBC transaction"
+        ],
+        "ru": [
+          "asyncDispatch(initialMvcResult)",
+          "Проверить final body до dispatch",
+          "Отключить production async",
+          "Зафиксировать JDBC transaction"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A later mock dispatch processes the async result and permits final response assertions.",
+          "reasoning": "A later mock dispatch processes the async result and permits final response assertions.",
+          "options": [
+            "Correct: A later mock dispatch processes the async result and permits final response assertions.",
+            "Incorrect: Initial response can be incomplete.",
+            "Incorrect: That changes the tested contract.",
+            "Incorrect: Commit does not dispatch MVC."
+          ],
+          "transfer": "First assert asyncStarted."
+        },
+        "ru": {
+          "rule": "Последующий mock dispatch обрабатывает async result для проверок final response.",
+          "reasoning": "Последующий mock dispatch обрабатывает async result для проверок final response.",
+          "options": [
+            "Верно: Последующий mock dispatch обрабатывает async result для проверок final response.",
+            "Неверно: Initial response может быть незавершённым.",
+            "Неверно: Это меняет проверяемый контракт.",
+            "Неверно: Commit не выполняет MVC dispatch."
+          ],
+          "transfer": "Сначала проверьте asyncStarted."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-058",
+      "module": "S05",
+      "topic": "Multipart request builder",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which MockMvc builder submits a MockMultipartFile to /upload?",
+        "ru": "Какой MockMvc builder отправляет MockMultipartFile в /upload?"
+      },
+      "options": {
+        "en": [
+          "get(\"/upload\").param(\"file\",\"x\")",
+          "multipart(\"/upload\").file(mockFile)",
+          "delete(\"/upload\")",
+          "status().isOk()"
+        ],
+        "ru": [
+          "get(\"/upload\").param(\"file\",\"x\")",
+          "multipart(\"/upload\").file(mockFile)",
+          "delete(\"/upload\")",
+          "status().isOk()"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Multipart builder exercises multipart MVC binding, not actual network parsing.",
+          "reasoning": "Multipart builder exercises multipart MVC binding, not actual network parsing.",
+          "options": [
+            "Incorrect: A string parameter is not a MultipartFile.",
+            "Correct: Multipart builder exercises multipart MVC binding, not actual network parsing.",
+            "Incorrect: DELETE here does not create multipart content.",
+            "Incorrect: Status matcher is not a builder."
+          ],
+          "transfer": "Which test verifies real upload limits?"
+        },
+        "ru": {
+          "rule": "Multipart builder проверяет multipart MVC binding, не реальный network parsing.",
+          "reasoning": "Multipart builder проверяет multipart MVC binding, не реальный network parsing.",
+          "options": [
+            "Неверно: String parameter не MultipartFile.",
+            "Верно: Multipart builder проверяет multipart MVC binding, не реальный network parsing.",
+            "Неверно: DELETE здесь не создаёт multipart content.",
+            "Неверно: Status matcher не builder."
+          ],
+          "transfer": "Какой тест проверяет реальные upload limits?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-059",
+      "module": "S05",
+      "topic": "Resolved exception evidence",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An exception handler returns 400. Which MvcResult method checks the resolved exception type?",
+        "ru": "Exception handler возвращает 400. Какой метод MvcResult проверяет тип resolved exception?"
+      },
+      "options": {
+        "en": [
+          "getRequest().getMethod()",
+          "getResponse().getStatus() only",
+          "getResolvedException()",
+          "getHandler() alone"
+        ],
+        "ru": [
+          "getRequest().getMethod()",
+          "Только getResponse().getStatus()",
+          "getResolvedException()",
+          "Только getHandler()"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The resolved exception provides evidence about the actual MVC failure beyond its status.",
+          "reasoning": "The resolved exception provides evidence about the actual MVC failure beyond its status.",
+          "options": [
+            "Incorrect: Request method is not an exception.",
+            "Incorrect: Different exceptions can return 400.",
+            "Correct: The resolved exception provides evidence about the actual MVC failure beyond its status.",
+            "Incorrect: Handler identity is not exception identity."
+          ],
+          "transfer": "Distinguish malformed JSON from validation failure."
+        },
+        "ru": {
+          "rule": "Resolved exception даёт информацию о фактическом MVC failure помимо status.",
+          "reasoning": "Resolved exception даёт информацию о фактическом MVC failure помимо status.",
+          "options": [
+            "Неверно: Request method не exception.",
+            "Неверно: Разные exceptions могут вернуть 400.",
+            "Верно: Resolved exception даёт информацию о фактическом MVC failure помимо status.",
+            "Неверно: Handler identity не exception identity."
+          ],
+          "transfer": "Различите malformed JSON и validation failure."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-060",
+      "module": "S05",
+      "topic": "Client expectation verification",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two requests are expected by MockRestServiceServer. Which call verifies both expectations?",
+        "ru": "MockRestServiceServer ожидает два requests. Какой вызов проверяет оба expectations?"
+      },
+      "options": {
+        "en": [
+          "server.reset()",
+          "context.close()",
+          "response.getBody() alone",
+          "server.verify()"
+        ],
+        "ru": [
+          "server.reset()",
+          "context.close()",
+          "Только response.getBody()",
+          "server.verify()"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "verify checks fulfillment of registered expectations.",
+          "reasoning": "verify checks fulfillment of registered expectations.",
+          "options": [
+            "Incorrect: Reset clears expectations.",
+            "Incorrect: Context closure does not verify them.",
+            "Incorrect: One response cannot prove both calls.",
+            "Correct: verify checks fulfillment of registered expectations."
+          ],
+          "transfer": "Omit the second request and predict verification."
+        },
+        "ru": {
+          "rule": "verify проверяет выполнение зарегистрированных expectations.",
+          "reasoning": "verify проверяет выполнение зарегистрированных expectations.",
+          "options": [
+            "Неверно: Reset очищает expectations.",
+            "Неверно: Закрытие context не проверяет их.",
+            "Неверно: Один response не доказывает оба вызова.",
+            "Верно: verify проверяет выполнение зарегистрированных expectations."
+          ],
+          "transfer": "Пропустите второй request и предскажите verification."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-061",
+      "module": "S05",
+      "topic": "Client body contract",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A RestTemplate client must POST JSON. Which facility verifies outgoing method and body without a remote server?",
+        "ru": "RestTemplate client должен POST JSON. Какое средство проверяет исходящие method и body без remote server?"
+      },
+      "options": {
+        "en": [
+          "MockRestServiceServer request matchers",
+          "Unrelated MockMvc controller",
+          "JPA flush",
+          "@ActiveProfiles alone"
+        ],
+        "ru": [
+          "MockRestServiceServer request matchers",
+          "Несвязанный MockMvc controller",
+          "JPA flush",
+          "Только @ActiveProfiles"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Client expectations assert request details and return controlled responses.",
+          "reasoning": "Client expectations assert request details and return controlled responses.",
+          "options": [
+            "Correct: Client expectations assert request details and return controlled responses.",
+            "Incorrect: MockMvc tests server-side MVC.",
+            "Incorrect: Flush concerns persistence.",
+            "Incorrect: Profiles do not assert HTTP."
+          ],
+          "transfer": "Simulate a 503 response."
+        },
+        "ru": {
+          "rule": "Client expectations проверяют request details и возвращают controlled responses.",
+          "reasoning": "Client expectations проверяют request details и возвращают controlled responses.",
+          "options": [
+            "Верно: Client expectations проверяют request details и возвращают controlled responses.",
+            "Неверно: MockMvc проверяет server-side MVC.",
+            "Неверно: Flush касается persistence.",
+            "Неверно: Profiles не проверяют HTTP."
+          ],
+          "transfer": "Смоделируйте response 503."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-062",
+      "module": "S05",
+      "topic": "Semantic JSON equivalence",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two JSON objects have identical values in different member order. Which test comparison is appropriate?",
+        "ru": "Два JSON objects имеют одинаковые values в разном порядке полей. Какое сравнение подходит?"
+      },
+      "options": {
+        "en": [
+          "First-character equality",
+          "Semantic JSON assertion",
+          "Mandatory byte equality",
+          "Skip serialization"
+        ],
+        "ru": [
+          "Равенство первого символа",
+          "Semantic JSON assertion",
+          "Обязательное побайтовое равенство",
+          "Пропустить serialization"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Compare JSON object structure and values instead of incidental formatting.",
+          "reasoning": "Compare JSON object structure and values instead of incidental formatting.",
+          "options": [
+            "Incorrect: One character cannot prove equivalence.",
+            "Correct: Compare JSON object structure and values instead of incidental formatting.",
+            "Incorrect: Member order may differ.",
+            "Incorrect: Serialization is under test."
+          ],
+          "transfer": "When is byte equality part of the contract?"
+        },
+        "ru": {
+          "rule": "Сравнивайте структуру и values JSON object вместо случайного formatting.",
+          "reasoning": "Сравнивайте структуру и values JSON object вместо случайного formatting.",
+          "options": [
+            "Неверно: Один символ не доказывает равенство.",
+            "Верно: Сравнивайте структуру и values JSON object вместо случайного formatting.",
+            "Неверно: Порядок полей может отличаться.",
+            "Неверно: Serialization проверяется."
+          ],
+          "transfer": "Когда побайтовое равенство входит в контракт?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-063",
+      "module": "S05",
+      "topic": "JacksonTester read operation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "JsonTest must deserialize JSON into OrderDto. Which operation fits?",
+        "ru": "JsonTest должен десериализовать JSON в OrderDto. Какая операция подходит?"
+      },
+      "options": {
+        "en": [
+          "JacksonTester.write(dto) only",
+          "MockMvc redirect assertion",
+          "JacksonTester.parseObject(json)",
+          "EntityManager.flush()"
+        ],
+        "ru": [
+          "Только JacksonTester.write(dto)",
+          "MockMvc redirect assertion",
+          "JacksonTester.parseObject(json)",
+          "EntityManager.flush()"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "parseObject reads JSON into the target type for field assertions.",
+          "reasoning": "parseObject reads JSON into the target type for field assertions.",
+          "options": [
+            "Incorrect: write tests the opposite direction.",
+            "Incorrect: Redirects do not deserialize DTOs.",
+            "Correct: parseObject reads JSON into the target type for field assertions.",
+            "Incorrect: Flush concerns persistence."
+          ],
+          "transfer": "Test an unknown input property."
+        },
+        "ru": {
+          "rule": "parseObject читает JSON в target type для проверок fields.",
+          "reasoning": "parseObject читает JSON в target type для проверок fields.",
+          "options": [
+            "Неверно: write проверяет обратное направление.",
+            "Неверно: Redirects не десериализуют DTOs.",
+            "Верно: parseObject читает JSON в target type для проверок fields.",
+            "Неверно: Flush касается persistence."
+          ],
+          "transfer": "Проверьте неизвестное input property."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-064",
+      "module": "S05",
+      "topic": "Qualified mock replacement",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two PaymentClient beans exist. Replace only externalGateway in a Boot test. What is needed?",
+        "ru": "Есть два PaymentClient beans. Замените только externalGateway в Boot test. Что нужно?"
+      },
+      "options": {
+        "en": [
+          "Unqualified type regardless of ambiguity",
+          "@Commit",
+          "Disable both clients",
+          "Matching bean name or qualifier"
+        ],
+        "ru": [
+          "Тип без qualifier независимо от неоднозначности",
+          "@Commit",
+          "Отключить оба clients",
+          "Соответствующее bean name или qualifier"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MockBean can target named or qualified beans to disambiguate replacement.",
+          "reasoning": "MockBean can target named or qualified beans to disambiguate replacement.",
+          "options": [
+            "Incorrect: Type alone may be ambiguous.",
+            "Incorrect: Commit controls transaction completion.",
+            "Incorrect: Both clients need not be replaced.",
+            "Correct: MockBean can target named or qualified beans to disambiguate replacement."
+          ],
+          "transfer": "What if the specified bean name does not exist?"
+        },
+        "ru": {
+          "rule": "MockBean может выбирать named или qualified beans для однозначной замены.",
+          "reasoning": "MockBean может выбирать named или qualified beans для однозначной замены.",
+          "options": [
+            "Неверно: Тип сам может быть неоднозначным.",
+            "Неверно: Commit управляет завершением transaction.",
+            "Неверно: Не требуется заменять оба clients.",
+            "Верно: MockBean может выбирать named или qualified beans для однозначной замены."
+          ],
+          "transfer": "Что если указанное bean name не существует?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-065",
+      "module": "S05",
+      "topic": "Spy real invocation",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "What may happen on an unstubbed call to an existing service wrapped with SpyBean?",
+        "ru": "Что может произойти при unstubbed call существующего service с SpyBean?"
+      },
+      "options": {
+        "en": [
+          "Real method executes",
+          "Every call returns null",
+          "All writes are disabled",
+          "Every call rolls back"
+        ],
+        "ru": [
+          "Выполняется реальный метод",
+          "Каждый вызов возвращает null",
+          "Все записи отключены",
+          "Каждый вызов откатывается"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spies can invoke real behavior unless stubbed; side effects remain possible.",
+          "reasoning": "Spies can invoke real behavior unless stubbed; side effects remain possible.",
+          "options": [
+            "Correct: Spies can invoke real behavior unless stubbed; side effects remain possible.",
+            "Incorrect: Spy differs from plain mock.",
+            "Incorrect: Real method may write.",
+            "Incorrect: Rollback depends on transaction boundaries."
+          ],
+          "transfer": "Explain why doReturn can avoid real calls during stubbing."
+        },
+        "ru": {
+          "rule": "Spies могут вызывать реальное поведение без stubbing; побочные эффекты возможны.",
+          "reasoning": "Spies могут вызывать реальное поведение без stubbing; побочные эффекты возможны.",
+          "options": [
+            "Верно: Spies могут вызывать реальное поведение без stubbing; побочные эффекты возможны.",
+            "Неверно: Spy отличается от plain mock.",
+            "Неверно: Реальный метод может записывать.",
+            "Неверно: Rollback зависит от transaction boundaries."
+          ],
+          "transfer": "Объясните почему doReturn позволяет избежать реального вызова при stubbing."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-066",
+      "module": "S05",
+      "topic": "Mock reset default",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Why should each Boot 2.5 MockBean test method arrange its own stubs?",
+        "ru": "Почему каждый Boot 2.5 MockBean test method должен задавать свои stubs?"
+      },
+      "options": {
+        "en": [
+          "The JVM restarts per method",
+          "Default reset occurs after each test",
+          "Mockito forbids stubbing",
+          "Cached context preserves all interactions forever"
+        ],
+        "ru": [
+          "JVM перезапускается для каждого метода",
+          "Стандартный reset выполняется после каждого теста",
+          "Mockito запрещает stubbing",
+          "Cached context навсегда сохраняет interactions"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default mock reset clears stubs and interactions even with context reuse.",
+          "reasoning": "Default mock reset clears stubs and interactions even with context reuse.",
+          "options": [
+            "Incorrect: JVM reuse is possible.",
+            "Correct: Default mock reset clears stubs and interactions even with context reuse.",
+            "Incorrect: Mockito supports stubs.",
+            "Incorrect: Context reuse does not suppress reset."
+          ],
+          "transfer": "What risk follows disabling reset?"
+        },
+        "ru": {
+          "rule": "Стандартный mock reset очищает stubs и interactions даже при context reuse.",
+          "reasoning": "Стандартный mock reset очищает stubs и interactions даже при context reuse.",
+          "options": [
+            "Неверно: JVM может переиспользоваться.",
+            "Верно: Стандартный mock reset очищает stubs и interactions даже при context reuse.",
+            "Неверно: Mockito поддерживает stubs.",
+            "Неверно: Context reuse не отменяет reset."
+          ],
+          "transfer": "Какой риск возникает при отключении reset?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-067",
+      "module": "S05",
+      "topic": "Slice scan contamination",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A broad explicit ComponentScan bypasses Boot's usual slice exclusion filters. What can happen in WebMvcTest?",
+        "ru": "Широкий явный ComponentScan обходит обычные slice exclusion filters Boot. Что может произойти в WebMvcTest?"
+      },
+      "options": {
+        "en": [
+          "A real server must start",
+          "JSON becomes unsupported",
+          "Non-web beans enter the slice",
+          "It becomes DataJpaTest"
+        ],
+        "ru": [
+          "Реальный server обязательно запустится",
+          "JSON перестаёт поддерживаться",
+          "Non-web beans попадают в slice",
+          "Он становится DataJpaTest"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Custom scans can defeat slice isolation if exclusion filters are omitted.",
+          "reasoning": "Custom scans can defeat slice isolation if exclusion filters are omitted.",
+          "options": [
+            "Incorrect: Scan breadth does not start a server.",
+            "Incorrect: JSON support is separate.",
+            "Correct: Custom scans can defeat slice isolation if exclusion filters are omitted.",
+            "Incorrect: Slice type does not switch automatically."
+          ],
+          "transfer": "How would you preserve exclusions?"
+        },
+        "ru": {
+          "rule": "Custom scans могут нарушить slice isolation без exclusion filters.",
+          "reasoning": "Custom scans могут нарушить slice isolation без exclusion filters.",
+          "options": [
+            "Неверно: Ширина scan не запускает server.",
+            "Неверно: JSON support отдельно.",
+            "Верно: Custom scans могут нарушить slice isolation без exclusion filters.",
+            "Неверно: Slice type не переключается автоматически."
+          ],
+          "transfer": "Как сохранить exclusions?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-068",
+      "module": "S05",
+      "topic": "Additive test configuration",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which nested annotation adds test beans without replacing Boot primary configuration discovery?",
+        "ru": "Какая nested annotation добавляет test beans без замены Boot primary configuration discovery?"
+      },
+      "options": {
+        "en": [
+          "Ordinary @Configuration as primary test config",
+          "@RestController",
+          "@Entity",
+          "@TestConfiguration"
+        ],
+        "ru": [
+          "Обычная @Configuration как primary test config",
+          "@RestController",
+          "@Entity",
+          "@TestConfiguration"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Nested TestConfiguration supplements the primary configuration.",
+          "reasoning": "Nested TestConfiguration supplements the primary configuration.",
+          "options": [
+            "Incorrect: Ordinary nested configuration can replace primary discovery.",
+            "Incorrect: Controller is a web stereotype.",
+            "Incorrect: Entity maps persistence.",
+            "Correct: Nested TestConfiguration supplements the primary configuration."
+          ],
+          "transfer": "When is primary configuration replacement intentional?"
+        },
+        "ru": {
+          "rule": "Nested TestConfiguration дополняет primary configuration.",
+          "reasoning": "Nested TestConfiguration дополняет primary configuration.",
+          "options": [
+            "Неверно: Обычная nested configuration может заменить primary discovery.",
+            "Неверно: Controller — web stereotype.",
+            "Неверно: Entity отображает persistence.",
+            "Верно: Nested TestConfiguration дополняет primary configuration."
+          ],
+          "transfer": "Когда замена primary configuration намеренна?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-069",
+      "module": "S05",
+      "topic": "Parameterized pure unit test",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Five inputs exercise pure pricing logic with no infrastructure. Which boundary is sufficient?",
+        "ru": "Пять inputs проверяют чистый pricing без infrastructure. Какая boundary достаточна?"
+      },
+      "options": {
+        "en": [
+          "Plain parameterized JUnit test",
+          "Full context per input",
+          "Real database required",
+          "HTTP server required"
+        ],
+        "ru": [
+          "Plain parameterized JUnit test",
+          "Полный context для каждого input",
+          "Обязательная реальная БД",
+          "Обязательный HTTP server"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Use the smallest test that exercises the contract; test wiring separately.",
+          "reasoning": "Use the smallest test that exercises the contract; test wiring separately.",
+          "options": [
+            "Correct: Use the smallest test that exercises the contract; test wiring separately.",
+            "Incorrect: No container behavior is stated.",
+            "Incorrect: No persistence dependency exists.",
+            "Incorrect: No HTTP contract exists."
+          ],
+          "transfer": "Which proxy behavior would justify integration testing?"
+        },
+        "ru": {
+          "rule": "Используйте минимальный тест контракта; wiring проверяйте отдельно.",
+          "reasoning": "Используйте минимальный тест контракта; wiring проверяйте отдельно.",
+          "options": [
+            "Верно: Используйте минимальный тест контракта; wiring проверяйте отдельно.",
+            "Неверно: Container behavior не указан.",
+            "Неверно: Persistence dependency отсутствует.",
+            "Неверно: HTTP contract отсутствует."
+          ],
+          "transfer": "Какое proxy behavior оправдает integration testing?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-070",
+      "module": "S05",
+      "topic": "Application events recording",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which Spring 5.3 test feature records published OrderCreated events?",
+        "ru": "Какая Spring 5.3 test feature записывает опубликованные OrderCreated events?"
+      },
+      "options": {
+        "en": [
+          "@Rollback",
+          "@RecordApplicationEvents with ApplicationEvents",
+          "MockMvc view matcher",
+          "@EnableCaching"
+        ],
+        "ru": [
+          "@Rollback",
+          "@RecordApplicationEvents вместе с ApplicationEvents",
+          "MockMvc view matcher",
+          "@EnableCaching"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Recorded events allow assertions about actual event publication.",
+          "reasoning": "Recorded events allow assertions about actual event publication.",
+          "options": [
+            "Incorrect: Rollback does not record events.",
+            "Correct: Recorded events allow assertions about actual event publication.",
+            "Incorrect: View matchers inspect MVC output.",
+            "Incorrect: Caching is not event recording."
+          ],
+          "transfer": "Does publication prove async listener completion?"
+        },
+        "ru": {
+          "rule": "Записанные events позволяют проверять фактическую публикацию.",
+          "reasoning": "Записанные events позволяют проверять фактическую публикацию.",
+          "options": [
+            "Неверно: Rollback не записывает events.",
+            "Верно: Записанные events позволяют проверять фактическую публикацию.",
+            "Неверно: View matchers проверяют MVC output.",
+            "Неверно: Caching не запись events."
+          ],
+          "transfer": "Доказывает ли публикация завершение async listener?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-071",
+      "module": "S05",
+      "topic": "After commit listener test",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A rollback-by-default test expects an AFTER_COMMIT listener. Why might it not run?",
+        "ru": "Тест с rollback по умолчанию ожидает AFTER_COMMIT listener. Почему он может не выполниться?"
+      },
+      "options": {
+        "en": [
+          "AFTER_COMMIT means before rollback",
+          "Events require HTTP",
+          "No successful commit",
+          "Failed transactions always trigger it"
+        ],
+        "ru": [
+          "AFTER_COMMIT означает до rollback",
+          "Events требуют HTTP",
+          "Нет успешного commit",
+          "Failed transactions всегда запускают его"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "AFTER_COMMIT depends on successful commit; test the commit path explicitly with cleanup.",
+          "reasoning": "AFTER_COMMIT depends on successful commit; test the commit path explicitly with cleanup.",
+          "options": [
+            "Incorrect: Commit and rollback differ.",
+            "Incorrect: Events work without HTTP.",
+            "Correct: AFTER_COMMIT depends on successful commit; test the commit path explicitly with cleanup.",
+            "Incorrect: Failure does not satisfy successful commit."
+          ],
+          "transfer": "Use TestTransaction to trigger commit."
+        },
+        "ru": {
+          "rule": "AFTER_COMMIT зависит от успешного commit; явно проверьте commit path с cleanup.",
+          "reasoning": "AFTER_COMMIT зависит от успешного commit; явно проверьте commit path с cleanup.",
+          "options": [
+            "Неверно: Commit и rollback различаются.",
+            "Неверно: Events работают без HTTP.",
+            "Верно: AFTER_COMMIT зависит от успешного commit; явно проверьте commit path с cleanup.",
+            "Неверно: Failure не соответствует успешному commit."
+          ],
+          "transfer": "Используйте TestTransaction для commit."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-072",
+      "module": "S05",
+      "topic": "Scheduled job test control",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Full-context tests run scheduled jobs that mutate fixtures. How can testing be made deterministic?",
+        "ru": "Full-context tests запускают scheduled jobs, изменяющие fixtures. Как обеспечить deterministic testing?"
+      },
+      "options": {
+        "en": [
+          "Assume rollback stops threads",
+          "Ignore concurrent writes",
+          "Add arbitrary sleeps",
+          "Make scheduling configuration independently selectable"
+        ],
+        "ru": [
+          "Считать, что rollback останавливает threads",
+          "Игнорировать concurrent writes",
+          "Добавить произвольные sleep",
+          "Сделать scheduling configuration независимо выбираемой"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Control background jobs explicitly because they may execute outside the test transaction.",
+          "reasoning": "Control background jobs explicitly because they may execute outside the test transaction.",
+          "options": [
+            "Incorrect: Test transactions are thread-bound.",
+            "Incorrect: Concurrent writes change fixtures.",
+            "Incorrect: Sleep is not isolation.",
+            "Correct: Control background jobs explicitly because they may execute outside the test transaction."
+          ],
+          "transfer": "Design a separate scheduler test."
+        },
+        "ru": {
+          "rule": "Явно управляйте background jobs, поскольку они могут выполняться вне test transaction.",
+          "reasoning": "Явно управляйте background jobs, поскольку они могут выполняться вне test transaction.",
+          "options": [
+            "Неверно: Test transactions связаны с потоком.",
+            "Неверно: Concurrent writes меняют fixtures.",
+            "Неверно: Sleep не изоляция.",
+            "Верно: Явно управляйте background jobs, поскольку они могут выполняться вне test transaction."
+          ],
+          "transfer": "Спроектируйте отдельный scheduler test."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-073",
+      "module": "S05",
+      "topic": "Parallel singleton mutation",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Parallel tests share a cached singleton and mutate it. Why do assertions become intermittent?",
+        "ru": "Parallel tests разделяют cached singleton и изменяют его. Почему assertions нестабильны?"
+      },
+      "options": {
+        "en": [
+          "Shared mutable state without isolation",
+          "Cache creates new singleton per method",
+          "JUnit forbids parallelism",
+          "SQL syntax necessarily wrong"
+        ],
+        "ru": [
+          "Общее mutable state без изоляции",
+          "Cache создаёт новый singleton на метод",
+          "JUnit запрещает parallelism",
+          "SQL syntax обязательно неверен"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Cached contexts can share singleton instances; isolate or coordinate mutations.",
+          "reasoning": "Cached contexts can share singleton instances; isolate or coordinate mutations.",
+          "options": [
+            "Correct: Cached contexts can share singleton instances; isolate or coordinate mutations.",
+            "Incorrect: Caching reuses beans.",
+            "Incorrect: Parallelism can be enabled.",
+            "Incorrect: No SQL evidence exists."
+          ],
+          "transfer": "Replace mutable fixtures with immutable values."
+        },
+        "ru": {
+          "rule": "Cached contexts могут разделять singleton instances; изолируйте или координируйте изменения.",
+          "reasoning": "Cached contexts могут разделять singleton instances; изолируйте или координируйте изменения.",
+          "options": [
+            "Верно: Cached contexts могут разделять singleton instances; изолируйте или координируйте изменения.",
+            "Неверно: Caching переиспользует beans.",
+            "Неверно: Parallelism может быть включён.",
+            "Неверно: Доказательств SQL нет."
+          ],
+          "transfer": "Замените mutable fixtures immutable values."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-074",
+      "module": "S05",
+      "topic": "Context cache LRU",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Distinct test contexts exceed cache capacity. What happens to least-recently-used entries?",
+        "ru": "Distinct test contexts превышают cache capacity. Что происходит с least-recently-used entries?"
+      },
+      "options": {
+        "en": [
+          "Retained indefinitely",
+          "Evicted and closed",
+          "Moved to another JVM",
+          "All test results deleted"
+        ],
+        "ru": [
+          "Сохраняются бесконечно",
+          "Удаляются и закрываются",
+          "Переносятся в другую JVM",
+          "Все test results удаляются"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The bounded cache evicts least-recently-used contexts and closes them.",
+          "reasoning": "The bounded cache evicts least-recently-used contexts and closes them.",
+          "options": [
+            "Incorrect: Capacity is bounded.",
+            "Correct: The bounded cache evicts least-recently-used contexts and closes them.",
+            "Incorrect: Cache is process-local.",
+            "Incorrect: Test results are independent."
+          ],
+          "transfer": "How can shared configuration reduce churn?"
+        },
+        "ru": {
+          "rule": "Ограниченный кеш удаляет least-recently-used contexts и закрывает их.",
+          "reasoning": "Ограниченный кеш удаляет least-recently-used contexts и закрывает их.",
+          "options": [
+            "Неверно: Capacity ограничена.",
+            "Верно: Ограниченный кеш удаляет least-recently-used contexts и закрывает их.",
+            "Неверно: Cache локален для процесса.",
+            "Неверно: Test results независимы."
+          ],
+          "transfer": "Как shared configuration уменьшает churn?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-075",
+      "module": "S05",
+      "topic": "Mock customizer cache key",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two Boot tests have equal config classes but different MockBean sets. Must their context be shared?",
+        "ru": "Два Boot tests имеют одинаковые config classes, но разные MockBean sets. Обязаны ли они разделять context?"
+      },
+      "options": {
+        "en": [
+          "Yes, only class names matter",
+          "Yes, mocks do not affect configuration",
+          "No, customizers contribute to cache key",
+          "No, Boot never caches contexts"
+        ],
+        "ru": [
+          "Да, важны только class names",
+          "Да, mocks не влияют на configuration",
+          "Нет, customizers входят в cache key",
+          "Нет, Boot никогда не кеширует contexts"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot mock configuration contributes context customizers to the effective cache key.",
+          "reasoning": "Boot mock configuration contributes context customizers to the effective cache key.",
+          "options": [
+            "Incorrect: The key is broader.",
+            "Incorrect: Mocks alter the context setup.",
+            "Correct: Boot mock configuration contributes context customizers to the effective cache key.",
+            "Incorrect: Identical configurations can be reused."
+          ],
+          "transfer": "Share a consistent mock setup."
+        },
+        "ru": {
+          "rule": "Boot mock configuration добавляет context customizers в effective cache key.",
+          "reasoning": "Boot mock configuration добавляет context customizers в effective cache key.",
+          "options": [
+            "Неверно: Key шире.",
+            "Неверно: Mocks меняют context setup.",
+            "Верно: Boot mock configuration добавляет context customizers в effective cache key.",
+            "Неверно: Идентичные configurations могут переиспользоваться."
+          ],
+          "transfer": "Используйте общий согласованный mock setup."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-076",
+      "module": "S05",
+      "topic": "Web context declaration",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A plain Spring integration test needs a mock WebApplicationContext. Which annotation?",
+        "ru": "Plain Spring integration test требует mock WebApplicationContext. Какая аннотация?"
+      },
+      "options": {
+        "en": [
+          "@EnableScheduling",
+          "@EnableTransactionManagement",
+          "@DataJpaTest",
+          "@WebAppConfiguration"
+        ],
+        "ru": [
+          "@EnableScheduling",
+          "@EnableTransactionManagement",
+          "@DataJpaTest",
+          "@WebAppConfiguration"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "WebAppConfiguration selects web test context infrastructure.",
+          "reasoning": "WebAppConfiguration selects web test context infrastructure.",
+          "options": [
+            "Incorrect: Scheduling is unrelated.",
+            "Incorrect: Transactions do not select web context.",
+            "Incorrect: DataJpaTest targets persistence.",
+            "Correct: WebAppConfiguration selects web test context infrastructure."
+          ],
+          "transfer": "Use webAppContextSetup for MockMvc."
+        },
+        "ru": {
+          "rule": "WebAppConfiguration выбирает web test context infrastructure.",
+          "reasoning": "WebAppConfiguration выбирает web test context infrastructure.",
+          "options": [
+            "Неверно: Scheduling не связано.",
+            "Неверно: Transactions не выбирают web context.",
+            "Неверно: DataJpaTest предназначен для persistence.",
+            "Верно: WebAppConfiguration выбирает web test context infrastructure."
+          ],
+          "transfer": "Используйте webAppContextSetup для MockMvc."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-077",
+      "module": "S05",
+      "topic": "Explicit mock session reuse",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A MockMvc login flow must carry the same mock session to a later request. How?",
+        "ru": "MockMvc login flow должен передать ту же mock session следующему request. Как?"
+      },
+      "options": {
+        "en": [
+          "Pass the relevant MockHttpSession explicitly",
+          "Assume all requests share it",
+          "Copy status only",
+          "Restart context"
+        ],
+        "ru": [
+          "Явно передать соответствующую MockHttpSession",
+          "Считать, что все requests разделяют её",
+          "Копировать только status",
+          "Перезапустить context"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Explicit session reuse models the client's continuing session.",
+          "reasoning": "Explicit session reuse models the client's continuing session.",
+          "options": [
+            "Correct: Explicit session reuse models the client's continuing session.",
+            "Incorrect: Independent requests need not share it.",
+            "Incorrect: Status is not session identity.",
+            "Incorrect: Restart loses relevant state."
+          ],
+          "transfer": "Contrast a stateless API."
+        },
+        "ru": {
+          "rule": "Явное переиспользование session моделирует продолжающуюся сессию клиента.",
+          "reasoning": "Явное переиспользование session моделирует продолжающуюся сессию клиента.",
+          "options": [
+            "Верно: Явное переиспользование session моделирует продолжающуюся сессию клиента.",
+            "Неверно: Независимые requests не обязаны разделять её.",
+            "Неверно: Status не session identity.",
+            "Неверно: Restart теряет соответствующее state."
+          ],
+          "transfer": "Сравните stateless API."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-078",
+      "module": "S05",
+      "topic": "Standalone exception advice",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A standalone MockMvc setup needs a particular ControllerAdvice. Which builder operation?",
+        "ru": "Standalone MockMvc setup требует конкретный ControllerAdvice. Какая builder operation?"
+      },
+      "options": {
+        "en": [
+          "server.port=0",
+          "setControllerAdvice",
+          "EntityManager.clear",
+          "@Commit"
+        ],
+        "ru": [
+          "server.port=0",
+          "setControllerAdvice",
+          "EntityManager.clear",
+          "@Commit"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Standalone setup requires explicitly supplied advice rather than full-context discovery.",
+          "reasoning": "Standalone setup requires explicitly supplied advice rather than full-context discovery.",
+          "options": [
+            "Incorrect: Port configuration is unrelated.",
+            "Correct: Standalone setup requires explicitly supplied advice rather than full-context discovery.",
+            "Incorrect: Persistence clearing is unrelated.",
+            "Incorrect: Commit controls transactions."
+          ],
+          "transfer": "Compare context-based advice discovery."
+        },
+        "ru": {
+          "rule": "Standalone setup требует явно переданного advice вместо full-context discovery.",
+          "reasoning": "Standalone setup требует явно переданного advice вместо full-context discovery.",
+          "options": [
+            "Неверно: Port configuration не связана.",
+            "Верно: Standalone setup требует явно переданного advice вместо full-context discovery.",
+            "Неверно: Persistence clearing не связано.",
+            "Неверно: Commit управляет transactions."
+          ],
+          "transfer": "Сравните context-based advice discovery."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-079",
+      "module": "S05",
+      "topic": "Direct invocation validation gap",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A unit test invokes a controller directly with an invalid @Valid @RequestBody DTO. What is missing?",
+        "ru": "Unit test напрямую вызывает controller с неверным @Valid @RequestBody DTO. Чего не хватает?"
+      },
+      "options": {
+        "en": [
+          "All Java execution",
+          "Mandatory DB commit",
+          "MVC argument resolution and request validation",
+          "TLS termination"
+        ],
+        "ru": [
+          "Всё Java execution",
+          "Обязательный DB commit",
+          "MVC argument resolution и request validation",
+          "TLS termination"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Direct calls bypass MVC binding and validation pipeline.",
+          "reasoning": "Direct calls bypass MVC binding and validation pipeline.",
+          "options": [
+            "Incorrect: Java method executes normally.",
+            "Incorrect: Validation does not require commit.",
+            "Correct: Direct calls bypass MVC binding and validation pipeline.",
+            "Incorrect: TLS is not validation."
+          ],
+          "transfer": "Test a 400 using MockMvc."
+        },
+        "ru": {
+          "rule": "Прямые вызовы обходят MVC binding и validation pipeline.",
+          "reasoning": "Прямые вызовы обходят MVC binding и validation pipeline.",
+          "options": [
+            "Неверно: Java method выполняется обычно.",
+            "Неверно: Validation не требует commit.",
+            "Верно: Прямые вызовы обходят MVC binding и validation pipeline.",
+            "Неверно: TLS не validation."
+          ],
+          "transfer": "Проверьте 400 через MockMvc."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S05-080",
+      "module": "S05",
+      "topic": "Async committed test write",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A test-managed transaction rolls back after an async task starts and commits its own transaction. Which conclusion is valid?",
+        "ru": "Test-managed transaction откатывается после того, как async task запустила и зафиксировала свою transaction. Какой вывод верен?"
+      },
+      "options": {
+        "en": [
+          "Rollback undoes all threads' writes",
+          "Async automatically joins caller JDBC transaction",
+          "Async can never start transactions",
+          "Independent async commit can survive"
+        ],
+        "ru": [
+          "Rollback отменяет записи всех потоков",
+          "Async автоматически присоединяется к JDBC transaction caller",
+          "Async никогда не запускает transactions",
+          "Independent async commit может сохраниться"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Test transactions are thread-bound; independent committed work requires explicit cleanup.",
+          "reasoning": "Test transactions are thread-bound; independent committed work requires explicit cleanup.",
+          "options": [
+            "Incorrect: Independent commits survive outer rollback.",
+            "Incorrect: Thread-bound state is not automatically propagated.",
+            "Incorrect: Correctly proxied async code can start transactions.",
+            "Correct: Test transactions are thread-bound; independent committed work requires explicit cleanup."
+          ],
+          "transfer": "Compare synchronous REQUIRED on the test thread."
+        },
+        "ru": {
+          "rule": "Test transactions связаны с потоком; independent committed work требует явного cleanup.",
+          "reasoning": "Test transactions связаны с потоком; independent committed work требует явного cleanup.",
+          "options": [
+            "Неверно: Independent commits переживают внешний rollback.",
+            "Неверно: Thread-bound state автоматически не передаётся.",
+            "Неверно: Корректно proxied async code может запускать transactions.",
+            "Верно: Test transactions связаны с потоком; independent committed work требует явного cleanup."
+          ],
+          "transfer": "Сравните synchronous REQUIRED в test thread."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/testing.html",
+      "baseline": "Spring Framework 5.3 / Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
     }
   ]
 }
