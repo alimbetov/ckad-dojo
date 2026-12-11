@@ -57,20 +57,8 @@ def reconstruct(q, case):
     identity=q["id"]
     prompt=q["prompt"]
     if q["module"]=="J11":
-        pairs=NAMED.findall(prompt)
-        files={name:source.strip() for name,source in pairs}
-        require(files and len(files)==len(pairs),identity+": named source files")
-        commands=[line for chunk in SHELL.findall(prompt) for line in chunk.strip().splitlines()]
-        require(commands,identity+": source commands")
-        for change in case["edits"]:
-            name=change["file"]
-            files[name]=edit_once(files[name],change["old"],change["replacement"],identity)
-        for change in case["command_edits"]:
-            i=change["index"]
-            require(type(i) is int and 0<=i<len(commands),identity+": command index")
-            commands[i]=edit_once(commands[i],change["old"],change["replacement"],identity)
-        if case.get("append_command"):
-            commands.append(case["append_command"])
+        from jpms_transfer import reconstruct_project
+        files,commands=reconstruct_project(q,case)
         sources=[v for _,v in sorted(files.items())]
         # One complete fixture for exact comparison, components for near-match only.
         return ["\n".join(sources)], sources if len(sources)>1 else [], "\n".join(commands)

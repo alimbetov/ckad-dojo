@@ -1,0 +1,3 @@
+# AUDIT-R7.8A — pure JPMS adapter
+
+IMPLEMENTED / CI PENDING. Shared reconstruction of named Java files, ordered command edits and appended commands. No execution in the web process. EN/RU prompt builder preserves every code/command block. Outcome adapter covers stdout, compilation failure, module-resolution failure, main exception, jar manifest failure, dependency list, linked modules and two explicitly mapped tool-output cases. All 70 existing fixtures are structurally preflighted; new regression tests require all 70. Interactive MCQ admission is a separate R7.8B increment. No new J11 questions are counted as interactive yet. Reserve comparison retains the previous canonical sorted combined-source representation.
