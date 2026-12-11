@@ -1,0 +1,19 @@
+import unittest
+from collections import Counter
+from catalog import spring_seed
+
+class SpringBankExpansionTests(unittest.TestCase):
+    def test_exact_inventory_and_explanation_contract(self):
+        seed=spring_seed()
+        self.assertEqual(Counter(q["module"] for q in seed),{"S01":39,"S02":62,"S03":9,"S04":60,"S05":26,"S06":35})
+        self.assertEqual(len({q["id"] for q in seed}),len(seed))
+        self.assertEqual(len({q["prompt"]["en"] for q in seed}),len(seed))
+        for q in seed:
+            with self.subTest(q=q["id"]):
+                self.assertEqual(q["status"],"DRAFT")
+                self.assertIn(q["difficulty"],("L1","L2","L3","L4","L5"))
+                self.assertEqual(len(q["correct"]),1)
+                self.assertTrue(q["reference"].startswith("https://"))
+                for lang in ("en","ru"):
+                    self.assertEqual(len(set(q["options"][lang])),len(q["options"][lang]))
+                    self.assertEqual(len(q["explanation"][lang]["options"]),len(q["options"][lang]))
