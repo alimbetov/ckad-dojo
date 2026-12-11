@@ -24798,6 +24798,2096 @@
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
       "baseline": "Spring Framework 5.3 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-063",
+      "module": "S02",
+      "topic": "JdbcTemplate lifecycle",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A DAO uses JdbcTemplate.query with a RowMapper. Who manages opening and releasing JDBC resources?",
+        "ru": "DAO использует JdbcTemplate.query с RowMapper. Кто управляет открытием и освобождением JDBC resources?"
+      },
+      "options": {
+        "en": [
+          "RowMapper",
+          "EntityManager",
+          "JdbcTemplate",
+          "ControllerAdvice"
+        ],
+        "ru": [
+          "RowMapper",
+          "EntityManager",
+          "JdbcTemplate",
+          "ControllerAdvice"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The template manages JDBC resources and exception translation; the mapper converts individual rows.",
+          "reasoning": "The template manages JDBC resources and exception translation; the mapper converts individual rows.",
+          "options": [
+            "Incorrect: RowMapper maps the current row only.",
+            "Incorrect: JPA EntityManager is not required for JDBC.",
+            "Correct: The template manages JDBC resources and exception translation; the mapper converts individual rows.",
+            "Incorrect: MVC advice is unrelated."
+          ],
+          "transfer": "Identify who closes a transaction-bound connection after commit."
+        },
+        "ru": {
+          "rule": "Template управляет JDBC resources и exception translation; mapper преобразует отдельные строки.",
+          "reasoning": "Template управляет JDBC resources и exception translation; mapper преобразует отдельные строки.",
+          "options": [
+            "Неверно: RowMapper отображает только текущую строку.",
+            "Неверно: JPA EntityManager не нужен для JDBC.",
+            "Верно: Template управляет JDBC resources и exception translation; mapper преобразует отдельные строки.",
+            "Неверно: MVC advice не связано."
+          ],
+          "transfer": "Определите кто закрывает transaction-bound connection после commit."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-064",
+      "module": "S02",
+      "topic": "RowMapper cursor contract",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A RowMapper receives a ResultSet positioned on the current row. Should mapRow call next()?",
+        "ru": "RowMapper получает ResultSet на текущей строке. Должен ли mapRow вызывать next()?"
+      },
+      "options": {
+        "en": [
+          "Yes, before reading every column",
+          "Yes, until the result is exhausted",
+          "Only on the final row",
+          "No, iteration is controlled by the template"
+        ],
+        "ru": [
+          "Да, перед чтением каждого столбца",
+          "Да, до исчерпания результата",
+          "Только на последней строке",
+          "Нет, итерацией управляет template"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RowMapper maps one current row; advancing the cursor can skip rows.",
+          "reasoning": "RowMapper maps one current row; advancing the cursor can skip rows.",
+          "options": [
+            "Incorrect: next advances to another row.",
+            "Incorrect: Whole-result traversal is not RowMapper's contract.",
+            "Incorrect: The contract is uniform for all rows.",
+            "Correct: RowMapper maps one current row; advancing the cursor can skip rows."
+          ],
+          "transfer": "Compare ResultSetExtractor for grouping joined rows."
+        },
+        "ru": {
+          "rule": "RowMapper отображает одну текущую строку; перемещение cursor может пропустить строки.",
+          "reasoning": "RowMapper отображает одну текущую строку; перемещение cursor может пропустить строки.",
+          "options": [
+            "Неверно: next перемещается на другую строку.",
+            "Неверно: Обход всего результата не контракт RowMapper.",
+            "Неверно: Контракт одинаков для всех строк.",
+            "Верно: RowMapper отображает одну текущую строку; перемещение cursor может пропустить строки."
+          ],
+          "transfer": "Сравните ResultSetExtractor для группировки joined rows."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-065",
+      "module": "S02",
+      "topic": "ResultSetExtractor aggregation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "One order spans several joined rows. Which JDBC callback can traverse the entire result and assemble one aggregate?",
+        "ru": "Один order занимает несколько joined rows. Какой JDBC callback может обойти весь result и собрать aggregate?"
+      },
+      "options": {
+        "en": [
+          "ResultSetExtractor",
+          "RowMapper alone for a single current row",
+          "PreparedStatementSetter",
+          "SQLExceptionTranslator"
+        ],
+        "ru": [
+          "ResultSetExtractor",
+          "Только RowMapper одной текущей строки",
+          "PreparedStatementSetter",
+          "SQLExceptionTranslator"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ResultSetExtractor works over the whole ResultSet and returns an aggregate result.",
+          "reasoning": "ResultSetExtractor works over the whole ResultSet and returns an aggregate result.",
+          "options": [
+            "Correct: ResultSetExtractor works over the whole ResultSet and returns an aggregate result.",
+            "Incorrect: RowMapper has a per-row contract.",
+            "Incorrect: Setter binds statement inputs.",
+            "Incorrect: Translator converts exceptions."
+          ],
+          "transfer": "Group several line items by order ID."
+        },
+        "ru": {
+          "rule": "ResultSetExtractor работает со всем ResultSet и возвращает aggregate result.",
+          "reasoning": "ResultSetExtractor работает со всем ResultSet и возвращает aggregate result.",
+          "options": [
+            "Верно: ResultSetExtractor работает со всем ResultSet и возвращает aggregate result.",
+            "Неверно: RowMapper имеет per-row contract.",
+            "Неверно: Setter связывает statement inputs.",
+            "Неверно: Translator преобразует exceptions."
+          ],
+          "transfer": "Сгруппируйте несколько line items по order ID."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-066",
+      "module": "S02",
+      "topic": "RowCallbackHandler cursor",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A large query is processed row by row without collecting a returned list. Which callback is intended for side-effect processing of the current row?",
+        "ru": "Большой query обрабатывается построчно без сбора возвращаемого списка. Какой callback предназначен для обработки текущей строки с side effects?"
+      },
+      "options": {
+        "en": [
+          "KeyHolder",
+          "RowCallbackHandler",
+          "TransactionStatus",
+          "BeanPostProcessor"
+        ],
+        "ru": [
+          "KeyHolder",
+          "RowCallbackHandler",
+          "TransactionStatus",
+          "BeanPostProcessor"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "RowCallbackHandler processes each current row, while the template controls iteration.",
+          "reasoning": "RowCallbackHandler processes each current row, while the template controls iteration.",
+          "options": [
+            "Incorrect: KeyHolder holds generated keys.",
+            "Correct: RowCallbackHandler processes each current row, while the template controls iteration.",
+            "Incorrect: TransactionStatus describes transaction state.",
+            "Incorrect: BeanPostProcessor concerns bean lifecycle."
+          ],
+          "transfer": "Compare streaming to collecting a List in memory."
+        },
+        "ru": {
+          "rule": "RowCallbackHandler обрабатывает текущую строку, а template управляет итерацией.",
+          "reasoning": "RowCallbackHandler обрабатывает текущую строку, а template управляет итерацией.",
+          "options": [
+            "Неверно: KeyHolder хранит generated keys.",
+            "Верно: RowCallbackHandler обрабатывает текущую строку, а template управляет итерацией.",
+            "Неверно: TransactionStatus описывает transaction state.",
+            "Неверно: BeanPostProcessor относится к bean lifecycle."
+          ],
+          "transfer": "Сравните streaming со сбором List в памяти."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-067",
+      "module": "S02",
+      "topic": "QueryForObject zero rows",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "JdbcTemplate.queryForObject expects a single row but the query returns none. What normally happens?",
+        "ru": "JdbcTemplate.queryForObject ожидает одну строку, но query не возвращает ни одной. Что обычно происходит?"
+      },
+      "options": {
+        "en": [
+          "A new empty entity always",
+          "Zero regardless of target type",
+          "EmptyResultDataAccessException",
+          "SQLException exposed unchanged"
+        ],
+        "ru": [
+          "Всегда новая пустая entity",
+          "Zero независимо от target type",
+          "EmptyResultDataAccessException",
+          "SQLException без изменений"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A zero-row result violates the single-row contract; Spring translates the failure into its data access exception hierarchy.",
+          "reasoning": "A zero-row result violates the single-row contract; Spring translates the failure into its data access exception hierarchy.",
+          "options": [
+            "Incorrect: No row exists to map.",
+            "Incorrect: Zero is a value, not a missing row.",
+            "Correct: A zero-row result violates the single-row contract; Spring translates the failure into its data access exception hierarchy.",
+            "Incorrect: Template APIs use Spring exceptions."
+          ],
+          "transfer": "Distinguish a single row whose SQL value is NULL."
+        },
+        "ru": {
+          "rule": "Ноль строк нарушает single-row contract; Spring выражает ошибку через data access exception hierarchy.",
+          "reasoning": "Ноль строк нарушает single-row contract; Spring выражает ошибку через data access exception hierarchy.",
+          "options": [
+            "Неверно: Нет строки для mapping.",
+            "Неверно: Zero — значение, не отсутствующая строка.",
+            "Верно: Ноль строк нарушает single-row contract; Spring выражает ошибку через data access exception hierarchy.",
+            "Неверно: Template APIs используют Spring exceptions."
+          ],
+          "transfer": "Отличите одну строку со значением SQL NULL."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-068",
+      "module": "S02",
+      "topic": "QueryForObject multiple rows",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A queryForObject call using RowMapper returns two rows. Which failure is expected?",
+        "ru": "Вызов queryForObject с RowMapper возвращает две строки. Какая ошибка ожидается?"
+      },
+      "options": {
+        "en": [
+          "The first row is always silently selected",
+          "Both rows become one object automatically",
+          "The table is locked forever",
+          "IncorrectResultSizeDataAccessException"
+        ],
+        "ru": [
+          "Всегда молча выбирается первая строка",
+          "Обе строки автоматически становятся одним объектом",
+          "Таблица блокируется навсегда",
+          "IncorrectResultSizeDataAccessException"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The API requires exactly one row, so multiple rows are a result-size violation.",
+          "reasoning": "The API requires exactly one row, so multiple rows are a result-size violation.",
+          "options": [
+            "Incorrect: Selection of the first row is not the contract.",
+            "Incorrect: Automatic aggregation is not implied.",
+            "Incorrect: Result size does not imply permanent locking.",
+            "Correct: The API requires exactly one row, so multiple rows are a result-size violation."
+          ],
+          "transfer": "Use query for multiple results."
+        },
+        "ru": {
+          "rule": "API требует ровно одну строку, поэтому несколько строк нарушают размер результата.",
+          "reasoning": "API требует ровно одну строку, поэтому несколько строк нарушают размер результата.",
+          "options": [
+            "Неверно: Выбор первой строки не контракт.",
+            "Неверно: Automatic aggregation не подразумевается.",
+            "Неверно: Размер результата не подразумевает постоянную блокировку.",
+            "Верно: API требует ровно одну строку, поэтому несколько строк нарушают размер результата."
+          ],
+          "transfer": "Используйте query для нескольких результатов."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-069",
+      "module": "S02",
+      "topic": "JDBC update count",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "JdbcTemplate.update executes an UPDATE matching three rows. What is the usual return value?",
+        "ru": "JdbcTemplate.update выполняет UPDATE, совпавший с тремя строками. Каково обычное возвращаемое значение?"
+      },
+      "options": {
+        "en": [
+          "3",
+          "The number of columns",
+          "A ResultSet",
+          "The transaction ID"
+        ],
+        "ru": [
+          "3",
+          "Количество столбцов",
+          "ResultSet",
+          "Transaction ID"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "update returns the affected-row count supplied by JDBC.",
+          "reasoning": "update returns the affected-row count supplied by JDBC.",
+          "options": [
+            "Correct: update returns the affected-row count supplied by JDBC.",
+            "Incorrect: Column count is unrelated.",
+            "Incorrect: UPDATE normally returns a count, not query rows.",
+            "Incorrect: It is not a transaction identifier."
+          ],
+          "transfer": "Assert exactly one row for a conditional update."
+        },
+        "ru": {
+          "rule": "update возвращает affected-row count от JDBC.",
+          "reasoning": "update возвращает affected-row count от JDBC.",
+          "options": [
+            "Верно: update возвращает affected-row count от JDBC.",
+            "Неверно: Количество столбцов не связано.",
+            "Неверно: UPDATE обычно возвращает count, не query rows.",
+            "Неверно: Это не transaction identifier."
+          ],
+          "transfer": "Проверьте ровно одну строку для conditional update."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-070",
+      "module": "S02",
+      "topic": "Prepared parameter safety",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A JdbcTemplate query uses WHERE email=? with a separate user-supplied argument. Why prefer this to concatenating input into SQL?",
+        "ru": "JdbcTemplate query использует WHERE email=? с отдельным user-supplied argument. Почему это лучше конкатенации input в SQL?"
+      },
+      "options": {
+        "en": [
+          "Every query becomes authorized automatically",
+          "Values are bound separately from SQL syntax",
+          "It makes all SQL injection impossible even for concatenated identifiers",
+          "It encrypts the database"
+        ],
+        "ru": [
+          "Каждый query автоматически authorized",
+          "Values связываются отдельно от SQL syntax",
+          "Это исключает любой SQL injection даже при конкатенации identifiers",
+          "Это шифрует БД"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Parameterized values avoid treating user data as SQL syntax; dynamic identifiers still need a safe design.",
+          "reasoning": "Parameterized values avoid treating user data as SQL syntax; dynamic identifiers still need a safe design.",
+          "options": [
+            "Incorrect: Database permissions remain separate.",
+            "Correct: Parameterized values avoid treating user data as SQL syntax; dynamic identifiers still need a safe design.",
+            "Incorrect: Parameters do not safely substitute arbitrary SQL identifiers.",
+            "Incorrect: Binding is not encryption."
+          ],
+          "transfer": "Design an allowlist for a user-selected sort column."
+        },
+        "ru": {
+          "rule": "Parameterized values не трактуют user data как SQL syntax; dynamic identifiers требуют безопасного дизайна.",
+          "reasoning": "Parameterized values не трактуют user data как SQL syntax; dynamic identifiers требуют безопасного дизайна.",
+          "options": [
+            "Неверно: Database permissions отдельно.",
+            "Верно: Parameterized values не трактуют user data как SQL syntax; dynamic identifiers требуют безопасного дизайна.",
+            "Неверно: Parameters не заменяют безопасно произвольные SQL identifiers.",
+            "Неверно: Binding не encryption."
+          ],
+          "transfer": "Спроектируйте allowlist для выбранного пользователем столбца сортировки."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-071",
+      "module": "S02",
+      "topic": "Named JDBC parameters",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which template accepts SQL with :customerId and a parameter map?",
+        "ru": "Какой template принимает SQL с :customerId и parameter map?"
+      },
+      "options": {
+        "en": [
+          "Plain RowMapper",
+          "TransactionTemplate",
+          "NamedParameterJdbcTemplate",
+          "EntityGraph"
+        ],
+        "ru": [
+          "Plain RowMapper",
+          "TransactionTemplate",
+          "NamedParameterJdbcTemplate",
+          "EntityGraph"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "NamedParameterJdbcTemplate translates named parameters into JDBC binding operations.",
+          "reasoning": "NamedParameterJdbcTemplate translates named parameters into JDBC binding operations.",
+          "options": [
+            "Incorrect: Mapper converts results.",
+            "Incorrect: TransactionTemplate controls boundaries.",
+            "Correct: NamedParameterJdbcTemplate translates named parameters into JDBC binding operations.",
+            "Incorrect: EntityGraph controls JPA fetch plans."
+          ],
+          "transfer": "Bind a collection for an IN clause."
+        },
+        "ru": {
+          "rule": "NamedParameterJdbcTemplate преобразует named parameters в JDBC binding operations.",
+          "reasoning": "NamedParameterJdbcTemplate преобразует named parameters в JDBC binding operations.",
+          "options": [
+            "Неверно: Mapper преобразует результаты.",
+            "Неверно: TransactionTemplate управляет boundaries.",
+            "Верно: NamedParameterJdbcTemplate преобразует named parameters в JDBC binding operations.",
+            "Неверно: EntityGraph управляет JPA fetch plans."
+          ],
+          "transfer": "Свяжите collection для IN clause."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-072",
+      "module": "S02",
+      "topic": "Generated JDBC keys",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A JDBC insert generates an identity key. Which Spring JDBC object can capture it when generated-key retrieval is requested?",
+        "ru": "JDBC insert генерирует identity key. Какой Spring JDBC object может получить его при запросе generated keys?"
+      },
+      "options": {
+        "en": [
+          "RowCallbackHandler for an unrelated SELECT",
+          "DataAccessException",
+          "TransactionDefinition",
+          "GeneratedKeyHolder"
+        ],
+        "ru": [
+          "RowCallbackHandler несвязанного SELECT",
+          "DataAccessException",
+          "TransactionDefinition",
+          "GeneratedKeyHolder"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A KeyHolder captures keys returned by a prepared statement configured for generated-key retrieval.",
+          "reasoning": "A KeyHolder captures keys returned by a prepared statement configured for generated-key retrieval.",
+          "options": [
+            "Incorrect: An unrelated query does not reliably identify the inserted row.",
+            "Incorrect: An exception is not a key holder.",
+            "Incorrect: Transaction definitions express transaction attributes.",
+            "Correct: A KeyHolder captures keys returned by a prepared statement configured for generated-key retrieval."
+          ],
+          "transfer": "Check driver support for returned keys."
+        },
+        "ru": {
+          "rule": "KeyHolder сохраняет keys от prepared statement с настройкой generated-key retrieval.",
+          "reasoning": "KeyHolder сохраняет keys от prepared statement с настройкой generated-key retrieval.",
+          "options": [
+            "Неверно: Несвязанный query ненадёжно идентифицирует вставленную строку.",
+            "Неверно: Exception не key holder.",
+            "Неверно: Transaction definitions выражают transaction attributes.",
+            "Верно: KeyHolder сохраняет keys от prepared statement с настройкой generated-key retrieval."
+          ],
+          "transfer": "Проверьте поддержку returned keys драйвером."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-073",
+      "module": "S02",
+      "topic": "Batch statement counts",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "JdbcTemplate.batchUpdate sends multiple updates. Can every returned count be assumed to be a positive row count?",
+        "ru": "JdbcTemplate.batchUpdate отправляет несколько updates. Можно ли считать каждый returned count положительным числом строк?"
+      },
+      "options": {
+        "en": [
+          "No; JDBC can report SUCCESS_NO_INFO or failure indicators",
+          "Yes, each always equals one",
+          "Yes, every batch necessarily commits",
+          "No, JDBC never returns batch counts"
+        ],
+        "ru": [
+          "Нет; JDBC может сообщить SUCCESS_NO_INFO или failure indicators",
+          "Да, каждый всегда равен одному",
+          "Да, каждый batch обязательно фиксируется",
+          "Нет, JDBC никогда не возвращает batch counts"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Batch results follow JDBC driver contracts; SUCCESS_NO_INFO means successful execution with unknown count.",
+          "reasoning": "Batch results follow JDBC driver contracts; SUCCESS_NO_INFO means successful execution with unknown count.",
+          "options": [
+            "Correct: Batch results follow JDBC driver contracts; SUCCESS_NO_INFO means successful execution with unknown count.",
+            "Incorrect: Updates can match zero or multiple rows.",
+            "Incorrect: Batching is separate from transaction completion.",
+            "Incorrect: Counts or indicators are supported."
+          ],
+          "transfer": "Distinguish Statement.SUCCESS_NO_INFO from zero rows."
+        },
+        "ru": {
+          "rule": "Batch results следуют JDBC driver contracts; SUCCESS_NO_INFO означает успех с неизвестным count.",
+          "reasoning": "Batch results следуют JDBC driver contracts; SUCCESS_NO_INFO означает успех с неизвестным count.",
+          "options": [
+            "Верно: Batch results следуют JDBC driver contracts; SUCCESS_NO_INFO означает успех с неизвестным count.",
+            "Неверно: Updates могут совпасть с нулём или несколькими строками.",
+            "Неверно: Batching отдельно от transaction completion.",
+            "Неверно: Counts или indicators поддерживаются."
+          ],
+          "transfer": "Отличите Statement.SUCCESS_NO_INFO от нуля строк."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-074",
+      "module": "S02",
+      "topic": "JdbcTemplate shared instance",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A configured JdbcTemplate uses a shared DataSource. Can services normally reuse it concurrently without creating a new template per call?",
+        "ru": "Configured JdbcTemplate использует общий DataSource. Могут ли services переиспользовать его одновременно без нового template на каждый call?"
+      },
+      "options": {
+        "en": [
+          "No, one template per JDBC row is required",
+          "Yes, once configured it is thread-safe",
+          "Yes, it makes every mutable callback thread-safe",
+          "No, it requires an HTTP session"
+        ],
+        "ru": [
+          "Нет, нужен template на каждую JDBC row",
+          "Да, после configuration он thread-safe",
+          "Да, он делает каждый mutable callback thread-safe",
+          "Нет, требует HTTP session"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "JdbcTemplate is thread-safe once configured; callbacks and shared application state must independently be safe.",
+          "reasoning": "JdbcTemplate is thread-safe once configured; callbacks and shared application state must independently be safe.",
+          "options": [
+            "Incorrect: Per-row template construction is unnecessary.",
+            "Correct: JdbcTemplate is thread-safe once configured; callbacks and shared application state must independently be safe.",
+            "Incorrect: Callback safety is not guaranteed by the template.",
+            "Incorrect: JDBC is independent of HTTP sessions."
+          ],
+          "transfer": "Avoid sharing a mutable accumulator across calls."
+        },
+        "ru": {
+          "rule": "JdbcTemplate thread-safe после configuration; callbacks и shared state должны отдельно быть безопасны.",
+          "reasoning": "JdbcTemplate thread-safe после configuration; callbacks и shared state должны отдельно быть безопасны.",
+          "options": [
+            "Неверно: Создание template на каждую строку не нужно.",
+            "Верно: JdbcTemplate thread-safe после configuration; callbacks и shared state должны отдельно быть безопасны.",
+            "Неверно: Безопасность callback не гарантируется template.",
+            "Неверно: JDBC независимо от HTTP sessions."
+          ],
+          "transfer": "Не разделяйте mutable accumulator между calls."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-075",
+      "module": "S02",
+      "topic": "SQLException translation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A constraint violation occurs through JdbcTemplate. Which exception family is normally visible to service code?",
+        "ru": "Constraint violation возникает через JdbcTemplate. Какое семейство exceptions обычно видит service code?"
+      },
+      "options": {
+        "en": [
+          "Only raw checked SQLException",
+          "HttpClientErrorException",
+          "DataAccessException hierarchy",
+          "BeanCreationException in every case"
+        ],
+        "ru": [
+          "Только raw checked SQLException",
+          "HttpClientErrorException",
+          "DataAccessException hierarchy",
+          "BeanCreationException во всех случаях"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring JDBC translates SQLExceptions into unchecked data access exceptions while retaining diagnostic causes.",
+          "reasoning": "Spring JDBC translates SQLExceptions into unchecked data access exceptions while retaining diagnostic causes.",
+          "options": [
+            "Incorrect: The template provides translation.",
+            "Incorrect: HTTP client exceptions are unrelated.",
+            "Correct: Spring JDBC translates SQLExceptions into unchecked data access exceptions while retaining diagnostic causes.",
+            "Incorrect: Runtime SQL execution need not be bean creation."
+          ],
+          "transfer": "Inspect the cause and constraint details."
+        },
+        "ru": {
+          "rule": "Spring JDBC переводит SQLExceptions в unchecked data access exceptions с сохранением diagnostic causes.",
+          "reasoning": "Spring JDBC переводит SQLExceptions в unchecked data access exceptions с сохранением diagnostic causes.",
+          "options": [
+            "Неверно: Template предоставляет translation.",
+            "Неверно: HTTP client exceptions не связаны.",
+            "Верно: Spring JDBC переводит SQLExceptions в unchecked data access exceptions с сохранением diagnostic causes.",
+            "Неверно: Runtime SQL execution не обязательно bean creation."
+          ],
+          "transfer": "Проверьте cause и constraint details."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-076",
+      "module": "S02",
+      "topic": "Repository translation boundary",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A native persistence DAO is annotated @Repository and exception translation post-processing is configured. What can this enable?",
+        "ru": "Native persistence DAO аннотирован @Repository, exception translation post-processing настроен. Что это обеспечивает?"
+      },
+      "options": {
+        "en": [
+          "Automatic rollback of every checked exception in all code",
+          "Automatic database schema creation",
+          "Translation for every arbitrary Java exception",
+          "Translation of eligible persistence exceptions at the proxied boundary"
+        ],
+        "ru": [
+          "Автоматический rollback каждого checked exception во всём code",
+          "Автоматическое создание database schema",
+          "Translation каждого произвольного Java exception",
+          "Translation применимых persistence exceptions на proxied boundary"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PersistenceExceptionTranslationPostProcessor can advise eligible repository beans and use available translators.",
+          "reasoning": "PersistenceExceptionTranslationPostProcessor can advise eligible repository beans and use available translators.",
+          "options": [
+            "Incorrect: Rollback policy is a separate concern.",
+            "Incorrect: Schema creation is unrelated.",
+            "Incorrect: Only translatable persistence exceptions are handled.",
+            "Correct: PersistenceExceptionTranslationPostProcessor can advise eligible repository beans and use available translators."
+          ],
+          "transfer": "Compare with built-in JdbcTemplate translation."
+        },
+        "ru": {
+          "rule": "PersistenceExceptionTranslationPostProcessor может advise применимые repository beans и использовать доступные translators.",
+          "reasoning": "PersistenceExceptionTranslationPostProcessor может advise применимые repository beans и использовать доступные translators.",
+          "options": [
+            "Неверно: Rollback policy отдельно.",
+            "Неверно: Schema creation не связана.",
+            "Неверно: Обрабатываются только translatable persistence exceptions.",
+            "Верно: PersistenceExceptionTranslationPostProcessor может advise применимые repository beans и использовать доступные translators."
+          ],
+          "transfer": "Сравните встроенный JdbcTemplate translation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-077",
+      "module": "S02",
+      "topic": "DataSourceUtils connection",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Raw JDBC code must participate in a Spring-managed local JDBC transaction. Which acquisition utility obtains the thread-bound connection when available?",
+        "ru": "Raw JDBC code должен участвовать в Spring-managed local JDBC transaction. Какой utility получает thread-bound connection при наличии?"
+      },
+      "options": {
+        "en": [
+          "DataSourceUtils.getConnection(dataSource)",
+          "DriverManager.getConnection with unrelated credentials",
+          "New EntityManagerFactory per statement",
+          "Connection obtained from an unrelated pool"
+        ],
+        "ru": [
+          "DataSourceUtils.getConnection(dataSource)",
+          "DriverManager.getConnection с несвязанными credentials",
+          "Новый EntityManagerFactory на statement",
+          "Connection из несвязанного pool"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DataSourceUtils cooperates with Spring resource synchronization for the specified datasource.",
+          "reasoning": "DataSourceUtils cooperates with Spring resource synchronization for the specified datasource.",
+          "options": [
+            "Correct: DataSourceUtils cooperates with Spring resource synchronization for the specified datasource.",
+            "Incorrect: An independent connection need not join.",
+            "Incorrect: Factory construction is not JDBC resource lookup.",
+            "Incorrect: The resource must match the transaction binding."
+          ],
+          "transfer": "Release using DataSourceUtils.releaseConnection."
+        },
+        "ru": {
+          "rule": "DataSourceUtils взаимодействует с Spring resource synchronization для указанного datasource.",
+          "reasoning": "DataSourceUtils взаимодействует с Spring resource synchronization для указанного datasource.",
+          "options": [
+            "Верно: DataSourceUtils взаимодействует с Spring resource synchronization для указанного datasource.",
+            "Неверно: Independent connection не обязано участвовать.",
+            "Неверно: Factory construction не JDBC resource lookup.",
+            "Неверно: Resource должен соответствовать transaction binding."
+          ],
+          "transfer": "Освободите через DataSourceUtils.releaseConnection."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-078",
+      "module": "S02",
+      "topic": "Transaction-aware datasource proxy",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Legacy JDBC code calls DataSource.getConnection directly and cannot easily change. Which proxy can integrate such access with Spring-managed transactions?",
+        "ru": "Legacy JDBC code вызывает DataSource.getConnection напрямую и трудно изменяется. Какой proxy может интегрировать доступ со Spring-managed transactions?"
+      },
+      "options": {
+        "en": [
+          "Lazy bean scope only",
+          "TransactionAwareDataSourceProxy",
+          "A ViewResolver",
+          "A RowMapper"
+        ],
+        "ru": [
+          "Только lazy bean scope",
+          "TransactionAwareDataSourceProxy",
+          "ViewResolver",
+          "RowMapper"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The transaction-aware proxy adapts ordinary datasource access to Spring's connection synchronization.",
+          "reasoning": "The transaction-aware proxy adapts ordinary datasource access to Spring's connection synchronization.",
+          "options": [
+            "Incorrect: Lazy scope does not supply this resource behavior.",
+            "Correct: The transaction-aware proxy adapts ordinary datasource access to Spring's connection synchronization.",
+            "Incorrect: View resolution is unrelated.",
+            "Incorrect: Mapper handles results."
+          ],
+          "transfer": "Prefer JdbcTemplate for new DAO code."
+        },
+        "ru": {
+          "rule": "Transaction-aware proxy адаптирует обычный datasource access к Spring connection synchronization.",
+          "reasoning": "Transaction-aware proxy адаптирует обычный datasource access к Spring connection synchronization.",
+          "options": [
+            "Неверно: Lazy scope не обеспечивает это resource behavior.",
+            "Верно: Transaction-aware proxy адаптирует обычный datasource access к Spring connection synchronization.",
+            "Неверно: View resolution не связано.",
+            "Неверно: Mapper обрабатывает results."
+          ],
+          "transfer": "Предпочитайте JdbcTemplate для нового DAO code."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-079",
+      "module": "S02",
+      "topic": "Transaction synchronization callback",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A notification should be sent only after a successful local transaction commit. Which callback is semantically appropriate?",
+        "ru": "Notification должна отправляться только после успешного local transaction commit. Какой callback семантически подходит?"
+      },
+      "options": {
+        "en": [
+          "beforeCommit alone",
+          "beforeCompletion alone",
+          "TransactionSynchronization.afterCommit",
+          "afterCompletion without inspecting status"
+        ],
+        "ru": [
+          "Только beforeCommit",
+          "Только beforeCompletion",
+          "TransactionSynchronization.afterCommit",
+          "afterCompletion без проверки status"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "afterCommit runs after successful commit; it does not guarantee external message delivery, so durable delivery may require an outbox.",
+          "reasoning": "afterCommit runs after successful commit; it does not guarantee external message delivery, so durable delivery may require an outbox.",
+          "options": [
+            "Incorrect: Commit can still fail after beforeCommit.",
+            "Incorrect: Completion can follow rollback too.",
+            "Correct: afterCommit runs after successful commit; it does not guarantee external message delivery, so durable delivery may require an outbox.",
+            "Incorrect: Status must distinguish commit from rollback."
+          ],
+          "transfer": "Explain a crash after DB commit but before notification."
+        },
+        "ru": {
+          "rule": "afterCommit выполняется после успешного commit; это не гарантирует внешнюю доставку, для durable delivery может потребоваться outbox.",
+          "reasoning": "afterCommit выполняется после успешного commit; это не гарантирует внешнюю доставку, для durable delivery может потребоваться outbox.",
+          "options": [
+            "Неверно: Commit ещё может завершиться ошибкой после beforeCommit.",
+            "Неверно: Completion может следовать rollback.",
+            "Верно: afterCommit выполняется после успешного commit; это не гарантирует внешнюю доставку, для durable delivery может потребоваться outbox.",
+            "Неверно: Status должен различать commit и rollback."
+          ],
+          "transfer": "Объясните crash после DB commit до notification."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-080",
+      "module": "S02",
+      "topic": "Transaction rollback-only callback",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Within TransactionTemplate.execute a callback catches a business failure and must not commit. What can it call?",
+        "ru": "В TransactionTemplate.execute callback ловит business failure и не должен фиксировать transaction. Что вызвать?"
+      },
+      "options": {
+        "en": [
+          "status.isNewTransaction() only",
+          "Connection.setReadOnly(false) only",
+          "EntityManager.clear() only",
+          "status.setRollbackOnly()"
+        ],
+        "ru": [
+          "Только status.isNewTransaction()",
+          "Только Connection.setReadOnly(false)",
+          "Только EntityManager.clear()",
+          "status.setRollbackOnly()"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Marking the transaction rollback-only prevents normal commit at that boundary.",
+          "reasoning": "Marking the transaction rollback-only prevents normal commit at that boundary.",
+          "options": [
+            "Incorrect: Inspecting status does not mark rollback.",
+            "Incorrect: Read-only is not rollback control.",
+            "Incorrect: Clearing entities does not mark rollback.",
+            "Correct: Marking the transaction rollback-only prevents normal commit at that boundary."
+          ],
+          "transfer": "Compare returning normally without this flag."
+        },
+        "ru": {
+          "rule": "Пометка transaction rollback-only предотвращает нормальный commit на boundary.",
+          "reasoning": "Пометка transaction rollback-only предотвращает нормальный commit на boundary.",
+          "options": [
+            "Неверно: Проверка status не помечает rollback.",
+            "Неверно: Read-only не rollback control.",
+            "Неверно: Очистка entities не помечает rollback.",
+            "Верно: Пометка transaction rollback-only предотвращает нормальный commit на boundary."
+          ],
+          "transfer": "Сравните normal return без этого flag."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-081",
+      "module": "S02",
+      "topic": "No rollback rule override",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A transactional method throws a custom RuntimeException but explicitly specifies noRollbackFor for that type. No other rollback-only condition exists. What does the rule request?",
+        "ru": "Transactional method выбрасывает custom RuntimeException, но явно задаёт noRollbackFor этого типа. Других rollback-only conditions нет. Что требует rule?"
+      },
+      "options": {
+        "en": [
+          "Do not roll back solely for that exception",
+          "Always roll back despite the explicit rule",
+          "Suppress the exception from callers",
+          "Start a new independent transaction"
+        ],
+        "ru": [
+          "Не выполнять rollback только из-за этого exception",
+          "Всегда rollback вопреки явному rule",
+          "Подавить exception для callers",
+          "Запустить новую independent transaction"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A matching noRollbackFor rule overrides the ordinary runtime-exception rollback policy, without suppressing the exception.",
+          "reasoning": "A matching noRollbackFor rule overrides the ordinary runtime-exception rollback policy, without suppressing the exception.",
+          "options": [
+            "Correct: A matching noRollbackFor rule overrides the ordinary runtime-exception rollback policy, without suppressing the exception.",
+            "Incorrect: Explicit rollback rules matter.",
+            "Incorrect: The original exception still propagates.",
+            "Incorrect: Rollback rules do not change propagation."
+          ],
+          "transfer": "Consider an already rollback-only physical transaction."
+        },
+        "ru": {
+          "rule": "Совпавший noRollbackFor переопределяет обычную runtime-exception rollback policy, не подавляя exception.",
+          "reasoning": "Совпавший noRollbackFor переопределяет обычную runtime-exception rollback policy, не подавляя exception.",
+          "options": [
+            "Верно: Совпавший noRollbackFor переопределяет обычную runtime-exception rollback policy, не подавляя exception.",
+            "Неверно: Явные rollback rules важны.",
+            "Неверно: Исходный exception всё ещё передаётся.",
+            "Неверно: Rollback rules не меняют propagation."
+          ],
+          "transfer": "Рассмотрите physical transaction уже rollback-only."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-082",
+      "module": "S02",
+      "topic": "Rollback rule strongest match",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A transaction declares rollbackFor=Throwable.class and noRollbackFor=SpecificBusinessException.class. It throws SpecificBusinessException. Which rule wins assuming no other rollback marker?",
+        "ru": "Transaction объявляет rollbackFor=Throwable.class и noRollbackFor=SpecificBusinessException.class. Выбрасывается SpecificBusinessException. Какой rule побеждает без других rollback markers?"
+      },
+      "options": {
+        "en": [
+          "The broad Throwable rule always wins",
+          "The more specific no-rollback rule",
+          "Both are ignored",
+          "The transaction is always suspended"
+        ],
+        "ru": [
+          "Широкий Throwable rule всегда побеждает",
+          "Более конкретный no-rollback rule",
+          "Оба игнорируются",
+          "Transaction всегда приостанавливается"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring chooses the strongest matching rollback rule based on exception type hierarchy.",
+          "reasoning": "Spring chooses the strongest matching rollback rule based on exception type hierarchy.",
+          "options": [
+            "Incorrect: A broader match loses to the exact type here.",
+            "Correct: Spring chooses the strongest matching rollback rule based on exception type hierarchy.",
+            "Incorrect: Both rules are considered.",
+            "Incorrect: Suspension is propagation behavior."
+          ],
+          "transfer": "Throw a different RuntimeException."
+        },
+        "ru": {
+          "rule": "Spring выбирает наиболее конкретный совпавший rollback rule по hierarchy типов exceptions.",
+          "reasoning": "Spring выбирает наиболее конкретный совпавший rollback rule по hierarchy типов exceptions.",
+          "options": [
+            "Неверно: Более широкий match здесь уступает exact type.",
+            "Верно: Spring выбирает наиболее конкретный совпавший rollback rule по hierarchy типов exceptions.",
+            "Неверно: Оба rules рассматриваются.",
+            "Неверно: Suspension — propagation behavior."
+          ],
+          "transfer": "Выбросьте другой RuntimeException."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-083",
+      "module": "S02",
+      "topic": "Transaction annotation visibility",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Using ordinary proxy-based declarative transactions in Spring 5.3, a private service method has @Transactional. Does that annotation establish a new proxy transaction boundary by itself?",
+        "ru": "При обычных proxy-based declarative transactions Spring 5.3 private service method имеет @Transactional. Создаёт ли annotation новую proxy transaction boundary сама?"
+      },
+      "options": {
+        "en": [
+          "Yes, reflection guarantees interception",
+          "Yes, because all annotations execute",
+          "No, a private method is not a public proxy interception boundary",
+          "No, Spring does not support transactions"
+        ],
+        "ru": [
+          "Да, reflection гарантирует interception",
+          "Да, все annotations выполняются",
+          "Нет, private method не public proxy interception boundary",
+          "Нет, Spring не поддерживает transactions"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Legacy proxy-mode transaction interception applies to eligible externally invoked public methods, not private internal calls.",
+          "reasoning": "Legacy proxy-mode transaction interception applies to eligible externally invoked public methods, not private internal calls.",
+          "options": [
+            "Incorrect: Annotation presence does not guarantee interception.",
+            "Incorrect: Annotations are metadata.",
+            "Correct: Legacy proxy-mode transaction interception applies to eligible externally invoked public methods, not private internal calls.",
+            "Incorrect: Public proxied methods can be transactional."
+          ],
+          "transfer": "Move the method to a separate proxied service."
+        },
+        "ru": {
+          "rule": "Legacy proxy-mode transaction interception применяется к подходящим внешним public methods, не private internal calls.",
+          "reasoning": "Legacy proxy-mode transaction interception применяется к подходящим внешним public methods, не private internal calls.",
+          "options": [
+            "Неверно: Наличие annotation не гарантирует interception.",
+            "Неверно: Annotations — metadata.",
+            "Верно: Legacy proxy-mode transaction interception применяется к подходящим внешним public methods, не private internal calls.",
+            "Неверно: Public proxied methods могут быть transactional."
+          ],
+          "transfer": "Вынесите method в отдельный proxied service."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-084",
+      "module": "S02",
+      "topic": "Transaction timeout participation",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An inner REQUIRED method declares a shorter timeout while joining an existing physical transaction. Does it automatically replace the outer timeout?",
+        "ru": "Inner REQUIRED method объявляет более короткий timeout при присоединении к physical transaction. Автоматически ли он заменяет outer timeout?"
+      },
+      "options": {
+        "en": [
+          "Yes, all inner definitions replace outer ones",
+          "Yes, it creates a second transaction",
+          "No, timeouts are impossible in Spring",
+          "No, the existing physical boundary governs its timeout"
+        ],
+        "ru": [
+          "Да, все inner definitions заменяют outer",
+          "Да, создаёт вторую transaction",
+          "Нет, timeouts невозможны в Spring",
+          "Нет, timeout определяется существующей physical boundary"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Timeout settings apply to newly started transactions; participating scopes do not independently reset the physical transaction timeout.",
+          "reasoning": "Timeout settings apply to newly started transactions; participating scopes do not independently reset the physical transaction timeout.",
+          "options": [
+            "Incorrect: Participation does not replace all settings.",
+            "Incorrect: REQUIRED joins the existing transaction.",
+            "Incorrect: Transaction managers can support timeouts.",
+            "Correct: Timeout settings apply to newly started transactions; participating scopes do not independently reset the physical transaction timeout."
+          ],
+          "transfer": "Compare an independent REQUIRES_NEW scope."
+        },
+        "ru": {
+          "rule": "Timeout settings применяются к новым transactions; participating scopes не сбрасывают timeout physical transaction независимо.",
+          "reasoning": "Timeout settings применяются к новым transactions; participating scopes не сбрасывают timeout physical transaction независимо.",
+          "options": [
+            "Неверно: Participation не заменяет все settings.",
+            "Неверно: REQUIRED присоединяется к существующей transaction.",
+            "Неверно: Transaction managers могут поддерживать timeouts.",
+            "Верно: Timeout settings применяются к новым transactions; participating scopes не сбрасывают timeout physical transaction независимо."
+          ],
+          "transfer": "Сравните independent REQUIRES_NEW scope."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-085",
+      "module": "S02",
+      "topic": "Strict transaction participation",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A manager has validateExistingTransaction=true. An inner REQUIRED scope declares an isolation level incompatible with the existing transaction. What can happen?",
+        "ru": "Manager имеет validateExistingTransaction=true. Inner REQUIRED scope объявляет isolation level, несовместимый с existing transaction. Что может произойти?"
+      },
+      "options": {
+        "en": [
+          "Participation is rejected due to incompatible settings",
+          "Inner silently replaces physical isolation",
+          "Two transactions always run in parallel",
+          "Every read-only setting is automatically ignored"
+        ],
+        "ru": [
+          "Participation отклоняется из-за несовместимых settings",
+          "Inner молча заменяет physical isolation",
+          "Две transactions всегда работают параллельно",
+          "Каждый read-only setting автоматически игнорируется"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Strict validation rejects incompatible participating isolation and certain read-only mismatches rather than silently accepting them.",
+          "reasoning": "Strict validation rejects incompatible participating isolation and certain read-only mismatches rather than silently accepting them.",
+          "options": [
+            "Correct: Strict validation rejects incompatible participating isolation and certain read-only mismatches rather than silently accepting them.",
+            "Incorrect: Physical transaction isolation is not rewritten by participation.",
+            "Incorrect: REQUIRED does not start a parallel transaction here.",
+            "Incorrect: Strict mode can reject incompatible read-only participation."
+          ],
+          "transfer": "Compare with default lenient participation."
+        },
+        "ru": {
+          "rule": "Strict validation отклоняет несовместимую participating isolation и некоторые read-only mismatches вместо молчаливого принятия.",
+          "reasoning": "Strict validation отклоняет несовместимую participating isolation и некоторые read-only mismatches вместо молчаливого принятия.",
+          "options": [
+            "Верно: Strict validation отклоняет несовместимую participating isolation и некоторые read-only mismatches вместо молчаливого принятия.",
+            "Неверно: Physical transaction isolation не меняется participation.",
+            "Неверно: REQUIRED здесь не запускает параллельную transaction.",
+            "Неверно: Strict mode может отклонить несовместимое read-only participation."
+          ],
+          "transfer": "Сравните со стандартным lenient participation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-086",
+      "module": "S02",
+      "topic": "Transactional event without transaction",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A listener uses @TransactionalEventListener with default fallbackExecution=false. An event is published outside any transaction. What happens to that listener?",
+        "ru": "Listener использует @TransactionalEventListener с default fallbackExecution=false. Event опубликован вне transaction. Что произойдёт с listener?"
+      },
+      "options": {
+        "en": [
+          "It runs AFTER_COMMIT immediately",
+          "It is not invoked for that publication",
+          "It starts a transaction automatically",
+          "It always runs twice"
+        ],
+        "ru": [
+          "Он сразу выполняет AFTER_COMMIT",
+          "Он не вызывается для этой publication",
+          "Он автоматически запускает transaction",
+          "Он всегда выполняется дважды"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Transactional event listeners require a transaction by default to bind to a phase; fallbackExecution explicitly permits nontransactional handling.",
+          "reasoning": "Transactional event listeners require a transaction by default to bind to a phase; fallbackExecution explicitly permits nontransactional handling.",
+          "options": [
+            "Incorrect: There is no commit phase outside a transaction.",
+            "Correct: Transactional event listeners require a transaction by default to bind to a phase; fallbackExecution explicitly permits nontransactional handling.",
+            "Incorrect: The annotation is not transaction creation.",
+            "Incorrect: No duplicate invocation is implied."
+          ],
+          "transfer": "Enable fallbackExecution and compare."
+        },
+        "ru": {
+          "rule": "Transactional event listeners по умолчанию требуют transaction для привязки к phase; fallbackExecution явно допускает nontransactional handling.",
+          "reasoning": "Transactional event listeners по умолчанию требуют transaction для привязки к phase; fallbackExecution явно допускает nontransactional handling.",
+          "options": [
+            "Неверно: Вне transaction нет commit phase.",
+            "Верно: Transactional event listeners по умолчанию требуют transaction для привязки к phase; fallbackExecution явно допускает nontransactional handling.",
+            "Неверно: Annotation не создаёт transaction.",
+            "Неверно: Duplicate invocation не подразумевается."
+          ],
+          "transfer": "Включите fallbackExecution и сравните."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-087",
+      "module": "S02",
+      "topic": "Transaction after completion write",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An AFTER_COMMIT listener must persist another durable record in a local database. Why use a separate proxied REQUIRES_NEW boundary?",
+        "ru": "AFTER_COMMIT listener должен сохранить другую durable record в local database. Зачем отдельная proxied REQUIRES_NEW boundary?"
+      },
+      "options": {
+        "en": [
+          "AFTER_COMMIT rewinds the original commit",
+          "All database writes automatically commit in the original completed transaction",
+          "The original transaction has already committed; new durable work needs its own commit",
+          "REQUIRES_NEW prevents all failures"
+        ],
+        "ru": [
+          "AFTER_COMMIT отменяет исходный commit",
+          "Все database writes автоматически фиксируются в исходной завершённой transaction",
+          "Исходная transaction уже committed; новой durable work нужен собственный commit",
+          "REQUIRES_NEW предотвращает все failures"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Transaction resources can still be bound during completion callbacks, but further transactional work needs an independent transaction for its own commit.",
+          "reasoning": "Transaction resources can still be bound during completion callbacks, but further transactional work needs an independent transaction for its own commit.",
+          "options": [
+            "Incorrect: The original commit is already final.",
+            "Incorrect: Resource availability is not a new commit boundary.",
+            "Correct: Transaction resources can still be bound during completion callbacks, but further transactional work needs an independent transaction for its own commit.",
+            "Incorrect: Independent transactions can still fail."
+          ],
+          "transfer": "Consider an outbox written before the original commit."
+        },
+        "ru": {
+          "rule": "Transaction resources могут оставаться связанными в completion callbacks, но дальнейшей transactional work нужна independent transaction для собственного commit.",
+          "reasoning": "Transaction resources могут оставаться связанными в completion callbacks, но дальнейшей transactional work нужна independent transaction для собственного commit.",
+          "options": [
+            "Неверно: Исходный commit уже окончателен.",
+            "Неверно: Доступность resource не новая commit boundary.",
+            "Верно: Transaction resources могут оставаться связанными в completion callbacks, но дальнейшей transactional work нужна independent transaction для собственного commit.",
+            "Неверно: Independent transactions всё ещё могут завершиться ошибкой."
+          ],
+          "transfer": "Рассмотрите outbox, записанный до исходного commit."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-088",
+      "module": "S02",
+      "topic": "Derived query property traversal",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An Order has customer.address.city. Which method spelling explicitly separates nested property traversal in a Spring Data derived query?",
+        "ru": "Order имеет customer.address.city. Какое написание метода явно разделяет nested property traversal в Spring Data derived query?"
+      },
+      "options": {
+        "en": [
+          "findByCustomerAddressCitySQL",
+          "findByTableColumnOnly",
+          "findByCityWithoutProperty",
+          "findByCustomer_Address_City"
+        ],
+        "ru": [
+          "findByCustomerAddressCitySQL",
+          "findByTableColumnOnly",
+          "findByCityWithoutProperty",
+          "findByCustomer_Address_City"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Underscores can explicitly delimit property traversal in derived query names.",
+          "reasoning": "Underscores can explicitly delimit property traversal in derived query names.",
+          "options": [
+            "Incorrect: SQL suffix is not a traversal operator.",
+            "Incorrect: Derivation uses domain property paths.",
+            "Incorrect: The stated city is nested, not a direct Order property.",
+            "Correct: Underscores can explicitly delimit property traversal in derived query names."
+          ],
+          "transfer": "Add a direct customerAddress property and compare ambiguity."
+        },
+        "ru": {
+          "rule": "Underscores могут явно разделять property traversal в derived query names.",
+          "reasoning": "Underscores могут явно разделять property traversal в derived query names.",
+          "options": [
+            "Неверно: SQL suffix не traversal operator.",
+            "Неверно: Derivation использует domain property paths.",
+            "Неверно: Указанный city вложен, не direct Order property.",
+            "Верно: Underscores могут явно разделять property traversal в derived query names."
+          ],
+          "transfer": "Добавьте direct customerAddress property и сравните неоднозначность."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-089",
+      "module": "S02",
+      "topic": "Repository query named parameters",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A JPQL @Query uses :state. What annotation explicitly binds a repository method parameter to that name?",
+        "ru": "JPQL @Query использует :state. Какая annotation явно связывает repository method parameter с этим именем?"
+      },
+      "options": {
+        "en": [
+          "@Param(\"state\")",
+          "@PathVariable(\"state\")",
+          "@Column(\"state\")",
+          "@RequestBody"
+        ],
+        "ru": [
+          "@Param(\"state\")",
+          "@PathVariable(\"state\")",
+          "@Column(\"state\")",
+          "@RequestBody"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring Data Param names repository query arguments independently of Java parameter name discovery.",
+          "reasoning": "Spring Data Param names repository query arguments independently of Java parameter name discovery.",
+          "options": [
+            "Correct: Spring Data Param names repository query arguments independently of Java parameter name discovery.",
+            "Incorrect: PathVariable is MVC binding.",
+            "Incorrect: Column describes entity mapping.",
+            "Incorrect: RequestBody is HTTP input."
+          ],
+          "transfer": "Compare positional JPQL parameters."
+        },
+        "ru": {
+          "rule": "Spring Data Param именует repository query arguments независимо от Java parameter name discovery.",
+          "reasoning": "Spring Data Param именует repository query arguments независимо от Java parameter name discovery.",
+          "options": [
+            "Верно: Spring Data Param именует repository query arguments независимо от Java parameter name discovery.",
+            "Неверно: PathVariable — MVC binding.",
+            "Неверно: Column описывает entity mapping.",
+            "Неверно: RequestBody — HTTP input."
+          ],
+          "transfer": "Сравните positional JPQL parameters."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-090",
+      "module": "S02",
+      "topic": "Derived result limit",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which derived repository name requests at most three matching results ordered by createdAt descending?",
+        "ru": "Какое derived repository name запрашивает максимум три matching results с order createdAt descending?"
+      },
+      "options": {
+        "en": [
+          "findAllByState without ordering",
+          "findTop3ByStateOrderByCreatedAtDesc",
+          "deleteByState",
+          "countByState"
+        ],
+        "ru": [
+          "findAllByState без ordering",
+          "findTop3ByStateOrderByCreatedAtDesc",
+          "deleteByState",
+          "countByState"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Top or First can limit result size; OrderBy defines static ordering.",
+          "reasoning": "Top or First can limit result size; OrderBy defines static ordering.",
+          "options": [
+            "Incorrect: findAll does not imply this limit.",
+            "Correct: Top or First can limit result size; OrderBy defines static ordering.",
+            "Incorrect: delete changes state.",
+            "Incorrect: count returns a count."
+          ],
+          "transfer": "Add a unique secondary sort key for tied timestamps."
+        },
+        "ru": {
+          "rule": "Top или First могут ограничить result size; OrderBy задаёт static ordering.",
+          "reasoning": "Top или First могут ограничить result size; OrderBy задаёт static ordering.",
+          "options": [
+            "Неверно: findAll не подразумевает этот limit.",
+            "Верно: Top или First могут ограничить result size; OrderBy задаёт static ordering.",
+            "Неверно: delete изменяет state.",
+            "Неверно: count возвращает count."
+          ],
+          "transfer": "Добавьте unique secondary sort key для одинаковых timestamps."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-091",
+      "module": "S02",
+      "topic": "Repository exists projection",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "The caller needs only whether any row matches a state. Which derived method expresses the boolean intent?",
+        "ru": "Caller нужно только наличие строки с state. Какой derived method выражает boolean intent?"
+      },
+      "options": {
+        "en": [
+          "List<Order> findByState(State state)",
+          "void deleteByState(State state)",
+          "boolean existsByState(State state)",
+          "Order save(Order order)"
+        ],
+        "ru": [
+          "List<Order> findByState(State state)",
+          "void deleteByState(State state)",
+          "boolean existsByState(State state)",
+          "Order save(Order order)"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "An exists projection expresses existence without requiring the caller to materialize a matching entity list.",
+          "reasoning": "An exists projection expresses existence without requiring the caller to materialize a matching entity list.",
+          "options": [
+            "Incorrect: A list loads matching results rather than expressing existence.",
+            "Incorrect: Delete is a mutation.",
+            "Correct: An exists projection expresses existence without requiring the caller to materialize a matching entity list.",
+            "Incorrect: Save writes an entity."
+          ],
+          "transfer": "Compare the intent of countByState."
+        },
+        "ru": {
+          "rule": "Exists projection выражает наличие без обязательной materialization списка entities в caller.",
+          "reasoning": "Exists projection выражает наличие без обязательной materialization списка entities в caller.",
+          "options": [
+            "Неверно: List загружает matching results вместо выражения наличия.",
+            "Неверно: Delete — mutation.",
+            "Верно: Exists projection выражает наличие без обязательной materialization списка entities в caller.",
+            "Неверно: Save записывает entity."
+          ],
+          "transfer": "Сравните назначение countByState."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-092",
+      "module": "S02",
+      "topic": "Repository stream lifetime",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A repository method returns Stream<Order> backed by database resources. Why consume it within a suitable transaction and close it?",
+        "ru": "Repository method возвращает Stream<Order> с database resources. Зачем consume его в подходящей transaction и закрывать?"
+      },
+      "options": {
+        "en": [
+          "Every stream is fully materialized by definition",
+          "Closing a stream deletes rows",
+          "A stream guarantees detached entities",
+          "Streaming may hold persistence and JDBC resources during traversal"
+        ],
+        "ru": [
+          "Каждый stream по определению полностью materialized",
+          "Закрытие stream удаляет строки",
+          "Stream гарантирует detached entities",
+          "Streaming может удерживать persistence и JDBC resources при обходе"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A datastore-backed stream can depend on open resources; use try-with-resources and a valid transaction boundary.",
+          "reasoning": "A datastore-backed stream can depend on open resources; use try-with-resources and a valid transaction boundary.",
+          "options": [
+            "Incorrect: Streaming need not eagerly load all results.",
+            "Incorrect: Closing releases resources, not data rows.",
+            "Incorrect: Entity state depends on persistence context.",
+            "Correct: A datastore-backed stream can depend on open resources; use try-with-resources and a valid transaction boundary."
+          ],
+          "transfer": "Compare with a bounded Slice result."
+        },
+        "ru": {
+          "rule": "Datastore-backed stream может зависеть от открытых resources; используйте try-with-resources и корректную transaction boundary.",
+          "reasoning": "Datastore-backed stream может зависеть от открытых resources; используйте try-with-resources и корректную transaction boundary.",
+          "options": [
+            "Неверно: Streaming не обязан eager загружать все results.",
+            "Неверно: Закрытие освобождает resources, не строки данных.",
+            "Неверно: Entity state зависит от persistence context.",
+            "Верно: Datastore-backed stream может зависеть от открытых resources; используйте try-with-resources и корректную transaction boundary."
+          ],
+          "transfer": "Сравните с ограниченным Slice result."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-093",
+      "module": "S02",
+      "topic": "Declared query transaction defaults",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Spring Data JPA repository declares a custom query method. Can it assume every declared query method receives the same default transaction attributes as inherited CRUD methods?",
+        "ru": "Spring Data JPA repository объявляет custom query method. Можно ли считать, что каждый declared query получает те же default transaction attributes, что inherited CRUD methods?"
+      },
+      "options": {
+        "en": [
+          "No, declared query methods need appropriate explicit or enclosing transaction configuration",
+          "Yes, all queries always use REQUIRES_NEW",
+          "Yes, every query always commits a write",
+          "No, repositories cannot participate in transactions"
+        ],
+        "ru": [
+          "Нет, declared query methods требуют подходящей явной или enclosing transaction configuration",
+          "Да, все queries всегда REQUIRES_NEW",
+          "Да, каждый query всегда фиксирует write",
+          "Нет, repositories не могут участвовать в transactions"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Inherited CRUD implementations carry transaction metadata; declared query methods are not given transaction configuration automatically by default.",
+          "reasoning": "Inherited CRUD implementations carry transaction metadata; declared query methods are not given transaction configuration automatically by default.",
+          "options": [
+            "Correct: Inherited CRUD implementations carry transaction metadata; declared query methods are not given transaction configuration automatically by default.",
+            "Incorrect: REQUIRES_NEW is not a universal default.",
+            "Incorrect: Reads need not write.",
+            "Incorrect: Repositories can join service transactions."
+          ],
+          "transfer": "Define a read-only service boundary."
+        },
+        "ru": {
+          "rule": "Inherited CRUD implementations имеют transaction metadata; declared query methods по умолчанию не получают transaction configuration автоматически.",
+          "reasoning": "Inherited CRUD implementations имеют transaction metadata; declared query methods по умолчанию не получают transaction configuration автоматически.",
+          "options": [
+            "Верно: Inherited CRUD implementations имеют transaction metadata; declared query methods по умолчанию не получают transaction configuration автоматически.",
+            "Неверно: REQUIRES_NEW не универсальный default.",
+            "Неверно: Reads не обязаны записывать.",
+            "Неверно: Repositories могут участвовать в service transactions."
+          ],
+          "transfer": "Определите read-only service boundary."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-094",
+      "module": "S02",
+      "topic": "Modifying query clear tradeoff",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bulk update uses @Modifying(clearAutomatically=true). Why consider flushAutomatically before clearing?",
+        "ru": "Bulk update использует @Modifying(clearAutomatically=true). Зачем учитывать flushAutomatically перед clear?"
+      },
+      "options": {
+        "en": [
+          "Clearing commits every pending change automatically",
+          "Clearing can discard pending managed changes that have not been flushed",
+          "Flush permanently deletes the context",
+          "Bulk update refreshes every managed entity automatically"
+        ],
+        "ru": [
+          "Clear автоматически фиксирует каждое pending change",
+          "Clear может потерять pending managed changes без flush",
+          "Flush навсегда удаляет context",
+          "Bulk update автоматически обновляет каждую managed entity"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Bulk DML bypasses managed state; clearing avoids stale entities but can discard unflushed changes.",
+          "reasoning": "Bulk DML bypasses managed state; clearing avoids stale entities but can discard unflushed changes.",
+          "options": [
+            "Incorrect: Clear detaches rather than commits.",
+            "Correct: Bulk DML bypasses managed state; clearing avoids stale entities but can discard unflushed changes.",
+            "Incorrect: Flush synchronizes changes, not deletes the context.",
+            "Incorrect: Bulk DML does not automatically refresh managed entities."
+          ],
+          "transfer": "Compare explicit flush and clear in a service."
+        },
+        "ru": {
+          "rule": "Bulk DML обходит managed state; clear избегает stale entities, но может потерять unflushed changes.",
+          "reasoning": "Bulk DML обходит managed state; clear избегает stale entities, но может потерять unflushed changes.",
+          "options": [
+            "Неверно: Clear отсоединяет, не фиксирует.",
+            "Верно: Bulk DML обходит managed state; clear избегает stale entities, но может потерять unflushed changes.",
+            "Неверно: Flush синхронизирует changes, не удаляет context.",
+            "Неверно: Bulk DML не обновляет managed entities автоматически."
+          ],
+          "transfer": "Сравните явный flush и clear в service."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-095",
+      "module": "S02",
+      "topic": "Repository lock annotation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A repository query needs a pessimistic write lock on returned entities. Which Spring Data JPA annotation declares lock mode?",
+        "ru": "Repository query требует pessimistic write lock на returned entities. Какая Spring Data JPA annotation объявляет lock mode?"
+      },
+      "options": {
+        "en": [
+          "@Order(1)",
+          "@Primary",
+          "@Lock(LockModeType.PESSIMISTIC_WRITE)",
+          "@Cacheable alone"
+        ],
+        "ru": [
+          "@Order(1)",
+          "@Primary",
+          "@Lock(LockModeType.PESSIMISTIC_WRITE)",
+          "Только @Cacheable"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Lock attaches JPA lock metadata to repository query execution; an appropriate transaction is required.",
+          "reasoning": "Lock attaches JPA lock metadata to repository query execution; an appropriate transaction is required.",
+          "options": [
+            "Incorrect: Order concerns ordering.",
+            "Incorrect: Primary selects injection candidates.",
+            "Correct: Lock attaches JPA lock metadata to repository query execution; an appropriate transaction is required.",
+            "Incorrect: Cache lookup is not a database lock."
+          ],
+          "transfer": "Consider concurrent updates and lock timeout."
+        },
+        "ru": {
+          "rule": "Lock добавляет JPA lock metadata к repository query execution; нужна подходящая transaction.",
+          "reasoning": "Lock добавляет JPA lock metadata к repository query execution; нужна подходящая transaction.",
+          "options": [
+            "Неверно: Order касается ordering.",
+            "Неверно: Primary выбирает injection candidates.",
+            "Верно: Lock добавляет JPA lock metadata к repository query execution; нужна подходящая transaction.",
+            "Неверно: Cache lookup не database lock."
+          ],
+          "transfer": "Рассмотрите concurrent updates и lock timeout."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-096",
+      "module": "S02",
+      "topic": "Optimistic version increment",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two transactions load version 7 of the same versioned entity and both update it. Why can the second flush fail?",
+        "ru": "Две transactions загружают version 7 одной versioned entity и обе обновляют её. Почему второй flush может завершиться ошибкой?"
+      },
+      "options": {
+        "en": [
+          "Every update automatically waits forever",
+          "Version fields prohibit all updates",
+          "JPA merges conflicting fields automatically",
+          "The version check detects that the first committed update changed the version"
+        ],
+        "ru": [
+          "Каждый update автоматически ждёт бесконечно",
+          "Version fields запрещают все updates",
+          "JPA автоматически объединяет conflicting fields",
+          "Version check выявляет, что первый committed update изменил version"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Optimistic locking uses version checks to detect stale writes; handle the conflict according to business semantics.",
+          "reasoning": "Optimistic locking uses version checks to detect stale writes; handle the conflict according to business semantics.",
+          "options": [
+            "Incorrect: Optimistic locking is not indefinite waiting.",
+            "Incorrect: Versioned entities can be updated.",
+            "Incorrect: Conflict resolution is not automatic merging.",
+            "Correct: Optimistic locking uses version checks to detect stale writes; handle the conflict according to business semantics."
+          ],
+          "transfer": "Design a safe retry that rereads current state."
+        },
+        "ru": {
+          "rule": "Optimistic locking использует version checks для обнаружения stale writes; обрабатывайте conflict по business semantics.",
+          "reasoning": "Optimistic locking использует version checks для обнаружения stale writes; обрабатывайте conflict по business semantics.",
+          "options": [
+            "Неверно: Optimistic locking не бесконечное ожидание.",
+            "Неверно: Versioned entities могут обновляться.",
+            "Неверно: Conflict resolution не automatic merging.",
+            "Верно: Optimistic locking использует version checks для обнаружения stale writes; обрабатывайте conflict по business semantics."
+          ],
+          "transfer": "Спроектируйте безопасный retry с перечитыванием current state."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-097",
+      "module": "S02",
+      "topic": "JPA rollback state",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A transaction modifies a managed object and rolls back. Can the caller assume its Java field values automatically revert to their pretransaction values?",
+        "ru": "Transaction изменяет managed object и откатывается. Можно ли считать, что Java field values автоматически вернутся к pretransaction values?"
+      },
+      "options": {
+        "en": [
+          "No; database rollback does not restore arbitrary Java object state",
+          "Yes, every object in memory is restored",
+          "Yes, rollback restarts JVM",
+          "No, rollback always commits changes"
+        ],
+        "ru": [
+          "Нет; database rollback не восстанавливает произвольный Java object state",
+          "Да, каждый object в памяти восстанавливается",
+          "Да, rollback перезапускает JVM",
+          "Нет, rollback всегда фиксирует changes"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Database rollback restores transactional resource state, not a general snapshot of Java memory; reload entities in a valid new context as needed.",
+          "reasoning": "Database rollback restores transactional resource state, not a general snapshot of Java memory; reload entities in a valid new context as needed.",
+          "options": [
+            "Correct: Database rollback restores transactional resource state, not a general snapshot of Java memory; reload entities in a valid new context as needed.",
+            "Incorrect: Heap memory is not transactionally snapshotted.",
+            "Incorrect: JVM restart is not a rollback mechanism.",
+            "Incorrect: Rollback does not commit the affected transaction."
+          ],
+          "transfer": "Compare refresh in a new valid persistence context."
+        },
+        "ru": {
+          "rule": "Database rollback восстанавливает transactional resource state, не общий snapshot Java memory; при необходимости перечитайте entities в новом context.",
+          "reasoning": "Database rollback восстанавливает transactional resource state, не общий snapshot Java memory; при необходимости перечитайте entities в новом context.",
+          "options": [
+            "Верно: Database rollback восстанавливает transactional resource state, не общий snapshot Java memory; при необходимости перечитайте entities в новом context.",
+            "Неверно: Heap memory не имеет transactional snapshot.",
+            "Неверно: JVM restart не rollback mechanism.",
+            "Неверно: Rollback не фиксирует affected transaction."
+          ],
+          "transfer": "Сравните refresh в новом корректном persistence context."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-098",
+      "module": "S02",
+      "topic": "Save newness assigned ID",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A new entity has an application-assigned nonnull ID and no nullable version property. Why can default Spring Data JPA newness detection choose merge?",
+        "ru": "Новая entity имеет application-assigned nonnull ID без nullable version property. Почему default Spring Data JPA newness detection может выбрать merge?"
+      },
+      "options": {
+        "en": [
+          "Every assigned ID is treated as new automatically",
+          "Default identifier inspection treats a nonnull ID as not new",
+          "save always calls persist regardless of state",
+          "save always issues DELETE first"
+        ],
+        "ru": [
+          "Каждый assigned ID автоматически считается новым",
+          "Default identifier inspection считает nonnull ID не новым",
+          "save всегда вызывает persist независимо от state",
+          "save всегда сначала выполняет DELETE"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default newness detection uses suitable version metadata or identifier state; Persistable can provide explicit newness for assigned IDs.",
+          "reasoning": "Default newness detection uses suitable version metadata or identifier state; Persistable can provide explicit newness for assigned IDs.",
+          "options": [
+            "Incorrect: Assigned IDs require deliberate newness handling.",
+            "Correct: Default newness detection uses suitable version metadata or identifier state; Persistable can provide explicit newness for assigned IDs.",
+            "Incorrect: save chooses persist or merge according to newness.",
+            "Incorrect: Deletion is not the normal save behavior."
+          ],
+          "transfer": "Consider implementing Persistable.isNew()."
+        },
+        "ru": {
+          "rule": "Default newness detection использует подходящую version metadata или identifier state; Persistable может задавать newness для assigned IDs.",
+          "reasoning": "Default newness detection использует подходящую version metadata или identifier state; Persistable может задавать newness для assigned IDs.",
+          "options": [
+            "Неверно: Assigned IDs требуют явного newness handling.",
+            "Верно: Default newness detection использует подходящую version metadata или identifier state; Persistable может задавать newness для assigned IDs.",
+            "Неверно: save выбирает persist или merge по newness.",
+            "Неверно: Deletion не обычное save behavior."
+          ],
+          "transfer": "Рассмотрите реализацию Persistable.isNew()."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-099",
+      "module": "S02",
+      "topic": "JpaRepository flush semantics",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A service calls saveAndFlush inside an active transaction. Does a successful return prove that the transaction has committed?",
+        "ru": "Service вызывает saveAndFlush внутри active transaction. Доказывает ли успешный возврат, что transaction committed?"
+      },
+      "options": {
+        "en": [
+          "Yes, every flush commits",
+          "Yes, rollback is impossible afterward",
+          "No, flush synchronizes pending changes but commit is separate",
+          "No, flush sends no SQL ever"
+        ],
+        "ru": [
+          "Да, каждый flush фиксирует transaction",
+          "Да, rollback после этого невозможен",
+          "Нет, flush синхронизирует pending changes, но commit отдельно",
+          "Нет, flush никогда не отправляет SQL"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Flush can execute SQL and surface constraints before commit; the transaction can still roll back later.",
+          "reasoning": "Flush can execute SQL and surface constraints before commit; the transaction can still roll back later.",
+          "options": [
+            "Incorrect: Flush is not commit.",
+            "Incorrect: Rollback remains possible.",
+            "Correct: Flush can execute SQL and surface constraints before commit; the transaction can still roll back later.",
+            "Incorrect: Flush can issue SQL."
+          ],
+          "transfer": "Throw a runtime exception after saveAndFlush."
+        },
+        "ru": {
+          "rule": "Flush может выполнить SQL и обнаружить constraints до commit; transaction всё ещё может откатиться позже.",
+          "reasoning": "Flush может выполнить SQL и обнаружить constraints до commit; transaction всё ещё может откатиться позже.",
+          "options": [
+            "Неверно: Flush не commit.",
+            "Неверно: Rollback остаётся возможен.",
+            "Верно: Flush может выполнить SQL и обнаружить constraints до commit; transaction всё ещё может откатиться позже.",
+            "Неверно: Flush может выполнять SQL."
+          ],
+          "transfer": "Выбросьте runtime exception после saveAndFlush."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-data/jpa/docs/2.5.1/reference/html/",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S02-100",
+      "module": "S02",
+      "topic": "Local transaction cross-resource limit",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A local database transaction commits but an independent message broker send fails. Why is @Transactional with a local JDBC manager insufficient for atomic delivery?",
+        "ru": "Local database transaction фиксируется, но независимая отправка message broker завершается ошибкой. Почему @Transactional с local JDBC manager недостаточно для atomic delivery?"
+      },
+      "options": {
+        "en": [
+          "The annotation guarantees both systems commit together",
+          "Database rollback can always undo already delivered messages",
+          "Retrying the send proves exactly-once delivery",
+          "The manager controls its database resource, not an independent broker commit"
+        ],
+        "ru": [
+          "Annotation гарантирует совместный commit обоих systems",
+          "Database rollback всегда отменяет уже доставленные messages",
+          "Retry отправки доказывает exactly-once delivery",
+          "Manager управляет своим database resource, не independent broker commit"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Local transaction boundaries do not provide distributed atomicity; a durable outbox and idempotent consumption can address the delivery gap.",
+          "reasoning": "Local transaction boundaries do not provide distributed atomicity; a durable outbox and idempotent consumption can address the delivery gap.",
+          "options": [
+            "Incorrect: A local manager does not enlist arbitrary external resources.",
+            "Incorrect: Delivered messages are independent effects.",
+            "Incorrect: Retries alone can duplicate delivery.",
+            "Correct: Local transaction boundaries do not provide distributed atomicity; a durable outbox and idempotent consumption can address the delivery gap."
+          ],
+          "transfer": "Design a transactional outbox record with an idempotency key."
+        },
+        "ru": {
+          "rule": "Local transaction boundaries не обеспечивают distributed atomicity; durable outbox и idempotent consumption могут устранить delivery gap.",
+          "reasoning": "Local transaction boundaries не обеспечивают distributed atomicity; durable outbox и idempotent consumption могут устранить delivery gap.",
+          "options": [
+            "Неверно: Local manager не включает произвольные external resources.",
+            "Неверно: Доставленные messages — independent effects.",
+            "Неверно: Retries сами могут дублировать delivery.",
+            "Верно: Local transaction boundaries не обеспечивают distributed atomicity; durable outbox и idempotent consumption могут устранить delivery gap."
+          ],
+          "transfer": "Спроектируйте transactional outbox record с idempotency key."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
+      "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
     }
   ]
 }

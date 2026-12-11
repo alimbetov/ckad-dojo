@@ -30,3 +30,6 @@ Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individua
 
 ## R1.5B–D — MVC author closure and Boot source correction
 61 original EN/RU drafts SPR-S03-020–080. Servlet dispatch, mappings and binding, validation, exception resolution, views, interceptors, converters, multipart, asynchronous MVC, CORS, HTTP semantics, RestTemplate and traditional deployment. All remain DRAFT; level labels provisional; no independent semantic or executed-example qualification. Corrected SPR-S06-102 against Boot 2.5.7 Actuator reference section 2.2: default web exposure is health only (not health and info). The previous answer snapshot remains historical; current revision changes appropriately. Remaining original 379 questions unchanged.
+
+## R1.6D — Data author closure
+38 original EN/RU drafts SPR-S02-063–100. JDBC callbacks, parameter binding, exception translation, transaction resource synchronization and propagation, transaction events, Spring Data queries, locking and persistence context. Historical Framework 5.3 / Data JPA 2.5 references; individual distractor feedback and transfer prompts. Existing 441 items unchanged. No independent semantic or executable qualification.

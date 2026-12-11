@@ -49,7 +49,7 @@ class NavigationTests(unittest.TestCase):
                 self.assertEqual(status,303);java_attempt=headers["Location"]
                 status,_,catalog=request("GET","/catalog")
                 self.assertEqual(status,200)
-                for name in ("OCP Java SE 25","Spring Professional","Kubernetes","Oracle Database","413","441","14"):self.assertIn(name,catalog)
+                for name in ("OCP Java SE 25","Spring Professional","Kubernetes","Oracle Database","413","479","14"):self.assertIn(name,catalog)
                 status,_,spring=request("GET","/spring")
                 self.assertEqual(status,200);self.assertIn('href="/spring/library"',spring)
                 self.assertIn('href="/spring/library/assets/labs"',spring)
