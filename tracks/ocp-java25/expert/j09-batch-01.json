@@ -1,0 +1,1094 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J09-001": {
+      "en": {
+        "theory": "Construction does not start a thread",
+        "rule": "Construction does not start a thread",
+        "reasoning": "A newly constructed, unstarted thread is NEW. A requires completed execution, C requires start, D requires a waiting action by a live thread. Constructor alone does not schedule work.",
+        "distractors": {
+          "A": "Termination requires execution first.",
+          "B": "Correct: not started.",
+          "C": "Construction alone does not schedule a thread.",
+          "D": "Waiting requires a live thread."
+        },
+        "example": "```java\nThread.ofVirtual().unstarted(()->{}).getState(); // NEW\n```",
+        "transfer": {
+          "question": "Replace construction with Thread.ofVirtual().unstarted(()->{}).",
+          "answer": "NEW; virtual threads also have an unstarted lifecycle state."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Создание не запускает поток",
+        "rule": "Создание не запускает поток",
+        "reasoning": "Нашёлся конструктор Thread, а вызова start() нет. Поток создан и находится в состоянии NEW, ответ B. Для TERMINATED (A) он должен был успеть завершиться, для RUNNABLE (C) — хотя бы запуститься, а для WAITING (D) — начать выполнение и перейти к ожиданию.",
+        "distractors": {
+          "A": "Для TERMINATED требуется выполнение.",
+          "B": "Верно: поток не запущен.",
+          "C": "Создание не планирует выполнение.",
+          "D": "WAITING требует живого потока."
+        },
+        "example": "```java\nThread.ofVirtual().unstarted(()->{}).getState(); // NEW\n```",
+        "transfer": {
+          "question": "Замените создание на Thread.ofVirtual().unstarted(()->{}).",
+          "answer": "NEW: виртуальные потоки также имеют состояние до запуска."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-002": {
+      "en": {
+        "theory": "start and join establish happens-before edges",
+        "rule": "start and join establish happens-before edges",
+        "reasoning": "The write before start happens-before the child reads x. All child actions happen-before successful join returns, so the parent sees y=8 even without volatile. B ignores both edges, C prints the wrong variable, D invents a volatile requirement.",
+        "distractors": {
+          "A": "Correct: the write before start and read after join are ordered.",
+          "B": "Both happens-before edges exclude stale zero.",
+          "C": "The worker adds one before writing y.",
+          "D": "Ordinary fields are legal with these synchronization edges."
+        },
+        "example": "```java\nx=3;Thread t=new Thread(()->y=x*2);t.start();t.join();System.out.print(y); // 6\n```",
+        "transfer": {
+          "question": "Change x=7 to x=10.",
+          "answer": "11; start publishes x and join publishes y."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      },
+      "ru": {
+        "theory": "start и join устанавливают happens-before",
+        "rule": "start и join устанавливают happens-before",
+        "reasoning": "Запись до start happens-before чтению x в дочернем потоке. Все его действия happens-before успешному возврату join, поэтому родитель видит y=8 без volatile. B игнорирует обе связи, C выводит не ту переменную, D ошибочно требует volatile.",
+        "distractors": {
+          "A": "Верно: запись до start и чтение после join упорядочены.",
+          "B": "Оба happens-before исключают устаревший ноль.",
+          "C": "Рабочий поток прибавляет единицу к x.",
+          "D": "Обычные поля допустимы при такой синхронизации."
+        },
+        "example": "```java\nx=3;Thread t=new Thread(()->y=x*2);t.start();t.join();System.out.print(y); // 6\n```",
+        "transfer": {
+          "question": "Замените x=7 на x=10.",
+          "answer": "11: start публикует x, join публикует y."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      }
+    },
+    "OCP25-J09-003": {
+      "en": {
+        "theory": "Thread.start is one-shot",
+        "rule": "Thread.start is one-shot",
+        "reasoning": "The first start is legal; join waits for termination. Thread.start is allowed at most once per Thread object, so the second call throws IllegalThreadStateException. A assumes reuse; B confuses start with interrupted waiting; C mistakes lifecycle validation for compilation.",
+        "distractors": {
+          "A": "Restart is rejected, not ignored.",
+          "B": "No interruption is assumed.",
+          "C": "The method call is syntactically legal.",
+          "D": "Correct: a terminated thread cannot restart."
+        },
+        "example": "```java\nThread t=new Thread(()->{});t.start();t.join();System.out.print(t.getState()); // TERMINATED\n```",
+        "transfer": {
+          "question": "Replace the second t.start() with System.out.print(t.getState()).",
+          "answer": "TERMINATED; join has completed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Thread.start однократен",
+        "rule": "Thread.start однократен",
+        "reasoning": "Первый start допустим; join ждёт завершения. Thread.start разрешён не более одного раза на объект Thread, второй вызов выбрасывает IllegalThreadStateException. A предполагает повторное использование; B путает start с прерыванием ожидания; C считает lifecycle-проверку ошибкой компиляции.",
+        "distractors": {
+          "A": "Повторный запуск отклоняется, а не игнорируется.",
+          "B": "Прерывание не предполагается.",
+          "C": "Вызов синтаксически допустим.",
+          "D": "Верно: завершённый поток нельзя перезапустить."
+        },
+        "example": "```java\nThread t=new Thread(()->{});t.start();t.join();System.out.print(t.getState()); // TERMINATED\n```",
+        "transfer": {
+          "question": "Замените второй t.start() на System.out.print(t.getState()).",
+          "answer": "TERMINATED: join завершён."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-004": {
+      "en": {
+        "theory": "Direct platform Thread.run uses the caller",
+        "rule": "Direct platform Thread.run uses the caller",
+        "reasoning": "The platform Thread object is named worker, but direct run invokes its Runnable synchronously in the caller (the standard main thread here). currentThread is not t; B,D true. A rejects a valid method; C compares the wrong thread's name; E confuses run with start.",
+        "distractors": {
+          "A": "Direct run is legal.",
+          "B": "Correct: the caller is main, not worker.",
+          "C": "The Thread object name does not rename the caller.",
+          "D": "Correct: direct platform run is synchronous.",
+          "E": "Only start schedules a separate thread here."
+        },
+        "example": "```java\nThread t=new Thread(()->System.out.print(Thread.currentThread().getName()));t.run(); // main\n```",
+        "transfer": {
+          "question": "Replace t.run() with t.start();t.join();.",
+          "answer": "true; the Runnable now runs in the named worker."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Прямой вызов platform Thread.run использует вызывающий поток",
+        "rule": "Прямой вызов platform Thread.run использует вызывающий поток",
+        "reasoning": "Объект platform Thread назван worker, но прямой run синхронно вызывает Runnable в вызывающем потоке (здесь стандартный main). currentThread не t; B,D верны. A отклоняет метод; C сравнивает имя другого потока; E путает run и start.",
+        "distractors": {
+          "A": "Прямой run допустим.",
+          "B": "Верно: вызывающий поток main, не worker.",
+          "C": "Имя объекта Thread не переименовывает вызывающий поток.",
+          "D": "Верно: прямой platform run синхронен.",
+          "E": "Здесь отдельный поток планирует только start."
+        },
+        "example": "```java\nThread t=new Thread(()->System.out.print(Thread.currentThread().getName()));t.run(); // main\n```",
+        "transfer": {
+          "question": "Замените t.run() на t.start();t.join();.",
+          "answer": "true: Runnable теперь выполняется в worker."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-005": {
+      "en": {
+        "theory": "Submission and Future.get publish task data",
+        "rule": "Submission and Future.get publish task data",
+        "reasoning": "Actions before submission happen-before task actions; task actions happen-before actions after Future.get. Thus the two ordinary fields are safely transferred. A overlooks the executor/future memory contract, C ignores multiplication, D assumes volatile is required.",
+        "distractors": {
+          "A": "The API memory contract rules out stale zero.",
+          "B": "Correct: x=5 is visible and y=10 is published.",
+          "C": "The task multiplies x by two.",
+          "D": "volatile is not required with these edges."
+        },
+        "example": "```java\nx=4;try(var p=Executors.newSingleThreadExecutor()){p.submit(()->{y=x*3;}).get();System.out.print(y);} // 12\n```",
+        "transfer": {
+          "question": "Change x=5 to x=6.",
+          "answer": "12; submission and successful get establish the required ordering."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html"
+      },
+      "ru": {
+        "theory": "Submission и Future.get публикуют данные задачи",
+        "rule": "Submission и Future.get публикуют данные задачи",
+        "reasoning": "Действия до submit happens-before действиям задачи; действия задачи happens-before действиям после Future.get. Обычные поля безопасно передаются. A игнорирует контракт памяти executor/future, C пропускает умножение, D ошибочно требует volatile.",
+        "distractors": {
+          "A": "Контракт памяти API исключает устаревший ноль.",
+          "B": "Верно: x=5 виден, y=10 опубликован.",
+          "C": "Задача умножает x на два.",
+          "D": "volatile не требуется при таких связях."
+        },
+        "example": "```java\nx=4;try(var p=Executors.newSingleThreadExecutor()){p.submit(()->{y=x*3;}).get();System.out.print(y);} // 12\n```",
+        "transfer": {
+          "question": "Замените x=5 на x=6.",
+          "answer": "12: submission и успешный get обеспечивают нужный порядок."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html"
+      }
+    },
+    "OCP25-J09-006": {
+      "en": {
+        "theory": "Runnable.run is a repeatable ordinary call",
+        "rule": "Runnable.run is a repeatable ordinary call",
+        "reasoning": "A Runnable is a task object with an ordinary run method. Each invocation prints R, so two invocations give RR. A rejects valid lambda; C skips a call; D applies Thread.start lifecycle restrictions to Runnable.run.",
+        "distractors": {
+          "A": "The void lambda is valid.",
+          "B": "Correct: both invocations print.",
+          "C": "No invocation is skipped.",
+          "D": "Thread.start restrictions do not apply."
+        },
+        "example": "```java\nRunnable r=()->System.out.print(\"X\");r.run();r.run(); // XX\n```",
+        "transfer": {
+          "question": "Add a third r.run().",
+          "answer": "RRR; each invocation runs the task."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html"
+      },
+      "ru": {
+        "theory": "Runnable.run — повторяемый обычный вызов",
+        "rule": "Runnable.run — повторяемый обычный вызов",
+        "reasoning": "Runnable — объект задачи с обычным run. Каждый вызов печатает R, два вызова дают RR. A отклоняет lambda; C пропускает вызов; D переносит lifecycle-ограничение Thread.start на Runnable.run.",
+        "distractors": {
+          "A": "Void-лямбда допустима.",
+          "B": "Верно: оба вызова печатают.",
+          "C": "Ни один вызов не пропускается.",
+          "D": "Ограничения Thread.start не применяются."
+        },
+        "example": "```java\nRunnable r=()->System.out.print(\"X\");r.run();r.run(); // XX\n```",
+        "transfer": {
+          "question": "Добавьте третий r.run().",
+          "answer": "RRR: каждый вызов выполняет задачу."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html"
+      }
+    },
+    "OCP25-J09-007": {
+      "en": {
+        "theory": "Runnable requires a void-compatible body",
+        "rule": "Runnable requires a void-compatible body",
+        "reasoning": "Runnable's function type returns void. A block lambda returning the value 1 is not void-compatible, so assignment fails at compile time. A,D assume a valid lambda; B incorrectly expects a runtime cast. Use Callable<Integer> for a value-returning block.",
+        "distractors": {
+          "A": "Compilation fails before execution.",
+          "B": "No runtime cast is involved.",
+          "C": "Correct: return with a value is incompatible with void.",
+          "D": "Runnable.run cannot return 1."
+        },
+        "example": "```java\nRunnable r=()->{return;};r.run();\n```",
+        "transfer": {
+          "question": "Replace Runnable r with Callable<Integer> r and r.run() with System.out.print(r.call()).",
+          "answer": "1; the new target type permits a returned value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html"
+      },
+      "ru": {
+        "theory": "Runnable требует void-compatible тело",
+        "rule": "Runnable требует void-compatible тело",
+        "reasoning": "Функциональный тип Runnable возвращает void. Блочная lambda с return 1 не void-compatible, присваивание не компилируется. A,D предполагают допустимую lambda; B ожидает runtime cast. Для возвращаемого значения используйте Callable<Integer>.",
+        "distractors": {
+          "A": "До исполнения возникает ошибка компиляции.",
+          "B": "Runtime cast отсутствует.",
+          "C": "Верно: return со значением несовместим с void.",
+          "D": "Runnable.run не возвращает 1."
+        },
+        "example": "```java\nRunnable r=()->{return;};r.run();\n```",
+        "transfer": {
+          "question": "Замените Runnable r на Callable<Integer> r, r.run() на System.out.print(r.call()).",
+          "answer": "1: новый целевой тип допускает возвращаемое значение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html"
+      }
+    },
+    "OCP25-J09-008": {
+      "en": {
+        "theory": "Direct Callable.call returns the computed value",
+        "rule": "Direct Callable.call returns the computed value",
+        "reasoning": "Callable<Integer>.call returns the Integer result 7. It is invoked directly in main; no executor or Future is involved. A ignores main's throws declaration; B applies Future.get wrapping to a direct call; D confuses Callable with Runnable submission.",
+        "distractors": {
+          "A": "main declares Exception.",
+          "B": "No Future wraps the direct call.",
+          "C": "Correct: the lambda returns 7.",
+          "D": "Callable is not the void Runnable overload."
+        },
+        "example": "```java\nCallable<String> c=()->\"X\";System.out.print(c.call()); // X\n```",
+        "transfer": {
+          "question": "Change the lambda to ()->null.",
+          "answer": "null; Integer is a reference type."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html"
+      },
+      "ru": {
+        "theory": "Прямой Callable.call возвращает вычисленное значение",
+        "rule": "Прямой Callable.call возвращает вычисленное значение",
+        "reasoning": "Callable<Integer>.call возвращает Integer 7. Вызов напрямую в main, без executor/Future. A игнорирует throws у main; B применяет обёртку Future.get к прямому вызову; D путает Callable с submit Runnable.",
+        "distractors": {
+          "A": "main объявляет Exception.",
+          "B": "Нет Future, оборачивающего прямой вызов.",
+          "C": "Верно: лямбда возвращает 7.",
+          "D": "Callable не является void-перегрузкой Runnable."
+        },
+        "example": "```java\nCallable<String> c=()->\"X\";System.out.print(c.call()); // X\n```",
+        "transfer": {
+          "question": "Замените лямбду на ()->null.",
+          "answer": "null: Integer является ссылочным типом."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html"
+      }
+    },
+    "OCP25-J09-009": {
+      "en": {
+        "theory": "Checked exceptions follow the target functional interface",
+        "rule": "Checked exceptions follow the target functional interface",
+        "reasoning": "Runnable.run declares no checked exceptions. Its lambda cannot propagate IOException just because the enclosing main declares Exception; checked-exception compatibility is determined by the target functional interface. D correct; A,C predict execution; B assumes silent completion. Use Callable or handle IOException within the lambda.",
+        "distractors": {
+          "A": "Checked IOException is rejected at compile time.",
+          "B": "Invalid source cannot complete normally.",
+          "C": "No Future wrapper is involved.",
+          "D": "Correct: Runnable.run declares no checked exceptions."
+        },
+        "example": "```java\nRunnable r=()->{try{throw new IOException();}catch(IOException e){System.out.print(\"I\");}};r.run();\n```",
+        "transfer": {
+          "question": "Replace IOException with IllegalStateException.",
+          "answer": "Uncaught IllegalStateException; unchecked exceptions are compatible with Runnable."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html"
+      },
+      "ru": {
+        "theory": "Checked-исключения определяются целевым интерфейсом",
+        "rule": "Checked-исключения определяются целевым интерфейсом",
+        "reasoning": "Runnable.run не объявляет checked exceptions. Lambda не может выбросить IOException только потому, что main объявляет Exception; совместимость проверяется по target functional interface. D верно; A,C предсказывают выполнение; B предполагает успех. Используйте Callable или обработайте IOException внутри lambda.",
+        "distractors": {
+          "A": "Checked IOException отклоняется при компиляции.",
+          "B": "Некорректный код не завершается нормально.",
+          "C": "Обёртки Future нет.",
+          "D": "Верно: Runnable.run не объявляет checked-исключения."
+        },
+        "example": "```java\nRunnable r=()->{try{throw new IOException();}catch(IOException e){System.out.print(\"I\");}};r.run();\n```",
+        "transfer": {
+          "question": "Замените IOException на IllegalStateException.",
+          "answer": "Необработанное IllegalStateException: unchecked совместим с Runnable."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Runnable.html"
+      }
+    },
+    "OCP25-J09-010": {
+      "en": {
+        "theory": "Direct call does not wrap a checked exception",
+        "rule": "Direct call does not wrap a checked exception",
+        "reasoning": "Callable.call allows checked Exception. main declares Exception and invokes call directly, so the actual IOException escapes without wrapping. B describes Future.get; C ignores throw; D ignores both compatible declaration and caller's throws.",
+        "distractors": {
+          "A": "Correct: IOException escapes directly.",
+          "B": "ExecutionException belongs to Future.get.",
+          "C": "The lambda explicitly throws.",
+          "D": "Callable and main declarations permit the checked exception."
+        },
+        "example": "```java\nCallable<Integer> c=()->{throw new IOException(\"X\");};try{c.call();}catch(IOException e){System.out.print(e.getMessage());} // X\n```",
+        "transfer": {
+          "question": "Wrap c.call() in catch(IOException e) and print e.getMessage().",
+          "answer": "I; the original exception is caught directly."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html"
+      },
+      "ru": {
+        "theory": "Прямой call не оборачивает checked-исключение",
+        "rule": "Прямой call не оборачивает checked-исключение",
+        "reasoning": "Callable.call допускает checked Exception. main объявляет Exception и вызывает call напрямую, поэтому фактическое IOException выходит без обёртки. B описывает Future.get; C игнорирует throw; D игнорирует совместимость объявления и throws вызывающего.",
+        "distractors": {
+          "A": "Верно: IOException выходит напрямую.",
+          "B": "ExecutionException относится к Future.get.",
+          "C": "Лямбда явно выбрасывает исключение.",
+          "D": "Объявления Callable и main допускают checked-исключение."
+        },
+        "example": "```java\nCallable<Integer> c=()->{throw new IOException(\"X\");};try{c.call();}catch(IOException e){System.out.print(e.getMessage());} // X\n```",
+        "transfer": {
+          "question": "Оберните c.call() в catch(IOException e) и выведите e.getMessage().",
+          "answer": "I: исходное исключение перехвачено напрямую."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Callable.html"
+      }
+    },
+    "OCP25-J09-011": {
+      "en": {
+        "theory": "Platform daemon status can be set before start",
+        "rule": "Platform daemon status can be set before start",
+        "reasoning": "The public Thread constructor creates a platform thread. Before start, setDaemon(true) is legal and isDaemon returns true. A rejects valid API; C ignores the setter; D applies the restriction on changing a live thread to an unstarted one.",
+        "distractors": {
+          "A": "Valid Thread API.",
+          "B": "Correct: setter changes daemon status.",
+          "C": "The explicit true is retained.",
+          "D": "The thread is not alive yet."
+        },
+        "example": "```java\nThread t=Thread.ofPlatform().daemon(true).unstarted(()->{});System.out.print(t.isDaemon()); // true\n```",
+        "transfer": {
+          "question": "Replace setDaemon(true) with setDaemon(false).",
+          "answer": "false; the thread has not started."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Daemon-статус platform thread задаётся до start",
+        "rule": "Daemon-статус platform thread задаётся до start",
+        "reasoning": "Public Thread-конструктор создаёт platform thread. До start setDaemon(true) допустим, isDaemon=true. A отклоняет API; C игнорирует setter; D переносит ограничение живого потока на незапущенный.",
+        "distractors": {
+          "A": "API Thread допустим.",
+          "B": "Верно: setter меняет daemon-статус.",
+          "C": "Явное true сохраняется.",
+          "D": "Поток ещё не жив."
+        },
+        "example": "```java\nThread t=Thread.ofPlatform().daemon(true).unstarted(()->{});System.out.print(t.isDaemon()); // true\n```",
+        "transfer": {
+          "question": "Замените setDaemon(true) на setDaemon(false).",
+          "answer": "false: поток ещё не запущен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-012": {
+      "en": {
+        "theory": "Successful untimed join means termination",
+        "rule": "Successful untimed join means termination",
+        "reasoning": "After start and successful untimed join, t is terminated. isAlive reports whether it has started and not yet terminated; B false is correct. A rejects valid code; C treats ever-started as alive; D assumes querying a completed thread is illegal.",
+        "distractors": {
+          "A": "Valid API.",
+          "B": "Correct: started and terminated is not alive.",
+          "C": "Ever started is not the definition of alive.",
+          "D": "Querying a terminated thread is legal."
+        },
+        "example": "```java\nt.start();t.join();System.out.print(t.getState()); // TERMINATED\n```",
+        "transfer": {
+          "question": "Replace t.isAlive() with t.getState().",
+          "answer": "TERMINATED; join waited for completion."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Успешный join без timeout означает завершение",
+        "rule": "Успешный join без timeout означает завершение",
+        "reasoning": "После start и успешного join без таймаута t завершён. isAlive проверяет запущен ли поток и не завершён ли; B false верно. A отклоняет код; C считает любой когда-либо запущенный поток alive; D считает запрос завершённого потока незаконным.",
+        "distractors": {
+          "A": "API допустим.",
+          "B": "Верно: запущенный и завершённый поток не жив.",
+          "C": "Факт запуска не означает isAlive.",
+          "D": "Запрос состояния завершённого потока допустим."
+        },
+        "example": "```java\nt.start();t.join();System.out.print(t.getState()); // TERMINATED\n```",
+        "transfer": {
+          "question": "Замените t.isAlive() на t.getState().",
+          "answer": "TERMINATED: join дождался завершения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-013": {
+      "en": {
+        "theory": "Thread.interrupted reads and clears current status",
+        "rule": "Thread.interrupted reads and clears current status",
+        "reasoning": "interrupt sets the current thread's flag. The first static Thread.interrupted reads true and clears it. The second reads false. A ignores the set; B assumes interrupt itself throws; D confuses interrupted with isInterrupted.",
+        "distractors": {
+          "A": "The flag was explicitly set.",
+          "B": "Reading the flag does not throw.",
+          "C": "Correct: first read clears, second is false.",
+          "D": "This describes isInterrupted."
+        },
+        "example": "```java\nThread.currentThread().interrupt();System.out.print(Thread.interrupted()); // true; flag cleared\n```",
+        "transfer": {
+          "question": "Replace both Thread.interrupted() calls with Thread.currentThread().isInterrupted().",
+          "answer": "true:true; neither observation clears the flag."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Thread.interrupted читает и сбрасывает флаг текущего потока",
+        "rule": "Thread.interrupted читает и сбрасывает флаг текущего потока",
+        "reasoning": "interrupt выставляет флаг текущего потока. Первый статический Thread.interrupted читает true и очищает. Второй читает false. A игнорирует установку; B считает interrupt выбрасывающим; D путает interrupted с isInterrupted.",
+        "distractors": {
+          "A": "Флаг явно установлен.",
+          "B": "Чтение флага не выбрасывает исключение.",
+          "C": "Верно: первое чтение сбрасывает, второе false.",
+          "D": "Это поведение isInterrupted."
+        },
+        "example": "```java\nThread.currentThread().interrupt();System.out.print(Thread.interrupted()); // true; flag cleared\n```",
+        "transfer": {
+          "question": "Замените оба Thread.interrupted() на Thread.currentThread().isInterrupted().",
+          "answer": "true:true: ни одно чтение не сбрасывает флаг."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-014": {
+      "en": {
+        "theory": "isInterrupted does not clear status",
+        "rule": "isInterrupted does not clear status",
+        "reasoning": "The flag is set once. isInterrupted observes it without clearing it, so both calls return true. A uses static interrupted semantics; B ignores setting; C treats observing the flag as throwing InterruptedException.",
+        "distractors": {
+          "A": "This is static interrupted behavior.",
+          "B": "The status was explicitly set.",
+          "C": "Observation does not throw.",
+          "D": "Correct: both non-clearing checks return true."
+        },
+        "example": "```java\nThread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted()); // true\n```",
+        "transfer": {
+          "question": "Replace both isInterrupted checks with Thread.interrupted().",
+          "answer": "true:false; first call clears current status."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "isInterrupted не сбрасывает статус",
+        "rule": "isInterrupted не сбрасывает статус",
+        "reasoning": "Флаг выставлен один раз. isInterrupted наблюдает, не очищая, оба вызова возвращают true. A использует семантику static interrupted; B игнорирует установку; C считает чтение флага выбросом InterruptedException.",
+        "distractors": {
+          "A": "Это поведение static interrupted.",
+          "B": "Статус явно установлен.",
+          "C": "Чтение не выбрасывает исключение.",
+          "D": "Верно: обе проверки без сброса дают true."
+        },
+        "example": "```java\nThread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted()); // true\n```",
+        "transfer": {
+          "question": "Замените обе проверки isInterrupted на Thread.interrupted().",
+          "answer": "true:false: первый вызов сбрасывает статус."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-015": {
+      "en": {
+        "theory": "Interrupted sleep clears status when throwing",
+        "rule": "Interrupted sleep clears status when throwing",
+        "reasoning": "The thread enters sleep with interrupt status already set. sleep throws InterruptedException and clears the status; catch prints false. B assumes the status remains set; C ignores the catch; D ignores the valid handling. Re-interrupt explicitly if the status must be restored.",
+        "distractors": {
+          "A": "Correct: sleep clears the flag on InterruptedException.",
+          "B": "The original handler does not restore it.",
+          "C": "The exception is caught.",
+          "D": "The checked exception is handled."
+        },
+        "example": "```java\ntry{Thread.sleep(1);}catch(InterruptedException e){Thread.currentThread().interrupt();}\n```",
+        "transfer": {
+          "question": "Insert Thread.currentThread().interrupt() before printing in catch.",
+          "answer": "true; the handler explicitly restores the flag."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Прерванный sleep сбрасывает статус при throw",
+        "rule": "Прерванный sleep сбрасывает статус при throw",
+        "reasoning": "Поток входит в sleep с выставленным флагом. sleep выбрасывает InterruptedException и очищает статус; catch печатает false. B предполагает сохранение флага; C игнорирует catch; D игнорирует допустимую обработку. Для восстановления флага явно вызовите interrupt.",
+        "distractors": {
+          "A": "Верно: sleep сбрасывает флаг при InterruptedException.",
+          "B": "Исходный catch не восстанавливает его.",
+          "C": "Исключение перехвачено.",
+          "D": "Checked-исключение обработано."
+        },
+        "example": "```java\ntry{Thread.sleep(1);}catch(InterruptedException e){Thread.currentThread().interrupt();}\n```",
+        "transfer": {
+          "question": "Добавьте Thread.currentThread().interrupt() перед выводом в catch.",
+          "answer": "true: обработчик явно восстанавливает флаг."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-016": {
+      "en": {
+        "theory": "Callable submission returns its computed result",
+        "rule": "Callable submission returns its computed result",
+        "reasoning": "The expression lambda yields 42, so submit(Callable<Integer>) creates a Future for that result. get waits and returns 42. B describes submit(Runnable); C assumes a failing task; D ignores the callable overload and AutoCloseable executor.",
+        "distractors": {
+          "A": "Correct: Callable computes 42.",
+          "B": "This is the Runnable overload result.",
+          "C": "No task failure occurs.",
+          "D": "The callable overload is valid."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit(()->7).get());} // 7\n```",
+        "transfer": {
+          "question": "Replace the declaration with Future<?> f=e.submit((Runnable)()->{}).",
+          "answer": "null; successful one-argument Runnable submission has no result value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      },
+      "ru": {
+        "theory": "Submit Callable возвращает вычисленный результат",
+        "rule": "Submit Callable возвращает вычисленный результат",
+        "reasoning": "Expression lambda даёт 42, поэтому submit(Callable<Integer>) создаёт Future результата. get ждёт и возвращает 42. B описывает submit(Runnable); C предполагает сбой задачи; D игнорирует Callable-перегрузку и AutoCloseable executor.",
+        "distractors": {
+          "A": "Верно: Callable вычисляет 42.",
+          "B": "Это результат перегрузки Runnable.",
+          "C": "Сбоя задачи нет.",
+          "D": "Перегрузка Callable допустима."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit(()->7).get());} // 7\n```",
+        "transfer": {
+          "question": "Замените объявление на Future<?> f=e.submit((Runnable)()->{}).",
+          "answer": "null: успешный одноаргументный submit Runnable не имеет результата."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      }
+    },
+    "OCP25-J09-017": {
+      "en": {
+        "theory": "Runnable Future success can return null",
+        "rule": "Runnable Future success can return null",
+        "reasoning": "The cast forces submit(Runnable). Its successful Future result is null even though a task ran. A rejects the legal overload; C assumes an integer default; D assumes task failure. Runnable success does not imply a nonnull result.",
+        "distractors": {
+          "A": "Explicit Runnable target is valid.",
+          "B": "Correct: success result is null.",
+          "C": "No numeric default is returned.",
+          "D": "Task completes normally."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit((Runnable)()->{}).get());} // null\n```",
+        "transfer": {
+          "question": "Replace e.submit((Runnable)()->{}) with e.submit(()->{},\"OK\").",
+          "answer": "OK; the two-argument overload stores the supplied result."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      },
+      "ru": {
+        "theory": "Успешный Future Runnable может вернуть null",
+        "rule": "Успешный Future Runnable может вернуть null",
+        "reasoning": "Cast выбирает submit(Runnable). Успешный Future имеет null, хотя задача выполнялась. A отклоняет перегрузку; C предполагает int по умолчанию; D предполагает сбой. Успех Runnable не означает ненулевой результат.",
+        "distractors": {
+          "A": "Явный target Runnable допустим.",
+          "B": "Верно: результат успеха null.",
+          "C": "Числового значения по умолчанию нет.",
+          "D": "Задача завершается нормально."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit((Runnable)()->{}).get());} // null\n```",
+        "transfer": {
+          "question": "Замените e.submit((Runnable)()->{}) на e.submit(()->{},\"OK\").",
+          "answer": "OK: двухаргументная перегрузка сохраняет переданный результат."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      }
+    },
+    "OCP25-J09-018": {
+      "en": {
+        "theory": "Two-argument submit supplies result separately",
+        "rule": "Two-argument submit supplies result separately",
+        "reasoning": "The two-argument submit overload takes Runnable and a caller-supplied result. The task completes normally and get returns OK. A ignores the overload; B invents a task failure; D describes the one-argument Runnable overload.",
+        "distractors": {
+          "A": "The two-argument overload exists.",
+          "B": "No failure occurs.",
+          "C": "Correct: supplied result is OK.",
+          "D": "Null belongs to one-argument Runnable submission."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit(()->{},123).get());} // 123\n```",
+        "transfer": {
+          "question": "Replace submit(()->{},\"OK\") with submit(()->\"VALUE\").",
+          "answer": "VALUE; Callable computes the result."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      },
+      "ru": {
+        "theory": "Двухаргументный submit передаёт результат отдельно",
+        "rule": "Двухаргументный submit передаёт результат отдельно",
+        "reasoning": "Двухаргументный submit принимает Runnable и заданный вызывающим результат. Задача завершается нормально, get возвращает OK. A игнорирует перегрузку; B придумывает сбой; D описывает одноаргументный submit Runnable.",
+        "distractors": {
+          "A": "Двухаргументная перегрузка существует.",
+          "B": "Сбоя нет.",
+          "C": "Верно: переданный результат OK.",
+          "D": "Null относится к одноаргументному submit Runnable."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit(()->{},123).get());} // 123\n```",
+        "transfer": {
+          "question": "Замените submit(()->{},\"OK\") на submit(()->\"VALUE\").",
+          "answer": "VALUE: Callable вычисляет результат."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      }
+    },
+    "OCP25-J09-019": {
+      "en": {
+        "theory": "Future.get wraps task failure, cause preserves type",
+        "rule": "Future.get wraps task failure, cause preserves type",
+        "reasoning": "Overload resolution chooses Callable for this throw-only lambda; the task may throw IOException. The executor captures that failure and get throws ExecutionException whose cause is IOException. B,D,E true; A ignores the stored failure; C confuses task exception with Future.get's wrapper.",
+        "distractors": {
+          "A": "Failure is stored in the Future.",
+          "B": "Correct: Callable permits checked exceptions.",
+          "C": "get throws ExecutionException, not the checked cause.",
+          "D": "Correct: wrapper is ExecutionException.",
+          "E": "Correct: the original cause is IOException."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{throw new IllegalStateException();});try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}} // IllegalStateException\n```",
+        "transfer": {
+          "question": "Replace IOException(\"I\") with IllegalStateException(\"I\").",
+          "answer": "IllegalStateException; the same wrapper exposes the new cause type."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "Future.get оборачивает сбой, cause сохраняет тип",
+        "rule": "Future.get оборачивает сбой, cause сохраняет тип",
+        "reasoning": "Выбор перегрузки для lambda с одним throw определяет Callable; задача может выбросить IOException. Executor фиксирует сбой, get выбрасывает ExecutionException с cause IOException. B,D,E верны; A игнорирует сохранённый сбой; C путает исключение задачи с обёрткой Future.get.",
+        "distractors": {
+          "A": "Сбой сохранён в Future.",
+          "B": "Верно: Callable допускает checked-исключения.",
+          "C": "get выбрасывает ExecutionException, не checked cause.",
+          "D": "Верно: обёртка ExecutionException.",
+          "E": "Верно: исходный cause — IOException."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{throw new IllegalStateException();});try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}} // IllegalStateException\n```",
+        "transfer": {
+          "question": "Замените IOException(\"I\") на IllegalStateException(\"I\").",
+          "answer": "IllegalStateException: та же обёртка предоставляет новый тип cause."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J09-020": {
+      "en": {
+        "theory": "Constructed FutureTask is unfinished",
+        "rule": "Constructed FutureTask is unfinished",
+        "reasoning": "Constructing FutureTask creates a computation container but does not run or cancel it. isDone is false. A conflates creation and completion; B assumes cancellation occurred; C rejects valid construction.",
+        "distractors": {
+          "A": "Construction is not completion.",
+          "B": "Cancellation was not requested.",
+          "C": "Valid generic constructor.",
+          "D": "Correct: the task has not executed."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->2);f.run();System.out.print(f.isDone()); // true\n```",
+        "transfer": {
+          "question": "Insert f.run() before printing isDone().",
+          "answer": "true; run completes the computation."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html"
+      },
+      "ru": {
+        "theory": "Созданный FutureTask не завершён",
+        "rule": "Созданный FutureTask не завершён",
+        "reasoning": "Создание FutureTask создаёт контейнер вычисления, не запускает и не отменяет его. isDone=false. A смешивает создание и завершение; B предполагает отмену; C отклоняет конструктор.",
+        "distractors": {
+          "A": "Создание не означает завершение.",
+          "B": "Отмена не запрошена.",
+          "C": "Generic-конструктор допустим.",
+          "D": "Верно: задача не выполнялась."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->2);f.run();System.out.print(f.isDone()); // true\n```",
+        "transfer": {
+          "question": "Добавьте f.run() перед выводом isDone().",
+          "answer": "true: run завершает вычисление."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html"
+      }
+    },
+    "OCP25-J09-021": {
+      "en": {
+        "theory": "Completed FutureTask does not recompute",
+        "rule": "Completed FutureTask does not recompute",
+        "reasoning": "The first run completes the one-shot FutureTask with result 1. Subsequent run does not recompute a completed task; get returns the cached result. B wrongly assumes the completed FutureTask executes its Callable again; C applies Thread.start rules; D assumes cancellation.",
+        "distractors": {
+          "A": "Correct: completed result is cached.",
+          "B": "Second run cannot recompute a completed FutureTask.",
+          "C": "Thread.start rules are unrelated.",
+          "D": "No cancellation occurs."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->{System.out.print(\"X\");return 2;});f.run();f.run(); // X\n```",
+        "transfer": {
+          "question": "Change Callable to ()->{System.out.print(\"X\");return 1;}.",
+          "answer": "X1; task executes once and get returns cached 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html"
+      },
+      "ru": {
+        "theory": "Завершённый FutureTask не вычисляется повторно",
+        "rule": "Завершённый FutureTask не вычисляется повторно",
+        "reasoning": "Первый run завершает одноразовый FutureTask с результатом 1. Повторный run не вычисляет завершённую задачу заново; get возвращает сохранённый результат. B ошибочно предполагает повторный вызов Callable завершённой задачи; C применяет Thread.start; D предполагает отмену.",
+        "distractors": {
+          "A": "Верно: завершённый результат сохранён.",
+          "B": "Второй run не вычисляет завершённый FutureTask заново.",
+          "C": "Правила Thread.start не относятся к задаче.",
+          "D": "Отмены нет."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->{System.out.print(\"X\");return 2;});f.run();f.run(); // X\n```",
+        "transfer": {
+          "question": "Замените Callable на ()->{System.out.print(\"X\");return 1;}.",
+          "answer": "X1: задача выполняется один раз, get возвращает сохранённое 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/FutureTask.html"
+      }
+    },
+    "OCP25-J09-022": {
+      "en": {
+        "theory": "Cancellation is a terminal Future state",
+        "rule": "Cancellation is a terminal Future state",
+        "reasoning": "The task is unstarted, so cancel(false) succeeds. Cancellation is a terminal state: isDone and isCancelled are both true. A denies cancellation; C treats cancellation as success; D incorrectly considers cancellation unfinished. false controls interruption, not whether cancellation is attempted.",
+        "distractors": {
+          "A": "Cancellation succeeds for the unstarted task.",
+          "B": "Correct: cancelled implies done.",
+          "C": "The task is cancelled rather than successful.",
+          "D": "A cancelled task is terminal."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->1);f.cancel(false);System.out.print(f.state()); // CANCELLED\n```",
+        "transfer": {
+          "question": "Insert f.run() before f.cancel(false).",
+          "answer": "true:false; successful completion prevents later cancellation."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "Отмена — терминальное состояние Future",
+        "rule": "Отмена — терминальное состояние Future",
+        "reasoning": "Задача не запущена, cancel(false) успешен. Отмена — терминальное состояние: isDone и isCancelled оба true. A отрицает отмену; C считает отмену успешным вычислением; D считает отмену незавершённой. false управляет прерыванием, не попыткой отмены.",
+        "distractors": {
+          "A": "Отмена незапущенной задачи успешна.",
+          "B": "Верно: cancelled означает done.",
+          "C": "Задача отменена, а не успешна.",
+          "D": "Отменённая задача терминальна."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->1);f.cancel(false);System.out.print(f.state()); // CANCELLED\n```",
+        "transfer": {
+          "question": "Добавьте f.run() перед f.cancel(false).",
+          "answer": "true:false: успешное завершение препятствует последующей отмене."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J09-023": {
+      "en": {
+        "theory": "Cancelled get throws CancellationException",
+        "rule": "Cancelled get throws CancellationException",
+        "reasoning": "Successful cancellation places the Future in a cancelled terminal state. get throws CancellationException. A would concern interruption of the waiting thread; B assumes null/normal return; D concerns failure of the computation, not cancellation.",
+        "distractors": {
+          "A": "No interruption is assumed.",
+          "B": "Cancelled get cannot return normally.",
+          "C": "Correct: cancelled terminal state triggers this exception.",
+          "D": "ExecutionException describes computation failure."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->1);f.cancel(false);try{f.get();}catch(CancellationException e){System.out.print(\"C\");}\n```",
+        "transfer": {
+          "question": "Replace f.cancel(false);f.get(); with f.run();System.out.print(f.get());.",
+          "answer": "1; successful result is available."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "get отменённой задачи выбрасывает CancellationException",
+        "rule": "get отменённой задачи выбрасывает CancellationException",
+        "reasoning": "Успешная отмена переводит Future в cancelled terminal state. get выбрасывает CancellationException. A относится к прерыванию ожидающего; B предполагает обычный возврат; D относится к сбою вычисления, не отмене.",
+        "distractors": {
+          "A": "Прерывание не предполагается.",
+          "B": "get отменённой задачи не возвращается нормально.",
+          "C": "Верно: состояние отмены вызывает это исключение.",
+          "D": "ExecutionException описывает сбой вычисления."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->1);f.cancel(false);try{f.get();}catch(CancellationException e){System.out.print(\"C\");}\n```",
+        "transfer": {
+          "question": "Замените f.cancel(false);f.get(); на f.run();System.out.print(f.get());.",
+          "answer": "1: успешный результат доступен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J09-024": {
+      "en": {
+        "theory": "Timed get neither starts nor cancels a task",
+        "rule": "Timed get neither starts nor cancels a task",
+        "reasoning": "The task has never run, so it cannot provide a result. get(0,...) immediately times out; it neither starts nor cancels the task. B,E true; A incorrectly returns null; C invents automatic cancellation; D confuses waiting with scheduling.",
+        "distractors": {
+          "A": "No completed result exists.",
+          "B": "Correct: zero wait expires.",
+          "C": "Timeout does not cancel.",
+          "D": "get waits, not schedules.",
+          "E": "Correct: unstarted task lacks a result."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->1);try{f.get(0,TimeUnit.MILLISECONDS);}catch(TimeoutException e){System.out.print(f.isCancelled());} // false\n```",
+        "transfer": {
+          "question": "Catch TimeoutException and print f.isDone()+\":\"+f.isCancelled().",
+          "answer": "false:false; timeout alone does not change task state."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "Timed get не запускает и не отменяет задачу",
+        "rule": "Timed get не запускает и не отменяет задачу",
+        "reasoning": "Задача не запускалась, результата нет. get(0,...) сразу истекает по таймауту, не запускает и не отменяет задачу. B,E верны; A ошибочно возвращает null; C придумывает автоотмену; D путает ожидание с запуском.",
+        "distractors": {
+          "A": "Завершённого результата нет.",
+          "B": "Верно: нулевое ожидание истекает.",
+          "C": "Timeout не отменяет задачу.",
+          "D": "get ожидает, а не планирует.",
+          "E": "Верно: незапущенная задача не имеет результата."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->1);try{f.get(0,TimeUnit.MILLISECONDS);}catch(TimeoutException e){System.out.print(f.isCancelled());} // false\n```",
+        "transfer": {
+          "question": "Перехватите TimeoutException и выведите f.isDone()+\":\"+f.isCancelled().",
+          "answer": "false:false: timeout сам по себе не меняет состояние."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J09-025": {
+      "en": {
+        "theory": "resultNow requires successful completion",
+        "rule": "resultNow requires successful completion",
+        "reasoning": "run completes successfully with 3. resultNow retrieves a successful result without waiting. A assumes null; B describes a non-successful state; C incorrectly treats the API (standard since Java 19) as unavailable in 25.",
+        "distractors": {
+          "A": "Result is 3, not null.",
+          "B": "Would apply to an unfinished or unsuccessful task.",
+          "C": "API is available in JDK 25.",
+          "D": "Correct: successful result is 3."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->9);f.run();System.out.print(f.resultNow()); // 9\n```",
+        "transfer": {
+          "question": "Remove f.run().",
+          "answer": "IllegalStateException; resultNow does not wait."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "resultNow требует успешного завершения",
+        "rule": "resultNow требует успешного завершения",
+        "reasoning": "run успешно завершает с 3. resultNow получает успешный результат без ожидания. A предполагает null; B описывает состояние без успеха; C считает API (стандарт с Java 19) недоступным в 25.",
+        "distractors": {
+          "A": "Результат 3, не null.",
+          "B": "Применимо к незавершённой или неуспешной задаче.",
+          "C": "API доступен в JDK 25.",
+          "D": "Верно: успешный результат 3."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->9);f.run();System.out.print(f.resultNow()); // 9\n```",
+        "transfer": {
+          "question": "Удалите f.run().",
+          "answer": "IllegalStateException: resultNow не ожидает."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J09-026": {
+      "en": {
+        "theory": "resultNow is not a blocking get",
+        "rule": "resultNow is not a blocking get",
+        "reasoning": "resultNow requires an already successfully completed computation. This task is unstarted; it does not wait or run it, so IllegalStateException. B describes timed get; C assumes cancellation; D assumes computation has executed.",
+        "distractors": {
+          "A": "Correct: no successful result yet.",
+          "B": "No timed wait occurs.",
+          "C": "Task has not been cancelled.",
+          "D": "Computation has not executed."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->3);f.run();System.out.print(f.resultNow()); // 3\n```",
+        "transfer": {
+          "question": "Insert f.run() and print f.resultNow().",
+          "answer": "3; successful completion now precedes retrieval."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "resultNow не блокирующий get",
+        "rule": "resultNow не блокирующий get",
+        "reasoning": "resultNow требует уже успешно завершённого вычисления. Задача не запущена; метод не ждёт и не запускает её, возникает IllegalStateException. B описывает timed get; C предполагает отмену; D предполагает выполнение.",
+        "distractors": {
+          "A": "Верно: успешного результата пока нет.",
+          "B": "Ожидания с timeout нет.",
+          "C": "Задача не отменена.",
+          "D": "Вычисление не выполнялось."
+        },
+        "example": "```java\nvar f=new FutureTask<Integer>(()->3);f.run();System.out.print(f.resultNow()); // 3\n```",
+        "transfer": {
+          "question": "Добавьте f.run() и выведите f.resultNow().",
+          "answer": "3: успешное завершение теперь предшествует чтению."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J09-027": {
+      "en": {
+        "theory": "Shutdown and termination are distinct states",
+        "rule": "Shutdown and termination are distinct states",
+        "reasoning": "shutdown initiates orderly shutdown, and isShutdown reports true as soon as that state is reached. It need not imply isTerminated yet. A rejects the AutoCloseable API; C confuses shutdown with termination; D concerns later submissions, not the query.",
+        "distractors": {
+          "A": "AutoCloseable is supported.",
+          "B": "Correct: shutdown sets the shutdown state.",
+          "C": "Termination is not required for isShutdown.",
+          "D": "No new submission is attempted."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();e.awaitTermination(1,TimeUnit.SECONDS);System.out.print(e.isTerminated());} // true for idle executor under normal progress\n```",
+        "transfer": {
+          "question": "Remove e.shutdown() before printing isShutdown().",
+          "answer": "false; close happens after the print."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      },
+      "ru": {
+        "theory": "Shutdown и termination — разные состояния",
+        "rule": "Shutdown и termination — разные состояния",
+        "reasoning": "shutdown инициирует штатное завершение, isShutdown сообщает true после перехода в это состояние. isTerminated ещё не обязательно true. A отклоняет AutoCloseable API; C путает shutdown и termination; D относится к новым задачам, не запросу.",
+        "distractors": {
+          "A": "AutoCloseable поддерживается.",
+          "B": "Верно: shutdown устанавливает состояние shutdown.",
+          "C": "Для isShutdown не требуется termination.",
+          "D": "Новая задача не отправляется."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();e.awaitTermination(1,TimeUnit.SECONDS);System.out.print(e.isTerminated());} // true for idle executor under normal progress\n```",
+        "transfer": {
+          "question": "Удалите e.shutdown() перед выводом isShutdown().",
+          "answer": "false: close происходит после вывода."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      }
+    },
+    "OCP25-J09-028": {
+      "en": {
+        "theory": "Shutdown rejects new submissions synchronously",
+        "rule": "Shutdown rejects new submissions synchronously",
+        "reasoning": "After shutdown the executor no longer accepts new tasks. submit rejects this task synchronously with RejectedExecutionException, rather than creating a successful Future. A ignores rejection; C assumes a Future was cancelled; D assumes execution started and failed.",
+        "distractors": {
+          "A": "Submission throws.",
+          "B": "Correct: no new task accepted after shutdown.",
+          "C": "No Future is returned to cancel.",
+          "D": "Task is rejected before execution."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();try{e.submit(()->1);}catch(RejectedExecutionException x){System.out.print(\"R\");}}\n```",
+        "transfer": {
+          "question": "Replace shutdown and submit with System.out.print(e.submit(()->1).get()).",
+          "answer": "1; task is accepted before shutdown."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      },
+      "ru": {
+        "theory": "Shutdown синхронно отклоняет новые задачи",
+        "rule": "Shutdown синхронно отклоняет новые задачи",
+        "reasoning": "После shutdown executor не принимает новые задачи. submit синхронно отклоняет задачу через RejectedExecutionException, не создаёт успешный Future. A игнорирует отказ; C предполагает отмену Future; D предполагает запуск и сбой задачи.",
+        "distractors": {
+          "A": "Submit выбрасывает исключение.",
+          "B": "Верно: после shutdown новые задачи не принимаются.",
+          "C": "Future для отмены не возвращён.",
+          "D": "Задача отклонена до исполнения."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();try{e.submit(()->1);}catch(RejectedExecutionException x){System.out.print(\"R\");}}\n```",
+        "transfer": {
+          "question": "Замените shutdown и submit на System.out.print(e.submit(()->1).get()).",
+          "answer": "1: задача принята до shutdown."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      }
+    },
+    "OCP25-J09-029": {
+      "en": {
+        "theory": "Normal ExecutorService.close waits for termination",
+        "rule": "Normal ExecutorService.close waits for termination",
+        "reasoning": "The executor is AutoCloseable in Java 25. Normal close initiates shutdown and waits for completion; the submitted atomic increment therefore finishes before a.get. B,D true; A uses an outdated API assumption; C describes shutdown rather than close; E ignores waiting.",
+        "distractors": {
+          "A": "JDK 25 executors implement AutoCloseable.",
+          "B": "Correct: submitted increment has finished.",
+          "C": "This confuses shutdown with close.",
+          "D": "Correct: close waits under the stated assumptions.",
+          "E": "Waiting ensures the increment occurs."
+        },
+        "example": "```java\nvar a=new AtomicInteger();try(var e=Executors.newSingleThreadExecutor()){e.submit(a::incrementAndGet);e.submit(a::incrementAndGet);}System.out.print(a.get()); // 2\n```",
+        "transfer": {
+          "question": "Add a second e.submit(a::incrementAndGet) inside try.",
+          "answer": "2; both increments finish before normal close returns."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      },
+      "ru": {
+        "theory": "Нормальный ExecutorService.close ожидает termination",
+        "rule": "Нормальный ExecutorService.close ожидает termination",
+        "reasoning": "Executor является AutoCloseable в Java 25. Нормальный close инициирует shutdown и ждёт завершения; отправленный атомарный инкремент заканчивается до a.get. B,D верны; A использует устаревшее предположение; C описывает shutdown, не close; E игнорирует ожидание.",
+        "distractors": {
+          "A": "Executor JDK 25 реализует AutoCloseable.",
+          "B": "Верно: отправленный инкремент завершён.",
+          "C": "Перепутаны shutdown и close.",
+          "D": "Верно: close ждёт при указанных условиях.",
+          "E": "Ожидание обеспечивает выполнение инкремента."
+        },
+        "example": "```java\nvar a=new AtomicInteger();try(var e=Executors.newSingleThreadExecutor()){e.submit(a::incrementAndGet);e.submit(a::incrementAndGet);}System.out.print(a.get()); // 2\n```",
+        "transfer": {
+          "question": "Добавьте второй e.submit(a::incrementAndGet) внутри try.",
+          "answer": "2: оба инкремента завершаются до возврата close."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      }
+    },
+    "OCP25-J09-030": {
+      "en": {
+        "theory": "invokeAll preserves input iteration order",
+        "rule": "invokeAll preserves input iteration order",
+        "reasoning": "invokeAll returns completed Futures in the input iteration order, regardless of execution/completion order. The first callable returns 2, second 1; get calls yield 2:1. A assumes completion/sorted order; B invents a task failure; C rejects valid generic invocation.",
+        "distractors": {
+          "A": "Completion or sorted order is not used.",
+          "B": "Neither task throws.",
+          "C": "Generic invocation is valid.",
+          "D": "Correct: Futures follow input order."
+        },
+        "example": "```java\ntry(var e=Executors.newFixedThreadPool(2)){var fs=e.invokeAll(List.<Callable<Integer>>of(()->9,()->4));System.out.print(fs.get(0).get());} // 9\n```",
+        "transfer": {
+          "question": "Reverse the callable list to ()->1,()->2.",
+          "answer": "1:2; results follow the input list."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      },
+      "ru": {
+        "theory": "invokeAll сохраняет порядок входной коллекции",
+        "rule": "invokeAll сохраняет порядок входной коллекции",
+        "reasoning": "invokeAll возвращает завершённые Future в порядке входной коллекции независимо от порядка выполнения. Первый Callable даёт 2, второй 1; get даёт 2:1. A предполагает порядок завершения/сортировку; B придумывает сбой; C отклоняет generic-вызов.",
+        "distractors": {
+          "A": "Порядок завершения или сортировки не используется.",
+          "B": "Ни одна задача не падает.",
+          "C": "Generic-вызов допустим.",
+          "D": "Верно: Future следуют входному порядку."
+        },
+        "example": "```java\ntry(var e=Executors.newFixedThreadPool(2)){var fs=e.invokeAll(List.<Callable<Integer>>of(()->9,()->4));System.out.print(fs.get(0).get());} // 9\n```",
+        "transfer": {
+          "question": "Поменяйте порядок Callable на ()->1,()->2.",
+          "answer": "1:2: результаты следуют порядку входного списка."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ExecutorService.html"
+      }
+    }
+  }
+}
