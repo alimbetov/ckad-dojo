@@ -6080,48 +6080,49 @@
       "module": "S02",
       "topic": "Read-only semantics",
       "prompt": {
-        "en": "A method uses @Transactional(readOnly=true). What is portable across Spring transaction managers and resources?",
-        "ru": "Метод использует @Transactional(readOnly=true). Какая гарантия переносима между transaction managers и ресурсами Spring?"
+        "en": "A service declares @Transactional(readOnly=true) with no additional database-specific enforcement. Which two statements are correct?",
+        "ru": "Service объявляет @Transactional(readOnly=true) без дополнительного database-specific enforcement. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "It guarantees a replica connection",
-          "It conveys read-only intent; enforcement and optimizations depend on the manager/resource",
-          "Every INSERT fails at compile time",
-          "All writes always fail before SQL"
+          "The flag universally rejects all writes before SQL",
+          "It guarantees routing to a read replica",
+          "The flag conveys read-only intent to transaction infrastructure",
+          "Optimizations and enforcement depend on the manager and resource"
         ],
         "ru": [
-          "Гарантирует connection к replica",
-          "Передаёт read-only intent; enforcement и оптимизации зависят от manager/resource",
-          "Каждый INSERT не компилируется",
-          "Все записи всегда отклоняются до SQL"
+          "Флаг универсально отклоняет все записи до SQL",
+          "Он гарантирует routing на read replica",
+          "Флаг передаёт read-only intent транзакционной инфраструктуре",
+          "Оптимизации и enforcement зависят от manager и resource"
         ]
       },
       "correct": [
-        1
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "readOnly is transaction metadata that resource managers may use for optimizations or enforcement. It is not a universal write prohibition.",
-          "reasoning": "readOnly is transaction metadata that resource managers may use for optimizations or enforcement. It is not a universal write prohibition.",
+          "rule": "Read-only is transaction metadata. Resource-specific support determines its effect.",
+          "reasoning": "Read-only is transaction metadata. Resource-specific support determines its effect.",
           "example": "Measure flush/SQL and database behavior for the configured manager.",
           "options": [
-            "Routing is separate configuration",
-            "Correct: manager-specific semantics",
-            "Not a Java type rule",
-            "Not universally enforced"
+            "Incorrect: Universal write prohibition is not guaranteed.",
+            "Incorrect: Replica routing requires additional configuration.",
+            "Correct: Read-only is transaction metadata.",
+            "Correct: Resource-specific support determines its effect."
           ],
           "transfer": "For a hard prohibition, consider database privileges or enforced read-only transactions and test them."
         },
         "ru": {
-          "rule": "readOnly — transaction metadata, которую resource manager может использовать для оптимизаций или enforcement. Это не универсальный запрет записи.",
-          "reasoning": "readOnly — transaction metadata, которую resource manager может использовать для оптимизаций или enforcement. Это не универсальный запрет записи.",
+          "rule": "Read-only — транзакционные метаданные. Поддержка конкретного ресурса определяет эффект.",
+          "reasoning": "Read-only — транзакционные метаданные. Поддержка конкретного ресурса определяет эффект.",
           "example": "Измерьте flush/SQL и поведение БД для настроенного manager.",
           "options": [
-            "Routing — отдельная конфигурация",
-            "Верно: manager-specific семантика",
-            "Не правило типов Java",
-            "Не универсальное enforcement"
+            "Неверно: Универсальный запрет записи не гарантируется.",
+            "Неверно: Replica routing требует отдельной настройки.",
+            "Верно: Read-only — транзакционные метаданные.",
+            "Верно: Поддержка конкретного ресурса определяет эффект."
           ],
           "transfer": "Для жёсткого запрета рассмотрите права БД или enforced read-only transaction и протестируйте."
         }
@@ -6140,48 +6141,49 @@
       "module": "S02",
       "topic": "Isolation on participating transaction",
       "prompt": {
-        "en": "Outer REQUIRED starts READ_COMMITTED. Inner REQUIRED declares SERIALIZABLE and joins the same transaction with default lenient validation. What happens?",
-        "ru": "Outer REQUIRED начинает READ_COMMITTED. Inner REQUIRED объявляет SERIALIZABLE и присоединяется к той же транзакции при default lenient validation. Что происходит?"
+        "en": "Outer REQUIRED starts READ_COMMITTED; a separate proxied inner REQUIRED declares SERIALIZABLE and joins it under default lenient validation. Which two statements are correct?",
+        "ru": "Outer REQUIRED запускает READ_COMMITTED; отдельный proxied inner REQUIRED объявляет SERIALIZABLE и присоединяется при стандартной lenient validation. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Both isolation levels run simultaneously on one connection",
-          "Inner REQUIRED creates a new physical transaction",
-          "The existing physical transaction retains its isolation",
-          "The isolation always upgrades inside inner scope"
+          "The physical transaction retains READ_COMMITTED",
+          "Strict existing-transaction validation can reject an incompatible declaration",
+          "The inner scope automatically creates a new physical transaction",
+          "The connection simultaneously operates at both isolation levels"
         ],
         "ru": [
-          "Два isolation одновременно на одном connection",
-          "Inner REQUIRED создаёт новую physical transaction",
-          "Существующая physical transaction сохраняет isolation",
-          "Isolation всегда повышается во внутренней области"
+          "Физическая транзакция сохраняет READ_COMMITTED",
+          "Strict existing-transaction validation может отклонить несовместимое объявление",
+          "Inner scope автоматически создаёт новую физическую транзакцию",
+          "Connection одновременно работает на двух isolation levels"
         ]
       },
       "correct": [
-        2
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "Isolation settings normally apply when a physical transaction starts. A participating scope inherits the existing transaction characteristics; strict validation can reject incompatible declarations.",
-          "reasoning": "Isolation settings normally apply when a physical transaction starts. A participating scope inherits the existing transaction characteristics; strict validation can reject incompatible declarations.",
+          "rule": "Participating REQUIRED inherits existing isolation. Strict validation can reject mismatched isolation settings.",
+          "reasoning": "Participating REQUIRED inherits existing isolation. Strict validation can reject mismatched isolation settings.",
           "example": "Outer READ_COMMITTED -> inner REQUIRED SERIALIZABLE.",
           "options": [
-            "One physical resource transaction",
-            "REQUIRED participates here",
-            "Correct: existing isolation",
-            "No automatic upgrade"
+            "Correct: Participating REQUIRED inherits existing isolation.",
+            "Correct: Strict validation can reject mismatched isolation settings.",
+            "Incorrect: REQUIRED participates in the existing transaction.",
+            "Incorrect: The physical transaction has one effective isolation level."
           ],
           "transfer": "Use REQUIRES_NEW where independent isolation is justified, and qualify connection/locking costs."
         },
         "ru": {
-          "rule": "Isolation settings обычно применяются при старте physical transaction. Participating scope наследует характеристики; strict validation может отклонить несовместимые объявления.",
-          "reasoning": "Isolation settings обычно применяются при старте physical transaction. Participating scope наследует характеристики; strict validation может отклонить несовместимые объявления.",
+          "rule": "Участвующий REQUIRED наследует существующую isolation. Strict validation может отклонять несовместимые isolation settings.",
+          "reasoning": "Участвующий REQUIRED наследует существующую isolation. Strict validation может отклонять несовместимые isolation settings.",
           "example": "Outer READ_COMMITTED -> inner REQUIRED SERIALIZABLE.",
           "options": [
-            "Одна physical resource transaction",
-            "REQUIRED здесь участвует",
-            "Верно: существующий isolation",
-            "Нет автоматического повышения"
+            "Верно: Участвующий REQUIRED наследует существующую isolation.",
+            "Верно: Strict validation может отклонять несовместимые isolation settings.",
+            "Неверно: REQUIRED участвует в существующей транзакции.",
+            "Неверно: Физическая транзакция имеет один эффективный isolation level."
           ],
           "transfer": "Используйте REQUIRES_NEW при обоснованной независимой isolation и квалифицируйте connection/locking costs."
         }
@@ -6200,48 +6202,49 @@
       "module": "S02",
       "topic": "Database default isolation",
       "prompt": {
-        "en": "A method declares Isolation.DEFAULT. Which level is guaranteed by the annotation alone?",
-        "ru": "Метод объявляет Isolation.DEFAULT. Какой уровень гарантирует сама аннотация?"
+        "en": "A new JDBC transaction is declared with Isolation.DEFAULT. Which two statements are correct?",
+        "ru": "Новая JDBC transaction объявлена с Isolation.DEFAULT. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "READ_COMMITTED on every database",
-          "SERIALIZABLE on every database",
-          "READ_UNCOMMITTED on every database",
-          "None specifically; use the underlying configured default"
+          "The underlying resource's configured default determines isolation",
+          "The annotation guarantees READ_COMMITTED on every database",
+          "Different database configurations can yield different effective levels",
+          "The annotation always requests SERIALIZABLE"
         ],
         "ru": [
-          "READ_COMMITTED на любой БД",
-          "SERIALIZABLE на любой БД",
-          "READ_UNCOMMITTED на любой БД",
-          "Никакой конкретный; используется настроенный default ресурса"
+          "Настроенное значение по умолчанию underlying resource определяет isolation",
+          "Аннотация гарантирует READ_COMMITTED для любой БД",
+          "Разные конфигурации БД могут давать разные эффективные уровни",
+          "Аннотация всегда запрашивает SERIALIZABLE"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "DEFAULT leaves isolation selection to the underlying transaction system. Database defaults and configuration can differ.",
-          "reasoning": "DEFAULT leaves isolation selection to the underlying transaction system. Database defaults and configuration can differ.",
+          "rule": "DEFAULT does not request a specific override. Database and connection defaults may vary.",
+          "reasoning": "DEFAULT does not request a specific override. Database and connection defaults may vary.",
           "example": "Inspect actual connection isolation in a test transaction.",
           "options": [
-            "Not universal",
-            "Not universal",
-            "Not universal",
-            "Correct: underlying default"
+            "Correct: DEFAULT does not request a specific override.",
+            "Incorrect: READ_COMMITTED is not universally guaranteed.",
+            "Correct: Database and connection defaults may vary.",
+            "Incorrect: SERIALIZABLE requires an explicit setting or underlying default."
           ],
           "transfer": "If portability requires a particular level, configure it explicitly and verify support."
         },
         "ru": {
-          "rule": "DEFAULT оставляет выбор isolation нижележащей transaction system. Defaults БД и настройки могут различаться.",
-          "reasoning": "DEFAULT оставляет выбор isolation нижележащей transaction system. Defaults БД и настройки могут различаться.",
+          "rule": "DEFAULT не запрашивает конкретное переопределение. Database и connection defaults могут различаться.",
+          "reasoning": "DEFAULT не запрашивает конкретное переопределение. Database и connection defaults могут различаться.",
           "example": "Проверьте фактическую isolation connection в тестовой транзакции.",
           "options": [
-            "Не универсально",
-            "Не универсально",
-            "Не универсально",
-            "Верно: default ресурса"
+            "Верно: DEFAULT не запрашивает конкретное переопределение.",
+            "Неверно: READ_COMMITTED не гарантирован универсально.",
+            "Верно: Database и connection defaults могут различаться.",
+            "Неверно: SERIALIZABLE требует явной настройки или underlying default."
           ],
           "transfer": "Если переносимость требует конкретного уровня, настройте явно и проверьте поддержку."
         }
@@ -6260,48 +6263,49 @@
       "module": "S02",
       "topic": "Serializable and retries",
       "prompt": {
-        "en": "A team enables SERIALIZABLE globally and proposes removing all version checks and retry logic. What should a reviewer conclude?",
-        "ru": "Команда включает SERIALIZABLE глобально и предлагает убрать version checks и retry logic. Какой вывод ревьюера?"
+        "en": "A database provides SERIALIZABLE isolation for concurrent transactions; a team considers removing application retry and command deduplication. Which two statements are correct?",
+        "ru": "БД предоставляет SERIALIZABLE isolation конкурентным транзакциям; команда рассматривает удаление retry и command deduplication. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Qualify isolation conflicts, retry handling and domain invariants before removing protections",
-          "Serializable guarantees no transaction aborts",
-          "Every version check becomes a syntax error",
-          "Isolation replaces all idempotency requirements"
+          "Conflicting transactions may abort and require appropriate retry handling",
+          "Serializable isolation guarantees no transaction aborts",
+          "Isolation automatically identifies duplicate external commands",
+          "Command idempotency still addresses repeated business requests"
         ],
         "ru": [
-          "Квалифицируйте isolation conflicts, retry handling и domain invariants до удаления защит",
-          "Serializable гарантирует отсутствие abort",
-          "Каждый version check становится syntax error",
-          "Isolation заменяет все idempotency requirements"
+          "Конфликтующие транзакции могут прерываться и требовать корректного retry",
+          "Serializable isolation гарантирует отсутствие abort транзакций",
+          "Isolation автоматически идентифицирует повторные внешние команды",
+          "Command idempotency всё ещё решает проблему повторных бизнес-запросов"
         ]
       },
       "correct": [
-        0
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Serializable constrains committed histories; databases may abort conflicting transactions. Application-level command identity and domain-specific invariants remain separate concerns.",
-          "reasoning": "Serializable constrains committed histories; databases may abort conflicting transactions. Application-level command identity and domain-specific invariants remain separate concerns.",
+          "rule": "Serializable constrains committed histories but permits aborts. Request identity is distinct from database isolation.",
+          "reasoning": "Serializable constrains committed histories but permits aborts. Request identity is distinct from database isolation.",
           "example": "Run concurrent inventory reservations and verify invariant plus retry behavior.",
           "options": [
-            "Correct: evidence-based design",
-            "Conflicts can abort transactions",
-            "No Java syntax effect",
-            "Idempotency is not isolation"
+            "Correct: Serializable constrains committed histories but permits aborts.",
+            "Incorrect: Serialization failures can occur.",
+            "Incorrect: Deduplication requires an explicit command identity mechanism.",
+            "Correct: Request identity is distinct from database isolation."
           ],
           "transfer": "Would a conditional UPDATE with a stock predicate be useful under lower isolation? Often yes; verify atomicity and failure behavior."
         },
         "ru": {
-          "rule": "Serializable ограничивает committed histories; БД может прерывать конфликтующие транзакции. Command identity и domain invariants остаются отдельными задачами.",
-          "reasoning": "Serializable ограничивает committed histories; БД может прерывать конфликтующие транзакции. Command identity и domain invariants остаются отдельными задачами.",
+          "rule": "Serializable ограничивает зафиксированные истории, но допускает abort. Идентичность запросов отличается от database isolation.",
+          "reasoning": "Serializable ограничивает зафиксированные истории, но допускает abort. Идентичность запросов отличается от database isolation.",
           "example": "Запустите конкурентные inventory reservations и проверьте invariant и retry behavior.",
           "options": [
-            "Верно: проектирование по доказательствам",
-            "Конфликты могут прерывать транзакции",
-            "Нет влияния на Java syntax",
-            "Idempotency не isolation"
+            "Верно: Serializable ограничивает зафиксированные истории, но допускает abort.",
+            "Неверно: Serialization failures возможны.",
+            "Неверно: Deduplication требует явного механизма идентичности команд.",
+            "Верно: Идентичность запросов отличается от database isolation."
           ],
           "transfer": "Полезен ли conditional UPDATE с stock predicate при меньшей isolation? Часто да; проверьте атомарность и failure behavior."
         }
@@ -6320,48 +6324,49 @@
       "module": "S02",
       "topic": "Programmatic TransactionTemplate",
       "prompt": {
-        "en": "A batch service wants each item processed in a deliberately scoped transaction callback. Which Spring abstraction directly supports programmatic demarcation?",
-        "ru": "Batch service хочет обработать каждый item в явно ограниченном transaction callback. Какая абстракция Spring поддерживает programmatic demarcation?"
+        "en": "A batch service uses TransactionTemplate to process a callback with a configured PlatformTransactionManager. Which two statements are correct?",
+        "ru": "Batch service использует TransactionTemplate для обработки callback с настроенным PlatformTransactionManager. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "BeanPostProcessor",
-          "TransactionTemplate",
-          "JdbcTemplate alone",
-          "ApplicationEventPublisher"
+          "Every callback necessarily starts an independent transaction",
+          "The template provides programmatic transaction demarcation",
+          "Propagation determines whether a callback joins or starts a transaction",
+          "JdbcTemplate alone replaces TransactionTemplate's boundary contract"
         ],
         "ru": [
-          "BeanPostProcessor",
-          "TransactionTemplate",
-          "Только JdbcTemplate",
-          "ApplicationEventPublisher"
+          "Каждый callback обязательно запускает независимую транзакцию",
+          "Template предоставляет программное управление границами транзакций",
+          "Propagation определяет, присоединяется ли callback к транзакции или запускает новую",
+          "Один JdbcTemplate заменяет контракт границ TransactionTemplate"
         ]
       },
       "correct": [
-        1
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "TransactionTemplate executes a callback under a transaction definition through a transaction manager, handling boundary completion.",
-          "reasoning": "TransactionTemplate executes a callback under a transaction definition through a transaction manager, handling boundary completion.",
+          "rule": "TransactionTemplate executes callbacks using the transaction manager. The configured transaction definition governs participation.",
+          "reasoning": "TransactionTemplate executes callbacks using the transaction manager. The configured transaction definition governs participation.",
           "example": "template.execute(status -> process(item));",
           "options": [
-            "Bean lifecycle extension",
-            "Correct: explicit callback boundary",
-            "SQL abstraction is not itself this transaction demarcation",
-            "Event publishing"
+            "Incorrect: Default REQUIRED may join an existing transaction.",
+            "Correct: TransactionTemplate executes callbacks using the transaction manager.",
+            "Correct: The configured transaction definition governs participation.",
+            "Incorrect: JdbcTemplate performs JDBC operations rather than equivalent callback demarcation."
           ],
           "transfer": "If each item must commit independently inside an active transaction, configure the intended propagation and test it."
         },
         "ru": {
-          "rule": "TransactionTemplate выполняет callback под transaction definition через transaction manager, управляя завершением границы.",
-          "reasoning": "TransactionTemplate выполняет callback под transaction definition через transaction manager, управляя завершением границы.",
+          "rule": "TransactionTemplate выполняет callbacks через transaction manager. Настроенный transaction definition управляет участием.",
+          "reasoning": "TransactionTemplate выполняет callbacks через transaction manager. Настроенный transaction definition управляет участием.",
           "example": "template.execute(status -> process(item));",
           "options": [
-            "Расширение bean lifecycle",
-            "Верно: явная callback boundary",
-            "SQL abstraction не эта demarcation",
-            "Публикация событий"
+            "Неверно: Стандартный REQUIRED может присоединиться к существующей транзакции.",
+            "Верно: TransactionTemplate выполняет callbacks через transaction manager.",
+            "Верно: Настроенный transaction definition управляет участием.",
+            "Неверно: JdbcTemplate выполняет JDBC-операции, а не эквивалентное управление границами callback."
           ],
           "transfer": "Если каждый item должен независимо коммититься внутри активной транзакции, настройте propagation и протестируйте."
         }
@@ -6380,48 +6385,49 @@
       "module": "S02",
       "topic": "Transaction manager responsibility",
       "prompt": {
-        "en": "An application has a local JpaTransactionManager. What does the manager do for its configured resource?",
-        "ru": "Приложение имеет локальный JpaTransactionManager. Что manager делает для настроенного ресурса?"
+        "en": "An application uses a local JpaTransactionManager for one persistence unit and calls an independent external HTTP service. Which two statements are correct?",
+        "ru": "Приложение использует локальный JpaTransactionManager для одного persistence unit и вызывает независимый внешний HTTP service. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Generates repository methods",
-          "Converts all checked exceptions to unchecked",
-          "Obtains transaction status and commits or rolls back the transaction",
-          "Automatically coordinates every external API call"
+          "It automatically rolls back remote HTTP effects",
+          "The manager obtains transaction status for its managed resource",
+          "It generates Spring Data repository query methods",
+          "It commits or rolls back the managed transaction"
         ],
         "ru": [
-          "Генерирует repository methods",
-          "Преобразует все checked exceptions в unchecked",
-          "Получает transaction status и выполняет commit или rollback",
-          "Автоматически координирует каждый внешний API"
+          "Он автоматически откатывает эффекты удалённого HTTP",
+          "Manager получает transaction status для управляемого ресурса",
+          "Он генерирует query methods Spring Data repository",
+          "Он фиксирует или откатывает управляемую транзакцию"
         ]
       },
       "correct": [
-        2
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "PlatformTransactionManager defines getTransaction, commit and rollback for the selected transaction system. Cross-resource atomicity requires appropriate coordination.",
-          "reasoning": "PlatformTransactionManager defines getTransaction, commit and rollback for the selected transaction system. Cross-resource atomicity requires appropriate coordination.",
+          "rule": "PlatformTransactionManager provides getTransaction. Commit and rollback belong to its transaction contract.",
+          "reasoning": "PlatformTransactionManager provides getTransaction. Commit and rollback belong to its transaction contract.",
           "example": "Configure transaction manager for the entity manager factory.",
           "options": [
-            "Repository factory responsibility",
-            "Exception conversion is not this contract",
-            "Correct: transaction lifecycle",
-            "External APIs are not automatically enlisted"
+            "Incorrect: Remote HTTP effects do not automatically participate in a local JPA transaction.",
+            "Correct: PlatformTransactionManager provides getTransaction.",
+            "Incorrect: Repository generation is a separate Spring Data facility.",
+            "Correct: Commit and rollback belong to its transaction contract."
           ],
           "transfer": "Does a local transaction manager make a Kafka send atomic with a DB write? Not by itself; design explicit coordination or an outbox."
         },
         "ru": {
-          "rule": "PlatformTransactionManager определяет getTransaction, commit и rollback для выбранной transaction system. Cross-resource atomicity требует подходящей координации.",
-          "reasoning": "PlatformTransactionManager определяет getTransaction, commit и rollback для выбранной transaction system. Cross-resource atomicity требует подходящей координации.",
+          "rule": "PlatformTransactionManager предоставляет getTransaction. Commit и rollback входят в его транзакционный контракт.",
+          "reasoning": "PlatformTransactionManager предоставляет getTransaction. Commit и rollback входят в его транзакционный контракт.",
           "example": "Настройте transaction manager для entity manager factory.",
           "options": [
-            "Ответственность repository factory",
-            "Преобразование исключений не этот контракт",
-            "Верно: transaction lifecycle",
-            "Внешние API не enlist автоматически"
+            "Неверно: Удалённые HTTP effects автоматически не участвуют в локальной JPA transaction.",
+            "Верно: PlatformTransactionManager предоставляет getTransaction.",
+            "Неверно: Генерация repository — отдельная возможность Spring Data.",
+            "Верно: Commit и rollback входят в его транзакционный контракт."
           ],
           "transfer": "Делает ли local manager Kafka send атомарным с DB write? Сам по себе нет; нужна координация или outbox."
         }
@@ -10076,53 +10082,54 @@
       "module": "S04",
       "topic": "All abstain votes",
       "prompt": {
-        "en": "Every voter abstains under default AffirmativeBased configuration. What happens?",
-        "ru": "Все voters воздерживаются при стандартной конфигурации AffirmativeBased. Что происходит?"
+        "en": "Legacy AffirmativeBased is configured with its default all-abstain setting in Spring Security 5.5. Which two statements are correct?",
+        "ru": "Legacy AffirmativeBased настроен со стандартным all-abstain setting в Spring Security 5.5. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Access is granted by default",
-          "A new role is created",
-          "The request automatically bypasses the filter chain",
-          "Access is denied"
+          "All abstain grants access by default",
+          "If every voter abstains the decision is deny",
+          "A grant vote can outweigh a deny vote under this strategy",
+          "One deny always defeats every grant under AffirmativeBased"
         ],
         "ru": [
-          "Доступ разрешён по умолчанию",
-          "Создаётся новая роль",
-          "Запрос автоматически обходит filter chain",
-          "Доступ запрещён"
+          "All abstain по умолчанию разрешает доступ",
+          "Если все voters воздержались, решение deny",
+          "Grant vote может перевесить deny vote в этой стратегии",
+          "Один deny всегда побеждает любой grant в AffirmativeBased"
         ]
       },
       "correct": [
-        3
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "The default all-abstain policy denies access; absence of a grant is not proof of authorization.",
-          "reasoning": "The default all-abstain policy denies access; absence of a grant is not proof of authorization.",
+          "rule": "Default allowIfAllAbstainDecisions is false. AffirmativeBased grants when at least one voter grants.",
+          "reasoning": "Default allowIfAllAbstainDecisions is false. AffirmativeBased grants when at least one voter grants.",
           "options": [
-            "Incorrect: Access is granted by default. The default all-abstain policy denies access; absence of a grant is not proof of authorization.",
-            "Incorrect: A new role is created. The default all-abstain policy denies access; absence of a grant is not proof of authorization.",
-            "Incorrect: The request automatically bypasses the filter chain. The default all-abstain policy denies access; absence of a grant is not proof of authorization.",
-            "Correct: The default all-abstain policy denies access; absence of a grant is not proof of authorization."
+            "Incorrect: All abstain is denied by default.",
+            "Correct: Default allowIfAllAbstainDecisions is false.",
+            "Correct: AffirmativeBased grants when at least one voter grants.",
+            "Incorrect: A deny is not an unconditional veto in this strategy."
           ],
           "transfer": "Which property explicitly changes all-abstain behavior?"
         },
         "ru": {
-          "rule": "Стандартная политика all-abstain запрещает доступ; отсутствие grant не подтверждает authorization.",
-          "reasoning": "Стандартная политика all-abstain запрещает доступ; отсутствие grant не подтверждает authorization.",
+          "rule": "Стандартный allowIfAllAbstainDecisions равен false. AffirmativeBased разрешает при хотя бы одном grant.",
+          "reasoning": "Стандартный allowIfAllAbstainDecisions равен false. AffirmativeBased разрешает при хотя бы одном grant.",
           "options": [
-            "Неверно: Доступ разрешён по умолчанию. Стандартная политика all-abstain запрещает доступ; отсутствие grant не подтверждает authorization.",
-            "Неверно: Создаётся новая роль. Стандартная политика all-abstain запрещает доступ; отсутствие grant не подтверждает authorization.",
-            "Неверно: Запрос автоматически обходит filter chain. Стандартная политика all-abstain запрещает доступ; отсутствие grant не подтверждает authorization.",
-            "Верно: Стандартная политика all-abstain запрещает доступ; отсутствие grant не подтверждает authorization."
+            "Неверно: All abstain по умолчанию запрещён.",
+            "Верно: Стандартный allowIfAllAbstainDecisions равен false.",
+            "Верно: AffirmativeBased разрешает при хотя бы одном grant.",
+            "Неверно: Deny не является безусловным veto в этой стратегии."
           ],
           "transfer": "Какое свойство явно меняет поведение all-abstain?"
         }
       },
       "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
       "status": "DRAFT",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "baseline": "Spring Security 5.5 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
     },
@@ -10131,46 +10138,47 @@
       "module": "S04",
       "topic": "Filter insertion order",
       "prompt": {
-        "en": "A custom servlet filter must run immediately before a known Spring Security filter type. Which HttpSecurity API expresses this ordering?",
-        "ru": "Custom servlet filter должен выполняться перед известным типом Spring Security filter. Какой API HttpSecurity задаёт этот порядок?"
+        "en": "A custom servlet filter must be positioned relative to a known Spring Security filter in HttpSecurity. Which two statements are correct?",
+        "ru": "Custom servlet filter должен быть расположен относительно известного Spring Security filter в HttpSecurity. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "addFilterBefore(custom, KnownFilter.class)",
-          "@Order on a controller method",
-          "@Transactional on the filter",
-          "@Primary on a repository"
+          "@Order on a controller method configures this security chain placement",
+          "addFilterBefore can place it before the known filter",
+          "@Transactional determines security filter ordering",
+          "addFilterAfter can place it after the known filter"
         ],
         "ru": [
-          "addFilterBefore(custom, KnownFilter.class)",
-          "@Order на методе controller",
-          "@Transactional на filter",
-          "@Primary на repository"
+          "@Order на controller method настраивает это положение в security chain",
+          "addFilterBefore может разместить его до известного filter",
+          "@Transactional определяет порядок security filters",
+          "addFilterAfter может разместить его после известного filter"
         ]
       },
       "correct": [
-        0
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "HttpSecurity supports relative filter placement. MVC method ordering and transaction annotations do not set security filter order.",
-          "reasoning": "HttpSecurity supports relative filter placement. MVC method ordering and transaction annotations do not set security filter order.",
+          "rule": "HttpSecurity supports explicit before placement. HttpSecurity supports explicit after placement.",
+          "reasoning": "HttpSecurity supports explicit before placement. HttpSecurity supports explicit after placement.",
           "options": [
-            "Correct: HttpSecurity supports relative filter placement. MVC method ordering and transaction annotations do not set security filter order.",
-            "Incorrect: @Order on a controller method. HttpSecurity supports relative filter placement. MVC method ordering and transaction annotations do not set security filter order.",
-            "Incorrect: @Transactional on the filter. HttpSecurity supports relative filter placement. MVC method ordering and transaction annotations do not set security filter order.",
-            "Incorrect: @Primary on a repository. HttpSecurity supports relative filter placement. MVC method ordering and transaction annotations do not set security filter order."
+            "Incorrect: Controller ordering does not configure the security chain.",
+            "Correct: HttpSecurity supports explicit before placement.",
+            "Incorrect: Transaction metadata is unrelated to filter placement.",
+            "Correct: HttpSecurity supports explicit after placement."
           ],
           "transfer": "When would addFilterAfter be appropriate?"
         },
         "ru": {
-          "rule": "HttpSecurity поддерживает относительное размещение filters. Порядок MVC методов и transaction annotations не задают порядок security filters.",
-          "reasoning": "HttpSecurity поддерживает относительное размещение filters. Порядок MVC методов и transaction annotations не задают порядок security filters.",
+          "rule": "HttpSecurity поддерживает явное размещение до filter. HttpSecurity поддерживает явное размещение после filter.",
+          "reasoning": "HttpSecurity поддерживает явное размещение до filter. HttpSecurity поддерживает явное размещение после filter.",
           "options": [
-            "Верно: HttpSecurity поддерживает относительное размещение filters. Порядок MVC методов и transaction annotations не задают порядок security filters.",
-            "Неверно: @Order на методе controller. HttpSecurity поддерживает относительное размещение filters. Порядок MVC методов и transaction annotations не задают порядок security filters.",
-            "Неверно: @Transactional на filter. HttpSecurity поддерживает относительное размещение filters. Порядок MVC методов и transaction annotations не задают порядок security filters.",
-            "Неверно: @Primary на repository. HttpSecurity поддерживает относительное размещение filters. Порядок MVC методов и transaction annotations не задают порядок security filters."
+            "Неверно: Порядок controllers не настраивает security chain.",
+            "Верно: HttpSecurity поддерживает явное размещение до filter.",
+            "Неверно: Транзакционные метаданные не относятся к размещению filters.",
+            "Верно: HttpSecurity поддерживает явное размещение после filter."
           ],
           "transfer": "Когда подходит addFilterAfter?"
         }
@@ -10186,46 +10194,47 @@
       "module": "S04",
       "topic": "MockMvc user request",
       "prompt": {
-        "en": "A security-enabled MockMvc test sends get('/profile').with(user('alice')). What does this test helper provide?",
-        "ru": "Security-enabled MockMvc test отправляет get('/profile').with(user('alice')). Что предоставляет helper?"
+        "en": "MockMvc uses Spring Security test integration and get(\"/profile\").with(user(\"alice\")). Which two statements are correct?",
+        "ru": "MockMvc использует Spring Security test integration и get(\"/profile\").with(user(\"alice\")). Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "A real password login against the production database",
-          "A test authentication associated with the request",
-          "An automatic CSRF token for every method",
-          "A real remote HTTP server"
+          "It proves the production password provider validates Alice's password",
+          "It automatically supplies a CSRF token for every unsafe request",
+          "The postprocessor supplies a test user for the request",
+          "The test can exercise authorization without performing real password authentication"
         ],
         "ru": [
-          "Реальный вход с паролем в production БД",
-          "Тестовую аутентификацию, связанную с запросом",
-          "Автоматический CSRF-токен для всех методов",
-          "Реальный удалённый HTTP server"
+          "Он доказывает, что production password provider проверяет пароль Alice",
+          "Он автоматически предоставляет CSRF token для любого unsafe request",
+          "Postprocessor предоставляет тестового пользователя для запроса",
+          "Тест может проверять authorization без реальной password authentication"
         ]
       },
       "correct": [
-        1
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "The security test request postprocessor supplies test user information when the security test integration is correctly configured; it is not a real login test.",
-          "reasoning": "The security test request postprocessor supplies test user information when the security test integration is correctly configured; it is not a real login test.",
+          "rule": "The user postprocessor sets up request authentication for testing. Authorization and credential verification are distinct tests.",
+          "reasoning": "The user postprocessor sets up request authentication for testing. Authorization and credential verification are distinct tests.",
           "options": [
-            "Incorrect: A real password login against the production database. The security test request postprocessor supplies test user information when the security test integration is correctly configured; it is not a real login test.",
-            "Correct: The security test request postprocessor supplies test user information when the security test integration is correctly configured; it is not a real login test.",
-            "Incorrect: An automatic CSRF token for every method. The security test request postprocessor supplies test user information when the security test integration is correctly configured; it is not a real login test.",
-            "Incorrect: A real remote HTTP server. The security test request postprocessor supplies test user information when the security test integration is correctly configured; it is not a real login test."
+            "Incorrect: The helper bypasses a real credential login.",
+            "Incorrect: CSRF testing uses separate setup such as csrf().",
+            "Correct: The user postprocessor sets up request authentication for testing.",
+            "Correct: Authorization and credential verification are distinct tests."
           ],
           "transfer": "How would you test the real authentication provider separately?"
         },
         "ru": {
-          "rule": "Security test request postprocessor предоставляет тестовые данные пользователя при корректно настроенной security test integration; это не реальный тест login.",
-          "reasoning": "Security test request postprocessor предоставляет тестовые данные пользователя при корректно настроенной security test integration; это не реальный тест login.",
+          "rule": "User postprocessor настраивает request authentication для теста. Authorization и проверка credentials — разные тесты.",
+          "reasoning": "User postprocessor настраивает request authentication для теста. Authorization и проверка credentials — разные тесты.",
           "options": [
-            "Неверно: Реальный вход с паролем в production БД. Security test request postprocessor предоставляет тестовые данные пользователя при корректно настроенной security test integration; это не реальный тест login.",
-            "Верно: Security test request postprocessor предоставляет тестовые данные пользователя при корректно настроенной security test integration; это не реальный тест login.",
-            "Неверно: Автоматический CSRF-токен для всех методов. Security test request postprocessor предоставляет тестовые данные пользователя при корректно настроенной security test integration; это не реальный тест login.",
-            "Неверно: Реальный удалённый HTTP server. Security test request postprocessor предоставляет тестовые данные пользователя при корректно настроенной security test integration; это не реальный тест login."
+            "Неверно: Helper обходит реальный login с credentials.",
+            "Неверно: CSRF тестируется отдельной настройкой, например csrf().",
+            "Верно: User postprocessor настраивает request authentication для теста.",
+            "Верно: Authorization и проверка credentials — разные тесты."
           ],
           "transfer": "Как отдельно проверить реальный authentication provider?"
         }
@@ -14866,49 +14875,50 @@
       "id": "SPR-S05-056",
       "module": "S05",
       "topic": "BindingResult assertion",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An orderForm submission has an amount field error. Which matcher verifies it?",
-        "ru": "Отправка orderForm имеет ошибку поля amount. Какой matcher проверяет её?"
+        "en": "An MVC form named orderForm has an amount validation error. Which two statements are correct?",
+        "ru": "MVC form с именем orderForm имеет ошибку валидации amount. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "status().isOk() alone",
-          "header().exists(\"amount\")",
-          "view().name(\"error\") necessarily",
-          "model().attributeHasFieldErrors(\"orderForm\",\"amount\")"
+          "model().attributeHasFieldErrors(\"orderForm\",\"amount\") can verify that error",
+          "The assertion inspects BindingResult associated with the model attribute",
+          "status().isOk() alone proves the amount field has an error",
+          "header().exists(\"amount\") inspects the BindingResult field error"
         ],
         "ru": [
-          "Только status().isOk()",
-          "header().exists(\"amount\")",
-          "Обязательно view().name(\"error\")",
-          "model().attributeHasFieldErrors(\"orderForm\",\"amount\")"
+          "model().attributeHasFieldErrors(\"orderForm\",\"amount\") может проверить ошибку",
+          "Assertion проверяет BindingResult, связанный с model attribute",
+          "Одного status().isOk() достаточно для доказательства ошибки amount",
+          "header().exists(\"amount\") проверяет ошибку поля BindingResult"
         ]
       },
       "correct": [
-        3
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "Model field-error assertions inspect the attribute's BindingResult.",
-          "reasoning": "Model field-error assertions inspect the attribute's BindingResult.",
+          "rule": "The model matcher checks field-level validation errors. BindingResult stores binding and validation errors for the attribute.",
+          "reasoning": "The model matcher checks field-level validation errors. BindingResult stores binding and validation errors for the attribute.",
           "options": [
-            "Incorrect: 200 can accompany validation failure.",
-            "Incorrect: Binding errors are not headers.",
-            "Incorrect: A form can return its normal view.",
-            "Correct: Model field-error assertions inspect the attribute's BindingResult."
+            "Correct: The model matcher checks field-level validation errors.",
+            "Correct: BindingResult stores binding and validation errors for the attribute.",
+            "Incorrect: HTTP status does not identify a model field error.",
+            "Incorrect: Header assertions inspect response headers."
           ],
           "transfer": "Contrast REST validation responses."
         },
         "ru": {
-          "rule": "Model field-error assertions проверяют BindingResult attribute.",
-          "reasoning": "Model field-error assertions проверяют BindingResult attribute.",
+          "rule": "Model matcher проверяет ошибки валидации поля. BindingResult хранит binding и validation errors атрибута.",
+          "reasoning": "Model matcher проверяет ошибки валидации поля. BindingResult хранит binding и validation errors атрибута.",
           "options": [
-            "Неверно: 200 может сопровождать validation failure.",
-            "Неверно: Binding errors не headers.",
-            "Неверно: Форма может вернуть обычную view.",
-            "Верно: Model field-error assertions проверяют BindingResult attribute."
+            "Верно: Model matcher проверяет ошибки валидации поля.",
+            "Верно: BindingResult хранит binding и validation errors атрибута.",
+            "Неверно: HTTP status не определяет ошибку поля модели.",
+            "Неверно: Header assertions проверяют response headers."
           ],
           "transfer": "Сравните REST validation responses."
         }
@@ -14921,49 +14931,50 @@
       "id": "SPR-S05-057",
       "module": "S05",
       "topic": "Async MockMvc completion",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A Callable controller starts async processing. How should MockMvc test the completed response?",
-        "ru": "Callable controller запускает async processing. Как MockMvc проверит завершённый response?"
+        "en": "A MockMvc request to a Callable controller starts asynchronous MVC processing. Which two statements are correct?",
+        "ru": "MockMvc request к Callable controller запускает асинхронную MVC processing. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "asyncDispatch(initialMvcResult)",
-          "Assert final body before dispatch",
-          "Disable production async",
-          "Commit a JDBC transaction"
+          "request().asyncStarted() can verify initial async processing",
+          "A final body assertion must always run before async dispatch",
+          "The test must disable production async support",
+          "asyncDispatch(initialMvcResult) allows assertions on the completed response"
         ],
         "ru": [
-          "asyncDispatch(initialMvcResult)",
-          "Проверить final body до dispatch",
-          "Отключить production async",
-          "Зафиксировать JDBC transaction"
+          "request().asyncStarted() может проверить начальную async processing",
+          "Assertion финального тела всегда должен выполняться до async dispatch",
+          "Тест обязан отключить production async support",
+          "asyncDispatch(initialMvcResult) позволяет проверять завершённый response"
         ]
       },
       "correct": [
-        0
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "A later mock dispatch processes the async result and permits final response assertions.",
-          "reasoning": "A later mock dispatch processes the async result and permits final response assertions.",
+          "rule": "The initial result exposes async-start evidence. A second mock dispatch processes the async result.",
+          "reasoning": "The initial result exposes async-start evidence. A second mock dispatch processes the async result.",
           "options": [
-            "Correct: A later mock dispatch processes the async result and permits final response assertions.",
-            "Incorrect: Initial response can be incomplete.",
-            "Incorrect: That changes the tested contract.",
-            "Incorrect: Commit does not dispatch MVC."
+            "Correct: The initial result exposes async-start evidence.",
+            "Incorrect: Final response processing may still be pending initially.",
+            "Incorrect: MockMvc supports testing the async path directly.",
+            "Correct: A second mock dispatch processes the async result."
           ],
           "transfer": "First assert asyncStarted."
         },
         "ru": {
-          "rule": "Последующий mock dispatch обрабатывает async result для проверок final response.",
-          "reasoning": "Последующий mock dispatch обрабатывает async result для проверок final response.",
+          "rule": "Начальный result предоставляет доказательство async start. Второй mock dispatch обрабатывает async result.",
+          "reasoning": "Начальный result предоставляет доказательство async start. Второй mock dispatch обрабатывает async result.",
           "options": [
-            "Верно: Последующий mock dispatch обрабатывает async result для проверок final response.",
-            "Неверно: Initial response может быть незавершённым.",
-            "Неверно: Это меняет проверяемый контракт.",
-            "Неверно: Commit не выполняет MVC dispatch."
+            "Верно: Начальный result предоставляет доказательство async start.",
+            "Неверно: Финальная обработка response может ещё ожидаться.",
+            "Неверно: MockMvc поддерживает прямое тестирование async path.",
+            "Верно: Второй mock dispatch обрабатывает async result."
           ],
           "transfer": "Сначала проверьте asyncStarted."
         }
@@ -14979,46 +14990,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Which MockMvc builder submits a MockMultipartFile to /upload?",
-        "ru": "Какой MockMvc builder отправляет MockMultipartFile в /upload?"
+        "en": "A MockMvc test needs to exercise a controller accepting an uploaded file. Which two statements are correct?",
+        "ru": "MockMvc test должен проверить controller, принимающий загруженный файл. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "get(\"/upload\").param(\"file\",\"x\")",
-          "multipart(\"/upload\").file(mockFile)",
-          "delete(\"/upload\")",
-          "status().isOk()"
+          "A plain GET with a text param is equivalent to a file upload",
+          "multipart(\"/upload\").file(mockFile) can create a mock multipart request",
+          "The test can verify controller binding without exercising real network multipart parsing",
+          "Passing this mock test proves real servlet-container upload size enforcement"
         ],
         "ru": [
-          "get(\"/upload\").param(\"file\",\"x\")",
-          "multipart(\"/upload\").file(mockFile)",
-          "delete(\"/upload\")",
-          "status().isOk()"
+          "Обычный GET с текстовым param эквивалентен загрузке файла",
+          "multipart(\"/upload\").file(mockFile) может создать mock multipart request",
+          "Тест может проверить binding controller без реального network multipart parsing",
+          "Успешный mock test доказывает реальное enforcement размера загрузки servlet container"
         ]
       },
       "correct": [
-        1
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Multipart builder exercises multipart MVC binding, not actual network parsing.",
-          "reasoning": "Multipart builder exercises multipart MVC binding, not actual network parsing.",
+          "rule": "The multipart builder accepts MockMultipartFile. MockMvc uses a mock request rather than actual wire parsing.",
+          "reasoning": "The multipart builder accepts MockMultipartFile. MockMvc uses a mock request rather than actual wire parsing.",
           "options": [
-            "Incorrect: A string parameter is not a MultipartFile.",
-            "Correct: Multipart builder exercises multipart MVC binding, not actual network parsing.",
-            "Incorrect: DELETE here does not create multipart content.",
-            "Incorrect: Status matcher is not a builder."
+            "Incorrect: A text query parameter is not an uploaded file part.",
+            "Correct: The multipart builder accepts MockMultipartFile.",
+            "Correct: MockMvc uses a mock request rather than actual wire parsing.",
+            "Incorrect: Real container limits require appropriate integration testing."
           ],
           "transfer": "Which test verifies real upload limits?"
         },
         "ru": {
-          "rule": "Multipart builder проверяет multipart MVC binding, не реальный network parsing.",
-          "reasoning": "Multipart builder проверяет multipart MVC binding, не реальный network parsing.",
+          "rule": "Multipart builder принимает MockMultipartFile. MockMvc использует mock request, а не реальный wire parsing.",
+          "reasoning": "Multipart builder принимает MockMultipartFile. MockMvc использует mock request, а не реальный wire parsing.",
           "options": [
-            "Неверно: String parameter не MultipartFile.",
-            "Верно: Multipart builder проверяет multipart MVC binding, не реальный network parsing.",
-            "Неверно: DELETE здесь не создаёт multipart content.",
-            "Неверно: Status matcher не builder."
+            "Неверно: Текстовый query parameter не является загруженной файловой частью.",
+            "Верно: Multipart builder принимает MockMultipartFile.",
+            "Верно: MockMvc использует mock request, а не реальный wire parsing.",
+            "Неверно: Реальные container limits требуют подходящего integration testing."
           ],
           "transfer": "Какой тест проверяет реальные upload limits?"
         }
@@ -15031,49 +15043,50 @@
       "id": "SPR-S05-059",
       "module": "S05",
       "topic": "Resolved exception evidence",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An exception handler returns 400. Which MvcResult method checks the resolved exception type?",
-        "ru": "Exception handler возвращает 400. Какой метод MvcResult проверяет тип resolved exception?"
+        "en": "MockMvc receives HTTP 400 from an MVC exception resolver after a handler failure. Which two statements are correct?",
+        "ru": "MockMvc получает HTTP 400 от MVC exception resolver после ошибки handler. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "getRequest().getMethod()",
-          "getResponse().getStatus() only",
-          "getResolvedException()",
-          "getHandler() alone"
+          "getRequest().getMethod() returns the exception type",
+          "MvcResult.getResolvedException() can expose the resolved exception",
+          "All responses with status 400 necessarily originate from the same exception class",
+          "A status assertion alone cannot distinguish every exception mapped to 400"
         ],
         "ru": [
-          "getRequest().getMethod()",
-          "Только getResponse().getStatus()",
-          "getResolvedException()",
-          "Только getHandler()"
+          "getRequest().getMethod() возвращает тип исключения",
+          "MvcResult.getResolvedException() может предоставить resolved exception",
+          "Все ответы 400 обязательно возникают из одного класса исключения",
+          "Одного status assertion недостаточно для различения всех исключений, отображаемых в 400"
         ]
       },
       "correct": [
-        2
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "The resolved exception provides evidence about the actual MVC failure beyond its status.",
-          "reasoning": "The resolved exception provides evidence about the actual MVC failure beyond its status.",
+          "rule": "MvcResult records an exception resolved by MVC when available. Different failures can map to the same status.",
+          "reasoning": "MvcResult records an exception resolved by MVC when available. Different failures can map to the same status.",
           "options": [
-            "Incorrect: Request method is not an exception.",
-            "Incorrect: Different exceptions can return 400.",
-            "Correct: The resolved exception provides evidence about the actual MVC failure beyond its status.",
-            "Incorrect: Handler identity is not exception identity."
+            "Incorrect: getMethod returns the HTTP request method.",
+            "Correct: MvcResult records an exception resolved by MVC when available.",
+            "Incorrect: HTTP status is not a unique exception identifier.",
+            "Correct: Different failures can map to the same status."
           ],
           "transfer": "Distinguish malformed JSON from validation failure."
         },
         "ru": {
-          "rule": "Resolved exception даёт информацию о фактическом MVC failure помимо status.",
-          "reasoning": "Resolved exception даёт информацию о фактическом MVC failure помимо status.",
+          "rule": "MvcResult хранит исключение, разрешённое MVC, когда оно доступно. Разные ошибки могут отображаться в одинаковый status.",
+          "reasoning": "MvcResult хранит исключение, разрешённое MVC, когда оно доступно. Разные ошибки могут отображаться в одинаковый status.",
           "options": [
-            "Неверно: Request method не exception.",
-            "Неверно: Разные exceptions могут вернуть 400.",
-            "Верно: Resolved exception даёт информацию о фактическом MVC failure помимо status.",
-            "Неверно: Handler identity не exception identity."
+            "Неверно: getMethod возвращает HTTP request method.",
+            "Верно: MvcResult хранит исключение, разрешённое MVC, когда оно доступно.",
+            "Неверно: HTTP status не является уникальным идентификатором исключения.",
+            "Верно: Разные ошибки могут отображаться в одинаковый status."
           ],
           "transfer": "Различите malformed JSON и validation failure."
         }
@@ -15089,46 +15102,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two requests are expected by MockRestServiceServer. Which call verifies both expectations?",
-        "ru": "MockRestServiceServer ожидает два requests. Какой вызов проверяет оба expectations?"
+        "en": "MockRestServiceServer has two required request expectations for a configured RestTemplate. Which two statements are correct?",
+        "ru": "MockRestServiceServer имеет два обязательных request expectations для настроенного RestTemplate. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "server.reset()",
-          "context.close()",
-          "response.getBody() alone",
-          "server.verify()"
+          "server.reset() proves all expectations were met",
+          "Reading one response body verifies every registered request expectation",
+          "server.verify() checks that required expectations were fulfilled",
+          "An omitted required request can cause verification to fail"
         ],
         "ru": [
-          "server.reset()",
-          "context.close()",
-          "Только response.getBody()",
-          "server.verify()"
+          "server.reset() доказывает выполнение всех expectations",
+          "Чтение одного response body проверяет все зарегистрированные request expectations",
+          "server.verify() проверяет выполнение обязательных expectations",
+          "Пропущенный обязательный запрос может вызвать ошибку verification"
         ]
       },
       "correct": [
+        2,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "verify checks fulfillment of registered expectations.",
-          "reasoning": "verify checks fulfillment of registered expectations.",
+          "rule": "Verify evaluates expectation fulfillment. Missing required calls violate the expectation contract.",
+          "reasoning": "Verify evaluates expectation fulfillment. Missing required calls violate the expectation contract.",
           "options": [
-            "Incorrect: Reset clears expectations.",
-            "Incorrect: Context closure does not verify them.",
-            "Incorrect: One response cannot prove both calls.",
-            "Correct: verify checks fulfillment of registered expectations."
+            "Incorrect: Reset clears expectations rather than qualifying fulfillment.",
+            "Incorrect: Response body assertions do not count all expected calls.",
+            "Correct: Verify evaluates expectation fulfillment.",
+            "Correct: Missing required calls violate the expectation contract."
           ],
           "transfer": "Omit the second request and predict verification."
         },
         "ru": {
-          "rule": "verify проверяет выполнение зарегистрированных expectations.",
-          "reasoning": "verify проверяет выполнение зарегистрированных expectations.",
+          "rule": "Verify оценивает выполнение expectations. Пропущенные обязательные calls нарушают контракт expectations.",
+          "reasoning": "Verify оценивает выполнение expectations. Пропущенные обязательные calls нарушают контракт expectations.",
           "options": [
-            "Неверно: Reset очищает expectations.",
-            "Неверно: Закрытие context не проверяет их.",
-            "Неверно: Один response не доказывает оба вызова.",
-            "Верно: verify проверяет выполнение зарегистрированных expectations."
+            "Неверно: Reset очищает expectations, а не квалифицирует их выполнение.",
+            "Неверно: Response body assertions не подсчитывают все ожидаемые calls.",
+            "Верно: Verify оценивает выполнение expectations.",
+            "Верно: Пропущенные обязательные calls нарушают контракт expectations."
           ],
           "transfer": "Пропустите второй request и предскажите verification."
         }
@@ -17350,46 +17364,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A required bean fails creation during Boot startup. Which event represents application startup failure?",
-        "ru": "Required bean не создаётся при Boot startup. Какое event представляет startup failure?"
+        "en": "Spring Boot 2.5 fails during startup because a required bean cannot be created. Which two statements are correct?",
+        "ru": "Spring Boot 2.5 завершается ошибкой при startup из-за невозможности создать обязательный bean. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "ApplicationReadyEvent",
-          "ApplicationStartedEvent necessarily",
-          "ServletRequestHandledEvent",
-          "ApplicationFailedEvent"
+          "ApplicationFailedEvent is the startup failure event",
+          "Successful ApplicationReadyEvent is not reached in this failed startup",
+          "ApplicationReadyEvent is the designated failure signal",
+          "Failure handling can always rely on every application bean being initialized"
         ],
         "ru": [
-          "ApplicationReadyEvent",
-          "Обязательно ApplicationStartedEvent",
-          "ServletRequestHandledEvent",
-          "ApplicationFailedEvent"
+          "ApplicationFailedEvent — событие ошибки startup",
+          "Успешный ApplicationReadyEvent не достигается при этом startup failure",
+          "ApplicationReadyEvent является сигналом ошибки",
+          "Failure handling всегда может полагаться на инициализацию всех application beans"
         ]
       },
       "correct": [
-        3
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "ApplicationFailedEvent signals an exception during startup.",
-          "reasoning": "ApplicationFailedEvent signals an exception during startup.",
+          "rule": "Boot publishes a failure event on startup exceptions. Readiness follows successful startup and runners.",
+          "reasoning": "Boot publishes a failure event on startup exceptions. Readiness follows successful startup and runners.",
           "options": [
-            "Incorrect: Ready denotes successful startup progression.",
-            "Incorrect: Started may never be reached.",
-            "Incorrect: ServletRequestHandledEvent concerns requests.",
-            "Correct: ApplicationFailedEvent signals an exception during startup."
+            "Correct: Boot publishes a failure event on startup exceptions.",
+            "Correct: Readiness follows successful startup and runners.",
+            "Incorrect: Ready describes successful startup rather than failure.",
+            "Incorrect: The failed context may be incomplete."
           ],
           "transfer": "Why should failure diagnostics not rely on missing beans?"
         },
         "ru": {
-          "rule": "ApplicationFailedEvent сигнализирует exception при startup.",
-          "reasoning": "ApplicationFailedEvent сигнализирует exception при startup.",
+          "rule": "Boot публикует failure event при startup exceptions. Readiness следует за успешным startup и runners.",
+          "reasoning": "Boot публикует failure event при startup exceptions. Readiness следует за успешным startup и runners.",
           "options": [
-            "Неверно: Ready означает успешное продвижение startup.",
-            "Неверно: Started может не наступить.",
-            "Неверно: ServletRequestHandledEvent относится к requests.",
-            "Верно: ApplicationFailedEvent сигнализирует exception при startup."
+            "Верно: Boot публикует failure event при startup exceptions.",
+            "Верно: Readiness следует за успешным startup и runners.",
+            "Неверно: Ready описывает успешный startup, а не ошибку.",
+            "Неверно: Failed context может быть неполным."
           ],
           "transfer": "Почему failure diagnostics не должны зависеть от отсутствующих beans?"
         }
@@ -17405,46 +17420,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two ApplicationRunner beans implement Ordered with values 5 and 20. Which is invoked first?",
-        "ru": "Два ApplicationRunner beans реализуют Ordered со значениями 5 и 20. Какой вызывается первым?"
+        "en": "Two ApplicationRunner beans in Boot 2.5 implement Ordered with values 5 and 20; startup succeeds. Which two statements are correct?",
+        "ru": "Два ApplicationRunner beans в Boot 2.5 реализуют Ordered со значениями 5 и 20; startup успешен. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Order 5",
-          "Order 20",
-          "Both necessarily concurrently",
-          "Ordering never applies"
+          "Runner order 5 executes before order 20",
+          "Larger numeric order always has higher precedence",
+          "Boot necessarily invokes these runners concurrently",
+          "ApplicationReadyEvent follows successful runner execution"
         ],
         "ru": [
-          "Order 5",
-          "Order 20",
-          "Оба обязательно параллельно",
-          "Ordering не применяется"
+          "Runner order 5 выполняется до order 20",
+          "Большее число order всегда имеет более высокий приоритет",
+          "Boot обязательно вызывает эти runners конкурентно",
+          "ApplicationReadyEvent следует за успешным выполнением runners"
         ]
       },
       "correct": [
-        0
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Lower order values have higher precedence for ordered startup runners.",
-          "reasoning": "Lower order values have higher precedence for ordered startup runners.",
+          "rule": "Lower order values take precedence. Readiness is signaled after the runners finish.",
+          "reasoning": "Lower order values take precedence. Readiness is signaled after the runners finish.",
           "options": [
-            "Correct: Lower order values have higher precedence for ordered startup runners.",
-            "Incorrect: 20 has lower precedence than 5.",
-            "Incorrect: Runner execution is ordered, not inherently concurrent.",
-            "Incorrect: Ordered is supported."
+            "Correct: Lower order values take precedence.",
+            "Incorrect: Higher numeric values have lower precedence.",
+            "Incorrect: The normal runner invocation is ordered rather than necessarily concurrent.",
+            "Correct: Readiness is signaled after the runners finish."
           ],
           "transfer": "Swap the order values."
         },
         "ru": {
-          "rule": "Меньшие order values имеют больший приоритет для ordered startup runners.",
-          "reasoning": "Меньшие order values имеют больший приоритет для ordered startup runners.",
+          "rule": "Меньшие значения order имеют приоритет. Readiness сигнализируется после завершения runners.",
+          "reasoning": "Меньшие значения order имеют приоритет. Readiness сигнализируется после завершения runners.",
           "options": [
-            "Верно: Меньшие order values имеют больший приоритет для ordered startup runners.",
-            "Неверно: 20 имеет меньший приоритет, чем 5.",
-            "Неверно: Runner execution упорядочен, не обязательно параллелен.",
-            "Неверно: Ordered поддерживается."
+            "Верно: Меньшие значения order имеют приоритет.",
+            "Неверно: Большие числовые значения имеют меньший приоритет.",
+            "Неверно: Обычный вызов runners упорядочен, а не обязательно конкурентен.",
+            "Верно: Readiness сигнализируется после завершения runners."
           ],
           "transfer": "Поменяйте order values."
         }
@@ -17460,46 +17476,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A Boot batch program has servlet libraries but must start without a web server. Which setting is appropriate?",
-        "ru": "Boot batch program имеет servlet libraries, но должен запускаться без web server. Какая настройка подходит?"
+        "en": "A Boot 2.5 batch program includes servlet libraries but explicitly sets spring.main.web-application-type=none. Which two statements are correct?",
+        "ru": "Batch program Boot 2.5 включает servlet libraries, но явно задаёт spring.main.web-application-type=none. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "server.port=0",
-          "spring.main.web-application-type=none",
-          "management.server.port=0",
-          "spring.jpa.open-in-view=false"
+          "server.port=0 has the same meaning as NONE",
+          "Boot uses a non-web application type",
+          "A SERVLET web-application condition does not match this environment",
+          "Servlet libraries necessarily force a listening web server despite the setting"
         ],
         "ru": [
-          "server.port=0",
-          "spring.main.web-application-type=none",
-          "management.server.port=0",
-          "spring.jpa.open-in-view=false"
+          "server.port=0 имеет тот же смысл, что NONE",
+          "Boot использует non-web application type",
+          "SERVLET web-application condition не совпадает с этим environment",
+          "Servlet libraries обязательно запускают listening web server несмотря на настройку"
         ]
       },
       "correct": [
-        1
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "NONE forces a non-web application type, rather than merely selecting a port.",
-          "reasoning": "NONE forces a non-web application type, rather than merely selecting a port.",
+          "rule": "The explicit setting overrides inferred web type. Servlet conditions require an appropriate web context.",
+          "reasoning": "The explicit setting overrides inferred web type. Servlet conditions require an appropriate web context.",
           "options": [
-            "Incorrect: Port zero starts on an allocated port.",
-            "Correct: NONE forces a non-web application type, rather than merely selecting a port.",
-            "Incorrect: Management port concerns management server.",
-            "Incorrect: JPA open-in-view is unrelated to web type selection."
+            "Incorrect: Port zero requests an ephemeral port for a web server.",
+            "Correct: The explicit setting overrides inferred web type.",
+            "Correct: Servlet conditions require an appropriate web context.",
+            "Incorrect: Explicit NONE disables normal web application startup."
           ],
           "transfer": "What happens if a web-only bean condition is present?"
         },
         "ru": {
-          "rule": "NONE принудительно задаёт non-web application type, а не просто выбирает порт.",
-          "reasoning": "NONE принудительно задаёт non-web application type, а не просто выбирает порт.",
+          "rule": "Явная настройка переопределяет выведенный web type. Servlet conditions требуют подходящий web context.",
+          "reasoning": "Явная настройка переопределяет выведенный web type. Servlet conditions требуют подходящий web context.",
           "options": [
-            "Неверно: Port zero запускает server на выделенном порту.",
-            "Верно: NONE принудительно задаёт non-web application type, а не просто выбирает порт.",
-            "Неверно: Management port относится к management server.",
-            "Неверно: JPA open-in-view не связано с выбором web type."
+            "Неверно: Port zero запрашивает случайный порт для web server.",
+            "Верно: Явная настройка переопределяет выведенный web type.",
+            "Верно: Servlet conditions требуют подходящий web context.",
+            "Неверно: Явный NONE отключает обычный web application startup."
           ],
           "transfer": "Что происходит при web-only bean condition?"
         }
@@ -17512,49 +17529,50 @@
       "id": "SPR-S06-059",
       "module": "S06",
       "topic": "Graceful shutdown",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Boot 2.5 servlet application enables server.shutdown=graceful on a supported server. What is the intent?",
-        "ru": "Boot 2.5 servlet application включает server.shutdown=graceful на supported server. Каково назначение?"
+        "en": "A Boot 2.5 servlet application enables graceful shutdown on a supported embedded server. Which two statements are correct?",
+        "ru": "Servlet application Boot 2.5 включает graceful shutdown на поддерживаемом embedded server. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Accept new traffic forever",
-          "Guarantee every request completes regardless of timeout",
-          "Allow in-flight requests time to complete within the shutdown phase timeout",
-          "Disable database transactions"
+          "Existing requests can be given time to finish",
+          "Every in-flight request is guaranteed to complete regardless of timeout",
+          "Graceful shutdown disables all transaction management",
+          "The shutdown phase timeout limits the waiting period"
         ],
         "ru": [
-          "Принимать новый traffic бесконечно",
-          "Гарантировать завершение каждого request независимо от timeout",
-          "Дать текущим requests время завершиться в пределах shutdown phase timeout",
-          "Отключить database transactions"
+          "Текущим запросам может предоставляться время для завершения",
+          "Каждый in-flight request гарантированно завершится независимо от timeout",
+          "Graceful shutdown отключает всё transaction management",
+          "Shutdown phase timeout ограничивает период ожидания"
         ]
       },
       "correct": [
-        2
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Graceful shutdown coordinates stopping acceptance of new requests with completion of existing work within configured limits.",
-          "reasoning": "Graceful shutdown coordinates stopping acceptance of new requests with completion of existing work within configured limits.",
+          "rule": "Graceful shutdown allows ongoing work to complete within limits. Lifecycle shutdown phases use configured timeouts.",
+          "reasoning": "Graceful shutdown allows ongoing work to complete within limits. Lifecycle shutdown phases use configured timeouts.",
           "options": [
-            "Incorrect: Shutdown must finish.",
-            "Incorrect: A bounded timeout prevents an unlimited guarantee.",
-            "Correct: Graceful shutdown coordinates stopping acceptance of new requests with completion of existing work within configured limits.",
-            "Incorrect: Database transactions remain a separate concern."
+            "Correct: Graceful shutdown allows ongoing work to complete within limits.",
+            "Incorrect: Completion is bounded rather than unconditional.",
+            "Incorrect: Transaction infrastructure is not disabled by this setting alone.",
+            "Correct: Lifecycle shutdown phases use configured timeouts."
           ],
           "transfer": "Consider a request longer than the configured shutdown timeout."
         },
         "ru": {
-          "rule": "Graceful shutdown координирует прекращение приёма новых requests и завершение текущей работы в пределах настроенных ограничений.",
-          "reasoning": "Graceful shutdown координирует прекращение приёма новых requests и завершение текущей работы в пределах настроенных ограничений.",
+          "rule": "Graceful shutdown позволяет текущей работе завершиться в пределах лимитов. Lifecycle shutdown phases используют настроенные timeout.",
+          "reasoning": "Graceful shutdown позволяет текущей работе завершиться в пределах лимитов. Lifecycle shutdown phases используют настроенные timeout.",
           "options": [
-            "Неверно: Shutdown должен завершиться.",
-            "Неверно: Ограниченный timeout исключает неограниченную гарантию.",
-            "Верно: Graceful shutdown координирует прекращение приёма новых requests и завершение текущей работы в пределах настроенных ограничений.",
-            "Неверно: Database transactions отдельная задача."
+            "Верно: Graceful shutdown позволяет текущей работе завершиться в пределах лимитов.",
+            "Неверно: Завершение ограничено, а не безусловно.",
+            "Неверно: Эта настройка сама не отключает transaction infrastructure.",
+            "Верно: Lifecycle shutdown phases используют настроенные timeout."
           ],
           "transfer": "Рассмотрите request дольше configured shutdown timeout."
         }
@@ -17570,46 +17588,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Boot uses server.port=8080 and management.server.port=9090 with health exposed. Where is management HTTP hosted?",
-        "ru": "Boot использует server.port=8080 и management.server.port=9090 при exposed health. Где размещается management HTTP?"
+        "en": "Boot 2.5 has server.port=8080, management.server.port=9090 and an enabled HTTP-exposed health endpoint. Which two statements are correct?",
+        "ru": "Boot 2.5 имеет server.port=8080, management.server.port=9090 и включённый HTTP-exposed health endpoint. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Always port 8080 only",
-          "Both ports must expose identical endpoints",
-          "No HTTP server exists",
-          "Port 9090"
+          "The management port setting guarantees unrestricted anonymous access",
+          "Management HTTP uses port 9090",
+          "Both ports necessarily expose identical endpoints",
+          "Access to the management endpoint still depends on network and security configuration"
         ],
         "ru": [
-          "Всегда только порт 8080",
-          "Оба порта обязаны expose одинаковые endpoints",
-          "HTTP server отсутствует",
-          "Порт 9090"
+          "Настройка management port гарантирует неограниченный anonymous access",
+          "Management HTTP использует порт 9090",
+          "Оба порта обязательно предоставляют идентичные endpoints",
+          "Доступ к management endpoint всё ещё зависит от network и security configuration"
         ]
       },
       "correct": [
+        1,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "A different management.server.port hosts management HTTP separately; access rules still need configuration.",
-          "reasoning": "A different management.server.port hosts management HTTP separately; access rules still need configuration.",
+          "rule": "A distinct management port separates management HTTP. Port selection does not establish authorization.",
+          "reasoning": "A distinct management port separates management HTTP. Port selection does not establish authorization.",
           "options": [
-            "Incorrect: 8080 is the app port.",
-            "Incorrect: Management exposure is distinct.",
-            "Incorrect: The application is configured for HTTP.",
-            "Correct: A different management.server.port hosts management HTTP separately; access rules still need configuration."
+            "Incorrect: Exposure and security are different concerns.",
+            "Correct: A distinct management port separates management HTTP.",
+            "Incorrect: Management and application endpoints need not be identical.",
+            "Correct: Port selection does not establish authorization."
           ],
           "transfer": "How would a firewall restrict management access?"
         },
         "ru": {
-          "rule": "Другой management.server.port размещает management HTTP отдельно; access rules требуют настройки.",
-          "reasoning": "Другой management.server.port размещает management HTTP отдельно; access rules требуют настройки.",
+          "rule": "Отдельный management port разделяет management HTTP. Выбор порта не задаёт authorization.",
+          "reasoning": "Отдельный management port разделяет management HTTP. Выбор порта не задаёт authorization.",
           "options": [
-            "Неверно: 8080 — app port.",
-            "Неверно: Management exposure отдельно.",
-            "Неверно: Приложение настроено на HTTP.",
-            "Верно: Другой management.server.port размещает management HTTP отдельно; access rules требуют настройки."
+            "Неверно: Exposure и security — разные аспекты.",
+            "Верно: Отдельный management port разделяет management HTTP.",
+            "Неверно: Management и application endpoints не обязаны совпадать.",
+            "Верно: Выбор порта не задаёт authorization."
           ],
           "transfer": "Как firewall ограничит management access?"
         }
@@ -17622,49 +17641,50 @@
       "id": "SPR-S06-061",
       "module": "S06",
       "topic": "Actuator disabled endpoint",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "management.endpoint.beans.enabled=false while web exposure includes beans. Can HTTP exposure alone enable the endpoint?",
-        "ru": "management.endpoint.beans.enabled=false, но web exposure включает beans. Может ли HTTP exposure само включить endpoint?"
+        "en": "In Boot 2.5 management.endpoint.beans.enabled=false while web exposure includes beans. Which two statements are correct?",
+        "ru": "В Boot 2.5 management.endpoint.beans.enabled=false, а web exposure включает beans. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "No, endpoint enablement is separate",
-          "Yes, exposure overrides disabled status",
-          "Yes, but only on port 8080",
-          "It forces application-wide bean deletion"
+          "Web exposure automatically overrides endpoint disablement",
+          "Disabling the beans endpoint deletes all application beans",
+          "The beans endpoint remains disabled",
+          "Enablement and HTTP exposure are separate controls"
         ],
         "ru": [
-          "Нет, endpoint enablement отдельно",
-          "Да, exposure переопределяет disabled status",
-          "Да, только на порту 8080",
-          "Это принуждает удаление всех beans приложения"
+          "Web exposure автоматически переопределяет отключение endpoint",
+          "Отключение beans endpoint удаляет все application beans",
+          "Beans endpoint остаётся отключённым",
+          "Enablement и HTTP exposure — отдельные настройки"
         ]
       },
       "correct": [
-        0
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "A disabled endpoint is not made available merely by exposure settings.",
-          "reasoning": "A disabled endpoint is not made available merely by exposure settings.",
+          "rule": "Exposure cannot make a disabled endpoint available. An endpoint must be enabled and appropriately exposed.",
+          "reasoning": "Exposure cannot make a disabled endpoint available. An endpoint must be enabled and appropriately exposed.",
           "options": [
-            "Correct: A disabled endpoint is not made available merely by exposure settings.",
-            "Incorrect: Exposure does not enable it.",
-            "Incorrect: Port selection does not change enablement.",
-            "Incorrect: Endpoint configuration does not delete application beans."
+            "Incorrect: Enablement is evaluated separately.",
+            "Incorrect: Endpoint disablement affects management access, not application bean definitions.",
+            "Correct: Exposure cannot make a disabled endpoint available.",
+            "Correct: An endpoint must be enabled and appropriately exposed."
           ],
           "transfer": "Enable it and separately evaluate HTTP exposure and authorization."
         },
         "ru": {
-          "rule": "Disabled endpoint не становится доступным только настройкой exposure.",
-          "reasoning": "Disabled endpoint не становится доступным только настройкой exposure.",
+          "rule": "Exposure не делает отключённый endpoint доступным. Endpoint должен быть включён и надлежащим образом exposed.",
+          "reasoning": "Exposure не делает отключённый endpoint доступным. Endpoint должен быть включён и надлежащим образом exposed.",
           "options": [
-            "Верно: Disabled endpoint не становится доступным только настройкой exposure.",
-            "Неверно: Exposure не включает его.",
-            "Неверно: Выбор порта не меняет enablement.",
-            "Неверно: Endpoint configuration не удаляет application beans."
+            "Неверно: Enablement оценивается отдельно.",
+            "Неверно: Отключение endpoint влияет на management access, а не application bean definitions.",
+            "Верно: Exposure не делает отключённый endpoint доступным.",
+            "Верно: Endpoint должен быть включён и надлежащим образом exposed."
           ],
           "transfer": "Включите его и отдельно оцените HTTP exposure и authorization."
         }
@@ -17680,46 +17700,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A custom Actuator endpoint declares a method annotated @ReadOperation. When exposed over HTTP, which method convention applies?",
-        "ru": "Custom Actuator endpoint объявляет @ReadOperation method. При HTTP exposure какой HTTP method convention применяется?"
+        "en": "A custom Boot 2.5 Actuator endpoint declares read and write operations and is exposed over HTTP. Which two statements are correct?",
+        "ru": "Custom Actuator endpoint Boot 2.5 объявляет read и write operations и exposed по HTTP. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "POST",
-          "GET",
-          "DELETE",
-          "CONNECT"
+          "@ReadOperation maps to HTTP GET by convention",
+          "@WriteOperation maps to HTTP POST by convention",
+          "@ReadOperation maps to DELETE by default",
+          "HTTP exposure alone guarantees anonymous authorization"
         ],
         "ru": [
-          "POST",
-          "GET",
-          "DELETE",
-          "CONNECT"
+          "@ReadOperation по соглашению отображается в HTTP GET",
+          "@WriteOperation по соглашению отображается в HTTP POST",
+          "@ReadOperation по умолчанию отображается в DELETE",
+          "Один HTTP exposure гарантирует anonymous authorization"
         ]
       },
       "correct": [
+        0,
         1
       ],
       "explanation": {
         "en": {
-          "rule": "ReadOperation maps to HTTP GET; WriteOperation and DeleteOperation have different method mappings.",
-          "reasoning": "ReadOperation maps to HTTP GET; WriteOperation and DeleteOperation have different method mappings.",
+          "rule": "Read operations use GET. Write operations use POST.",
+          "reasoning": "Read operations use GET. Write operations use POST.",
           "options": [
-            "Incorrect: POST is used for write operations.",
-            "Correct: ReadOperation maps to HTTP GET; WriteOperation and DeleteOperation have different method mappings.",
-            "Incorrect: DELETE is used for delete operations.",
-            "Incorrect: CONNECT is not the read mapping."
+            "Correct: Read operations use GET.",
+            "Correct: Write operations use POST.",
+            "Incorrect: DeleteOperation uses DELETE.",
+            "Incorrect: Authorization is separate from endpoint exposure."
           ],
           "transfer": "Compare @WriteOperation."
         },
         "ru": {
-          "rule": "ReadOperation отображается в HTTP GET; WriteOperation и DeleteOperation имеют другие mappings.",
-          "reasoning": "ReadOperation отображается в HTTP GET; WriteOperation и DeleteOperation имеют другие mappings.",
+          "rule": "Read operations используют GET. Write operations используют POST.",
+          "reasoning": "Read operations используют GET. Write operations используют POST.",
           "options": [
-            "Неверно: POST используется для write operations.",
-            "Верно: ReadOperation отображается в HTTP GET; WriteOperation и DeleteOperation имеют другие mappings.",
-            "Неверно: DELETE используется для delete operations.",
-            "Неверно: CONNECT не read mapping."
+            "Верно: Read operations используют GET.",
+            "Верно: Write operations используют POST.",
+            "Неверно: DeleteOperation использует DELETE.",
+            "Неверно: Authorization отделена от endpoint exposure."
           ],
           "transfer": "Сравните @WriteOperation."
         }
@@ -17732,49 +17753,50 @@
       "id": "SPR-S06-063",
       "module": "S06",
       "topic": "Health aggregation",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "With default Boot health status aggregation, one contributor is DOWN and another UP. What is normally the aggregate?",
-        "ru": "При default Boot health status aggregation один contributor DOWN, другой UP. Каков обычно aggregate?"
+        "en": "Boot 2.5 default health status aggregation receives one DOWN contributor and one UP contributor. Which two statements are correct?",
+        "ru": "Стандартная health status aggregation Boot 2.5 получает один contributor DOWN и один UP. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "UP because one succeeded",
-          "The arithmetic mean",
-          "DOWN",
-          "Always UNKNOWN"
+          "The aggregate is UP because at least one contributor is healthy",
+          "Health status is the arithmetic mean of contributor values",
+          "The default aggregate status is DOWN",
+          "A custom status aggregator can change aggregation policy"
         ],
         "ru": [
-          "UP потому что один успешен",
-          "Среднее арифметическое",
-          "DOWN",
-          "Всегда UNKNOWN"
+          "Aggregate равен UP, поскольку хотя бы один contributor здоров",
+          "Health status — среднее арифметическое значений contributors",
+          "Стандартный aggregate status — DOWN",
+          "Custom status aggregator может изменить политику aggregation"
         ]
       },
       "correct": [
-        2
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Default status aggregation prioritizes DOWN ahead of UP; custom ordering can alter the policy.",
-          "reasoning": "Default status aggregation prioritizes DOWN ahead of UP; custom ordering can alter the policy.",
+          "rule": "Default ordering prioritizes DOWN over UP. Status aggregation is configurable.",
+          "reasoning": "Default ordering prioritizes DOWN over UP. Status aggregation is configurable.",
           "options": [
-            "Incorrect: One UP does not override DOWN by default.",
-            "Incorrect: Health statuses are not numeric values.",
-            "Correct: Default status aggregation prioritizes DOWN ahead of UP; custom ordering can alter the policy.",
-            "Incorrect: Known statuses can be aggregated."
+            "Incorrect: One UP does not override a DOWN under default ordering.",
+            "Incorrect: Statuses are categorical rather than arithmetic values.",
+            "Correct: Default ordering prioritizes DOWN over UP.",
+            "Correct: Status aggregation is configurable."
           ],
           "transfer": "Define a dedicated health group instead of changing global semantics."
         },
         "ru": {
-          "rule": "Default status aggregation даёт DOWN приоритет над UP; custom ordering может изменить политику.",
-          "reasoning": "Default status aggregation даёт DOWN приоритет над UP; custom ordering может изменить политику.",
+          "rule": "Стандартный порядок ставит DOWN выше UP. Status aggregation настраивается.",
+          "reasoning": "Стандартный порядок ставит DOWN выше UP. Status aggregation настраивается.",
           "options": [
-            "Неверно: Один UP по умолчанию не переопределяет DOWN.",
-            "Неверно: Health statuses не числовые values.",
-            "Верно: Default status aggregation даёт DOWN приоритет над UP; custom ordering может изменить политику.",
-            "Неверно: Known statuses могут агрегироваться."
+            "Неверно: Один UP не перекрывает DOWN при стандартном порядке.",
+            "Неверно: Statuses категориальные, а не арифметические значения.",
+            "Верно: Стандартный порядок ставит DOWN выше UP.",
+            "Верно: Status aggregation настраивается."
           ],
           "transfer": "Определите отдельную health group вместо изменения global semantics."
         }
@@ -17790,46 +17812,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An application needs the current number of queued jobs, which may rise or fall. Which Micrometer meter is appropriate?",
-        "ru": "Приложению нужно текущее число queued jobs, которое растёт или падает. Какой Micrometer meter подходит?"
+        "en": "Micrometer instrumentation must report both current queue depth and total completed jobs. Which two statements are correct?",
+        "ru": "Micrometer instrumentation должна сообщать текущую глубину очереди и общее число завершённых jobs. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Counter that is decremented",
-          "Timer only",
-          "HealthIndicator alone",
-          "Gauge"
+          "A Gauge can represent current queue depth",
+          "A Counter can track cumulative completed jobs",
+          "A Counter should be decremented whenever a job leaves the queue",
+          "A Timer is required merely to represent current queue depth"
         ],
         "ru": [
-          "Counter с decrement",
-          "Только Timer",
-          "Только HealthIndicator",
-          "Gauge"
+          "Gauge может представлять текущую глубину очереди",
+          "Counter может отслеживать накопленное число завершённых jobs",
+          "Counter нужно уменьшать при выходе job из очереди",
+          "Timer обязателен только для представления текущей глубины очереди"
         ]
       },
       "correct": [
-        3
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "A gauge samples current state; counters represent cumulative events and timers measure durations.",
-          "reasoning": "A gauge samples current state; counters represent cumulative events and timers measure durations.",
+          "rule": "Gauges sample a current value that may rise or fall. Counters track monotonically increasing event counts.",
+          "reasoning": "Gauges sample a current value that may rise or fall. Counters track monotonically increasing event counts.",
           "options": [
-            "Incorrect: Counters should not decrement.",
-            "Incorrect: A timer is not queue depth.",
-            "Incorrect: Health is not a numeric queue metric.",
-            "Correct: A gauge samples current state; counters represent cumulative events and timers measure durations."
+            "Correct: Gauges sample a current value that may rise or fall.",
+            "Correct: Counters track monotonically increasing event counts.",
+            "Incorrect: A counter is not a decrementable queue size.",
+            "Incorrect: Timers measure durations and counts of timed operations."
           ],
           "transfer": "Use a counter for total completed jobs."
         },
         "ru": {
-          "rule": "Gauge измеряет текущее состояние; counters представляют cumulative events, timers — durations.",
-          "reasoning": "Gauge измеряет текущее состояние; counters представляют cumulative events, timers — durations.",
+          "rule": "Gauges считывают текущее значение, которое может расти и падать. Counters отслеживают монотонно растущее число событий.",
+          "reasoning": "Gauges считывают текущее значение, которое может расти и падать. Counters отслеживают монотонно растущее число событий.",
           "options": [
-            "Неверно: Counters не должны уменьшаться.",
-            "Неверно: Timer не queue depth.",
-            "Неверно: Health не числовая queue metric.",
-            "Верно: Gauge измеряет текущее состояние; counters представляют cumulative events, timers — durations."
+            "Верно: Gauges считывают текущее значение, которое может расти и падать.",
+            "Верно: Counters отслеживают монотонно растущее число событий.",
+            "Неверно: Counter не является уменьшаемым размером очереди.",
+            "Неверно: Timers измеряют длительности и количество измеренных операций."
           ],
           "transfer": "Используйте counter для total completed jobs."
         }
@@ -17845,46 +17868,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Which Boot property configures DEBUG logging for the com.example.orders package without changing root level?",
-        "ru": "Какое Boot property задаёт DEBUG logging для package com.example.orders без изменения root level?"
+        "en": "Boot 2.5 should enable DEBUG for com.example.orders while retaining the existing root logger level. Which two statements are correct?",
+        "ru": "Boot 2.5 должен включить DEBUG для com.example.orders, сохраняя текущий root logger level. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "logging.level.com.example.orders=DEBUG",
-          "logging.level.root=DEBUG",
-          "spring.main.banner-mode=DEBUG",
-          "server.port=DEBUG"
+          "logging.level.root=DEBUG limits DEBUG solely to the orders category",
+          "server.port=DEBUG configures the logger",
+          "logging.level.com.example.orders=DEBUG configures that logger category",
+          "The root level need not be changed to DEBUG"
         ],
         "ru": [
-          "logging.level.com.example.orders=DEBUG",
-          "logging.level.root=DEBUG",
-          "spring.main.banner-mode=DEBUG",
-          "server.port=DEBUG"
+          "logging.level.root=DEBUG ограничивает DEBUG только orders category",
+          "server.port=DEBUG настраивает logger",
+          "logging.level.com.example.orders=DEBUG настраивает эту logger category",
+          "Root level не нужно менять на DEBUG"
         ]
       },
       "correct": [
-        0
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "The logging.level namespace accepts logger-specific level settings.",
-          "reasoning": "The logging.level namespace accepts logger-specific level settings.",
+          "rule": "Boot supports category-specific logging levels. Explicit category settings can coexist with the existing root level.",
+          "reasoning": "Boot supports category-specific logging levels. Explicit category settings can coexist with the existing root level.",
           "options": [
-            "Correct: The logging.level namespace accepts logger-specific level settings.",
-            "Incorrect: Root changes the broad root category.",
-            "Incorrect: Banner mode is unrelated.",
-            "Incorrect: Port requires a numeric setting."
+            "Incorrect: Root DEBUG broadly affects inheriting loggers.",
+            "Incorrect: server.port configures the server port.",
+            "Correct: Boot supports category-specific logging levels.",
+            "Correct: Explicit category settings can coexist with the existing root level."
           ],
           "transfer": "Compare setting one logger through Actuator."
         },
         "ru": {
-          "rule": "Namespace logging.level принимает logger-specific level settings.",
-          "reasoning": "Namespace logging.level принимает logger-specific level settings.",
+          "rule": "Boot поддерживает уровни logging для отдельных categories. Явные category settings могут сосуществовать с текущим root level.",
+          "reasoning": "Boot поддерживает уровни logging для отдельных categories. Явные category settings могут сосуществовать с текущим root level.",
           "options": [
-            "Верно: Namespace logging.level принимает logger-specific level settings.",
-            "Неверно: Root меняет общую root category.",
-            "Неверно: Banner mode не связан.",
-            "Неверно: Port требует числовую настройку."
+            "Неверно: Root DEBUG широко влияет на наследующие loggers.",
+            "Неверно: server.port настраивает порт server.",
+            "Верно: Boot поддерживает уровни logging для отдельных categories.",
+            "Верно: Явные category settings могут сосуществовать с текущим root level."
           ],
           "transfer": "Сравните изменение одного logger через Actuator."
         }
@@ -23461,46 +23485,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A multipart/form-data request has a file part named attachment. Which argument is suitable for the uploaded file in Servlet MVC?",
-        "ru": "Multipart/form-data request имеет file part attachment. Какой argument подходит для uploaded file в Servlet MVC?"
+        "en": "Servlet MVC has multipart resolution configured and receives a file part attachment. Which two statements are correct?",
+        "ru": "В Servlet MVC настроен multipart resolution, получена файловая часть attachment. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "@PathVariable(\"attachment\") long id",
-          "@ResponseStatus MultipartFile file",
-          "@RequestHeader(\"attachment\") int size",
-          "@RequestParam(\"attachment\") MultipartFile file"
+          "@PathVariable binds the file body directly",
+          "Binding a MultipartFile automatically enforces every business size policy",
+          "@RequestParam(\"attachment\") MultipartFile can bind the part",
+          "MultipartFile exposes uploaded content and metadata"
         ],
         "ru": [
-          "@PathVariable(\"attachment\") long id",
-          "@ResponseStatus MultipartFile file",
-          "@RequestHeader(\"attachment\") int size",
-          "@RequestParam(\"attachment\") MultipartFile file"
+          "@PathVariable напрямую связывает тело файла",
+          "Binding MultipartFile автоматически обеспечивает любую бизнес-политику размера",
+          "@RequestParam(\"attachment\") MultipartFile может связать часть",
+          "MultipartFile предоставляет загруженное содержимое и метаданные"
         ]
       },
       "correct": [
+        2,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "MultipartFile represents uploaded file content when multipart resolution is available.",
-          "reasoning": "MultipartFile represents uploaded file content when multipart resolution is available.",
+          "rule": "Multipart arguments can be resolved by name. MultipartFile provides content and metadata access.",
+          "reasoning": "Multipart arguments can be resolved by name. MultipartFile provides content and metadata access.",
           "options": [
-            "Incorrect: URI variables are not file parts.",
-            "Incorrect: ResponseStatus sets output status.",
-            "Incorrect: A header is not uploaded file content.",
-            "Correct: MultipartFile represents uploaded file content when multipart resolution is available."
+            "Incorrect: PathVariable reads URI template variables.",
+            "Incorrect: Size and content policies require explicit validation or configuration.",
+            "Correct: Multipart arguments can be resolved by name.",
+            "Correct: MultipartFile provides content and metadata access."
           ],
           "transfer": "Add an explicit file size policy."
         },
         "ru": {
-          "rule": "MultipartFile представляет uploaded file content при доступном multipart resolution.",
-          "reasoning": "MultipartFile представляет uploaded file content при доступном multipart resolution.",
+          "rule": "Multipart arguments могут разрешаться по имени. MultipartFile даёт доступ к содержимому и метаданным.",
+          "reasoning": "Multipart arguments могут разрешаться по имени. MultipartFile даёт доступ к содержимому и метаданным.",
           "options": [
-            "Неверно: URI variables не file parts.",
-            "Неверно: ResponseStatus задаёт output status.",
-            "Неверно: Header не uploaded file content.",
-            "Верно: MultipartFile представляет uploaded file content при доступном multipart resolution."
+            "Неверно: PathVariable читает URI template variables.",
+            "Неверно: Политики размера и содержимого требуют явной проверки или настройки.",
+            "Верно: Multipart arguments могут разрешаться по имени.",
+            "Верно: MultipartFile даёт доступ к содержимому и метаданным."
           ],
           "transfer": "Добавьте явную file size policy."
         }
@@ -23513,49 +23538,50 @@
       "id": "SPR-S03-057",
       "module": "S03",
       "topic": "Multipart JSON part",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A multipart request contains an application/json metadata part and a file. Which annotation can deserialize the metadata part using message converters?",
-        "ru": "Multipart request содержит application/json metadata part и file. Какая аннотация может десериализовать metadata part через message converters?"
+        "en": "A multipart request contains an application/json metadata part and an uploaded file; JSON conversion is configured. Which two statements are correct?",
+        "ru": "Multipart request содержит application/json metadata part и загруженный файл; JSON conversion настроено. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "@RequestPart(\"metadata\") OrderDto dto",
-          "@PathVariable(\"metadata\") OrderDto dto",
-          "@RequestHeader(\"metadata\") int id",
-          "@ResponseBody on the DTO argument"
+          "@RequestPart(\"metadata\") OrderDto can use message converters",
+          "The part Content-Type participates in converter selection",
+          "@PathVariable deserializes a JSON multipart body",
+          "@RequestPart always ignores part media type"
         ],
         "ru": [
-          "@RequestPart(\"metadata\") OrderDto dto",
-          "@PathVariable(\"metadata\") OrderDto dto",
-          "@RequestHeader(\"metadata\") int id",
-          "@ResponseBody на DTO argument"
+          "@RequestPart(\"metadata\") OrderDto может использовать message converters",
+          "Content-Type части участвует в выборе converter",
+          "@PathVariable десериализует JSON multipart body",
+          "@RequestPart всегда игнорирует media type части"
         ]
       },
       "correct": [
-        0
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "RequestPart applies message conversion to a named multipart part, using its part content type.",
-          "reasoning": "RequestPart applies message conversion to a named multipart part, using its part content type.",
+          "rule": "RequestPart supports conversion of a named part. Message conversion uses the part media type.",
+          "reasoning": "RequestPart supports conversion of a named part. Message conversion uses the part media type.",
           "options": [
-            "Correct: RequestPart applies message conversion to a named multipart part, using its part content type.",
-            "Incorrect: PathVariable accesses the URI.",
-            "Incorrect: Header is a different request component.",
-            "Incorrect: ResponseBody handles return values."
+            "Correct: RequestPart supports conversion of a named part.",
+            "Correct: Message conversion uses the part media type.",
+            "Incorrect: Path variables come from the URI.",
+            "Incorrect: Part content type matters for message conversion."
           ],
           "transfer": "Validate the metadata DTO with @Valid."
         },
         "ru": {
-          "rule": "RequestPart применяет message conversion к named multipart part с его content type.",
-          "reasoning": "RequestPart применяет message conversion к named multipart part с его content type.",
+          "rule": "RequestPart поддерживает преобразование именованной части. Message conversion использует media type части.",
+          "reasoning": "RequestPart поддерживает преобразование именованной части. Message conversion использует media type части.",
           "options": [
-            "Верно: RequestPart применяет message conversion к named multipart part с его content type.",
-            "Неверно: PathVariable обращается к URI.",
-            "Неверно: Header другой request component.",
-            "Неверно: ResponseBody обрабатывает return values."
+            "Верно: RequestPart поддерживает преобразование именованной части.",
+            "Верно: Message conversion использует media type части.",
+            "Неверно: Path variables берутся из URI.",
+            "Неверно: Content type части важен для message conversion."
           ],
           "transfer": "Проверьте metadata DTO через @Valid."
         }
@@ -23568,49 +23594,50 @@
       "id": "SPR-S03-058",
       "module": "S03",
       "topic": "Callable async MVC",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A servlet MVC controller returns Callable<OrderDto>. What is the intended execution behavior?",
-        "ru": "Servlet MVC controller возвращает Callable<OrderDto>. Каково предполагаемое выполнение?"
+        "en": "A Servlet MVC handler returns Callable<OrderDto> with async support configured. Which two statements are correct?",
+        "ru": "Servlet MVC handler возвращает Callable<OrderDto> при настроенной async support. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "The callable is stored forever without execution",
-          "MVC starts async processing and executes the callable via an async executor",
-          "The servlet thread necessarily blocks until all work completes",
-          "JPA automatically creates a separate transaction"
+          "MVC submits the Callable to an async executor",
+          "The original thread must block until Callable finishes",
+          "The original servlet thread can exit while the response remains open",
+          "An independent JPA transaction is automatically guaranteed"
         ],
         "ru": [
-          "Callable хранится навсегда без выполнения",
-          "MVC запускает async processing и выполняет callable через async executor",
-          "Servlet thread обязательно блокируется до завершения всей работы",
-          "JPA автоматически создаёт отдельную transaction"
+          "MVC передаёт Callable в async executor",
+          "Исходный поток обязан блокироваться до завершения Callable",
+          "Исходный servlet thread может освободиться, пока response открыт",
+          "Автоматически гарантируется независимая JPA transaction"
         ]
       },
       "correct": [
-        1
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Callable return support lets MVC release the original request thread while another executor performs the work.",
-          "reasoning": "Callable return support lets MVC release the original request thread while another executor performs the work.",
+          "rule": "Callable is executed asynchronously by MVC infrastructure. Servlet async processing decouples request thread from completion.",
+          "reasoning": "Callable is executed asynchronously by MVC infrastructure. Servlet async processing decouples request thread from completion.",
           "options": [
-            "Incorrect: Callable is executed by the async infrastructure.",
-            "Correct: Callable return support lets MVC release the original request thread while another executor performs the work.",
-            "Incorrect: The model is async dispatch, not mandatory blocking.",
-            "Incorrect: Transaction propagation requires separate design."
+            "Correct: Callable is executed asynchronously by MVC infrastructure.",
+            "Incorrect: Async support avoids mandatory blocking of the original thread.",
+            "Correct: Servlet async processing decouples request thread from completion.",
+            "Incorrect: Transaction boundaries must be established separately."
           ],
           "transfer": "Compare DeferredResult supplied by an external producer."
         },
         "ru": {
-          "rule": "Поддержка Callable позволяет MVC освободить исходный request thread, пока другой executor выполняет работу.",
-          "reasoning": "Поддержка Callable позволяет MVC освободить исходный request thread, пока другой executor выполняет работу.",
+          "rule": "Callable выполняется асинхронно инфраструктурой MVC. Servlet async processing отделяет request thread от завершения.",
+          "reasoning": "Callable выполняется асинхронно инфраструктурой MVC. Servlet async processing отделяет request thread от завершения.",
           "options": [
-            "Неверно: Callable выполняется async infrastructure.",
-            "Верно: Поддержка Callable позволяет MVC освободить исходный request thread, пока другой executor выполняет работу.",
-            "Неверно: Модель — async dispatch, не обязательная блокировка.",
-            "Неверно: Transaction propagation требует отдельного дизайна."
+            "Верно: Callable выполняется асинхронно инфраструктурой MVC.",
+            "Неверно: Async support устраняет обязательную блокировку исходного потока.",
+            "Верно: Servlet async processing отделяет request thread от завершения.",
+            "Неверно: Transaction boundaries должны задаваться отдельно."
           ],
           "transfer": "Сравните DeferredResult от внешнего producer."
         }
@@ -23623,49 +23650,50 @@
       "id": "SPR-S03-059",
       "module": "S03",
       "topic": "DeferredResult producer",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A callback from an external message system will complete an HTTP response later. Which MVC return type lets application code set the result?",
-        "ru": "Callback внешней message system завершит HTTP response позже. Какой MVC return type позволяет application code задать результат?"
+        "en": "An external producer must complete a pending Servlet MVC response later using DeferredResult<OrderDto>. Which two statements are correct?",
+        "ru": "Внешний producer должен позже завершить ожидающий Servlet MVC response через DeferredResult<OrderDto>. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "ViewResolver",
-          "BeanDefinition",
-          "DeferredResult<OrderDto>",
-          "TransactionStatus"
+          "Application code can call setResult when data arrives",
+          "Application code can provide an error result instead",
+          "DeferredResult requires the original servlet thread to wait synchronously",
+          "The result is restricted to a view name"
         ],
         "ru": [
-          "ViewResolver",
-          "BeanDefinition",
-          "DeferredResult<OrderDto>",
-          "TransactionStatus"
+          "Код приложения может вызвать setResult при поступлении данных",
+          "Код приложения может передать error result вместо результата",
+          "DeferredResult требует синхронного ожидания исходным servlet thread",
+          "Результат ограничен именем view"
         ]
       },
       "correct": [
-        2
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "DeferredResult represents an async result that another thread can complete.",
-          "reasoning": "DeferredResult represents an async result that another thread can complete.",
+          "rule": "DeferredResult supports externally supplied completion. setErrorResult supports an error completion path.",
+          "reasoning": "DeferredResult supports externally supplied completion. setErrorResult supports an error completion path.",
           "options": [
-            "Incorrect: ViewResolver resolves logical views.",
-            "Incorrect: BeanDefinition describes a bean.",
-            "Correct: DeferredResult represents an async result that another thread can complete.",
-            "Incorrect: TransactionStatus controls transaction state."
+            "Correct: DeferredResult supports externally supplied completion.",
+            "Correct: setErrorResult supports an error completion path.",
+            "Incorrect: Servlet async processing permits thread release.",
+            "Incorrect: The generic result can be a DTO."
           ],
           "transfer": "Set an error result on timeout."
         },
         "ru": {
-          "rule": "DeferredResult представляет async result, который другой thread может завершить.",
-          "reasoning": "DeferredResult представляет async result, который другой thread может завершить.",
+          "rule": "DeferredResult поддерживает завершение извне. setErrorResult поддерживает завершение с ошибкой.",
+          "reasoning": "DeferredResult поддерживает завершение извне. setErrorResult поддерживает завершение с ошибкой.",
           "options": [
-            "Неверно: ViewResolver разрешает logical views.",
-            "Неверно: BeanDefinition описывает bean.",
-            "Верно: DeferredResult представляет async result, который другой thread может завершить.",
-            "Неверно: TransactionStatus управляет transaction state."
+            "Верно: DeferredResult поддерживает завершение извне.",
+            "Верно: setErrorResult поддерживает завершение с ошибкой.",
+            "Неверно: Servlet async processing позволяет освободить поток.",
+            "Неверно: Generic result может быть DTO."
           ],
           "transfer": "Задайте error result при timeout."
         }
@@ -23681,46 +23709,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A servlet MVC endpoint needs to emit multiple SSE events over one response. Which return type supports this?",
-        "ru": "Servlet MVC endpoint должен отправить несколько SSE events в одном response. Какой return type поддерживает это?"
+        "en": "A Servlet MVC endpoint streams server-sent events over one HTTP response. Which two statements are correct?",
+        "ru": "Servlet MVC endpoint передаёт server-sent events по одному HTTP response. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "ResponseEntity<Void> only",
-          "HandlerMapping",
-          "EntityManager",
-          "SseEmitter"
+          "SseEmitter supports sending multiple events",
+          "Every event requires a separate HTTP response",
+          "SseEmitter is a JPA persistence facility",
+          "The application must handle completion and error or timeout lifecycle"
         ],
         "ru": [
-          "Только ResponseEntity<Void>",
-          "HandlerMapping",
-          "EntityManager",
-          "SseEmitter"
+          "SseEmitter поддерживает отправку нескольких событий",
+          "Каждое событие требует отдельного HTTP response",
+          "SseEmitter является JPA persistence facility",
+          "Приложение должно учитывать lifecycle завершения, ошибок и timeout"
         ]
       },
       "correct": [
+        0,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "SseEmitter supports server-sent events using MVC async response handling.",
-          "reasoning": "SseEmitter supports server-sent events using MVC async response handling.",
+          "rule": "SseEmitter is designed for SSE streaming. Async streaming has explicit lifecycle callbacks and termination.",
+          "reasoning": "SseEmitter is designed for SSE streaming. Async streaming has explicit lifecycle callbacks and termination.",
           "options": [
-            "Incorrect: Void response alone cannot emit the stream.",
-            "Incorrect: HandlerMapping selects handlers.",
-            "Incorrect: EntityManager is persistence infrastructure.",
-            "Correct: SseEmitter supports server-sent events using MVC async response handling."
+            "Correct: SseEmitter is designed for SSE streaming.",
+            "Incorrect: SSE streams events in one response.",
+            "Incorrect: SseEmitter belongs to MVC async support.",
+            "Correct: Async streaming has explicit lifecycle callbacks and termination."
           ],
           "transfer": "Handle client disconnect and emitter completion."
         },
         "ru": {
-          "rule": "SseEmitter поддерживает server-sent events через MVC async response handling.",
-          "reasoning": "SseEmitter поддерживает server-sent events через MVC async response handling.",
+          "rule": "SseEmitter предназначен для SSE streaming. Async streaming имеет явные lifecycle callbacks и завершение.",
+          "reasoning": "SseEmitter предназначен для SSE streaming. Async streaming имеет явные lifecycle callbacks и завершение.",
           "options": [
-            "Неверно: Void response сам не отправляет stream.",
-            "Неверно: HandlerMapping выбирает handlers.",
-            "Неверно: EntityManager — persistence infrastructure.",
-            "Верно: SseEmitter поддерживает server-sent events через MVC async response handling."
+            "Верно: SseEmitter предназначен для SSE streaming.",
+            "Неверно: SSE передаёт события в одном response.",
+            "Неверно: SseEmitter относится к MVC async support.",
+            "Верно: Async streaming имеет явные lifecycle callbacks и завершение."
           ],
           "transfer": "Обработайте client disconnect и emitter completion."
         }
@@ -27811,49 +27840,50 @@
       "id": "SPR-S01-056",
       "module": "S01",
       "topic": "Qualifier nonunique label",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Three PaymentStrategy beans share qualifier \"online\". A constructor accepts one @Qualifier(\"online\") PaymentStrategy, without further disambiguation. Is success guaranteed?",
-        "ru": "Три PaymentStrategy beans имеют qualifier \"online\". Constructor принимает один @Qualifier(\"online\") PaymentStrategy без дополнительного уточнения. Гарантирован ли успех?"
+        "en": "Three equally eligible PaymentStrategy beans share qualifier online; no primary or name disambiguation applies. Which two statements are correct?",
+        "ru": "Три равноправных PaymentStrategy beans имеют qualifier online; primary и разрешение по имени отсутствуют. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Yes, qualifiers must uniquely name beans",
-          "Yes, Spring merges strategies",
-          "No, qualifiers are only supported on fields",
-          "No, a qualifier can select multiple candidates"
+          "A qualified single-valued dependency remains ambiguous",
+          "A qualified List can receive all three matching beans",
+          "Qualifier values must be unique bean names",
+          "Spring automatically merges the three objects"
         ],
         "ru": [
-          "Да, qualifiers обязаны уникально именовать beans",
-          "Да, Spring объединяет strategies",
-          "Нет, qualifiers поддерживаются только на fields",
-          "Нет, qualifier может выбрать несколько candidates"
+          "Одиночная qualified dependency остаётся неоднозначной",
+          "Qualified List может получить все три подходящих bean",
+          "Qualifier values обязаны быть уникальными именами bean",
+          "Spring автоматически объединяет три объекта"
         ]
       },
       "correct": [
-        3
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "Qualifiers narrow a candidate set; they need not be unique labels.",
-          "reasoning": "Qualifiers narrow a candidate set; they need not be unique labels.",
+          "rule": "Qualifiers filter candidates and do not impose unique names. Collection injection can accept multiple matching candidates.",
+          "reasoning": "Qualifiers filter candidates and do not impose unique names. Collection injection can accept multiple matching candidates.",
           "options": [
-            "Incorrect: A semantic qualifier is not necessarily a unique name.",
-            "Incorrect: Container does not combine targets automatically.",
-            "Incorrect: Constructor parameters support qualifiers.",
-            "Correct: Qualifiers narrow a candidate set; they need not be unique labels."
+            "Correct: Qualifiers filter candidates and do not impose unique names.",
+            "Correct: Collection injection can accept multiple matching candidates.",
+            "Incorrect: Qualifier labels may be shared.",
+            "Incorrect: Candidate selection does not merge instances."
           ],
           "transfer": "Inject a qualified List instead."
         },
         "ru": {
-          "rule": "Qualifiers сужают candidate set; не обязаны быть уникальными labels.",
-          "reasoning": "Qualifiers сужают candidate set; не обязаны быть уникальными labels.",
+          "rule": "Qualifiers фильтруют кандидатов и не требуют уникальных имён. Collection injection допускает несколько подходящих кандидатов.",
+          "reasoning": "Qualifiers фильтруют кандидатов и не требуют уникальных имён. Collection injection допускает несколько подходящих кандидатов.",
           "options": [
-            "Неверно: Semantic qualifier не обязательно unique name.",
-            "Неверно: Container не объединяет targets автоматически.",
-            "Неверно: Constructor parameters поддерживают qualifiers.",
-            "Верно: Qualifiers сужают candidate set; не обязаны быть уникальными labels."
+            "Верно: Qualifiers фильтруют кандидатов и не требуют уникальных имён.",
+            "Верно: Collection injection допускает несколько подходящих кандидатов.",
+            "Неверно: Qualifier labels могут совпадать.",
+            "Неверно: Выбор кандидата не объединяет экземпляры."
           ],
           "transfer": "Внедрите qualified List вместо этого."
         }
@@ -27866,49 +27896,50 @@
       "id": "SPR-S01-057",
       "module": "S01",
       "topic": "Autowire candidate exclusion",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An XML bean is declared autowire-candidate=\"false\". Can it still be obtained by explicit getBean(name) lookup?",
-        "ru": "XML bean объявлен autowire-candidate=\"false\". Можно ли всё ещё получить его через explicit getBean(name)?"
+        "en": "An XML bean has autowire-candidate=false and remains registered in the context. Which two statements are correct?",
+        "ru": "XML bean имеет autowire-candidate=false и остаётся зарегистрированным в контексте. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Yes, exclusion is about autowiring, not all lookup",
-          "No, its definition is deleted",
-          "No, it is permanently disabled",
-          "Only after an HTTP request"
+          "Explicit getBean(name) can still retrieve it",
+          "Its bean definition is deleted",
+          "Ordinary type-based autowiring excludes it as a candidate",
+          "It cannot be referenced by an explicit XML ref"
         ],
         "ru": [
-          "Да, exclusion касается autowiring, не всех lookup",
-          "Нет, definition удалена",
-          "Нет, он навсегда отключён",
-          "Только после HTTP request"
+          "Явный getBean(name) может получить его",
+          "Его bean definition удаляется",
+          "Обычный autowiring по типу исключает его из кандидатов",
+          "На него нельзя ссылаться через явный XML ref"
         ]
       },
       "correct": [
-        0
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Autowire-candidate exclusion removes a bean from candidate discovery for autowiring but not explicit lookup by name.",
-          "reasoning": "Autowire-candidate exclusion removes a bean from candidate discovery for autowiring but not explicit lookup by name.",
+          "rule": "Explicit name lookup is distinct from autowiring. The flag controls automatic candidate selection.",
+          "reasoning": "Explicit name lookup is distinct from autowiring. The flag controls automatic candidate selection.",
           "options": [
-            "Correct: Autowire-candidate exclusion removes a bean from candidate discovery for autowiring but not explicit lookup by name.",
-            "Incorrect: Definition is retained.",
-            "Incorrect: Explicit references remain possible.",
-            "Incorrect: No web request is needed."
+            "Correct: Explicit name lookup is distinct from autowiring.",
+            "Incorrect: Exclusion does not delete a definition.",
+            "Correct: The flag controls automatic candidate selection.",
+            "Incorrect: Explicit references remain possible."
           ],
           "transfer": "Contrast an inactive @Profile bean."
         },
         "ru": {
-          "rule": "Autowire-candidate exclusion исключает bean из candidate discovery для autowiring, но не explicit lookup по имени.",
-          "reasoning": "Autowire-candidate exclusion исключает bean из candidate discovery для autowiring, но не explicit lookup по имени.",
+          "rule": "Явный поиск по имени отличается от autowiring. Флаг управляет автоматическим выбором кандидатов.",
+          "reasoning": "Явный поиск по имени отличается от autowiring. Флаг управляет автоматическим выбором кандидатов.",
           "options": [
-            "Верно: Autowire-candidate exclusion исключает bean из candidate discovery для autowiring, но не explicit lookup по имени.",
-            "Неверно: Definition сохраняется.",
-            "Неверно: Explicit references остаются возможны.",
-            "Неверно: Web request не нужен."
+            "Верно: Явный поиск по имени отличается от autowiring.",
+            "Неверно: Исключение не удаляет definition.",
+            "Верно: Флаг управляет автоматическим выбором кандидатов.",
+            "Неверно: Явные ссылки остаются возможными."
           ],
           "transfer": "Сравните с bean неактивного @Profile."
         }
@@ -27924,46 +27955,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A bean A needs bean B initialized first for a registration side effect, but has no direct Java dependency on B. Which declaration expresses this?",
-        "ru": "Bean A требует сначала инициализировать B ради registration side effect, но не имеет прямой Java dependency. Какое объявление это выражает?"
+        "en": "Singleton A depends on singleton B's initialization side effect but does not inject B. Which two statements are correct?",
+        "ru": "Singleton A зависит от побочного эффекта инициализации singleton B, но не внедряет B. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "@Primary on A",
-          "@DependsOn(\"b\") on A",
-          "@Order(1) alone on A",
-          "@Qualifier(\"b\") on an unrelated field"
+          "@DependsOn(\"b\") on A can express the dependency",
+          "@Primary on A enforces that initialization order",
+          "@DependsOn requires A to declare a B field",
+          "During normal shutdown A is destroyed before B when both have destruction callbacks"
         ],
         "ru": [
-          "@Primary на A",
-          "@DependsOn(\"b\") на A",
-          "Только @Order(1) на A",
-          "@Qualifier(\"b\") на несвязанном field"
+          "@DependsOn(\"b\") на A может задать зависимость",
+          "@Primary на A задаёт этот порядок инициализации",
+          "@DependsOn требует поля B в A",
+          "При штатном shutdown A уничтожается раньше B при наличии destruction callbacks у обоих"
         ]
       },
       "correct": [
-        1
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "DependsOn declares initialization dependencies that are not expressed by ordinary injection.",
-          "reasoning": "DependsOn declares initialization dependencies that are not expressed by ordinary injection.",
+          "rule": "DependsOn declares an explicit initialization dependency. For singletons it also controls reverse destruction order.",
+          "reasoning": "DependsOn declares an explicit initialization dependency. For singletons it also controls reverse destruction order.",
           "options": [
-            "Incorrect: Primary resolves candidate preference.",
-            "Correct: DependsOn declares initialization dependencies that are not expressed by ordinary injection.",
-            "Incorrect: Order is not a general singleton initialization dependency.",
-            "Incorrect: Unrelated injection does not establish A's dependency."
+            "Correct: DependsOn declares an explicit initialization dependency.",
+            "Incorrect: Primary concerns candidate preference.",
+            "Incorrect: DependsOn can describe indirect dependencies.",
+            "Correct: For singletons it also controls reverse destruction order."
           ],
           "transfer": "Consider reverse destruction order for singleton dependencies."
         },
         "ru": {
-          "rule": "DependsOn объявляет initialization dependencies, не выраженные обычным injection.",
-          "reasoning": "DependsOn объявляет initialization dependencies, не выраженные обычным injection.",
+          "rule": "DependsOn задаёт явную зависимость инициализации. Для singleton он также управляет обратным порядком уничтожения.",
+          "reasoning": "DependsOn задаёт явную зависимость инициализации. Для singleton он также управляет обратным порядком уничтожения.",
           "options": [
-            "Неверно: Primary разрешает candidate preference.",
-            "Верно: DependsOn объявляет initialization dependencies, не выраженные обычным injection.",
-            "Неверно: Order не общая singleton initialization dependency.",
-            "Неверно: Несвязанное injection не устанавливает dependency A."
+            "Верно: DependsOn задаёт явную зависимость инициализации.",
+            "Неверно: Primary относится к предпочтению кандидатов.",
+            "Неверно: DependsOn может описывать косвенные зависимости.",
+            "Верно: Для singleton он также управляет обратным порядком уничтожения."
           ],
           "transfer": "Рассмотрите обратный destruction order singleton dependencies."
         }
@@ -27976,49 +28008,50 @@
       "id": "SPR-S01-059",
       "module": "S01",
       "topic": "Lazy eager dependency",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Bean B is lazy but an ordinary eager singleton A requires B directly. What can happen during refresh?",
-        "ru": "Bean B lazy, но обычный eager singleton A требует B напрямую. Что может произойти при refresh?"
+        "en": "An eager singleton A directly requires bean B, which is declared lazy. No lazy injection proxy is used. Which two statements are correct?",
+        "ru": "Eager singleton A напрямую требует bean B, объявленный lazy. Lazy injection proxy не используется. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "B can never initialize during refresh",
-          "A always receives null",
-          "B is instantiated to satisfy A",
-          "A automatically becomes prototype"
+          "B must remain uninitialized until after refresh",
+          "B can be created during context refresh to satisfy A",
+          "Definition-level laziness does not override a required eager dependency",
+          "A becomes prototype automatically"
         ],
         "ru": [
-          "B никогда не создаётся при refresh",
-          "A всегда получает null",
-          "B создаётся для удовлетворения A",
+          "B обязан оставаться неинициализированным до завершения refresh",
+          "B может создаваться при refresh контекста для удовлетворения A",
+          "Lazy на уровне definition не отменяет обязательную eager dependency",
           "A автоматически становится prototype"
         ]
       },
       "correct": [
+        1,
         2
       ],
       "explanation": {
         "en": {
-          "rule": "Lazy definition alone does not prevent creation when an eager bean needs the dependency.",
-          "reasoning": "Lazy definition alone does not prevent creation when an eager bean needs the dependency.",
+          "rule": "Resolving the eager bean can trigger B creation. Lazy initialization defers creation only until the bean is needed.",
+          "reasoning": "Resolving the eager bean can trigger B creation. Lazy initialization defers creation only until the bean is needed.",
           "options": [
-            "Incorrect: Dependency resolution can trigger B.",
-            "Incorrect: Required dependencies must be satisfied.",
-            "Correct: Lazy definition alone does not prevent creation when an eager bean needs the dependency.",
-            "Incorrect: Scope is not changed automatically."
+            "Incorrect: Required direct dependencies can force creation during refresh.",
+            "Correct: Resolving the eager bean can trigger B creation.",
+            "Correct: Lazy initialization defers creation only until the bean is needed.",
+            "Incorrect: Lazy does not change scope."
           ],
           "transfer": "Use a lazy injection-point proxy or provider."
         },
         "ru": {
-          "rule": "Lazy definition сама не предотвращает создание, когда eager bean требует dependency.",
-          "reasoning": "Lazy definition сама не предотвращает создание, когда eager bean требует dependency.",
+          "rule": "Разрешение eager bean может запустить создание B. Lazy initialization откладывает создание только до востребования bean.",
+          "reasoning": "Разрешение eager bean может запустить создание B. Lazy initialization откладывает создание только до востребования bean.",
           "options": [
-            "Неверно: Dependency resolution может запустить B.",
-            "Неверно: Required dependencies должны удовлетворяться.",
-            "Верно: Lazy definition сама не предотвращает создание, когда eager bean требует dependency.",
-            "Неверно: Scope не меняется автоматически."
+            "Неверно: Обязательные прямые зависимости могут вызвать создание при refresh.",
+            "Верно: Разрешение eager bean может запустить создание B.",
+            "Верно: Lazy initialization откладывает создание только до востребования bean.",
+            "Неверно: Lazy не меняет scope."
           ],
           "transfer": "Используйте lazy injection-point proxy или provider."
         }
@@ -28031,49 +28064,50 @@
       "id": "SPR-S01-060",
       "module": "S01",
       "topic": "Lazy injection proxy",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A constructor dependency is annotated @Lazy. Why can a missing target become visible only later?",
-        "ru": "Constructor dependency аннотирована @Lazy. Почему missing target может проявиться позже?"
+        "en": "A singleton receives a proxyable required collaborator through an @Lazy injection point in Spring 5.3. Which two statements are correct?",
+        "ru": "Singleton получает proxyable обязательный collaborator через @Lazy injection point в Spring 5.3. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Lazy creates a real target even if none exists",
-          "Lazy suppresses all errors forever",
-          "Lazy disables the constructor",
-          "A lazy-resolution proxy can defer lookup until invocation"
+          "The proxy guarantees that a missing target will be created",
+          "A lazy-resolution proxy may defer target lookup",
+          "@Lazy converts every required dependency into Optional",
+          "Missing target errors may surface when the proxy is used"
         ],
         "ru": [
-          "Lazy создаёт реальный target даже при отсутствии",
-          "Lazy подавляет все errors навсегда",
-          "Lazy отключает constructor",
-          "Lazy-resolution proxy может отложить lookup до invocation"
+          "Proxy гарантирует создание отсутствующего target",
+          "Lazy-resolution proxy может отложить lookup target",
+          "@Lazy превращает любую обязательную зависимость в Optional",
+          "Ошибка отсутствующего target может проявиться при использовании proxy"
         ]
       },
       "correct": [
+        1,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "Lazy injection can supply a resolution proxy; target availability may be checked on first real use.",
-          "reasoning": "Lazy injection can supply a resolution proxy; target availability may be checked on first real use.",
+          "rule": "Lazy injection uses deferred resolution. Deferred lookup can postpone the failure.",
+          "reasoning": "Lazy injection uses deferred resolution. Deferred lookup can postpone the failure.",
           "options": [
-            "Incorrect: It cannot manufacture an absent target.",
-            "Incorrect: Deferred errors can still occur.",
-            "Incorrect: The constructor still executes.",
-            "Correct: Lazy injection can supply a resolution proxy; target availability may be checked on first real use."
+            "Incorrect: A proxy cannot manufacture an absent definition.",
+            "Correct: Lazy injection uses deferred resolution.",
+            "Incorrect: Optionality is a separate dependency contract.",
+            "Correct: Deferred lookup can postpone the failure."
           ],
           "transfer": "Use Optional or ObjectProvider for truly optional collaborators."
         },
         "ru": {
-          "rule": "Lazy injection может предоставить resolution proxy; доступность target проверяется при первом использовании.",
-          "reasoning": "Lazy injection может предоставить resolution proxy; доступность target проверяется при первом использовании.",
+          "rule": "Lazy injection использует отложенное разрешение. Отложенный lookup может отложить ошибку.",
+          "reasoning": "Lazy injection использует отложенное разрешение. Отложенный lookup может отложить ошибку.",
           "options": [
-            "Неверно: Он не может создать отсутствующий target.",
-            "Неверно: Отложенные errors могут возникнуть.",
-            "Неверно: Constructor всё равно выполняется.",
-            "Верно: Lazy injection может предоставить resolution proxy; доступность target проверяется при первом использовании."
+            "Неверно: Proxy не может создать отсутствующее definition.",
+            "Верно: Lazy injection использует отложенное разрешение.",
+            "Неверно: Optionality — отдельный контракт зависимости.",
+            "Верно: Отложенный lookup может отложить ошибку."
           ],
           "transfer": "Используйте Optional или ObjectProvider для действительно optional collaborators."
         }
@@ -28089,46 +28123,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two independent ApplicationContexts each define the same singleton class and name. Must their instances be identical?",
-        "ru": "Два independent ApplicationContexts объявляют один singleton class и name. Обязаны ли их instances быть идентичными?"
+        "en": "Two independent contexts each define singleton bean billing using the same class and ordinary construction. Which two statements are correct?",
+        "ru": "Два независимых контекста определяют singleton bean billing одного класса с обычным созданием. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "No, singleton scope is per container and bean definition",
-          "Yes, singleton is JVM-global",
-          "Yes, every Java object of the type is identical",
-          "No, singleton beans never exist in contexts"
+          "Singleton scope implies one instance per JVM class",
+          "Independent contexts automatically share all singleton caches",
+          "Each context has its own singleton instance",
+          "Repeated lookup in one context returns its same singleton"
         ],
         "ru": [
-          "Нет, singleton scope действует на container и bean definition",
-          "Да, singleton глобален для JVM",
-          "Да, каждый Java object типа идентичен",
-          "Нет, singleton beans не существуют в contexts"
+          "Singleton scope означает один экземпляр на класс JVM",
+          "Независимые контексты автоматически делят все singleton caches",
+          "Каждый контекст имеет собственный singleton instance",
+          "Повторный lookup в одном контексте возвращает тот же singleton"
         ]
       },
       "correct": [
-        0
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Spring singleton semantics are scoped to the owning container and definition, not a JVM-wide GoF singleton.",
-          "reasoning": "Spring singleton semantics are scoped to the owning container and definition, not a JVM-wide GoF singleton.",
+          "rule": "Singletons belong to the owning container and definition. A normal singleton is reused within its container.",
+          "reasoning": "Singletons belong to the owning container and definition. A normal singleton is reused within its container.",
           "options": [
-            "Correct: Spring singleton semantics are scoped to the owning container and definition, not a JVM-wide GoF singleton.",
-            "Incorrect: Separate containers can own different instances.",
-            "Incorrect: Type alone does not define identity.",
-            "Incorrect: Singleton is the default bean scope."
+            "Incorrect: Spring singleton scope is not a JVM-wide GoF singleton.",
+            "Incorrect: Independent bean factories maintain their own singleton caches.",
+            "Correct: Singletons belong to the owning container and definition.",
+            "Correct: A normal singleton is reused within its container."
           ],
           "transfer": "Define two singleton beans of the same class in one context."
         },
         "ru": {
-          "rule": "Spring singleton semantics относятся к owning container и definition, не JVM-wide GoF singleton.",
-          "reasoning": "Spring singleton semantics относятся к owning container и definition, не JVM-wide GoF singleton.",
+          "rule": "Singleton принадлежит своему контейнеру и definition. Обычный singleton переиспользуется внутри контейнера.",
+          "reasoning": "Singleton принадлежит своему контейнеру и definition. Обычный singleton переиспользуется внутри контейнера.",
           "options": [
-            "Верно: Spring singleton semantics относятся к owning container и definition, не JVM-wide GoF singleton.",
-            "Неверно: Разные containers могут владеть разными instances.",
-            "Неверно: Type сам не определяет identity.",
-            "Неверно: Singleton — default bean scope."
+            "Неверно: Spring singleton scope не является GoF singleton на всю JVM.",
+            "Неверно: Независимые bean factories ведут собственные singleton caches.",
+            "Верно: Singleton принадлежит своему контейнеру и definition.",
+            "Верно: Обычный singleton переиспользуется внутри контейнера."
           ],
           "transfer": "Определите два singleton beans одного class в одном context."
         }
@@ -28141,49 +28176,50 @@
       "id": "SPR-S01-062",
       "module": "S01",
       "topic": "Prototype lifecycle cleanup",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A prototype bean implements DisposableBean. Does closing the context automatically call destroy on every prototype instance previously obtained?",
-        "ru": "Prototype bean реализует DisposableBean. Вызывает ли закрытие context автоматически destroy для каждого ранее полученного prototype instance?"
+        "en": "A prototype bean implements initialization and destruction callbacks; clients obtain several instances. Which two statements are correct?",
+        "ru": "Prototype bean реализует initialization и destruction callbacks; клиенты получают несколько экземпляров. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Yes, all prototypes are tracked until shutdown",
-          "No, clients are responsible for prototype cleanup",
-          "Yes, destroy runs immediately after injection",
-          "No, prototypes never receive initialization callbacks"
+          "The container invokes normal initialization callbacks on created prototypes",
+          "Clients normally arrange cleanup of prototype resources",
+          "Closing the context automatically destroys every previously obtained prototype",
+          "Prototype scope suppresses initialization callbacks"
         ],
         "ru": [
-          "Да, все prototypes отслеживаются до shutdown",
-          "Нет, clients отвечают за prototype cleanup",
-          "Да, destroy выполняется сразу после injection",
-          "Нет, prototypes никогда не получают initialization callbacks"
+          "Контейнер вызывает обычные initialization callbacks созданных prototypes",
+          "Клиенты обычно организуют cleanup ресурсов prototype",
+          "Закрытие контекста автоматически уничтожает все ранее полученные prototypes",
+          "Prototype scope подавляет initialization callbacks"
         ]
       },
       "correct": [
+        0,
         1
       ],
       "explanation": {
         "en": {
-          "rule": "The container creates and initializes prototypes but does not generally manage their full destruction lifecycle.",
-          "reasoning": "The container creates and initializes prototypes but does not generally manage their full destruction lifecycle.",
+          "rule": "Prototype creation includes initialization. Prototype destruction is generally not tracked by the container.",
+          "reasoning": "Prototype creation includes initialization. Prototype destruction is generally not tracked by the container.",
           "options": [
-            "Incorrect: Prototype instances are not tracked like singletons.",
-            "Correct: The container creates and initializes prototypes but does not generally manage their full destruction lifecycle.",
-            "Incorrect: Injection does not immediately destroy them.",
-            "Incorrect: Initialization callbacks do apply."
+            "Correct: Prototype creation includes initialization.",
+            "Correct: Prototype destruction is generally not tracked by the container.",
+            "Incorrect: The container does not retain all prototype instances for destruction.",
+            "Incorrect: Initialization is still managed."
           ],
           "transfer": "Design explicit cleanup for a prototype resource."
         },
         "ru": {
-          "rule": "Container создаёт и инициализирует prototypes, но обычно не управляет полным destruction lifecycle.",
-          "reasoning": "Container создаёт и инициализирует prototypes, но обычно не управляет полным destruction lifecycle.",
+          "rule": "Создание prototype включает инициализацию. Уничтожение prototype обычно не отслеживается контейнером.",
+          "reasoning": "Создание prototype включает инициализацию. Уничтожение prototype обычно не отслеживается контейнером.",
           "options": [
-            "Неверно: Prototype instances не отслеживаются как singletons.",
-            "Верно: Container создаёт и инициализирует prototypes, но обычно не управляет полным destruction lifecycle.",
-            "Неверно: Injection не уничтожает их сразу.",
-            "Неверно: Initialization callbacks применяются."
+            "Верно: Создание prototype включает инициализацию.",
+            "Верно: Уничтожение prototype обычно не отслеживается контейнером.",
+            "Неверно: Контейнер не удерживает все prototype instances для уничтожения.",
+            "Неверно: Инициализация всё равно управляется."
           ],
           "transfer": "Спроектируйте явную cleanup prototype resource."
         }
@@ -28199,46 +28235,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two HTTP requests resolve the same request-scoped bean definition in a web-aware context. What identity behavior is expected?",
-        "ru": "Два HTTP requests разрешают одну request-scoped bean definition в web-aware context. Какое identity behavior ожидается?"
+        "en": "A request-scoped bean is resolved in two distinct HTTP requests in a web-aware context. Which two statements are correct?",
+        "ru": "Request-scoped bean разрешается в двух разных HTTP-запросах в web-aware context. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "One JVM-wide target",
-          "A new target for every method call within the same request necessarily",
-          "A distinct target per request",
-          "One shared target for all user sessions"
+          "The target is shared across lookups within the same request",
+          "Every method invocation creates a new target inside the same request",
+          "Different requests normally have distinct targets",
+          "The target is JVM-global"
         ],
         "ru": [
-          "Один JVM-wide target",
-          "Обязательно новый target при каждом method call того же request",
-          "Отдельный target на request",
-          "Один общий target всех user sessions"
+          "Target переиспользуется при lookup внутри одного запроса",
+          "Каждый вызов метода создаёт новый target в том же запросе",
+          "Разные запросы обычно имеют разные targets",
+          "Target является глобальным для JVM"
         ]
       },
       "correct": [
+        0,
         2
       ],
       "explanation": {
         "en": {
-          "rule": "Request scope associates a target with the current HTTP request.",
-          "reasoning": "Request scope associates a target with the current HTTP request.",
+          "rule": "Request scope retains the bean per request. A new request has a separate scope.",
+          "reasoning": "Request scope retains the bean per request. A new request has a separate scope.",
           "options": [
-            "Incorrect: It is narrower than singleton scope.",
-            "Incorrect: Repeated resolution within one request can reuse the target.",
-            "Correct: Request scope associates a target with the current HTTP request.",
-            "Incorrect: Request scope is not session scope."
+            "Correct: Request scope retains the bean per request.",
+            "Incorrect: Request scope is not per-method prototype scope.",
+            "Correct: A new request has a separate scope.",
+            "Incorrect: Request attributes isolate the target."
           ],
           "transfer": "Compare session scope across two requests in one session."
         },
         "ru": {
-          "rule": "Request scope связывает target с текущим HTTP request.",
-          "reasoning": "Request scope связывает target с текущим HTTP request.",
+          "rule": "Request scope удерживает bean в пределах запроса. Новый запрос имеет отдельный scope.",
+          "reasoning": "Request scope удерживает bean в пределах запроса. Новый запрос имеет отдельный scope.",
           "options": [
-            "Неверно: Он уже singleton scope.",
-            "Неверно: Повторное resolution в одном request может переиспользовать target.",
-            "Верно: Request scope связывает target с текущим HTTP request.",
-            "Неверно: Request scope не session scope."
+            "Верно: Request scope удерживает bean в пределах запроса.",
+            "Неверно: Request scope не является prototype scope на каждый метод.",
+            "Верно: Новый запрос имеет отдельный scope.",
+            "Неверно: Request attributes изолируют target."
           ],
           "transfer": "Сравните session scope двух requests одной session."
         }
@@ -28254,46 +28291,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two users have distinct HTTP sessions. They access the same session-scoped bean definition. What happens?",
-        "ru": "Два users имеют разные HTTP sessions. Они обращаются к одной session-scoped bean definition. Что происходит?"
+        "en": "Two distinct HTTP sessions resolve a session-scoped bean; each makes repeated requests. Which two statements are correct?",
+        "ru": "Две различные HTTP-сессии разрешают session-scoped bean; каждая делает повторные запросы. Какие два утверждения верны?"
       },
       "options": {
         "en": [
+          "Each session normally has its own target",
           "All sessions share one target",
-          "Every HTTP request necessarily creates another target",
-          "Session scope is prototype scope without retention",
-          "Each session has its own target instance"
+          "Every request necessarily creates another session-scoped target",
+          "Repeated requests in the same session can reuse that target"
         ],
         "ru": [
-          "Все sessions разделяют один target",
-          "Каждый HTTP request обязательно создаёт другой target",
-          "Session scope — prototype scope без retention",
-          "Каждая session имеет собственный target instance"
+          "Каждая сессия обычно имеет собственный target",
+          "Все сессии используют один target",
+          "Каждый запрос обязательно создаёт новый session-scoped target",
+          "Повторные запросы одной сессии могут переиспользовать target"
         ]
       },
       "correct": [
+        0,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "Session scope retains a target for the lifetime of its owning HTTP session.",
-          "reasoning": "Session scope retains a target for the lifetime of its owning HTTP session.",
+          "rule": "Session scope isolates by HTTP session. The target persists for the owning session lifecycle.",
+          "reasoning": "Session scope isolates by HTTP session. The target persists for the owning session lifecycle.",
           "options": [
-            "Incorrect: Sessions are distinct scope boundaries.",
-            "Incorrect: A session can span multiple requests.",
-            "Incorrect: The scope retains the object across requests.",
-            "Correct: Session scope retains a target for the lifetime of its owning HTTP session."
+            "Correct: Session scope isolates by HTTP session.",
+            "Incorrect: Different sessions are separate scopes.",
+            "Incorrect: Request and session scopes have different lifetimes.",
+            "Correct: The target persists for the owning session lifecycle."
           ],
           "transfer": "Invalidate the session and resolve the bean in a new one."
         },
         "ru": {
-          "rule": "Session scope сохраняет target на lifetime owning HTTP session.",
-          "reasoning": "Session scope сохраняет target на lifetime owning HTTP session.",
+          "rule": "Session scope изолирует по HTTP session. Target сохраняется на протяжении жизненного цикла своей сессии.",
+          "reasoning": "Session scope изолирует по HTTP session. Target сохраняется на протяжении жизненного цикла своей сессии.",
           "options": [
-            "Неверно: Sessions — отдельные scope boundaries.",
-            "Неверно: Session может охватывать несколько requests.",
-            "Неверно: Scope сохраняет object между requests.",
-            "Верно: Session scope сохраняет target на lifetime owning HTTP session."
+            "Верно: Session scope изолирует по HTTP session.",
+            "Неверно: Различные сессии — отдельные scopes.",
+            "Неверно: Request и session scopes имеют разные жизненные циклы.",
+            "Верно: Target сохраняется на протяжении жизненного цикла своей сессии."
           ],
           "transfer": "Инвалидируйте session и разрешите bean в новой."
         }
@@ -28306,49 +28344,50 @@
       "id": "SPR-S01-065",
       "module": "S01",
       "topic": "Scoped proxy target",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A singleton injects a request-scoped bean via a scoped proxy. Why can this work despite different lifetimes?",
-        "ru": "Singleton внедряет request-scoped bean через scoped proxy. Почему это работает несмотря на разные lifetimes?"
+        "en": "A singleton injects a request-scoped service through a scoped proxy. Which two statements are correct?",
+        "ru": "Singleton внедряет request-scoped service через scoped proxy. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "The proxy resolves the target for the active request on invocation",
-          "The first request target is retained forever",
-          "The request bean becomes a singleton automatically",
-          "Every target method executes before a request exists"
+          "The first request target is retained forever by the proxy",
+          "The stable proxy can resolve a target for the current request",
+          "Different requests can invoke different target instances through the same proxy",
+          "The target definition automatically becomes singleton-scoped"
         ],
         "ru": [
-          "Proxy разрешает target активного request при invocation",
-          "Target первого request сохраняется навсегда",
-          "Request bean автоматически становится singleton",
-          "Каждый target method выполняется до появления request"
+          "Proxy навсегда удерживает target первого запроса",
+          "Стабильный proxy может разрешать target текущего запроса",
+          "Разные запросы могут вызывать разные target instances через один proxy",
+          "Target definition автоматически становится singleton-scoped"
         ]
       },
       "correct": [
-        0
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "A stable proxy delegates to the scope-specific target for the current context.",
-          "reasoning": "A stable proxy delegates to the scope-specific target for the current context.",
+          "rule": "Scoped proxies defer target selection to the active scope. Scope identity may change between invocations in different requests.",
+          "reasoning": "Scoped proxies defer target selection to the active scope. Scope identity may change between invocations in different requests.",
           "options": [
-            "Correct: A stable proxy delegates to the scope-specific target for the current context.",
-            "Incorrect: The proxy does not permanently capture the first target.",
-            "Incorrect: Target scope remains request.",
-            "Incorrect: Active scope is required for target resolution."
+            "Incorrect: The proxy is stable but its scoped target varies.",
+            "Correct: Scoped proxies defer target selection to the active scope.",
+            "Correct: Scope identity may change between invocations in different requests.",
+            "Incorrect: Proxy lifetime does not change target scope."
           ],
           "transfer": "Call the proxy outside an active request."
         },
         "ru": {
-          "rule": "Стабильный proxy делегирует scope-specific target текущего context.",
-          "reasoning": "Стабильный proxy делегирует scope-specific target текущего context.",
+          "rule": "Scoped proxies откладывают выбор target до активного scope. Идентичность scope может меняться между запросами.",
+          "reasoning": "Scoped proxies откладывают выбор target до активного scope. Идентичность scope может меняться между запросами.",
           "options": [
-            "Верно: Стабильный proxy делегирует scope-specific target текущего context.",
-            "Неверно: Proxy не захватывает навсегда первый target.",
-            "Неверно: Target scope остаётся request.",
-            "Неверно: Для target resolution нужен active scope."
+            "Неверно: Proxy стабилен, но его scoped target меняется.",
+            "Верно: Scoped proxies откладывают выбор target до активного scope.",
+            "Верно: Идентичность scope может меняться между запросами.",
+            "Неверно: Жизненный цикл proxy не меняет scope target."
           ],
           "transfer": "Вызовите proxy вне active request."
         }
@@ -28361,49 +28400,50 @@
       "id": "SPR-S01-066",
       "module": "S01",
       "topic": "Inactive scope lookup",
-      "difficulty": "L4",
+      "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A worker without an active HTTP request invokes a request-scoped proxy. No request context is propagated. What can happen?",
-        "ru": "Worker без active HTTP request вызывает request-scoped proxy. Request context не передан. Что может произойти?"
+        "en": "A worker thread with no active request context calls a business method on a request-scoped proxy. Which two statements are correct?",
+        "ru": "Worker thread без активного request context вызывает бизнес-метод request-scoped proxy. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "A request is automatically fabricated",
-          "Scope-not-active failure",
-          "The first user's request is reused",
-          "The proxy becomes a prototype globally"
+          "Spring automatically creates an HTTP request for the worker",
+          "Target resolution can fail because request scope is inactive",
+          "The proxy reuses the last user's target by default",
+          "Passing required immutable request data explicitly avoids this scope dependency"
         ],
         "ru": [
-          "Request автоматически создаётся",
-          "Ошибка scope-not-active",
-          "Request первого пользователя переиспользуется",
-          "Proxy глобально становится prototype"
+          "Spring автоматически создаёт HTTP-запрос для worker",
+          "Разрешение target может завершиться ошибкой из-за неактивного request scope",
+          "Proxy по умолчанию переиспользует target последнего пользователя",
+          "Явная передача необходимых immutable request data устраняет эту scope dependency"
         ]
       },
       "correct": [
-        1
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Request-scoped resolution requires an active corresponding request context.",
-          "reasoning": "Request-scoped resolution requires an active corresponding request context.",
+          "rule": "Request scope needs an active request context. Explicit data transfer avoids resolving request-scoped state on the worker.",
+          "reasoning": "Request scope needs an active request context. Explicit data transfer avoids resolving request-scoped state on the worker.",
           "options": [
-            "Incorrect: A proxy does not create an HTTP request.",
-            "Correct: Request-scoped resolution requires an active corresponding request context.",
-            "Incorrect: Cross-user state must not be reused.",
-            "Incorrect: Scope metadata does not change."
+            "Incorrect: A request context is not fabricated automatically.",
+            "Correct: Request scope needs an active request context.",
+            "Incorrect: Reusing another user's request would violate scope isolation.",
+            "Correct: Explicit data transfer avoids resolving request-scoped state on the worker."
           ],
           "transfer": "Pass necessary immutable data explicitly to the worker."
         },
         "ru": {
-          "rule": "Request-scoped resolution требует активный соответствующий request context.",
-          "reasoning": "Request-scoped resolution требует активный соответствующий request context.",
+          "rule": "Request scope требует активного request context. Явная передача данных устраняет lookup request-scoped state в worker.",
+          "reasoning": "Request scope требует активного request context. Явная передача данных устраняет lookup request-scoped state в worker.",
           "options": [
-            "Неверно: Proxy не создаёт HTTP request.",
-            "Верно: Request-scoped resolution требует активный соответствующий request context.",
-            "Неверно: Cross-user state нельзя переиспользовать.",
-            "Неверно: Scope metadata не меняется."
+            "Неверно: Request context не создаётся автоматически.",
+            "Верно: Request scope требует активного request context.",
+            "Неверно: Переиспользование чужого запроса нарушило бы scope isolation.",
+            "Верно: Явная передача данных устраняет lookup request-scoped state в worker."
           ],
           "transfer": "Явно передайте необходимые immutable data worker."
         }
