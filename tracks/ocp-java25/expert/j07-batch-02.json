@@ -1,0 +1,1276 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J07-036": {
+      "en": {
+        "theory": "The initializer creates A without printing.",
+        "rule": "Close after normal completion",
+        "reasoning": "The initializer creates A without printing. The body prints T. On normal exit, close prints A and succeeds. The resource is closed before the statement completes: TA.",
+        "distractors": {
+          "A": "Closing is after the body, not before.",
+          "B": "Automatic closing is not skipped on normal completion.",
+          "C": "The declared R.close has no checked throws.",
+          "D": "Correct. The initializer creates A without printing. The body prints T. On normal exit, close prints A and succeeds. The resource is closed before the statement completes: TA."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",false)){System.out.print(\"Y\");} // YX\n```",
+        "transfer": {
+          "question": "Empty the try body.",
+          "answer": "A; close still runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Инициализатор создаёт A без печати.",
+        "rule": "Close после нормального завершения",
+        "reasoning": "Инициализатор создаёт A без печати. Тело печатает T. При нормальном выходе close печатает A и завершается успешно. Ресурс закрывается до завершения оператора: TA.",
+        "distractors": {
+          "A": "Закрытие после тела, не до него.",
+          "B": "Автоматическое закрытие не пропускается при нормальном завершении.",
+          "C": "Объявленный R.close не содержит checked throws.",
+          "D": "Верно. Инициализатор создаёт A без печати. Тело печатает T. При нормальном выходе close печатает A и завершается успешно. Ресурс закрывается до завершения оператора: TA."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",false)){System.out.print(\"Y\");} // YX\n```",
+        "transfer": {
+          "question": "Оставьте тело try пустым.",
+          "answer": "A: close всё равно выполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-037": {
+      "en": {
+        "theory": "A is initialized before B.",
+        "rule": "Resources close in LIFO order",
+        "reasoning": "A is initialized before B. The body prints T. Close runs in reverse resource order: B then A. Neither close throws, so output is TBA.",
+        "distractors": {
+          "B": "Uses initialization order instead of close order.",
+          "C": "Places the body after closing.",
+          "D": "Closing B does not prevent A from closing.",
+          "A": "Correct. A is initialized before B. The body prints T. Close runs in reverse resource order: B then A. Neither close throws, so output is TBA."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",false);R y=new R(\"Y\",false)){} // YX\n```",
+        "transfer": {
+          "question": "Add c=new R(\"C\",false) after b.",
+          "answer": "TCBA; reverse declaration order."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "A создаётся перед B.",
+        "rule": "Ресурсы закрываются в порядке LIFO",
+        "reasoning": "A создаётся перед B. Тело печатает T. Close выполняется в обратном порядке ресурсов: B, затем A. Ни один close не падает, вывод TBA.",
+        "distractors": {
+          "B": "Использует порядок создания вместо закрытия.",
+          "C": "Помещает тело после закрытия.",
+          "D": "Закрытие B не мешает закрытию A.",
+          "A": "Верно. A создаётся перед B. Тело печатает T. Close выполняется в обратном порядке ресурсов: B, затем A. Ни один close не падает, вывод TBA."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",false);R y=new R(\"Y\",false)){} // YX\n```",
+        "transfer": {
+          "question": "Добавьте c=new R(\"C\",false) после b.",
+          "answer": "TCBA: порядок объявления разворачивается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-038": {
+      "en": {
+        "theory": "The body prints T and succeeds.",
+        "rule": "Close failure becomes primary after a successful body",
+        "reasoning": "The body prints T and succeeds. close prints A and throws IllegalStateException with message A. With no earlier failure, that exception is primary. The outer catch prints its message A, giving TAA.",
+        "distractors": {
+          "A": "Omits the catch's message output.",
+          "C": "The catch covers the runtime exception.",
+          "D": "The implicit close still executes after the body.",
+          "B": "Correct. The body prints T and succeeds. close prints A and throws IllegalStateException with message A. With no earlier failure, that exception is primary. The outer catch prints its message A, giving TAA."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){}catch(Exception e){System.out.print(e.getMessage());} // XX\n```",
+        "transfer": {
+          "question": "Set a's fail flag to false.",
+          "answer": "TA; catch is skipped."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Тело печатает T и успешно завершается.",
+        "rule": "Сбой close становится основным после успешного тела",
+        "reasoning": "Тело печатает T и успешно завершается. Close печатает A и выбрасывает IllegalStateException с сообщением A. Предыдущего сбоя нет, поэтому исключение основное. Внешний catch печатает сообщение A, получается TAA.",
+        "distractors": {
+          "A": "Пропущен вывод сообщения в catch.",
+          "C": "Catch покрывает runtime exception.",
+          "D": "Неявный close всё равно выполняется после тела.",
+          "B": "Верно. Тело печатает T и успешно завершается. Close печатает A и выбрасывает IllegalStateException с сообщением A. Предыдущего сбоя нет, поэтому исключение основное. Внешний catch печатает сообщение A, получается TAA."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){}catch(Exception e){System.out.print(e.getMessage());} // XX\n```",
+        "transfer": {
+          "question": "Установите fail ресурса a в false.",
+          "answer": "TA: catch пропускается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-039": {
+      "en": {
+        "theory": "The body creates T as the primary failure.",
+        "rule": "Body failure retains suppressed close failure",
+        "reasoning": "The body creates T as the primary failure. Close prints A and creates a distinct exception with message A, added to T's suppressed array. The catch reads T then A, so output is AT:A. B, D and E are correct. A is false because T survives; C is false because a later close failure is suppressed rather than replacing T.",
+        "distractors": {
+          "A": "T survives.",
+          "B": "Correct: close prints A, then catch prints T:A.",
+          "C": "A is suppressed.",
+          "D": "Correct: T occurs first.",
+          "E": "Correct: A is suppressed on T."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){throw new RuntimeException(\"Y\");}catch(Exception e){System.out.print(e.getSuppressed().length);} // X1\n```",
+        "transfer": {
+          "question": "Set fail=false and replace getSuppressed()[0].getMessage() with getSuppressed().length.",
+          "answer": "AT:0; T remains primary."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "Тело создаёт T как основной сбой.",
+        "rule": "Сбой тела сохраняет подавленный сбой close",
+        "reasoning": "Тело создаёт T как основной сбой. Close печатает A и создаёт отдельное исключение с сообщением A, добавленное в suppressed-массив T. Catch читает T, затем A; вывод AT:A. B, D и E верны. A неверно: T сохраняется; C неверно: поздний сбой close подавляется, не заменяя T.",
+        "distractors": {
+          "A": "T сохраняется.",
+          "B": "Верно: close выводит A, затем catch выводит T:A.",
+          "C": "A подавлено.",
+          "D": "Верно: T возникает первым.",
+          "E": "Верно: A подавлено на T."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){throw new RuntimeException(\"Y\");}catch(Exception e){System.out.print(e.getSuppressed().length);} // X1\n```",
+        "transfer": {
+          "question": "Установите fail=false и замените getSuppressed()[0].getMessage() на getSuppressed().length.",
+          "answer": "AT:0: T остаётся основным."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-040": {
+      "en": {
+        "theory": "A and B initialize left to right.",
+        "rule": "Suppression order follows closing order",
+        "reasoning": "A and B initialize left to right. The body throws T; B closes first and adds failure B to T, then A closes and adds A. Output BAT:BA. B, C and E describe the reverse close order, primary T and suppressed order B,A. A and D incorrectly use declaration order.",
+        "distractors": {
+          "A": "Closing is reverse order.",
+          "B": "Correct: B then A.",
+          "C": "Correct: T precedes close.",
+          "D": "Suppressed entries follow close order.",
+          "E": "Correct: B then A."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",true);R y=new R(\"Y\",true)){throw new RuntimeException();}catch(Exception e){System.out.print(e.getSuppressed().length);} // YX2\n```",
+        "transfer": {
+          "question": "Swap the two declarations, keeping the catch unchanged.",
+          "answer": "ABT:AB; A closes first."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "A и B создаются слева направо.",
+        "rule": "Порядок suppressed следует порядку закрытия",
+        "reasoning": "A и B создаются слева направо. Тело выбрасывает T; B закрывается первым и добавляет B к T, затем A закрывается и добавляет A. Вывод BAT:BA. B, C и E описывают обратный порядок закрытия, основной T и suppressed B,A. A и D ошибочно используют порядок объявления.",
+        "distractors": {
+          "A": "Закрытие в обратном порядке.",
+          "B": "Верно: B, затем A.",
+          "C": "Верно: T предшествует close.",
+          "D": "Suppressed следуют порядку close.",
+          "E": "Верно: B, затем A."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",true);R y=new R(\"Y\",true)){throw new RuntimeException();}catch(Exception e){System.out.print(e.getSuppressed().length);} // YX2\n```",
+        "transfer": {
+          "question": "Поменяйте два объявления местами, не меняя catch.",
+          "answer": "ABT:AB: A закрывается первым."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-041": {
+      "en": {
+        "theory": "The empty body succeeds.",
+        "rule": "First failing close wins when body succeeds",
+        "reasoning": "The empty body succeeds. B closes first, prints B and throws with message B. A still closes, prints A and throws with message A. B remains primary; A is suppressed. The catch prints B:A, giving BAB:A.",
+        "distractors": {
+          "A": "Uses forward closing order and reverses primary/suppressed roles.",
+          "B": "Incorrectly promotes the later close failure A to primary.",
+          "C": "A must still close and the outer catch handles the primary failure.",
+          "D": "Correct. The empty body succeeds. B closes first, prints B and throws with message B. A still closes, prints A and throws with message A. B remains primary; A is suppressed. The catch prints B:A, giving BAB:A."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",true);R y=new R(\"Y\",true)){}catch(Exception e){System.out.print(e.getMessage());} // YXY\n```",
+        "transfer": {
+          "question": "Reverse the resource declaration order.",
+          "answer": "ABA:B; A is primary."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Пустое тело успешно.",
+        "rule": "При успешном теле первый сбой close становится основным",
+        "reasoning": "Пустое тело успешно. B закрывается первым, печатает B и выбрасывает исключение с сообщением B. A всё равно закрывается, печатает A и выбрасывает A. B остаётся основным, A подавлено. Catch печатает B:A, итог BAB:A.",
+        "distractors": {
+          "A": "Использует прямой порядок закрытия и меняет роли primary/suppressed.",
+          "B": "Ошибочно делает поздний сбой A основным.",
+          "C": "A всё равно закрывается, внешний catch обрабатывает основной сбой.",
+          "D": "Верно. Пустое тело успешно. B закрывается первым, печатает B и выбрасывает исключение с сообщением B. A всё равно закрывается, печатает A и выбрасывает A. B остаётся основным, A подавлено. Catch печатает B:A, итог BAB:A."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",true);R y=new R(\"Y\",true)){}catch(Exception e){System.out.print(e.getMessage());} // YXY\n```",
+        "transfer": {
+          "question": "Разверните порядок объявления ресурсов.",
+          "answer": "ABA:B: A — основное."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-042": {
+      "en": {
+        "theory": "B prints B and fails on close; A then prints A and succeeds.",
+        "rule": "Successful close creates no suppressed entry",
+        "reasoning": "B prints B and fails on close; A then prints A and succeeds. The exception from B is primary and has zero suppressed exceptions because A did not fail. The handler prints B:0, yielding BAB:0.",
+        "distractors": {
+          "B": "A successful close does not create a suppressed exception.",
+          "C": "Skips closing A after B fails.",
+          "D": "Closes in declaration order instead of reverse order.",
+          "A": "Correct. B prints B and fails on close; A then prints A and succeeds. The exception from B is primary and has zero suppressed exceptions because A did not fail. The handler prints B:0, yielding BAB:0."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",false);R y=new R(\"Y\",true)){}catch(Exception e){System.out.print(e.getSuppressed().length);} // YX0\n```",
+        "transfer": {
+          "question": "Set A's fail flag to true.",
+          "answer": "BAB:1; A is suppressed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "B печатает B и падает на close; затем A печатает A и успешно закрывается.",
+        "rule": "Успешный close не создаёт записи suppressed",
+        "reasoning": "B печатает B и падает на close; затем A печатает A и успешно закрывается. Исключение B основное, suppressed нет, поскольку A не упало. Обработчик печатает B:0, итог BAB:0.",
+        "distractors": {
+          "B": "Успешный close не создаёт suppressed exception.",
+          "C": "Пропускает закрытие A после сбоя B.",
+          "D": "Закрывает в порядке объявления, не обратном.",
+          "A": "Верно. B печатает B и падает на close; затем A печатает A и успешно закрывается. Исключение B основное, suppressed нет, поскольку A не упало. Обработчик печатает B:0, итог BAB:0."
+        },
+        "example": "```java\ntry(R x=new R(\"X\",false);R y=new R(\"Y\",true)){}catch(Exception e){System.out.print(e.getSuppressed().length);} // YX0\n```",
+        "transfer": {
+          "question": "Установите fail ресурса A в true.",
+          "answer": "BAB:1: A подавлено."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-043": {
+      "en": {
+        "theory": "The resource reference is null, but the resource variable may legally hold null.",
+        "rule": "Null resources skip close, not body",
+        "reasoning": "The resource reference is null, but the resource variable may legally hold null. The body prints T. The automatic closing logic checks for null and skips the close invocation.",
+        "distractors": {
+          "A": "Implicit close is conditional on a nonnull resource.",
+          "C": "A null initializer is compatible with R.",
+          "D": "A null resource does not skip the try body.",
+          "B": "Correct. The resource reference is null, but the resource variable may legally hold null. The body prints T. The automatic closing logic checks for null and skips the close invocation."
+        },
+        "example": "```java\ntry(java.io.Closeable r=null){System.out.print(\"X\");}catch(java.io.IOException e){} // X\n```",
+        "transfer": {
+          "question": "Replace null with new R(\"Z\",false).",
+          "answer": "TZ; non-null Z closes."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Ссылка ресурса null, но переменная ресурса может законно содержать null.",
+        "rule": "Null-ресурс пропускает close, но не тело",
+        "reasoning": "Ссылка ресурса null, но переменная ресурса может законно содержать null. Тело печатает T. Автоматическое закрытие проверяет null и пропускает вызов close.",
+        "distractors": {
+          "A": "Неявный close вызывается только для nonnull ресурса.",
+          "C": "Инициализатор null совместим с R.",
+          "D": "Null-ресурс не пропускает тело try.",
+          "B": "Верно. Ссылка ресурса null, но переменная ресурса может законно содержать null. Тело печатает T. Автоматическое закрытие проверяет null и пропускает вызов close."
+        },
+        "example": "```java\ntry(java.io.Closeable r=null){System.out.print(\"X\");}catch(java.io.IOException e){} // X\n```",
+        "transfer": {
+          "question": "Замените null на new R(\"Z\",false).",
+          "answer": "TZ: ненулевой Z закрывается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-044": {
+      "en": {
+        "theory": "The variable a is initialized once before try and never reassigned, so it is effectively final.",
+        "rule": "Effectively final resources may be reused",
+        "reasoning": "The variable a is initialized once before try and never reassigned, so it is effectively final. It can be used as a resource reference. The body prints T, then the referenced object closes and prints A.",
+        "distractors": {
+          "A": "An effectively final variable is also permitted.",
+          "C": "Close follows the body.",
+          "D": "An existing resource reference is automatically closed too.",
+          "B": "Correct. The variable a is initialized once before try and never reassigned, so it is effectively final. It can be used as a resource reference. The body prints T, then the referenced object closes and prints A."
+        },
+        "example": "```java\nR r=new R(\"X\",false);try(r){} // X\n```",
+        "transfer": {
+          "question": "Add final before R a.",
+          "answer": "TA; explicit final changes nothing here."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Переменная a инициализирована один раз до try и не переназначается, поэтому effectively final.",
+        "rule": "Effectively final ресурс можно использовать повторно",
+        "reasoning": "Переменная a инициализирована один раз до try и не переназначается, поэтому effectively final. Её можно использовать как ссылку ресурса. Тело печатает T, затем объект закрывается и печатает A.",
+        "distractors": {
+          "A": "Effectively final также допустима.",
+          "C": "Close следует после тела.",
+          "D": "Ранее объявленная ссылка также автоматически закрывается.",
+          "B": "Верно. Переменная a инициализирована один раз до try и не переназначается, поэтому effectively final. Её можно использовать как ссылку ресурса. Тело печатает T, затем объект закрывается и печатает A."
+        },
+        "example": "```java\nR r=new R(\"X\",false);try(r){} // X\n```",
+        "transfer": {
+          "question": "Добавьте final перед R a.",
+          "answer": "TA: явный final здесь ничего не меняет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-045": {
+      "en": {
+        "theory": "a is assigned a new reference after its declaration.",
+        "rule": "Reassignment breaks effective finality",
+        "reasoning": "a is assigned a new reference after its declaration. It is therefore neither final nor effectively final. Using it directly in the resource list is rejected before either resource can be closed.",
+        "distractors": {
+          "A": "Assumes reassignment is permitted for a reused resource variable.",
+          "B": "The resource list contains only one reference, not both objects.",
+          "D": "The resource-variable requirement is checked at compile time.",
+          "C": "Correct. a is assigned a new reference after its declaration. It is therefore neither final nor effectively final. Using it directly in the resource list is rejected before either resource can be closed."
+        },
+        "example": "```java\nR r=new R(\"X\",false);R alias=r;try(alias){} // X\n```",
+        "transfer": {
+          "question": "Remove a=new R(\"B\",false).",
+          "answer": "A; a is now effectively final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "После объявления a получает новую ссылку.",
+        "rule": "Переназначение нарушает effective finality",
+        "reasoning": "После объявления a получает новую ссылку. Поэтому она не final и не effectively final. Прямое использование в списке ресурсов отклоняется до любого закрытия.",
+        "distractors": {
+          "A": "Предполагает допустимость переназначения reused resource variable.",
+          "B": "Список содержит одну ссылку, не оба объекта.",
+          "D": "Требование к переменной проверяется при компиляции.",
+          "C": "Верно. После объявления a получает новую ссылку. Поэтому она не final и не effectively final. Прямое использование в списке ресурсов отклоняется до любого закрытия."
+        },
+        "example": "```java\nR r=new R(\"X\",false);R alias=r;try(alias){} // X\n```",
+        "transfer": {
+          "question": "Удалите a=new R(\"B\",false).",
+          "answer": "A: a теперь effectively final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-046": {
+      "en": {
+        "theory": "A resource variable declared in the try header is implicitly final.",
+        "rule": "Header resource variable is implicitly final",
+        "reasoning": "A resource variable declared in the try header is implicitly final. The assignment inside the body is illegal; the fact that the replacement also implements AutoCloseable does not matter.",
+        "distractors": {
+          "A": "Assumes the illegal reassignment can execute.",
+          "B": "Assumes the automatic close uses the reassigned object.",
+          "C": "There is no legal program that creates and closes both resources as written.",
+          "D": "Correct. A resource variable declared in the try header is implicitly final. The assignment inside the body is illegal; the fact that the replacement also implements AutoCloseable does not matter."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",false)){System.out.print(r.name);} // XX\n```",
+        "transfer": {
+          "question": "Replace reassignment with System.out.print(a.name).",
+          "answer": "AA; the read and close both print A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Переменная ресурса, объявленная в заголовке try, неявно final.",
+        "rule": "Переменная ресурса в заголовке неявно final",
+        "reasoning": "Переменная ресурса, объявленная в заголовке try, неявно final. Присваивание в теле запрещено; реализация AutoCloseable у замены ничего не меняет.",
+        "distractors": {
+          "A": "Предполагает выполнение запрещённого присваивания.",
+          "B": "Предполагает закрытие переназначенного объекта.",
+          "C": "В данном виде нет корректной программы, создающей и закрывающей оба ресурса.",
+          "D": "Верно. Переменная ресурса, объявленная в заголовке try, неявно final. Присваивание в теле запрещено; реализация AutoCloseable у замены ничего не меняет."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",false)){System.out.print(r.name);} // XX\n```",
+        "transfer": {
+          "question": "Замените переназначение на System.out.print(a.name).",
+          "answer": "AA: чтение и close выводят A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-047": {
+      "en": {
+        "theory": "The header declaration introduces a resource variable scoped to the remainder of the resource specification and the try block.",
+        "rule": "Header scope ends at the try body",
+        "reasoning": "The header declaration introduces a resource variable scoped to the remainder of the resource specification and the try block. After the statement, a is not visible, so the print reference is a compile-time error.",
+        "distractors": {
+          "B": "The later reference cannot resolve a.",
+          "C": "Compilation checks the invalid print even if its output is ignored.",
+          "D": "The variable is out of scope, not set to null on close.",
+          "A": "Correct. The header declaration introduces a resource variable scoped to the remainder of the resource specification and the try block. After the statement, a is not visible, so the print reference is a compile-time error."
+        },
+        "example": "```java\nR r=new R(\"X\",false);try(r){}System.out.print(r.name); // XX\n```",
+        "transfer": {
+          "question": "Replace the final print(a) with print(\"D\").",
+          "answer": "AD; no invalid reference remains."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      },
+      "ru": {
+        "theory": "Объявление в заголовке вводит переменную ресурса, видимую в оставшейся спецификации ресурсов и блоке try.",
+        "rule": "Область ресурса заканчивается с телом try",
+        "reasoning": "Объявление в заголовке вводит переменную ресурса, видимую в оставшейся спецификации ресурсов и блоке try. После оператора a вне области видимости; ссылка в print вызывает ошибку компиляции.",
+        "distractors": {
+          "B": "Поздняя ссылка не может разрешить a.",
+          "C": "Компиляция проверяет недопустимый print даже при игнорировании вывода.",
+          "D": "Переменная вне scope, а не обнулена при close.",
+          "A": "Верно. Объявление в заголовке вводит переменную ресурса, видимую в оставшейся спецификации ресурсов и блоке try. После оператора a вне области видимости; ссылка в print вызывает ошибку компиляции."
+        },
+        "example": "```java\nR r=new R(\"X\",false);try(r){}System.out.print(r.name); // XX\n```",
+        "transfer": {
+          "question": "Замените последний print(a) на print(\"D\").",
+          "answer": "AD: недопустимой ссылки больше нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      }
+    },
+    "OCP25-J07-048": {
+      "en": {
+        "theory": "A resource declared in the header is visible in the try body, not in its associated catch or finally.",
+        "rule": "Catch is outside resource declaration scope",
+        "reasoning": "A resource declared in the header is visible in the try body, not in its associated catch or finally. The reference to a in catch is invalid even though close is nonthrowing in this example.",
+        "distractors": {
+          "B": "Would be the output if the invalid catch reference were removed.",
+          "C": "The catch cannot access a and need not run on successful close.",
+          "D": "Lexical scope is checked regardless of execution.",
+          "A": "Correct. A resource declared in the header is visible in the try body, not in its associated catch or finally. The reference to a in catch is invalid even though close is nonthrowing in this example."
+        },
+        "example": "```java\nR r=new R(\"X\",true);try(r){}catch(Exception e){System.out.print(r.name);} // XX\n```",
+        "transfer": {
+          "question": "Replace print(a) in catch with print(\"C\").",
+          "answer": "A; close succeeds, catch is skipped."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      },
+      "ru": {
+        "theory": "Ресурс из заголовка виден в теле try, не в связанных catch или finally.",
+        "rule": "Catch вне области объявления ресурса",
+        "reasoning": "Ресурс из заголовка виден в теле try, не в связанных catch или finally. Ссылка на a в catch недопустима, даже если close в примере не выбрасывает исключение.",
+        "distractors": {
+          "B": "Таков был бы вывод без недопустимой ссылки в catch.",
+          "C": "Catch не видит a и не запускается при успешном close.",
+          "D": "Лексический scope проверяется независимо от выполнения.",
+          "A": "Верно. Ресурс из заголовка виден в теле try, не в связанных catch или finally. Ссылка на a в catch недопустима, даже если close в примере не выбрасывает исключение."
+        },
+        "example": "```java\nR r=new R(\"X\",true);try(r){}catch(Exception e){System.out.print(r.name);} // XX\n```",
+        "transfer": {
+          "question": "Замените print(a) в catch на print(\"C\").",
+          "answer": "A: close успешен, catch пропущен."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3"
+      }
+    },
+    "OCP25-J07-049": {
+      "en": {
+        "theory": "Extended try-with-resources closes A before transferring to the explicit finally.",
+        "rule": "Implicit close precedes explicit finally",
+        "reasoning": "Extended try-with-resources closes A before transferring to the explicit finally. A prints on close; the outer finally then prints F. The output is AF.",
+        "distractors": {
+          "A": "Reverses the implicit close and explicit finally.",
+          "C": "The explicit finally still runs.",
+          "D": "Automatic close is not replaced by the explicit finally.",
+          "B": "Correct. Extended try-with-resources closes A before transferring to the explicit finally. A prints on close; the outer finally then prints F. The output is AF."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",false)){}finally{System.out.print(\"Y\");} // XY\n```",
+        "transfer": {
+          "question": "Print T inside the body.",
+          "answer": "TAF; body, close, finally."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      },
+      "ru": {
+        "theory": "Расширенный try-with-resources закрывает A до перехода в явный finally.",
+        "rule": "Неявный close предшествует явному finally",
+        "reasoning": "Расширенный try-with-resources закрывает A до перехода в явный finally. При close печатается A, затем внешний finally печатает F. Вывод AF.",
+        "distractors": {
+          "A": "Меняет местами неявный close и явный finally.",
+          "C": "Явный finally всё равно выполняется.",
+          "D": "Автоматический close не заменяется явным finally.",
+          "B": "Верно. Расширенный try-with-resources закрывает A до перехода в явный finally. При close печатается A, затем внешний finally печатает F. Вывод AF."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",false)){}finally{System.out.print(\"Y\");} // XY\n```",
+        "transfer": {
+          "question": "Выведите T внутри тела.",
+          "answer": "TAF: тело, close, finally."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      }
+    },
+    "OCP25-J07-050": {
+      "en": {
+        "theory": "The empty body succeeds.",
+        "rule": "Close before catch before finally",
+        "reasoning": "The empty body succeeds. A closes, prints A and throws. The outer catch matches that exception and prints C. Finally executes after the catch and prints F. Output ACF.",
+        "distractors": {
+          "A": "The close failure must occur before the handler executes.",
+          "B": "Finally executes after the selected catch, not before it.",
+          "D": "The outer catch covers the close failure.",
+          "C": "Correct. The empty body succeeds. A closes, prints A and throws. The outer catch matches that exception and prints C. Finally executes after the catch and prints F. Output ACF."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){}catch(Exception e){System.out.print(\"Y\");}finally{System.out.print(\"Z\");} // XYZ\n```",
+        "transfer": {
+          "question": "Set A's fail flag to false.",
+          "answer": "AF; no close failure."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      },
+      "ru": {
+        "theory": "Пустое тело успешно.",
+        "rule": "Сначала close, затем catch, затем finally",
+        "reasoning": "Пустое тело успешно. A закрывается, печатает A и выбрасывает исключение. Внешний catch подходит и печатает C. После catch finally печатает F. Вывод ACF.",
+        "distractors": {
+          "A": "Сбой close происходит до выполнения обработчика.",
+          "B": "Finally выполняется после выбранного catch, не до него.",
+          "D": "Внешний catch покрывает сбой close.",
+          "C": "Верно. Пустое тело успешно. A закрывается, печатает A и выбрасывает исключение. Внешний catch подходит и печатает C. После catch finally печатает F. Вывод ACF."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){}catch(Exception e){System.out.print(\"Y\");}finally{System.out.print(\"Z\");} // XYZ\n```",
+        "transfer": {
+          "question": "Установите fail ресурса A в false.",
+          "answer": "AF: сбоя close нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      }
+    },
+    "OCP25-J07-051": {
+      "en": {
+        "theory": "A initializes successfully.",
+        "rule": "Only successfully initialized resources close",
+        "reasoning": "A initializes successfully. The initializer of B calls fail and throws X, so B is never established as a resource and the body is skipped. A closes, printing A. The handler prints X from the primary exception. Output AX.",
+        "distractors": {
+          "A": "Omits cleanup of already initialized A.",
+          "B": "The catch executes after cleanup, not before.",
+          "C": "B was never successfully initialized and is not closed.",
+          "D": "Correct. A initializes successfully. The initializer of B calls fail and throws X, so B is never established as a resource and the body is skipped. A closes, printing A. The handler prints X from the primary exception. Output AX."
+        },
+        "example": "```java\ntry(R r=new R(\"A\",false);R s=null){} // A\n```",
+        "transfer": {
+          "question": "Replace fail() with new R(\"B\",false).",
+          "answer": "BA; both resources close normally."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "A успешно создаётся.",
+        "rule": "Закрываются только успешно инициализированные ресурсы",
+        "reasoning": "A успешно создаётся. Инициализатор B вызывает fail и выбрасывает X; B не становится ресурсом, тело пропущено. A закрывается, печатая A. Обработчик печатает X из основного исключения. Вывод AX.",
+        "distractors": {
+          "A": "Пропускает очистку уже созданного A.",
+          "B": "Catch выполняется после очистки, не перед ней.",
+          "C": "B не был успешно инициализирован и не закрывается.",
+          "D": "Верно. A успешно создаётся. Инициализатор B вызывает fail и выбрасывает X; B не становится ресурсом, тело пропущено. A закрывается, печатая A. Обработчик печатает X из основного исключения. Вывод AX."
+        },
+        "example": "```java\ntry(R r=new R(\"A\",false);R s=null){} // A\n```",
+        "transfer": {
+          "question": "Замените fail() на new R(\"B\",false).",
+          "answer": "BA: оба ресурса закрываются нормально."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-052": {
+      "en": {
+        "theory": "A initializes, then fail throws X while initializing B.",
+        "rule": "Initializer failure stays primary during cleanup",
+        "reasoning": "A initializes, then fail throws X while initializing B. The body is never entered and B is not established. A closes, prints A and fails; X retains A as suppressed. Output AX:A. B, D and E are true. A assumes a failed initializer created a resource; C assumes execution continues into the body.",
+        "distractors": {
+          "A": "B never initializes.",
+          "B": "Correct: A is suppressed on X.",
+          "C": "The body is skipped.",
+          "D": "Correct: X is primary.",
+          "E": "Correct: A was initialized."
+        },
+        "example": "```java\ntry(R r=new R(\"A\",true);R s=null){}catch(Exception e){System.out.print(e.getMessage());} // AA\n```",
+        "transfer": {
+          "question": "Set A's fail flag to false and print suppressed length instead of first suppressed message.",
+          "answer": "AX:0; X remains primary."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "A создаётся, затем fail выбрасывает X при создании B.",
+        "rule": "Сбой инициализации остаётся основным при очистке",
+        "reasoning": "A создаётся, затем fail выбрасывает X при создании B. Тело не выполняется, B не установлен. A закрывается, печатает A и падает; X сохраняет A как suppressed. Вывод AX:A. B, D и E верны. A предполагает, что неуспешный инициализатор создал ресурс; C предполагает переход в тело.",
+        "distractors": {
+          "A": "B не инициализирован.",
+          "B": "Верно: A подавлено на X.",
+          "C": "Тело пропущено.",
+          "D": "Верно: X — основное.",
+          "E": "Верно: A инициализирован."
+        },
+        "example": "```java\ntry(R r=new R(\"A\",true);R s=null){}catch(Exception e){System.out.print(e.getMessage());} // AA\n```",
+        "transfer": {
+          "question": "Установите fail ресурса A в false и выведите длину suppressed вместо первого сообщения.",
+          "answer": "AX:0: X остаётся основным."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-053": {
+      "en": {
+        "theory": "The first initializer calls fail and throws X immediately.",
+        "rule": "Initialization stops at the first failure",
+        "reasoning": "The first initializer calls fail and throws X immediately. Neither A nor B is established as a resource, the body is skipped, and the handler prints X without any close output.",
+        "distractors": {
+          "B": "A never becomes an initialized resource.",
+          "C": "B's initializer is not evaluated after A's failure.",
+          "D": "Neither resource is successfully initialized.",
+          "A": "Correct. The first initializer calls fail and throws X immediately. Neither A nor B is established as a resource, the body is skipped, and the handler prints X without any close output."
+        },
+        "example": "```java\ntry(R r=null;R s=new R(\"B\",false)){} // B\n```",
+        "transfer": {
+          "question": "Replace the first fail() with null.",
+          "answer": "B; the second initializer now runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "Первый инициализатор вызывает fail и сразу выбрасывает X.",
+        "rule": "Инициализация останавливается при первом сбое",
+        "reasoning": "Первый инициализатор вызывает fail и сразу выбрасывает X. Ни A, ни B не становятся ресурсами, тело пропущено, обработчик печатает X без вывода close.",
+        "distractors": {
+          "B": "A не становится инициализированным ресурсом.",
+          "C": "Инициализатор B не вычисляется после сбоя A.",
+          "D": "Ни один ресурс не создан успешно.",
+          "A": "Верно. Первый инициализатор вызывает fail и сразу выбрасывает X. Ни A, ни B не становятся ресурсами, тело пропущено, обработчик печатает X без вывода close."
+        },
+        "example": "```java\ntry(R r=null;R s=new R(\"B\",false)){} // B\n```",
+        "transfer": {
+          "question": "Замените первый fail() на null.",
+          "answer": "B: второй инициализатор теперь выполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-054": {
+      "en": {
+        "theory": "The declared resource type S has a close method declaring IOException.",
+        "rule": "Checked close participates in exception analysis",
+        "reasoning": "The declared resource type S has a close method declaring IOException. Exception analysis includes the implicit close invocation even with an empty try body and empty close body. main must handle or declare IOException.",
+        "distractors": {
+          "A": "Ignores the checked exception in the close signature.",
+          "C": "A throws declaration does not cause an actual throw, and the source fails first.",
+          "D": "Narrowing Exception to IOException still leaves a checked exception.",
+          "B": "Correct. The declared resource type S has a close method declaring IOException. Exception analysis includes the implicit close invocation even with an empty try body and empty close body. main must handle or declare IOException."
+        },
+        "example": "```java\nvoid f() throws java.io.IOException {try(java.io.Closeable r=null){}}\n```",
+        "transfer": {
+          "question": "Add throws IOException to main.",
+          "answer": "Normal completion, no output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      },
+      "ru": {
+        "theory": "Объявленный тип ресурса S имеет close с throws IOException.",
+        "rule": "Checked close участвует в анализе исключений",
+        "reasoning": "Объявленный тип ресурса S имеет close с throws IOException. Анализ исключений включает неявный вызов close даже при пустых телах try и close. main должен обработать или объявить IOException.",
+        "distractors": {
+          "A": "Игнорирует checked exception в сигнатуре close.",
+          "C": "Throws не вызывает фактический throw; сначала исходник отклоняется.",
+          "D": "Сужение Exception до IOException всё равно оставляет checked exception.",
+          "B": "Верно. Объявленный тип ресурса S имеет close с throws IOException. Анализ исключений включает неявный вызов close даже при пустых телах try и close. main должен обработать или объявить IOException."
+        },
+        "example": "```java\nvoid f() throws java.io.IOException {try(java.io.Closeable r=null){}}\n```",
+        "transfer": {
+          "question": "Добавьте throws IOException к main.",
+          "answer": "Нормальное завершение, без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      }
+    },
+    "OCP25-J07-055": {
+      "en": {
+        "theory": "The empty body succeeds, then S.close throws an IOException with message I.",
+        "rule": "Outer catch handles implicit close failure",
+        "reasoning": "The empty body succeeds, then S.close throws an IOException with message I. The surrounding catch covers the checked exception from the implicit close call and prints I.",
+        "distractors": {
+          "A": "The checked close exception is handled.",
+          "B": "The close method explicitly throws and catch prints its message.",
+          "D": "The handler covers the actual thrown type.",
+          "C": "Correct. The empty body succeeds, then S.close throws an IOException with message I. The surrounding catch covers the checked exception from the implicit close call and prints I."
+        },
+        "example": "```java\ntry(S s=new S()){}catch(IOException e){System.out.print(e.getClass().getSimpleName());} // IOException\n```",
+        "transfer": {
+          "question": "Print T inside the try body.",
+          "answer": "TI; close throws and catch prints I."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      },
+      "ru": {
+        "theory": "Даже из пустого тела try нужно выйти и закрыть ресурс.",
+        "rule": "Внешний catch обрабатывает сбой неявного close",
+        "reasoning": "Даже из пустого тела try нужно выйти и закрыть ресурс. Метод S.close() выбрасывает IOException с сообщением I. Обработчик catch(IOException e) перехватывает исключение и печатает сообщение, поэтому ответ C. Проверяемое исключение обработано, код компилируется (A). Вывод есть (B), и исключение не выходит за пределы обработчика (D).",
+        "distractors": {
+          "A": "Checked-исключение обработано, компиляция успешна.",
+          "B": "Catch выводит сообщение I.",
+          "C": "Верно: close выбрасывает I, catch печатает I.",
+          "D": "Catch перехватывает IOException."
+        },
+        "example": "```java\ntry(S s=new S()){}catch(IOException e){System.out.print(e.getClass().getSimpleName());} // IOException\n```",
+        "transfer": {
+          "question": "Выведите T внутри тела try.",
+          "answer": "TI: close выбрасывает исключение, catch выводит I."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      }
+    },
+    "OCP25-J07-056": {
+      "en": {
+        "theory": "Exception checking uses the declared resource type AutoCloseable, whose close signature declares Exception.",
+        "rule": "Declared resource type controls checked throws",
+        "reasoning": "Exception checking uses the declared resource type AutoCloseable, whose close signature declares Exception. B and E are correct: main neither catches nor declares that checked type. A incorrectly uses the implementation's narrowed signature; C predicts runtime execution despite compilation failure; D confuses the explicit declared type with runtime type inference. Declaring S s instead would remove the checked close obligation here.",
+        "distractors": {
+          "A": "Static type controls checking.",
+          "B": "Correct: AutoCloseable declares Exception.",
+          "C": "Compilation fails first.",
+          "D": "Type is explicit, not inferred.",
+          "E": "Correct: checked obligation is unmet."
+        },
+        "example": "```java\ntry(S s=new S()){} // S.close has no checked throws here\n```",
+        "transfer": {
+          "question": "Replace AutoCloseable s with var s.",
+          "answer": "Normal completion; var infers S."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      },
+      "ru": {
+        "theory": "Посмотри на тип переменной s в заголовке try.",
+        "rule": "Объявленный тип ресурса определяет checked throws",
+        "reasoning": "Посмотри на тип переменной s в заголовке try. Это AutoCloseable, а его метод close() объявляет throws Exception. Компилятор проверяет неявный вызов close() по этой сигнатуре. В main нет ни подходящего catch, ни throws, поэтому верны B и E. Пустое тело S.close() не снимает эту обязанность (A). Вариант C предсказывает ошибку при запуске, хотя компиляция уже прервётся. В D пропущен явно указанный тип переменной.",
+        "distractors": {
+          "A": "Проверка использует статический тип.",
+          "B": "Верно: AutoCloseable объявляет Exception.",
+          "C": "Сначала ошибка компиляции.",
+          "D": "Тип указан явно, не выводится.",
+          "E": "Верно: checked-обязанность не выполнена."
+        },
+        "example": "```java\ntry(S s=new S()){} // S.close has no checked throws here\n```",
+        "transfer": {
+          "question": "Замените AutoCloseable s на var s.",
+          "answer": "Нормальное завершение: var выводит S."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      }
+    },
+    "OCP25-J07-057": {
+      "en": {
+        "theory": "A resource declaration needs a type that is a subtype of AutoCloseable.",
+        "rule": "Resource must be an AutoCloseable subtype",
+        "reasoning": "A resource declaration needs a type that is a subtype of AutoCloseable. String is not such a type, so the resource declaration fails even though the body does nothing.",
+        "distractors": {
+          "A": "An empty body does not relax the resource-type requirement.",
+          "B": "The compiler rejects the declared type; no automatic cast is inserted.",
+          "C": "Immutability is unrelated to AutoCloseable eligibility.",
+          "D": "Correct. A resource declaration needs a type that is a subtype of AutoCloseable. String is not such a type, so the resource declaration fails even though the body does nothing."
+        },
+        "example": "```java\ntry(AutoCloseable r=()->{}){}catch(Exception e){}\n```",
+        "transfer": {
+          "question": "Replace String s=\"a\" with java.io.StringReader s=new java.io.StringReader(\"a\").",
+          "answer": "Normal completion; StringReader.close declares no checked exception."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Объявлению ресурса нужен тип, наследующий AutoCloseable.",
+        "rule": "Ресурс должен быть подтипом AutoCloseable",
+        "reasoning": "Объявлению ресурса нужен тип, наследующий AutoCloseable. String не такой тип, поэтому объявление отклоняется, хотя тело пустое.",
+        "distractors": {
+          "A": "Пустое тело не ослабляет требование к типу ресурса.",
+          "B": "Компилятор отклоняет тип; автоматический cast не вставляется.",
+          "C": "Неизменяемость не связана с допустимостью AutoCloseable.",
+          "D": "Верно. Объявлению ресурса нужен тип, наследующий AutoCloseable. String не такой тип, поэтому объявление отклоняется, хотя тело пустое."
+        },
+        "example": "```java\ntry(AutoCloseable r=()->{}){}catch(Exception e){}\n```",
+        "transfer": {
+          "question": "Замените String s=\"a\" на java.io.StringReader s=new java.io.StringReader(\"a\").",
+          "answer": "Нормальное завершение: StringReader.close не объявляет checked-исключение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J07-058": {
+      "en": {
+        "theory": "Both resource entries are legal references to the same effectively final variable.",
+        "rule": "Each resource slot closes independently",
+        "reasoning": "Both resource entries are legal references to the same effectively final variable. The translated closing logic treats each entry independently, so the same object receives two close calls and prints AA. AutoCloseable alone does not guarantee idempotence.",
+        "distractors": {
+          "B": "Assumes duplicate references are deduplicated automatically.",
+          "C": "An existing effectively final resource may appear twice.",
+          "D": "The shown R.close with fail=false has no such guard.",
+          "A": "Correct. Both resource entries are legal references to the same effectively final variable. The translated closing logic treats each entry independently, so the same object receives two close calls and prints AA. AutoCloseable alone does not guarantee idempotence."
+        },
+        "example": "```java\nR r=new R(\"X\",false);try(r;r;r){} // XXX\n```",
+        "transfer": {
+          "question": "Replace try(a;a) with try(a).",
+          "answer": "A; one resource slot."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "Обе записи ресурсов — допустимые ссылки на одну effectively final переменную.",
+        "rule": "Каждая позиция ресурса закрывается отдельно",
+        "reasoning": "Обе записи ресурсов — допустимые ссылки на одну effectively final переменную. Логика закрытия обрабатывает каждую запись отдельно, поэтому один объект получает два вызова close и печатает AA. AutoCloseable сам по себе не гарантирует идемпотентность.",
+        "distractors": {
+          "B": "Предполагает автоматическое устранение повторных ссылок.",
+          "C": "Существующий effectively final ресурс может быть указан дважды.",
+          "D": "Показанный R.close с fail=false не содержит такой проверки.",
+          "A": "Верно. Обе записи ресурсов — допустимые ссылки на одну effectively final переменную. Логика закрытия обрабатывает каждую запись отдельно, поэтому один объект получает два вызова close и печатает AA. AutoCloseable сам по себе не гарантирует идемпотентность."
+        },
+        "example": "```java\nR r=new R(\"X\",false);try(r;r;r){} // XXX\n```",
+        "transfer": {
+          "question": "Замените try(a;a) на try(a).",
+          "answer": "A: одна позиция ресурса."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-059": {
+      "en": {
+        "theory": "B is null, so its close is skipped.",
+        "rule": "Null contributes no suppressed failure",
+        "reasoning": "B is null, so its close is skipped. A closes, prints A and fails. With no body failure, A is primary; there is no second close failure to suppress. The catch prints 0, yielding A0.",
+        "distractors": {
+          "A": "Null resources are skipped rather than producing suppressed NPEs.",
+          "C": "No close invocation occurs on B.",
+          "D": "The catch cannot run before the close failure occurs.",
+          "B": "Correct. B is null, so its close is skipped. A closes, prints A and fails. With no body failure, A is primary; there is no second close failure to suppress. The catch prints 0, yielding A0."
+        },
+        "example": "```java\ntry(R r=null){} // no close\n```",
+        "transfer": {
+          "question": "Replace R b=null with R b=new R(\"B\",true).",
+          "answer": "BA1; B is primary and A suppressed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "B равен null, его close пропускается.",
+        "rule": "Null не добавляет подавленный сбой",
+        "reasoning": "B равен null, его close пропускается. A закрывается, печатает A и падает. Сбоя тела нет, A основное; второго сбоя для suppression нет. Catch печатает 0, итог A0.",
+        "distractors": {
+          "A": "Null-ресурсы пропускаются, а не создают suppressed NPE.",
+          "C": "Вызова close для B нет.",
+          "D": "Catch не может выполняться до сбоя close.",
+          "B": "Верно. B равен null, его close пропускается. A закрывается, печатает A и падает. Сбоя тела нет, A основное; второго сбоя для suppression нет. Catch печатает 0, итог A0."
+        },
+        "example": "```java\ntry(R r=null){} // no close\n```",
+        "transfer": {
+          "question": "Замените R b=null на R b=new R(\"B\",true).",
+          "answer": "BA1: B — основное, A — подавленное."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-060": {
+      "en": {
+        "theory": "f computes the pending return value 1, but the resource must close before control returns to the caller.",
+        "rule": "Cleanup completes before caller receives return",
+        "reasoning": "f computes the pending return value 1, but the resource must close before control returns to the caller. A prints on close and succeeds; then the caller's print receives 1. Output A1.",
+        "distractors": {
+          "A": "The caller cannot print the return value before f completes cleanup.",
+          "C": "Returning from the body does not bypass closing.",
+          "D": "Successful close preserves the pending return.",
+          "B": "Correct. f computes the pending return value 1, but the resource must close before control returns to the caller. A prints on close and succeeds; then the caller's print receives 1. Output A1."
+        },
+        "example": "```java\nint g(){try(R r=new R(\"X\",false)){return 7;}} // X before caller receives 7\n```",
+        "transfer": {
+          "question": "Change fail to true in f.",
+          "answer": "A then uncaught IllegalStateException; return is cancelled."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      },
+      "ru": {
+        "theory": "f вычисляет ожидающее значение return 1, но ресурс закрывается до возврата управления вызывающему.",
+        "rule": "Очистка завершается до возврата результата",
+        "reasoning": "f вычисляет ожидающее значение return 1, но ресурс закрывается до возврата управления вызывающему. A печатается при успешном close; затем print вызывающего получает 1. Вывод A1.",
+        "distractors": {
+          "A": "Вызывающий не может печатать return до завершения очистки f.",
+          "C": "Return из тела не обходит закрытие.",
+          "D": "Успешный close сохраняет ожидающий return.",
+          "B": "Верно. f вычисляет ожидающее значение return 1, но ресурс закрывается до возврата управления вызывающему. A печатается при успешном close; затем print вызывающего получает 1. Вывод A1."
+        },
+        "example": "```java\nint g(){try(R r=new R(\"X\",false)){return 7;}} // X before caller receives 7\n```",
+        "transfer": {
+          "question": "Установите fail в true в f.",
+          "answer": "A, затем необработанное IllegalStateException: return отменён."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.1"
+      }
+    },
+    "OCP25-J07-061": {
+      "en": {
+        "theory": "The body prepares return 1.",
+        "rule": "Close failure cancels pending return",
+        "reasoning": "The body prepares return 1. A closes, prints A and throws IllegalStateException, replacing the pending return. The outer RuntimeException catch handles it and returns 2. The caller prints 2: A2.",
+        "distractors": {
+          "A": "A close failure cancels the pending normal return.",
+          "B": "The caller receives 2 only after cleanup and catch.",
+          "D": "The surrounding catch handles that exception.",
+          "C": "Correct. The body prepares return 1. A closes, prints A and throws IllegalStateException, replacing the pending return. The outer RuntimeException catch handles it and returns 2. The caller prints 2: A2."
+        },
+        "example": "```java\nint g(){try(R r=new R(\"X\",true)){return 4;}catch(RuntimeException e){return 5;}}\n```",
+        "transfer": {
+          "question": "Change fail to false in f.",
+          "answer": "A1; successful close preserves return."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      },
+      "ru": {
+        "theory": "Тело готовит return 1.",
+        "rule": "Сбой close отменяет ожидающий return",
+        "reasoning": "Тело готовит return 1. A закрывается, печатает A и выбрасывает IllegalStateException, заменяя ожидающий return. Внешний catch RuntimeException обрабатывает сбой и возвращает 2. Вызывающий печатает 2: A2.",
+        "distractors": {
+          "A": "Сбой close отменяет ожидающий нормальный return.",
+          "B": "Вызывающий получает 2 только после очистки и catch.",
+          "D": "Окружающий catch обрабатывает это исключение.",
+          "C": "Верно. Тело готовит return 1. A закрывается, печатает A и выбрасывает IllegalStateException, заменяя ожидающий return. Внешний catch RuntimeException обрабатывает сбой и возвращает 2. Вызывающий печатает 2: A2."
+        },
+        "example": "```java\nint g(){try(R r=new R(\"X\",true)){return 4;}catch(RuntimeException e){return 5;}}\n```",
+        "transfer": {
+          "question": "Установите fail в false в f.",
+          "answer": "A1: успешный close сохраняет return."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      }
+    },
+    "OCP25-J07-062": {
+      "en": {
+        "theory": "The Exception constructor used here leaves the cause unset.",
+        "rule": "Suppressed list is independent of cause",
+        "reasoning": "The Exception constructor used here leaves the cause unset. addSuppressed records a separate IOException in the suppressed array, not in the cause chain. getCause still returns null.",
+        "distractors": {
+          "A": "Confuses a suppressed exception with the cause.",
+          "B": "Comparing the returned null with null is safe.",
+          "C": "addSuppressed accepts Throwable, including IOException.",
+          "D": "Correct. The Exception constructor used here leaves the cause unset. addSuppressed records a separate IOException in the suppressed array, not in the cause chain. getCause still returns null."
+        },
+        "example": "```java\nvar e=new Exception();e.addSuppressed(new RuntimeException());System.out.print(e.getSuppressed().length); // 1\n```",
+        "transfer": {
+          "question": "Replace getCause()==null with getSuppressed().length.",
+          "answer": "1; the IOException is recorded separately."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      },
+      "ru": {
+        "theory": "Использованный конструктор Exception оставляет cause неустановленным.",
+        "rule": "Список suppressed независим от cause",
+        "reasoning": "Использованный конструктор Exception оставляет cause неустановленным. AddSuppressed записывает отдельное IOException в массив suppressed, не в цепочку cause. GetCause по-прежнему возвращает null.",
+        "distractors": {
+          "A": "Путает suppressed exception с cause.",
+          "B": "Сравнение возвращённого null с null безопасно.",
+          "C": "AddSuppressed принимает Throwable, включая IOException.",
+          "D": "Верно. Использованный конструктор Exception оставляет cause неустановленным. AddSuppressed записывает отдельное IOException в массив suppressed, не в цепочку cause. GetCause по-прежнему возвращает null."
+        },
+        "example": "```java\nvar e=new Exception();e.addSuppressed(new RuntimeException());System.out.print(e.getSuppressed().length); // 1\n```",
+        "transfer": {
+          "question": "Замените getCause()==null на getSuppressed().length.",
+          "answer": "1: IOException записано отдельно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      }
+    },
+    "OCP25-J07-063": {
+      "en": {
+        "theory": "addSuppressed rejects self-suppression.",
+        "rule": "Self-suppression is invalid",
+        "reasoning": "addSuppressed rejects self-suppression. The supplied argument is the very same object e, so it throws IllegalArgumentException before adding any entry.",
+        "distractors": {
+          "B": "Self-suppression is explicitly rejected.",
+          "C": "The supplied argument is not null.",
+          "D": "The contract identifies invalid self-suppression as IllegalArgumentException.",
+          "A": "Correct. addSuppressed rejects self-suppression. The supplied argument is the very same object e, so it throws IllegalArgumentException before adding any entry."
+        },
+        "example": "```java\nvar e=new Exception();e.addSuppressed(new Exception()); // legal distinct object\n```",
+        "transfer": {
+          "question": "Replace e.addSuppressed(e) with e.addSuppressed(new Exception()).",
+          "answer": "Normal completion; a distinct object is valid."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      },
+      "ru": {
+        "theory": "AddSuppressed запрещает самоподавление.",
+        "rule": "Самоподавление недопустимо",
+        "reasoning": "AddSuppressed запрещает самоподавление. Переданный аргумент — тот же объект e, поэтому возникает IllegalArgumentException до добавления записи.",
+        "distractors": {
+          "B": "Самоподавление явно запрещено.",
+          "C": "Переданный аргумент не null.",
+          "D": "Контракт определяет самоподавление как IllegalArgumentException.",
+          "A": "Верно. AddSuppressed запрещает самоподавление. Переданный аргумент — тот же объект e, поэтому возникает IllegalArgumentException до добавления записи."
+        },
+        "example": "```java\nvar e=new Exception();e.addSuppressed(new Exception()); // legal distinct object\n```",
+        "transfer": {
+          "question": "Замените e.addSuppressed(e) на e.addSuppressed(new Exception()).",
+          "answer": "Нормальное завершение: отдельный объект допустим."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      }
+    },
+    "OCP25-J07-064": {
+      "en": {
+        "theory": "addSuppressed requires a nonnull argument.",
+        "rule": "Null suppression argument is invalid",
+        "reasoning": "addSuppressed requires a nonnull argument. Passing null triggers NullPointerException; no suppressed entry is created.",
+        "distractors": {
+          "B": "Null is not silently ignored.",
+          "C": "That exception is specified for self-suppression, not null.",
+          "D": "null is assignment-compatible with Throwable.",
+          "A": "Correct. addSuppressed requires a nonnull argument. Passing null triggers NullPointerException; no suppressed entry is created."
+        },
+        "example": "```java\nvar e=new Exception();e.addSuppressed(new IOException());\n```",
+        "transfer": {
+          "question": "Replace null with e in addSuppressed.",
+          "answer": "IllegalArgumentException; self-suppression."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      },
+      "ru": {
+        "theory": "AddSuppressed требует ненулевой аргумент.",
+        "rule": "Аргумент suppressed не может быть null",
+        "reasoning": "AddSuppressed требует ненулевой аргумент. Передача null вызывает NullPointerException; запись suppressed не создаётся.",
+        "distractors": {
+          "B": "Null не игнорируется молча.",
+          "C": "Это исключение предусмотрено для самоподавления, не null.",
+          "D": "Null совместим с Throwable по присваиванию.",
+          "A": "Верно. AddSuppressed требует ненулевой аргумент. Передача null вызывает NullPointerException; запись suppressed не создаётся."
+        },
+        "example": "```java\nvar e=new Exception();e.addSuppressed(new IOException());\n```",
+        "transfer": {
+          "question": "Замените null на e в addSuppressed.",
+          "answer": "IllegalArgumentException: самоподавление."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      }
+    },
+    "OCP25-J07-065": {
+      "en": {
+        "theory": "The constructor sets IOException I as the cause.",
+        "rule": "Cause constructor does not populate suppressed",
+        "reasoning": "The constructor sets IOException I as the cause. It does not add that cause to the suppressed array. Thus the array length is 0 and getCause().getMessage() returns I: output 0:I.",
+        "distractors": {
+          "A": "Assumes cause is also automatically suppressed.",
+          "C": "The constructor receives an actual cause with message I.",
+          "D": "The cause is explicitly initialized, not null.",
+          "B": "Correct. The constructor sets IOException I as the cause. It does not add that cause to the suppressed array. Thus the array length is 0 and getCause().getMessage() returns I: output 0:I."
+        },
+        "example": "```java\nvar e=new Exception(\"X\",new RuntimeException(\"Y\"));System.out.print(e.getCause().getMessage()); // Y\n```",
+        "transfer": {
+          "question": "Insert e.addSuppressed(new IOException(\"S\")) before print.",
+          "answer": "1:I; cause remains unchanged."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      },
+      "ru": {
+        "theory": "Конструктор устанавливает IOException I как cause.",
+        "rule": "Конструктор cause не заполняет suppressed",
+        "reasoning": "Конструктор устанавливает IOException I как cause. Он не добавляет cause в массив suppressed. Поэтому длина массива 0, getCause().getMessage() возвращает I: вывод 0:I.",
+        "distractors": {
+          "A": "Предполагает, что cause автоматически становится suppressed.",
+          "C": "Конструктор получает фактический cause с сообщением I.",
+          "D": "Cause явно инициализирован, не null.",
+          "B": "Верно. Конструктор устанавливает IOException I как cause. Он не добавляет cause в массив suppressed. Поэтому длина массива 0, getCause().getMessage() возвращает I: вывод 0:I."
+        },
+        "example": "```java\nvar e=new Exception(\"X\",new RuntimeException(\"Y\"));System.out.print(e.getCause().getMessage()); // Y\n```",
+        "transfer": {
+          "question": "Добавьте e.addSuppressed(new IOException(\"S\")) перед выводом.",
+          "answer": "1:I: причина не меняется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      }
+    },
+    "OCP25-J07-066": {
+      "en": {
+        "theory": "The four-argument superclass constructor receives enableSuppression=false and writableStackTrace=true.",
+        "rule": "Suppression flag controls valid additions",
+        "reasoning": "The four-argument superclass constructor receives enableSuppression=false and writableStackTrace=true. A valid nonnull distinct IOException passed to addSuppressed is ignored; getSuppressed returns an empty array. Output 0.",
+        "distractors": {
+          "A": "Ignores the enableSuppression=false argument.",
+          "B": "Disabled suppression makes valid additions no-ops.",
+          "D": "getSuppressed returns an empty array, not null.",
+          "C": "Correct. The four-argument superclass constructor receives enableSuppression=false and writableStackTrace=true. A valid nonnull distinct IOException passed to addSuppressed is ignored; getSuppressed returns an empty array. Output 0."
+        },
+        "example": "```java\nvar e=new X();System.out.print(e.getSuppressed().length); // 0\n```",
+        "transfer": {
+          "question": "Change enableSuppression from false to true.",
+          "answer": "1; IOException is recorded."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      },
+      "ru": {
+        "theory": "Четырёхаргументный конструктор надтипа получает enableSuppression=false и writableStackTrace=true.",
+        "rule": "Флаг suppression управляет допустимыми добавлениями",
+        "reasoning": "Четырёхаргументный конструктор надтипа получает enableSuppression=false и writableStackTrace=true. Допустимое ненулевое отдельное IOException в addSuppressed игнорируется; getSuppressed возвращает пустой массив. Вывод 0.",
+        "distractors": {
+          "A": "Игнорирует аргумент enableSuppression=false.",
+          "B": "Отключённое suppression превращает допустимые добавления в no-op.",
+          "D": "GetSuppressed возвращает пустой массив, не null.",
+          "C": "Верно. Четырёхаргументный конструктор надтипа получает enableSuppression=false и writableStackTrace=true. Допустимое ненулевое отдельное IOException в addSuppressed игнорируется; getSuppressed возвращает пустой массив. Вывод 0."
+        },
+        "example": "```java\nvar e=new X();System.out.print(e.getSuppressed().length); // 0\n```",
+        "transfer": {
+          "question": "Замените enableSuppression с false на true.",
+          "answer": "1: IOException записывается."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"
+      }
+    },
+    "OCP25-J07-067": {
+      "en": {
+        "theory": "The catch parameter e is effectively final, and the only checked exception that the try can throw is IOException.",
+        "rule": "Precise rethrow uses possible original checked types",
+        "reasoning": "The catch parameter e is effectively final, and the only checked exception that the try can throw is IOException. Precise rethrow therefore permits f to declare IOException rather than Exception. B and E are true; the outer catch prints I. A incorrectly demands explicit final; C and D ignore precise rethrow. Reassigning e would invalidate this narrower declaration.",
+        "distractors": {
+          "A": "Effective finality suffices.",
+          "B": "Correct: only IOException enters the catch as a checked type.",
+          "C": "Throwable is not required.",
+          "D": "Broad catch permits precise rethrow.",
+          "E": "Correct: narrow throws is legal."
+        },
+        "example": "```java\nvoid g() throws IOException {try{throw new IOException();}catch(final Exception e){throw e;}}\n```",
+        "transfer": {
+          "question": "Add final to catch(Exception e) inside f.",
+          "answer": "I; explicit final preserves precise rethrow."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      },
+      "ru": {
+        "theory": "Параметр catch e effectively final; единственное checked exception, возможное из try, — IOException.",
+        "rule": "Precise rethrow использует возможные исходные checked-типы",
+        "reasoning": "Параметр catch e effectively final; единственное checked exception, возможное из try, — IOException. Precise rethrow разрешает f объявить IOException вместо Exception. B и E верны; внешний catch печатает I. A ошибочно требует явный final; C и D игнорируют precise rethrow. Переназначение e сделало бы узкое объявление недопустимым.",
+        "distractors": {
+          "A": "Достаточно effective finality.",
+          "B": "Верно: единственный checked-тип — IOException.",
+          "C": "Throwable не требуется.",
+          "D": "Широкий catch допускает precise rethrow.",
+          "E": "Верно: узкий throws допустим."
+        },
+        "example": "```java\nvoid g() throws IOException {try{throw new IOException();}catch(final Exception e){throw e;}}\n```",
+        "transfer": {
+          "question": "Добавьте final к catch(Exception e) внутри f.",
+          "answer": "I: явный final сохраняет precise rethrow."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      }
+    },
+    "OCP25-J07-068": {
+      "en": {
+        "theory": "The catch parameter e is reassigned, so it is no longer effectively final.",
+        "rule": "Reassignment defeats precise rethrow",
+        "reasoning": "The catch parameter e is reassigned, so it is no longer effectively final. Precise rethrow is unavailable; throw e is checked as Exception. The method declares only IOException, which does not cover general Exception, so f is rejected.",
+        "distractors": {
+          "A": "The invalid throws declaration is detected before runtime.",
+          "B": "The caller's IOException catch cannot repair f's declaration.",
+          "C": "Reassignment defeats precise rethrow analysis.",
+          "D": "Correct. The catch parameter e is reassigned, so it is no longer effectively final. Precise rethrow is unavailable; throw e is checked as Exception. The method declares only IOException, which does not cover general Exception, so f is rejected."
+        },
+        "example": "```java\nvoid g() throws Exception {try{throw new IOException();}catch(Exception e){e=new Exception();throw e;}}\n```",
+        "transfer": {
+          "question": "Remove e=new Exception() from f.",
+          "answer": "Normal completion without output; main catches IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      },
+      "ru": {
+        "theory": "Параметр catch e переназначается, поэтому перестаёт быть effectively final.",
+        "rule": "Переназначение отключает precise rethrow",
+        "reasoning": "Параметр catch e переназначается, поэтому перестаёт быть effectively final. Precise rethrow недоступен; throw e проверяется как Exception. Метод объявляет только IOException, не покрывающее общий Exception; f отклоняется.",
+        "distractors": {
+          "A": "Недопустимый throws обнаруживается до выполнения.",
+          "B": "Catch IOException вызывающего не исправляет объявление f.",
+          "C": "Переназначение отключает анализ precise rethrow.",
+          "D": "Верно. Параметр catch e переназначается, поэтому перестаёт быть effectively final. Precise rethrow недоступен; throw e проверяется как Exception. Метод объявляет только IOException, не покрывающее общий Exception; f отклоняется."
+        },
+        "example": "```java\nvoid g() throws Exception {try{throw new IOException();}catch(Exception e){e=new Exception();throw e;}}\n```",
+        "transfer": {
+          "question": "Удалите e=new Exception() из f.",
+          "answer": "Нормальное завершение без вывода: main перехватывает IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2.2"
+      }
+    },
+    "OCP25-J07-069": {
+      "en": {
+        "theory": "AssertionError belongs to the Error branch of Throwable, not Exception.",
+        "rule": "Exception does not cover Error",
+        "reasoning": "AssertionError belongs to the Error branch of Throwable, not Exception. The first handler does not match; the second catches Throwable and prints T. No exception escapes.",
+        "distractors": {
+          "B": "Exception does not cover Error.",
+          "C": "Only one matching catch executes.",
+          "D": "The Throwable catch covers Error as well.",
+          "A": "Correct. AssertionError belongs to the Error branch of Throwable, not Exception. The first handler does not match; the second catches Throwable and prints T. No exception escapes."
+        },
+        "example": "```java\ntry{throw new AssertionError();}catch(Error e){System.out.print(\"X\");} // X\n```",
+        "transfer": {
+          "question": "Replace AssertionError with IllegalArgumentException.",
+          "answer": "E; first handler matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.3"
+      },
+      "ru": {
+        "theory": "AssertionError относится к ветви Error класса Throwable, не Exception.",
+        "rule": "Exception не покрывает Error",
+        "reasoning": "AssertionError относится к ветви Error класса Throwable, не Exception. Первый обработчик не подходит; второй перехватывает Throwable и печатает T. Исключение наружу не выходит.",
+        "distractors": {
+          "B": "Exception не покрывает Error.",
+          "C": "Выполняется только один подходящий catch.",
+          "D": "Catch Throwable покрывает и Error.",
+          "A": "Верно. AssertionError относится к ветви Error класса Throwable, не Exception. Первый обработчик не подходит; второй перехватывает Throwable и печатает T. Исключение наружу не выходит."
+        },
+        "example": "```java\ntry{throw new AssertionError();}catch(Error e){System.out.print(\"X\");} // X\n```",
+        "transfer": {
+          "question": "Замените AssertionError на IllegalArgumentException.",
+          "answer": "E: первый обработчик подходит."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.3"
+      }
+    },
+    "OCP25-J07-070": {
+      "en": {
+        "theory": "The body throws T.",
+        "rule": "Abrupt explicit finally may discard the primary and suppression",
+        "reasoning": "The body throws T. The implicit close prints A and throws A; that close failure is suppressed on T. Before T can escape f, the explicit finally throws a different IllegalArgumentException F. Ordinary finally replaces T without transferring T's suppressed array to F. The outer catch prints F:0 after the earlier A: AF:0.",
+        "distractors": {
+          "A": "Assumes the original body exception survives the abrupt explicit finally.",
+          "C": "Incorrectly transfers suppressed A from T to F.",
+          "D": "Omits the close output A before explicit finally.",
+          "B": "Correct. The body throws T. The implicit close prints A and throws A; that close failure is suppressed on T. Before T can escape f, the explicit finally throws a different IllegalArgumentException F. Ordinary finally replaces T without transferring T's suppressed array to F. The outer catch prints F:0 after the earlier A: AF:0."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){throw new RuntimeException(\"Y\");}catch(Exception e){System.out.print(e.getSuppressed().length);} // X1\n```",
+        "transfer": {
+          "question": "Replace the explicit finally throw with System.out.print(\"F\").",
+          "answer": "AFT:1; T survives with one suppressed failure."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      },
+      "ru": {
+        "theory": "Тело выбрасывает T.",
+        "rule": "Аварийный явный finally может отбросить основное исключение и suppressed",
+        "reasoning": "Тело выбрасывает T. Неявный close печатает A и выбрасывает A; сбой close подавляется на T. До выхода T из f явный finally выбрасывает другое IllegalArgumentException F. Обычный finally заменяет T, не перенося suppressed-массив T в F. Внешний catch печатает F:0 после A: AF:0.",
+        "distractors": {
+          "A": "Предполагает сохранение исходного исключения после аварийного явного finally.",
+          "C": "Ошибочно переносит suppressed A с T на F.",
+          "D": "Пропускает вывод close A перед явным finally.",
+          "B": "Верно. Тело выбрасывает T. Неявный close печатает A и выбрасывает A; сбой close подавляется на T. До выхода T из f явный finally выбрасывает другое IllegalArgumentException F. Обычный finally заменяет T, не перенося suppressed-массив T в F. Внешний catch печатает F:0 после A: AF:0."
+        },
+        "example": "```java\ntry(R r=new R(\"X\",true)){throw new RuntimeException(\"Y\");}catch(Exception e){System.out.print(e.getSuppressed().length);} // X1\n```",
+        "transfer": {
+          "question": "Замените throw в явном finally на System.out.print(\"F\").",
+          "answer": "AFT:1: T сохраняется с одним подавленным сбоем."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3.2"
+      }
+    }
+  }
+}
