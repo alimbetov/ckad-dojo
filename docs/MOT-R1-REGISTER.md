@@ -9,3 +9,6 @@ Base: 1a27579bb0ded5c757d1a14db310cedb77b5cead. User selected R0-RQ/R1A-D; imple
 - Limitations: replay scans finalized history; benchmark long histories before default enablement. Daily cap order is stable within a reconciliation; later-arriving finalized events are not used to rewrite prior awards. Full exact-SHA CI pending. Daily missions R2 intentionally not started.
 
 Run python -m unittest discover -s simulator -p 'test_motivation.py' -v; then full simulator CI. Existing practice-only classification unchanged. Do not treat XP as readiness.
+
+## R1D successor / R2 candidate
+Added timezone preservation and independent concurrent connection reconciliation tests. R1 exact-SHA acceptance remains open; no workflow result assumed. Daily missions are implemented separately in motivation_missions.py and consume existing study_plan. See MOT-R2-REGISTER.md.\n

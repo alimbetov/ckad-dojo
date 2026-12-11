@@ -99,6 +99,25 @@ class MotivationTests(unittest.TestCase):
         self.store.save(first,0,["A"],confidence="SURE");self.now+=1;self.store.finish(first)
         self.assertEqual(self.balance(),45)
         self.assertEqual(self.balance(),45)
+    def test_timezone_switch_does_not_rewrite_recognized_entries(self):
+        self.items[:]=[q(1),q(2)]
+        self.answer(item=self.items[0]);self.assertEqual(self.balance(),20)
+        before=dict(self.store.db.execute("SELECT * FROM motivation_xp WHERE qid=?",(self.items[0]["id"],)).fetchone())
+        self.m=Motivation(self.store,self.items,timezone_name="UTC")
+        self.answer(item=self.items[1]);self.assertEqual(self.balance(),40)
+        after=dict(self.store.db.execute("SELECT * FROM motivation_xp WHERE qid=?",(self.items[0]["id"],)).fetchone())
+        self.assertEqual(before,after)
+        self.assertEqual(self.store.db.execute("SELECT timezone FROM motivation_xp WHERE qid=?",(self.items[1]["id"],)).fetchone()[0],"UTC")
+    def test_two_independent_connections_reconcile_once(self):
+        from concurrent.futures import ThreadPoolExecutor
+        self.answer()
+        def reconcile():
+            s=Store(self.path,lambda:self.now)
+            try:return Motivation(s,self.items).report()["balance"]
+            finally:s.close()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(list(pool.map(lambda _:reconcile(),range(2))),[20,20])
+        self.assertEqual(self.store.db.execute("SELECT count(*) FROM motivation_xp").fetchone()[0],1)
     def test_unknown_confidence_not_rewarded(self):
         self.answer(conf="UNSET");self.assertEqual(self.balance(),0)
     def test_stale_snapshot_before_sync(self):
