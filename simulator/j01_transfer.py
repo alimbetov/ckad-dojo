@@ -1,9 +1,9 @@
 """J01 exact transfer fixture binding; never executes code."""
 from exposure_corpus import FENCE,edit_once,require
 
-def j01_source(q,case):
+def core_source(q,case,module):
     identity=q["id"]
-    require(q["module"]=="J01" and case["id"]==identity,identity+": source identity")
+    require(q["module"]==module and case["id"]==identity,identity+": source identity")
     require(case["source_prompt"]==q["prompt"],identity+": canonical prompt drift")
     require(case["transfer"]=={l:q["expert"][l]["transfer"] for l in ("en","ru")},identity+": transfer text drift")
     if case["origin"]=="CANONICAL_EDIT":
@@ -23,6 +23,9 @@ def j01_source(q,case):
     source=fragment if full else "class Test {\npublic static void main(String[] args) throws Exception {\n"+fragment+"}\n}\n"
     require(source==case["source"],identity+": executable source drift")
     return source
+
+def j01_source(q,case):
+    return core_source(q,case,"J01")
 
 J01_HEADING="What happens when this Java SE 25 transfer exercise is compiled and run without preview? Output options are JSON strings (\\n denotes a line feed). Select one."
 J01_CONTRACT_HEADING="Which statement is guaranteed by Java SE 25 about this boxing example, rather than merely observed on one JVM? Select one."

@@ -54,8 +54,8 @@ class ReserveTests(unittest.TestCase):
         self.assertEqual(len({d["id"] for d in docs}),len(docs))
         for prefix in ("EXPERT:", "EXPERT-TRANSFER:", "EXPERT-ANSWER:"):
             self.assertEqual(sum(d["id"].startswith(prefix) for d in docs),2000)
-        self.assertEqual(sum(d["id"].startswith("EXACT:") for d in docs),786)
-        self.assertEqual(sum(MANIFESTS.values()),786)
+        self.assertEqual(sum(d["id"].startswith("EXACT:") for d in docs),866)
+        self.assertEqual(sum(MANIFESTS.values()),866)
         self.assertTrue(any(d["id"].startswith("LEGACY-CASE:") for d in docs))
         self.assertTrue(any(d["id"].startswith("STAGED:") for d in docs))
     def test_expert_prompt_and_exact_code_are_screened(self):
