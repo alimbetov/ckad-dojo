@@ -26888,6 +26888,2206 @@
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/data-access.html",
       "baseline": "Spring Framework 5.3 / Spring Data JPA 2.5 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-040",
+      "module": "S01",
+      "topic": "ApplicationContext capabilities",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which container abstraction extends BeanFactory with event publication and message resolution?",
+        "ru": "Какая container abstraction расширяет BeanFactory публикацией events и разрешением messages?"
+      },
+      "options": {
+        "en": [
+          "BeanDefinition",
+          "BeanWrapper",
+          "BeanPostProcessor",
+          "ApplicationContext"
+        ],
+        "ru": [
+          "BeanDefinition",
+          "BeanWrapper",
+          "BeanPostProcessor",
+          "ApplicationContext"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ApplicationContext combines bean management with additional application services.",
+          "reasoning": "ApplicationContext combines bean management with additional application services.",
+          "options": [
+            "Incorrect: Definition is metadata.",
+            "Incorrect: Wrapper exposes bean properties.",
+            "Incorrect: Postprocessor is a lifecycle extension.",
+            "Correct: ApplicationContext combines bean management with additional application services."
+          ],
+          "transfer": "Compare a minimal BeanFactory."
+        },
+        "ru": {
+          "rule": "ApplicationContext объединяет bean management с дополнительными application services.",
+          "reasoning": "ApplicationContext объединяет bean management с дополнительными application services.",
+          "options": [
+            "Неверно: Definition — metadata.",
+            "Неверно: Wrapper предоставляет bean properties.",
+            "Неверно: Postprocessor — lifecycle extension.",
+            "Верно: ApplicationContext объединяет bean management с дополнительными application services."
+          ],
+          "transfer": "Сравните минимальную BeanFactory."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-041",
+      "module": "S01",
+      "topic": "Explicit Java context bootstrap",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which context can directly register annotated configuration classes in a standalone Java application?",
+        "ru": "Какой context может напрямую регистрировать annotated configuration classes в standalone Java application?"
+      },
+      "options": {
+        "en": [
+          "AnnotationConfigApplicationContext",
+          "DispatcherServlet alone",
+          "JdbcTemplate",
+          "StaticMessageSource alone"
+        ],
+        "ru": [
+          "AnnotationConfigApplicationContext",
+          "Только DispatcherServlet",
+          "JdbcTemplate",
+          "Только StaticMessageSource"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The annotation-based context bootstraps Java configuration without requiring a servlet container.",
+          "reasoning": "The annotation-based context bootstraps Java configuration without requiring a servlet container.",
+          "options": [
+            "Correct: The annotation-based context bootstraps Java configuration without requiring a servlet container.",
+            "Incorrect: DispatcherServlet is web infrastructure.",
+            "Incorrect: JdbcTemplate is data access.",
+            "Incorrect: MessageSource resolves messages."
+          ],
+          "transfer": "Close the context with try-with-resources."
+        },
+        "ru": {
+          "rule": "Annotation-based context запускает Java configuration без servlet container.",
+          "reasoning": "Annotation-based context запускает Java configuration без servlet container.",
+          "options": [
+            "Верно: Annotation-based context запускает Java configuration без servlet container.",
+            "Неверно: DispatcherServlet — web infrastructure.",
+            "Неверно: JdbcTemplate — data access.",
+            "Неверно: MessageSource разрешает messages."
+          ],
+          "transfer": "Закройте context через try-with-resources."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-042",
+      "module": "S01",
+      "topic": "Refresh timing",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An empty AnnotationConfigApplicationContext registers Config.class via register(). When is normal bean initialization triggered?",
+        "ru": "Пустой AnnotationConfigApplicationContext регистрирует Config.class через register(). Когда запускается обычная bean initialization?"
+      },
+      "options": {
+        "en": [
+          "On register alone in every case",
+          "On refresh()",
+          "On closing the context",
+          "On first SQL query only"
+        ],
+        "ru": [
+          "Всегда только при register",
+          "При refresh()",
+          "При закрытии context",
+          "Только при первом SQL query"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The explicit registration flow requires refresh to initialize the context and its regular eager singletons.",
+          "reasoning": "The explicit registration flow requires refresh to initialize the context and its regular eager singletons.",
+          "options": [
+            "Incorrect: Register supplies configuration definitions.",
+            "Correct: The explicit registration flow requires refresh to initialize the context and its regular eager singletons.",
+            "Incorrect: Close shuts down the context.",
+            "Incorrect: SQL is unrelated to bootstrap."
+          ],
+          "transfer": "Compare the constructor taking configuration classes."
+        },
+        "ru": {
+          "rule": "Явная registration требует refresh для инициализации context и обычных eager singletons.",
+          "reasoning": "Явная registration требует refresh для инициализации context и обычных eager singletons.",
+          "options": [
+            "Неверно: Register передаёт configuration definitions.",
+            "Верно: Явная registration требует refresh для инициализации context и обычных eager singletons.",
+            "Неверно: Close завершает context.",
+            "Неверно: SQL не связан с bootstrap."
+          ],
+          "transfer": "Сравните конструктор, принимающий configuration classes."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-043",
+      "module": "S01",
+      "topic": "Configuration class import",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "ConfigA needs to include bean definitions declared in ConfigB without widening component scanning. Which annotation?",
+        "ru": "ConfigA должен включить bean definitions из ConfigB без расширения component scanning. Какая annotation?"
+      },
+      "options": {
+        "en": [
+          "@Primary",
+          "@DependsOn(\"configB\")",
+          "@Import(ConfigB.class)",
+          "@Autowired on ConfigA type"
+        ],
+        "ru": [
+          "@Primary",
+          "@DependsOn(\"configB\")",
+          "@Import(ConfigB.class)",
+          "@Autowired на типе ConfigA"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Import registers selected configuration classes and supported import mechanisms.",
+          "reasoning": "Import registers selected configuration classes and supported import mechanisms.",
+          "options": [
+            "Incorrect: Primary resolves injection preference.",
+            "Incorrect: DependsOn controls initialization dependencies.",
+            "Correct: Import registers selected configuration classes and supported import mechanisms.",
+            "Incorrect: Autowired resolves injection points."
+          ],
+          "transfer": "Compare component scan inclusion."
+        },
+        "ru": {
+          "rule": "Import регистрирует выбранные configuration classes и поддерживаемые import mechanisms.",
+          "reasoning": "Import регистрирует выбранные configuration classes и поддерживаемые import mechanisms.",
+          "options": [
+            "Неверно: Primary разрешает предпочтение injection.",
+            "Неверно: DependsOn управляет initialization dependencies.",
+            "Верно: Import регистрирует выбранные configuration classes и поддерживаемые import mechanisms.",
+            "Неверно: Autowired разрешает injection points."
+          ],
+          "transfer": "Сравните включение через component scan."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-044",
+      "module": "S01",
+      "topic": "Bean factory method parameters",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A @Bean method accepts PaymentClient client. How is that parameter normally supplied?",
+        "ru": "Метод @Bean принимает PaymentClient client. Как обычно передаётся этот параметр?"
+      },
+      "options": {
+        "en": [
+          "Automatically constructed with new for every call",
+          "Always null",
+          "Read directly from an HTTP request",
+          "Resolved from the container as a dependency"
+        ],
+        "ru": [
+          "Автоматически создаётся через new при каждом call",
+          "Всегда null",
+          "Читается напрямую из HTTP request",
+          "Разрешается из container как dependency"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Factory method parameters are dependency injection points in Java configuration.",
+          "reasoning": "Factory method parameters are dependency injection points in Java configuration.",
+          "options": [
+            "Incorrect: Container candidate resolution is used.",
+            "Incorrect: Required dependencies must resolve.",
+            "Incorrect: No web request is implied.",
+            "Correct: Factory method parameters are dependency injection points in Java configuration."
+          ],
+          "transfer": "Introduce two clients and a qualifier."
+        },
+        "ru": {
+          "rule": "Параметры factory method — dependency injection points в Java configuration.",
+          "reasoning": "Параметры factory method — dependency injection points в Java configuration.",
+          "options": [
+            "Неверно: Используется container candidate resolution.",
+            "Неверно: Required dependencies должны разрешиться.",
+            "Неверно: Web request не подразумевается.",
+            "Верно: Параметры factory method — dependency injection points в Java configuration."
+          ],
+          "transfer": "Добавьте два clients и qualifier."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-045",
+      "module": "S01",
+      "topic": "Bean aliases",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "@Bean(name={\"billing\",\"payments\"}) declares one singleton. What do the names represent?",
+        "ru": "@Bean(name={\"billing\",\"payments\"}) объявляет один singleton. Что представляют имена?"
+      },
+      "options": {
+        "en": [
+          "One bean name and an alias",
+          "Two independently created singletons",
+          "Two different Java classes",
+          "Two application contexts"
+        ],
+        "ru": [
+          "Одно bean name и alias",
+          "Два независимо созданных singletons",
+          "Два разных Java classes",
+          "Два application contexts"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Multiple names on Bean can expose the same definition under aliases.",
+          "reasoning": "Multiple names on Bean can expose the same definition under aliases.",
+          "options": [
+            "Correct: Multiple names on Bean can expose the same definition under aliases.",
+            "Incorrect: Aliases do not create extra instances.",
+            "Incorrect: Naming does not change Java type.",
+            "Incorrect: The definition resides in one container."
+          ],
+          "transfer": "Compare getBean(\"billing\") and getBean(\"payments\")."
+        },
+        "ru": {
+          "rule": "Несколько имён Bean могут предоставлять одну definition через aliases.",
+          "reasoning": "Несколько имён Bean могут предоставлять одну definition через aliases.",
+          "options": [
+            "Верно: Несколько имён Bean могут предоставлять одну definition через aliases.",
+            "Неверно: Aliases не создают дополнительные instances.",
+            "Неверно: Naming не меняет Java type.",
+            "Неверно: Definition находится в одном container."
+          ],
+          "transfer": "Сравните getBean(\"billing\") и getBean(\"payments\")."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-046",
+      "module": "S01",
+      "topic": "Component scan roots",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A configuration in com.acme.billing has @ComponentScan without base packages. A component in com.acme.shipping is not imported otherwise. Is it discovered by that scan?",
+        "ru": "Configuration в com.acme.billing имеет @ComponentScan без base packages. Component в com.acme.shipping иначе не imported. Обнаружится ли он этим scan?"
+      },
+      "options": {
+        "en": [
+          "Yes, all JVM classes are scanned",
+          "No, the default root is com.acme.billing",
+          "Yes, all com.acme siblings are included",
+          "Only if it is a final class"
+        ],
+        "ru": [
+          "Да, сканируются все JVM classes",
+          "Нет, default root — com.acme.billing",
+          "Да, включены все соседние com.acme packages",
+          "Только если class final"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The declaring configuration package is the default scan root, including its descendants.",
+          "reasoning": "The declaring configuration package is the default scan root, including its descendants.",
+          "options": [
+            "Incorrect: Scanning is bounded by roots.",
+            "Correct: The declaring configuration package is the default scan root, including its descendants.",
+            "Incorrect: Sibling packages are outside that root.",
+            "Incorrect: Finality does not determine package inclusion."
+          ],
+          "transfer": "Set basePackageClasses to a shared marker."
+        },
+        "ru": {
+          "rule": "Package объявляющей configuration — default scan root, включая потомков.",
+          "reasoning": "Package объявляющей configuration — default scan root, включая потомков.",
+          "options": [
+            "Неверно: Scanning ограничен roots.",
+            "Верно: Package объявляющей configuration — default scan root, включая потомков.",
+            "Неверно: Соседние packages вне этого root.",
+            "Неверно: Finality не определяет package inclusion."
+          ],
+          "transfer": "Задайте basePackageClasses общим marker."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-047",
+      "module": "S01",
+      "topic": "Component scan filters",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "ComponentScan uses useDefaultFilters=false with only an include filter for a custom annotation. Does ordinary @Service alone guarantee discovery?",
+        "ru": "ComponentScan использует useDefaultFilters=false и только include filter для custom annotation. Гарантирует ли обычный @Service discovery?"
+      },
+      "options": {
+        "en": [
+          "Yes, Service overrides all filters",
+          "Yes, every class is included",
+          "No, it must satisfy the configured filters",
+          "No, component scanning becomes impossible"
+        ],
+        "ru": [
+          "Да, Service переопределяет все filters",
+          "Да, каждый class включён",
+          "Нет, он должен удовлетворять configured filters",
+          "Нет, component scanning становится невозможен"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Disabling default filters makes explicit inclusion rules determine candidate discovery.",
+          "reasoning": "Disabling default filters makes explicit inclusion rules determine candidate discovery.",
+          "options": [
+            "Incorrect: Service is normally discovered by default filters.",
+            "Incorrect: Only matching candidates qualify.",
+            "Correct: Disabling default filters makes explicit inclusion rules determine candidate discovery.",
+            "Incorrect: Explicit include filters remain usable."
+          ],
+          "transfer": "Add a custom annotation to the service."
+        },
+        "ru": {
+          "rule": "Отключение default filters оставляет discovery явным inclusion rules.",
+          "reasoning": "Отключение default filters оставляет discovery явным inclusion rules.",
+          "options": [
+            "Неверно: Service обычно обнаруживается default filters.",
+            "Неверно: Подходят только matching candidates.",
+            "Верно: Отключение default filters оставляет discovery явным inclusion rules.",
+            "Неверно: Explicit include filters остаются доступны."
+          ],
+          "transfer": "Добавьте custom annotation к service."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-048",
+      "module": "S01",
+      "topic": "Stereotype composition",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A custom annotation is meta-annotated with @Component and has runtime retention. Can classes using it be candidates for normal component scanning?",
+        "ru": "Custom annotation meta-annotated @Component и имеет runtime retention. Могут ли classes с ней быть candidates обычного component scanning?"
+      },
+      "options": {
+        "en": [
+          "No, only literal Component is recognized",
+          "Only if it is also Entity",
+          "Only when a transaction is active",
+          "Yes, if other scanning conditions are met"
+        ],
+        "ru": [
+          "Нет, распознаётся только literal Component",
+          "Только если также Entity",
+          "Только при active transaction",
+          "Да, если другие scanning conditions выполнены"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring detects supported composed stereotypes through meta-annotation metadata.",
+          "reasoning": "Spring detects supported composed stereotypes through meta-annotation metadata.",
+          "options": [
+            "Incorrect: Meta-annotations are supported.",
+            "Incorrect: JPA is not required.",
+            "Incorrect: Scanning precedes business transactions.",
+            "Correct: Spring detects supported composed stereotypes through meta-annotation metadata."
+          ],
+          "transfer": "Design a composed domain-service stereotype."
+        },
+        "ru": {
+          "rule": "Spring обнаруживает поддерживаемые composed stereotypes через meta-annotation metadata.",
+          "reasoning": "Spring обнаруживает поддерживаемые composed stereotypes через meta-annotation metadata.",
+          "options": [
+            "Неверно: Meta-annotations поддерживаются.",
+            "Неверно: JPA не требуется.",
+            "Неверно: Scanning предшествует business transactions.",
+            "Верно: Spring обнаруживает поддерживаемые composed stereotypes через meta-annotation metadata."
+          ],
+          "transfer": "Спроектируйте composed domain-service stereotype."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-049",
+      "module": "S01",
+      "topic": "Constructor injection implicit",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Spring-managed component has exactly one constructor with required bean dependencies. Is @Autowired mandatory on that constructor in Spring 5.3?",
+        "ru": "Spring-managed component имеет ровно один constructor с required bean dependencies. Обязателен ли @Autowired на нём в Spring 5.3?"
+      },
+      "options": {
+        "en": [
+          "No, the single constructor can be used implicitly",
+          "Yes, always",
+          "No, because dependencies are never injected",
+          "Only if the class extends ApplicationContext"
+        ],
+        "ru": [
+          "Нет, single constructor может использоваться неявно",
+          "Да, всегда",
+          "Нет, потому что dependencies никогда не внедряются",
+          "Только если class extends ApplicationContext"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A single constructor can be selected automatically for injection; dependencies still need resolution.",
+          "reasoning": "A single constructor can be selected automatically for injection; dependencies still need resolution.",
+          "options": [
+            "Correct: A single constructor can be selected automatically for injection; dependencies still need resolution.",
+            "Incorrect: The annotation is not required in this case.",
+            "Incorrect: Constructor injection remains active.",
+            "Incorrect: No container inheritance is required."
+          ],
+          "transfer": "Add an alternative constructor and examine candidate selection."
+        },
+        "ru": {
+          "rule": "Single constructor может выбираться автоматически для injection; dependencies всё ещё нужно разрешить.",
+          "reasoning": "Single constructor может выбираться автоматически для injection; dependencies всё ещё нужно разрешить.",
+          "options": [
+            "Верно: Single constructor может выбираться автоматически для injection; dependencies всё ещё нужно разрешить.",
+            "Неверно: Annotation в этом случае не обязательна.",
+            "Неверно: Constructor injection остаётся активным.",
+            "Неверно: Наследование container не требуется."
+          ],
+          "transfer": "Добавьте альтернативный constructor и изучите candidate selection."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-050",
+      "module": "S01",
+      "topic": "Optional dependency injection",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A service can operate without an optional AuditClient bean. Which constructor parameter expresses that absence explicitly?",
+        "ru": "Service может работать без optional AuditClient bean. Какой constructor parameter явно выражает отсутствие?"
+      },
+      "options": {
+        "en": [
+          "AuditClient required with no candidates",
+          "Optional<AuditClient>",
+          "int auditClient",
+          "ApplicationEventPublisher as a substitute"
+        ],
+        "ru": [
+          "Required AuditClient без candidates",
+          "Optional<AuditClient>",
+          "int auditClient",
+          "ApplicationEventPublisher как замена"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Optional injection represents a missing candidate without requiring the caller to use a mandatory bean.",
+          "reasoning": "Optional injection represents a missing candidate without requiring the caller to use a mandatory bean.",
+          "options": [
+            "Incorrect: A required missing dependency fails resolution.",
+            "Correct: Optional injection represents a missing candidate without requiring the caller to use a mandatory bean.",
+            "Incorrect: The primitive is unrelated to the collaborator.",
+            "Incorrect: An event publisher is a different abstraction."
+          ],
+          "transfer": "Compare ObjectProvider.getIfAvailable()."
+        },
+        "ru": {
+          "rule": "Optional injection представляет отсутствующий candidate без обязательного bean.",
+          "reasoning": "Optional injection представляет отсутствующий candidate без обязательного bean.",
+          "options": [
+            "Неверно: Required missing dependency не разрешается.",
+            "Верно: Optional injection представляет отсутствующий candidate без обязательного bean.",
+            "Неверно: Primitive не связан с collaborator.",
+            "Неверно: Event publisher — другая abstraction."
+          ],
+          "transfer": "Сравните ObjectProvider.getIfAvailable()."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-051",
+      "module": "S01",
+      "topic": "Lazy dependency lookup",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A singleton needs a fresh prototype for each job. Which injected abstraction supports repeated container lookup?",
+        "ru": "Singleton нужен свежий prototype для каждого job. Какая injected abstraction поддерживает повторный container lookup?"
+      },
+      "options": {
+        "en": [
+          "A direct Job field injected once",
+          "A static final Job initialized once",
+          "ObjectProvider<Job> with getObject() per job",
+          "A String bean name used as the job instance"
+        ],
+        "ru": [
+          "Direct Job field, внедрённое один раз",
+          "Static final Job, созданный один раз",
+          "ObjectProvider<Job> с getObject() для каждого job",
+          "String bean name как job instance"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ObjectProvider resolves the target on demand; prototype lookup can create a new instance each time.",
+          "reasoning": "ObjectProvider resolves the target on demand; prototype lookup can create a new instance each time.",
+          "options": [
+            "Incorrect: Direct injection captures one dependency instance.",
+            "Incorrect: Static allocation does not invoke the container.",
+            "Correct: ObjectProvider resolves the target on demand; prototype lookup can create a new instance each time.",
+            "Incorrect: A name is not the bean object."
+          ],
+          "transfer": "Compare a singleton target returned by ObjectProvider."
+        },
+        "ru": {
+          "rule": "ObjectProvider разрешает target по требованию; prototype lookup может создавать новый instance каждый раз.",
+          "reasoning": "ObjectProvider разрешает target по требованию; prototype lookup может создавать новый instance каждый раз.",
+          "options": [
+            "Неверно: Direct injection захватывает один dependency instance.",
+            "Неверно: Static allocation не вызывает container.",
+            "Верно: ObjectProvider разрешает target по требованию; prototype lookup может создавать новый instance каждый раз.",
+            "Неверно: Name не bean object."
+          ],
+          "transfer": "Сравните singleton target из ObjectProvider."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-052",
+      "module": "S01",
+      "topic": "Optional field injection",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An @Autowired(required=false) field has no matching bean and an existing initializer. What can happen?",
+        "ru": "Поле @Autowired(required=false) не имеет matching bean и имеет initializer. Что может произойти?"
+      },
+      "options": {
+        "en": [
+          "The field must be overwritten with null",
+          "The context always fails",
+          "Every bean is instantiated as that field type",
+          "The injection is skipped and the initializer remains"
+        ],
+        "ru": [
+          "Поле обязательно перезаписывается null",
+          "Context всегда завершается ошибкой",
+          "Каждый bean создаётся как тип поля",
+          "Injection пропускается и initializer остаётся"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A nonrequired field injection can be skipped when no candidate is available.",
+          "reasoning": "A nonrequired field injection can be skipped when no candidate is available.",
+          "options": [
+            "Incorrect: Skipping is not mandatory null assignment.",
+            "Incorrect: Absence is explicitly permitted.",
+            "Incorrect: No new candidate is synthesized automatically.",
+            "Correct: A nonrequired field injection can be skipped when no candidate is available."
+          ],
+          "transfer": "Compare a required constructor parameter."
+        },
+        "ru": {
+          "rule": "Nonrequired field injection может пропускаться при отсутствии candidate.",
+          "reasoning": "Nonrequired field injection может пропускаться при отсутствии candidate.",
+          "options": [
+            "Неверно: Skipping не обязательное присваивание null.",
+            "Неверно: Отсутствие явно разрешено.",
+            "Неверно: Новый candidate автоматически не создаётся.",
+            "Верно: Nonrequired field injection может пропускаться при отсутствии candidate."
+          ],
+          "transfer": "Сравните required constructor parameter."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-053",
+      "module": "S01",
+      "topic": "Generic injection qualification",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Store<String> and Store<Integer> beans expose resolvable generic types. Which can satisfy a Store<Integer> injection point?",
+        "ru": "Store<String> и Store<Integer> beans предоставляют разрешимые generic types. Какой может удовлетворить Store<Integer> injection point?"
+      },
+      "options": {
+        "en": [
+          "Store<Integer>",
+          "Store<String> necessarily",
+          "Both regardless of generic metadata",
+          "Neither because generics are erased completely for Spring"
+        ],
+        "ru": [
+          "Store<Integer>",
+          "Обязательно Store<String>",
+          "Оба независимо от generic metadata",
+          "Ни один, потому что generics полностью стираются для Spring"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring can use resolvable generic type metadata as an implicit qualifier.",
+          "reasoning": "Spring can use resolvable generic type metadata as an implicit qualifier.",
+          "options": [
+            "Correct: Spring can use resolvable generic type metadata as an implicit qualifier.",
+            "Incorrect: String does not match the Integer type argument.",
+            "Incorrect: Generic metadata affects matching.",
+            "Incorrect: ResolvableType can inspect declared generic metadata."
+          ],
+          "transfer": "Compare a raw Store return type."
+        },
+        "ru": {
+          "rule": "Spring может использовать разрешимую generic type metadata как implicit qualifier.",
+          "reasoning": "Spring может использовать разрешимую generic type metadata как implicit qualifier.",
+          "options": [
+            "Верно: Spring может использовать разрешимую generic type metadata как implicit qualifier.",
+            "Неверно: String не совпадает с Integer type argument.",
+            "Неверно: Generic metadata влияет на matching.",
+            "Неверно: ResolvableType может исследовать объявленную generic metadata."
+          ],
+          "transfer": "Сравните raw Store return type."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-054",
+      "module": "S01",
+      "topic": "Map injection keys",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A constructor accepts Map<String,PaymentStrategy> and multiple matching beans exist. What are map keys normally?",
+        "ru": "Constructor принимает Map<String,PaymentStrategy> и существует несколько matching beans. Что обычно является map keys?"
+      },
+      "options": {
+        "en": [
+          "Random UUIDs",
+          "Bean names",
+          "Class field names",
+          "Database primary keys"
+        ],
+        "ru": [
+          "Random UUIDs",
+          "Bean names",
+          "Class field names",
+          "Database primary keys"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Autowired string-keyed maps expose matching beans keyed by their container bean names.",
+          "reasoning": "Autowired string-keyed maps expose matching beans keyed by their container bean names.",
+          "options": [
+            "Incorrect: Names are not randomly generated per injection.",
+            "Correct: Autowired string-keyed maps expose matching beans keyed by their container bean names.",
+            "Incorrect: Field names are unrelated.",
+            "Incorrect: Database IDs are not container names."
+          ],
+          "transfer": "Add a qualified subset of strategies."
+        },
+        "ru": {
+          "rule": "Autowired string-keyed maps предоставляют matching beans по container bean names.",
+          "reasoning": "Autowired string-keyed maps предоставляют matching beans по container bean names.",
+          "options": [
+            "Неверно: Names не генерируются случайно при каждом injection.",
+            "Верно: Autowired string-keyed maps предоставляют matching beans по container bean names.",
+            "Неверно: Field names не связаны.",
+            "Неверно: Database IDs не container names."
+          ],
+          "transfer": "Добавьте qualified subset strategies."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-055",
+      "module": "S01",
+      "topic": "Primary ambiguity",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two eligible beans of the same type both declare @Primary. No other selection metadata resolves the ambiguity. What is expected for a required single-valued injection?",
+        "ru": "Два eligible beans одного типа имеют @Primary. Другие metadata не разрешают неоднозначность. Что ожидается для required single-valued injection?"
+      },
+      "options": {
+        "en": [
+          "First declaration always wins",
+          "Last declaration always wins",
+          "A nonunique candidate resolution failure",
+          "Both become one object"
+        ],
+        "ru": [
+          "Всегда побеждает первое объявление",
+          "Всегда побеждает последнее объявление",
+          "Ошибка nonunique candidate resolution",
+          "Оба становятся одним объектом"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Primary must establish a unique preferred candidate among eligible beans.",
+          "reasoning": "Primary must establish a unique preferred candidate among eligible beans.",
+          "options": [
+            "Incorrect: Declaration order is not a general tie-breaker.",
+            "Incorrect: Last registration is not a universal preference.",
+            "Correct: Primary must establish a unique preferred candidate among eligible beans.",
+            "Incorrect: Distinct beans remain distinct."
+          ],
+          "transfer": "Remove one Primary or add a qualifier."
+        },
+        "ru": {
+          "rule": "Primary должен определять единственный preferred candidate среди eligible beans.",
+          "reasoning": "Primary должен определять единственный preferred candidate среди eligible beans.",
+          "options": [
+            "Неверно: Declaration order не общий tie-breaker.",
+            "Неверно: Последняя registration не универсальное предпочтение.",
+            "Верно: Primary должен определять единственный preferred candidate среди eligible beans.",
+            "Неверно: Разные beans остаются разными."
+          ],
+          "transfer": "Удалите один Primary или добавьте qualifier."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-056",
+      "module": "S01",
+      "topic": "Qualifier nonunique label",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Three PaymentStrategy beans share qualifier \"online\". A constructor accepts one @Qualifier(\"online\") PaymentStrategy, without further disambiguation. Is success guaranteed?",
+        "ru": "Три PaymentStrategy beans имеют qualifier \"online\". Constructor принимает один @Qualifier(\"online\") PaymentStrategy без дополнительного уточнения. Гарантирован ли успех?"
+      },
+      "options": {
+        "en": [
+          "Yes, qualifiers must uniquely name beans",
+          "Yes, Spring merges strategies",
+          "No, qualifiers are only supported on fields",
+          "No, a qualifier can select multiple candidates"
+        ],
+        "ru": [
+          "Да, qualifiers обязаны уникально именовать beans",
+          "Да, Spring объединяет strategies",
+          "Нет, qualifiers поддерживаются только на fields",
+          "Нет, qualifier может выбрать несколько candidates"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Qualifiers narrow a candidate set; they need not be unique labels.",
+          "reasoning": "Qualifiers narrow a candidate set; they need not be unique labels.",
+          "options": [
+            "Incorrect: A semantic qualifier is not necessarily a unique name.",
+            "Incorrect: Container does not combine targets automatically.",
+            "Incorrect: Constructor parameters support qualifiers.",
+            "Correct: Qualifiers narrow a candidate set; they need not be unique labels."
+          ],
+          "transfer": "Inject a qualified List instead."
+        },
+        "ru": {
+          "rule": "Qualifiers сужают candidate set; не обязаны быть уникальными labels.",
+          "reasoning": "Qualifiers сужают candidate set; не обязаны быть уникальными labels.",
+          "options": [
+            "Неверно: Semantic qualifier не обязательно unique name.",
+            "Неверно: Container не объединяет targets автоматически.",
+            "Неверно: Constructor parameters поддерживают qualifiers.",
+            "Верно: Qualifiers сужают candidate set; не обязаны быть уникальными labels."
+          ],
+          "transfer": "Внедрите qualified List вместо этого."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-057",
+      "module": "S01",
+      "topic": "Autowire candidate exclusion",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An XML bean is declared autowire-candidate=\"false\". Can it still be obtained by explicit getBean(name) lookup?",
+        "ru": "XML bean объявлен autowire-candidate=\"false\". Можно ли всё ещё получить его через explicit getBean(name)?"
+      },
+      "options": {
+        "en": [
+          "Yes, exclusion is about autowiring, not all lookup",
+          "No, its definition is deleted",
+          "No, it is permanently disabled",
+          "Only after an HTTP request"
+        ],
+        "ru": [
+          "Да, exclusion касается autowiring, не всех lookup",
+          "Нет, definition удалена",
+          "Нет, он навсегда отключён",
+          "Только после HTTP request"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Autowire-candidate exclusion removes a bean from candidate discovery for autowiring but not explicit lookup by name.",
+          "reasoning": "Autowire-candidate exclusion removes a bean from candidate discovery for autowiring but not explicit lookup by name.",
+          "options": [
+            "Correct: Autowire-candidate exclusion removes a bean from candidate discovery for autowiring but not explicit lookup by name.",
+            "Incorrect: Definition is retained.",
+            "Incorrect: Explicit references remain possible.",
+            "Incorrect: No web request is needed."
+          ],
+          "transfer": "Contrast an inactive @Profile bean."
+        },
+        "ru": {
+          "rule": "Autowire-candidate exclusion исключает bean из candidate discovery для autowiring, но не explicit lookup по имени.",
+          "reasoning": "Autowire-candidate exclusion исключает bean из candidate discovery для autowiring, но не explicit lookup по имени.",
+          "options": [
+            "Верно: Autowire-candidate exclusion исключает bean из candidate discovery для autowiring, но не explicit lookup по имени.",
+            "Неверно: Definition сохраняется.",
+            "Неверно: Explicit references остаются возможны.",
+            "Неверно: Web request не нужен."
+          ],
+          "transfer": "Сравните с bean неактивного @Profile."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-058",
+      "module": "S01",
+      "topic": "DependsOn initialization",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bean A needs bean B initialized first for a registration side effect, but has no direct Java dependency on B. Which declaration expresses this?",
+        "ru": "Bean A требует сначала инициализировать B ради registration side effect, но не имеет прямой Java dependency. Какое объявление это выражает?"
+      },
+      "options": {
+        "en": [
+          "@Primary on A",
+          "@DependsOn(\"b\") on A",
+          "@Order(1) alone on A",
+          "@Qualifier(\"b\") on an unrelated field"
+        ],
+        "ru": [
+          "@Primary на A",
+          "@DependsOn(\"b\") на A",
+          "Только @Order(1) на A",
+          "@Qualifier(\"b\") на несвязанном field"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DependsOn declares initialization dependencies that are not expressed by ordinary injection.",
+          "reasoning": "DependsOn declares initialization dependencies that are not expressed by ordinary injection.",
+          "options": [
+            "Incorrect: Primary resolves candidate preference.",
+            "Correct: DependsOn declares initialization dependencies that are not expressed by ordinary injection.",
+            "Incorrect: Order is not a general singleton initialization dependency.",
+            "Incorrect: Unrelated injection does not establish A's dependency."
+          ],
+          "transfer": "Consider reverse destruction order for singleton dependencies."
+        },
+        "ru": {
+          "rule": "DependsOn объявляет initialization dependencies, не выраженные обычным injection.",
+          "reasoning": "DependsOn объявляет initialization dependencies, не выраженные обычным injection.",
+          "options": [
+            "Неверно: Primary разрешает candidate preference.",
+            "Верно: DependsOn объявляет initialization dependencies, не выраженные обычным injection.",
+            "Неверно: Order не общая singleton initialization dependency.",
+            "Неверно: Несвязанное injection не устанавливает dependency A."
+          ],
+          "transfer": "Рассмотрите обратный destruction order singleton dependencies."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-059",
+      "module": "S01",
+      "topic": "Lazy eager dependency",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Bean B is lazy but an ordinary eager singleton A requires B directly. What can happen during refresh?",
+        "ru": "Bean B lazy, но обычный eager singleton A требует B напрямую. Что может произойти при refresh?"
+      },
+      "options": {
+        "en": [
+          "B can never initialize during refresh",
+          "A always receives null",
+          "B is instantiated to satisfy A",
+          "A automatically becomes prototype"
+        ],
+        "ru": [
+          "B никогда не создаётся при refresh",
+          "A всегда получает null",
+          "B создаётся для удовлетворения A",
+          "A автоматически становится prototype"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Lazy definition alone does not prevent creation when an eager bean needs the dependency.",
+          "reasoning": "Lazy definition alone does not prevent creation when an eager bean needs the dependency.",
+          "options": [
+            "Incorrect: Dependency resolution can trigger B.",
+            "Incorrect: Required dependencies must be satisfied.",
+            "Correct: Lazy definition alone does not prevent creation when an eager bean needs the dependency.",
+            "Incorrect: Scope is not changed automatically."
+          ],
+          "transfer": "Use a lazy injection-point proxy or provider."
+        },
+        "ru": {
+          "rule": "Lazy definition сама не предотвращает создание, когда eager bean требует dependency.",
+          "reasoning": "Lazy definition сама не предотвращает создание, когда eager bean требует dependency.",
+          "options": [
+            "Неверно: Dependency resolution может запустить B.",
+            "Неверно: Required dependencies должны удовлетворяться.",
+            "Верно: Lazy definition сама не предотвращает создание, когда eager bean требует dependency.",
+            "Неверно: Scope не меняется автоматически."
+          ],
+          "transfer": "Используйте lazy injection-point proxy или provider."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-060",
+      "module": "S01",
+      "topic": "Lazy injection proxy",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A constructor dependency is annotated @Lazy. Why can a missing target become visible only later?",
+        "ru": "Constructor dependency аннотирована @Lazy. Почему missing target может проявиться позже?"
+      },
+      "options": {
+        "en": [
+          "Lazy creates a real target even if none exists",
+          "Lazy suppresses all errors forever",
+          "Lazy disables the constructor",
+          "A lazy-resolution proxy can defer lookup until invocation"
+        ],
+        "ru": [
+          "Lazy создаёт реальный target даже при отсутствии",
+          "Lazy подавляет все errors навсегда",
+          "Lazy отключает constructor",
+          "Lazy-resolution proxy может отложить lookup до invocation"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Lazy injection can supply a resolution proxy; target availability may be checked on first real use.",
+          "reasoning": "Lazy injection can supply a resolution proxy; target availability may be checked on first real use.",
+          "options": [
+            "Incorrect: It cannot manufacture an absent target.",
+            "Incorrect: Deferred errors can still occur.",
+            "Incorrect: The constructor still executes.",
+            "Correct: Lazy injection can supply a resolution proxy; target availability may be checked on first real use."
+          ],
+          "transfer": "Use Optional or ObjectProvider for truly optional collaborators."
+        },
+        "ru": {
+          "rule": "Lazy injection может предоставить resolution proxy; доступность target проверяется при первом использовании.",
+          "reasoning": "Lazy injection может предоставить resolution proxy; доступность target проверяется при первом использовании.",
+          "options": [
+            "Неверно: Он не может создать отсутствующий target.",
+            "Неверно: Отложенные errors могут возникнуть.",
+            "Неверно: Constructor всё равно выполняется.",
+            "Верно: Lazy injection может предоставить resolution proxy; доступность target проверяется при первом использовании."
+          ],
+          "transfer": "Используйте Optional или ObjectProvider для действительно optional collaborators."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-061",
+      "module": "S01",
+      "topic": "Singleton context boundary",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two independent ApplicationContexts each define the same singleton class and name. Must their instances be identical?",
+        "ru": "Два independent ApplicationContexts объявляют один singleton class и name. Обязаны ли их instances быть идентичными?"
+      },
+      "options": {
+        "en": [
+          "No, singleton scope is per container and bean definition",
+          "Yes, singleton is JVM-global",
+          "Yes, every Java object of the type is identical",
+          "No, singleton beans never exist in contexts"
+        ],
+        "ru": [
+          "Нет, singleton scope действует на container и bean definition",
+          "Да, singleton глобален для JVM",
+          "Да, каждый Java object типа идентичен",
+          "Нет, singleton beans не существуют в contexts"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Spring singleton semantics are scoped to the owning container and definition, not a JVM-wide GoF singleton.",
+          "reasoning": "Spring singleton semantics are scoped to the owning container and definition, not a JVM-wide GoF singleton.",
+          "options": [
+            "Correct: Spring singleton semantics are scoped to the owning container and definition, not a JVM-wide GoF singleton.",
+            "Incorrect: Separate containers can own different instances.",
+            "Incorrect: Type alone does not define identity.",
+            "Incorrect: Singleton is the default bean scope."
+          ],
+          "transfer": "Define two singleton beans of the same class in one context."
+        },
+        "ru": {
+          "rule": "Spring singleton semantics относятся к owning container и definition, не JVM-wide GoF singleton.",
+          "reasoning": "Spring singleton semantics относятся к owning container и definition, не JVM-wide GoF singleton.",
+          "options": [
+            "Верно: Spring singleton semantics относятся к owning container и definition, не JVM-wide GoF singleton.",
+            "Неверно: Разные containers могут владеть разными instances.",
+            "Неверно: Type сам не определяет identity.",
+            "Неверно: Singleton — default bean scope."
+          ],
+          "transfer": "Определите два singleton beans одного class в одном context."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-062",
+      "module": "S01",
+      "topic": "Prototype lifecycle cleanup",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A prototype bean implements DisposableBean. Does closing the context automatically call destroy on every prototype instance previously obtained?",
+        "ru": "Prototype bean реализует DisposableBean. Вызывает ли закрытие context автоматически destroy для каждого ранее полученного prototype instance?"
+      },
+      "options": {
+        "en": [
+          "Yes, all prototypes are tracked until shutdown",
+          "No, clients are responsible for prototype cleanup",
+          "Yes, destroy runs immediately after injection",
+          "No, prototypes never receive initialization callbacks"
+        ],
+        "ru": [
+          "Да, все prototypes отслеживаются до shutdown",
+          "Нет, clients отвечают за prototype cleanup",
+          "Да, destroy выполняется сразу после injection",
+          "Нет, prototypes никогда не получают initialization callbacks"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The container creates and initializes prototypes but does not generally manage their full destruction lifecycle.",
+          "reasoning": "The container creates and initializes prototypes but does not generally manage their full destruction lifecycle.",
+          "options": [
+            "Incorrect: Prototype instances are not tracked like singletons.",
+            "Correct: The container creates and initializes prototypes but does not generally manage their full destruction lifecycle.",
+            "Incorrect: Injection does not immediately destroy them.",
+            "Incorrect: Initialization callbacks do apply."
+          ],
+          "transfer": "Design explicit cleanup for a prototype resource."
+        },
+        "ru": {
+          "rule": "Container создаёт и инициализирует prototypes, но обычно не управляет полным destruction lifecycle.",
+          "reasoning": "Container создаёт и инициализирует prototypes, но обычно не управляет полным destruction lifecycle.",
+          "options": [
+            "Неверно: Prototype instances не отслеживаются как singletons.",
+            "Верно: Container создаёт и инициализирует prototypes, но обычно не управляет полным destruction lifecycle.",
+            "Неверно: Injection не уничтожает их сразу.",
+            "Неверно: Initialization callbacks применяются."
+          ],
+          "transfer": "Спроектируйте явную cleanup prototype resource."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-063",
+      "module": "S01",
+      "topic": "Request scope lifecycle",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two HTTP requests resolve the same request-scoped bean definition in a web-aware context. What identity behavior is expected?",
+        "ru": "Два HTTP requests разрешают одну request-scoped bean definition в web-aware context. Какое identity behavior ожидается?"
+      },
+      "options": {
+        "en": [
+          "One JVM-wide target",
+          "A new target for every method call within the same request necessarily",
+          "A distinct target per request",
+          "One shared target for all user sessions"
+        ],
+        "ru": [
+          "Один JVM-wide target",
+          "Обязательно новый target при каждом method call того же request",
+          "Отдельный target на request",
+          "Один общий target всех user sessions"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Request scope associates a target with the current HTTP request.",
+          "reasoning": "Request scope associates a target with the current HTTP request.",
+          "options": [
+            "Incorrect: It is narrower than singleton scope.",
+            "Incorrect: Repeated resolution within one request can reuse the target.",
+            "Correct: Request scope associates a target with the current HTTP request.",
+            "Incorrect: Request scope is not session scope."
+          ],
+          "transfer": "Compare session scope across two requests in one session."
+        },
+        "ru": {
+          "rule": "Request scope связывает target с текущим HTTP request.",
+          "reasoning": "Request scope связывает target с текущим HTTP request.",
+          "options": [
+            "Неверно: Он уже singleton scope.",
+            "Неверно: Повторное resolution в одном request может переиспользовать target.",
+            "Верно: Request scope связывает target с текущим HTTP request.",
+            "Неверно: Request scope не session scope."
+          ],
+          "transfer": "Сравните session scope двух requests одной session."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-064",
+      "module": "S01",
+      "topic": "Session scope isolation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two users have distinct HTTP sessions. They access the same session-scoped bean definition. What happens?",
+        "ru": "Два users имеют разные HTTP sessions. Они обращаются к одной session-scoped bean definition. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "All sessions share one target",
+          "Every HTTP request necessarily creates another target",
+          "Session scope is prototype scope without retention",
+          "Each session has its own target instance"
+        ],
+        "ru": [
+          "Все sessions разделяют один target",
+          "Каждый HTTP request обязательно создаёт другой target",
+          "Session scope — prototype scope без retention",
+          "Каждая session имеет собственный target instance"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Session scope retains a target for the lifetime of its owning HTTP session.",
+          "reasoning": "Session scope retains a target for the lifetime of its owning HTTP session.",
+          "options": [
+            "Incorrect: Sessions are distinct scope boundaries.",
+            "Incorrect: A session can span multiple requests.",
+            "Incorrect: The scope retains the object across requests.",
+            "Correct: Session scope retains a target for the lifetime of its owning HTTP session."
+          ],
+          "transfer": "Invalidate the session and resolve the bean in a new one."
+        },
+        "ru": {
+          "rule": "Session scope сохраняет target на lifetime owning HTTP session.",
+          "reasoning": "Session scope сохраняет target на lifetime owning HTTP session.",
+          "options": [
+            "Неверно: Sessions — отдельные scope boundaries.",
+            "Неверно: Session может охватывать несколько requests.",
+            "Неверно: Scope сохраняет object между requests.",
+            "Верно: Session scope сохраняет target на lifetime owning HTTP session."
+          ],
+          "transfer": "Инвалидируйте session и разрешите bean в новой."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-065",
+      "module": "S01",
+      "topic": "Scoped proxy target",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A singleton injects a request-scoped bean via a scoped proxy. Why can this work despite different lifetimes?",
+        "ru": "Singleton внедряет request-scoped bean через scoped proxy. Почему это работает несмотря на разные lifetimes?"
+      },
+      "options": {
+        "en": [
+          "The proxy resolves the target for the active request on invocation",
+          "The first request target is retained forever",
+          "The request bean becomes a singleton automatically",
+          "Every target method executes before a request exists"
+        ],
+        "ru": [
+          "Proxy разрешает target активного request при invocation",
+          "Target первого request сохраняется навсегда",
+          "Request bean автоматически становится singleton",
+          "Каждый target method выполняется до появления request"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A stable proxy delegates to the scope-specific target for the current context.",
+          "reasoning": "A stable proxy delegates to the scope-specific target for the current context.",
+          "options": [
+            "Correct: A stable proxy delegates to the scope-specific target for the current context.",
+            "Incorrect: The proxy does not permanently capture the first target.",
+            "Incorrect: Target scope remains request.",
+            "Incorrect: Active scope is required for target resolution."
+          ],
+          "transfer": "Call the proxy outside an active request."
+        },
+        "ru": {
+          "rule": "Стабильный proxy делегирует scope-specific target текущего context.",
+          "reasoning": "Стабильный proxy делегирует scope-specific target текущего context.",
+          "options": [
+            "Верно: Стабильный proxy делегирует scope-specific target текущего context.",
+            "Неверно: Proxy не захватывает навсегда первый target.",
+            "Неверно: Target scope остаётся request.",
+            "Неверно: Для target resolution нужен active scope."
+          ],
+          "transfer": "Вызовите proxy вне active request."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-066",
+      "module": "S01",
+      "topic": "Inactive scope lookup",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A worker without an active HTTP request invokes a request-scoped proxy. No request context is propagated. What can happen?",
+        "ru": "Worker без active HTTP request вызывает request-scoped proxy. Request context не передан. Что может произойти?"
+      },
+      "options": {
+        "en": [
+          "A request is automatically fabricated",
+          "Scope-not-active failure",
+          "The first user's request is reused",
+          "The proxy becomes a prototype globally"
+        ],
+        "ru": [
+          "Request автоматически создаётся",
+          "Ошибка scope-not-active",
+          "Request первого пользователя переиспользуется",
+          "Proxy глобально становится prototype"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Request-scoped resolution requires an active corresponding request context.",
+          "reasoning": "Request-scoped resolution requires an active corresponding request context.",
+          "options": [
+            "Incorrect: A proxy does not create an HTTP request.",
+            "Correct: Request-scoped resolution requires an active corresponding request context.",
+            "Incorrect: Cross-user state must not be reused.",
+            "Incorrect: Scope metadata does not change."
+          ],
+          "transfer": "Pass necessary immutable data explicitly to the worker."
+        },
+        "ru": {
+          "rule": "Request-scoped resolution требует активный соответствующий request context.",
+          "reasoning": "Request-scoped resolution требует активный соответствующий request context.",
+          "options": [
+            "Неверно: Proxy не создаёт HTTP request.",
+            "Верно: Request-scoped resolution требует активный соответствующий request context.",
+            "Неверно: Cross-user state нельзя переиспользовать.",
+            "Неверно: Scope metadata не меняется."
+          ],
+          "transfer": "Явно передайте необходимые immutable data worker."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-067",
+      "module": "S01",
+      "topic": "Bean definition postprocessing",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An extension must change bean definitions before ordinary singleton creation. Which contract?",
+        "ru": "Extension должна менять bean definitions до создания обычных singletons. Какой contract?"
+      },
+      "options": {
+        "en": [
+          "BeanPostProcessor after initialization only",
+          "ApplicationRunner",
+          "BeanFactoryPostProcessor",
+          "DisposableBean"
+        ],
+        "ru": [
+          "BeanPostProcessor только после initialization",
+          "ApplicationRunner",
+          "BeanFactoryPostProcessor",
+          "DisposableBean"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "BeanFactoryPostProcessor operates on container metadata before regular bean instantiation.",
+          "reasoning": "BeanFactoryPostProcessor operates on container metadata before regular bean instantiation.",
+          "options": [
+            "Incorrect: BeanPostProcessor handles bean instances.",
+            "Incorrect: Runner executes later in Boot startup.",
+            "Correct: BeanFactoryPostProcessor operates on container metadata before regular bean instantiation.",
+            "Incorrect: DisposableBean handles destruction."
+          ],
+          "transfer": "Compare changing an instance after initialization."
+        },
+        "ru": {
+          "rule": "BeanFactoryPostProcessor работает с container metadata до обычной bean instantiation.",
+          "reasoning": "BeanFactoryPostProcessor работает с container metadata до обычной bean instantiation.",
+          "options": [
+            "Неверно: BeanPostProcessor обрабатывает bean instances.",
+            "Неверно: Runner выполняется позже при Boot startup.",
+            "Верно: BeanFactoryPostProcessor работает с container metadata до обычной bean instantiation.",
+            "Неверно: DisposableBean обрабатывает destruction."
+          ],
+          "transfer": "Сравните изменение instance после initialization."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-068",
+      "module": "S01",
+      "topic": "Registry postprocessor",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A framework extension must register additional bean definitions early, before ordinary BeanFactoryPostProcessor processing. Which interface supports it?",
+        "ru": "Framework extension должна зарегистрировать дополнительные bean definitions рано, до обычной BeanFactoryPostProcessor processing. Какой interface поддерживает это?"
+      },
+      "options": {
+        "en": [
+          "InitializingBean",
+          "BeanNameAware",
+          "ApplicationListener alone",
+          "BeanDefinitionRegistryPostProcessor"
+        ],
+        "ru": [
+          "InitializingBean",
+          "BeanNameAware",
+          "Только ApplicationListener",
+          "BeanDefinitionRegistryPostProcessor"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The registry postprocessor extends factory postprocessing with an early bean-definition registration callback.",
+          "reasoning": "The registry postprocessor extends factory postprocessing with an early bean-definition registration callback.",
+          "options": [
+            "Incorrect: InitializingBean operates on an instance.",
+            "Incorrect: BeanNameAware receives the bean name.",
+            "Incorrect: An arbitrary event listener is not this registry phase.",
+            "Correct: The registry postprocessor extends factory postprocessing with an early bean-definition registration callback."
+          ],
+          "transfer": "Register a conditional infrastructure definition."
+        },
+        "ru": {
+          "rule": "Registry postprocessor расширяет factory postprocessing ранним callback регистрации bean definitions.",
+          "reasoning": "Registry postprocessor расширяет factory postprocessing ранним callback регистрации bean definitions.",
+          "options": [
+            "Неверно: InitializingBean работает с instance.",
+            "Неверно: BeanNameAware получает bean name.",
+            "Неверно: Произвольный event listener не эта registry phase.",
+            "Верно: Registry postprocessor расширяет factory postprocessing ранним callback регистрации bean definitions."
+          ],
+          "transfer": "Зарегистрируйте conditional infrastructure definition."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-069",
+      "module": "S01",
+      "topic": "Bean postprocessor wrapping",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A BeanPostProcessor returns a proxy instead of the original bean from postProcessAfterInitialization. What object can consumers obtain?",
+        "ru": "BeanPostProcessor возвращает proxy вместо original bean из postProcessAfterInitialization. Какой object могут получить consumers?"
+      },
+      "options": {
+        "en": [
+          "The wrapped proxy returned by the postprocessor",
+          "Always the original unwrapped object",
+          "A BeanDefinition instead of an object",
+          "A new application context"
+        ],
+        "ru": [
+          "Wrapped proxy, возвращённый postprocessor",
+          "Всегда original unwrapped object",
+          "BeanDefinition вместо object",
+          "Новый application context"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Postprocessors may substitute a wrapped object as the exposed bean, a common basis for AOP.",
+          "reasoning": "Postprocessors may substitute a wrapped object as the exposed bean, a common basis for AOP.",
+          "options": [
+            "Correct: Postprocessors may substitute a wrapped object as the exposed bean, a common basis for AOP.",
+            "Incorrect: Returning a wrapper changes exposure.",
+            "Incorrect: Definition is metadata, not the exposed instance.",
+            "Incorrect: No new context is implied."
+          ],
+          "transfer": "Consider injection by a concrete class with an interface proxy."
+        },
+        "ru": {
+          "rule": "Postprocessors могут заменять exposed bean обёрнутым object, что лежит в основе AOP.",
+          "reasoning": "Postprocessors могут заменять exposed bean обёрнутым object, что лежит в основе AOP.",
+          "options": [
+            "Верно: Postprocessors могут заменять exposed bean обёрнутым object, что лежит в основе AOP.",
+            "Неверно: Возврат wrapper меняет exposure.",
+            "Неверно: Definition — metadata, не exposed instance.",
+            "Неверно: Новый context не подразумевается."
+          ],
+          "transfer": "Рассмотрите injection по concrete class при interface proxy."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-070",
+      "module": "S01",
+      "topic": "Early infrastructure factory method",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A @Configuration class declares a BeanFactoryPostProcessor via a nonstatic @Bean method. Why can making it static be preferable?",
+        "ru": "@Configuration class объявляет BeanFactoryPostProcessor через nonstatic @Bean method. Почему static может быть предпочтительнее?"
+      },
+      "options": {
+        "en": [
+          "Static makes all postprocessors lazy",
+          "Avoid premature instantiation of the configuration instance",
+          "Static disables bean registration",
+          "Static guarantees all regular beans already exist"
+        ],
+        "ru": [
+          "Static делает все postprocessors lazy",
+          "Избежать преждевременной instantiation configuration instance",
+          "Static отключает bean registration",
+          "Static гарантирует существование всех regular beans"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Static factory methods allow early infrastructure creation without first creating the configuration object.",
+          "reasoning": "Static factory methods allow early infrastructure creation without first creating the configuration object.",
+          "options": [
+            "Incorrect: The postprocessor is early infrastructure.",
+            "Correct: Static factory methods allow early infrastructure creation without first creating the configuration object.",
+            "Incorrect: Static Bean methods can register beans.",
+            "Incorrect: Regular singleton initialization occurs later."
+          ],
+          "transfer": "Consider dependencies on regular beans in the postprocessor."
+        },
+        "ru": {
+          "rule": "Static factory methods позволяют рано создать infrastructure без предварительного создания configuration object.",
+          "reasoning": "Static factory methods позволяют рано создать infrastructure без предварительного создания configuration object.",
+          "options": [
+            "Неверно: Postprocessor — ранняя infrastructure.",
+            "Верно: Static factory methods позволяют рано создать infrastructure без предварительного создания configuration object.",
+            "Неверно: Static Bean methods могут регистрировать beans.",
+            "Неверно: Regular singleton initialization происходит позже."
+          ],
+          "transfer": "Рассмотрите dependencies postprocessor на regular beans."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-071",
+      "module": "S01",
+      "topic": "Initialization callback sequence",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bean defines distinct @PostConstruct, afterPropertiesSet, and custom init-method callbacks. What is their ordinary order?",
+        "ru": "Bean определяет разные callbacks @PostConstruct, afterPropertiesSet и custom init-method. Каков их обычный порядок?"
+      },
+      "options": {
+        "en": [
+          "Custom init then PostConstruct then afterPropertiesSet",
+          "afterPropertiesSet then custom init then PostConstruct",
+          "PostConstruct then afterPropertiesSet then custom init",
+          "All execute concurrently"
+        ],
+        "ru": [
+          "Custom init затем PostConstruct затем afterPropertiesSet",
+          "afterPropertiesSet затем custom init затем PostConstruct",
+          "PostConstruct затем afterPropertiesSet затем custom init",
+          "Все выполняются параллельно"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "When all three distinct mechanisms apply, lifecycle annotation precedes InitializingBean and custom init callback.",
+          "reasoning": "When all three distinct mechanisms apply, lifecycle annotation precedes InitializingBean and custom init callback.",
+          "options": [
+            "Incorrect: Custom init comes last in this sequence.",
+            "Incorrect: PostConstruct runs earlier.",
+            "Correct: When all three distinct mechanisms apply, lifecycle annotation precedes InitializingBean and custom init callback.",
+            "Incorrect: These callbacks are ordered, not concurrent by contract."
+          ],
+          "transfer": "Compare distinct destruction callback order."
+        },
+        "ru": {
+          "rule": "Когда применяются все три разных механизма, lifecycle annotation предшествует InitializingBean и custom init callback.",
+          "reasoning": "Когда применяются все три разных механизма, lifecycle annotation предшествует InitializingBean и custom init callback.",
+          "options": [
+            "Неверно: Custom init последний в этой sequence.",
+            "Неверно: PostConstruct выполняется раньше.",
+            "Верно: Когда применяются все три разных механизма, lifecycle annotation предшествует InitializingBean и custom init callback.",
+            "Неверно: Эти callbacks упорядочены, не concurrent по контракту."
+          ],
+          "transfer": "Сравните порядок разных destruction callbacks."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-072",
+      "module": "S01",
+      "topic": "Destruction callback sequence",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A singleton has distinct @PreDestroy, DisposableBean.destroy and a custom destroy method. On normal context shutdown, what order applies?",
+        "ru": "Singleton имеет разные @PreDestroy, DisposableBean.destroy и custom destroy method. При normal shutdown какой порядок?"
+      },
+      "options": {
+        "en": [
+          "Custom destroy then PreDestroy then destroy",
+          "Destroy only, annotations ignored always",
+          "All callbacks after JVM exit",
+          "PreDestroy then destroy then custom destroy"
+        ],
+        "ru": [
+          "Custom destroy затем PreDestroy затем destroy",
+          "Только destroy, annotations всегда игнорируются",
+          "Все callbacks после JVM exit",
+          "PreDestroy затем destroy затем custom destroy"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The distinct destruction mechanisms execute annotation callback, DisposableBean callback, then custom destroy method.",
+          "reasoning": "The distinct destruction mechanisms execute annotation callback, DisposableBean callback, then custom destroy method.",
+          "options": [
+            "Incorrect: Custom destroy is last here.",
+            "Incorrect: Annotation callbacks participate when configured.",
+            "Incorrect: Normal destruction occurs during shutdown, not after process exit.",
+            "Correct: The distinct destruction mechanisms execute annotation callback, DisposableBean callback, then custom destroy method."
+          ],
+          "transfer": "Compare prototype destruction responsibility."
+        },
+        "ru": {
+          "rule": "Разные destruction mechanisms выполняют annotation callback, DisposableBean callback, затем custom destroy method.",
+          "reasoning": "Разные destruction mechanisms выполняют annotation callback, DisposableBean callback, затем custom destroy method.",
+          "options": [
+            "Неверно: Custom destroy здесь последний.",
+            "Неверно: Annotation callbacks участвуют при настройке.",
+            "Неверно: Normal destruction происходит при shutdown, не после process exit.",
+            "Верно: Разные destruction mechanisms выполняют annotation callback, DisposableBean callback, затем custom destroy method."
+          ],
+          "transfer": "Сравните ответственность за prototype destruction."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-073",
+      "module": "S01",
+      "topic": "BeanNameAware callback",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bean implements BeanNameAware. What information does the container pass to its callback?",
+        "ru": "Bean реализует BeanNameAware. Какую информацию container передаёт callback?"
+      },
+      "options": {
+        "en": [
+          "Its bean name in the container",
+          "All application passwords",
+          "The HTTP request path",
+          "Every bean definition in every JVM"
+        ],
+        "ru": [
+          "Его bean name в container",
+          "Все application passwords",
+          "HTTP request path",
+          "Каждую bean definition во всех JVM"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "BeanNameAware gives the managed instance its container-assigned bean name.",
+          "reasoning": "BeanNameAware gives the managed instance its container-assigned bean name.",
+          "options": [
+            "Correct: BeanNameAware gives the managed instance its container-assigned bean name.",
+            "Incorrect: Name awareness does not grant credentials.",
+            "Incorrect: It is not request awareness.",
+            "Incorrect: It does not expose global definitions."
+          ],
+          "transfer": "Compare ApplicationContextAware."
+        },
+        "ru": {
+          "rule": "BeanNameAware предоставляет managed instance его container-assigned bean name.",
+          "reasoning": "BeanNameAware предоставляет managed instance его container-assigned bean name.",
+          "options": [
+            "Верно: BeanNameAware предоставляет managed instance его container-assigned bean name.",
+            "Неверно: Name awareness не даёт credentials.",
+            "Неверно: Это не request awareness.",
+            "Неверно: Он не предоставляет global definitions."
+          ],
+          "transfer": "Сравните ApplicationContextAware."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-074",
+      "module": "S01",
+      "topic": "Context close semantics",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A standalone ConfigurableApplicationContext owns singleton resources. Which explicit operation initiates normal shutdown callbacks?",
+        "ru": "Standalone ConfigurableApplicationContext владеет singleton resources. Какая явная операция запускает normal shutdown callbacks?"
+      },
+      "options": {
+        "en": [
+          "getBeanDefinitionNames()",
+          "close()",
+          "publishEvent(new Object()) alone",
+          "setEnvironment alone"
+        ],
+        "ru": [
+          "getBeanDefinitionNames()",
+          "close()",
+          "Только publishEvent(new Object())",
+          "Только setEnvironment"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Closing the context releases managed resources and invokes applicable singleton destruction callbacks.",
+          "reasoning": "Closing the context releases managed resources and invokes applicable singleton destruction callbacks.",
+          "options": [
+            "Incorrect: Listing definitions does not shut down.",
+            "Correct: Closing the context releases managed resources and invokes applicable singleton destruction callbacks.",
+            "Incorrect: Publishing an arbitrary event is not closing.",
+            "Incorrect: Environment assignment is unrelated."
+          ],
+          "transfer": "Contrast abrupt process termination with normal close."
+        },
+        "ru": {
+          "rule": "Закрытие context освобождает managed resources и вызывает применимые singleton destruction callbacks.",
+          "reasoning": "Закрытие context освобождает managed resources и вызывает применимые singleton destruction callbacks.",
+          "options": [
+            "Неверно: Перечисление definitions не shutdown.",
+            "Верно: Закрытие context освобождает managed resources и вызывает применимые singleton destruction callbacks.",
+            "Неверно: Публикация произвольного event не закрытие.",
+            "Неверно: Environment assignment не связан."
+          ],
+          "transfer": "Сравните abrupt process termination и normal close."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-075",
+      "module": "S01",
+      "topic": "Lifecycle versus init callback",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A component must be started and stopped under container lifecycle management after initialization. Which interface adds auto-startup and phase support?",
+        "ru": "Component должен запускаться и останавливаться под container lifecycle management после initialization. Какой interface добавляет auto-startup и phase support?"
+      },
+      "options": {
+        "en": [
+          "BeanNameAware",
+          "RowMapper",
+          "SmartLifecycle",
+          "FactoryBean only"
+        ],
+        "ru": [
+          "BeanNameAware",
+          "RowMapper",
+          "SmartLifecycle",
+          "Только FactoryBean"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SmartLifecycle extends lifecycle management with phase ordering and auto-startup behavior.",
+          "reasoning": "SmartLifecycle extends lifecycle management with phase ordering and auto-startup behavior.",
+          "options": [
+            "Incorrect: Name awareness does not start components.",
+            "Incorrect: RowMapper maps JDBC rows.",
+            "Correct: SmartLifecycle extends lifecycle management with phase ordering and auto-startup behavior.",
+            "Incorrect: FactoryBean creates products."
+          ],
+          "transfer": "Compare lifecycle phase with bean initialization dependencies."
+        },
+        "ru": {
+          "rule": "SmartLifecycle расширяет lifecycle management phase ordering и auto-startup behavior.",
+          "reasoning": "SmartLifecycle расширяет lifecycle management phase ordering и auto-startup behavior.",
+          "options": [
+            "Неверно: Name awareness не запускает components.",
+            "Неверно: RowMapper отображает JDBC rows.",
+            "Верно: SmartLifecycle расширяет lifecycle management phase ordering и auto-startup behavior.",
+            "Неверно: FactoryBean создаёт products."
+          ],
+          "transfer": "Сравните lifecycle phase и bean initialization dependencies."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-076",
+      "module": "S01",
+      "topic": "SmartLifecycle phase order",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two independent SmartLifecycle beans have phases -10 and 20. In normal startup and shutdown, which starts first and stops first?",
+        "ru": "Два independent SmartLifecycle beans имеют phases -10 и 20. При normal startup и shutdown какой запускается первым и какой останавливается первым?"
+      },
+      "options": {
+        "en": [
+          "20 starts and stops first",
+          "-10 starts and stops first",
+          "Phase never affects either order",
+          "-10 starts first; 20 stops first"
+        ],
+        "ru": [
+          "20 первым запускается и останавливается",
+          "-10 первым запускается и останавливается",
+          "Phase никогда не влияет на order",
+          "-10 запускается первым; 20 останавливается первым"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Lower phases start before higher phases; shutdown reverses phase ordering, subject to dependencies.",
+          "reasoning": "Lower phases start before higher phases; shutdown reverses phase ordering, subject to dependencies.",
+          "options": [
+            "Incorrect: Startup order is ascending.",
+            "Incorrect: Shutdown order is reversed.",
+            "Incorrect: Lifecycle phase expresses ordering.",
+            "Correct: Lower phases start before higher phases; shutdown reverses phase ordering, subject to dependencies."
+          ],
+          "transfer": "Choose phases for a message listener depending on a connection resource."
+        },
+        "ru": {
+          "rule": "Lower phases стартуют раньше higher phases; shutdown меняет phase order на обратный с учётом dependencies.",
+          "reasoning": "Lower phases стартуют раньше higher phases; shutdown меняет phase order на обратный с учётом dependencies.",
+          "options": [
+            "Неверно: Startup order восходящий.",
+            "Неверно: Shutdown order обратный.",
+            "Неверно: Lifecycle phase выражает ordering.",
+            "Верно: Lower phases стартуют раньше higher phases; shutdown меняет phase order на обратный с учётом dependencies."
+          ],
+          "transfer": "Выберите phases для message listener, зависящего от connection resource."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-077",
+      "module": "S01",
+      "topic": "FactoryBean product lookup",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bean named clientFactory implements FactoryBean<Client>. What does getBean(\"clientFactory\") normally return?",
+        "ru": "Bean clientFactory реализует FactoryBean<Client>. Что обычно возвращает getBean(\"clientFactory\")?"
+      },
+      "options": {
+        "en": [
+          "The Client product",
+          "The FactoryBean instance necessarily",
+          "The context itself",
+          "A BeanDefinitionRegistry"
+        ],
+        "ru": [
+          "Client product",
+          "Обязательно FactoryBean instance",
+          "Сам context",
+          "BeanDefinitionRegistry"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Normal lookup of a FactoryBean name returns its product; prefix the name with & to obtain the factory itself.",
+          "reasoning": "Normal lookup of a FactoryBean name returns its product; prefix the name with & to obtain the factory itself.",
+          "options": [
+            "Correct: Normal lookup of a FactoryBean name returns its product; prefix the name with & to obtain the factory itself.",
+            "Incorrect: Factory dereference requires the special prefix.",
+            "Incorrect: Lookup does not return the context.",
+            "Incorrect: The product is an instance, not a registry."
+          ],
+          "transfer": "Look up \"&clientFactory\"."
+        },
+        "ru": {
+          "rule": "Normal lookup имени FactoryBean возвращает product; prefix & получает сам factory.",
+          "reasoning": "Normal lookup имени FactoryBean возвращает product; prefix & получает сам factory.",
+          "options": [
+            "Верно: Normal lookup имени FactoryBean возвращает product; prefix & получает сам factory.",
+            "Неверно: Factory dereference требует специальный prefix.",
+            "Неверно: Lookup не возвращает context.",
+            "Неверно: Product — instance, не registry."
+          ],
+          "transfer": "Получите \"&clientFactory\"."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-078",
+      "module": "S01",
+      "topic": "Factory product scope",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A singleton FactoryBean reports isSingleton()=false. Does singleton scope of the factory imply its product is always cached as one object?",
+        "ru": "Singleton FactoryBean сообщает isSingleton()=false. Подразумевает ли singleton scope factory, что product всегда кешируется одним object?"
+      },
+      "options": {
+        "en": [
+          "Yes, factory scope always forces singleton products",
+          "No, factory scope and product singleton contract are distinct",
+          "Yes, every product is the factory itself",
+          "No, the factory is automatically prototype"
+        ],
+        "ru": [
+          "Да, scope factory всегда принуждает singleton products",
+          "Нет, scope factory и singleton contract product различаются",
+          "Да, каждый product — сам factory",
+          "Нет, factory автоматически prototype"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "FactoryBean product caching depends on its product contract as well as the owning factory lifecycle.",
+          "reasoning": "FactoryBean product caching depends on its product contract as well as the owning factory lifecycle.",
+          "options": [
+            "Incorrect: Factory singleton does not force product singleton.",
+            "Correct: FactoryBean product caching depends on its product contract as well as the owning factory lifecycle.",
+            "Incorrect: Factory and product can be different types.",
+            "Incorrect: Factory definition scope is unchanged."
+          ],
+          "transfer": "Compare isSingleton()=true for a singleton factory."
+        },
+        "ru": {
+          "rule": "FactoryBean product caching зависит от product contract и lifecycle owning factory.",
+          "reasoning": "FactoryBean product caching зависит от product contract и lifecycle owning factory.",
+          "options": [
+            "Неверно: Factory singleton не принуждает product singleton.",
+            "Верно: FactoryBean product caching зависит от product contract и lifecycle owning factory.",
+            "Неверно: Factory и product могут иметь разные types.",
+            "Неверно: Scope definition factory не меняется."
+          ],
+          "transfer": "Сравните isSingleton()=true для singleton factory."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-079",
+      "module": "S01",
+      "topic": "Constructor cycle failure",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A requires B in its constructor, and B requires A in its constructor. Both are ordinary eagerly created beans with no lazy indirection. What happens?",
+        "ru": "A требует B в constructor, B требует A в constructor. Оба обычные eager beans без lazy indirection. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "The container always creates both without constructors",
+          "It automatically changes both to request scope",
+          "The dependency cycle cannot be resolved normally",
+          "It silently injects null into required dependencies"
+        ],
+        "ru": [
+          "Container всегда создаёт оба без constructors",
+          "Он автоматически меняет оба на request scope",
+          "Dependency cycle обычно не разрешается",
+          "Он молча внедряет null в required dependencies"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A constructor cycle requires each complete dependency before the other can be instantiated; redesign the dependency graph.",
+          "reasoning": "A constructor cycle requires each complete dependency before the other can be instantiated; redesign the dependency graph.",
+          "options": [
+            "Incorrect: Constructors still need their arguments.",
+            "Incorrect: Scope does not change automatically.",
+            "Correct: A constructor cycle requires each complete dependency before the other can be instantiated; redesign the dependency graph.",
+            "Incorrect: Required dependencies are not silently nulled."
+          ],
+          "transfer": "Break the cycle by extracting a shared collaborator."
+        },
+        "ru": {
+          "rule": "Constructor cycle требует каждую complete dependency до создания другой; переработайте dependency graph.",
+          "reasoning": "Constructor cycle требует каждую complete dependency до создания другой; переработайте dependency graph.",
+          "options": [
+            "Неверно: Constructors всё ещё требуют arguments.",
+            "Неверно: Scope не меняется автоматически.",
+            "Верно: Constructor cycle требует каждую complete dependency до создания другой; переработайте dependency graph.",
+            "Неверно: Required dependencies не заменяются молча null."
+          ],
+          "transfer": "Разорвите cycle, выделив shared collaborator."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
     }
   ]
 }

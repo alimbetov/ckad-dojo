@@ -33,3 +33,6 @@ Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individua
 
 ## R1.6D — Data author closure
 38 original EN/RU drafts SPR-S02-063–100. JDBC callbacks, parameter binding, exception translation, transaction resource synchronization and propagation, transaction events, Spring Data queries, locking and persistence context. Historical Framework 5.3 / Data JPA 2.5 references; individual distractor feedback and transfer prompts. Existing 441 items unchanged. No independent semantic or executable qualification.
+
+## R1.6A — Core container and lifecycle
+40 original EN/RU drafts SPR-S01-040–079: Java configuration, component scanning, dependency resolution, scope, lifecycle, factory beans and cycles. Existing 479 items unchanged. Version-pinned Framework 5.3.24; independent semantic and executable qualification pending.
