@@ -26841,46 +26841,47 @@
       "difficulty": "L5",
       "status": "DRAFT",
       "prompt": {
-        "en": "A local database transaction commits but an independent message broker send fails. Why is @Transactional with a local JDBC manager insufficient for atomic delivery?",
-        "ru": "Local database transaction фиксируется, но независимая отправка message broker завершается ошибкой. Почему @Transactional с local JDBC manager недостаточно для atomic delivery?"
+        "en": "A local JDBC transaction updates an order, and a message must eventually reach an independent broker. Which two design statements are correct?",
+        "ru": "Local JDBC transaction обновляет order, и message должно в итоге попасть в независимый broker. Какие два design statements верны?"
       },
       "options": {
         "en": [
-          "The annotation guarantees both systems commit together",
-          "Database rollback can always undo already delivered messages",
-          "Retrying the send proves exactly-once delivery",
-          "The manager controls its database resource, not an independent broker commit"
+          "Write an outbox record in the same local database transaction as the order update",
+          "The local JDBC manager automatically atomically commits an independent broker send",
+          "An idempotent consumer can handle repeated delivery from a retrying relay",
+          "A successful retry alone proves end-to-end exactly-once delivery"
         ],
         "ru": [
-          "Annotation гарантирует совместный commit обоих systems",
-          "Database rollback всегда отменяет уже доставленные messages",
-          "Retry отправки доказывает exactly-once delivery",
-          "Manager управляет своим database resource, не independent broker commit"
+          "Записывать outbox record в той же local database transaction, что и order update",
+          "Local JDBC manager автоматически атомарно фиксирует independent broker send",
+          "Idempotent consumer может обрабатывать повторную доставку от retrying relay",
+          "Успешный retry сам доказывает end-to-end exactly-once delivery"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Local transaction boundaries do not provide distributed atomicity; a durable outbox and idempotent consumption can address the delivery gap.",
-          "reasoning": "Local transaction boundaries do not provide distributed atomicity; a durable outbox and idempotent consumption can address the delivery gap.",
+          "rule": "A local transaction controls its enlisted database resource. An outbox and idempotent consumption address the independent delivery boundary without claiming automatic exactly-once delivery.",
+          "reasoning": "A local transaction controls its enlisted database resource. An outbox and idempotent consumption address the independent delivery boundary without claiming automatic exactly-once delivery.",
           "options": [
-            "Incorrect: A local manager does not enlist arbitrary external resources.",
-            "Incorrect: Delivered messages are independent effects.",
-            "Incorrect: Retries alone can duplicate delivery.",
-            "Correct: Local transaction boundaries do not provide distributed atomicity; a durable outbox and idempotent consumption can address the delivery gap."
+            "Correct: The order and outbox record can share the same atomic local commit.",
+            "Incorrect: A local database manager does not automatically enlist an independent broker.",
+            "Correct: The relay can retry and duplicate messages; consumer deduplication or idempotency mitigates that effect.",
+            "Incorrect: Retries alone do not prove exactly-once effects."
           ],
           "transfer": "Design a transactional outbox record with an idempotency key."
         },
         "ru": {
-          "rule": "Local transaction boundaries не обеспечивают distributed atomicity; durable outbox и idempotent consumption могут устранить delivery gap.",
-          "reasoning": "Local transaction boundaries не обеспечивают distributed atomicity; durable outbox и idempotent consumption могут устранить delivery gap.",
+          "rule": "Local transaction управляет включённым database resource. Outbox и idempotent consumption учитывают independent delivery boundary без утверждения automatic exactly-once delivery.",
+          "reasoning": "Local transaction управляет включённым database resource. Outbox и idempotent consumption учитывают independent delivery boundary без утверждения automatic exactly-once delivery.",
           "options": [
-            "Неверно: Local manager не включает произвольные external resources.",
-            "Неверно: Доставленные messages — independent effects.",
-            "Неверно: Retries сами могут дублировать delivery.",
-            "Верно: Local transaction boundaries не обеспечивают distributed atomicity; durable outbox и idempotent consumption могут устранить delivery gap."
+            "Верно: Order и outbox record могут разделять один atomic local commit.",
+            "Неверно: Local database manager автоматически не включает independent broker.",
+            "Верно: Relay может повторять и дублировать messages; consumer deduplication или idempotency уменьшает этот эффект.",
+            "Неверно: Retries сами не доказывают exactly-once effects."
           ],
           "transfer": "Спроектируйте transactional outbox record с idempotency key."
         }
@@ -33386,46 +33387,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A Cacheable operation sets sync=true and also specifies unless=\"#result == null\". Is that combination supported by Spring's synchronized caching contract?",
-        "ru": "Cacheable operation задаёт sync=true и unless=\"#result == null\". Поддерживается ли комбинация synchronized caching contract Spring?"
+        "en": "Which two restrictions apply to @Cacheable(sync=true) in Spring Framework 5.3?",
+        "ru": "Какие два ограничения применимы к @Cacheable(sync=true) в Spring Framework 5.3?"
       },
       "options": {
         "en": [
-          "Yes, every provider must support every combination",
-          "No, unless is not supported with sync=true",
-          "Yes, sync runs only after unless evaluates",
-          "No, sync disables all cache loading"
+          "Only one cache may be specified",
+          "An unless expression is supported with sync=true",
+          "No other cache-related operation may be combined with this operation on the same method",
+          "Every cache provider guarantees distributed single-flight loading across JVMs"
         ],
         "ru": [
-          "Да, каждый provider обязан поддерживать любую комбинацию",
-          "Нет, unless не поддерживается с sync=true",
-          "Да, sync выполняется только после вычисления unless",
-          "Нет, sync отключает весь cache loading"
+          "Можно указать только один cache",
+          "Unless expression поддерживается с sync=true",
+          "Нельзя сочетать эту operation с другой cache-related operation на том же method",
+          "Каждый cache provider гарантирует distributed single-flight loading между JVM"
         ]
       },
       "correct": [
-        1
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Synchronized cache loading has restrictions, including no unless expression, a single cache and no combined cache operations for that method.",
-          "reasoning": "Synchronized cache loading has restrictions, including no unless expression, a single cache and no combined cache operations for that method.",
+          "rule": "Spring's synchronized caching option restricts the operation to one cache, no unless, and no combined cache operations. Provider support still matters.",
+          "reasoning": "Spring's synchronized caching option restricts the operation to one cache, no unless, and no combined cache operations. Provider support still matters.",
           "options": [
-            "Incorrect: Provider support and operation constraints matter.",
-            "Correct: Synchronized cache loading has restrictions, including no unless expression, a single cache and no combined cache operations for that method.",
-            "Incorrect: The combination is not supported.",
-            "Incorrect: Supported synchronized loading can still obtain values."
+            "Correct: Synchronized loading is limited to a single cache.",
+            "Incorrect: The synchronized operation does not support unless.",
+            "Correct: The synchronized caching contract excludes combined cache operations.",
+            "Incorrect: The sync flag is a provider-dependent hint, not a universal distributed-lock guarantee."
           ],
           "transfer": "Use an unsynchronized operation if result-dependent veto is necessary."
         },
         "ru": {
-          "rule": "Synchronized cache loading имеет ограничения: отсутствие unless, один cache и отсутствие combined cache operations для method.",
-          "reasoning": "Synchronized cache loading имеет ограничения: отсутствие unless, один cache и отсутствие combined cache operations для method.",
+          "rule": "Synchronized caching option Spring ограничивает operation одним cache, отсутствием unless и combined cache operations. Поддержка provider также важна.",
+          "reasoning": "Synchronized caching option Spring ограничивает operation одним cache, отсутствием unless и combined cache operations. Поддержка provider также важна.",
           "options": [
-            "Неверно: Provider support и operation constraints важны.",
-            "Верно: Synchronized cache loading имеет ограничения: отсутствие unless, один cache и отсутствие combined cache operations для method.",
-            "Неверно: Комбинация не поддерживается.",
-            "Неверно: Supported synchronized loading всё ещё получает values."
+            "Верно: Synchronized loading ограничен одним cache.",
+            "Неверно: Synchronized operation не поддерживает unless.",
+            "Верно: Synchronized caching contract исключает combined cache operations.",
+            "Неверно: Sync flag — зависящая от provider подсказка, не универсальная гарантия distributed lock."
           ],
           "transfer": "Используйте unsynchronized operation, если нужен result-dependent veto."
         }
@@ -33441,46 +33443,47 @@
       "difficulty": "L5",
       "status": "DRAFT",
       "prompt": {
-        "en": "An update method is transactional and evicts a cache after normal method return. Without a transaction-aware cache or explicit advice order, can one assume eviction always happens after successful database commit?",
-        "ru": "Update method transactional и evicts cache после normal method return. Без transaction-aware cache или explicit advice order можно ли считать, что eviction всегда происходит после successful database commit?"
+        "en": "A proxied transactional update participates in an outer transaction. The method also performs ordinary after-invocation cache eviction. Which two statements are correct?",
+        "ru": "Proxied transactional update участвует во внешней transaction. Method также выполняет обычный after-invocation cache eviction. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Yes, every CacheEvict implies AFTER_COMMIT",
-          "Yes, all cache managers participate in XA automatically",
-          "No, method completion and physical commit are different boundaries",
-          "No, caching and transactions can never coexist"
+          "A normal return from the inner method proves physical commit",
+          "Advice ordering can affect when ordinary eviction runs",
+          "CacheEvict automatically enlists every cache provider into XA",
+          "Transaction-aware cache synchronization can defer eligible eviction until successful commit"
         ],
         "ru": [
-          "Да, каждый CacheEvict подразумевает AFTER_COMMIT",
-          "Да, все cache managers автоматически участвуют в XA",
-          "Нет, method completion и physical commit — разные boundaries",
-          "Нет, caching и transactions никогда не могут сосуществовать"
+          "Normal return внутреннего method доказывает physical commit",
+          "Advice ordering может влиять на момент ordinary eviction",
+          "CacheEvict автоматически включает каждый cache provider в XA",
+          "Transaction-aware cache synchronization может отложить применимый eviction до successful commit"
         ]
       },
       "correct": [
-        2
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Advice nesting and transaction participation affect timing; use transaction-aware synchronization or explicit after-commit invalidation when required.",
-          "reasoning": "Advice nesting and transaction participation affect timing; use transaction-aware synchronization or explicit after-commit invalidation when required.",
+          "rule": "Method completion and transaction commit are distinct. For transactional invalidation, deliberately define the synchronization and failure policy.",
+          "reasoning": "Method completion and transaction commit are distinct. For transactional invalidation, deliberately define the synchronization and failure policy.",
           "options": [
-            "Incorrect: Normal return is not necessarily outer commit.",
-            "Incorrect: XA is not automatic.",
-            "Correct: Advice nesting and transaction participation affect timing; use transaction-aware synchronization or explicit after-commit invalidation when required.",
-            "Incorrect: Coexistence is possible with deliberate semantics."
+            "Incorrect: The outer physical transaction can still roll back.",
+            "Correct: Cache and transaction interceptors can have different nesting.",
+            "Incorrect: Cache annotations do not establish distributed atomicity.",
+            "Correct: TransactionAwareCacheDecorator can synchronize eligible cache operations with a successful transaction completion."
           ],
           "transfer": "Consider an outer transaction that later rolls back."
         },
         "ru": {
-          "rule": "Advice nesting и transaction participation влияют на timing; используйте transaction-aware synchronization или явную after-commit invalidation при необходимости.",
-          "reasoning": "Advice nesting и transaction participation влияют на timing; используйте transaction-aware synchronization или явную after-commit invalidation при необходимости.",
+          "rule": "Method completion и transaction commit различны. Для transactional invalidation явно определяйте synchronization и failure policy.",
+          "reasoning": "Method completion и transaction commit различны. Для transactional invalidation явно определяйте synchronization и failure policy.",
           "options": [
-            "Неверно: Normal return не обязательно outer commit.",
-            "Неверно: XA не автоматический.",
-            "Верно: Advice nesting и transaction participation влияют на timing; используйте transaction-aware synchronization или явную after-commit invalidation при необходимости.",
-            "Неверно: Coexistence возможен при осознанной semantics."
+            "Неверно: Outer physical transaction ещё может откатиться.",
+            "Верно: Cache и transaction interceptors могут иметь разную вложенность.",
+            "Неверно: Cache annotations не устанавливают distributed atomicity.",
+            "Верно: TransactionAwareCacheDecorator может синхронизировать применимые cache operations с успешным завершением transaction."
           ],
           "transfer": "Рассмотрите outer transaction, которая позже откатывается."
         }

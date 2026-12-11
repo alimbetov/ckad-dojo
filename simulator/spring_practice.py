@@ -1,7 +1,19 @@
-"""Draft single-choice practice, independent from Oracle exam semantics."""
+"""Draft single and multiple-choice practice, independent from Oracle exam semantics."""
 import sqlite3
 import json
 import secrets
+
+
+def answer_choices(answer):
+    """Read legacy scalar single-choice answers and new JSON array answers."""
+    if type(answer) is int:return (answer,)
+    if isinstance(answer,list) and all(type(x) is int for x in answer) and len(set(answer))==len(answer):return tuple(answer)
+    return ()
+
+
+def answer_correct(q,answer):
+    selected=answer_choices(answer)
+    return bool(selected) and set(selected)==set(q["correct"])
 
 class SpringPractice:
     def __init__(self,path):
@@ -10,8 +22,8 @@ class SpringPractice:
         self.db.execute("CREATE TABLE IF NOT EXISTS practice(id TEXT PRIMARY KEY, questions TEXT NOT NULL, answers TEXT NOT NULL DEFAULT '{}', finished INTEGER NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0)")
         self.db.commit()
     def start(self,questions):
-        if not questions or any(len(q["correct"])!=1 for q in questions):
-            raise ValueError("Draft single-choice only")
+        if not questions or any(not q["correct"] or len(set(q["correct"]))!=len(q["correct"]) or any(type(k) is not int or not 0<=k<len(q["options"]["en"]) for k in q["correct"]) for q in questions):
+            raise ValueError("Invalid Spring question key")
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             row=self.db.execute("SELECT id FROM practice WHERE finished=0").fetchone()
@@ -34,13 +46,15 @@ class SpringPractice:
             if a["finished"] or revision!=a["revision"]:raise ValueError("Stale attempt")
             answers={}
             for i,q in enumerate(a["questions"]):
-                v=f["q"+str(i)]
-                if len(v)!=1:raise ValueError("Single choice required")
-                choice=int(v[0])
-                if not 0<=choice<len(q["options"]["en"]):raise ValueError("Invalid choice")
-                answers[str(i)]=choice
+                single=len(q["correct"])==1
+                v=f["q"+str(i)] if single else f.get("q"+str(i),[])
+                if single and len(v)!=1:raise ValueError("Single choice required")
+                choices=[int(x) for x in v]
+                if len(set(choices))!=len(choices) or any(not 0<=k<len(q["options"]["en"]) for k in choices):raise ValueError("Invalid choice")
+                # Preserve scalar shape for single-choice, array shape for multiple-choice.
+                answers[str(i)]=choices[0] if single else sorted(choices)
             self.db.execute("UPDATE practice SET answers=?,finished=1,revision=revision+1 WHERE id=?",(json.dumps(answers),aid))
     def score(self,a):
         if not a["finished"]:raise ValueError("Active attempt")
-        return sum(a["answers"].get(str(i)) in q["correct"] for i,q in enumerate(a["questions"]))
+        return sum(answer_correct(q,a["answers"].get(str(i))) for i,q in enumerate(a["questions"]))
     def close(self):self.db.close()

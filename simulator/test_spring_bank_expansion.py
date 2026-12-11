@@ -8,11 +8,12 @@ class SpringBankExpansionTests(unittest.TestCase):
         self.assertEqual(Counter(q["module"] for q in seed),{"S01":160,"S02":100,"S03":80,"S04":60,"S05":80,"S06":120})
         self.assertEqual(len({q["id"] for q in seed}),len(seed))
         self.assertEqual(len({q["prompt"]["en"] for q in seed}),len(seed))
+        self.assertEqual({q["id"] for q in seed if len(q["correct"])>1},{"SPR-S01-158","SPR-S01-159","SPR-S02-100"})
         for q in seed:
             with self.subTest(q=q["id"]):
                 self.assertEqual(q["status"],"DRAFT")
                 self.assertIn(q["difficulty"],("L1","L2","L3","L4","L5"))
-                self.assertEqual(len(q["correct"]),1)
+                self.assertIn(len(q["correct"]),(1,2))
                 self.assertTrue(q["reference"].startswith("https://"))
                 for lang in ("en","ru"):
                     self.assertEqual(len(set(q["options"][lang])),len(q["options"][lang]))

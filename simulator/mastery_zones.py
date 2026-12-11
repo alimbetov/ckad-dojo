@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import quote
 from learning import revision
 from mastery import question_evidence, state_for
+from spring_practice import answer_choices, answer_correct
 
 NAMES={
  "J01":"Java Fundamentals","J02":"Control Flow","J03":"Classes & Objects",
@@ -151,7 +152,7 @@ def spring_evidence(items,history):
             key=(q["id"],revision(q))
             if key in current:
                 answer=a["answers"].get(str(i))
-                events[key].append((answer is not None,answer in q["correct"]))
+                events[key].append((bool(answer_choices(answer)),answer_correct(q,answer)))
     rows=[]
     for key,q in current.items():
         es=events[key]

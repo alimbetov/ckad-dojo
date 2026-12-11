@@ -34,7 +34,7 @@ class NavigationTests(unittest.TestCase):
             def request(method,path,data=None):
                 conn=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=20)
                 try:
-                    conn.request(method,path,body=urlencode(data) if data is not None else None,headers={"Content-Type":"application/x-www-form-urlencoded"} if data is not None else {})
+                    conn.request(method,path,body=urlencode(data,doseq=True) if data is not None else None,headers={"Content-Type":"application/x-www-form-urlencoded"} if data is not None else {})
                     r=conn.getresponse()
                     return r.status,dict(r.getheaders()),r.read().decode("utf-8")
                 finally:conn.close()
@@ -73,14 +73,15 @@ class NavigationTests(unittest.TestCase):
                 from catalog import spring_seed
                 seed=spring_seed()
                 submitted={"csrf":spring_token,"revision":0}
-                submitted.update({"q"+str(i):q["correct"][0] if i%2==0 else next(k for k in range(len(q["options"]["en"])) if k not in q["correct"]) for i,q in enumerate(seed)})
+                submitted.update({"q"+str(i):list(q["correct"]) if i%2==0 else [next(k for k in range(len(q["options"]["en"])) if k not in q["correct"])] for i,q in enumerate(seed)})
+                self.assertEqual(active.count('type="checkbox" name="q'),sum(len(q["options"]["en"]) for q in seed if len(q["correct"])>1))
                 self.assertEqual(request("POST",spring_attempt,submitted)[0],303)
                 status,_,review=request("GET",spring_attempt)
                 self.assertEqual(status,200)
                 self.assertIn(f"Result: {(len(seed)+1)//2}/{len(seed)}",review)
-                self.assertEqual(review.count('data-state="correct-selected"'),(len(seed)+1)//2)
+                self.assertEqual(review.count('data-state="correct-selected"'),sum(len(q["correct"]) for i,q in enumerate(seed) if i%2==0))
                 self.assertEqual(review.count('data-state="wrong-selected"'),len(seed)//2)
-                self.assertEqual(review.count('data-state="correct-missed"'),len(seed)//2)
+                self.assertEqual(review.count('data-state="correct-missed"'),sum(len(q["correct"]) for i,q in enumerate(seed) if i%2==1))
             finally:
                 server.shutdown();thread.join(timeout=10)
                 self.assertFalse(thread.is_alive())

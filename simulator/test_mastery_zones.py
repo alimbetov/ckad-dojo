@@ -84,7 +84,7 @@ class ZoneTests(unittest.TestCase):
         self.assertEqual(len(modules),6)
         for module,group in modules.items():
             with self.subTest(module=module):
-                a=dict(finished=1,questions=group,answers={str(i):q["correct"][0] for i,q in enumerate(group)})
+                a=dict(finished=1,questions=group,answers={str(i):q["correct"][0] if len(q["correct"])==1 else list(q["correct"]) for i,q in enumerate(group)})
                 m=metrics(spring_evidence(group,[a])["rows"])
                 self.assertEqual((zone(m)[0],coverage_band(m)),("green","full"))
                 if len(group)<10:self.assertEqual(evidence(m)[0],"small")

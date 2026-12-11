@@ -42,3 +42,6 @@ Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individua
 
 ## R1.6C — 600-item author inventory closure
 41 original EN/RU drafts SPR-S01-120–160: AspectJ pointcuts, advice ordering and binding, proxy limitations, scheduling and async execution, cache key selection and error handling. Historical Framework 5.3.24. All prior 559 items preserved. All six module counts now meet author targets (160/100/80/60/80/120). No independent semantic review, exam weighting claim or executable acceptance. Scheduling, async and provider-specific caching concepts are supplemental until official mapping is verified.
+
+## R1.7A — Multiple Choice Runtime foundation
+Three recent draft items (SPR-S01-158, SPR-S01-159, SPR-S02-100) deliberately revised into two-key pilots; total and module counts unchanged. Correctness is exact-set equality with no partial credit. Legacy scalar single-choice answers remain readable; new multi answers use JSON arrays in the same SQLite column. Single-choice remains required; multi may be skipped and counts as wrong. Completed snapshot grading is preserved, and changed question revisions do not inherit old current-revision evidence. Author pilot only; exact-SHA CI and independent semantic acceptance pending.

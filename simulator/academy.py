@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from catalog import TRACKS, spring_seed
 from profile_store import profiles, open_ocp_store, database_path
-from spring_practice import SpringPractice
+from spring_practice import SpringPractice, answer_choices, answer_correct
 from spring_library import SpringLibrary
 from learning import Learning
 from expert_explanation import validate_expert
@@ -60,7 +60,7 @@ class SpringWorkspace:
         if not path.startswith("/spring/attempt/"):raise KeyError(path)
         a=store.get(path.split("/")[-1])
         if a["finished"]:
-            states=[question_state(a["answers"].get(str(i)) in q["correct"],str(i) in a["answers"]) for i,q in enumerate(a["questions"])]
+            states=[question_state(answer_correct(q,a["answers"].get(str(i))),bool(answer_choices(a["answers"].get(str(i))))) for i,q in enumerate(a["questions"])]
             body+='<section class="answer-review" data-review-root><h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'+review_legend()+result_metrics(states)+review_tools(states)
         else:body+='<p class="warn">Answers are saved only on final submission. / Ответы сохраняются только при завершении сессии.</p><form method="post" action="'+escape(path)+'">'+csrf+'<input type="hidden" name="revision" value="'+str(a["revision"])+'">'
         for i,q in enumerate(a["questions"]):
@@ -69,10 +69,16 @@ class SpringWorkspace:
                 body+=f'<details data-review-kind="{state}"><summary class="{"ok" if state=="correct" else "bad"}">{i+1}. {escape(q["id"])} — {"Correct / Верно" if state=="correct" else "Incorrect / Неверно"}</summary>'
             else:body+=f'<section><h2>{i+1}/{len(a["questions"])} · {escape(q["id"])}</h2>'
             body+='<p>'+escape(q["prompt"]["en"])+'</p><p>'+escape(q["prompt"]["ru"])+'</p>'
+            multi=len(q["correct"])>1
+            if not a["finished"] and multi:body+=f'<p class="muted">Select {len(q["correct"])} answers / Выберите {len(q["correct"])} ответа. Exact set only; skipped = incorrect. / Балл только за точный набор; пропуск — ошибка.</p>'
+            selected=answer_choices(a["answers"].get(str(i)))
             for k,opt in enumerate(q["options"]["en"]):
                 label=escape(opt)+" / "+escape(q["options"]["ru"][k])
-                if a["finished"]:body+=answer_option_html(chr(65+k),label,k in q["correct"],a["answers"].get(str(i))==k)
-                else:body+='<label class="option"><input type="radio" required name="q'+str(i)+'" value="'+str(k)+'">'+label+'</label>'
+                if a["finished"]:body+=answer_option_html(chr(65+k),label,k in q["correct"],k in selected)
+                else:
+                    control='checkbox' if multi else 'radio'
+                    required='' if multi else ' required'
+                    body+=f'<label class="option"><input type="{control}"{required} name="q{i}" value="{k}">{label}</label>'
             if a["finished"]:
                 body+='<p>Correct / Верно: '+escape(", ".join(q["options"]["en"][k] for k in q["correct"]))+'</p>'
                 for lang in ("en","ru"):
