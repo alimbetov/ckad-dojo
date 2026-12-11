@@ -1,5 +1,6 @@
 """Local-only server-rendered exam UI. No external requests or JS frameworks."""
 import argparse
+import os
 import re
 from http.server import HTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
@@ -597,7 +598,7 @@ def study_page(learning,items,pairs,token,query):
         if m!="ALL":body+=f'<tr><td>{h(m)}</td><td>{g["fresh_retained"]}/{g["total"]}</td><td>{g["overdue_retained"]}</td><td>{g["due"]}</td><td>{g["correct"]}/{g["checks"]}</td><td>{g["confirmed"]}/{g["checks"]}</td><td>{g["regressions"]}</td></tr>'
     return learning_ui_page("Daily study plan",body+'</table></div></section>')
 
-def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None,spring_db=None,private_proxy_spring=False):
+def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None,spring_db=None,private_proxy_spring=False,motivation_enabled=False,motivation_timezone="Asia/Almaty"):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_interactive_pairs(items)
@@ -620,6 +621,10 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
         raise ValueError('Personal Spring requires local or explicitly opted-in private proxy mode')
     academy=Academy(academy_root) if academy_root is not None else None
     personal_spring=None
+    motivation=None
+    if motivation_enabled and academy is None:
+        from motivation_store import Motivation
+        motivation=Motivation(store,items,pairs,motivation_timezone)
     def get_spring():
         nonlocal personal_spring
         if personal_spring is None:
@@ -660,6 +665,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if ctx is None:return self.redirect("/academy")
             store,learning,token,session=ctx
             path=urlparse(self.path).path
+            if academy is None and path=="/motivation" and motivation is not None:
+                from motivation_views import dashboard_html as motivation_html
+                return self.send_html(page("Knowledge XP",motivation_html(motivation.report())))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
@@ -679,7 +687,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                         timed=[{"id":r["id"],"started":r["started"],**{k:v for k,v in exam.result(r["id"]).items() if k in ("correct","total","percent","completion","elapsed")}} for r in exam.history() if r["finished"]]
                     return self.send_html(page("Learning analytics",analytics_html(items,history,store.clock(),java,spring,learning.dashboard(items),timed,registry_snapshot(items,workspace.seed if spring is not None else None))))
                 if path=="/dashboard":
-                    return self.send_html(page("Certification dashboard",dashboard_html(java,spring,learning.dashboard(items))))
+                    return self.send_html(page("Certification dashboard", ('<p><a href="/motivation">Knowledge XP / Очки знаний</a></p>' if motivation is not None else "")+dashboard_html(java,spring,learning.dashboard(items))))
                 if path=="/heatmap":
                     try:return self.send_html(page("Interactive heatmap",heatmap_html(java,spring,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                     except ValueError:return self.send_html(page("Invalid request","Invalid heatmap filter"),400)
@@ -817,7 +825,7 @@ def main():
     items,cases=load_bank();forms=practice_forms(items)
     args.db.parent.mkdir(parents=True,exist_ok=True);store=Store(args.db)
     spring_db=args.db.with_name(args.db.stem+"-spring.sqlite3") if args.academy_root is None and (not args.private_proxy_network or args.private_proxy_spring) else None
-    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db,private_proxy_spring=args.private_proxy_spring)
+    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db,private_proxy_spring=args.private_proxy_spring,motivation_enabled=os.environ.get("CERT_DOJO_MOTIVATION")=="1",motivation_timezone=os.environ.get("CERT_DOJO_MOTIVATION_TZ","Asia/Almaty"))
     location="Private reverse-proxy backend (do not expose directly)" if args.private_proxy_network else f"Open http://127.0.0.1:{server.server_port}"
     print(f"Loaded {len(items)} study questions / {cases} cases. {location}",flush=True)
     try:server.serve_forever()

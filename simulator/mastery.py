@@ -27,11 +27,12 @@ def question_evidence(items,history):
                 confidence=conf if choices and conf in CONFIDENCES else "UNSET"))
     return current,events
 
-def state_for(q,events,now):
+def state_for(q,events,now,*,on_transition=None):
     stage=0;anchor=None;last_finished=None;state="UNSEEN";due=None;any_answered=False
     retention_gaps={g:dict(checks=0,correct=0,confirmed=0,blank=0) for g in (*INTERVALS,REFRESH_DAYS)}
     checked=set();regressions=0
     for e in events:
+        previous_stage=stage
         ok=e["correct"];conf=e["confidence"]
         # Count the first eligible outcome per scheduled opportunity, not repeated attempts.
         if stage and due is not None and e["started"]>=due and (last_finished is None or e["started"]>last_finished):
@@ -62,6 +63,7 @@ def state_for(q,events,now):
             if state=="UNSEEN":state="ATTEMPTED"
         any_answered=any_answered or e["answered"]
         last_finished=e["finished"]
+        if on_transition is not None:on_transition(e,previous_stage,stage)
     return dict(id=q["id"],module=q["module"],topic=q.get("topic") or q["module"],
                 state=state,stage=stage,due=due,overdue=due is not None and due<=now,
                 attempts=len(events),answered=sum(e["answered"] for e in events),
