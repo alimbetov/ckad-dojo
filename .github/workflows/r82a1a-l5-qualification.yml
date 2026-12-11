@@ -37,3 +37,27 @@ jobs:
           name: r82a1a-staged-l5-evidence
           path: r82a1a-l5-evidence.json
           if-no-files-found: warn
+  staged-l5-b:
+    env:
+      R82A1_BATCH: b
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: python tools/qualify_r82a1a_l5_drafts.py --validate-only
+      - run: python tools/qualify_r82a1a_l5_drafts.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r82a1b-staged-l5-evidence
+          path: r82a1b-l5-evidence.json
+          if-no-files-found: warn
