@@ -23,7 +23,61 @@ class Session:
     store: object = None
     learning: object = None
 
-class Academy:
+class SpringWorkspace:
+    def spring_page(self,page,session,path="/"):
+        if path=="/spring/library" or path.startswith("/spring/library/"):
+            return page("Spring Knowledge Library",self.library.render(path))
+        store=session.store
+        csrf='<input type="hidden" name="csrf" value="'+escape(session.csrf)+'">'
+        body='<h1>Spring Professional — Draft practice / Учебный черновик</h1><p>Not an official mock or readiness assessment.</p>'
+        if path in ("/","/spring"):
+            body+=f'<section><h2>Spring study banks / Учебные банки</h2><p>{len(self.seed)} practice questions · {len(self.library.cards)} study cards · {len(self.library.labs)} labs</p><p><a class="btn" href="/spring/library">Knowledge Library / Библиотека знаний</a> <a class="btn" href="/spring/library/assets/labs">Labs / Лаборатории</a></p></section>'
+            body+='<form method="post" action="/spring/start">'+csrf+'<button>Start / Resume practice</button></form>'
+            for a in store.history():body+='<p><a href="/spring/attempt/'+escape(a["id"])+'">'+escape(a["id"])+'</a> — '+("Finished" if a["finished"] else "Active")+'</p>'
+            return page("Spring practice",body)
+        if not path.startswith("/spring/attempt/"):raise KeyError(path)
+        a=store.get(path.split("/")[-1])
+        if a["finished"]:
+            body+='<h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'
+        else:body+='<form method="post" action="'+escape(path)+'">'+csrf+'<input type="hidden" name="revision" value="'+str(a["revision"])+'">'
+        for i,q in enumerate(a["questions"]):
+            body+='<section><h2>'+escape(q["id"])+'</h2><p>'+escape(q["prompt"]["en"])+'</p><p>'+escape(q["prompt"]["ru"])+'</p>'
+            for k,opt in enumerate(q["options"]["en"]):
+                label=escape(opt)+" / "+escape(q["options"]["ru"][k])
+                if a["finished"]:body+='<p>'+label+'</p>'
+                else:body+='<label class="option"><input type="radio" required name="q'+str(i)+'" value="'+str(k)+'">'+label+'</label>'
+            if a["finished"]:
+                body+='<p>Correct / Верно: '+escape(", ".join(q["options"]["en"][k] for k in q["correct"]))+'</p>'
+                for lang in ("en","ru"):
+                    e=q["explanation"][lang]
+                    body+='<p>'+escape(e["rule"])+'</p>'
+                    for field in ("reasoning","example"):
+                        if e.get(field):body+='<p>'+escape(e[field])+'</p>'
+                    body+='<ol>'
+                    for opt in e["options"]:body+='<li>'+escape(opt)+'</li>'
+                    body+='</ol><p>'+escape(e["transfer"])+'</p>'
+                body+='<p>'+escape(q["reference"])+'</p>'
+            body+='</section>'
+        if not a["finished"]:body+='<button>Submit / Завершить</button></form>'
+        return page("Spring practice",body)
+    def spring_post(self,session,path,f):
+        if path=="/spring/start":return "/spring/attempt/"+session.store.start(self.seed)
+        if not path.startswith("/spring/attempt/"):raise KeyError(path)
+        aid=path.split("/")[-1]
+        session.store.finish(aid,int(f["revision"][0]),f)
+        return path
+
+class PersonalSpring(SpringWorkspace):
+    """Single local learner; uses a separate SQLite DB and independent CSRF."""
+    def __init__(self,path):
+        self.seed=spring_seed()
+        self.library=SpringLibrary()
+        path=Path(path)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        self.session=Session("","","spring-professional",secrets.token_urlsafe(32),0,SpringPractice(path))
+    def close(self):self.session.store.close()
+
+class Academy(SpringWorkspace):
     def __init__(self,root):
         self.root=Path(root)
         self.sessions={}
@@ -74,52 +128,10 @@ class Academy:
         if s is None:raise ValueError("Bootstrap session required")
         body='<h1>Certification Dojo / Учебные профили</h1><p>Trusted local demo — выбор профиля без пароля.</p><form method="post" action="/academy/select">'
         body+=f'<input type="hidden" name="csrf" value="{escape(s.csrf)}"><label>Profile / Профиль <select name="profile">'
-        for k,v in self.names.items():body+=f'<option value="{escape(k)}">{escape(v)}</option>'
+        for k,v in self.names.items():body+=f'<option value="{escape(k)}"'+(' selected' if k==s.profile else '')+f'>{escape(v)}</option>'
         body+='</select></label><label> Track / Экзамен <select name="track">'
-        for k,t in TRACKS.items():body+=f'<option value="{escape(k)}">{escape(k+" "+t.exam+" "+t.state)}</option>'
+        for k,t in TRACKS.items():body+=f'<option value="{escape(k)}"'+(' selected' if k==s.track else '')+f'>{escape(k+" "+t.exam+" "+t.state)}</option>'
         return page("Academy",body+'</select></label><button>Continue / Продолжить</button></form>')
-    def spring_page(self,page,session,path="/"):
-        if path=="/spring/library" or path.startswith("/spring/library/"):
-            return page("Spring Knowledge Library",self.library.render(path))
-        store=session.store
-        csrf='<input type="hidden" name="csrf" value="'+escape(session.csrf)+'">'
-        body='<h1>Spring Professional — Draft practice / Учебный черновик</h1><p>Not an official mock or readiness assessment.</p>'
-        if path=="/":
-            body+='<p><a href="/spring/library">Knowledge Library / Библиотека знаний</a></p>'
-            body+='<form method="post" action="/spring/start">'+csrf+'<button>Start / Resume practice</button></form>'
-            for a in store.history():body+='<p><a href="/spring/attempt/'+escape(a["id"])+'">'+escape(a["id"])+'</a> — '+("Finished" if a["finished"] else "Active")+'</p>'
-            return page("Spring practice",body)
-        if not path.startswith("/spring/attempt/"):raise KeyError(path)
-        a=store.get(path.split("/")[-1])
-        if a["finished"]:
-            body+='<h2>Result: '+str(store.score(a))+'/'+str(len(a["questions"]))+'</h2>'
-        else:body+='<form method="post" action="'+escape(path)+'">'+csrf+'<input type="hidden" name="revision" value="'+str(a["revision"])+'">'
-        for i,q in enumerate(a["questions"]):
-            body+='<section><h2>'+escape(q["id"])+'</h2><p>'+escape(q["prompt"]["en"])+'</p><p>'+escape(q["prompt"]["ru"])+'</p>'
-            for k,opt in enumerate(q["options"]["en"]):
-                label=escape(opt)+" / "+escape(q["options"]["ru"][k])
-                if a["finished"]:body+='<p>'+label+'</p>'
-                else:body+='<label class="option"><input type="radio" required name="q'+str(i)+'" value="'+str(k)+'">'+label+'</label>'
-            if a["finished"]:
-                body+='<p>Correct / Верно: '+escape(", ".join(q["options"]["en"][k] for k in q["correct"]))+'</p>'
-                for lang in ("en","ru"):
-                    e=q["explanation"][lang]
-                    body+='<p>'+escape(e["rule"])+'</p>'
-                    for field in ("reasoning","example"):
-                        if e.get(field):body+='<p>'+escape(e[field])+'</p>'
-                    body+='<ol>'
-                    for opt in e["options"]:body+='<li>'+escape(opt)+'</li>'
-                    body+='</ol><p>'+escape(e["transfer"])+'</p>'
-                body+='<p>'+escape(q["reference"])+'</p>'
-            body+='</section>'
-        if not a["finished"]:body+='<button>Submit / Завершить</button></form>'
-        return page("Spring practice",body)
-    def spring_post(self,session,path,f):
-        if path=="/spring/start":return "/spring/attempt/"+session.store.start(self.seed)
-        if not path.startswith("/spring/attempt/"):raise KeyError(path)
-        aid=path.split("/")[-1]
-        session.store.finish(aid,int(f["revision"][0]),f)
-        return path
     def close(self):
         for store,_ in self.stores.values():store.close()
         for store in self.spring_stores.values():store.close()

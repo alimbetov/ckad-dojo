@@ -48,7 +48,7 @@ class SpringLibrary:
     def source(self,path):
         return "https://github.com/alimbetov/obsidian/blob/"+self.assets["commit"]+"/"+quote(path,safe="/")
     def render(self,path):
-        body='<p>'+link("/","Spring home")+' · '+link(PREFIX,"Knowledge Library")+'</p><h1>Spring Knowledge Library / Библиотека знаний</h1><p>Исходные карточки для активного воспроизведения. Пояснения сохранены на языке источника; не квалифицированный экзаменационный банк.</p>'
+        body='<p>'+link("/spring","Spring home")+' · '+link(PREFIX,"Knowledge Library")+'</p><h1>Spring Knowledge Library / Библиотека знаний</h1><p>Исходные карточки для активного воспроизведения. Пояснения сохранены на языке источника; не квалифицированный экзаменационный банк.</p>'
         if path==PREFIX:
             body+='<h2>413 study cards / Учебные карточки</h2>'
             for name,d in self.batches.items():

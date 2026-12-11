@@ -18,7 +18,7 @@ class PlatformFoundationTests(unittest.TestCase):
             a=open_ocp_store(root,"avenger-01")
             b=open_ocp_store(root,"avenger-02")
             try:
-                aid=a.start(0,[{"id":"test"}])
+                aid=a.start(0,[{"id":"test","prompt":"Test question","options":{"A":"Yes","B":"No"},"correct":["A"]}])
                 self.assertEqual(a.get(aid)["id"],aid)
                 with self.assertRaises(KeyError):b.get(aid)
                 self.assertNotEqual(database_path(root,"avenger-01","ocp-java25"),database_path(root,"avenger-01","spring-professional"))

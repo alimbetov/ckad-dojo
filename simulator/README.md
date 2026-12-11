@@ -107,3 +107,7 @@ Run `python simulator/audit_localization.py` for complete source binding and ren
 ## Personal web deployment
 
 See [deploy/ocp/README.md](../deploy/ocp/README.md) for isolated Docker Compose, password-protected Nginx, loopback/SSH or optional host HTTPS and consistent SQLite backup. Local startup remains unchanged. This is single-user deployment only; no public backend port or per-user accounts. Actual deployment qualification pending.
+
+## UI-NAV-R1 — certification catalog and personal Spring workspace
+
+Normal local launch (`python simulator/app.py`) now shows top-level navigation for OCP Java 25, Spring Professional and the certification catalog. Java stays at `/`; Spring practice at `/spring`, cards at `/spring/library`, labs at `/spring/library/assets/labs`. Existing Java progress remains in the selected `--db` file. Personal Spring uses a separate sibling file named `<db-stem>-spring.sqlite3` (default `~/.cert-dojo/attempts-spring.sqlite3`), opened lazily. No migration or profile selection required. Spring remains draft practice, not an independently qualified mock. CKAD and Oracle SQL/PLSQL are catalog entries for starter materials, not interactive exam banks. Save answers before switching; existing Java timers continue running. Trusted Academy profiles remain opt-in with isolated stores; private reverse-proxy mode remains OCP-only and does not enable personal Spring or Academy. Local-only deployment, no authentication.

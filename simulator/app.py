@@ -17,7 +17,8 @@ from mastery import mastery_report,STATES,CONFIDENCES
 from knowledge import load_interactive_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
 from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
-from academy import Academy, expert_html
+from academy import Academy, PersonalSpring, expert_html
+from navigation import NAV_CSS, navigation_html, catalog_html
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
@@ -91,9 +92,10 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
+CSS += NAV_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar"><a href="/">CERT DOJO / OCP25</a><span class="muted">LOCAL PRACTICE</span></div>'+body+'</main></body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar dojo-brand"><a href="/">CERT DOJO</a><span class="muted">LOCAL PRACTICE</span></div><!--dojo-navigation-->'+body+'</main></body></html>'
 def prompt_html(text):
     """Safe shared rendering for prompt and both post-submit explanation fields."""
     def prose(s):
@@ -566,7 +568,7 @@ def study_page(learning,items,pairs,token,query):
         if m!="ALL":body+=f'<tr><td>{h(m)}</td><td>{g["fresh_retained"]}/{g["total"]}</td><td>{g["overdue_retained"]}</td><td>{g["due"]}</td><td>{g["correct"]}/{g["checks"]}</td><td>{g["confirmed"]}/{g["checks"]}</td><td>{g["regressions"]}</td></tr>'
     return learning_ui_page("Daily study plan",body+'</table></div></section>')
 
-def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None):
+def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None,spring_db=None):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_interactive_pairs(items)
@@ -581,10 +583,24 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     store.permutation_admission=admission
     learning=Learning(store)
     token=secrets.token_urlsafe(32)
+    if academy_root is not None and private_proxy_network:
+        raise ValueError('Trusted profile mode is local only')
+    if spring_db is not None and (academy_root is not None or private_proxy_network):
+        raise ValueError('Personal Spring is local-only and separate from Academy')
     academy=Academy(academy_root) if academy_root is not None else None
+    personal_spring=None
+    def get_spring():
+        nonlocal personal_spring
+        if personal_spring is None:
+            personal_spring=PersonalSpring(spring_db)
+        return personal_spring
     class Handler(BaseHTTPRequestHandler):
         def send_html(self,body,status=200):
-            if academy is not None:body=body.replace("</main>",'<p><a href="/academy">Switch profile / track</a></p></main>')
+            if status == 200:
+                path=urlparse(self.path).path
+                session=academy.session(self.headers.get("Cookie","")) if academy is not None else None
+                active="catalog" if path=="/catalog" else "academy" if path=="/academy" else "spring" if path=="/spring" or path.startswith("/spring/") or session is not None and session.track=="spring-professional" else "java"
+                body=body.replace("<!--dojo-navigation-->",navigation_html(active,spring_db is not None,academy is not None,session),1)
             data=body.encode("utf-8");self.send_response(status)
             self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff");self.send_header("X-Frame-Options","DENY")
@@ -612,8 +628,16 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             ctx=self.context()
             if ctx is None:return self.redirect("/academy")
             store,learning,token,session=ctx
+            path=urlparse(self.path).path
+            if path=="/catalog":
+                return self.send_html(page("Certification catalog",catalog_html(len(items),len(pairs),spring_db is not None,academy is not None,session)))
+            if spring_db is not None and (path=="/spring" or path.startswith("/spring/")):
+                try:
+                    workspace=get_spring()
+                    return self.send_html(workspace.spring_page(page,workspace.session,path))
+                except KeyError:return self.send_html(page("Not found","Spring route unavailable"),404)
             if session is not None and session.track!="ocp-java25":
-                try:return self.send_html(academy.spring_page(page,session,urlparse(self.path).path))
+                try:return self.send_html(academy.spring_page(page,session,path))
                 except KeyError:return self.send_html(page("Not found","Track route unavailable"),404)
             u=urlparse(self.path)
             try:
@@ -645,6 +669,11 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                     self.send_response(303);self.send_header("Location","/");self.send_header("Set-Cookie",academy.cookie(new));self.end_headers();return
                 if ctx is None:return self.send_html(page("Forbidden","Select a profile"),403)
                 store,learning,token,session=ctx
+                if spring_db is not None and self.path.startswith("/spring/"):
+                    workspace=get_spring()
+                    if not secrets.compare_digest(f.get("csrf",[""])[0],workspace.session.csrf):
+                        return self.send_html(page("Forbidden","Refresh the page"),403)
+                    return self.redirect(workspace.spring_post(workspace.session,self.path,f))
                 if not secrets.compare_digest(f.get("csrf",[""])[0],token):
                     return self.send_html(page("Forbidden","Refresh the page"),403)
                 if session is not None and session.track=="spring-professional":return self.redirect(academy.spring_post(session,self.path,f))
@@ -715,13 +744,15 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
         def server_close(self):
             try:
                 if academy is not None:academy.close()
+                if personal_spring is not None:personal_spring.close()
             finally:super().server_close()
     return ManagedServer(("0.0.0.0" if private_proxy_network else "127.0.0.1",port),Handler)
 def main():
     p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");p.add_argument("--academy-root",type=Path,help="Opt-in local trusted profiles; never expose publicly");args=p.parse_args()
     items,cases=load_bank();forms=practice_forms(items)
     args.db.parent.mkdir(parents=True,exist_ok=True);store=Store(args.db)
-    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root)
+    spring_db=args.db.with_name(args.db.stem+"-spring.sqlite3") if args.academy_root is None and not args.private_proxy_network else None
+    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db)
     location="Private reverse-proxy backend (do not expose directly)" if args.private_proxy_network else f"Open http://127.0.0.1:{server.server_port}"
     print(f"Loaded {len(items)} study questions / {cases} cases. {location}",flush=True)
     try:server.serve_forever()

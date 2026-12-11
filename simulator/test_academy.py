@@ -11,7 +11,7 @@ class AcademyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):a.select(a.cookie(guest),{"csrf":["bad"]})
                 one=a.select(a.cookie(guest),{"csrf":[guest.csrf],"profile":["avenger-01"],"track":["ocp-java25"]})
                 self.assertIsNone(a.session(a.cookie(guest)))
-                aid=one.store.start(0,[{"id":"demo"}])
+                aid=one.store.start(0,[{"id":"demo","prompt":"Demo question","options":{"A":"Yes","B":"No"},"correct":["A"]}])
                 two=a.select(a.cookie(one),{"csrf":[one.csrf],"profile":["avenger-02"],"track":["ocp-java25"]})
                 self.assertIsNone(a.session(a.cookie(one)))
                 with self.assertRaises(KeyError):two.store.get(aid)
