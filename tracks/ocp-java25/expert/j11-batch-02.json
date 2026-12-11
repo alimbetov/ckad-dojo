@@ -1,0 +1,1272 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J11-036": {
+      "en": {
+        "theory": "Service binding separates API and implementation",
+        "rule": "Service binding separates API and implementation",
+        "reasoning": "app declares uses and provider declares provides. The launcher binds the available provider; n returns 7. B,C,E are true.",
+        "distractors": {
+          "A": "Implementation export is unnecessary",
+          "B": "Correct: declares uses",
+          "C": "Correct: declares provides",
+          "D": "Direct requires provider is unnecessary",
+          "E": "Correct: n returns 7"
+        },
+        "example": "```java\nmodule app {requires api; uses api.S;}\n```",
+        "transfer": {
+          "question": "Change Provider.n to return 11.",
+          "answer": "Output 11."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Service binding разделяет API и реализацию",
+        "rule": "Service binding разделяет API и реализацию",
+        "reasoning": "app объявляет uses, provider объявляет provides. Launcher связывает доступного провайдера, n возвращает 7. Верны B,C,E.",
+        "distractors": {
+          "A": "Экспорт реализации не нужен",
+          "B": "Верно: uses объявлен",
+          "C": "Верно: provides объявлен",
+          "D": "Прямой requires provider не нужен",
+          "E": "Верно: n возвращает 7"
+        },
+        "example": "```java\nmodule app {requires api; uses api.S;}\n```",
+        "transfer": {
+          "question": "Измените Provider.n: return 11.",
+          "answer": "Вывод 11."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-037": {
+      "en": {
+        "theory": "Named consumer must declare uses",
+        "rule": "Named consumer must declare uses",
+        "reasoning": "The call to ServiceLoader.load is legal Java source, but app lacks uses api.S. The caught ServiceConfigurationError prints E.",
+        "distractors": {
+          "A": "Correct: caught error",
+          "B": "The method call compiles",
+          "C": "No zero is printed",
+          "D": "Export is unrelated to uses"
+        },
+        "example": "```java\nmodule app {requires api; uses api.S;}\n```",
+        "transfer": {
+          "question": "Add uses api.S to app, keeping the main body unchanged.",
+          "answer": "No output: load succeeds and catch is skipped."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Именованный потребитель должен объявить uses",
+        "rule": "Именованный потребитель должен объявить uses",
+        "reasoning": "Вызов ServiceLoader.load компилируется, но app не объявляет uses api.S. Перехваченное ServiceConfigurationError печатает E.",
+        "distractors": {
+          "A": "Верно: ошибка перехвачена",
+          "B": "Вызов компилируется",
+          "C": "Ноль не печатается",
+          "D": "Экспорт не заменяет uses"
+        },
+        "example": "```java\nmodule app {requires api; uses api.S;}\n```",
+        "transfer": {
+          "question": "Добавьте uses api.S в app, не меняя main.",
+          "answer": "Вывода нет: load успешен, catch пропущен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-038": {
+      "en": {
+        "theory": "Implementing a service is not registering it",
+        "rule": "Implementing a service is not registering it",
+        "reasoning": "Provider implements S but the module has no provides directive. No provider is registered in the supplied environment, so findFirst is empty.",
+        "distractors": {
+          "A": "Both modules compile",
+          "B": "No registered implementation is found",
+          "C": "Export cannot substitute registration",
+          "D": "Correct: isEmpty returns true"
+        },
+        "example": "```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```",
+        "transfer": {
+          "question": "Add provides api.S with impl.Provider to provider.",
+          "answer": "Output false: a provider is discovered."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Реализация сервиса не равна регистрации",
+        "rule": "Реализация сервиса не равна регистрации",
+        "reasoning": "Provider реализует S, но в модуле нет provides. В заданном окружении провайдер не зарегистрирован, поэтому findFirst пуст.",
+        "distractors": {
+          "A": "Модули компилируются",
+          "B": "Зарегистрированная реализация не найдена",
+          "C": "Экспорт не заменяет регистрацию",
+          "D": "Верно: isEmpty возвращает true"
+        },
+        "example": "```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```",
+        "transfer": {
+          "question": "Добавьте provides api.S with impl.Provider в provider.",
+          "answer": "Вывод false: провайдер найден."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-039": {
+      "en": {
+        "theory": "Constructor-based providers need public no-arg construction",
+        "rule": "Constructor-based providers need public no-arg construction",
+        "reasoning": "The provides directive names an implementation without a provider factory. Its only constructor is private, so javac rejects the descriptor.",
+        "distractors": {
+          "A": "Loader cannot fix invalid source",
+          "B": "The failure occurs during compilation",
+          "C": "Correct: constructor contract violated",
+          "D": "Private constructor is insufficient"
+        },
+        "example": "```java\npublic Provider(){}\n```",
+        "transfer": {
+          "question": "Make Provider() public.",
+          "answer": "Compilation and launch succeed; output 7."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Провайдер через конструктор требует public no-arg",
+        "rule": "Провайдер через конструктор требует public no-arg",
+        "reasoning": "provides указывает реализацию без фабрики provider. Единственный конструктор private, поэтому javac отклоняет дескриптор.",
+        "distractors": {
+          "A": "Loader не исправляет исходник",
+          "B": "Ошибка при компиляции",
+          "C": "Верно: нарушен контракт конструктора",
+          "D": "private-конструктор недостаточен"
+        },
+        "example": "```java\npublic Provider(){}\n```",
+        "transfer": {
+          "question": "Сделайте Provider() публичным.",
+          "answer": "Компиляция и запуск успешны, вывод 7."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-040": {
+      "en": {
+        "theory": "Constructor provider must implement the service",
+        "rule": "Constructor provider must implement the service",
+        "reasoning": "Without a valid provider method, the provider class must be a subtype of S. Merely declaring a method with the same signature is insufficient.",
+        "distractors": {
+          "A": "javac checks provides",
+          "B": "Correct: not a service subtype",
+          "C": "Matching method alone does not establish subtype",
+          "D": "No automatic adaptation"
+        },
+        "example": "```java\npublic class Provider implements api.S {public int n(){return 7;}}\n```",
+        "transfer": {
+          "question": "Add implements api.S to Provider.",
+          "answer": "Output 7."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Провайдер через конструктор должен реализовать сервис",
+        "rule": "Провайдер через конструктор должен реализовать сервис",
+        "reasoning": "Без допустимого метода provider класс должен быть подтипом S. Совпадающей сигнатуры метода недостаточно.",
+        "distractors": {
+          "A": "javac проверяет provides",
+          "B": "Верно: класс не подтип сервиса",
+          "C": "Совпадение метода не создаёт подтип",
+          "D": "Автоматической адаптации нет"
+        },
+        "example": "```java\npublic class Provider implements api.S {public int n(){return 7;}}\n```",
+        "transfer": {
+          "question": "Добавьте implements api.S к Provider.",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-041": {
+      "en": {
+        "theory": "Explicit modules support provider factories",
+        "rule": "Explicit modules support provider factories",
+        "reasoning": "The public static no-arg provider method returns api.S. ServiceLoader uses it rather than the private constructor, yielding a lambda whose n returns 8.",
+        "distractors": {
+          "A": "Correct: factory returns a service",
+          "B": "Valid factory satisfies descriptor",
+          "C": "Lambda returns 8",
+          "D": "Implementation export not required"
+        },
+        "example": "```java\npublic static api.S provider(){return ()->13;}\n```",
+        "transfer": {
+          "question": "Change the lambda body from 8 to 13.",
+          "answer": "Output 13."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Явные модули поддерживают фабрики provider",
+        "rule": "Явные модули поддерживают фабрики provider",
+        "reasoning": "Публичный static-метод provider без аргументов возвращает api.S. ServiceLoader вызывает его вместо private-конструктора, n лямбды возвращает 8.",
+        "distractors": {
+          "A": "Верно: фабрика возвращает сервис",
+          "B": "Допустимая фабрика удовлетворяет дескриптору",
+          "C": "Лямбда возвращает 8",
+          "D": "Экспорт реализации не нужен"
+        },
+        "example": "```java\npublic static api.S provider(){return ()->13;}\n```",
+        "transfer": {
+          "question": "Замените тело лямбды 8 на 13.",
+          "answer": "Вывод 13."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-042": {
+      "en": {
+        "theory": "Factory result type must be assignable to service",
+        "rule": "Factory result type must be assignable to service",
+        "reasoning": "A provider method returning String does not satisfy the service contract. javac rejects it. B and D are true.",
+        "distractors": {
+          "A": "No automatic conversion",
+          "B": "Correct: assignable return type required",
+          "C": "The invalid method is rejected",
+          "D": "Correct: compile failure",
+          "E": "Unrelated result is forbidden"
+        },
+        "example": "```java\npublic static api.S provider(){return ()->9;}\n```",
+        "transfer": {
+          "question": "Replace the method with public static api.S provider(){return ()->9;}",
+          "answer": "Output 9."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Тип результата фабрики должен быть совместим с сервисом",
+        "rule": "Тип результата фабрики должен быть совместим с сервисом",
+        "reasoning": "Метод provider с результатом String нарушает контракт сервиса. javac отклоняет его. Верны B и D.",
+        "distractors": {
+          "A": "Автоконвертации нет",
+          "B": "Верно: требуется совместимый тип",
+          "C": "Недопустимый метод отклоняется",
+          "D": "Верно: ошибка компиляции",
+          "E": "Несвязанный тип запрещён"
+        },
+        "example": "```java\npublic static api.S provider(){return ()->9;}\n```",
+        "transfer": {
+          "question": "Замените метод на public static api.S provider(){return ()->9;}",
+          "answer": "Вывод 9."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-043": {
+      "en": {
+        "theory": "A provides directive can register several implementations",
+        "rule": "A provides directive can register several implementations",
+        "reasoning": "Provider and Other are both registered and satisfy the constructor contract. The stream counts two provider descriptors without needing a particular discovery order.",
+        "distractors": {
+          "A": "Two registrations exist",
+          "B": "Implementation package need not be exported",
+          "C": "Correct: count is 2",
+          "D": "Other has an implicit public no-arg constructor"
+        },
+        "example": "```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```",
+        "transfer": {
+          "question": "Remove impl.Other from the provides list.",
+          "answer": "Output 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Provides может регистрировать несколько реализаций",
+        "rule": "Provides может регистрировать несколько реализаций",
+        "reasoning": "Provider и Other зарегистрированы и удовлетворяют контракту конструктора. Stream считает два дескриптора провайдеров независимо от порядка поиска.",
+        "distractors": {
+          "A": "Есть две регистрации",
+          "B": "Экспорт реализации не нужен",
+          "C": "Верно: count равен 2",
+          "D": "Other имеет неявный public no-arg конструктор"
+        },
+        "example": "```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```",
+        "transfer": {
+          "question": "Удалите impl.Other из списка provides.",
+          "answer": "Вывод 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-044": {
+      "en": {
+        "theory": "Provider.type describes the provider type",
+        "rule": "Provider.type describes the provider type",
+        "reasoning": "This constructor-based provider is impl.Provider. The stream element is a ServiceLoader.Provider descriptor, and type returns its class without requiring ordinary source access to it.",
+        "distractors": {
+          "A": "No implementation export needed",
+          "B": "Correct: Provider",
+          "C": "The code uses public ServiceLoader APIs",
+          "D": "S is the interface, not this provider type"
+        },
+        "example": "```java\nServiceLoader.load(S.class).stream().findFirst().orElseThrow().type().getName()\n```",
+        "transfer": {
+          "question": "Replace type().getSimpleName() with type().getName().",
+          "answer": "Output impl.Provider."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Provider.type описывает тип провайдера",
+        "rule": "Provider.type описывает тип провайдера",
+        "reasoning": "Провайдер через конструктор — impl.Provider. Элемент stream — дескриптор ServiceLoader.Provider, type возвращает класс без обычного доступа к типу в исходнике.",
+        "distractors": {
+          "A": "Экспорт реализации не нужен",
+          "B": "Верно: Provider",
+          "C": "Код использует публичный API ServiceLoader",
+          "D": "S — интерфейс, не тип данного провайдера"
+        },
+        "example": "```java\nServiceLoader.load(S.class).stream().findFirst().orElseThrow().type().getName()\n```",
+        "transfer": {
+          "question": "Замените type().getSimpleName() на type().getName().",
+          "answer": "Вывод impl.Provider."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-045": {
+      "en": {
+        "theory": "A loader caches instantiated providers",
+        "rule": "A loader caches instantiated providers",
+        "reasoning": "Repeated findFirst on the same loader uses its cached first provider. Both references identify the same instance in the shown fixture.",
+        "distractors": {
+          "A": "Correct: cached instance",
+          "B": "The API is valid",
+          "C": "No reload or second loader occurs",
+          "D": "Provider export unnecessary"
+        },
+        "example": "```java\nServiceLoader.load(S.class).findFirst().orElseThrow()\n```",
+        "transfer": {
+          "question": "Compare results from two independently created ServiceLoader.load(S.class) instances instead.",
+          "answer": "False for this constructor-based provider: each loader constructs its own instance."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Loader кэширует созданные экземпляры",
+        "rule": "Loader кэширует созданные экземпляры",
+        "reasoning": "Повторный findFirst у того же loader использует кэш первого провайдера. В данном примере обе ссылки указывают на один объект.",
+        "distractors": {
+          "A": "Верно: экземпляр кэширован",
+          "B": "API допустим",
+          "C": "Нет reload или второго loader",
+          "D": "Экспорт провайдера не нужен"
+        },
+        "example": "```java\nServiceLoader.load(S.class).findFirst().orElseThrow()\n```",
+        "transfer": {
+          "question": "Сравните результаты двух независимо созданных ServiceLoader.load(S.class).",
+          "answer": "False для данного провайдера: каждый loader создаёт свой объект."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-046": {
+      "en": {
+        "theory": "Reload clears provider caches",
+        "rule": "Reload clears provider caches",
+        "reasoning": "reload clears the loader cache. The next findFirst constructs a fresh instance of the shown constructor-based provider, so identity comparison is false.",
+        "distractors": {
+          "A": "reload is a valid API",
+          "B": "Old cached instance is no longer reused",
+          "C": "Export is irrelevant",
+          "D": "Correct: distinct instances"
+        },
+        "example": "```java\nl.reload();\n```",
+        "transfer": {
+          "question": "Remove l.reload().",
+          "answer": "Output true: the cached provider is reused."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Reload очищает кэши провайдеров",
+        "rule": "Reload очищает кэши провайдеров",
+        "reasoning": "reload очищает кэш loader. Следующий findFirst создаёт новый экземпляр данного провайдера через конструктор, сравнение ссылок false.",
+        "distractors": {
+          "A": "reload допустимый API",
+          "B": "Старый экземпляр не переиспользуется",
+          "C": "Экспорт не связан с кэшем",
+          "D": "Верно: разные экземпляры"
+        },
+        "example": "```java\nl.reload();\n```",
+        "transfer": {
+          "question": "Удалите l.reload().",
+          "answer": "Вывод true: кэшированный провайдер переиспользуется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-047": {
+      "en": {
+        "theory": "The service consumer needs the SPI, not implementation types",
+        "rule": "The service consumer needs the SPI, not implementation types",
+        "reasoning": "app reads spi and declares uses. The available provider module registers P, and service binding makes the implementation discoverable; name returns P.",
+        "distractors": {
+          "A": "Correct: P",
+          "B": "The SPI is accessible",
+          "C": "uses and provides are valid",
+          "D": "A provider is present"
+        },
+        "example": "```java\npublic String name(){return \"Q\";}\n```",
+        "transfer": {
+          "question": "Change P.name() to return Q.",
+          "answer": "Output Q."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Потребителю нужен SPI, а не типы реализации",
+        "rule": "Потребителю нужен SPI, а не типы реализации",
+        "reasoning": "app читает spi и объявляет uses. Доступный provider регистрирует P, service binding делает реализацию обнаружимой, name возвращает P.",
+        "distractors": {
+          "A": "Верно: P",
+          "B": "SPI доступен",
+          "C": "uses и provides допустимы",
+          "D": "Провайдер присутствует"
+        },
+        "example": "```java\npublic String name(){return \"Q\";}\n```",
+        "transfer": {
+          "question": "Измените P.name(): return \"Q\".",
+          "answer": "Вывод Q."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-048": {
+      "en": {
+        "theory": "Resolving a provider cannot replace uses",
+        "rule": "Resolving a provider cannot replace uses",
+        "reasoning": "The command explicitly resolves provider, but app has no uses s.S. ServiceLoader.load throws the caught error before a provider lookup result.",
+        "distractors": {
+          "A": "The catch prints X",
+          "B": "Correct: missing uses",
+          "C": "The source compiles",
+          "D": "The supplied module graph resolves"
+        },
+        "example": "```java\nmodule app {requires spi; uses s.S;}\n```",
+        "transfer": {
+          "question": "Add uses s.S to app.",
+          "answer": "No output: load succeeds and catch is skipped."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Разрешение провайдера не заменяет uses",
+        "rule": "Разрешение провайдера не заменяет uses",
+        "reasoning": "Команда явно разрешает provider, но app не объявляет uses s.S. ServiceLoader.load выбрасывает перехваченную ошибку до результата поиска.",
+        "distractors": {
+          "A": "catch печатает X",
+          "B": "Верно: отсутствует uses",
+          "C": "Исходник компилируется",
+          "D": "Граф модулей разрешается"
+        },
+        "example": "```java\nmodule app {requires spi; uses s.S;}\n```",
+        "transfer": {
+          "question": "Добавьте uses s.S в app.",
+          "answer": "Вывода нет: load успешен, catch пропущен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-049": {
+      "en": {
+        "theory": "A provider factory can return a lambda",
+        "rule": "A provider factory can return a lambda",
+        "reasoning": "P is not a subtype of S but has a valid public static provider factory returning s.S. The private constructor does not prevent factory use.",
+        "distractors": {
+          "A": "Factory satisfies the descriptor",
+          "B": "Factory result is valid",
+          "C": "Correct: F",
+          "D": "A service is found"
+        },
+        "example": "```java\npublic static s.S provider(){return ()->\"G\";}\n```",
+        "transfer": {
+          "question": "Change the returned lambda to ()->\"G\".",
+          "answer": "Output G."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Фабрика provider может вернуть лямбду",
+        "rule": "Фабрика provider может вернуть лямбду",
+        "reasoning": "P не подтип S, но имеет допустимую публичную static-фабрику provider с результатом s.S. Private-конструктор не мешает вызову фабрики.",
+        "distractors": {
+          "A": "Фабрика удовлетворяет дескриптору",
+          "B": "Результат фабрики допустим",
+          "C": "Верно: F",
+          "D": "Сервис найден"
+        },
+        "example": "```java\npublic static s.S provider(){return ()->\"G\";}\n```",
+        "transfer": {
+          "question": "Замените возвращаемую лямбду на ()->\"G\".",
+          "answer": "Вывод G."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-050": {
+      "en": {
+        "theory": "Implementation module differs from service API module",
+        "rule": "Implementation module differs from service API module",
+        "reasoning": "The actual object is impl.Provider, defined in provider. Its getClass().getModule() is not the module defining interface S.",
+        "distractors": {
+          "A": "All required source types are accessible",
+          "B": "api defines S, not Provider",
+          "C": "Implementation export not required",
+          "D": "Correct: provider"
+        },
+        "example": "```java\nSystem.out.print(S.class.getModule().getName());\n```",
+        "transfer": {
+          "question": "Replace the print expression with S.class.getModule().getName().",
+          "answer": "Output api."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      },
+      "ru": {
+        "theory": "Модуль реализации отличается от модуля API",
+        "rule": "Модуль реализации отличается от модуля API",
+        "reasoning": "Фактический объект — impl.Provider из provider. getClass().getModule() не возвращает модуль интерфейса S.",
+        "distractors": {
+          "A": "Нужные исходные типы доступны",
+          "B": "api определяет S, не Provider",
+          "C": "Экспорт реализации не требуется",
+          "D": "Верно: provider"
+        },
+        "example": "```java\nSystem.out.print(S.class.getModule().getName());\n```",
+        "transfer": {
+          "question": "Замените выражение печати на S.class.getModule().getName().",
+          "answer": "Вывод api."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ServiceLoader.html"
+      }
+    },
+    "OCP25-J11-051": {
+      "en": {
+        "theory": "Executable JAR uses Main-Class",
+        "rule": "Executable JAR uses Main-Class",
+        "reasoning": "javac produces Test.class, jar packages it and writes Main-Class: Test. java -jar selects the declared entry point and prints OK.",
+        "distractors": {
+          "A": "No separate classpath argument is required",
+          "B": "JAR can contain class files",
+          "C": "Correct: main runs",
+          "D": "Named module descriptor is not mandatory"
+        },
+        "example": "```sh\njar --create --file app.jar --main-class Test -C out .\n```",
+        "transfer": {
+          "question": "Remove --main-class Test from the jar command.",
+          "answer": "Archive creation succeeds, but java -jar fails for a missing main manifest attribute."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      },
+      "ru": {
+        "theory": "Исполняемый JAR использует Main-Class",
+        "rule": "Исполняемый JAR использует Main-Class",
+        "reasoning": "javac создаёт Test.class, jar упаковывает его и пишет Main-Class: Test. java -jar выбирает точку входа, вывод OK.",
+        "distractors": {
+          "A": "Отдельный classpath не нужен",
+          "B": "JAR может содержать class-файлы",
+          "C": "Верно: main запускается",
+          "D": "Дескриптор named module необязателен"
+        },
+        "example": "```sh\njar --create --file app.jar --main-class Test -C out .\n```",
+        "transfer": {
+          "question": "Удалите --main-class Test из команды jar.",
+          "answer": "Архив создаётся, но java -jar завершается ошибкой из-за отсутствия Main-Class."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      }
+    },
+    "OCP25-J11-052": {
+      "en": {
+        "theory": "A JAR is not automatically executable",
+        "rule": "A JAR is not automatically executable",
+        "reasoning": "The archive contains compiled Test but no Main-Class manifest entry. java -jar does not search for a suitable main class automatically.",
+        "distractors": {
+          "A": "Ordinary classes compile without module-info",
+          "B": "Correct: launch lacks Main-Class",
+          "C": "The launcher does not infer Test",
+          "D": "javac does not create the JAR manifest"
+        },
+        "example": "```sh\njava -cp app.jar Test\n```",
+        "transfer": {
+          "question": "Launch with java -cp app.jar Test instead.",
+          "answer": "Output OK; explicit class selection bypasses Main-Class."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      },
+      "ru": {
+        "theory": "JAR не автоматически исполняемый",
+        "rule": "JAR не автоматически исполняемый",
+        "reasoning": "Архив содержит скомпилированный Test, но нет Main-Class в манифесте. java -jar не ищет подходящий main автоматически.",
+        "distractors": {
+          "A": "Обычные классы компилируются без module-info",
+          "B": "Верно: запуску не хватает Main-Class",
+          "C": "Launcher не выводит Test автоматически",
+          "D": "javac не создаёт манифест JAR"
+        },
+        "example": "```sh\njava -cp app.jar Test\n```",
+        "transfer": {
+          "question": "Запустите java -cp app.jar Test вместо java -jar.",
+          "answer": "Вывод OK: класс указан явно, Main-Class не нужен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      }
+    },
+    "OCP25-J11-053": {
+      "en": {
+        "theory": "Classpath launch explicitly names the main class",
+        "rule": "Classpath launch explicitly names the main class",
+        "reasoning": "The classpath includes app.jar and Test is explicitly selected. Main-Class is not needed for this launch mode and does not prevent it.",
+        "distractors": {
+          "A": "Correct: prints OK",
+          "B": "No module descriptor needed",
+          "C": "Manifest does not block classpath launch",
+          "D": "java launches Test"
+        },
+        "example": "```sh\njava -cp app.jar Test\n```",
+        "transfer": {
+          "question": "Remove --main-class Test from the archive creation command, keeping java -cp app.jar Test.",
+          "answer": "Still prints OK."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      },
+      "ru": {
+        "theory": "Classpath-запуск явно указывает главный класс",
+        "rule": "Classpath-запуск явно указывает главный класс",
+        "reasoning": "Classpath включает app.jar, Test указан явно. Main-Class в этом режиме не нужен и не препятствует запуску.",
+        "distractors": {
+          "A": "Верно: вывод OK",
+          "B": "Дескриптор модуля не нужен",
+          "C": "Манифест не блокирует classpath",
+          "D": "java запускает Test"
+        },
+        "example": "```sh\njava -cp app.jar Test\n```",
+        "transfer": {
+          "question": "Удалите --main-class Test из создания архива, сохранив java -cp app.jar Test.",
+          "answer": "Вывод остаётся OK."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      }
+    },
+    "OCP25-J11-054": {
+      "en": {
+        "theory": "Source launch can compile dependent source files",
+        "rule": "Source launch can compile dependent source files",
+        "reasoning": "JDK25 source-file mode resolves Helper.java in the same source tree and compiles necessary source in memory. Main prints 8 without prior javac.",
+        "distractors": {
+          "A": "Correct: dependent source is found",
+          "B": "Helper.class is not required",
+          "C": "Helper.java can be resolved",
+          "D": "No runnable JAR is created"
+        },
+        "example": "```sh\njava Main.java\n```",
+        "transfer": {
+          "question": "Change Helper.value() to return 12.",
+          "answer": "Output 12."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"
+      },
+      "ru": {
+        "theory": "Source launch компилирует зависимые исходники",
+        "rule": "Source launch компилирует зависимые исходники",
+        "reasoning": "Source-file mode JDK25 разрешает Helper.java в том же дереве и компилирует нужные исходники в памяти. Main печатает 8 без предварительного javac.",
+        "distractors": {
+          "A": "Верно: зависимый исходник найден",
+          "B": "Helper.class не требуется",
+          "C": "Helper.java разрешается",
+          "D": "Исполняемый JAR не создаётся"
+        },
+        "example": "```sh\njava Main.java\n```",
+        "transfer": {
+          "question": "Измените Helper.value(): return 12.",
+          "answer": "Вывод 12."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"
+      }
+    },
+    "OCP25-J11-055": {
+      "en": {
+        "theory": "Jar describe-module reports module metadata",
+        "rule": "Jar describe-module reports module metadata",
+        "reasoning": "The archive contains lib's compiled module-info.class. jar --describe-module reads the explicit descriptor and reports exports p.",
+        "distractors": {
+          "A": "Exports are valid directives",
+          "B": "The command describes module metadata",
+          "C": "Correct: exports p",
+          "D": "The archive is an explicit module"
+        },
+        "example": "```sh\njar --describe-module --file lib.jar\n```",
+        "transfer": {
+          "question": "Create app.jar from out/app instead and describe it.",
+          "answer": "The explicit app descriptor reports requires lib rather than lib's exports p."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      },
+      "ru": {
+        "theory": "Jar describe-module показывает метаданные модуля",
+        "rule": "Jar describe-module показывает метаданные модуля",
+        "reasoning": "Архив содержит скомпилированный module-info.class модуля lib. jar --describe-module читает явный дескриптор и показывает exports p.",
+        "distractors": {
+          "A": "exports допустимая директива",
+          "B": "Команда описывает модуль",
+          "C": "Верно: exports p",
+          "D": "Архив является явным модулем"
+        },
+        "example": "```sh\njar --describe-module --file lib.jar\n```",
+        "transfer": {
+          "question": "Создайте app.jar из out/app и опишите его.",
+          "answer": "Явный дескриптор app сообщает requires lib вместо exports p модуля lib."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      }
+    },
+    "OCP25-J11-056": {
+      "en": {
+        "theory": "Automatic and unnamed modules depend on placement",
+        "rule": "Automatic and unnamed modules depend on placement",
+        "reasoning": "A non-modular JAR on the classpath belongs to the loading class loader's unnamed module. On the module path it can become an automatic named module. B,E are correct.",
+        "distractors": {
+          "A": "No explicit descriptor is generated",
+          "B": "Correct: classpath uses unnamed module",
+          "C": "Main-Class unrelated to automatic naming",
+          "D": "Description does not execute classes",
+          "E": "Correct: automatic module on module path"
+        },
+        "example": "```sh\njar --describe-module --file sample-lib-1.0.jar\n```",
+        "transfer": {
+          "question": "What automatic module name is derived from sample-lib-1.0.jar without Automatic-Module-Name?",
+          "answer": "sample.lib; the version suffix is separated and hyphens become dots."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      },
+      "ru": {
+        "theory": "Automatic и unnamed modules зависят от размещения",
+        "rule": "Automatic и unnamed modules зависят от размещения",
+        "reasoning": "Немодульный JAR на classpath относится к unnamed module загрузчика. На module path он может стать автоматическим именованным модулем. Верны B,E.",
+        "distractors": {
+          "A": "Явный дескриптор не создаётся",
+          "B": "Верно: classpath использует unnamed module",
+          "C": "Main-Class не связан с именованием",
+          "D": "Описание не запускает классы",
+          "E": "Верно: automatic module на module path"
+        },
+        "example": "```sh\njar --describe-module --file sample-lib-1.0.jar\n```",
+        "transfer": {
+          "question": "Какое имя automatic module выводится из sample-lib-1.0.jar без Automatic-Module-Name?",
+          "answer": "sample.lib: суффикс версии отделяется, дефисы заменяются точками."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html"
+      }
+    },
+    "OCP25-J11-057": {
+      "en": {
+        "theory": "Jdeps analyzes dependencies",
+        "rule": "Jdeps analyzes dependencies",
+        "reasoning": "jdeps examines compiled classes and module dependencies for app on the supplied module path. It does not run the application or build an image.",
+        "distractors": {
+          "A": "Correct: dependency analysis",
+          "B": "jlink builds runtime images",
+          "C": "java launches main",
+          "D": "javac compiles sources"
+        },
+        "example": "```sh\njdeps --module-path out --module app\n```",
+        "transfer": {
+          "question": "Use jdeps --module-path out --print-module-deps --module app instead.",
+          "answer": "Reports a comma-separated dependency list suitable for --add-modules, rather than launching Main."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jdeps.html"
+      },
+      "ru": {
+        "theory": "Jdeps анализирует зависимости",
+        "rule": "Jdeps анализирует зависимости",
+        "reasoning": "jdeps анализирует скомпилированные классы и модульные зависимости app на данном module path. Он не запускает приложение и не строит image.",
+        "distractors": {
+          "A": "Верно: анализ зависимостей",
+          "B": "jlink строит runtime images",
+          "C": "java запускает main",
+          "D": "javac компилирует исходники"
+        },
+        "example": "```sh\njdeps --module-path out --module app\n```",
+        "transfer": {
+          "question": "Используйте jdeps --module-path out --print-module-deps --module app.",
+          "answer": "Показывает разделённый запятыми список зависимостей для --add-modules, не запускает Main."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jdeps.html"
+      }
+    },
+    "OCP25-J11-058": {
+      "en": {
+        "theory": "Source launcher resolves package-relative sources and arguments",
+        "rule": "Source launcher resolves package-relative sources and arguments",
+        "reasoning": "The source root inferred from app/Main.java allows discovery of util/Helper.java. X follows the source filename and becomes args[0].",
+        "distractors": {
+          "A": "Other packages can be resolved",
+          "B": "Correct: 9:X",
+          "C": "X is an application argument",
+          "D": "No named module is required"
+        },
+        "example": "```sh\njava app/Main.java Y\n```",
+        "transfer": {
+          "question": "Run java app/Main.java Y.",
+          "answer": "Output 9:Y."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"
+      },
+      "ru": {
+        "theory": "Source launcher разрешает исходники пакетов и аргументы",
+        "rule": "Source launcher разрешает исходники пакетов и аргументы",
+        "reasoning": "Корень исходников, определённый по app/Main.java, позволяет найти util/Helper.java. X после имени исходника становится args[0].",
+        "distractors": {
+          "A": "Другие пакеты разрешаются",
+          "B": "Верно: 9:X",
+          "C": "X — аргумент программы",
+          "D": "Named module не требуется"
+        },
+        "example": "```sh\njava app/Main.java Y\n```",
+        "transfer": {
+          "question": "Выполните java app/Main.java Y.",
+          "answer": "Вывод 9:Y."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"
+      }
+    },
+    "OCP25-J11-059": {
+      "en": {
+        "theory": "Jlink constructs a linked runtime image",
+        "rule": "Jlink constructs a linked runtime image",
+        "reasoning": "jlink resolves app, lib and required JDK modules including java.base, then writes a runtime image with its own launcher. The shown launch prints 7.",
+        "distractors": {
+          "A": "java.base is required",
+          "B": "The image includes its own runtime",
+          "C": "Correct: resolved dependencies included",
+          "D": "It is not a source archive"
+        },
+        "example": "```sh\njlink --module-path out --add-modules app --output image\n```",
+        "transfer": {
+          "question": "Replace the final command with image/bin/java --list-modules.",
+          "answer": "Lists the linked modules including app, lib and java.base; does not execute Main."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jlink.html"
+      },
+      "ru": {
+        "theory": "Jlink создаёт связанный runtime image",
+        "rule": "Jlink создаёт связанный runtime image",
+        "reasoning": "jlink разрешает app, lib и необходимые JDK-модули, включая java.base, затем создаёт runtime image со своим launcher. Показанный запуск печатает 7.",
+        "distractors": {
+          "A": "java.base необходим",
+          "B": "Image содержит собственный runtime",
+          "C": "Верно: зависимости включены",
+          "D": "Это не архив исходников"
+        },
+        "example": "```sh\njlink --module-path out --add-modules app --output image\n```",
+        "transfer": {
+          "question": "Замените последнюю команду на image/bin/java --list-modules.",
+          "answer": "Перечисляет связанные модули, включая app, lib и java.base, не запускает Main."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/jlink.html"
+      }
+    },
+    "OCP25-J11-060": {
+      "en": {
+        "theory": "Source level applies to dependent sources",
+        "rule": "Source level applies to dependent sources",
+        "reasoning": "The runtime is JDK25 but --source 21 selects Java21 language rules for source compilation. Unnamed local variables are not standard at that level without preview.",
+        "distractors": {
+          "A": "Runtime version does not override source level",
+          "B": "Dependent sources follow the specified level",
+          "C": "Correct: compilation fails",
+          "D": "No numeric output occurs"
+        },
+        "example": "```sh\njava --source 25 Main.java\n```",
+        "transfer": {
+          "question": "Use java --source 25 Main.java instead.",
+          "answer": "Output 8: unnamed local variables are standard by Java25."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"
+      },
+      "ru": {
+        "theory": "Source level применяется к зависимым исходникам",
+        "rule": "Source level применяется к зависимым исходникам",
+        "reasoning": "Runtime — JDK25, но --source 21 выбирает правила языка Java21 для компиляции исходников. Unnamed local variables не стандартны на этом уровне без preview.",
+        "distractors": {
+          "A": "Версия runtime не отменяет source level",
+          "B": "Зависимые исходники используют заданный уровень",
+          "C": "Верно: ошибка компиляции",
+          "D": "Числового вывода нет"
+        },
+        "example": "```sh\njava --source 25 Main.java\n```",
+        "transfer": {
+          "question": "Используйте java --source 25 Main.java.",
+          "answer": "Вывод 8: unnamed local variables стандартны в Java25."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"
+      }
+    },
+    "OCP25-J11-061": {
+      "en": {
+        "theory": "SQLException stores SQL state and vendor code",
+        "rule": "SQLException stores SQL state and vendor code",
+        "reasoning": "The three-argument constructor stores reason bad, SQLState 23000 and vendor code 42. Constructing an exception does not throw it.",
+        "distractors": {
+          "A": "Correct: supplied state and code",
+          "B": "Constructor and getters compile",
+          "C": "No throw statement",
+          "D": "Default values are not used"
+        },
+        "example": "```java\nnew SQLException(\"bad\",\"23000\",42)\n```",
+        "transfer": {
+          "question": "Use new SQLException(\"bad\") instead.",
+          "answer": "Output null:0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLException.html"
+      },
+      "ru": {
+        "theory": "SQLException хранит SQLState и код поставщика",
+        "rule": "SQLException хранит SQLState и код поставщика",
+        "reasoning": "Конструктор из трёх аргументов сохраняет reason bad, SQLState 23000 и код 42. Создание исключения не выбрасывает его.",
+        "distractors": {
+          "A": "Верно: переданные state и code",
+          "B": "Конструктор и getters компилируются",
+          "C": "Нет throw",
+          "D": "Значения по умолчанию не используются"
+        },
+        "example": "```java\nnew SQLException(\"bad\",\"23000\",42)\n```",
+        "transfer": {
+          "question": "Используйте new SQLException(\"bad\") вместо исходного конструктора.",
+          "answer": "Вывод null:0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLException.html"
+      }
+    },
+    "OCP25-J11-062": {
+      "en": {
+        "theory": "SQLException next exception is a separate chain",
+        "rule": "SQLException next exception is a separate chain",
+        "reasoning": "setNextException appends the exception with message B to the SQL exception chain. getNextException returns that exception, not the original reason A.",
+        "distractors": {
+          "A": "Methods are valid",
+          "B": "No exception is thrown",
+          "C": "A belongs to the original exception",
+          "D": "Correct: next message B"
+        },
+        "example": "```java\ne.setNextException(new SQLException(\"B\"));\n```",
+        "transfer": {
+          "question": "Replace getNextException().getMessage() with getMessage().",
+          "answer": "Output A."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLException.html"
+      },
+      "ru": {
+        "theory": "Next exception SQLException — отдельная цепочка",
+        "rule": "Next exception SQLException — отдельная цепочка",
+        "reasoning": "setNextException добавляет исключение с сообщением B в SQL-цепочку. getNextException возвращает его, а не исходное сообщение A.",
+        "distractors": {
+          "A": "Методы допустимы",
+          "B": "Исключение не выбрасывается",
+          "C": "A — исходное сообщение",
+          "D": "Верно: следующее сообщение B"
+        },
+        "example": "```java\ne.setNextException(new SQLException(\"B\"));\n```",
+        "transfer": {
+          "question": "Замените getNextException().getMessage() на getMessage().",
+          "answer": "Вывод A."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLException.html"
+      }
+    },
+    "OCP25-J11-063": {
+      "en": {
+        "theory": "SQLTimeoutException is transient",
+        "rule": "SQLTimeoutException is transient",
+        "reasoning": "SQLTimeoutException extends SQLTransientException. The instanceof check is true without connecting to a database.",
+        "distractors": {
+          "A": "Creation is not throwing",
+          "B": "The subtype relationship holds",
+          "C": "Correct: true",
+          "D": "The expression is legal"
+        },
+        "example": "```java\nnew SQLTimeoutException() instanceof SQLTransientException\n```",
+        "transfer": {
+          "question": "Test new SQLTimeoutException() instanceof SQLException instead.",
+          "answer": "True: the superclass chain includes SQLException."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLTimeoutException.html"
+      },
+      "ru": {
+        "theory": "SQLTimeoutException относится к transient",
+        "rule": "SQLTimeoutException относится к transient",
+        "reasoning": "SQLTimeoutException наследует SQLTransientException. Проверка instanceof даёт true без подключения к БД.",
+        "distractors": {
+          "A": "Создание не равно выбрасыванию",
+          "B": "Отношение подтипа выполняется",
+          "C": "Верно: true",
+          "D": "Выражение допустимо"
+        },
+        "example": "```java\nnew SQLTimeoutException() instanceof SQLTransientException\n```",
+        "transfer": {
+          "question": "Проверьте new SQLTimeoutException() instanceof SQLException.",
+          "answer": "True: цепочка наследования включает SQLException."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLTimeoutException.html"
+      }
+    },
+    "OCP25-J11-064": {
+      "en": {
+        "theory": "Integrity constraint violations are non-transient",
+        "rule": "Integrity constraint violations are non-transient",
+        "reasoning": "SQLIntegrityConstraintViolationException extends SQLNonTransientException. The expression checks Java type hierarchy, not a database retry policy.",
+        "distractors": {
+          "A": "The hierarchy matches",
+          "B": "Correct: true",
+          "C": "The check compiles",
+          "D": "No exception is thrown"
+        },
+        "example": "```java\nnew SQLIntegrityConstraintViolationException() instanceof SQLNonTransientException\n```",
+        "transfer": {
+          "question": "Replace SQLNonTransientException with SQLException in the instanceof expression.",
+          "answer": "True: SQLException is an ancestor."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLIntegrityConstraintViolationException.html"
+      },
+      "ru": {
+        "theory": "Нарушение integrity constraint относится к non-transient",
+        "rule": "Нарушение integrity constraint относится к non-transient",
+        "reasoning": "SQLIntegrityConstraintViolationException наследует SQLNonTransientException. Выражение проверяет иерархию Java, а не политику повторов БД.",
+        "distractors": {
+          "A": "Иерархия совпадает",
+          "B": "Верно: true",
+          "C": "Проверка компилируется",
+          "D": "Исключение не выбрасывается"
+        },
+        "example": "```java\nnew SQLIntegrityConstraintViolationException() instanceof SQLNonTransientException\n```",
+        "transfer": {
+          "question": "Замените SQLNonTransientException на SQLException в instanceof.",
+          "answer": "True: SQLException — предок."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/SQLIntegrityConstraintViolationException.html"
+      }
+    },
+    "OCP25-J11-065": {
+      "en": {
+        "theory": "JDBC resources implement AutoCloseable",
+        "rule": "JDBC resources implement AutoCloseable",
+        "reasoning": "Connection and ResultSet both extend AutoCloseable. isAssignableFrom tests whether instances of each interface can be assigned to AutoCloseable.",
+        "distractors": {
+          "A": "Correct: true:true",
+          "B": "Class literals and reflection checks compile",
+          "C": "No database access",
+          "D": "ResultSet is also AutoCloseable"
+        },
+        "example": "```java\nAutoCloseable.class.isAssignableFrom(Connection.class)\n```",
+        "transfer": {
+          "question": "Reverse the first check to Connection.class.isAssignableFrom(AutoCloseable.class).",
+          "answer": "Output false:true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/ResultSet.html"
+      },
+      "ru": {
+        "theory": "Ресурсы JDBC реализуют AutoCloseable",
+        "rule": "Ресурсы JDBC реализуют AutoCloseable",
+        "reasoning": "Connection и ResultSet наследуют AutoCloseable. isAssignableFrom проверяет возможность присвоения экземпляров каждого интерфейса типу AutoCloseable.",
+        "distractors": {
+          "A": "Верно: true:true",
+          "B": "Class literals и проверки компилируются",
+          "C": "Нет доступа к БД",
+          "D": "ResultSet тоже AutoCloseable"
+        },
+        "example": "```java\nAutoCloseable.class.isAssignableFrom(Connection.class)\n```",
+        "transfer": {
+          "question": "Разверните первую проверку: Connection.class.isAssignableFrom(AutoCloseable.class).",
+          "answer": "Вывод false:true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/ResultSet.html"
+      }
+    },
+    "OCP25-J11-066": {
+      "en": {
+        "theory": "JDBC statement interfaces form an inheritance chain",
+        "rule": "JDBC statement interfaces form an inheritance chain",
+        "reasoning": "PreparedStatement extends Statement and CallableStatement extends PreparedStatement. Both assignability checks test the correct direction.",
+        "distractors": {
+          "A": "Class literal checks compile",
+          "B": "No database operation occurs",
+          "C": "Both relationships are valid",
+          "D": "Correct: true:true"
+        },
+        "example": "```java\nStatement.class.isAssignableFrom(PreparedStatement.class)\n```",
+        "transfer": {
+          "question": "Reverse the second check to CallableStatement.class.isAssignableFrom(PreparedStatement.class).",
+          "answer": "Output true:false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/CallableStatement.html"
+      },
+      "ru": {
+        "theory": "Интерфейсы JDBC Statement образуют цепочку наследования",
+        "rule": "Интерфейсы JDBC Statement образуют цепочку наследования",
+        "reasoning": "PreparedStatement наследует Statement, CallableStatement наследует PreparedStatement. Обе проверки направлены правильно.",
+        "distractors": {
+          "A": "Проверки class literal компилируются",
+          "B": "Нет операции с БД",
+          "C": "Оба отношения верны",
+          "D": "Верно: true:true"
+        },
+        "example": "```java\nStatement.class.isAssignableFrom(PreparedStatement.class)\n```",
+        "transfer": {
+          "question": "Разверните вторую проверку: CallableStatement.class.isAssignableFrom(PreparedStatement.class).",
+          "answer": "Вывод true:false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/CallableStatement.html"
+      }
+    },
+    "OCP25-J11-067": {
+      "en": {
+        "theory": "SetAutoCommit returns void",
+        "rule": "SetAutoCommit returns void",
+        "reasoning": "Reflection locates Connection.setAutoCommit(boolean). Its declared return type is void; getName returns void without invoking the JDBC method.",
+        "distractors": {
+          "A": "No JDBC method is invoked",
+          "B": "The method does not return an int",
+          "C": "Correct: void",
+          "D": "The reflection expression compiles"
+        },
+        "example": "```java\nConnection.class.getMethod(\"setAutoCommit\",boolean.class).getReturnType().getName()\n```",
+        "transfer": {
+          "question": "Inspect Connection.class.getMethod(\"getAutoCommit\").getReturnType().getName().",
+          "answer": "Output boolean."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html"
+      },
+      "ru": {
+        "theory": "SetAutoCommit возвращает void",
+        "rule": "SetAutoCommit возвращает void",
+        "reasoning": "Рефлексия находит Connection.setAutoCommit(boolean). Объявленный результат void, getName возвращает void без вызова JDBC-метода.",
+        "distractors": {
+          "A": "JDBC-метод не вызывается",
+          "B": "Результат не int",
+          "C": "Верно: void",
+          "D": "Рефлексивное выражение компилируется"
+        },
+        "example": "```java\nConnection.class.getMethod(\"setAutoCommit\",boolean.class).getReturnType().getName()\n```",
+        "transfer": {
+          "question": "Проверьте Connection.class.getMethod(\"getAutoCommit\").getReturnType().getName().",
+          "answer": "Вывод boolean."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Connection.html"
+      }
+    },
+    "OCP25-J11-068": {
+      "en": {
+        "theory": "ExecuteQuery returns ResultSet",
+        "rule": "ExecuteQuery returns ResultSet",
+        "reasoning": "Statement.executeQuery(String) declares ResultSet as its return type. Reflection examines the signature only, so no database connection is necessary.",
+        "distractors": {
+          "A": "int belongs to executeUpdate",
+          "B": "Correct: ResultSet",
+          "C": "The signature lookup is valid",
+          "D": "No query is executed"
+        },
+        "example": "```java\nStatement.class.getMethod(\"executeQuery\",String.class).getReturnType().getSimpleName()\n```",
+        "transfer": {
+          "question": "Inspect execute(String) instead of executeQuery(String).",
+          "answer": "Output boolean."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Statement.html"
+      },
+      "ru": {
+        "theory": "ExecuteQuery возвращает ResultSet",
+        "rule": "ExecuteQuery возвращает ResultSet",
+        "reasoning": "Statement.executeQuery(String) объявляет ResultSet как результат. Рефлексия изучает только сигнатуру, подключение к БД не требуется.",
+        "distractors": {
+          "A": "int относится к executeUpdate",
+          "B": "Верно: ResultSet",
+          "C": "Поиск сигнатуры допустим",
+          "D": "Запрос не выполняется"
+        },
+        "example": "```java\nStatement.class.getMethod(\"executeQuery\",String.class).getReturnType().getSimpleName()\n```",
+        "transfer": {
+          "question": "Проверьте execute(String) вместо executeQuery(String).",
+          "answer": "Вывод boolean."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Statement.html"
+      }
+    },
+    "OCP25-J11-069": {
+      "en": {
+        "theory": "ExecuteUpdate returns an update count type",
+        "rule": "ExecuteUpdate returns an update count type",
+        "reasoning": "The declared return type of Statement.executeUpdate(String) is primitive int. getName prints its type name, not an actual update count.",
+        "distractors": {
+          "A": "Correct: int",
+          "B": "Reflection code compiles",
+          "C": "No update is executed",
+          "D": "0 would be a value, not a type name"
+        },
+        "example": "```java\nStatement.class.getMethod(\"executeUpdate\",String.class).getReturnType().getName()\n```",
+        "transfer": {
+          "question": "Inspect executeLargeUpdate(String) instead.",
+          "answer": "Output long."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Statement.html"
+      },
+      "ru": {
+        "theory": "ExecuteUpdate возвращает тип счётчика изменений",
+        "rule": "ExecuteUpdate возвращает тип счётчика изменений",
+        "reasoning": "Объявленный тип результата Statement.executeUpdate(String) — primitive int. getName печатает имя типа, не фактическое число изменений.",
+        "distractors": {
+          "A": "Верно: int",
+          "B": "Рефлексия компилируется",
+          "C": "Обновление не выполняется",
+          "D": "0 — значение, не имя типа"
+        },
+        "example": "```java\nStatement.class.getMethod(\"executeUpdate\",String.class).getReturnType().getName()\n```",
+        "transfer": {
+          "question": "Проверьте executeLargeUpdate(String) вместо executeUpdate(String).",
+          "answer": "Вывод long."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/Statement.html"
+      }
+    },
+    "OCP25-J11-070": {
+      "en": {
+        "theory": "DriverManager reports absence of a suitable driver",
+        "rule": "DriverManager reports absence of a suitable driver",
+        "reasoning": "In the clean JDK-only fixture no driver accepts the custom jdbc:dojo-no-provider URL. getConnection throws SQLException rather than returning null.",
+        "distractors": {
+          "A": "The checked exception is declared by main",
+          "B": "Failure is an exception, not null",
+          "C": "No suitable driver exists",
+          "D": "Correct: SQLException"
+        },
+        "example": "```java\ntry {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");} catch(SQLException e){System.out.print(\"NO\");}\n```",
+        "transfer": {
+          "question": "Wrap the call in try/catch(SQLException e) and print \"NO\" in the catch.",
+          "answer": "Output NO in the same clean environment."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/DriverManager.html"
+      },
+      "ru": {
+        "theory": "DriverManager сообщает об отсутствии подходящего драйвера",
+        "rule": "DriverManager сообщает об отсутствии подходящего драйвера",
+        "reasoning": "В чистом окружении JDK ни один драйвер не принимает специальный URL jdbc:dojo-no-provider. getConnection выбрасывает SQLException, а не возвращает null.",
+        "distractors": {
+          "A": "Checked exception объявлен в main",
+          "B": "Ошибка — исключение, не null",
+          "C": "Подходящего драйвера нет",
+          "D": "Верно: SQLException"
+        },
+        "example": "```java\ntry {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");} catch(SQLException e){System.out.print(\"NO\");}\n```",
+        "transfer": {
+          "question": "Поместите вызов в try/catch(SQLException e) с печатью \"NO\" в catch.",
+          "answer": "Вывод NO в том же чистом окружении."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/DriverManager.html"
+      }
+    }
+  }
+}
