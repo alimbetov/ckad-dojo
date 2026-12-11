@@ -29088,6 +29088,2206 @@
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
       "baseline": "Spring Framework 5.3 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-080",
+      "module": "S01",
+      "topic": "Profile expression",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A configuration is annotated @Profile(\"prod & !maintenance\"). Active profiles are prod and maintenance. Is it registered?",
+        "ru": "Configuration аннотирована @Profile(\"prod & !maintenance\"). Активны prod и maintenance. Регистрируется ли она?"
+      },
+      "options": {
+        "en": [
+          "Yes, prod alone is enough",
+          "Yes, ampersand means OR",
+          "Only after the first request",
+          "No, the negated maintenance condition fails"
+        ],
+        "ru": [
+          "Да, достаточно prod",
+          "Да, ampersand означает OR",
+          "Только после первого request",
+          "Нет, отрицательное условие maintenance не выполняется"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A profile expression requires both operands of AND to match; active maintenance violates its negation.",
+          "reasoning": "A profile expression requires both operands of AND to match; active maintenance violates its negation.",
+          "options": [
+            "Incorrect: Both operands matter.",
+            "Incorrect: Ampersand is AND.",
+            "Incorrect: Profile selection occurs during registration.",
+            "Correct: A profile expression requires both operands of AND to match; active maintenance violates its negation."
+          ],
+          "transfer": "Deactivate maintenance and reevaluate."
+        },
+        "ru": {
+          "rule": "Profile expression требует выполнения обоих операндов AND; активный maintenance нарушает отрицание.",
+          "reasoning": "Profile expression требует выполнения обоих операндов AND; активный maintenance нарушает отрицание.",
+          "options": [
+            "Неверно: Важны оба операнда.",
+            "Неверно: Ampersand — AND.",
+            "Неверно: Profile selection происходит при registration.",
+            "Верно: Profile expression требует выполнения обоих операндов AND; активный maintenance нарушает отрицание."
+          ],
+          "transfer": "Деактивируйте maintenance и пересчитайте."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-081",
+      "module": "S01",
+      "topic": "Multiple Profile values",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A class has @Profile({\"dev\",\"test\"}). Only test is active. Does the profile condition match?",
+        "ru": "Class имеет @Profile({\"dev\",\"test\"}). Активен только test. Совпадает ли profile condition?"
+      },
+      "options": {
+        "en": [
+          "Yes, at least one supplied profile expression matches",
+          "No, both are mandatory",
+          "Only if prod is active too",
+          "Profile arrays are unsupported"
+        ],
+        "ru": [
+          "Да, совпадает хотя бы одно выражение profiles",
+          "Нет, оба обязательны",
+          "Только если активен также prod",
+          "Массивы Profile не поддерживаются"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Multiple Profile values are alternatives, unlike an explicit AND expression.",
+          "reasoning": "Multiple Profile values are alternatives, unlike an explicit AND expression.",
+          "options": [
+            "Correct: Multiple Profile values are alternatives, unlike an explicit AND expression.",
+            "Incorrect: Array values are alternatives.",
+            "Incorrect: prod is not required.",
+            "Incorrect: Arrays are supported."
+          ],
+          "transfer": "Replace the array by \"dev & test\"."
+        },
+        "ru": {
+          "rule": "Несколько values Profile являются альтернативами, в отличие от явного AND expression.",
+          "reasoning": "Несколько values Profile являются альтернативами, в отличие от явного AND expression.",
+          "options": [
+            "Верно: Несколько values Profile являются альтернативами, в отличие от явного AND expression.",
+            "Неверно: Values массива — альтернативы.",
+            "Неверно: prod не требуется.",
+            "Неверно: Массивы поддерживаются."
+          ],
+          "transfer": "Замените массив выражением \"dev & test\"."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-082",
+      "module": "S01",
+      "topic": "Profile default versus active",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A plain Spring context has explicit active profile dev. A bean requires @Profile(\"default\"). Will that condition match under standard default-profile configuration?",
+        "ru": "Обычный Spring context имеет явный active profile dev. Bean требует @Profile(\"default\"). Совпадёт ли условие при стандартной default-profile configuration?"
+      },
+      "options": {
+        "en": [
+          "Yes, default is always active",
+          "No, default applies only in absence of active profiles",
+          "Yes, all profile beans are registered",
+          "No, default is never valid"
+        ],
+        "ru": [
+          "Да, default всегда активен",
+          "Нет, default действует только при отсутствии active profiles",
+          "Да, регистрируются все profile beans",
+          "Нет, default никогда не допустим"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default profiles are used as fallback, not automatically combined with every explicit active profile.",
+          "reasoning": "Default profiles are used as fallback, not automatically combined with every explicit active profile.",
+          "options": [
+            "Incorrect: Explicit dev prevents fallback activation.",
+            "Correct: Default profiles are used as fallback, not automatically combined with every explicit active profile.",
+            "Incorrect: Profile predicates constrain definitions.",
+            "Incorrect: default is a valid fallback name."
+          ],
+          "transfer": "Remove the active profile."
+        },
+        "ru": {
+          "rule": "Default profiles используются как fallback, а не автоматически объединяются со всеми explicit active profiles.",
+          "reasoning": "Default profiles используются как fallback, а не автоматически объединяются со всеми explicit active profiles.",
+          "options": [
+            "Неверно: Явный dev исключает fallback activation.",
+            "Верно: Default profiles используются как fallback, а не автоматически объединяются со всеми explicit active profiles.",
+            "Неверно: Profile predicates ограничивают definitions.",
+            "Неверно: default — допустимое fallback name."
+          ],
+          "transfer": "Удалите active profile."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-083",
+      "module": "S01",
+      "topic": "Environment property retrieval",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which interface provides getProperty and active-profile inspection?",
+        "ru": "Какой interface предоставляет getProperty и проверку active profiles?"
+      },
+      "options": {
+        "en": [
+          "BeanNameAware",
+          "Resource",
+          "Environment",
+          "ApplicationEvent"
+        ],
+        "ru": [
+          "BeanNameAware",
+          "Resource",
+          "Environment",
+          "ApplicationEvent"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Environment provides a unified property and profile view.",
+          "reasoning": "Environment provides a unified property and profile view.",
+          "options": [
+            "Incorrect: Name awareness exposes a bean name.",
+            "Incorrect: Resource describes a resource handle.",
+            "Correct: Environment provides a unified property and profile view.",
+            "Incorrect: ApplicationEvent represents an event."
+          ],
+          "transfer": "Use getRequiredProperty for a mandatory setting."
+        },
+        "ru": {
+          "rule": "Environment предоставляет единое представление properties и profiles.",
+          "reasoning": "Environment предоставляет единое представление properties и profiles.",
+          "options": [
+            "Неверно: Name awareness предоставляет bean name.",
+            "Неверно: Resource описывает resource handle.",
+            "Верно: Environment предоставляет единое представление properties и profiles.",
+            "Неверно: ApplicationEvent представляет event."
+          ],
+          "transfer": "Используйте getRequiredProperty для обязательной настройки."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-084",
+      "module": "S01",
+      "topic": "Required Environment property",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Environment.getRequiredProperty(\"app.host\") is called but no source supplies that key. What is expected?",
+        "ru": "Вызван Environment.getRequiredProperty(\"app.host\"), но ни один source не задаёт key. Что ожидается?"
+      },
+      "options": {
+        "en": [
+          "null by contract",
+          "An automatically created host",
+          "The bean name instead",
+          "An IllegalStateException"
+        ],
+        "ru": [
+          "null по контракту",
+          "Автоматически созданный host",
+          "Вместо этого bean name",
+          "IllegalStateException"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "getRequiredProperty fails when the required value cannot be resolved.",
+          "reasoning": "getRequiredProperty fails when the required value cannot be resolved.",
+          "options": [
+            "Incorrect: Ordinary getProperty may return null, not this method.",
+            "Incorrect: The environment does not invent values.",
+            "Incorrect: Bean naming is independent.",
+            "Correct: getRequiredProperty fails when the required value cannot be resolved."
+          ],
+          "transfer": "Compare getProperty(key, fallback)."
+        },
+        "ru": {
+          "rule": "getRequiredProperty завершается ошибкой при невозможности разрешить required value.",
+          "reasoning": "getRequiredProperty завершается ошибкой при невозможности разрешить required value.",
+          "options": [
+            "Неверно: Обычный getProperty может вернуть null, не этот method.",
+            "Неверно: Environment не придумывает values.",
+            "Неверно: Bean naming независимо.",
+            "Верно: getRequiredProperty завершается ошибкой при невозможности разрешить required value."
+          ],
+          "transfer": "Сравните getProperty(key, fallback)."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-085",
+      "module": "S01",
+      "topic": "Mutable property source order",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A ConfigurableEnvironment has property key x in two sources. A new MapPropertySource is added first with x=30. What will ordinary lookup prefer?",
+        "ru": "ConfigurableEnvironment имеет property x в двух sources. Новый MapPropertySource добавлен первым с x=30. Что предпочтёт обычный lookup?"
+      },
+      "options": {
+        "en": [
+          "30",
+          "The last source necessarily",
+          "All values concatenated",
+          "No value if any duplicate exists"
+        ],
+        "ru": [
+          "30",
+          "Обязательно последний source",
+          "Все values объединены",
+          "Нет value при любом duplicate"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "MutablePropertySources order determines search precedence; addFirst places the source ahead of existing ones.",
+          "reasoning": "MutablePropertySources order determines search precedence; addFirst places the source ahead of existing ones.",
+          "options": [
+            "Correct: MutablePropertySources order determines search precedence; addFirst places the source ahead of existing ones.",
+            "Incorrect: First source has precedence here.",
+            "Incorrect: Values are resolved, not concatenated.",
+            "Incorrect: Overrides are supported."
+          ],
+          "transfer": "Use addLast instead."
+        },
+        "ru": {
+          "rule": "Порядок MutablePropertySources определяет search precedence; addFirst помещает source перед существующими.",
+          "reasoning": "Порядок MutablePropertySources определяет search precedence; addFirst помещает source перед существующими.",
+          "options": [
+            "Верно: Порядок MutablePropertySources определяет search precedence; addFirst помещает source перед существующими.",
+            "Неверно: Первый source здесь приоритетен.",
+            "Неверно: Values разрешаются, не объединяются.",
+            "Неверно: Overrides поддерживаются."
+          ],
+          "transfer": "Используйте addLast вместо этого."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-086",
+      "module": "S01",
+      "topic": "PropertySource registration",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Java config class should add classpath:app.properties to the Environment. Which annotation supports this directly?",
+        "ru": "Java config class должен добавить classpath:app.properties в Environment. Какая annotation поддерживает это напрямую?"
+      },
+      "options": {
+        "en": [
+          "@ImportResource(\"classpath:app.properties\") as bean XML",
+          "@PropertySource(\"classpath:app.properties\")",
+          "@Profile(\"app.properties\")",
+          "@ComponentScan(\"app.properties\")"
+        ],
+        "ru": [
+          "@ImportResource(\"classpath:app.properties\") как bean XML",
+          "@PropertySource(\"classpath:app.properties\")",
+          "@Profile(\"app.properties\")",
+          "@ComponentScan(\"app.properties\")"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PropertySource registers resource-backed configuration properties with the environment.",
+          "reasoning": "PropertySource registers resource-backed configuration properties with the environment.",
+          "options": [
+            "Incorrect: ImportResource imports bean definitions, not this property file contract.",
+            "Correct: PropertySource registers resource-backed configuration properties with the environment.",
+            "Incorrect: Profile is a selection condition.",
+            "Incorrect: ComponentScan expects package roots."
+          ],
+          "transfer": "Compare reading the value with Environment versus Value."
+        },
+        "ru": {
+          "rule": "PropertySource регистрирует resource-backed configuration properties в environment.",
+          "reasoning": "PropertySource регистрирует resource-backed configuration properties в environment.",
+          "options": [
+            "Неверно: ImportResource импортирует bean definitions, не этот контракт property file.",
+            "Верно: PropertySource регистрирует resource-backed configuration properties в environment.",
+            "Неверно: Profile — selection condition.",
+            "Неверно: ComponentScan ожидает package roots."
+          ],
+          "transfer": "Сравните чтение через Environment и Value."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-087",
+      "module": "S01",
+      "topic": "Missing property source tolerance",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An optional classpath file is declared via @PropertySource. Which attribute tolerates a missing resource?",
+        "ru": "Optional classpath file объявлен через @PropertySource. Какой attribute допускает отсутствие resource?"
+      },
+      "options": {
+        "en": [
+          "required=false",
+          "proxyBeanMethods=false",
+          "ignoreResourceNotFound=true",
+          "autowireCandidate=false"
+        ],
+        "ru": [
+          "required=false",
+          "proxyBeanMethods=false",
+          "ignoreResourceNotFound=true",
+          "autowireCandidate=false"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PropertySource can explicitly ignore a missing resource; mandatory values may still need separate validation.",
+          "reasoning": "PropertySource can explicitly ignore a missing resource; mandatory values may still need separate validation.",
+          "options": [
+            "Incorrect: required is not this annotation attribute.",
+            "Incorrect: Proxying configuration is unrelated.",
+            "Correct: PropertySource can explicitly ignore a missing resource; mandatory values may still need separate validation.",
+            "Incorrect: Candidate selection is unrelated."
+          ],
+          "transfer": "Distinguish absent file from an absent mandatory key."
+        },
+        "ru": {
+          "rule": "PropertySource может явно игнорировать missing resource; mandatory values всё ещё могут требовать отдельной validation.",
+          "reasoning": "PropertySource может явно игнорировать missing resource; mandatory values всё ещё могут требовать отдельной validation.",
+          "options": [
+            "Неверно: required не attribute этой annotation.",
+            "Неверно: Proxying configuration не связано.",
+            "Верно: PropertySource может явно игнорировать missing resource; mandatory values всё ещё могут требовать отдельной validation.",
+            "Неверно: Candidate selection не связано."
+          ],
+          "transfer": "Отличите отсутствие файла от отсутствия mandatory key."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-088",
+      "module": "S01",
+      "topic": "Placeholder strictness",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A plain Spring Java configuration must fail for unresolved property placeholders rather than silently preserving them. What infrastructure can enforce this?",
+        "ru": "Plain Spring Java configuration должна завершаться ошибкой при unresolved property placeholders вместо их сохранения. Какая infrastructure обеспечивает это?"
+      },
+      "options": {
+        "en": [
+          "A ViewResolver",
+          "A DataSourceTransactionManager",
+          "A plain bean alias",
+          "A configured PropertySourcesPlaceholderConfigurer with strict resolution"
+        ],
+        "ru": [
+          "ViewResolver",
+          "DataSourceTransactionManager",
+          "Plain bean alias",
+          "Настроенный PropertySourcesPlaceholderConfigurer со strict resolution"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The placeholder configurer resolves definition and Value placeholders against properties and can require successful resolution.",
+          "reasoning": "The placeholder configurer resolves definition and Value placeholders against properties and can require successful resolution.",
+          "options": [
+            "Incorrect: View resolution handles rendering.",
+            "Incorrect: Transaction management is separate.",
+            "Incorrect: Aliases do not resolve property expressions.",
+            "Correct: The placeholder configurer resolves definition and Value placeholders against properties and can require successful resolution."
+          ],
+          "transfer": "Declare the configurer via a static Bean method."
+        },
+        "ru": {
+          "rule": "Placeholder configurer разрешает definition и Value placeholders по properties и может требовать успешного resolution.",
+          "reasoning": "Placeholder configurer разрешает definition и Value placeholders по properties и может требовать успешного resolution.",
+          "options": [
+            "Неверно: View resolution обрабатывает rendering.",
+            "Неверно: Transaction management отдельно.",
+            "Неверно: Aliases не разрешают property expressions.",
+            "Верно: Placeholder configurer разрешает definition и Value placeholders по properties и может требовать успешного resolution."
+          ],
+          "transfer": "Объявите configurer через static Bean method."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-089",
+      "module": "S01",
+      "topic": "SpEL arithmetic",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A bean field uses @Value(\"#{2 * 3 + 1}\") with int target. What value is injected?",
+        "ru": "Bean field использует @Value(\"#{2 * 3 + 1}\") с int target. Какое value внедряется?"
+      },
+      "options": {
+        "en": [
+          "7",
+          "9",
+          "6",
+          "The string \"2 * 3 + 1\" necessarily"
+        ],
+        "ru": [
+          "7",
+          "9",
+          "6",
+          "Обязательно string \"2 * 3 + 1\""
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SpEL evaluates arithmetic with ordinary multiplication precedence, then converts to the target type.",
+          "reasoning": "SpEL evaluates arithmetic with ordinary multiplication precedence, then converts to the target type.",
+          "options": [
+            "Correct: SpEL evaluates arithmetic with ordinary multiplication precedence, then converts to the target type.",
+            "Incorrect: Multiplication happens before addition.",
+            "Incorrect: The final addition contributes one.",
+            "Incorrect: The expression is evaluated."
+          ],
+          "transfer": "Parenthesize 3 + 1 first."
+        },
+        "ru": {
+          "rule": "SpEL вычисляет arithmetic с обычным приоритетом умножения, затем преобразует в target type.",
+          "reasoning": "SpEL вычисляет arithmetic с обычным приоритетом умножения, затем преобразует в target type.",
+          "options": [
+            "Верно: SpEL вычисляет arithmetic с обычным приоритетом умножения, затем преобразует в target type.",
+            "Неверно: Умножение происходит до сложения.",
+            "Неверно: Последнее сложение добавляет единицу.",
+            "Неверно: Expression вычисляется."
+          ],
+          "transfer": "Сначала заключите 3 + 1 в скобки."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-090",
+      "module": "S01",
+      "topic": "SpEL versus placeholder",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which syntax expresses a Spring property placeholder rather than a SpEL expression?",
+        "ru": "Какой syntax выражает Spring property placeholder, а не SpEL expression?"
+      },
+      "options": {
+        "en": [
+          "#{app.name}",
+          "${app.name}",
+          "@app.name alone",
+          ":app.name"
+        ],
+        "ru": [
+          "#{app.name}",
+          "${app.name}",
+          "Только @app.name",
+          ":app.name"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Dollar braces denote placeholder resolution; hash braces denote expression evaluation.",
+          "reasoning": "Dollar braces denote placeholder resolution; hash braces denote expression evaluation.",
+          "options": [
+            "Incorrect: Hash braces are SpEL.",
+            "Correct: Dollar braces denote placeholder resolution; hash braces denote expression evaluation.",
+            "Incorrect: The plain at-sign text is not placeholder syntax.",
+            "Incorrect: Colon alone is not a placeholder."
+          ],
+          "transfer": "Combine a placeholder with an expression cautiously."
+        },
+        "ru": {
+          "rule": "Dollar braces обозначают placeholder resolution; hash braces обозначают expression evaluation.",
+          "reasoning": "Dollar braces обозначают placeholder resolution; hash braces обозначают expression evaluation.",
+          "options": [
+            "Неверно: Hash braces — SpEL.",
+            "Верно: Dollar braces обозначают placeholder resolution; hash braces обозначают expression evaluation.",
+            "Неверно: Обычный at-sign text не placeholder syntax.",
+            "Неверно: Colon сам не placeholder."
+          ],
+          "transfer": "Осторожно объедините placeholder с expression."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-091",
+      "module": "S01",
+      "topic": "SpEL bean reference",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "In a bean-factory-aware SpEL evaluation context, which expression references a bean named calculator?",
+        "ru": "В bean-factory-aware SpEL evaluation context какое expression ссылается на bean calculator?"
+      },
+      "options": {
+        "en": [
+          "#calculator necessarily",
+          "T(calculator) as bean name",
+          "@calculator",
+          "${calculator} necessarily"
+        ],
+        "ru": [
+          "Обязательно #calculator",
+          "T(calculator) как bean name",
+          "@calculator",
+          "Обязательно ${calculator}"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SpEL uses the at-sign bean reference syntax when a BeanResolver is available.",
+          "reasoning": "SpEL uses the at-sign bean reference syntax when a BeanResolver is available.",
+          "options": [
+            "Incorrect: Hash variables are evaluation-context variables.",
+            "Incorrect: T resolves types.",
+            "Correct: SpEL uses the at-sign bean reference syntax when a BeanResolver is available.",
+            "Incorrect: Dollar placeholders resolve properties."
+          ],
+          "transfer": "Invoke a method on a trusted referenced bean."
+        },
+        "ru": {
+          "rule": "SpEL использует at-sign bean reference syntax при доступном BeanResolver.",
+          "reasoning": "SpEL использует at-sign bean reference syntax при доступном BeanResolver.",
+          "options": [
+            "Неверно: Hash variables — evaluation-context variables.",
+            "Неверно: T разрешает types.",
+            "Верно: SpEL использует at-sign bean reference syntax при доступном BeanResolver.",
+            "Неверно: Dollar placeholders разрешают properties."
+          ],
+          "transfer": "Вызовите method доверенного referenced bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-092",
+      "module": "S01",
+      "topic": "SpEL static type expression",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which SpEL syntax references java.lang.Math for a static method call?",
+        "ru": "Какой SpEL syntax ссылается на java.lang.Math для static method call?"
+      },
+      "options": {
+        "en": [
+          "@java.lang.Math as class literal",
+          "#java.lang.Math",
+          "${java.lang.Math}",
+          "T(java.lang.Math)"
+        ],
+        "ru": [
+          "@java.lang.Math как class literal",
+          "#java.lang.Math",
+          "${java.lang.Math}",
+          "T(java.lang.Math)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The T operator resolves a Java type in SpEL.",
+          "reasoning": "The T operator resolves a Java type in SpEL.",
+          "options": [
+            "Incorrect: At-sign addresses beans, not type literals.",
+            "Incorrect: Hash syntax refers to variables or expressions depending on context.",
+            "Incorrect: Placeholder resolution is different.",
+            "Correct: The T operator resolves a Java type in SpEL."
+          ],
+          "transfer": "Evaluate T(java.lang.Math).max(2,5)."
+        },
+        "ru": {
+          "rule": "Оператор T разрешает Java type в SpEL.",
+          "reasoning": "Оператор T разрешает Java type в SpEL.",
+          "options": [
+            "Неверно: At-sign адресует beans, не type literals.",
+            "Неверно: Hash syntax относится к variables или expressions в зависимости от context.",
+            "Неверно: Placeholder resolution отличается.",
+            "Верно: Оператор T разрешает Java type в SpEL."
+          ],
+          "transfer": "Вычислите T(java.lang.Math).max(2,5)."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-093",
+      "module": "S01",
+      "topic": "SpEL safe navigation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "SpEL evaluates person?.address when person is null. What is the direct safe-navigation result?",
+        "ru": "SpEL вычисляет person?.address, когда person равен null. Каков direct safe-navigation result?"
+      },
+      "options": {
+        "en": [
+          "null",
+          "A new address object",
+          "A NullPointerException is mandatory",
+          "The literal text \"address\""
+        ],
+        "ru": [
+          "null",
+          "Новый address object",
+          "Обязательный NullPointerException",
+          "Literal text \"address\""
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Safe navigation returns null for this null receiver instead of dereferencing it normally.",
+          "reasoning": "Safe navigation returns null for this null receiver instead of dereferencing it normally.",
+          "options": [
+            "Correct: Safe navigation returns null for this null receiver instead of dereferencing it normally.",
+            "Incorrect: No target is constructed.",
+            "Incorrect: Safe navigation avoids that dereference failure.",
+            "Incorrect: The property name is not the value."
+          ],
+          "transfer": "Use safe navigation at each relevant step in a longer chain."
+        },
+        "ru": {
+          "rule": "Safe navigation возвращает null для этого null receiver вместо обычного dereference.",
+          "reasoning": "Safe navigation возвращает null для этого null receiver вместо обычного dereference.",
+          "options": [
+            "Верно: Safe navigation возвращает null для этого null receiver вместо обычного dereference.",
+            "Неверно: Target не создаётся.",
+            "Неверно: Safe navigation избегает этой ошибки dereference.",
+            "Неверно: Property name не value."
+          ],
+          "transfer": "Используйте safe navigation на каждом нужном шаге длинной цепочки."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-094",
+      "module": "S01",
+      "topic": "SpEL Elvis fallback",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A SpEL expression uses name ?: 'guest' with name=null. What is its result?",
+        "ru": "SpEL expression использует name ?: 'guest' при name=null. Каков result?"
+      },
+      "options": {
+        "en": [
+          "null",
+          "guest",
+          "false",
+          "The expression always fails"
+        ],
+        "ru": [
+          "null",
+          "guest",
+          "false",
+          "Expression всегда завершается ошибкой"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The Elvis operator supplies the fallback for a null value (and empty strings in Spring's SpEL).",
+          "reasoning": "The Elvis operator supplies the fallback for a null value (and empty strings in Spring's SpEL).",
+          "options": [
+            "Incorrect: The fallback is chosen here.",
+            "Correct: The Elvis operator supplies the fallback for a null value (and empty strings in Spring's SpEL).",
+            "Incorrect: The expression returns the chosen operand.",
+            "Incorrect: Null is an anticipated input."
+          ],
+          "transfer": "Try a nonempty name."
+        },
+        "ru": {
+          "rule": "Elvis operator предоставляет fallback для null value (и empty strings в Spring SpEL).",
+          "reasoning": "Elvis operator предоставляет fallback для null value (и empty strings в Spring SpEL).",
+          "options": [
+            "Неверно: Fallback здесь выбирается.",
+            "Верно: Elvis operator предоставляет fallback для null value (и empty strings в Spring SpEL).",
+            "Неверно: Expression возвращает выбранный operand.",
+            "Неверно: Null — предусмотренный input."
+          ],
+          "transfer": "Попробуйте непустое name."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-095",
+      "module": "S01",
+      "topic": "SpEL restricted evaluation",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An application accepts untrusted user text for filtering. Why avoid evaluating it with unrestricted StandardEvaluationContext?",
+        "ru": "Application принимает недоверенный user text для filtering. Почему нельзя вычислять его с unrestricted StandardEvaluationContext?"
+      },
+      "options": {
+        "en": [
+          "It automatically sanitizes every expression",
+          "It evaluates only numeric constants by default",
+          "Expression capabilities may exceed the intended filter language",
+          "It always prevents method calls"
+        ],
+        "ru": [
+          "Он автоматически sanitizes каждое expression",
+          "Он по умолчанию вычисляет только numeric constants",
+          "Expression capabilities могут выходить за пределы intended filter language",
+          "Он всегда запрещает method calls"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Restrict user input to a safe data or query DSL; a general expression evaluator may expose powerful operations.",
+          "reasoning": "Restrict user input to a safe data or query DSL; a general expression evaluator may expose powerful operations.",
+          "options": [
+            "Incorrect: Unrestricted evaluation is not a sanitization boundary.",
+            "Incorrect: SpEL supports more than constants.",
+            "Correct: Restrict user input to a safe data or query DSL; a general expression evaluator may expose powerful operations.",
+            "Incorrect: Method access depends on evaluation configuration."
+          ],
+          "transfer": "Consider a narrowly configured SimpleEvaluationContext."
+        },
+        "ru": {
+          "rule": "Ограничивайте user input безопасным data или query DSL; general expression evaluator может предоставлять мощные operations.",
+          "reasoning": "Ограничивайте user input безопасным data или query DSL; general expression evaluator может предоставлять мощные operations.",
+          "options": [
+            "Неверно: Unrestricted evaluation не sanitization boundary.",
+            "Неверно: SpEL поддерживает больше, чем constants.",
+            "Верно: Ограничивайте user input безопасным data или query DSL; general expression evaluator может предоставлять мощные operations.",
+            "Неверно: Method access зависит от evaluation configuration."
+          ],
+          "transfer": "Рассмотрите узко настроенный SimpleEvaluationContext."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-096",
+      "module": "S01",
+      "topic": "Resource loader prefix",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which location explicitly requests a classpath resource through ResourceLoader?",
+        "ru": "Какой location явно запрашивает classpath resource через ResourceLoader?"
+      },
+      "options": {
+        "en": [
+          "file:templates/mail.txt",
+          "https://example.com/mail.txt",
+          "jdbc:templates/mail.txt",
+          "classpath:templates/mail.txt"
+        ],
+        "ru": [
+          "file:templates/mail.txt",
+          "https://example.com/mail.txt",
+          "jdbc:templates/mail.txt",
+          "classpath:templates/mail.txt"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The classpath prefix selects classpath resource resolution.",
+          "reasoning": "The classpath prefix selects classpath resource resolution.",
+          "options": [
+            "Incorrect: file selects filesystem-style resolution.",
+            "Incorrect: https denotes a URL.",
+            "Incorrect: jdbc is not the classpath resource prefix.",
+            "Correct: The classpath prefix selects classpath resource resolution."
+          ],
+          "transfer": "Load a filesystem-based template explicitly."
+        },
+        "ru": {
+          "rule": "Classpath prefix выбирает classpath resource resolution.",
+          "reasoning": "Classpath prefix выбирает classpath resource resolution.",
+          "options": [
+            "Неверно: file выбирает filesystem-style resolution.",
+            "Неверно: https обозначает URL.",
+            "Неверно: jdbc не classpath resource prefix.",
+            "Верно: Classpath prefix выбирает classpath resource resolution."
+          ],
+          "transfer": "Явно загрузите filesystem-based template."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-097",
+      "module": "S01",
+      "topic": "Packaged Resource getFile",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A ClassPathResource points to a resource inside a normal packaged jar. Can getFile() always provide a standalone filesystem File?",
+        "ru": "ClassPathResource указывает на resource внутри packaged jar. Может ли getFile() всегда предоставить отдельный filesystem File?"
+      },
+      "options": {
+        "en": [
+          "No, a jar entry may not be a standalone file",
+          "Yes, every Resource is a real filesystem file",
+          "Yes, getFile extracts all entries automatically",
+          "No, classpath resources cannot be read"
+        ],
+        "ru": [
+          "Нет, jar entry может не быть отдельным file",
+          "Да, каждый Resource — реальный filesystem file",
+          "Да, getFile автоматически извлекает все entries",
+          "Нет, classpath resources нельзя читать"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Resource abstracts different storage kinds; use getInputStream when a real file is not required.",
+          "reasoning": "Resource abstracts different storage kinds; use getInputStream when a real file is not required.",
+          "options": [
+            "Correct: Resource abstracts different storage kinds; use getInputStream when a real file is not required.",
+            "Incorrect: Not every handle maps to a filesystem file.",
+            "Incorrect: Extraction is not guaranteed.",
+            "Incorrect: Streams can read jar entries."
+          ],
+          "transfer": "Compare a development exploded classes directory."
+        },
+        "ru": {
+          "rule": "Resource абстрагирует разные storage kinds; используйте getInputStream, когда реальный file не требуется.",
+          "reasoning": "Resource абстрагирует разные storage kinds; используйте getInputStream, когда реальный file не требуется.",
+          "options": [
+            "Верно: Resource абстрагирует разные storage kinds; используйте getInputStream, когда реальный file не требуется.",
+            "Неверно: Не каждый handle отображается в filesystem file.",
+            "Неверно: Extraction не гарантировано.",
+            "Неверно: Streams могут читать jar entries."
+          ],
+          "transfer": "Сравните development exploded classes directory."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-098",
+      "module": "S01",
+      "topic": "Resource stream ownership",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A service opens an InputStream via Resource.getInputStream(). Who should close that stream after use?",
+        "ru": "Service открывает InputStream через Resource.getInputStream(). Кто должен закрыть stream после использования?"
+      },
+      "options": {
+        "en": [
+          "The JVM immediately after getInputStream returns",
+          "The consuming code using try-with-resources",
+          "Always the ApplicationContext at shutdown only",
+          "The database transaction manager"
+        ],
+        "ru": [
+          "JVM сразу после возврата getInputStream",
+          "Потребляющий code через try-with-resources",
+          "Всегда только ApplicationContext при shutdown",
+          "Database transaction manager"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The caller owns the opened stream unless the receiving API explicitly takes ownership.",
+          "reasoning": "The caller owns the opened stream unless the receiving API explicitly takes ownership.",
+          "options": [
+            "Incorrect: The stream remains open for reading.",
+            "Correct: The caller owns the opened stream unless the receiving API explicitly takes ownership.",
+            "Incorrect: Context shutdown is not the normal stream ownership contract.",
+            "Incorrect: Database manager is unrelated."
+          ],
+          "transfer": "Read using try-with-resources."
+        },
+        "ru": {
+          "rule": "Caller владеет открытым stream, если принимающий API явно не берёт ownership.",
+          "reasoning": "Caller владеет открытым stream, если принимающий API явно не берёт ownership.",
+          "options": [
+            "Неверно: Stream остаётся открыт для чтения.",
+            "Верно: Caller владеет открытым stream, если принимающий API явно не берёт ownership.",
+            "Неверно: Context shutdown не обычный контракт ownership stream.",
+            "Неверно: Database manager не связан."
+          ],
+          "transfer": "Прочитайте через try-with-resources."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-099",
+      "module": "S01",
+      "topic": "Classpath star pattern",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An extension must discover matching resource files across classpath locations. Which resolver interface supports resource patterns?",
+        "ru": "Extension должна обнаруживать matching resource files в classpath locations. Какой resolver interface поддерживает resource patterns?"
+      },
+      "options": {
+        "en": [
+          "BeanNameAware",
+          "Environment alone",
+          "ResourcePatternResolver",
+          "ViewResolver"
+        ],
+        "ru": [
+          "BeanNameAware",
+          "Только Environment",
+          "ResourcePatternResolver",
+          "ViewResolver"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ResourcePatternResolver supports multiple resource resolution including classpath* patterns, subject to classloader behavior.",
+          "reasoning": "ResourcePatternResolver supports multiple resource resolution including classpath* patterns, subject to classloader behavior.",
+          "options": [
+            "Incorrect: Name awareness is unrelated.",
+            "Incorrect: Environment resolves properties.",
+            "Correct: ResourcePatternResolver supports multiple resource resolution including classpath* patterns, subject to classloader behavior.",
+            "Incorrect: ViewResolver resolves view names."
+          ],
+          "transfer": "Compare classpath: with classpath*: for duplicate resources."
+        },
+        "ru": {
+          "rule": "ResourcePatternResolver поддерживает multiple resource resolution включая classpath* patterns с учётом classloader behavior.",
+          "reasoning": "ResourcePatternResolver поддерживает multiple resource resolution включая classpath* patterns с учётом classloader behavior.",
+          "options": [
+            "Неверно: Name awareness не связано.",
+            "Неверно: Environment разрешает properties.",
+            "Верно: ResourcePatternResolver поддерживает multiple resource resolution включая classpath* patterns с учётом classloader behavior.",
+            "Неверно: ViewResolver разрешает view names."
+          ],
+          "transfer": "Сравните classpath: и classpath*: для duplicate resources."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-100",
+      "module": "S01",
+      "topic": "Message source name",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which special bean name makes an ApplicationContext use a custom MessageSource for application message lookup?",
+        "ru": "Какое специальное bean name заставляет ApplicationContext использовать custom MessageSource для message lookup?"
+      },
+      "options": {
+        "en": [
+          "messages necessarily",
+          "resourceLoaderFactory",
+          "beanDefinition",
+          "messageSource"
+        ],
+        "ru": [
+          "Обязательно messages",
+          "resourceLoaderFactory",
+          "beanDefinition",
+          "messageSource"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ApplicationContext looks for a bean named messageSource for its message resolution infrastructure.",
+          "reasoning": "ApplicationContext looks for a bean named messageSource for its message resolution infrastructure.",
+          "options": [
+            "Incorrect: The special bean name is messageSource.",
+            "Incorrect: Resource loading is separate.",
+            "Incorrect: Bean definition is not the conventional name.",
+            "Correct: ApplicationContext looks for a bean named messageSource for its message resolution infrastructure."
+          ],
+          "transfer": "Configure a ResourceBundleMessageSource basename."
+        },
+        "ru": {
+          "rule": "ApplicationContext ищет bean messageSource для message resolution infrastructure.",
+          "reasoning": "ApplicationContext ищет bean messageSource для message resolution infrastructure.",
+          "options": [
+            "Неверно: Специальное bean name — messageSource.",
+            "Неверно: Resource loading отдельно.",
+            "Неверно: Bean definition не conventional name.",
+            "Верно: ApplicationContext ищет bean messageSource для message resolution infrastructure."
+          ],
+          "transfer": "Настройте basename ResourceBundleMessageSource."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-101",
+      "module": "S01",
+      "topic": "Localized message lookup",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A MessageSource has greeting translations for English and French. Which argument selects the requested language when calling getMessage?",
+        "ru": "MessageSource имеет greeting translations для English и French. Какой argument выбирает requested language при getMessage?"
+      },
+      "options": {
+        "en": [
+          "Locale",
+          "TransactionStatus",
+          "Bean scope",
+          "HTTP method alone"
+        ],
+        "ru": [
+          "Locale",
+          "TransactionStatus",
+          "Bean scope",
+          "Только HTTP method"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Message resolution uses the supplied Locale and available message bundles, including configured fallback behavior.",
+          "reasoning": "Message resolution uses the supplied Locale and available message bundles, including configured fallback behavior.",
+          "options": [
+            "Correct: Message resolution uses the supplied Locale and available message bundles, including configured fallback behavior.",
+            "Incorrect: Transactions do not choose messages.",
+            "Incorrect: Scope controls instance lifetime.",
+            "Incorrect: HTTP method does not directly identify the requested locale."
+          ],
+          "transfer": "Request Locale.FRENCH."
+        },
+        "ru": {
+          "rule": "Message resolution использует переданный Locale и доступные message bundles с configured fallback behavior.",
+          "reasoning": "Message resolution использует переданный Locale и доступные message bundles с configured fallback behavior.",
+          "options": [
+            "Верно: Message resolution использует переданный Locale и доступные message bundles с configured fallback behavior.",
+            "Неверно: Transactions не выбирают messages.",
+            "Неверно: Scope управляет instance lifetime.",
+            "Неверно: HTTP method напрямую не определяет locale."
+          ],
+          "transfer": "Запросите Locale.FRENCH."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-102",
+      "module": "S01",
+      "topic": "Message fallback argument",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "MessageSource.getMessage(code,args,\"fallback\",locale) cannot resolve the code. What is returned under the overload's contract?",
+        "ru": "MessageSource.getMessage(code,args,\"fallback\",locale) не может разрешить code. Что возвращается по контракту overload?"
+      },
+      "options": {
+        "en": [
+          "Always NoSuchMessageException",
+          "fallback",
+          "The first unrelated message",
+          "The ApplicationContext object"
+        ],
+        "ru": [
+          "Всегда NoSuchMessageException",
+          "fallback",
+          "Первое несвязанное message",
+          "ApplicationContext object"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The overload with a default message can return it when no matching message resolves.",
+          "reasoning": "The overload with a default message can return it when no matching message resolves.",
+          "options": [
+            "Incorrect: An overload without a default can throw instead.",
+            "Correct: The overload with a default message can return it when no matching message resolves.",
+            "Incorrect: Unrelated keys are not chosen.",
+            "Incorrect: The return contract is a String."
+          ],
+          "transfer": "Compare the overload without defaultMessage."
+        },
+        "ru": {
+          "rule": "Overload с default message может вернуть его при отсутствии matching message.",
+          "reasoning": "Overload с default message может вернуть его при отсутствии matching message.",
+          "options": [
+            "Неверно: Overload без default может выбросить exception.",
+            "Верно: Overload с default message может вернуть его при отсутствии matching message.",
+            "Неверно: Несвязанные keys не выбираются.",
+            "Неверно: Return contract — String."
+          ],
+          "transfer": "Сравните overload без defaultMessage."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-103",
+      "module": "S01",
+      "topic": "Application event publication",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which dependency should a service use to publish a Spring application event without requiring the whole context API?",
+        "ru": "Какую dependency должен использовать service для публикации Spring application event без всего context API?"
+      },
+      "options": {
+        "en": [
+          "BeanDefinitionRegistry",
+          "ResourcePatternResolver",
+          "ApplicationEventPublisher",
+          "JdbcTemplate"
+        ],
+        "ru": [
+          "BeanDefinitionRegistry",
+          "ResourcePatternResolver",
+          "ApplicationEventPublisher",
+          "JdbcTemplate"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ApplicationEventPublisher is the focused application event publication abstraction.",
+          "reasoning": "ApplicationEventPublisher is the focused application event publication abstraction.",
+          "options": [
+            "Incorrect: Registry handles definitions.",
+            "Incorrect: Resolver finds resources.",
+            "Correct: ApplicationEventPublisher is the focused application event publication abstraction.",
+            "Incorrect: JDBC executes data access."
+          ],
+          "transfer": "Publish a domain event object."
+        },
+        "ru": {
+          "rule": "ApplicationEventPublisher — focused abstraction публикации application events.",
+          "reasoning": "ApplicationEventPublisher — focused abstraction публикации application events.",
+          "options": [
+            "Неверно: Registry обрабатывает definitions.",
+            "Неверно: Resolver находит resources.",
+            "Верно: ApplicationEventPublisher — focused abstraction публикации application events.",
+            "Неверно: JDBC выполняет data access."
+          ],
+          "transfer": "Опубликуйте domain event object."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-104",
+      "module": "S01",
+      "topic": "Ordinary synchronous event",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A plain ApplicationContext uses the default multicaster without an asynchronous executor. A normal listener is slow. What can the publisher experience?",
+        "ru": "Plain ApplicationContext использует default multicaster без asynchronous executor. Обычный listener медленный. Что может испытать publisher?"
+      },
+      "options": {
+        "en": [
+          "Every event is handled by another JVM",
+          "Publication always commits a database transaction",
+          "Listeners are never called in the publishing thread",
+          "Publication blocks until synchronous listener handling returns"
+        ],
+        "ru": [
+          "Каждый event обрабатывается другой JVM",
+          "Publication всегда фиксирует database transaction",
+          "Listeners никогда не вызываются в publishing thread",
+          "Publication блокируется до возврата synchronous listener handling"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default synchronous event delivery runs matching listeners in the publishing thread unless asynchronous handling is configured.",
+          "reasoning": "Default synchronous event delivery runs matching listeners in the publishing thread unless asynchronous handling is configured.",
+          "options": [
+            "Incorrect: An in-process event is not remote messaging.",
+            "Incorrect: Events do not imply transaction commit.",
+            "Incorrect: Synchronous delivery uses the caller's thread.",
+            "Correct: Default synchronous event delivery runs matching listeners in the publishing thread unless asynchronous handling is configured."
+          ],
+          "transfer": "Configure deliberate asynchronous handling and compare failure propagation."
+        },
+        "ru": {
+          "rule": "Default synchronous event delivery запускает matching listeners в publishing thread, если async handling не настроено.",
+          "reasoning": "Default synchronous event delivery запускает matching listeners в publishing thread, если async handling не настроено.",
+          "options": [
+            "Неверно: In-process event не remote messaging.",
+            "Неверно: Events не подразумевают transaction commit.",
+            "Неверно: Synchronous delivery использует поток caller.",
+            "Верно: Default synchronous event delivery запускает matching listeners в publishing thread, если async handling не настроено."
+          ],
+          "transfer": "Настройте deliberate async handling и сравните failure propagation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-105",
+      "module": "S01",
+      "topic": "Event listener exception",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A synchronous event listener throws an unchecked exception. Default multicaster has no custom error handler. Can the publisher assume publishEvent succeeds?",
+        "ru": "Synchronous event listener выбрасывает unchecked exception. Default multicaster без custom error handler. Можно ли считать publishEvent успешным?"
+      },
+      "options": {
+        "en": [
+          "No, the listener exception can propagate to the publisher",
+          "Yes, all listener exceptions are swallowed",
+          "Yes, events are always persisted first",
+          "No, all listeners necessarily run remotely"
+        ],
+        "ru": [
+          "Нет, listener exception может передаться publisher",
+          "Да, все listener exceptions подавляются",
+          "Да, events всегда сначала сохраняются",
+          "Нет, все listeners обязательно выполняются удалённо"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Synchronous default event invocation can propagate listener failure; durability and isolation require explicit design.",
+          "reasoning": "Synchronous default event invocation can propagate listener failure; durability and isolation require explicit design.",
+          "options": [
+            "Correct: Synchronous default event invocation can propagate listener failure; durability and isolation require explicit design.",
+            "Incorrect: No universal swallowing policy exists.",
+            "Incorrect: Application events are not a durable queue by default.",
+            "Incorrect: Remote delivery is not implied."
+          ],
+          "transfer": "Compare asynchronous listener exceptions."
+        },
+        "ru": {
+          "rule": "Synchronous default event invocation может передавать listener failure; durability и isolation требуют явного дизайна.",
+          "reasoning": "Synchronous default event invocation может передавать listener failure; durability и isolation требуют явного дизайна.",
+          "options": [
+            "Верно: Synchronous default event invocation может передавать listener failure; durability и isolation требуют явного дизайна.",
+            "Неверно: Универсального swallowing policy нет.",
+            "Неверно: Application events по умолчанию не durable queue.",
+            "Неверно: Remote delivery не подразумевается."
+          ],
+          "transfer": "Сравните asynchronous listener exceptions."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-106",
+      "module": "S01",
+      "topic": "Pojo event support",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Spring 5.3 service publishes a plain OrderCreated object that does not extend ApplicationEvent. Is this supported?",
+        "ru": "Spring 5.3 service публикует plain OrderCreated object, не наследующий ApplicationEvent. Это поддерживается?"
+      },
+      "options": {
+        "en": [
+          "No, every event must extend ApplicationEvent",
+          "Yes, arbitrary payload objects can be published",
+          "Only JPA entities are allowed",
+          "Only String objects are allowed"
+        ],
+        "ru": [
+          "Нет, каждый event должен наследовать ApplicationEvent",
+          "Да, можно публиковать произвольные payload objects",
+          "Разрешены только JPA entities",
+          "Разрешены только String objects"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Modern Spring application events support arbitrary payload objects and suitable listener signatures.",
+          "reasoning": "Modern Spring application events support arbitrary payload objects and suitable listener signatures.",
+          "options": [
+            "Incorrect: Subclassing ApplicationEvent is not required.",
+            "Correct: Modern Spring application events support arbitrary payload objects and suitable listener signatures.",
+            "Incorrect: JPA is unrelated.",
+            "Incorrect: Payloads are not limited to strings."
+          ],
+          "transfer": "Use @EventListener for OrderCreated."
+        },
+        "ru": {
+          "rule": "Современные Spring application events поддерживают произвольные payload objects и подходящие listener signatures.",
+          "reasoning": "Современные Spring application events поддерживают произвольные payload objects и подходящие listener signatures.",
+          "options": [
+            "Неверно: Наследование ApplicationEvent не обязательно.",
+            "Верно: Современные Spring application events поддерживают произвольные payload objects и подходящие listener signatures.",
+            "Неверно: JPA не связано.",
+            "Неверно: Payloads не ограничены strings."
+          ],
+          "transfer": "Используйте @EventListener для OrderCreated."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-107",
+      "module": "S01",
+      "topic": "Event listener type filter",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two EventListener methods accept OrderCreated and UserRegistered respectively. An OrderCreated object is published. Which listener matches by type?",
+        "ru": "Два EventListener methods принимают OrderCreated и UserRegistered соответственно. Публикуется OrderCreated object. Какой listener совпадает по type?"
+      },
+      "options": {
+        "en": [
+          "Both unrelated types necessarily",
+          "Only the UserRegistered listener",
+          "The OrderCreated listener",
+          "Neither because events must be strings"
+        ],
+        "ru": [
+          "Обязательно оба unrelated types",
+          "Только UserRegistered listener",
+          "OrderCreated listener",
+          "Ни один, так как events должны быть strings"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Listener method parameter types define event matching; unrelated event types do not automatically match.",
+          "reasoning": "Listener method parameter types define event matching; unrelated event types do not automatically match.",
+          "options": [
+            "Incorrect: The two types are unrelated here.",
+            "Incorrect: The event type is OrderCreated.",
+            "Correct: Listener method parameter types define event matching; unrelated event types do not automatically match.",
+            "Incorrect: Payload events support non-string objects."
+          ],
+          "transfer": "Add a listener for a common event supertype."
+        },
+        "ru": {
+          "rule": "Listener method parameter types определяют event matching; unrelated event types автоматически не совпадают.",
+          "reasoning": "Listener method parameter types определяют event matching; unrelated event types автоматически не совпадают.",
+          "options": [
+            "Неверно: Два types здесь несвязанные.",
+            "Неверно: Event type — OrderCreated.",
+            "Верно: Listener method parameter types определяют event matching; unrelated event types автоматически не совпадают.",
+            "Неверно: Payload events поддерживают non-string objects."
+          ],
+          "transfer": "Добавьте listener для общего event supertype."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-108",
+      "module": "S01",
+      "topic": "Event condition",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An EventListener accepts PaymentCompleted and should run only when the event's amount exceeds 1000. Which annotation feature can express a trusted predicate?",
+        "ru": "EventListener принимает PaymentCompleted и должен работать только при amount больше 1000. Какая annotation feature может выразить доверенный predicate?"
+      },
+      "options": {
+        "en": [
+          "Bean scope alone",
+          "Primary on the event class",
+          "Transactional readOnly flag",
+          "EventListener condition expression"
+        ],
+        "ru": [
+          "Только bean scope",
+          "Primary на event class",
+          "Transactional readOnly flag",
+          "EventListener condition expression"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "EventListener supports a SpEL condition evaluated against event invocation metadata and arguments.",
+          "reasoning": "EventListener supports a SpEL condition evaluated against event invocation metadata and arguments.",
+          "options": [
+            "Incorrect: Scope determines instance lifetime.",
+            "Incorrect: Primary controls injection preference.",
+            "Incorrect: Read-only does not select events by amount.",
+            "Correct: EventListener supports a SpEL condition evaluated against event invocation metadata and arguments."
+          ],
+          "transfer": "Use a typed listener with an explicit Java guard instead."
+        },
+        "ru": {
+          "rule": "EventListener поддерживает SpEL condition по invocation metadata и arguments.",
+          "reasoning": "EventListener поддерживает SpEL condition по invocation metadata и arguments.",
+          "options": [
+            "Неверно: Scope определяет instance lifetime.",
+            "Неверно: Primary управляет injection preference.",
+            "Неверно: Read-only не выбирает events по amount.",
+            "Верно: EventListener поддерживает SpEL condition по invocation metadata и arguments."
+          ],
+          "transfer": "Используйте typed listener с явным Java guard."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-109",
+      "module": "S01",
+      "topic": "Event listener return value",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A synchronous EventListener method returns a non-null follow-up event object. What can Spring do with that return value?",
+        "ru": "Synchronous EventListener method возвращает non-null follow-up event object. Что Spring может сделать с return value?"
+      },
+      "options": {
+        "en": [
+          "Publish it as another application event",
+          "Automatically persist it in every database",
+          "Use it as an HTTP response necessarily",
+          "Ignore all non-void listener returns by contract"
+        ],
+        "ru": [
+          "Опубликовать как другой application event",
+          "Автоматически сохранить во всех databases",
+          "Обязательно использовать как HTTP response",
+          "По контракту игнорировать все non-void returns"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A synchronous event listener can return an object to publish a follow-up event; async listener return handling differs.",
+          "reasoning": "A synchronous event listener can return an object to publish a follow-up event; async listener return handling differs.",
+          "options": [
+            "Correct: A synchronous event listener can return an object to publish a follow-up event; async listener return handling differs.",
+            "Incorrect: No persistence is implied.",
+            "Incorrect: Application events are not HTTP responses.",
+            "Incorrect: Nonvoid return publication is supported."
+          ],
+          "transfer": "Avoid a cyclic chain of returned event types."
+        },
+        "ru": {
+          "rule": "Synchronous event listener может вернуть object для follow-up event; async listener return handling отличается.",
+          "reasoning": "Synchronous event listener может вернуть object для follow-up event; async listener return handling отличается.",
+          "options": [
+            "Верно: Synchronous event listener может вернуть object для follow-up event; async listener return handling отличается.",
+            "Неверно: Persistence не подразумевается.",
+            "Неверно: Application events не HTTP responses.",
+            "Неверно: Nonvoid return publication поддерживается."
+          ],
+          "transfer": "Избегайте циклической цепочки returned event types."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-110",
+      "module": "S01",
+      "topic": "ConversionService typed conversion",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A component needs to convert external text to a domain value using registered Spring converters. Which service abstraction fits?",
+        "ru": "Component должен преобразовать внешний text в domain value через registered Spring converters. Какая service abstraction подходит?"
+      },
+      "options": {
+        "en": [
+          "MessageSource",
+          "ConversionService",
+          "ResourceLoader",
+          "PlatformTransactionManager"
+        ],
+        "ru": [
+          "MessageSource",
+          "ConversionService",
+          "ResourceLoader",
+          "PlatformTransactionManager"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ConversionService exposes registered type conversion facilities to callers.",
+          "reasoning": "ConversionService exposes registered type conversion facilities to callers.",
+          "options": [
+            "Incorrect: MessageSource resolves localized messages.",
+            "Correct: ConversionService exposes registered type conversion facilities to callers.",
+            "Incorrect: ResourceLoader resolves resource handles.",
+            "Incorrect: Transaction manager controls boundaries."
+          ],
+          "transfer": "Check canConvert before converting a new target type."
+        },
+        "ru": {
+          "rule": "ConversionService предоставляет callers registered type conversion facilities.",
+          "reasoning": "ConversionService предоставляет callers registered type conversion facilities.",
+          "options": [
+            "Неверно: MessageSource разрешает localized messages.",
+            "Верно: ConversionService предоставляет callers registered type conversion facilities.",
+            "Неверно: ResourceLoader разрешает resource handles.",
+            "Неверно: Transaction manager управляет boundaries."
+          ],
+          "transfer": "Проверьте canConvert перед преобразованием нового target type."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-111",
+      "module": "S01",
+      "topic": "Converter versus formatter",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A currency amount must parse and print using a supplied Locale. Which Spring formatting abstraction provides both operations?",
+        "ru": "Currency amount нужно parse и print с переданным Locale. Какая Spring formatting abstraction предоставляет обе операции?"
+      },
+      "options": {
+        "en": [
+          "Converter<S,T> alone",
+          "BeanFactoryPostProcessor",
+          "Formatter<T>",
+          "Resource"
+        ],
+        "ru": [
+          "Только Converter<S,T>",
+          "BeanFactoryPostProcessor",
+          "Formatter<T>",
+          "Resource"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Formatter combines locale-aware Printer and Parser contracts; a simple Converter has one conversion direction.",
+          "reasoning": "Formatter combines locale-aware Printer and Parser contracts; a simple Converter has one conversion direction.",
+          "options": [
+            "Incorrect: Converter alone does not declare paired locale-aware operations.",
+            "Incorrect: Postprocessing bean definitions is unrelated.",
+            "Correct: Formatter combines locale-aware Printer and Parser contracts; a simple Converter has one conversion direction.",
+            "Incorrect: Resource does not format domain values."
+          ],
+          "transfer": "Compare a stable ISO wire format with locale-sensitive UI formatting."
+        },
+        "ru": {
+          "rule": "Formatter объединяет locale-aware Printer и Parser; простой Converter имеет одно направление преобразования.",
+          "reasoning": "Formatter объединяет locale-aware Printer и Parser; простой Converter имеет одно направление преобразования.",
+          "options": [
+            "Неверно: Converter сам не объявляет парные locale-aware operations.",
+            "Неверно: Postprocessing bean definitions не связано.",
+            "Верно: Formatter объединяет locale-aware Printer и Parser; простой Converter имеет одно направление преобразования.",
+            "Неверно: Resource не форматирует domain values."
+          ],
+          "transfer": "Сравните стабильный ISO wire format с locale-sensitive UI formatting."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-112",
+      "module": "S01",
+      "topic": "Spring Validator support contract",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Spring Validator validates only Order instances. Which method advertises whether it supports a target class?",
+        "ru": "Spring Validator проверяет только Order instances. Какой method объявляет поддержку target class?"
+      },
+      "options": {
+        "en": [
+          "getBean(String)",
+          "afterPropertiesSet()",
+          "getObjectType() necessarily",
+          "supports(Class<?>)"
+        ],
+        "ru": [
+          "getBean(String)",
+          "afterPropertiesSet()",
+          "Обязательно getObjectType()",
+          "supports(Class<?>)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Validator exposes supports and validate; callers can check the target type before validation.",
+          "reasoning": "Validator exposes supports and validate; callers can check the target type before validation.",
+          "options": [
+            "Incorrect: getBean is container lookup.",
+            "Incorrect: afterPropertiesSet is lifecycle callback.",
+            "Incorrect: getObjectType belongs to other contracts.",
+            "Correct: Validator exposes supports and validate; callers can check the target type before validation."
+          ],
+          "transfer": "Implement supports for Order subclasses."
+        },
+        "ru": {
+          "rule": "Validator предоставляет supports и validate; callers могут проверить target type до validation.",
+          "reasoning": "Validator предоставляет supports и validate; callers могут проверить target type до validation.",
+          "options": [
+            "Неверно: getBean — container lookup.",
+            "Неверно: afterPropertiesSet — lifecycle callback.",
+            "Неверно: getObjectType относится к другим contracts.",
+            "Верно: Validator предоставляет supports и validate; callers могут проверить target type до validation."
+          ],
+          "transfer": "Реализуйте supports для Order subclasses."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-113",
+      "module": "S01",
+      "topic": "Validator field rejection",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Validator detects a negative amount. Which Errors method can register a field-specific rejection?",
+        "ru": "Validator обнаруживает отрицательный amount. Какой Errors method регистрирует field-specific rejection?"
+      },
+      "options": {
+        "en": [
+          "rejectValue(\"amount\",\"negative\")",
+          "setRollbackOnly()",
+          "getBean(\"amount\")",
+          "close()"
+        ],
+        "ru": [
+          "rejectValue(\"amount\",\"negative\")",
+          "setRollbackOnly()",
+          "getBean(\"amount\")",
+          "close()"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Errors.rejectValue associates a validation error code with a particular field.",
+          "reasoning": "Errors.rejectValue associates a validation error code with a particular field.",
+          "options": [
+            "Correct: Errors.rejectValue associates a validation error code with a particular field.",
+            "Incorrect: Rollback control is separate.",
+            "Incorrect: Bean lookup does not record validation errors.",
+            "Incorrect: close is not validation rejection."
+          ],
+          "transfer": "Compare reject for a global object-level error."
+        },
+        "ru": {
+          "rule": "Errors.rejectValue связывает validation error code с определённым field.",
+          "reasoning": "Errors.rejectValue связывает validation error code с определённым field.",
+          "options": [
+            "Верно: Errors.rejectValue связывает validation error code с определённым field.",
+            "Неверно: Rollback control отдельно.",
+            "Неверно: Bean lookup не записывает validation errors.",
+            "Неверно: close не validation rejection."
+          ],
+          "transfer": "Сравните reject для global object-level error."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-114",
+      "module": "S01",
+      "topic": "Bean Validation group",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A DTO has one constraint assigned only to Update.class. Validation uses only Default group and no group inheritance includes Update. Is that constraint necessarily evaluated?",
+        "ru": "DTO имеет constraint только в Update.class. Validation использует только Default group, без group inheritance Update. Обязательно ли проверяется constraint?"
+      },
+      "options": {
+        "en": [
+          "Yes, every constraint belongs to every group",
+          "No, its group is not selected",
+          "Yes, validation ignores groups",
+          "Only if DTO is persisted"
+        ],
+        "ru": [
+          "Да, каждый constraint входит в каждую group",
+          "Нет, его group не выбрана",
+          "Да, validation игнорирует groups",
+          "Только если DTO сохранён"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Bean Validation groups select which constraints apply to a validation operation.",
+          "reasoning": "Bean Validation groups select which constraints apply to a validation operation.",
+          "options": [
+            "Incorrect: Explicit groups limit applicability.",
+            "Correct: Bean Validation groups select which constraints apply to a validation operation.",
+            "Incorrect: Group selection matters.",
+            "Incorrect: Validation need not depend on persistence."
+          ],
+          "transfer": "Select Update explicitly and compare."
+        },
+        "ru": {
+          "rule": "Bean Validation groups выбирают constraints для validation operation.",
+          "reasoning": "Bean Validation groups выбирают constraints для validation operation.",
+          "options": [
+            "Неверно: Explicit groups ограничивают applicability.",
+            "Верно: Bean Validation groups выбирают constraints для validation operation.",
+            "Неверно: Group selection имеет значение.",
+            "Неверно: Validation не обязана зависеть от persistence."
+          ],
+          "transfer": "Явно выберите Update и сравните."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-115",
+      "module": "S01",
+      "topic": "Nested bean validation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An Order contains an Address with constraints. What annotation requests cascading validation into the Address reference?",
+        "ru": "Order содержит Address с constraints. Какая annotation запрашивает cascading validation в Address reference?"
+      },
+      "options": {
+        "en": [
+          "@Primary",
+          "@Autowired",
+          "@Valid",
+          "@Order"
+        ],
+        "ru": [
+          "@Primary",
+          "@Autowired",
+          "@Valid",
+          "@Order"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Valid enables cascading validation for the referenced object in the supported validation context.",
+          "reasoning": "Valid enables cascading validation for the referenced object in the supported validation context.",
+          "options": [
+            "Incorrect: Primary selects injection candidates.",
+            "Incorrect: Autowired injects dependencies.",
+            "Correct: Valid enables cascading validation for the referenced object in the supported validation context.",
+            "Incorrect: Order expresses precedence."
+          ],
+          "transfer": "Add NotNull to distinguish missing address from invalid fields."
+        },
+        "ru": {
+          "rule": "Valid включает cascading validation referenced object в supported validation context.",
+          "reasoning": "Valid включает cascading validation referenced object в supported validation context.",
+          "options": [
+            "Неверно: Primary выбирает injection candidates.",
+            "Неверно: Autowired внедряет dependencies.",
+            "Верно: Valid включает cascading validation referenced object в supported validation context.",
+            "Неверно: Order выражает precedence."
+          ],
+          "transfer": "Добавьте NotNull, чтобы отличить missing address от invalid fields."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-116",
+      "module": "S01",
+      "topic": "Method validation proxy",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "In Spring 5.3 a service uses class-level @Validated and MethodValidationPostProcessor. A public method is invoked through its proxy with a violated parameter constraint. What is expected under normal configuration?",
+        "ru": "В Spring 5.3 service использует class-level @Validated и MethodValidationPostProcessor. Public method вызывается через proxy с нарушенным parameter constraint. Что ожидается при normal configuration?"
+      },
+      "options": {
+        "en": [
+          "The invalid argument is silently corrected",
+          "Every constraint is checked only by MVC",
+          "Validation is applied only on application shutdown",
+          "A method validation failure before normal target execution"
+        ],
+        "ru": [
+          "Invalid argument молча исправляется",
+          "Каждый constraint проверяется только MVC",
+          "Validation применяется только при shutdown",
+          "Method validation failure до normal target execution"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Method validation advice validates eligible parameter constraints before target invocation; it is a proxy-based boundary in this version.",
+          "reasoning": "Method validation advice validates eligible parameter constraints before target invocation; it is a proxy-based boundary in this version.",
+          "options": [
+            "Incorrect: Validation rejects rather than repairing arbitrary values.",
+            "Incorrect: Service method validation is distinct from MVC binding.",
+            "Incorrect: Validation is invocation-time behavior.",
+            "Correct: Method validation advice validates eligible parameter constraints before target invocation; it is a proxy-based boundary in this version."
+          ],
+          "transfer": "Compare a direct self-invocation."
+        },
+        "ru": {
+          "rule": "Method validation advice проверяет eligible parameter constraints до target invocation; это proxy-based boundary в этой версии.",
+          "reasoning": "Method validation advice проверяет eligible parameter constraints до target invocation; это proxy-based boundary в этой версии.",
+          "options": [
+            "Неверно: Validation отклоняет, не исправляет arbitrary values.",
+            "Неверно: Service method validation отличается от MVC binding.",
+            "Неверно: Validation — invocation-time behavior.",
+            "Верно: Method validation advice проверяет eligible parameter constraints до target invocation; это proxy-based boundary в этой версии."
+          ],
+          "transfer": "Сравните direct self-invocation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-117",
+      "module": "S01",
+      "topic": "BeanWrapper property access",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An infrastructure tool needs JavaBean property introspection and nested property access. Which Spring abstraction is designed for bean property manipulation?",
+        "ru": "Infrastructure tool требует JavaBean property introspection и nested property access. Какая Spring abstraction предназначена для bean property manipulation?"
+      },
+      "options": {
+        "en": [
+          "BeanWrapper",
+          "BeanDefinitionRegistry alone",
+          "ApplicationEventMulticaster",
+          "TransactionTemplate"
+        ],
+        "ru": [
+          "BeanWrapper",
+          "Только BeanDefinitionRegistry",
+          "ApplicationEventMulticaster",
+          "TransactionTemplate"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "BeanWrapper exposes property access and manipulation of bean instances.",
+          "reasoning": "BeanWrapper exposes property access and manipulation of bean instances.",
+          "options": [
+            "Correct: BeanWrapper exposes property access and manipulation of bean instances.",
+            "Incorrect: Registry stores definitions.",
+            "Incorrect: Multicaster dispatches events.",
+            "Incorrect: TransactionTemplate manages transactions."
+          ],
+          "transfer": "Read a nested property with an appropriate property path."
+        },
+        "ru": {
+          "rule": "BeanWrapper предоставляет property access и manipulation bean instances.",
+          "reasoning": "BeanWrapper предоставляет property access и manipulation bean instances.",
+          "options": [
+            "Верно: BeanWrapper предоставляет property access и manipulation bean instances.",
+            "Неверно: Registry хранит definitions.",
+            "Неверно: Multicaster диспетчеризует events.",
+            "Неверно: TransactionTemplate управляет transactions."
+          ],
+          "transfer": "Прочитайте nested property подходящим property path."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-118",
+      "module": "S01",
+      "topic": "Application context parent lookup",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A child context and parent both define bean named pricing. What does child.getBean(\"pricing\") normally return?",
+        "ru": "Child context и parent объявляют bean pricing. Что обычно возвращает child.getBean(\"pricing\")?"
+      },
+      "options": {
+        "en": [
+          "The parent bean always",
+          "The child-local bean",
+          "A merged object",
+          "Both as an array"
+        ],
+        "ru": [
+          "Всегда parent bean",
+          "Child-local bean",
+          "Merged object",
+          "Оба как array"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Local bean names shadow matching parent names in lookup through a child context.",
+          "reasoning": "Local bean names shadow matching parent names in lookup through a child context.",
+          "options": [
+            "Incorrect: Parent lookup is fallback when no local match exists.",
+            "Correct: Local bean names shadow matching parent names in lookup through a child context.",
+            "Incorrect: Definitions are not merged merely by name across contexts.",
+            "Incorrect: Named lookup returns a single bean."
+          ],
+          "transfer": "Remove the child definition."
+        },
+        "ru": {
+          "rule": "Local bean names затеняют совпадающие parent names при lookup через child context.",
+          "reasoning": "Local bean names затеняют совпадающие parent names при lookup через child context.",
+          "options": [
+            "Неверно: Parent lookup — fallback при отсутствии local match.",
+            "Верно: Local bean names затеняют совпадающие parent names при lookup через child context.",
+            "Неверно: Definitions не объединяются только по имени между contexts.",
+            "Неверно: Named lookup возвращает один bean."
+          ],
+          "transfer": "Удалите child definition."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S01-119",
+      "module": "S01",
+      "topic": "Context parent cannot see child",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A root context's service has a required dependency defined only in its servlet child context. Can ordinary root dependency resolution find the child bean?",
+        "ru": "Service root context имеет required dependency только в servlet child context. Может ли обычное root dependency resolution найти child bean?"
+      },
+      "options": {
+        "en": [
+          "Yes, every parent sees all children automatically",
+          "Yes, bean type matching ignores context boundaries",
+          "No, ordinary hierarchy lookup proceeds toward ancestors",
+          "No, children cannot see parents either"
+        ],
+        "ru": [
+          "Да, каждый parent автоматически видит всех children",
+          "Да, bean type matching игнорирует context boundaries",
+          "Нет, обычный hierarchy lookup идёт к ancestors",
+          "Нет, children тоже не видят parents"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Hierarchical contexts allow child-to-parent lookup, not automatic parent-to-child lookup.",
+          "reasoning": "Hierarchical contexts allow child-to-parent lookup, not automatic parent-to-child lookup.",
+          "options": [
+            "Incorrect: A parent does not automatically enumerate child registries.",
+            "Incorrect: Type matching is context-aware.",
+            "Correct: Hierarchical contexts allow child-to-parent lookup, not automatic parent-to-child lookup.",
+            "Incorrect: Children can resolve appropriate parent beans."
+          ],
+          "transfer": "Move a shared dependency to the root."
+        },
+        "ru": {
+          "rule": "Hierarchical contexts допускают child-to-parent lookup, не automatic parent-to-child lookup.",
+          "reasoning": "Hierarchical contexts допускают child-to-parent lookup, не automatic parent-to-child lookup.",
+          "options": [
+            "Неверно: Parent автоматически не перечисляет child registries.",
+            "Неверно: Type matching учитывает context.",
+            "Верно: Hierarchical contexts допускают child-to-parent lookup, не automatic parent-to-child lookup.",
+            "Неверно: Children могут разрешать подходящие parent beans."
+          ],
+          "transfer": "Перенесите shared dependency в root."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/core.html",
+      "baseline": "Spring Framework 5.3 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
     }
   ]
 }

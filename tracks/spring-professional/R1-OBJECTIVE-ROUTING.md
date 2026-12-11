@@ -36,3 +36,6 @@ Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individua
 
 ## R1.6A — Core container and lifecycle
 40 original EN/RU drafts SPR-S01-040–079: Java configuration, component scanning, dependency resolution, scope, lifecycle, factory beans and cycles. Existing 479 items unchanged. Version-pinned Framework 5.3.24; independent semantic and executable qualification pending.
+
+## R1.6B — Core configuration and framework facilities
+40 original EN/RU drafts SPR-S01-080–119: profiles, property sources, placeholders, SpEL, resources, localization, event publication, conversion, validation and hierarchy boundaries. All prior 519 items preserved. Historical Framework 5.3.24; all author drafts, independent qualification pending.
