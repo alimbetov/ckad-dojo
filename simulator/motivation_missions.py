@@ -103,7 +103,7 @@ class Missions:
         r=self.db.execute("SELECT * FROM motivation_mission_day WHERE day=?",(key,)).fetchone()
         if r is None:return None
         return dict(day=r["day"],created=r["created"],end=r["end_at"],size=r["size"],goals=json.loads(r["goals_json"]))
-    def _ensure(self,day,now):
+    def _ensure(self,day,now,*,persist=True):
         key=day.isoformat()
         existing=self._load_day(key)
         if existing is not None:return existing
@@ -127,17 +127,18 @@ class Missions:
                         size=self.size,goals=goals,temporary=True)
         end=midnight(day+timedelta(days=1),self.zone)
         if not now<end:return dict(day=key,created=now,end=end,size=self.size,goals={k:[] for k in KINDS},temporary=True)
+        if not persist:return dict(day=key,created=now,end=end,size=size,goals=goals,temporary=True,preview=True)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             self.db.execute("INSERT OR IGNORE INTO motivation_mission_day VALUES(?,?,?,?,?,?,?)",
                             (key,now,end,self.zone.key,VERSION,size,encode(goals)))
         return self._load_day(key)
-    def _week(self,day,snapshot,history,now):
+    def _week(self,day,snapshot,history,now,*,persist=True):
         monday=day-timedelta(days=day.weekday());next_monday=monday+timedelta(days=7)
         key=monday.isoformat();end=midnight(next_monday,self.zone)
         initial=self.db.execute("SELECT * FROM motivation_mission_week WHERE week=?",(key,)).fetchone()
         goals=snapshot["goals"]
-        if initial is None and any(goals[k] for k in CORE) and not snapshot.get("temporary"):
+        if persist and initial is None and any(goals[k] for k in CORE) and not snapshot.get("temporary"):
             days=min(5,sum(not self.is_rest(day+timedelta(days=i)) for i in range((next_monday-day).days)))
             # Conservative visible goals; no extrapolation of future due cards.
             # New and review targets are the first planned day's eligible counts.
@@ -160,12 +161,13 @@ class Missions:
             target=targets[k];done=actual[k]
             rows.append(dict(kind=k,target=target,achieved=done,status="NOT_APPLICABLE" if not target else "COMPLETED" if done>=target else "PARTIAL" if done else "PLANNED"))
         return dict(week=key,goals=rows,observed_days=len(reports),transfer_practiced=len(distinct["TRANSFER"]))
-    def report(self):
+    def report(self,*,persist=True):
         now=self.motivation.store.clock();day=local_date(now,self.zone)
-        snap=self._ensure(day,now)
+        snap=self._ensure(day,now,persist=persist)
         history=self.motivation.store.history()
         daily=progress(snap,history,now)
         daily["rest"]=bool(snap.get("rest"))
+        daily["preview"]=bool(snap.get("preview"))
         current={q["id"]:revision(q) for q in self.motivation.items}
         current.update({p["id"]:revision(p["variant"]) for p in self.motivation.pairs.values()})
         for row in daily["goals"]:
@@ -173,5 +175,5 @@ class Missions:
             row["stale"]=sum(current.get(r["id"])!=r["revision"] and (r["id"],r["revision"]) not in done
                              for r in snap["goals"][row["kind"]])
         return dict(timezone=self.zone.key,day=daily,
-                    week=self._week(day,snap,history,now),size=snap["size"],
+                    week=self._week(day,snap,history,now,persist=persist),size=snap["size"],
                     readiness="NOT_ELIGIBLE_STUDY_BANK")

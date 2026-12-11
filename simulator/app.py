@@ -645,8 +645,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
         bosses=Bosses(store,items)
         from motivation_errors import ErrorRevenge
         error_revenge=ErrorRevenge(motivation,learning)
-    def motivation_snapshot():
-        xp=motivation.report();daily=missions.report();active=activity.report()
+    def motivation_snapshot(*,persist_missions=True):
+        xp=motivation.report();daily=missions.report(persist=persist_missions);active=activity.report()
         return xp,daily,active,achievements.report(xp,active),campaign.report()
     def command_center(snapshot,compact=False):
         active=next((a['id'] for a in store.history() if a['finished'] is None),None)
@@ -685,6 +685,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             return session.store,session.learning,session.csrf,session
         def do_GET(self):
             if not self.allowed():return self.send_html(page("Forbidden","Forbidden"),403)
+            if urlparse(self.path).path=="/health":return self.send_html(page("Health","OK"))
             if academy is not None and urlparse(self.path).path=="/academy":
                 header=self.headers.get("Cookie","")
                 s=academy.session(header)
@@ -728,7 +729,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                         timed=[{"id":r["id"],"started":r["started"],**{k:v for k,v in exam.result(r["id"]).items() if k in ("correct","total","percent","completion","elapsed")}} for r in exam.history() if r["finished"]]
                     return self.send_html(page("Learning analytics",analytics_html(items,history,store.clock(),java,spring,learning.dashboard(items),timed,registry_snapshot(items,workspace.seed if spring is not None else None))))
                 if path=="/dashboard":
-                    return self.send_html(page("Certification dashboard", motivation_launch(motivation is not None)+dashboard_html(java,spring,learning.dashboard(items))))
+                    return self.send_html(page("Certification dashboard", (command_center(motivation_snapshot(persist_missions=False)) if motivation is not None else motivation_launch(False))+dashboard_html(java,spring,learning.dashboard(items))))
                 if path=="/heatmap":
                     try:return self.send_html(page("Interactive heatmap",heatmap_html(java,spring,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                     except ValueError:return self.send_html(page("Invalid request","Invalid heatmap filter"),400)
@@ -759,8 +760,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if u.path=="/":
                     body=home(store,token,learning,items,full_forms,translations,pairs)
                     if academy is None:
-                        # Do not freeze daily mission targets on a passive home visit.
-                        body=add_panel(body,motivation_launch(motivation is not None))
+                        # Preview without freezing daily mission targets.
+                        panel=command_center(motivation_snapshot(persist_missions=False)) if motivation is not None else motivation_launch(False)
+                        body=add_panel(body,panel)
                     return self.send_html(body)
                 if u.path=="/zones":
                     report=java_evidence(items,store.history(),store.clock(),pairs)
@@ -778,7 +780,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if a["finished"] is not None:
                     body=results(a,learning,token,translations)
                     if motivation is not None:
-                        xp,daily,active,awards,_=motivation_snapshot()
+                        xp,daily,active,awards,_=motivation_snapshot(persist_missions=False)
                         entries=motivation.db.execute("SELECT points FROM motivation_xp WHERE attempt=?",(a["id"],)).fetchall()
                         body=add_panel(body,motivation_reward(a,xp,active,daily,awards,entries))
                     return self.send_html(body)
@@ -857,6 +859,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                     active=store.active_generated(PLAN_FORM,cfg)
                     if active:return self.redirect("/attempt/"+active)
                     qs=learning.select(items,size)
+                    if motivation is not None and qs:missions.report()
                     return self.redirect("/attempt/"+store.start_generated(PLAN_FORM,qs,cfg))
                 if self.path=="/classify":
                     id=f["attempt"][0];learning.classify(id,f["qid"][0],f["category"][0])
@@ -911,6 +914,7 @@ def main():
     server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db,private_proxy_spring=args.private_proxy_spring,motivation_enabled=args.motivation or os.environ.get("CERT_DOJO_MOTIVATION")=="1",motivation_timezone=os.environ.get("CERT_DOJO_MOTIVATION_TZ","Asia/Almaty"))
     location="Private reverse-proxy backend (do not expose directly)" if args.private_proxy_network else f"Open http://127.0.0.1:{server.server_port}"
     print(f"Loaded {len(items)} study questions / {cases} cases. {location}",flush=True)
+    print("Motivation: "+("enabled" if (args.motivation or os.environ.get("CERT_DOJO_MOTIVATION")=="1") and args.academy_root is None else "disabled"),flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:server.server_close();store.close()

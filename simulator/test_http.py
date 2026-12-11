@@ -179,12 +179,19 @@ class HttpTests(unittest.TestCase):
         self.stop_server();self.motivation_enabled=True;self.start_server()
         for path in ("/","/dashboard"):
             body=self.request("GET",path)[2]
-            self.assertIn('id="motivation-launch"',body)
+            self.assertIn('id="motivation-command-center"',body)
+            self.assertIn("Knowledge XP",body)
+            self.assertIn("Предварительный план",body)
             self.assertIn('href="/motivation/boss"',body)
             self.assertIn('href="/motivation/errors"',body)
             self.assertNotIn('id="motivation-result"',body)
+        self.assertEqual(self.request("GET","/health")[0],200)
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            self.assertEqual(read.db.execute("SELECT COUNT(*) FROM motivation_mission_day").fetchone()[0],0)
         body=self.request("GET","/study")[2]
         self.assertIn('id="motivation-command-center"',body)
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            self.assertEqual(read.db.execute("SELECT COUNT(*) FROM motivation_mission_day").fetchone()[0],1)
         self.assertIn("Java Explorer",body)
         body=self.request("GET","/motivation")[2]
         self.assertIn('id="daily-missions"',body)

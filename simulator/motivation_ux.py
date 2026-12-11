@@ -63,6 +63,7 @@ def overview(xp,daily,activity,awards,campaign,*,active=None,compact=False):
         out+='<div class="mot-goal"><strong>Кампания / Campaign · '+h(c["status"])+'</strong><p>Цель '+h(c["target_day"])+' · '+h(campaign["remaining_days"])+' дней осталось · '+h(c["daily_minutes"])+' мин/день</p>'+meter(elapsed,total,"Calendar progress")+'<small>Календарный прогресс, не готовность к экзамену.</small></div>'
     else:out+='<p><a href="/motivation#certification-campaign">Настроить кампанию подготовки / Set campaign</a></p>'
     out+='<h3>Миссии сегодня / Today</h3>'
+    if day.get("preview"):out+='<p class="mot-sub">Предварительный план: цели будут зафиксированы при открытии Study, Motivation или запуске адаптивной тренировки.</p>'
     names={"NEW":"Новые вопросы","REVIEW":"Повторение","TRANSFER":"Перенос знаний"}
     if day.get("rest"):out+='<p>Запланированный отдых · тренировка необязательна.</p>'
     for g in day["goals"]:
