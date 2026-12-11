@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from bank import ROOT, TRACK, load_bank
-from knowledge import load_pairs
+from knowledge import load_interactive_pairs
 from exposure_corpus import expert_documents, exact_documents, other_published_documents
 
 MODULES=tuple(f"J{i:02}" for i in range(1,13))
@@ -77,7 +77,7 @@ def documents(items,track=TRACK):
         # Bind the published explanations too; exposed worked changes can be there.
         docs.append(dict(id="RATIONALE:"+q["id"],prompt=q["en"]+"\n"+q["ru"],
                          code=FENCE.findall(q["en"]+"\n"+q["ru"]),content=None))
-    for p in load_pairs(items,track).values():
+    for p in load_interactive_pairs(items,track).values():
         q=p["variant"]
         docs.append(dict(id=q["id"],prompt=q["prompt"],code=code_blocks(q),content=content_digest(q)))
     # All published executable fixtures, including variants not rendered by the app.

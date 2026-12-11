@@ -3,7 +3,7 @@ import json
 from collections import Counter
 from html.parser import HTMLParser
 from bank import load_bank
-from knowledge import load_pairs
+from knowledge import load_interactive_pairs
 from learning import revision
 from code_display import FENCE,block_presentation,text_inventory,lex
 from app import prompt_html
@@ -48,7 +48,7 @@ def audit(items):
 
 def main():
     items,cases=load_bank()
-    r=audit(items);r["cases"]=cases;r["paired"]=audit([p["variant"] for p in load_pairs(items).values()])
+    r=audit(items);r["cases"]=cases;r["paired"]=audit([p["variant"] for p in load_interactive_pairs(items).values()])
     print(json.dumps(r,ensure_ascii=False,indent=2))
     if r["problems"] or r["paired"]["problems"]:raise SystemExit(1)
 

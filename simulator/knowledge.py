@@ -83,3 +83,47 @@ def pair_report(pairs,items,history,now):
             first_confident_pair=confident,latest_correct=correct(latest) if latest else None,
             latest_attempt=latest["id"] if latest else None))
     return sorted(result,key=lambda x:x["id"])
+
+def load_interactive_pairs(items,track=TRACK):
+    """Legacy published pairs plus explicitly authored exact-variant MCQs.
+
+    Runtime evidence pins historical qualification; editorial admission and
+    independent readiness are deliberately separate.
+    """
+    from exposure_corpus import reconstruct
+    pairs=load_pairs(items,track)
+    data=json.loads((track/"interactive-transfer-pilot.json").read_text(encoding="utf-8"))
+    manifest=json.loads((track/"expert/qualification/j10/r728-exact-transfer.json").read_text(encoding="utf-8"))
+    if data["schema"]!=1 or data["classification"]!="PUBLISHED_EXACT_PRACTICE" or data["status"]!="EDITORIAL_DRAFT":
+        raise ValueError("Interactive transfer schema")
+    cases={c["id"]:c for c in manifest["cases"]}
+    byid={q["id"]:q for q in items}
+    seen=set()
+    for entry in data["entries"]:
+        sid=entry["source_id"];identity=entry["id"]
+        if identity in pairs or sid in seen or identity!="TRANSFER-EXACT-"+sid[6:]:
+            raise ValueError("Interactive transfer identity")
+        seen.add(sid)
+        if sid not in byid:
+            if len(items)==sum(TARGETS):raise ValueError("Missing interactive source")
+            continue
+        q=byid[sid];c=entry["case"]
+        if entry["source_prompt"]!=q["prompt"] or c!=cases[sid] or c["transfer"]!={l:q["expert"][l]["transfer"] for l in ("en","ru")}:
+            raise ValueError("Stale interactive source or transfer "+sid)
+        sources,components,_=reconstruct(q,c)
+        if len(sources)!=1 or components or sources[0]!=entry["variant_code"]:
+            raise ValueError("Interactive variant source drift "+sid)
+        options=entry["options"];correct=entry["correct"]
+        if (not c["compile"] or c["exception"] is not None or set(options)!=set("ABCD")
+                or len(set(options.values()))!=4 or correct!=[k for k,v in options.items() if v==c["stdout"]]
+                or len(correct)!=1):
+            raise ValueError("Interactive variant answer mismatch "+sid)
+        if entry["runtime_evidence"]!={"sha":"16071b1d970de8091363938d73b90a46264c2872","run":48713293891}:
+            raise ValueError("Interactive runtime evidence pin")
+        variant=dict(id=identity,module=q["module"],topic=q["topic"],rule=q["rule"],level=q["level"],
+            prompt="What is the exact output of this modified Java SE 25 program? Assume normal execution in a fresh Linux workspace. Select one."+"\n\n\x60\x60\x60java\n"+sources[0]+"\x60\x60\x60",
+            options=options,correct=correct,en=c["transfer"]["en"]["answer"],ru=c["transfer"]["ru"]["answer"])
+        pairs[identity]=dict(id=identity,concept="exact:"+sid,title="Exact Transfer (draft): "+q["topic"],
+            source=q,variant=variant,case_id="EXACT:"+sid,classification="PUBLISHED_EXACT_PRACTICE")
+    if len(seen)!=10:raise ValueError("Interactive pilot inventory")
+    return pairs

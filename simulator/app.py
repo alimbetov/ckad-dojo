@@ -14,7 +14,7 @@ from coverage_stats import bank_coverage
 from generation import MODES,SIZES,EXPERT_LEVELS,configuration,generate,latest_outcomes
 from timing import view_stamp,verify_view,timing_stats
 from mastery import mastery_report,STATES,CONFIDENCES
-from knowledge import load_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
+from knowledge import load_interactive_pairs,reference_graph,pair_report,configuration as pair_configuration,TRANSFER_FORM
 from study import study_plan,plan_config,retention_report,PLAN_FORM,PRIORITIES
 from datetime import datetime
 from academy import Academy, expert_html
@@ -565,7 +565,7 @@ def study_page(learning,items,pairs,token,query):
 def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,academy_root=None):
     items=items if items is not None else [q for form in forms for q in form]
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
-    pairs=load_pairs(items)
+    pairs=load_interactive_pairs(items)
     translations=load_translations([*items,*(p["variant"] for p in pairs.values())])
     learning=Learning(store)
     token=secrets.token_urlsafe(32)

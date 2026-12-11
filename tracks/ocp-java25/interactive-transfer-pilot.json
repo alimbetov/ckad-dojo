@@ -1,0 +1,431 @@
+{
+  "schema": 1,
+  "classification": "PUBLISHED_EXACT_PRACTICE",
+  "status": "EDITORIAL_DRAFT",
+  "entries": [
+    {
+      "id": "TRANSFER-EXACT-J10-001",
+      "source_id": "OCP25-J10-001",
+      "source_prompt": "Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{-1,0,127});System.out.print(s.read()+\":\"+s.read()+\":\"+s.read()+\":\"+s.read());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-001",
+        "edits": [
+          [
+            "{-1,0,127}",
+            "{-128,0,127}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "128:0:127:-1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the first byte -1 with -128.",
+            "answer": "128:0:127:-1; only the fourth read encounters EOF."
+          },
+          "ru": {
+            "question": "Замените первый byte -1 на -128.",
+            "answer": "128:0:127:-1: только четвёртое чтение достигает EOF."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{-128,0,127});System.out.print(s.read()+\":\"+s.read()+\":\"+s.read()+\":\"+s.read());\n}\n}\n",
+      "options": {
+        "A": "-128:0:127:-1",
+        "B": "128:0:127:-1",
+        "C": "128:0:127:0",
+        "D": "255:0:127:-1"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-002",
+      "source_id": "OCP25-J10-002",
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});System.out.print(s.read(new byte[5])+\":\"+s.read());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-002",
+        "edits": [
+          [
+            "new byte[5]",
+            "new byte[1]"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1:2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change new byte[5] to new byte[1].",
+            "answer": "1:2; bulk read consumes one byte, then single read returns 2."
+          },
+          "ru": {
+            "question": "Замените new byte[5] на new byte[1].",
+            "answer": "1:2: bulk read потребляет байт, затем read возвращает 2."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});System.out.print(s.read(new byte[1])+\":\"+s.read());\n}\n}\n",
+      "options": {
+        "A": "2:-1",
+        "B": "1:1",
+        "C": "1:2",
+        "D": "5:-1"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-004",
+      "source_id": "OCP25-J10-004",
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.read();s.mark(1);s.read();s.reset();System.out.print(s.read());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-004",
+        "edits": [
+          [
+            "s.mark(1);",
+            ""
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Remove s.mark(1).",
+            "answer": "1; without an explicit mark, reset returns to the initial position."
+          },
+          "ru": {
+            "question": "Удалите s.mark(1).",
+            "answer": "1: без явного mark reset возвращает начальную позицию."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.read();s.read();s.reset();System.out.print(s.read());\n}\n}\n",
+      "options": {
+        "A": "1",
+        "B": "2",
+        "C": "-1",
+        "D": "0"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-005",
+      "source_id": "OCP25-J10-005",
+      "source_prompt": "Which two statements are correct? (Choose two.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.read());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-005",
+        "edits": [
+          [
+            "System.out.print(s.read());",
+            "System.out.print(s.read()+\":\"+s.read());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1:2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the print with System.out.print(s.read()+\":\"+s.read()).",
+            "answer": "1:2; closing does not change the cursor or data."
+          },
+          "ru": {
+            "question": "Замените вывод на System.out.print(s.read()+\":\"+s.read()).",
+            "answer": "1:2: close не меняет курсор или данные."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.read()+\":\"+s.read());\n}\n}\n",
+      "options": {
+        "A": "-1:-1",
+        "B": "1:-1",
+        "C": "2:1",
+        "D": "1:2"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-010",
+      "source_id": "OCP25-J10-010",
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nbyte[] b=\"é😀\".getBytes(UTF_8);try(var r=new InputStreamReader(new ByteArrayInputStream(b),UTF_8)){int n=0;while(r.read()!=-1)n++;System.out.print(b.length+\":\"+n+\":\"+\"é😀\".codePointCount(0,\"é😀\".length()));}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-010",
+        "edits": [
+          [
+            "\"é😀\".getBytes(UTF_8)",
+            "\"😀\".getBytes(UTF_8)"
+          ],
+          [
+            "\"é😀\".codePointCount(0,\"é😀\".length())",
+            "\"😀\".codePointCount(0,\"😀\".length())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "4:2:1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace every literal é😀 with 😀.",
+            "answer": "4:2:1; four UTF-8 bytes, two UTF-16 units, one code point."
+          },
+          "ru": {
+            "question": "Замените все литералы é😀 на 😀.",
+            "answer": "4:2:1: четыре UTF-8 байта, две UTF-16 единицы, одна кодовая точка."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nbyte[] b=\"😀\".getBytes(UTF_8);try(var r=new InputStreamReader(new ByteArrayInputStream(b),UTF_8)){int n=0;while(r.read()!=-1)n++;System.out.print(b.length+\":\"+n+\":\"+\"😀\".codePointCount(0,\"😀\".length()));}\n}\n}\n",
+      "options": {
+        "A": "4:2:1",
+        "B": "2:4:1",
+        "C": "4:1:1",
+        "D": "4:2:2"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-011",
+      "source_id": "OCP25-J10-011",
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new StringReader(\"😀\");System.out.print(Character.isHighSurrogate((char)s.read())+\":\"+Character.isLowSurrogate((char)s.read()));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-011",
+        "edits": [
+          [
+            "Character.isHighSurrogate((char)s.read())+\":\"+Character.isLowSurrogate((char)s.read())",
+            "Character.isLowSurrogate((char)s.read())+\":\"+Character.isHighSurrogate((char)s.read())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false:false",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Swap the high and low surrogate predicates while preserving the read order.",
+            "answer": "false:false; the first unit is high, the second low."
+          },
+          "ru": {
+            "question": "Поменяйте местами проверки high и low surrogate, сохранив порядок чтения.",
+            "answer": "false:false: первая единица high, вторая low."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new StringReader(\"😀\");System.out.print(Character.isLowSurrogate((char)s.read())+\":\"+Character.isHighSurrogate((char)s.read()));\n}\n}\n",
+      "options": {
+        "A": "true:true",
+        "B": "true:false",
+        "C": "false:false",
+        "D": "false:true"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-014",
+      "source_id": "OCP25-J10-014",
+      "source_prompt": "What is the result of compiling and executing on JDK 25? (Select one.) All serialized data is created locally by this program.\n\n```java\nimport java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=71L;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(ObjectStreamClass.lookup(D.class).getSerialVersionUID());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-014",
+        "edits": [
+          [
+            "71L",
+            "42L"
+          ]
+        ],
+        "compile": true,
+        "stdout": "42",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change 71L to 42L.",
+            "answer": "42; lookup returns the explicitly declared UID."
+          },
+          "ru": {
+            "question": "Замените 71L на 42L.",
+            "answer": "42: lookup возвращает явно объявленный UID."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=42L;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(ObjectStreamClass.lookup(D.class).getSerialVersionUID());\n}\n}\n",
+      "options": {
+        "A": "71",
+        "B": "1",
+        "C": "0",
+        "D": "42"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-015",
+      "source_id": "OCP25-J10-015",
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(\"é\".getBytes(UTF_8));try(var r=new InputStreamReader(s,UTF_8)){System.out.print(r.read()+\":\"+r.read());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-015",
+        "edits": [
+          [
+            "r.read()+\":\"+r.read()",
+            "(int)'é'+\":\"+\"é\".getBytes(UTF_8).length"
+          ]
+        ],
+        "compile": true,
+        "stdout": "233:2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace r.read()+\":\"+r.read() with (int)'é'+\":\"+\"é\".getBytes(UTF_8).length.",
+            "answer": "233:2; one UTF-16 unit occupies two UTF-8 bytes."
+          },
+          "ru": {
+            "question": "Замените r.read()+\":\"+r.read() на (int)'é'+\":\"+\"é\".getBytes(UTF_8).length.",
+            "answer": "233:2: одна UTF-16 единица занимает два UTF-8 байта."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(\"é\".getBytes(UTF_8));try(var r=new InputStreamReader(s,UTF_8)){System.out.print((int)'é'+\":\"+\"é\".getBytes(UTF_8).length);}\n}\n}\n",
+      "options": {
+        "A": "233:1",
+        "B": "233:2",
+        "C": "195:169",
+        "D": "2:233"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-016",
+      "source_id": "OCP25-J10-016",
+      "source_prompt": "Which three statements are correct? (Choose three.) Assume the default Linux file-system provider and a fresh writable directory.\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\nb\\nc\\r\"))){System.out.print(r.readLine()+r.readLine()+r.readLine()+\":\"+r.readLine());}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-016",
+        "edits": [
+          [
+            "\"a\\r\\nb\\nc\\r\"",
+            "\"a\\r\\nb\\nc\""
+          ]
+        ],
+        "compile": true,
+        "stdout": "abc:null",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the input with \"a\\r\\nb\\nc\" (no final CR).",
+            "answer": "abc:null; an unterminated final line is still returned."
+          },
+          "ru": {
+            "question": "Замените вход на \"a\\r\\nb\\nc\" (без последнего CR).",
+            "answer": "abc:null: последняя строка без разделителя всё равно возвращается."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\nb\\nc\"))){System.out.print(r.readLine()+r.readLine()+r.readLine()+\":\"+r.readLine());}\n}\n}\n",
+      "options": {
+        "A": "abc:null",
+        "B": "abc:",
+        "C": "ab:null",
+        "D": "abc:c"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J10-018",
+      "source_id": "OCP25-J10-018",
+      "source_prompt": "What is the result on JDK 25 with the default Linux file-system provider, in a fresh writable working directory? Assume successful I/O except for deliberately tested failures; serialized data is created locally. (Select one.)\n\n```java\nimport java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\nb\\nc\"))){String first=r.readLine();var rest=r.lines().toList();System.out.print(first+\":\"+rest);}\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J10-018",
+        "edits": [
+          [
+            "String first=r.readLine()",
+            "String first=\"X\""
+          ]
+        ],
+        "compile": true,
+        "stdout": "X:[a, b, c]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace String first=r.readLine() with String first=\"X\".",
+            "answer": "X:[a, b, c]; no earlier read consumes a."
+          },
+          "ru": {
+            "question": "Замените String first=r.readLine() на String first=\"X\".",
+            "answer": "X:[a, b, c]: предварительное чтение больше не потребляет a."
+          }
+        }
+      },
+      "variant_code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\nb\\nc\"))){String first=\"X\";var rest=r.lines().toList();System.out.print(first+\":\"+rest);}\n}\n}\n",
+      "options": {
+        "A": "X:[b, c]",
+        "B": "a:[b, c]",
+        "C": "X:[a, b, c]",
+        "D": "X:[]"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293891
+      }
+    }
+  ]
+}

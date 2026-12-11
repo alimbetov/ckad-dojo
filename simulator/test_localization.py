@@ -3,7 +3,7 @@ import unittest
 from bank import load_bank
 from learning import revision
 from localization import load_translations,translation_for,paired_parts
-from knowledge import load_pairs
+from knowledge import load_interactive_pairs
 from audit_localization import audit
 from app import question
 from engine import Store
@@ -50,11 +50,11 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(s.get(aid),a)
             finally:s.close()
     def test_complete_bank_and_pairs_render_audit(self):
-        items=[*self.items,*(p["variant"] for p in load_pairs(self.items).values())]
+        items=[*self.items,*(p["variant"] for p in load_interactive_pairs(self.items).values())]
         r=audit(items,load_translations(items))
-        self.assertEqual(r["questions"],1009)
+        self.assertEqual(r["questions"],1019)
         self.assertEqual(r["canonical_questions"],1000)
-        self.assertEqual(r["options"],4147)
+        self.assertEqual(r["options"],4187)
         self.assertEqual(r["problems"],[])
         self.assertEqual(r["independent_reviewed"],0)
     def test_fallback(self):
