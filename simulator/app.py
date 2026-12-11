@@ -21,6 +21,7 @@ from academy import Academy, PersonalSpring, expert_html
 from navigation import NAV_CSS, navigation_html, catalog_html
 from answer_review import REVIEW_CSS, answer_option_html, review_legend
 from usability import UX_CSS, review_tools, review_script, question_state, result_metrics, spring_selection
+from mastery_zones import ZONE_CSS, java_evidence, zone_overview, zone_detail
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
@@ -94,7 +95,7 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
-CSS += NAV_CSS + REVIEW_CSS + UX_CSS
+CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar dojo-brand"><a href="/">CERT DOJO</a><span class="muted">LOCAL PRACTICE</span></div><!--dojo-navigation-->'+body+'</main></body></html>'
@@ -142,7 +143,7 @@ def generation_html(items,history,token):
         body+=f'<button>{"Start / Resume "+label}</button></form>'
     return body+'</div><p class="muted">2m 24s per question (50 = 120 min). Mistakes mode may contain fewer than requested questions; no unrelated filler. No paid-exam readiness claim.</p></section>'
 
-def home(store,token,learning=None,items=(),full_forms=(),translations=None):
+def home(store,token,learning=None,items=(),full_forms=(),translations=None,pairs=None):
     history=store.history()
     body='<h1>OCP Java 25 — Exam Simulator</h1><p><a class="btn" href="/study">Daily study plan</a> <a class="btn" href="/mastery">Mastery dashboard</a> <a class="btn" href="/knowledge">Knowledge &amp; paired practice</a></p><p class="warn">Practice forms use the existing study bank. They are not unseen, independently qualified mock exams and cannot establish paid-exam readiness.</p>'
     active_attempts=[a for a in history if a["finished"] is None]
@@ -160,7 +161,10 @@ def home(store,token,learning=None,items=(),full_forms=(),translations=None):
         for n in (10,20):
             body+=f'<form method="post" action="/adaptive" style="display:inline-block;margin:5px">{csrf(token)}{hidden("size",n)}<button>Adaptive {n} questions</button></form>'
         body+='<p><a href="/learning">Learning analytics & error journal</a></p>'
-    body+='</section><section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
+    body+='</section>'
+    if items:
+        body+=zone_overview(java_evidence(items,history,store.clock(),pairs),"/zones")
+    body+='<section><h2>Practice forms</h2><p>50 questions · 120 minutes · exact-set scoring for multiple answers · English only during the attempt.</p>'
     for i in range(1,6):
         body+=f'<form method="post" action="/start" style="display:inline-block;margin:5px">{csrf(token)}{hidden("form",i)}<button>Start form {i}</button></form>'
     body+='</section>'
@@ -472,7 +476,7 @@ def mastery_page(store,items,query):
     if state!="all" and state not in STATES:raise ValueError("Mastery state")
     if number<1:raise ValueError("Page")
     s=report["summary"]
-    body='<h1>Mastery dashboard</h1><p><a href="/study">Daily study plan &amp; retention</a> · <a href="/knowledge">Knowledge &amp; paired practice</a> · <a href="/learning">Learning analytics & error journal</a></p><p class="warn">Familiar-question recall evidence only. UNDERSTOOD and RETAINED are operational study labels, not proof of comprehension or transfer. TRANSFERRED and MASTERED are reserved for future qualified evidence. No certification readiness claim.</p>'
+    body='<h1>Mastery dashboard</h1><p><a class="btn" href="/zones">Knowledge zones / Карта знаний</a></p><p><a href="/study">Daily study plan &amp; retention</a> · <a href="/knowledge">Knowledge &amp; paired practice</a> · <a href="/learning">Learning analytics & error journal</a></p><p class="warn">Familiar-question recall evidence only. UNDERSTOOD and RETAINED are operational study labels, not proof of comprehension or transfer. TRANSFERRED and MASTERED are reserved for future qualified evidence. No certification readiness claim.</p>'
     body+=f'<section><h2>Current bank mastery</h2><p>Attempted: {s["attempted"]}/{s["total"]} · Answered at least once: {s["answered"]}/{s["total"]} · Review due: {s["overdue"]}</p><div class="table-scroll"><table><tr><th>State</th><th>Questions</th></tr>'
     for label,n in s["states"].items():
         body+=f'<tr><td>{h(label)}</td><td>{n}/{s["total"]}</td></tr>'
@@ -660,7 +664,11 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 except KeyError:return self.send_html(page("Not found","Track route unavailable"),404)
             u=urlparse(self.path)
             try:
-                if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms,translations))
+                if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms,translations,pairs))
+                if u.path=="/zones":
+                    report=java_evidence(items,store.history(),store.clock(),pairs)
+                    module=parse_qs(u.query).get("module",["all"])[0]
+                    return self.send_html(learning_ui_page("Knowledge zones",zone_detail(report,module,token,"/zones")))
                 if u.path=="/learning":return self.send_html(learning_page(learning,items))
                 if u.path=="/mastery":return self.send_html(mastery_page(store,items,parse_qs(u.query)))
                 if u.path=="/knowledge":return self.send_html(knowledge_page(store,items,pairs,token,parse_qs(u.query)))

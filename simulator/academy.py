@@ -14,6 +14,7 @@ from learning import Learning
 from expert_explanation import validate_expert
 from answer_review import answer_option_html, review_legend
 from usability import review_tools, review_script, question_state, result_metrics, spring_selection
+from mastery_zones import spring_evidence, zone_overview, zone_detail
 
 @dataclass
 class Session:
@@ -32,6 +33,10 @@ class SpringWorkspace:
         store=session.store
         csrf='<input type="hidden" name="csrf" value="'+escape(session.csrf)+'">'
         body='<h1>Spring Professional — Draft practice / Учебный черновик</h1><p>Not an official mock or readiness assessment.</p>'
+        if path=="/spring/zones" or path.startswith("/spring/zones/"):
+            module=path.rsplit("/",1)[-1] if path!="/spring/zones" else "all"
+            try:return page("Spring knowledge zones",zone_detail(spring_evidence(self.seed,store.history()),module,session.csrf,"/spring/zones",spring=True))
+            except ValueError:raise KeyError(path)
         if path in ("/","/spring"):
             body+=f'<section><h2>Spring study banks / Учебные банки</h2><p>{len(self.seed)} practice questions · {len(self.library.cards)} study cards · {len(self.library.labs)} labs</p><p><a class="btn" href="/spring/library">Knowledge Library / Библиотека знаний</a> <a class="btn" href="/spring/library/assets/labs">Labs / Лаборатории</a></p></section>'
             history=store.history()
@@ -50,6 +55,7 @@ class SpringWorkspace:
                 label=f'{store.score(a)}/{len(a["questions"])} — Finished / Завершено' if a["finished"] else f'{len(a["questions"])} — Active / Активно'
                 body+='<p><a href="/spring/attempt/'+escape(a["id"])+'">'+escape(label)+'</a></p>'
             body+='</section>'
+            body+=zone_overview(spring_evidence(self.seed,history),"/spring/zones",spring=True)
             return page("Spring practice",body)
         if not path.startswith("/spring/attempt/"):raise KeyError(path)
         a=store.get(path.split("/")[-1])

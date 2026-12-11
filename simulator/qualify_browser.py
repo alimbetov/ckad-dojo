@@ -215,6 +215,18 @@ def main():
                 expect(page.locator('.review-option[data-correct="true"]').first).to_have_css("background-color","rgb(232, 247, 238)")
                 check_width(page)
                 page.screenshot(path=str(ARTIFACT/"mobile-spring-results.png"),full_page=True)
+                page.goto(base+"/zones")
+                expect(page.locator(".zone-card")).to_have_count(12)
+                check_width(page)
+                page.locator('.zone-card[href="/zones?module=J05"]').click()
+                expect(page.get_by_role("heading",name="Темы × сложность / Topic heatmap")).to_be_visible()
+                expect(page.get_by_role("button",name="Тренировать модуль")).to_be_visible()
+                check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-java-zones.png"),full_page=True)
+                page.goto(base+"/spring/zones")
+                expect(page.locator(".zone-card")).to_have_count(6)
+                check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-spring-zones.png"),full_page=True)
                 assert not errors,errors
                 browser.close()
         finally:
