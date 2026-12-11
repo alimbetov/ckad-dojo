@@ -53,13 +53,17 @@ class Store:
             form in (26,27,28,29) and (size in (10,20,50) or form==29 and 1<=size<=50)) or (form==30 and size==1) or (form==31 and 1<=size<=20)
         if not valid or len({x["id"] for x in questions})!=size:
             raise ValueError("Invalid practice/adaptive form")
-    def _insert(self,form,questions,t,generation=None):
+    def _insert(self,form,questions,t,generation=None,*,duration_seconds=None):
         aid=secrets.token_urlsafe(18)
         # Transfer uses only outcome alternatives, not position-dependent choices.
         # Do not change canonical question content or historical attempts.
         from learning import revision
         questions=[permuted_snapshot(q) if form==30 or self.permutation_admission.get(q['id'])==revision(q) else q for q in questions]
         duration=DURATION if 1<=form<=MAX_FORM else len(questions)*(144 if form in GENERATED_LABELS and form!=31 else 180)
+        if duration_seconds is not None:
+            if type(duration_seconds) is not int or duration_seconds <= 0:
+                raise ValueError("Invalid session duration")
+            duration=duration_seconds
         self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions,generation) VALUES(?,?,?,?,?,?)",
             (aid,form,t,t+duration,json.dumps(questions,ensure_ascii=False),json.dumps(generation or {},sort_keys=True)))
         return aid
