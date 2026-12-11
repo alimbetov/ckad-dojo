@@ -28,6 +28,7 @@ class Store:
         self.db=sqlite3.connect(path)
         self.db.row_factory=sqlite3.Row
         self.clock=clock
+        self.permutation_admission={}
         self.db.execute("""CREATE TABLE IF NOT EXISTS attempt(
             id TEXT PRIMARY KEY, form INTEGER NOT NULL, started REAL NOT NULL,
             deadline REAL NOT NULL, finished REAL, questions TEXT NOT NULL,
@@ -56,7 +57,8 @@ class Store:
         aid=secrets.token_urlsafe(18)
         # Transfer uses only outcome alternatives, not position-dependent choices.
         # Do not change canonical question content or historical attempts.
-        if form==30:questions=[permuted_snapshot(q) for q in questions]
+        from learning import revision
+        questions=[permuted_snapshot(q) if form==30 or self.permutation_admission.get(q['id'])==revision(q) else q for q in questions]
         duration=DURATION if 1<=form<=MAX_FORM else len(questions)*(144 if form in GENERATED_LABELS and form!=31 else 180)
         self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions,generation) VALUES(?,?,?,?,?,?)",
             (aid,form,t,t+duration,json.dumps(questions,ensure_ascii=False),json.dumps(generation or {},sort_keys=True)))

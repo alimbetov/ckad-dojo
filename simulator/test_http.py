@@ -57,6 +57,12 @@ class HttpTests(unittest.TestCase):
     @staticmethod
     def revision(body):
         return int(re.search(r'name="revision" value="(\d+)"',body)[1])
+    def displayed(self,path,index,keys):
+        from answer_permutation import display_choices,FIELD
+        with StoreReader(Path(self.tmp.name)/'db.sqlite') as read:
+            q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
+        self.assertIn(FIELD,q)
+        return display_choices(q,keys)
     def test_adaptive_http_flow(self):
         token=self.token()
         status,h,_=self.request("POST","/adaptive",{"csrf":token,"size":10})
@@ -96,7 +102,7 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status,200);rev=self.revision(body)
         self.assertIn("Question "+str(multi+1)+"/50",body)
         self.assertNotIn("Correct:",body)
-        partial={"csrf":token,"revision":rev,"index":multi,"choice":form[multi]["correct"][:-1],"flag":1,"confidence":"UNSURE","review":1}
+        partial={"csrf":token,"revision":rev,"index":multi,"choice":self.displayed(path,multi,form[multi]["correct"][:-1]),"flag":1,"confidence":"UNSURE","review":1}
         status,h,_=self.request("POST",path,partial)
         self.assertEqual(status,303)
         self.assertEqual(self.request("POST",path,partial)[0],409)
@@ -118,7 +124,7 @@ class HttpTests(unittest.TestCase):
             status,_,body=self.request("GET",path+"?q="+str(i))
             self.assertEqual(status,200);self.assertIn("Question "+str(i+1)+"/50",body)
             self.assertNotIn("Explanation (English)</h3>",body)
-            payload={"csrf":token,"revision":self.revision(body),"index":i,"choice":q["correct"] if i not in wrong else [],"confidence":"SURE"}
+            payload={"csrf":token,"revision":self.revision(body),"index":i,"choice":self.displayed(path,i,q["correct"]) if i not in wrong else [],"confidence":"SURE"}
             if i==49:payload["review"]=1
             else:payload["next"]=i+1
             status,h,_=self.request("POST",path,payload)
@@ -166,6 +172,27 @@ class HttpTests(unittest.TestCase):
         self.assertIn("Observed question time: 12.0s across 1/10",body)
         self.assertNotIn("68% reference",body)
         self.assertIn("Observed time by module",self.request("GET","/learning")[2])
+    def test_canonical_permutation_generated_and_adaptive(self):
+        token=self.token()
+        for url,data in (("/start",{"form":1}),("/generate",{"mode":"module","size":10,"modules":["J05"]}),("/adaptive",{"size":10})):
+            status,h,_=self.request("POST",url,{"csrf":token,**data})
+            self.assertEqual(status,303);path=h["Location"]
+            with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+                a=read.get(path.rsplit("/",1)[-1])
+                self.assertTrue(all("display_to_canonical" in q for q in a["questions"]))
+            q=a["questions"][0]
+            _,_,body=self.request("GET",path)
+            self.assertNotIn("Attempt letters",body)
+            self.assertNotIn("display_to_canonical",body)
+            shown=self.displayed(path,0,q["correct"])
+            self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,"choice":shown,"confidence":"SURE","review":1})[0],303)
+            _,_,body=self.request("GET",path+"?review=1")
+            self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
+            _,_,body=self.request("GET",path)
+            self.assertIn("Result — 1/"+str(len(a["questions"])),body)
+            self.assertIn("Attempt letters",body)
+            with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+                self.assertEqual(set(read.get(a["id"])["answers"]["0"]),set(q["correct"]))
     def test_mastery_dashboard_http(self):
         token=self.token()
         status,_,body=self.request("GET","/mastery")
@@ -196,7 +223,7 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status,303);source=h["Location"]
         self.assertEqual(self.request("POST","/pair-source",data)[1]["Location"],source)
         _,_,body=self.request("GET",source)
-        self.assertEqual(self.request("POST",source,{"csrf":token,"revision":self.revision(body),"index":0,"choice":pair["source"]["correct"],"confidence":"SURE","review":1})[0],303)
+        self.assertEqual(self.request("POST",source,{"csrf":token,"revision":self.revision(body),"index":0,"choice":self.displayed(source,0,pair["source"]["correct"]),"confidence":"SURE","review":1})[0],303)
         _,_,body=self.request("GET",source+"?review=1")
         self.assertEqual(self.request("POST",source,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
         self.now+=1

@@ -81,3 +81,26 @@ class AnswerPermutationTests(unittest.TestCase):
                 self.assertEqual(score(old)["correct"],1)
                 self.assertNotIn("Attempt letters",results(old,translations=translations))
             finally:store.close()
+
+    def test_canonical_revision_admission_and_legacy_resume(self):
+        items,_=load_bank()
+        q=next(q for q in items if len(q["correct"])>1)
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"db",lambda:1000)
+            try:
+                old=store.start(0,[q])
+                self.assertNotIn(FIELD,store.get(old)["questions"][0])
+                store.permutation_admission={q["id"]:revision(q)}
+                self.assertNotIn(FIELD,store.get(old)["questions"][0])
+                with patch("answer_permutation.SystemRandom",return_value=FixedShuffle(list(reversed(sorted(q["options"]))))):
+                    aid=store.start(0,[q])
+                snap=store.get(aid)["questions"][0]
+                self.assertIn(FIELD,snap)
+                self.assertEqual(revision(snap),revision(q))
+                store.save(aid,0,canonical_choices(snap,display_choices(snap,q["correct"])),confidence="SURE")
+                store.finish(aid)
+                self.assertEqual(score(store.get(aid))["correct"],1)
+                changed={**q,"prompt":q["prompt"]+" changed"}
+                aid2=store.start(0,[changed])
+                self.assertNotIn(FIELD,store.get(aid2)["questions"][0])
+            finally:store.close()

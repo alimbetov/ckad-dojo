@@ -571,6 +571,14 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
     full_forms=full_bank_forms(items) if len(items)==sum(TARGETS) else []
     pairs=load_interactive_pairs(items)
     translations=load_translations([*items,*(p["variant"] for p in pairs.values())])
+    from audit_answer_permutation import audit
+    # Admission is tied to the loaded canonical revision and current bilingual content.
+    admission={}
+    if len(items)==sum(TARGETS):
+        report=audit(items,translations)
+        if report['counts'].get('HOLD',0)==0 and report['questions']==sum(TARGETS):
+            admission={row['id']:row['revision'] for row in report['rows']}
+    store.permutation_admission=admission
     learning=Learning(store)
     token=secrets.token_urlsafe(32)
     academy=Academy(academy_root) if academy_root is not None else None
@@ -590,6 +598,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if academy is None:return store,learning,token,None
             session=academy.session(self.headers.get("Cookie",""))
             if session is None or not session.profile:return None
+            if session.track=='ocp-java25':session.store.permutation_admission=admission
             return session.store,session.learning,session.csrf,session
         def do_GET(self):
             if not self.allowed():return self.send_html(page("Forbidden","Forbidden"),403)
