@@ -1,0 +1,1092 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J09-031": {
+      "en": {
+        "theory": "Volatile does not make compound updates atomic",
+        "rule": "Volatile does not make compound updates atomic",
+        "reasoning": "Both reads occur before either write, because the latch cannot open until both snapshots are captured. Both store 1; join publishes the result. A treats volatile as an atomic read-modify-write, B ignores writes, D ignores the enforced schedule. No sleeps or race-dependent output.",
+        "distractors": {
+          "A": "Volatile visibility is not atomic read-modify-write.",
+          "B": "Both threads write 1.",
+          "C": "Correct: the latch forces both snapshots to be zero.",
+          "D": "The enforced ordering eliminates the alternative result 2."
+        },
+        "example": "```java\nint old=n; read.countDown(); read.await(); n=old+1; // both reads precede writes\n```",
+        "transfer": {
+          "question": "Initialize n to 5, leaving both latch operations unchanged.",
+          "answer": "6; both threads capture 5 before either writes, then both store 6."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html"
+      },
+      "ru": {
+        "theory": "Volatile не делает составное обновление атомарным",
+        "rule": "Volatile не делает составное обновление атомарным",
+        "reasoning": "Оба чтения происходят до любой записи: latch открывается только после двух снимков. Оба записывают 1; join публикует результат. A считает volatile атомарным read-modify-write, B игнорирует записи, D игнорирует принудительный порядок. Sleep и случайный результат не используются.",
+        "distractors": {
+          "A": "Видимость volatile не равна атомарному read-modify-write.",
+          "B": "Оба потока записывают 1.",
+          "C": "Верно: latch гарантирует оба чтения нуля.",
+          "D": "Заданный порядок исключает результат 2."
+        },
+        "example": "```java\nint old=n; read.countDown(); read.await(); n=old+1; // both reads precede writes\n```",
+        "transfer": {
+          "question": "Инициализируйте n значением 5, сохранив обе операции latch.",
+          "answer": "6: оба потока читают 5 до первой записи, затем оба записывают 6."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html"
+      }
+    },
+    "OCP25-J09-032": {
+      "en": {
+        "theory": "Atomic increment is indivisible",
+        "rule": "Atomic increment is indivisible",
+        "reasoning": "incrementAndGet is one atomic read-modify-write, unlike a separated read and write. Both calls finish before the joins return. A ignores updates, B assumes a lost update, C assumes atomic operations may overlap destructively.",
+        "distractors": {
+          "A": "Both increments execute.",
+          "B": "Atomic increments cannot overwrite each other's update.",
+          "C": "Scheduling affects order, not total.",
+          "D": "Correct: two atomic updates complete."
+        },
+        "example": "```java\nvar a=new AtomicInteger(7);a.incrementAndGet();a.incrementAndGet(); // 9\n```",
+        "transfer": {
+          "question": "Initialize AtomicInteger with 5.",
+          "answer": "7; each increment contributes once."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      },
+      "ru": {
+        "theory": "Атомарный инкремент неделим",
+        "rule": "Атомарный инкремент неделим",
+        "reasoning": "incrementAndGet — единая атомарная read-modify-write, в отличие от отдельного чтения и записи. Оба вызова завершаются до возврата join. A игнорирует обновления, B предполагает потерю обновления, C считает атомарные операции разрушительно пересекающимися.",
+        "distractors": {
+          "A": "Оба инкремента выполняются.",
+          "B": "Атомарные инкременты не теряют обновления.",
+          "C": "Планирование влияет на порядок, не на сумму.",
+          "D": "Верно: два атомарных обновления завершаются."
+        },
+        "example": "```java\nvar a=new AtomicInteger(7);a.incrementAndGet();a.incrementAndGet(); // 9\n```",
+        "transfer": {
+          "question": "Инициализируйте AtomicInteger значением 5.",
+          "answer": "7: каждый инкремент учитывается один раз."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    "OCP25-J09-033": {
+      "en": {
+        "theory": "Abrupt synchronized exit releases the monitor",
+        "rule": "Abrupt synchronized exit releases the monitor",
+        "reasoning": "The thrown RuntimeException causes abrupt completion of synchronized, which still releases its monitor before the outer catch runs. holdsLock returns false. A rejects legal throw/catch; C wrongly retains the monitor after abrupt exit; D assumes automatic release is illegal.",
+        "distractors": {
+          "A": "Throw and catch are legal.",
+          "B": "Correct: the outer catch runs after monitor release.",
+          "C": "The monitor is not retained after block exit.",
+          "D": "Automatic release is valid."
+        },
+        "example": "```java\nObject l=new Object(); synchronized(l){System.out.print(Thread.holdsLock(l));}System.out.print(Thread.holdsLock(l)); // truefalse\n```",
+        "transfer": {
+          "question": "Move try/catch inside synchronized(l), keeping the print in catch.",
+          "answer": "true; the handler executes before leaving the synchronized block."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19"
+      },
+      "ru": {
+        "theory": "Аварийный выход из synchronized освобождает монитор",
+        "rule": "Аварийный выход из synchronized освобождает монитор",
+        "reasoning": "RuntimeException аварийно завершает synchronized, но монитор всё равно освобождается до внешнего catch. holdsLock=false. A отклоняет допустимый throw/catch; C ошибочно сохраняет монитор; D предполагает незаконность автоматического освобождения.",
+        "distractors": {
+          "A": "Throw и catch допустимы.",
+          "B": "Верно: внешний catch выполняется после освобождения монитора.",
+          "C": "После выхода монитор не удерживается.",
+          "D": "Автоматическое освобождение допустимо."
+        },
+        "example": "```java\nObject l=new Object(); synchronized(l){System.out.print(Thread.holdsLock(l));}System.out.print(Thread.holdsLock(l)); // truefalse\n```",
+        "transfer": {
+          "question": "Перенесите try/catch внутрь synchronized(l), сохранив вывод в catch.",
+          "answer": "true: обработчик выполняется до выхода из synchronized."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.19"
+      }
+    },
+    "OCP25-J09-034": {
+      "en": {
+        "theory": "ReentrantLock tracks each acquisition",
+        "rule": "ReentrantLock tracks each acquisition",
+        "reasoning": "The owner may acquire the reentrant lock again; hold count becomes 2. One unlock leaves count 1, so ownership remains. B treats the lock as nonreentrant, C assumes one unlock releases all holds, D miscounts balanced releases.",
+        "distractors": {
+          "A": "Correct: the owner reacquires, then retains one hold.",
+          "B": "The same owner can reacquire.",
+          "C": "One release does not remove two holds.",
+          "D": "Both original unlocks are balanced."
+        },
+        "example": "```java\nvar l=new ReentrantLock();l.lock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();l.unlock();} // 2\n```",
+        "transfer": {
+          "question": "Replace the first l.unlock() inside try with System.out.print(l.getHoldCount()+\":\"); and insert a matching l.unlock() before finally.",
+          "answer": "true:2:2:true; the extra count is read before either release."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      },
+      "ru": {
+        "theory": "ReentrantLock учитывает каждое захватывание",
+        "rule": "ReentrantLock учитывает каждое захватывание",
+        "reasoning": "Владелец может повторно захватить reentrant lock; hold count становится 2. Один unlock оставляет счётчик 1, владение сохраняется. B считает lock нерекурсивным, C предполагает снятие всех захватов, D неверно считает парные unlock.",
+        "distractors": {
+          "A": "Верно: владелец захватывает повторно и сохраняет одно удержание.",
+          "B": "Тот же владелец может захватить повторно.",
+          "C": "Одно освобождение не снимает два удержания.",
+          "D": "Оба исходных unlock сбалансированы."
+        },
+        "example": "```java\nvar l=new ReentrantLock();l.lock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();l.unlock();} // 2\n```",
+        "transfer": {
+          "question": "Замените первый l.unlock() внутри try на System.out.print(l.getHoldCount()+\":\"); и добавьте соответствующий l.unlock() перед finally.",
+          "answer": "true:2:2:true: дополнительный счётчик читается до освобождения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      }
+    },
+    "OCP25-J09-035": {
+      "en": {
+        "theory": "Intrinsic monitors are reentrant",
+        "rule": "Intrinsic monitors are reentrant",
+        "reasoning": "Intrinsic monitors are reentrant: the same thread can acquire l again while owning it. The inner holdsLock returns true; each block exit releases one acquisition. A assumes nested ownership is absent; B treats the monitor as non-reentrant; C rejects legal nesting.",
+        "distractors": {
+          "A": "The current thread owns the monitor inside both blocks.",
+          "B": "Same-thread reentry does not deadlock.",
+          "C": "Nested synchronized is legal.",
+          "D": "Correct: the inner block retains ownership."
+        },
+        "example": "```java\nObject l=new Object();synchronized(l){synchronized(l){}System.out.print(Thread.holdsLock(l));} // true\n```",
+        "transfer": {
+          "question": "Move the print after both synchronized blocks.",
+          "answer": "false; both monitor acquisitions have been released."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1"
+      },
+      "ru": {
+        "theory": "Встроенные мониторы реентерабельны",
+        "rule": "Встроенные мониторы реентерабельны",
+        "reasoning": "Встроенные мониторы реентерабельны: тот же поток может повторно захватить l. Внутренний holdsLock=true; каждый выход снимает один захват. A предполагает отсутствие владения; B считает монитор нереентерабельным; C отклоняет допустимую вложенность.",
+        "distractors": {
+          "A": "Текущий поток владеет монитором внутри обоих блоков.",
+          "B": "Повторный захват тем же потоком не вызывает deadlock.",
+          "C": "Вложенный synchronized допустим.",
+          "D": "Верно: внутренний блок сохраняет владение."
+        },
+        "example": "```java\nObject l=new Object();synchronized(l){synchronized(l){}System.out.print(Thread.holdsLock(l));} // true\n```",
+        "transfer": {
+          "question": "Перенесите вывод после обоих synchronized-блоков.",
+          "answer": "false: оба захвата монитора освобождены."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.1"
+      }
+    },
+    "OCP25-J09-036": {
+      "en": {
+        "theory": "Reentrancy belongs to the owning thread",
+        "rule": "Reentrancy belongs to the owning thread",
+        "reasoning": "tryLock returns false immediately when another thread owns the lock. Parent retains ownership until its finally. A mistakes reentrancy for cross-thread acquisition, C assumes failed acquisition releases the lock, D treats tryLock as blocking.",
+        "distractors": {
+          "A": "The worker cannot reacquire another thread's lock.",
+          "B": "Correct: worker fails, main retains ownership.",
+          "C": "Failed acquisition does not release main's lock.",
+          "D": "tryLock does not block."
+        },
+        "example": "```java\nvar l=new ReentrantLock();l.lock();try{System.out.print(l.tryLock());l.unlock();}finally{l.unlock();} // true\n```",
+        "transfer": {
+          "question": "Replace result.get() in the print with l.tryLock(), then balance that extra acquisition with l.unlock() before finally.",
+          "answer": "true:true; main is the owner and may reacquire, unlike the worker."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      },
+      "ru": {
+        "theory": "Реентерабельность относится к потоку-владельцу",
+        "rule": "Реентерабельность относится к потоку-владельцу",
+        "reasoning": "tryLock сразу возвращает false, если lock принадлежит другому потоку. Родитель сохраняет владение до finally. A путает reentrancy с захватом из другого потока, C предполагает освобождение при неудаче, D считает tryLock блокирующим.",
+        "distractors": {
+          "A": "Worker не может повторно захватить чужой lock.",
+          "B": "Верно: worker не захватывает, main остаётся владельцем.",
+          "C": "Неудачный захват не освобождает lock main.",
+          "D": "tryLock не блокирует."
+        },
+        "example": "```java\nvar l=new ReentrantLock();l.lock();try{System.out.print(l.tryLock());l.unlock();}finally{l.unlock();} // true\n```",
+        "transfer": {
+          "question": "Замените result.get() в выводе на l.tryLock(), затем освободите дополнительный захват через l.unlock() перед finally.",
+          "answer": "true:true: main владеет lock и может захватить его повторно, в отличие от worker."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      }
+    },
+    "OCP25-J09-037": {
+      "en": {
+        "theory": "Object.wait requires monitor ownership",
+        "rule": "Object.wait requires monitor ownership",
+        "reasoning": "wait(1) also requires current ownership of l's monitor. Without it, it throws IllegalMonitorStateException rather than entering timed waiting. B assumes an actual interrupt; C ignores ownership; D ignores main's throws Exception.",
+        "distractors": {
+          "A": "Correct: no monitor ownership.",
+          "B": "No external interruption assumed.",
+          "C": "The call cannot complete normally.",
+          "D": "main declares Exception."
+        },
+        "example": "```java\nObject l=new Object();synchronized(l){l.wait(1);}\n```",
+        "transfer": {
+          "question": "Replace l.wait(1) with l.notifyAll().",
+          "answer": "IllegalMonitorStateException; notifyAll also requires ownership."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html"
+      },
+      "ru": {
+        "theory": "Object.wait требует владения монитором",
+        "rule": "Object.wait требует владения монитором",
+        "reasoning": "wait(1) также требует владения монитором l. Без него IllegalMonitorStateException вместо timed waiting. B предполагает реальное прерывание; C игнорирует владение; D игнорирует throws Exception у main.",
+        "distractors": {
+          "A": "Верно: монитор не захвачен.",
+          "B": "Внешнее прерывание не предполагается.",
+          "C": "Вызов не завершается нормально.",
+          "D": "main объявляет Exception."
+        },
+        "example": "```java\nObject l=new Object();synchronized(l){l.wait(1);}\n```",
+        "transfer": {
+          "question": "Замените l.wait(1) на l.notifyAll().",
+          "answer": "IllegalMonitorStateException: notifyAll также требует владения монитором."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html"
+      }
+    },
+    "OCP25-J09-038": {
+      "en": {
+        "theory": "Sleep does not release owned monitors",
+        "rule": "Sleep does not release owned monitors",
+        "reasoning": "Thread.sleep suspends current execution but does not release owned monitors. The code remains inside synchronized(l), so holdsLock true. A ignores throws; C confuses sleep with Object.wait; D assumes ownership was lost.",
+        "distractors": {
+          "A": "Checked exception is declared.",
+          "B": "Correct: sleep retains ownership.",
+          "C": "Confuses sleep with wait.",
+          "D": "No ownership violation occurs."
+        },
+        "example": "```java\nObject l=new Object();synchronized(l){Thread.sleep(1);System.out.print(Thread.holdsLock(l));} // true\n```",
+        "transfer": {
+          "question": "Replace Thread.sleep(1) with l.wait(1).",
+          "answer": "true; wait releases l while waiting and reacquires it before returning."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Sleep не освобождает захваченные мониторы",
+        "rule": "Sleep не освобождает захваченные мониторы",
+        "reasoning": "Thread.sleep приостанавливает выполнение, но не освобождает мониторы. Код остаётся внутри synchronized(l), holdsLock=true. A игнорирует throws; C путает sleep с Object.wait; D предполагает потерю владения.",
+        "distractors": {
+          "A": "Checked-исключение объявлено.",
+          "B": "Верно: sleep сохраняет владение.",
+          "C": "Путает sleep и wait.",
+          "D": "Нарушения владения нет."
+        },
+        "example": "```java\nObject l=new Object();synchronized(l){Thread.sleep(1);System.out.print(Thread.holdsLock(l));} // true\n```",
+        "transfer": {
+          "question": "Замените Thread.sleep(1) на l.wait(1).",
+          "answer": "true: wait освобождает l при ожидании и захватывает снова до возврата."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-039": {
+      "en": {
+        "theory": "Wait releases only its target monitor",
+        "rule": "Wait releases only its target monitor",
+        "reasoning": "wait releases l's monitor while waiting and reacquires it before returning normally, including after a timeout or spurious wakeup. A,C,D true; B denies release; E incorrectly applies wait semantics to sleep. Other owned monitors are not released by l.wait.",
+        "distractors": {
+          "A": "Correct: l is reacquired before return.",
+          "B": "wait releases l during waiting.",
+          "C": "Correct: target monitor is released.",
+          "D": "Correct: ownership is restored before normal return.",
+          "E": "sleep does not release owned monitors."
+        },
+        "example": "```java\nsynchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));} // true after return\n```",
+        "transfer": {
+          "question": "Add a second monitor Object other=new Object(); acquire it in an outer synchronized(other) and print Thread.holdsLock(other) after l.wait(1).",
+          "answer": "true; waiting on l does not release other."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.2.1"
+      },
+      "ru": {
+        "theory": "Wait освобождает только целевой монитор",
+        "rule": "Wait освобождает только целевой монитор",
+        "reasoning": "wait освобождает монитор l во время ожидания и захватывает снова до нормального возврата, включая таймаут или ложное пробуждение. A,C,D верны; B отрицает освобождение; E переносит wait на sleep. Другие удерживаемые мониторы l.wait не освобождает.",
+        "distractors": {
+          "A": "Верно: l повторно захвачен до возврата.",
+          "B": "wait освобождает l при ожидании.",
+          "C": "Верно: целевой монитор освобождается.",
+          "D": "Верно: владение восстановлено до нормального возврата.",
+          "E": "sleep не освобождает захваченные мониторы."
+        },
+        "example": "```java\nsynchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));} // true after return\n```",
+        "transfer": {
+          "question": "Добавьте Object other=new Object(); захватите его внешним synchronized(other) и выведите Thread.holdsLock(other) после l.wait(1).",
+          "answer": "true: ожидание на l не освобождает other."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.2.1"
+      }
+    },
+    "OCP25-J09-040": {
+      "en": {
+        "theory": "Hold count belongs to the current thread",
+        "rule": "Hold count belongs to the current thread",
+        "reasoning": "One successful lock acquisition makes the current thread's hold count 1. getHoldCount is evaluated before finally unlocks. A assumes two acquisitions; B invents ownership failure; D reads the count after unlock instead.",
+        "distractors": {
+          "A": "Only one acquisition occurs.",
+          "B": "Ownership is valid.",
+          "C": "Correct: one outstanding hold.",
+          "D": "The read occurs before unlock."
+        },
+        "example": "```java\nvar l=new ReentrantLock();System.out.print(l.getHoldCount()); // 0\n```",
+        "transfer": {
+          "question": "Move the print after the finally block, leaving the try body empty.",
+          "answer": "0; the only acquisition has been released."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      },
+      "ru": {
+        "theory": "Hold count относится к текущему потоку",
+        "rule": "Hold count относится к текущему потоку",
+        "reasoning": "Один успешный lock даёт текущему потоку hold count=1. getHoldCount вычисляется до unlock в finally. A предполагает два захвата; B придумывает ошибку владения; D читает после unlock.",
+        "distractors": {
+          "A": "Происходит один захват.",
+          "B": "Владение допустимо.",
+          "C": "Верно: одно удержание.",
+          "D": "Чтение до unlock."
+        },
+        "example": "```java\nvar l=new ReentrantLock();System.out.print(l.getHoldCount()); // 0\n```",
+        "transfer": {
+          "question": "Перенесите вывод после finally, оставив тело try пустым.",
+          "answer": "0: единственный захват освобождён."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      }
+    },
+    "OCP25-J09-041": {
+      "en": {
+        "theory": "Each reentrant hold needs a release",
+        "rule": "Each reentrant hold needs a release",
+        "reasoning": "ReentrantLock permits the same owner to lock again. Two acquisitions produce hold count 2; two unlock calls are required to release it fully. A ignores the second acquisition; B reads after release; C treats the lock as non-reentrant.",
+        "distractors": {
+          "A": "The original has two outstanding acquisitions.",
+          "B": "No unlock occurs before the original read.",
+          "C": "Same-thread reacquisition succeeds.",
+          "D": "Correct: two acquisitions."
+        },
+        "example": "```java\nl.lock();l.lock();try{l.unlock();System.out.print(l.getHoldCount());}finally{l.unlock();} // 1\n```",
+        "transfer": {
+          "question": "Move one unlock from finally to immediately before printing in try.",
+          "answer": "1; one of two holds remains."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      },
+      "ru": {
+        "theory": "Каждое повторное удержание требует освобождения",
+        "rule": "Каждое повторное удержание требует освобождения",
+        "reasoning": "ReentrantLock разрешает повторный lock тому же владельцу. Два захвата дают hold count=2; для полного освобождения нужны два unlock. A игнорирует второй захват; B читает после освобождения; C считает lock нереентерабельным.",
+        "distractors": {
+          "A": "В исходнике два удержания.",
+          "B": "До исходного чтения нет unlock.",
+          "C": "Повторный захват тем же потоком успешен.",
+          "D": "Верно: два захвата."
+        },
+        "example": "```java\nl.lock();l.lock();try{l.unlock();System.out.print(l.getHoldCount());}finally{l.unlock();} // 1\n```",
+        "transfer": {
+          "question": "Перенесите один unlock из finally непосредственно перед выводом в try.",
+          "answer": "1: остаётся одно из двух удержаний."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      }
+    },
+    "OCP25-J09-042": {
+      "en": {
+        "theory": "AtomicReference CAS uses identity, not equals",
+        "rule": "AtomicReference CAS uses identity, not equals",
+        "reasoning": "AtomicReference.compareAndSet compares references, not equals. a and b have equal contents but distinct identity. CAS with b fails; CAS with a succeeds. A/D use value equality for CAS, B denies String.equals.",
+        "distractors": {
+          "A": "First CAS cannot succeed for distinct references.",
+          "B": "String.equals compares content.",
+          "C": "Correct: content equality, failed identity CAS, successful CAS.",
+          "D": "Both CAS calls cannot succeed as written."
+        },
+        "example": "```java\nString a=new String(\"x\"),b=new String(\"x\");var r=new AtomicReference<>(a);System.out.print(r.compareAndSet(b,\"y\")); // false\n```",
+        "transfer": {
+          "question": "Replace b=new String(\"x\") with b=a.",
+          "answer": "true:true:false:y; the first CAS succeeds and the second no longer matches."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html"
+      },
+      "ru": {
+        "theory": "CAS AtomicReference сравнивает ссылки, не equals",
+        "rule": "CAS AtomicReference сравнивает ссылки, не equals",
+        "reasoning": "AtomicReference.compareAndSet сравнивает ссылки, не equals. a и b равны по содержимому, но различны по идентичности. CAS с b неудачен, с a успешен. A/D используют равенство значений для CAS, B отрицает String.equals.",
+        "distractors": {
+          "A": "Первый CAS не может пройти для разных ссылок.",
+          "B": "String.equals сравнивает содержимое.",
+          "C": "Верно: равное содержимое, неудачный identity CAS, успешный CAS.",
+          "D": "Оба CAS в исходнике не могут быть успешными."
+        },
+        "example": "```java\nString a=new String(\"x\"),b=new String(\"x\");var r=new AtomicReference<>(a);System.out.print(r.compareAndSet(b,\"y\")); // false\n```",
+        "transfer": {
+          "question": "Замените b=new String(\"x\") на b=a.",
+          "answer": "true:true:false:y: первый CAS успешен, второй больше не совпадает."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicReference.html"
+      }
+    },
+    "OCP25-J09-043": {
+      "en": {
+        "theory": "No-argument tryLock is nonblocking",
+        "rule": "No-argument tryLock is nonblocking",
+        "reasoning": "The uncontended lock is initially free. The no-argument tryLock immediately acquires it and returns true, then finally unlocks. A rejects valid API; C assumes contention; D confuses this noninterruptible overload with timed tryLock.",
+        "distractors": {
+          "A": "The API is valid.",
+          "B": "Correct: uncontended lock is acquired.",
+          "C": "No competitor holds the lock.",
+          "D": "No-argument tryLock does not declare InterruptedException."
+        },
+        "example": "```java\nvar l=new ReentrantLock();if(l.tryLock()){try{System.out.print(\"A\");}finally{l.unlock();}}\n```",
+        "transfer": {
+          "question": "Replace the print of ok with l.isHeldByCurrentThread().",
+          "answer": "true; successful tryLock acquires ownership."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      },
+      "ru": {
+        "theory": "tryLock без аргументов неблокирующий",
+        "rule": "tryLock без аргументов неблокирующий",
+        "reasoning": "Свободный lock не имеет конкурентов. tryLock без аргументов сразу захватывает его и возвращает true, затем finally освобождает. A отклоняет API; C предполагает конкуренцию; D путает непрерываемую перегрузку с timed tryLock.",
+        "distractors": {
+          "A": "API допустим.",
+          "B": "Верно: свободный lock захвачен.",
+          "C": "Другой поток не держит lock.",
+          "D": "tryLock без аргументов не объявляет InterruptedException."
+        },
+        "example": "```java\nvar l=new ReentrantLock();if(l.tryLock()){try{System.out.print(\"A\");}finally{l.unlock();}}\n```",
+        "transfer": {
+          "question": "Замените вывод ok на l.isHeldByCurrentThread().",
+          "answer": "true: успешный tryLock устанавливает владение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html"
+      }
+    },
+    "OCP25-J09-044": {
+      "en": {
+        "theory": "getAndIncrement returns the old value",
+        "rule": "getAndIncrement returns the old value",
+        "reasoning": "getAndIncrement atomically returns the old 2 and stores 3. The later get reads 3. A swaps return and stored state; C describes incrementAndGet; D ignores the increment.",
+        "distractors": {
+          "A": "Reverses old and new.",
+          "B": "Correct: old 2, new 3.",
+          "C": "This is incrementAndGet behavior.",
+          "D": "Increment changes stored value."
+        },
+        "example": "```java\nvar a=new AtomicInteger(10);System.out.print(a.getAndIncrement()+\":\"+a.get()); // 10:11\n```",
+        "transfer": {
+          "question": "Replace getAndIncrement() with getAndAdd(3).",
+          "answer": "2:5; old value returned, three added atomically."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      },
+      "ru": {
+        "theory": "getAndIncrement возвращает старое значение",
+        "rule": "getAndIncrement возвращает старое значение",
+        "reasoning": "getAndIncrement атомарно возвращает прежнее 2 и записывает 3. Последующий get читает 3. A меняет return и состояние местами; C описывает incrementAndGet; D игнорирует инкремент.",
+        "distractors": {
+          "A": "Перепутаны старое и новое.",
+          "B": "Верно: старое 2, новое 3.",
+          "C": "Это поведение incrementAndGet.",
+          "D": "Инкремент меняет хранимое значение."
+        },
+        "example": "```java\nvar a=new AtomicInteger(10);System.out.print(a.getAndIncrement()+\":\"+a.get()); // 10:11\n```",
+        "transfer": {
+          "question": "Замените getAndIncrement() на getAndAdd(3).",
+          "answer": "2:5: возвращено старое значение, атомарно добавлено три."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    "OCP25-J09-045": {
+      "en": {
+        "theory": "incrementAndGet returns the new value",
+        "rule": "incrementAndGet returns the new value",
+        "reasoning": "incrementAndGet atomically adds one and returns the new 3. The next get also reads 3. A ignores increment; B assumes the stored value remains 2; D describes getAndIncrement.",
+        "distractors": {
+          "A": "Increment is not ignored.",
+          "B": "Stored value changes.",
+          "C": "Correct: new 3 is returned and stored.",
+          "D": "This describes getAndIncrement."
+        },
+        "example": "```java\nvar a=new AtomicInteger(10);System.out.print(a.incrementAndGet()+\":\"+a.get()); // 11:11\n```",
+        "transfer": {
+          "question": "Replace incrementAndGet() with addAndGet(3).",
+          "answer": "5:5; both reads see the updated value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      },
+      "ru": {
+        "theory": "incrementAndGet возвращает новое значение",
+        "rule": "incrementAndGet возвращает новое значение",
+        "reasoning": "incrementAndGet атомарно прибавляет один и возвращает новое 3. Следующий get тоже читает 3. A игнорирует инкремент; B считает сохранённым 2; D описывает getAndIncrement.",
+        "distractors": {
+          "A": "Инкремент не игнорируется.",
+          "B": "Хранимое значение меняется.",
+          "C": "Верно: новое 3 возвращается и хранится.",
+          "D": "Это getAndIncrement."
+        },
+        "example": "```java\nvar a=new AtomicInteger(10);System.out.print(a.incrementAndGet()+\":\"+a.get()); // 11:11\n```",
+        "transfer": {
+          "question": "Замените incrementAndGet() на addAndGet(3).",
+          "answer": "5:5: оба чтения видят обновлённое значение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    "OCP25-J09-046": {
+      "en": {
+        "theory": "Successful CAS updates only on match",
+        "rule": "Successful CAS updates only on match",
+        "reasoning": "The current value 2 matches expected 2, so compareAndSet atomically stores 5 and returns true. A assumes failed comparison; B assumes success without update; C assumes failure with update. The subsequent get observes 5.",
+        "distractors": {
+          "A": "Expected 2 matches.",
+          "B": "Original replacement is 5.",
+          "C": "A failed CAS cannot write.",
+          "D": "Correct: success and new value 5."
+        },
+        "example": "```java\nvar a=new AtomicInteger(7);System.out.print(a.compareAndSet(7,9)+\":\"+a.get()); // true:9\n```",
+        "transfer": {
+          "question": "Replace compareAndSet(2,5) with compareAndSet(2,2).",
+          "answer": "true:2; the expected value matches even when the replacement is identical."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      },
+      "ru": {
+        "theory": "Успешный CAS обновляет при совпадении",
+        "rule": "Успешный CAS обновляет при совпадении",
+        "reasoning": "Текущее 2 совпадает с ожидаемым 2, compareAndSet атомарно записывает 5 и возвращает true. A предполагает неудачное сравнение; B — успех без записи; C — неудачу с записью. Последующий get наблюдает 5.",
+        "distractors": {
+          "A": "Ожидаемое 2 совпадает.",
+          "B": "Исходное новое значение — 5.",
+          "C": "Неудачный CAS не записывает.",
+          "D": "Верно: успех и новое значение 5."
+        },
+        "example": "```java\nvar a=new AtomicInteger(7);System.out.print(a.compareAndSet(7,9)+\":\"+a.get()); // true:9\n```",
+        "transfer": {
+          "question": "Замените compareAndSet(2,5) на compareAndSet(2,2).",
+          "answer": "true:2: ожидаемое значение совпадает, даже если новое идентично."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    "OCP25-J09-047": {
+      "en": {
+        "theory": "Failed CAS leaves the value unchanged",
+        "rule": "Failed CAS leaves the value unchanged",
+        "reasoning": "Expected 3 does not match current 2. compareAndSet returns false and performs no update, so get returns 2. B ignores the mismatch; C assumes a failed CAS still writes; D assumes successful comparison without writing.",
+        "distractors": {
+          "A": "Correct: mismatch means no update.",
+          "B": "Expected 3 does not match 2.",
+          "C": "Failed comparison cannot write 5.",
+          "D": "Mismatch cannot report success."
+        },
+        "example": "```java\nvar a=new AtomicInteger(7);System.out.print(a.compareAndSet(8,9)+\":\"+a.get()); // false:7\n```",
+        "transfer": {
+          "question": "Replace compareAndSet(3,5) with compareAndExchange(3,5).",
+          "answer": "2:2; compareAndExchange returns the witness value, not a boolean."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      },
+      "ru": {
+        "theory": "Неудачный CAS оставляет значение неизменным",
+        "rule": "Неудачный CAS оставляет значение неизменным",
+        "reasoning": "Ожидаемое 3 не совпадает с текущим 2. compareAndSet возвращает false без записи, get=2. B игнорирует несовпадение; C предполагает запись при неуспешном CAS; D предполагает успех без записи.",
+        "distractors": {
+          "A": "Верно: несовпадение означает отсутствие обновления.",
+          "B": "Ожидаемое 3 не совпадает с 2.",
+          "C": "Неудачное сравнение не записывает 5.",
+          "D": "Несовпадение не может сообщить успех."
+        },
+        "example": "```java\nvar a=new AtomicInteger(7);System.out.print(a.compareAndSet(8,9)+\":\"+a.get()); // false:7\n```",
+        "transfer": {
+          "question": "Замените compareAndSet(3,5) на compareAndExchange(3,5).",
+          "answer": "2:2: compareAndExchange возвращает наблюдавшееся значение, не boolean."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    "OCP25-J09-048": {
+      "en": {
+        "theory": "Atomic increments and joins yield an exact total",
+        "rule": "Atomic increments and joins yield an exact total",
+        "reasoning": "Two threads perform 100 atomic incrementAndGet calls each on the same object. Every call contributes one update; both joins finish before the final read. A,C,E true. B invents an extra lock requirement for individual atomic increments; D applies a non-atomic read-modify-write race to an atomic operation. Scheduling changes order, not the final sum.",
+        "distractors": {
+          "A": "Correct: both joins precede final read.",
+          "B": "Individual atomic increments need no extra monitor.",
+          "C": "Correct: 100+100.",
+          "D": "No increment can be lost.",
+          "E": "Correct: incrementAndGet is atomic."
+        },
+        "example": "```java\nvar a=new AtomicInteger();Runnable r=()->a.incrementAndGet();Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(a.get()); // 2\n```",
+        "transfer": {
+          "question": "Change the loop bound from 100 to 150.",
+          "answer": "300; two threads each contribute 150 atomic increments."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      },
+      "ru": {
+        "theory": "Атомарные инкременты и join дают точную сумму",
+        "rule": "Атомарные инкременты и join дают точную сумму",
+        "reasoning": "Два потока выполняют по 100 атомарных incrementAndGet одного объекта. Каждый вызов добавляет одно обновление; оба join завершаются до финального чтения. A,C,E верны. B придумывает дополнительное требование lock для отдельных инкрементов; D переносит гонку неатомарного read-modify-write на атомарную операцию. Планирование меняет порядок, не итоговую сумму.",
+        "distractors": {
+          "A": "Верно: оба join до итогового чтения.",
+          "B": "Отдельные атомарные инкременты не требуют монитора.",
+          "C": "Верно: 100+100.",
+          "D": "Инкременты не теряются.",
+          "E": "Верно: incrementAndGet атомарен."
+        },
+        "example": "```java\nvar a=new AtomicInteger();Runnable r=()->a.incrementAndGet();Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(a.get()); // 2\n```",
+        "transfer": {
+          "question": "Замените границу цикла 100 на 150.",
+          "answer": "300: два потока выполняют по 150 атомарных инкрементов."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    "OCP25-J09-049": {
+      "en": {
+        "theory": "Static synchronized locks the declaring Class",
+        "rule": "Static synchronized locks the declaring Class",
+        "reasoning": "inc is static synchronized, so both callers acquire the same Test.class monitor. The n++ operations are mutually exclusive; 200 increments complete, and join publishes them to main. A wrongly demands volatile despite monitor mutual exclusion and join publication; C,D assume lost updates despite common locking. Synchronizing different objects would not give this protection.",
+        "distractors": {
+          "A": "Common monitor and join provide ordering.",
+          "B": "Correct: all 200 increments complete.",
+          "C": "No lost update under shared monitor.",
+          "D": "No increment is lost."
+        },
+        "example": "```java\nstatic synchronized void inc(){n++;} // shared Test.class monitor\n```",
+        "transfer": {
+          "question": "Replace n++ in inc with n+=2.",
+          "answer": "400; 200 serialized additions of two."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      },
+      "ru": {
+        "theory": "Static synchronized захватывает монитор Class",
+        "rule": "Static synchronized захватывает монитор Class",
+        "reasoning": "inc — static synchronized, оба вызывающих захватывают один монитор Test.class. Операции n++ взаимно исключены; 200 инкрементов завершаются, join публикует их main. A ошибочно требует volatile вопреки monitor mutual exclusion и публикации join; C,D предполагают потерю обновлений вопреки общему lock. Синхронизация разных объектов не дала бы такой защиты.",
+        "distractors": {
+          "A": "Общий монитор и join обеспечивают порядок.",
+          "B": "Верно: все 200 инкрементов завершаются.",
+          "C": "Под общим монитором обновления не теряются.",
+          "D": "Ни один инкремент не потерян."
+        },
+        "example": "```java\nstatic synchronized void inc(){n++;} // shared Test.class monitor\n```",
+        "transfer": {
+          "question": "Замените n++ в inc на n+=2.",
+          "answer": "400: 200 последовательных прибавлений по два."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      }
+    },
+    "OCP25-J09-050": {
+      "en": {
+        "theory": "LongAdder.sum is exact without concurrent updates",
+        "rule": "LongAdder.sum is exact without concurrent updates",
+        "reasoning": "The add(2) and increment calls complete before sum is evaluated in the same thread; the total is 3. A omits add; D omits increment; B rejects valid methods. Under concurrent updates sum is not a linearizable snapshot, but no concurrent updates occur here.",
+        "distractors": {
+          "A": "Omits add(2).",
+          "B": "Methods exist.",
+          "C": "Correct: total is 3.",
+          "D": "Omits increment."
+        },
+        "example": "```java\nvar a=new LongAdder();a.add(8);a.increment();System.out.print(a.sum()); // 9\n```",
+        "transfer": {
+          "question": "Replace a.sum() with a.sumThenReset()+\":\"+a.sum().",
+          "answer": "3:0; quiescent sumThenReset returns total and resets it."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html"
+      },
+      "ru": {
+        "theory": "LongAdder.sum точен без конкурентных обновлений",
+        "rule": "LongAdder.sum точен без конкурентных обновлений",
+        "reasoning": "add(2) и increment завершаются до sum в том же потоке; итог 3. A пропускает add; D — increment; B отклоняет методы. При конкурентных обновлениях sum не линеаризуемый снимок, но здесь их нет.",
+        "distractors": {
+          "A": "Пропущен add(2).",
+          "B": "Методы существуют.",
+          "C": "Верно: сумма 3.",
+          "D": "Пропущен increment."
+        },
+        "example": "```java\nvar a=new LongAdder();a.add(8);a.increment();System.out.print(a.sum()); // 9\n```",
+        "transfer": {
+          "question": "Замените a.sum() на a.sumThenReset()+\":\"+a.sum().",
+          "answer": "3:0: sumThenReset без конкурентных обновлений возвращает сумму и сбрасывает её."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html"
+      }
+    },
+    "OCP25-J09-051": {
+      "en": {
+        "theory": "ConcurrentHashMap rejects null values",
+        "rule": "ConcurrentHashMap rejects null values",
+        "reasoning": "ConcurrentHashMap forbids null values. The type system allows the null reference as an Integer argument, but put rejects it at runtime with NullPointerException. A applies HashMap behavior; B names the wrong exception; C confuses direct put with computeIfAbsent returning null.",
+        "distractors": {
+          "A": "Direct put cannot accept null.",
+          "B": "Wrong exception type.",
+          "C": "This describes a null compute result, not put.",
+          "D": "Correct: null value rejected."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Replace m.put(\"x\",null) with m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()).",
+          "answer": "true; null computed result means no mapping, unlike put."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      },
+      "ru": {
+        "theory": "ConcurrentHashMap запрещает null-значения",
+        "rule": "ConcurrentHashMap запрещает null-значения",
+        "reasoning": "ConcurrentHashMap запрещает null-значения. Типизация допускает null как аргумент Integer, но put отклоняет его при выполнении через NullPointerException. A применяет поведение HashMap; B называет другой тип; C путает прямой put с computeIfAbsent, возвращающим null.",
+        "distractors": {
+          "A": "Прямой put не принимает null.",
+          "B": "Неверный тип исключения.",
+          "C": "Это вычисленный null, не put.",
+          "D": "Верно: null-значение отклонено."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Замените m.put(\"x\",null) на m.computeIfAbsent(\"x\",k->null);System.out.print(m.isEmpty()).",
+          "answer": "true: вычисленный null означает отсутствие mapping, в отличие от put."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      }
+    },
+    "OCP25-J09-052": {
+      "en": {
+        "theory": "ConcurrentHashMap rejects null keys",
+        "rule": "ConcurrentHashMap rejects null keys",
+        "reasoning": "The map also forbids null keys, even though null is assignment-compatible with String. put throws NullPointerException. A assumes HashMap-like null-key support; B names the wrong exception; C invents an exception to the null-key prohibition.",
+        "distractors": {
+          "A": "Null key is rejected.",
+          "B": "Wrong exception type.",
+          "C": "Non-null value does not permit null key.",
+          "D": "Correct: null key triggers NPE."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.get(\"x\")); // 1\n```",
+        "transfer": {
+          "question": "Replace m.put(null,1) with System.out.print(m.get(\"missing\")).",
+          "answer": "null; a nonnull absent key returns the absence sentinel."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      },
+      "ru": {
+        "theory": "ConcurrentHashMap запрещает null-ключи",
+        "rule": "ConcurrentHashMap запрещает null-ключи",
+        "reasoning": "Map также запрещает null-ключи, хотя null совместим с String по присваиванию. put выбрасывает NullPointerException. A предполагает поддержку null как в HashMap; B называет другой тип; C придумывает исключение из запрета null-ключей.",
+        "distractors": {
+          "A": "Null-ключ отклоняется.",
+          "B": "Неверный тип исключения.",
+          "C": "Ненулевое значение не разрешает null-ключ.",
+          "D": "Верно: null-ключ вызывает NPE."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.get(\"x\")); // 1\n```",
+        "transfer": {
+          "question": "Замените m.put(null,1) на System.out.print(m.get(\"missing\")).",
+          "answer": "null: отсутствующий ненулевой ключ возвращает признак отсутствия."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      }
+    },
+    "OCP25-J09-053": {
+      "en": {
+        "theory": "putIfAbsent returns the previous mapping",
+        "rule": "putIfAbsent returns the previous mapping",
+        "reasoning": "First putIfAbsent installs x=1 and returns null because no prior mapping exists. The second returns existing 1 without replacing it; get reads 1. B assumes replacement; C returns new rather than previous values; D confuses a null absence sentinel with inserting a null value.",
+        "distractors": {
+          "A": "Correct: absent sentinel, previous 1, unchanged 1.",
+          "B": "Second conditional put cannot replace.",
+          "C": "Returns previous values rather than new ones.",
+          "D": "Returning null does not insert null."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();System.out.print(m.putIfAbsent(\"a\",7)); // null\n```",
+        "transfer": {
+          "question": "Replace the second putIfAbsent(\"x\",2) with put(\"x\",2).",
+          "answer": "null:1:2; ordinary put replaces the existing value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      },
+      "ru": {
+        "theory": "putIfAbsent возвращает прежнее отображение",
+        "rule": "putIfAbsent возвращает прежнее отображение",
+        "reasoning": "Первый putIfAbsent устанавливает x=1 и возвращает null, поскольку прежнего отображения нет. Второй возвращает существующее 1 без замены; get читает 1. B предполагает замену; C возвращает новые значения вместо прежних; D путает null-маркер отсутствия с записью null.",
+        "distractors": {
+          "A": "Верно: признак отсутствия, прежнее 1, неизменное 1.",
+          "B": "Второй условный put не заменяет.",
+          "C": "Возвращаются предыдущие, а не новые значения.",
+          "D": "Возврат null не означает вставку null."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();System.out.print(m.putIfAbsent(\"a\",7)); // null\n```",
+        "transfer": {
+          "question": "Замените второй putIfAbsent(\"x\",2) на put(\"x\",2).",
+          "answer": "null:1:2: обычный put заменяет существующее значение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      }
+    },
+    "OCP25-J09-054": {
+      "en": {
+        "theory": "Null computeIfAbsent result installs nothing",
+        "rule": "Null computeIfAbsent result installs nothing",
+        "reasoning": "For absent x the mapping function returns null. computeIfAbsent interprets this as no mapping to install, so containsKey is false. A rejects a compatible lambda; C assumes a null mapping is stored; D applies direct put(null value) behavior to the compute contract.",
+        "distractors": {
+          "A": "Lambda is compatible.",
+          "B": "Correct: no mapping installed.",
+          "C": "Null is not stored.",
+          "D": "Compute contract differs from direct put."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->4);System.out.print(m.get(\"x\")); // 4\n```",
+        "transfer": {
+          "question": "Replace k->null with k->7.",
+          "answer": "true; a nonnull computed value installs a mapping."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      },
+      "ru": {
+        "theory": "Null из computeIfAbsent ничего не добавляет",
+        "rule": "Null из computeIfAbsent ничего не добавляет",
+        "reasoning": "Для отсутствующего x mapping function возвращает null. computeIfAbsent трактует это как отсутствие отображения для установки, containsKey=false. A отклоняет совместимую lambda; C предполагает хранение null; D переносит поведение прямого put(null value) на контракт compute.",
+        "distractors": {
+          "A": "Лямбда совместима.",
+          "B": "Верно: mapping не создан.",
+          "C": "Null не сохраняется.",
+          "D": "Контракт compute отличается от put."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->4);System.out.print(m.get(\"x\")); // 4\n```",
+        "transfer": {
+          "question": "Замените k->null на k->7.",
+          "answer": "true: ненулевое вычисленное значение создаёт mapping."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      }
+    },
+    "OCP25-J09-055": {
+      "en": {
+        "theory": "Null remapping result removes an existing entry",
+        "rule": "Null remapping result removes an existing entry",
+        "reasoning": "x initially maps to 1. compute passes the existing value to the remapping function; a null result removes the mapping. containsKey is false. A assumes direct put semantics; B rejects the compatible BiFunction; D assumes no change or a stored null value.",
+        "distractors": {
+          "A": "Null compute result is allowed.",
+          "B": "BiFunction is compatible.",
+          "C": "Correct: entry is removed.",
+          "D": "Null result does not retain the entry."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"a\",1);m.compute(\"a\",(k,v)->null);System.out.print(m.size()); // 0\n```",
+        "transfer": {
+          "question": "Replace (k,v)->null with (k,v)->v+1.",
+          "answer": "true; x now maps to 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      },
+      "ru": {
+        "theory": "Null из remapping удаляет существующую запись",
+        "rule": "Null из remapping удаляет существующую запись",
+        "reasoning": "x первоначально отображён в 1. compute передаёт существующее значение remapping function; null-результат удаляет отображение. containsKey=false. A предполагает семантику прямого put; B отклоняет BiFunction; D предполагает отсутствие изменений или запись null.",
+        "distractors": {
+          "A": "Null-результат compute допустим.",
+          "B": "BiFunction совместим.",
+          "C": "Верно: запись удаляется.",
+          "D": "Null не сохраняет запись."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"a\",1);m.compute(\"a\",(k,v)->null);System.out.print(m.size()); // 0\n```",
+        "transfer": {
+          "question": "Замените (k,v)->null на (k,v)->v+1.",
+          "answer": "true: x теперь отображается в 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      }
+    },
+    "OCP25-J09-056": {
+      "en": {
+        "theory": "Conditional replace checks the expected value",
+        "rule": "Conditional replace checks the expected value",
+        "reasoning": "The conditional replace(key,old,new) checks current value 1 against expected 2. The mismatch prevents update and returns false; get still reads 1. A writes despite failed comparison; B reports success without a matching old value; D ignores the mismatch entirely.",
+        "distractors": {
+          "A": "A failed comparison cannot write.",
+          "B": "Mismatch cannot report success.",
+          "C": "Correct: mismatch, value remains 1.",
+          "D": "Expected 2 differs from actual 1."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.replace(\"x\",1,9)); // true\n```",
+        "transfer": {
+          "question": "Replace m.replace(\"x\",2,3) with m.replace(\"x\",1,3).",
+          "answer": "true:3; expected value matches."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      },
+      "ru": {
+        "theory": "Условный replace проверяет ожидаемое значение",
+        "rule": "Условный replace проверяет ожидаемое значение",
+        "reasoning": "Условный replace(key,old,new) сравнивает текущее 1 с ожидаемым 2. Несовпадение запрещает запись, возвращается false, get=1. A пишет при неуспехе; B сообщает успех без совпадения; D полностью игнорирует несовпадение.",
+        "distractors": {
+          "A": "Неудачное сравнение не записывает.",
+          "B": "Несовпадение не сообщает успех.",
+          "C": "Верно: несовпадение, остаётся 1.",
+          "D": "Ожидаемое 2 отличается от фактического 1."
+        },
+        "example": "```java\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.replace(\"x\",1,9)); // true\n```",
+        "transfer": {
+          "question": "Замените m.replace(\"x\",2,3) на m.replace(\"x\",1,3).",
+          "answer": "true:3: ожидаемое значение совпадает."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      }
+    },
+    "OCP25-J09-057": {
+      "en": {
+        "theory": "CopyOnWrite iterator uses a creation-time snapshot",
+        "rule": "CopyOnWrite iterator uses a creation-time snapshot",
+        "reasoning": "The iterator is created while the backing array contains [1,2]. add(3) publishes a new array for the list, while the iterator keeps its original snapshot; forEachRemaining copies only 1,2. A,D true; B assumes fail-fast behavior; C incorrectly allows iterator removal; E assumes live-view semantics.",
+        "distractors": {
+          "A": "Correct: creation-time snapshot.",
+          "B": "Snapshot iterator is not fail-fast.",
+          "C": "Iterator removal unsupported.",
+          "D": "Correct: old snapshot contains 1,2.",
+          "E": "Later array replacement is invisible to iterator."
+        },
+        "example": "```java\nvar a=new CopyOnWriteArrayList<>(List.of(1));var i=a.iterator();a.add(2);System.out.print(i.next()); // 1\n```",
+        "transfer": {
+          "question": "Move a.add(3) before var it=a.iterator().",
+          "answer": "[1, 2, 3]; the snapshot now includes the added element."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html"
+      },
+      "ru": {
+        "theory": "Итератор CopyOnWrite использует снимок при создании",
+        "rule": "Итератор CopyOnWrite использует снимок при создании",
+        "reasoning": "Итератор создан при массиве [1,2]. add(3) публикует новый массив для списка, итератор сохраняет прежний snapshot; forEachRemaining копирует только 1,2. A,D верны; B предполагает fail-fast; C ошибочно допускает iterator removal; E предполагает live view.",
+        "distractors": {
+          "A": "Верно: снимок при создании.",
+          "B": "Итератор снимка не fail-fast.",
+          "C": "Удаление итератором не поддерживается.",
+          "D": "Верно: старый снимок содержит 1,2.",
+          "E": "Поздняя замена массива невидима итератору."
+        },
+        "example": "```java\nvar a=new CopyOnWriteArrayList<>(List.of(1));var i=a.iterator();a.add(2);System.out.print(i.next()); // 1\n```",
+        "transfer": {
+          "question": "Перенесите a.add(3) перед var it=a.iterator().",
+          "answer": "[1, 2, 3]: снимок теперь включает добавленный элемент."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html"
+      }
+    },
+    "OCP25-J09-058": {
+      "en": {
+        "theory": "Snapshot iterator removal is unsupported",
+        "rule": "Snapshot iterator removal is unsupported",
+        "reasoning": "Even after a successful next, this snapshot iterator does not support remove. It throws UnsupportedOperationException. B assumes ordinary mutable iterator semantics; C expects fail-fast without a concurrent modification; D confuses the unsupported operation with a missing prior next.",
+        "distractors": {
+          "A": "Correct: unsupported iterator operation.",
+          "B": "Iterator cannot remove normally.",
+          "C": "No fail-fast modification occurs.",
+          "D": "Prior next does not make removal supported."
+        },
+        "example": "```java\nvar a=new CopyOnWriteArrayList<>(List.of(1));a.remove(Integer.valueOf(1));System.out.print(a); // []\n```",
+        "transfer": {
+          "question": "Replace it.remove() with a.remove(Integer.valueOf(1));System.out.print(a.size()).",
+          "answer": "0; list mutation is permitted even though iterator mutation is not."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html"
+      },
+      "ru": {
+        "theory": "Удаление через итератор снимка не поддерживается",
+        "rule": "Удаление через итератор снимка не поддерживается",
+        "reasoning": "Даже после успешного next snapshot-итератор не поддерживает remove. Возникает UnsupportedOperationException. B предполагает обычный mutable iterator; C ожидает fail-fast без изменения; D путает неподдерживаемую операцию с отсутствием предшествующего next.",
+        "distractors": {
+          "A": "Верно: операция итератора не поддерживается.",
+          "B": "Итератор не удаляет нормально.",
+          "C": "Fail-fast модификации нет.",
+          "D": "Предыдущий next не разрешает удаление."
+        },
+        "example": "```java\nvar a=new CopyOnWriteArrayList<>(List.of(1));a.remove(Integer.valueOf(1));System.out.print(a); // []\n```",
+        "transfer": {
+          "question": "Замените it.remove() на a.remove(Integer.valueOf(1));System.out.print(a.size()).",
+          "answer": "0: изменение списка допустимо, в отличие от изменения через итератор."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html"
+      }
+    },
+    "OCP25-J09-059": {
+      "en": {
+        "theory": "addIfAbsent checks element equality",
+        "rule": "addIfAbsent checks element equality",
+        "reasoning": "addIfAbsent checks equality against existing elements. Integer 1 is already present, so it does not append and returns false; size stays 1. A reports success despite no addition; C adds a duplicate; D grows the list while reporting failure.",
+        "distractors": {
+          "A": "No addition means false.",
+          "B": "Correct: duplicate suppressed.",
+          "C": "Duplicate is not appended.",
+          "D": "List does not grow on failure."
+        },
+        "example": "```java\nvar a=new CopyOnWriteArrayList<>(List.of(1));System.out.print(a.addIfAbsent(2)); // true\n```",
+        "transfer": {
+          "question": "Replace addIfAbsent(1) with addIfAbsent(2).",
+          "answer": "true:2; the distinct element is appended."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html"
+      },
+      "ru": {
+        "theory": "addIfAbsent проверяет равенство элементов",
+        "rule": "addIfAbsent проверяет равенство элементов",
+        "reasoning": "addIfAbsent проверяет равенство существующим элементам. Integer 1 уже есть, добавления нет, возвращается false, size=1. A сообщает успех без добавления; C добавляет дубль; D увеличивает список при сообщении неуспеха.",
+        "distractors": {
+          "A": "Без добавления возвращается false.",
+          "B": "Верно: дубликат не добавлен.",
+          "C": "Дубликат не добавляется.",
+          "D": "Список не растёт при отказе."
+        },
+        "example": "```java\nvar a=new CopyOnWriteArrayList<>(List.of(1));System.out.print(a.addIfAbsent(2)); // true\n```",
+        "transfer": {
+          "question": "Замените addIfAbsent(1) на addIfAbsent(2).",
+          "answer": "true:2: отличный элемент добавляется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html"
+      }
+    },
+    "OCP25-J09-060": {
+      "en": {
+        "theory": "Bounded queue offer reports full capacity",
+        "rule": "Bounded queue offer reports full capacity",
+        "reasoning": "Capacity is one. The first offer inserts 1 and returns true. The second sees full capacity and returns false without blocking. A describes add on a full queue; C ignores the capacity; D assumes even the empty queue rejects insertion.",
+        "distractors": {
+          "A": "offer does not throw for ordinary full capacity.",
+          "B": "Correct: first accepted, second rejected.",
+          "C": "Capacity one cannot hold both.",
+          "D": "Initially empty queue accepts first element."
+        },
+        "example": "```java\nvar q=new ArrayBlockingQueue<Integer>(1);q.offer(1);System.out.print(q.offer(2)); // false\n```",
+        "transfer": {
+          "question": "Replace the second q.offer(2) with q.add(2).",
+          "answer": "The prefix true: is not printed because argument evaluation throws IllegalStateException before print is invoked; stdout is empty."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html"
+      },
+      "ru": {
+        "theory": "Offer ограниченной очереди сообщает переполнение",
+        "rule": "Offer ограниченной очереди сообщает переполнение",
+        "reasoning": "Ёмкость один. Первый offer добавляет 1 и возвращает true. Второй видит заполнение и возвращает false без блокировки. A описывает add при заполнении; C игнорирует ёмкость; D считает, что даже пустая очередь отклоняет вставку.",
+        "distractors": {
+          "A": "offer не выбрасывает при обычном переполнении.",
+          "B": "Верно: первый принят, второй отклонён.",
+          "C": "Ёмкость один не допускает оба элемента.",
+          "D": "Пустая очередь принимает первый элемент."
+        },
+        "example": "```java\nvar q=new ArrayBlockingQueue<Integer>(1);q.offer(1);System.out.print(q.offer(2)); // false\n```",
+        "transfer": {
+          "question": "Замените второй q.offer(2) на q.add(2).",
+          "answer": "Префикс true: не выводится: вычисление аргумента вызывает IllegalStateException до вызова print; stdout пуст."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html"
+      }
+    }
+  }
+}
