@@ -1,0 +1,39 @@
+name: R8.2A.1A staged L5 qualification
+on:
+  push:
+    branches: [main, feat/certification-dojo-r0]
+    paths:
+      - 'tracks/ocp-java25/assurance/r82a1*.json'
+      - 'tools/qualify_r82a1a_l5_drafts.py'
+      - '.github/workflows/r82a1a-l5-qualification.yml'
+  pull_request:
+    paths:
+      - 'tracks/ocp-java25/assurance/r82a1*.json'
+      - 'tools/qualify_r82a1a_l5_drafts.py'
+      - '.github/workflows/r82a1a-l5-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staged-l5:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: python tools/qualify_r82a1a_l5_drafts.py --validate-only
+      - run: python tools/qualify_r82a1a_l5_drafts.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r82a1a-staged-l5-evidence
+          path: r82a1a-l5-evidence.json
+          if-no-files-found: warn
