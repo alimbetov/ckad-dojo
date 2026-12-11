@@ -1,0 +1,1096 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J09-061": {
+      "en": {
+        "theory": "Full queue add throws; offer returns false",
+        "rule": "Full queue add throws; offer returns false",
+        "reasoning": "The first add fills the only slot. Unlike offer, add reports full capacity by throwing IllegalStateException; it does not wait. A describes interruptible put; B rejects legal calls; D assumes silent rejection.",
+        "distractors": {
+          "A": "add does not wait interruptibly.",
+          "B": "Both calls compile.",
+          "C": "Correct: second add encounters full capacity.",
+          "D": "The rejection is not silent."
+        },
+        "example": "```java\nvar q=new ArrayBlockingQueue<Integer>(1);q.add(1);System.out.print(q.offer(2)); // false\n```",
+        "transfer": {
+          "question": "Replace q.add(2) with System.out.print(q.offer(2)).",
+          "answer": "false; offer reports full capacity without throwing."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html"
+      },
+      "ru": {
+        "theory": "Add при переполнении бросает исключение; offer возвращает false",
+        "rule": "Add при переполнении бросает исключение; offer возвращает false",
+        "reasoning": "Первый add заполняет единственное место. В отличие от offer, add сообщает о заполнении через IllegalStateException, не ждёт. A описывает interruptible put; B отклоняет допустимые вызовы; D предполагает молчаливый отказ.",
+        "distractors": {
+          "A": "add не ожидает с возможностью прерывания.",
+          "B": "Оба вызова компилируются.",
+          "C": "Верно: второй add встречает переполнение.",
+          "D": "Отказ не происходит молча."
+        },
+        "example": "```java\nvar q=new ArrayBlockingQueue<Integer>(1);q.add(1);System.out.print(q.offer(2)); // false\n```",
+        "transfer": {
+          "question": "Замените q.add(2) на System.out.print(q.offer(2)).",
+          "answer": "false: offer сообщает о переполнении без исключения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html"
+      }
+    },
+    "OCP25-J09-062": {
+      "en": {
+        "theory": "Timed poll returns null on timeout",
+        "rule": "Timed poll returns null on timeout",
+        "reasoning": "The empty queue has no element. Timed poll with zero timeout returns null if unavailable; it does not throw TimeoutException. A confuses zero-timeout poll with blocking take; B transfers Future.get timeout behavior to poll; C assumes an external interrupt contrary to the premise.",
+        "distractors": {
+          "A": "Zero wait does not await a producer.",
+          "B": "Queue poll uses null, not TimeoutException.",
+          "C": "No interrupt is assumed.",
+          "D": "Correct: the queue is empty."
+        },
+        "example": "```java\nvar q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.poll()); // null\n```",
+        "transfer": {
+          "question": "Insert q.add(8) before the timed poll.",
+          "answer": "8; an immediately available element is removed even with zero wait."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html"
+      },
+      "ru": {
+        "theory": "Timed poll возвращает null при timeout",
+        "rule": "Timed poll возвращает null при timeout",
+        "reasoning": "В пустой очереди нет элемента. Timed poll с нулевым таймаутом возвращает null, не выбрасывает TimeoutException. A путает poll с нулевым таймаутом и блокирующий take; B переносит таймаут Future.get на poll; C предполагает внешнее прерывание вопреки условиям.",
+        "distractors": {
+          "A": "Нулевое ожидание не ждёт producer.",
+          "B": "Poll использует null, не TimeoutException.",
+          "C": "Прерывание не предполагается.",
+          "D": "Верно: очередь пуста."
+        },
+        "example": "```java\nvar q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.poll()); // null\n```",
+        "transfer": {
+          "question": "Добавьте q.add(8) перед timed poll.",
+          "answer": "8: доступный элемент извлекается даже при нулевом времени ожидания."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/BlockingQueue.html"
+      }
+    },
+    "OCP25-J09-063": {
+      "en": {
+        "theory": "take removes an available element",
+        "rule": "take removes an available element",
+        "reasoning": "put inserts 1 into the available queue. take removes and returns that element without needing another producer. B confuses take with empty poll; C assumes an interrupt contrary to the premise; D ignores the declared throws Exception.",
+        "distractors": {
+          "A": "Correct: inserted element is available.",
+          "B": "take does not return null for absence.",
+          "C": "No interruption assumed.",
+          "D": "Checked exception is declared."
+        },
+        "example": "```java\nvar q=new LinkedBlockingQueue<Integer>();q.put(3);System.out.print(q.take()); // 3\n```",
+        "transfer": {
+          "question": "Replace the print with System.out.print(q.take()+\":\"+q.size()).",
+          "answer": "1:0; take removes the only element."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html"
+      },
+      "ru": {
+        "theory": "take извлекает доступный элемент",
+        "rule": "take извлекает доступный элемент",
+        "reasoning": "put вставляет 1 в доступную очередь. take извлекает этот элемент без другого producer. B путает take с empty poll; C предполагает прерывание вопреки условиям; D игнорирует throws Exception.",
+        "distractors": {
+          "A": "Верно: вставленный элемент доступен.",
+          "B": "take не возвращает null при отсутствии.",
+          "C": "Прерывание не предполагается.",
+          "D": "Checked-исключение объявлено."
+        },
+        "example": "```java\nvar q=new LinkedBlockingQueue<Integer>();q.put(3);System.out.print(q.take()); // 3\n```",
+        "transfer": {
+          "question": "Замените вывод на System.out.print(q.take()+\":\"+q.size()).",
+          "answer": "1:0: take удаляет единственный элемент."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html"
+      }
+    },
+    "OCP25-J09-064": {
+      "en": {
+        "theory": "FIFO poll removes the head",
+        "rule": "FIFO poll removes the head",
+        "reasoning": "This queue is FIFO: 2 is offered first, then 1. Each poll removes the head, so outputs are 2 and 1. B applies priority ordering; C treats poll as peek; D invents an empty result despite the completed offers.",
+        "distractors": {
+          "A": "Correct: insertion order.",
+          "B": "This is priority order, not FIFO.",
+          "C": "poll removes the first element.",
+          "D": "Both offers completed."
+        },
+        "example": "```java\nvar q=new ConcurrentLinkedQueue<Integer>();q.offer(5);q.offer(3);System.out.print(q.poll()); // 5\n```",
+        "transfer": {
+          "question": "Replace the first q.poll() in the print with q.peek().",
+          "answer": "2:2; peek observes without removing, then poll removes 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentLinkedQueue.html"
+      },
+      "ru": {
+        "theory": "FIFO poll удаляет голову очереди",
+        "rule": "FIFO poll удаляет голову очереди",
+        "reasoning": "Очередь FIFO: сначала offer(2), затем offer(1). Каждый poll удаляет голову, результаты 2 и 1. B применяет приоритетный порядок; C трактует poll как peek; D придумывает пустой результат после завершённых offer.",
+        "distractors": {
+          "A": "Верно: порядок вставки.",
+          "B": "Это порядок приоритета, не FIFO.",
+          "C": "poll удаляет первый элемент.",
+          "D": "Оба offer завершены."
+        },
+        "example": "```java\nvar q=new ConcurrentLinkedQueue<Integer>();q.offer(5);q.offer(3);System.out.print(q.poll()); // 5\n```",
+        "transfer": {
+          "question": "Замените первый q.poll() в выводе на q.peek().",
+          "answer": "2:2: peek читает без удаления, затем poll извлекает 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentLinkedQueue.html"
+      }
+    },
+    "OCP25-J09-065": {
+      "en": {
+        "theory": "PriorityBlockingQueue orders by comparator or natural order",
+        "rule": "PriorityBlockingQueue orders by comparator or natural order",
+        "reasoning": "Without a comparator, natural ordering of Integer controls priority. The least element 1 is taken first, then 2. C applies FIFO insertion order; D assumes take does not remove; A ignores the valid API and throws declaration.",
+        "distractors": {
+          "A": "Valid queue API.",
+          "B": "Correct: natural ascending priority.",
+          "C": "FIFO does not govern this queue.",
+          "D": "take removes the returned element."
+        },
+        "example": "```java\nvar q=new PriorityBlockingQueue<Integer>();q.add(4);q.add(2);System.out.print(q.poll()); // 2\n```",
+        "transfer": {
+          "question": "Construct the queue with new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder()).",
+          "answer": "2:1; reverse comparator prioritizes the larger value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/PriorityBlockingQueue.html"
+      },
+      "ru": {
+        "theory": "PriorityBlockingQueue использует компаратор или естественный порядок",
+        "rule": "PriorityBlockingQueue использует компаратор или естественный порядок",
+        "reasoning": "Без comparator естественный порядок Integer задаёт приоритет. Сначала извлекается наименьший 1, затем 2. C применяет FIFO; D считает take не удаляющим; A игнорирует API и throws.",
+        "distractors": {
+          "A": "API очереди допустим.",
+          "B": "Верно: естественный возрастающий приоритет.",
+          "C": "FIFO здесь не определяет порядок.",
+          "D": "take удаляет возвращённый элемент."
+        },
+        "example": "```java\nvar q=new PriorityBlockingQueue<Integer>();q.add(4);q.add(2);System.out.print(q.poll()); // 2\n```",
+        "transfer": {
+          "question": "Создайте очередь через new PriorityBlockingQueue<Integer>(11,Comparator.reverseOrder()).",
+          "answer": "2:1: обратный компаратор отдаёт приоритет большему значению."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/PriorityBlockingQueue.html"
+      }
+    },
+    "OCP25-J09-066": {
+      "en": {
+        "theory": "Virtual thread kind is independent of lifecycle",
+        "rule": "Virtual thread kind is independent of lifecycle",
+        "reasoning": "ofVirtual().unstarted creates a virtual Thread but does not schedule it. isVirtual=true and state=NEW. A confuses platform and virtual builders; B assumes Java 25 lacks the API; D confuses unstarted with start.",
+        "distractors": {
+          "A": "Builder creates a virtual thread.",
+          "B": "API is available in Java 25.",
+          "C": "Correct: virtual and unstarted.",
+          "D": "unstarted does not schedule work."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()); // true\n```",
+        "transfer": {
+          "question": "Insert t.start();t.join(); before the print.",
+          "answer": "true:TERMINATED; the thread stays virtual after termination."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Тип виртуального потока независим от lifecycle",
+        "rule": "Тип виртуального потока независим от lifecycle",
+        "reasoning": "ofVirtual().unstarted создаёт virtual Thread без запуска. isVirtual=true, state=NEW. A путает platform и virtual builder; B считает API отсутствующим в Java 25; D путает unstarted со start.",
+        "distractors": {
+          "A": "Builder создаёт виртуальный поток.",
+          "B": "API доступен в Java 25.",
+          "C": "Верно: виртуальный и незапущенный.",
+          "D": "unstarted не планирует выполнение."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()); // true\n```",
+        "transfer": {
+          "question": "Добавьте t.start();t.join(); перед выводом.",
+          "answer": "true:TERMINATED: после завершения поток остаётся виртуальным."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-067": {
+      "en": {
+        "theory": "ofPlatform explicitly selects platform threads",
+        "rule": "ofPlatform explicitly selects platform threads",
+        "reasoning": "ofPlatform explicitly constructs a platform-thread builder; its unstarted result is not virtual. A ignores the selected builder; B conflates the builder-selected thread kind with carrier identity; C invents an unsupported-operation failure.",
+        "distractors": {
+          "A": "Platform thread is not virtual.",
+          "B": "Carrier identity is irrelevant.",
+          "C": "Construction is supported.",
+          "D": "Correct: platform builder."
+        },
+        "example": "```java\nThread.ofPlatform().unstarted(()->{}).isVirtual(); // false\n```",
+        "transfer": {
+          "question": "Replace ofPlatform() with ofVirtual().",
+          "answer": "true; the selected builder determines the thread kind."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "ofPlatform явно выбирает platform threads",
+        "rule": "ofPlatform явно выбирает platform threads",
+        "reasoning": "ofPlatform явно выбирает builder platform thread; его unstarted-результат не virtual. A игнорирует выбор builder; B путает выбранный builder тип потока с carrier identity; C придумывает UnsupportedOperationException.",
+        "distractors": {
+          "A": "Platform thread не виртуальный.",
+          "B": "Идентичность carrier несущественна.",
+          "C": "Создание поддерживается.",
+          "D": "Верно: platform builder."
+        },
+        "example": "```java\nThread.ofPlatform().unstarted(()->{}).isVirtual(); // false\n```",
+        "transfer": {
+          "question": "Замените ofPlatform() на ofVirtual().",
+          "answer": "true: выбранный builder определяет тип потока."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-068": {
+      "en": {
+        "theory": "Virtual threads are always daemon",
+        "rule": "Virtual threads are always daemon",
+        "reasoning": "Virtual threads are always daemon threads, and setDaemon(false) on a virtual thread throws IllegalArgumentException even before start. A assumes non-daemon virtual threads, B assumes daemon status is mutable, C rejects a legal method invocation.",
+        "distractors": {
+          "A": "Virtual threads cannot be non-daemon.",
+          "B": "false is rejected.",
+          "C": "The invocation compiles.",
+          "D": "Correct: output precedes IllegalArgumentException."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isDaemon()); // true\n```",
+        "transfer": {
+          "question": "Replace t.setDaemon(false) with t.setDaemon(true).",
+          "answer": "true:true: then normal completion; setting the existing daemon status is permitted."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Виртуальные потоки всегда daemon",
+        "rule": "Виртуальные потоки всегда daemon",
+        "reasoning": "Virtual threads всегда daemon; setDaemon(false) выбрасывает IllegalArgumentException даже до start. A предполагает non-daemon virtual threads, B считает daemon изменяемым, C отвергает допустимый вызов метода.",
+        "distractors": {
+          "A": "Виртуальный поток не может быть non-daemon.",
+          "B": "false отклоняется.",
+          "C": "Вызов компилируется.",
+          "D": "Верно: вывод предшествует IllegalArgumentException."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isDaemon()); // true\n```",
+        "transfer": {
+          "question": "Замените t.setDaemon(false) на t.setDaemon(true).",
+          "answer": "true:true: затем нормальное завершение; установка уже существующего daemon-статуса допустима."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-069": {
+      "en": {
+        "theory": "Virtual daemon status does not depend on carrier",
+        "rule": "Virtual daemon status does not depend on carrier",
+        "reasoning": "Virtual threads are always daemon, even before start. B,E true; A ignores the stable API; C wrongly transfers platform-thread setDaemon flexibility to virtual threads; D incorrectly makes daemon status depend on carriers.",
+        "distractors": {
+          "A": "Stable API compiles.",
+          "B": "Correct: virtual thread is daemon.",
+          "C": "Cannot set virtual daemon status to false.",
+          "D": "Carrier does not determine the property.",
+          "E": "Correct: true even before start."
+        },
+        "example": "```java\nThread.ofVirtual().unstarted(()->{}).isDaemon(); // true\n```",
+        "transfer": {
+          "question": "Replace ofVirtual() with ofPlatform().daemon(false).",
+          "answer": "false; an explicitly non-daemon platform thread is allowed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Daemon-статус virtual thread не зависит от carrier",
+        "rule": "Daemon-статус virtual thread не зависит от carrier",
+        "reasoning": "Virtual threads всегда daemon, даже до start. B,E верны; A игнорирует стабильный API; C переносит гибкость setDaemon platform thread на virtual thread; D ошибочно связывает daemon-статус с carrier.",
+        "distractors": {
+          "A": "Стабильный API компилируется.",
+          "B": "Верно: virtual thread является daemon.",
+          "C": "Нельзя установить false для virtual thread.",
+          "D": "Carrier не определяет это свойство.",
+          "E": "Верно: true даже до start."
+        },
+        "example": "```java\nThread.ofVirtual().unstarted(()->{}).isDaemon(); // true\n```",
+        "transfer": {
+          "question": "Замените ofVirtual() на ofPlatform().daemon(false).",
+          "answer": "false: явно non-daemon platform thread допустим."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-070": {
+      "en": {
+        "theory": "setDaemon(false) violates virtual thread contract",
+        "rule": "setDaemon(false) violates virtual thread contract",
+        "reasoning": "Virtual thread daemon status cannot become false. setDaemon(false) throws the specified IllegalArgumentException even before start. A names the wrong exception; C assumes ignored setter; D applies the live-platform-thread lifecycle restriction rather than the virtual-thread rule.",
+        "distractors": {
+          "A": "Wrong exception type.",
+          "B": "Correct: false is prohibited.",
+          "C": "Original setter throws.",
+          "D": "The issue is virtual-thread kind, not live state."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});t.setDaemon(true);\n```",
+        "transfer": {
+          "question": "Replace false with true and print t.isDaemon() afterward.",
+          "answer": "true; no attempt to change daemon status to false remains."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "setDaemon(false) нарушает контракт virtual thread",
+        "rule": "setDaemon(false) нарушает контракт virtual thread",
+        "reasoning": "Daemon-статус virtual thread не может стать false. setDaemon(false) выбрасывает указанный IllegalArgumentException даже до start. A называет другой тип; C предполагает игнорирование setter; D применяет lifecycle-ограничение живого platform thread вместо правила virtual thread.",
+        "distractors": {
+          "A": "Неверный тип исключения.",
+          "B": "Верно: false запрещено.",
+          "C": "Исходный setter выбрасывает исключение.",
+          "D": "Причина — тип virtual thread, не состояние live."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});t.setDaemon(true);\n```",
+        "transfer": {
+          "question": "Замените false на true и затем выведите t.isDaemon().",
+          "answer": "true: попытки установить daemon=false больше нет."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-071": {
+      "en": {
+        "theory": "Inheritable values are copied at thread construction when enabled",
+        "rule": "Inheritable values are copied at thread construction when enabled",
+        "reasoning": "The builder explicitly disables inheritable-thread-local inheritance, so the child sees initial null; the parent still has B. B assumes inheritance at creation, C assumes copying at start, D denies the builder option.",
+        "distractors": {
+          "A": "Correct: disabled inheritance yields null.",
+          "B": "A requires enabled inheritance.",
+          "C": "A change before start does not override the child's captured mapping.",
+          "D": "Builder option is valid."
+        },
+        "example": "```java\nvar k=new InheritableThreadLocal<String>();k.set(\"X\");var t=Thread.ofVirtual().inheritInheritableThreadLocals(true).unstarted(()->System.out.print(k.get()));k.set(\"Y\");t.start();t.join(); // X\n```",
+        "transfer": {
+          "question": "Change inheritInheritableThreadLocals(false) to true.",
+          "answer": "A:B; the child inherits the value at construction, not at start."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.Builder.OfVirtual.html"
+      },
+      "ru": {
+        "theory": "Inheritable-значения копируются при создании потока, если разрешено",
+        "rule": "Inheritable-значения копируются при создании потока, если разрешено",
+        "reasoning": "Builder явно отключает наследование inheritable thread locals; дочерний поток видит начальный null, родитель сохраняет B. B предполагает наследование при создании, C копирование при start, D отрицает опцию builder.",
+        "distractors": {
+          "A": "Верно: отключённое наследование даёт null.",
+          "B": "A требует включённого наследования.",
+          "C": "Изменение до start не заменяет сохранённое отображение ребёнка.",
+          "D": "Опция builder допустима."
+        },
+        "example": "```java\nvar k=new InheritableThreadLocal<String>();k.set(\"X\");var t=Thread.ofVirtual().inheritInheritableThreadLocals(true).unstarted(()->System.out.print(k.get()));k.set(\"Y\");t.start();t.join(); // X\n```",
+        "transfer": {
+          "question": "Замените inheritInheritableThreadLocals(false) на true.",
+          "answer": "A:B: ребёнок наследует значение при создании, не при start."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.Builder.OfVirtual.html"
+      }
+    },
+    "OCP25-J09-072": {
+      "en": {
+        "theory": "Virtual-thread-per-task executor runs each task in a virtual thread",
+        "rule": "Virtual-thread-per-task executor runs each task in a virtual thread",
+        "reasoning": "newVirtualThreadPerTaskExecutor starts a virtual thread for each submitted task. The Callable observes currentThread.isVirtual=true; get retrieves that value. A assumes API unavailable; B assumes shutdown despite a fresh executor; D confuses virtual task with carrier.",
+        "distractors": {
+          "A": "API exists in Java 25.",
+          "B": "Fresh executor accepts the task.",
+          "C": "Correct: task sees its virtual thread.",
+          "D": "Carrier is not currentThread()."
+        },
+        "example": "```java\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){System.out.print(e.submit(()->Thread.currentThread().isVirtual()).get());} // true\n```",
+        "transfer": {
+          "question": "Replace newVirtualThreadPerTaskExecutor() with newSingleThreadExecutor().",
+          "answer": "false; default thread factory creates platform threads."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html"
+      },
+      "ru": {
+        "theory": "Virtual-thread-per-task executor выполняет каждую задачу в виртуальном потоке",
+        "rule": "Virtual-thread-per-task executor выполняет каждую задачу в виртуальном потоке",
+        "reasoning": "newVirtualThreadPerTaskExecutor запускает virtual thread для каждой задачи. Callable наблюдает currentThread.isVirtual=true, get получает значение. A считает API отсутствующим; B предполагает shutdown свежего executor; D путает virtual task и carrier.",
+        "distractors": {
+          "A": "API существует в Java 25.",
+          "B": "Новый executor принимает задачу.",
+          "C": "Верно: задача видит свой virtual thread.",
+          "D": "Carrier не является currentThread()."
+        },
+        "example": "```java\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){System.out.print(e.submit(()->Thread.currentThread().isVirtual()).get());} // true\n```",
+        "transfer": {
+          "question": "Замените newVirtualThreadPerTaskExecutor() на newSingleThreadExecutor().",
+          "answer": "false: стандартная thread factory создаёт platform threads."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html"
+      }
+    },
+    "OCP25-J09-073": {
+      "en": {
+        "theory": "Per-task virtual Thread identity is distinct from carrier identity",
+        "rule": "Per-task virtual Thread identity is distinct from carrier identity",
+        "reasoning": "The per-task executor creates distinct virtual Thread objects for the two submissions. The futures retain those references; == is false even if a platform carrier is reused. A assumes pooling of virtual Thread objects; B incorrectly makes virtual Thread identity depend on carrier reuse; C invents task failure.",
+        "distractors": {
+          "A": "Each virtual task gets a distinct Thread object.",
+          "B": "Carrier reuse does not merge virtual identities.",
+          "C": "Tasks succeed.",
+          "D": "Correct: identity comparison is false."
+        },
+        "example": "```java\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){var a=e.submit(()->Thread.currentThread());System.out.print(a.get().isVirtual());} // true\n```",
+        "transfer": {
+          "question": "Replace newVirtualThreadPerTaskExecutor() with newSingleThreadExecutor().",
+          "answer": "true; under normal execution both successful tasks use the same single worker."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html"
+      },
+      "ru": {
+        "theory": "Идентичность virtual Thread задачи отлична от carrier",
+        "rule": "Идентичность virtual Thread задачи отлична от carrier",
+        "reasoning": "Per-task executor создаёт разные объекты virtual Thread для двух задач. Future сохраняют ссылки; == false даже при повторном использовании carrier. A предполагает пул объектов virtual Thread; B ошибочно связывает identity virtual Thread с повторным использованием carrier; C придумывает сбой задачи.",
+        "distractors": {
+          "A": "Каждая виртуальная задача получает отдельный Thread.",
+          "B": "Повторное использование carrier не объединяет идентичности.",
+          "C": "Задачи успешны.",
+          "D": "Верно: сравнение ссылок false."
+        },
+        "example": "```java\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){var a=e.submit(()->Thread.currentThread());System.out.print(a.get().isVirtual());} // true\n```",
+        "transfer": {
+          "question": "Замените newVirtualThreadPerTaskExecutor() на newSingleThreadExecutor().",
+          "answer": "true: при нормальном выполнении обе успешные задачи используют один worker."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html"
+      }
+    },
+    "OCP25-J09-074": {
+      "en": {
+        "theory": "ScopedValue binding has dynamic extent and ordinary threads do not inherit it",
+        "rule": "ScopedValue binding has dynamic extent and ordinary threads do not inherit it",
+        "reasoning": "A plain virtual thread does not inherit the caller's scoped binding. A nested binding shadows A for its dynamic extent, then A is restored; outside both scopes K is unbound. A assumes general thread inheritance, C assumes permanent rebinding, D treats final Java 25 ScopedValue as preview.",
+        "distractors": {
+          "A": "Ordinary started thread does not inherit binding.",
+          "B": "Correct: scope shadows and restores.",
+          "C": "Nested binding is not permanent.",
+          "D": "ScopedValue is final in Java 25."
+        },
+        "example": "```java\nScopedValue.where(K,\"X\").run(()->{ScopedValue.where(K,\"Y\").run(()->System.out.print(K.get()));System.out.print(K.get());}); // YX\n```",
+        "transfer": {
+          "question": "Replace the nested binding B with C.",
+          "answer": "A:false:C:A:false; nested scope shadows then restores A, and ordinary child is unbound."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      },
+      "ru": {
+        "theory": "ScopedValue ограничен динамической областью; обычные потоки не наследуют binding",
+        "rule": "ScopedValue ограничен динамической областью; обычные потоки не наследуют binding",
+        "reasoning": "Обычный virtual thread не наследует scoped binding вызывающего потока. Вложенный binding временно скрывает A, затем A восстанавливается; вне обоих scope K не связан. A предполагает общее наследование, C постоянную замену binding, D считает финальный ScopedValue Java 25 preview.",
+        "distractors": {
+          "A": "Обычный запущенный поток не наследует binding.",
+          "B": "Верно: область затеняет и восстанавливает.",
+          "C": "Вложенный binding не постоянен.",
+          "D": "ScopedValue финализирован в Java 25."
+        },
+        "example": "```java\nScopedValue.where(K,\"X\").run(()->{ScopedValue.where(K,\"Y\").run(()->System.out.print(K.get()));System.out.print(K.get());}); // YX\n```",
+        "transfer": {
+          "question": "Замените вложенный binding B на C.",
+          "answer": "A:false:C:A:false: вложенная область затеняет и восстанавливает A, обычный ребёнок не связан."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      }
+    },
+    "OCP25-J09-075": {
+      "en": {
+        "theory": "ThreadLocal mappings belong to individual threads",
+        "rule": "ThreadLocal mappings belong to individual threads",
+        "reasoning": "ThreadLocal.set stores 7 for main only. A newly started virtual thread has its own ThreadLocal mapping; the default initialValue is null. The Integer result is printed as an object, so the text is null. A assumes unboxing, but print(Object) is selected before unboxing is considered; C assumes inheritance; D assumes primitive default zero.",
+        "distractors": {
+          "A": "Original print chooses Object without unboxing.",
+          "B": "Correct: initial mapping is null.",
+          "C": "Plain ThreadLocal is not inherited.",
+          "D": "Reference default is null, not zero."
+        },
+        "example": "```java\nvar k=new ThreadLocal<Integer>();k.set(4);var t=Thread.startVirtualThread(()->System.out.print(k.get()));t.join(); // null\n```",
+        "transfer": {
+          "question": "Replace local.get() inside print with local.get().intValue().",
+          "answer": "The child throws NullPointerException; stdout is empty. The uncaught child exception does not propagate through join."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html"
+      },
+      "ru": {
+        "theory": "ThreadLocal mappings принадлежат отдельным потокам",
+        "rule": "ThreadLocal mappings принадлежат отдельным потокам",
+        "reasoning": "ThreadLocal.set хранит 7 только для main. Новый virtual thread имеет собственное отображение ThreadLocal; initialValue по умолчанию null. Integer печатается как объект, текст null. A предполагает unboxing, но print(Object) выбирается до рассмотрения распаковки; C предполагает наследование; D предполагает primitive default zero.",
+        "distractors": {
+          "A": "Исходный print выбирает Object без unboxing.",
+          "B": "Верно: начальное значение null.",
+          "C": "Обычный ThreadLocal не наследуется.",
+          "D": "Значение ссылки по умолчанию null, не ноль."
+        },
+        "example": "```java\nvar k=new ThreadLocal<Integer>();k.set(4);var t=Thread.startVirtualThread(()->System.out.print(k.get()));t.join(); // null\n```",
+        "transfer": {
+          "question": "Замените local.get() внутри print на local.get().intValue().",
+          "answer": "Дочерний поток выбрасывает NullPointerException; stdout пуст. Необработанное исключение ребёнка не передаётся через join."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ThreadLocal.html"
+      }
+    },
+    "OCP25-J09-076": {
+      "en": {
+        "theory": "Enabled InheritableThreadLocal copies parent value",
+        "rule": "Enabled InheritableThreadLocal copies parent value",
+        "reasoning": "The main thread stores 7 in an InheritableThreadLocal. The builder explicitly enables inheritance when creating the child; the default childValue passes the parent value, so get returns 7. A assumes null or unboxing despite the inherited Integer value; C ignores inheritance; D assumes primitive zero. Inheritable does not mean a live shared mapping.",
+        "distractors": {
+          "A": "Inherited value is non-null.",
+          "B": "Correct: 7 is inherited.",
+          "C": "Inheritance is explicitly enabled.",
+          "D": "No primitive default is involved."
+        },
+        "example": "```java\nvar k=new InheritableThreadLocal<Integer>();k.set(5);var t=Thread.ofVirtual().inheritInheritableThreadLocals(true).start(()->System.out.print(k.get()));t.join(); // 5\n```",
+        "transfer": {
+          "question": "Change true to false in inheritInheritableThreadLocals.",
+          "answer": "null; no inherited mapping is installed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InheritableThreadLocal.html"
+      },
+      "ru": {
+        "theory": "Включённый InheritableThreadLocal копирует значение родителя",
+        "rule": "Включённый InheritableThreadLocal копирует значение родителя",
+        "reasoning": "Main хранит 7 в InheritableThreadLocal. Builder явно включает наследование при создании child; childValue по умолчанию передаёт значение родителя, get=7. A предполагает null или распаковку вопреки унаследованному Integer; C игнорирует наследование; D предполагает primitive zero. Inheritable не означает общее живое отображение.",
+        "distractors": {
+          "A": "Унаследованное значение не null.",
+          "B": "Верно: наследуется 7.",
+          "C": "Наследование явно включено.",
+          "D": "Примитивное значение по умолчанию не используется."
+        },
+        "example": "```java\nvar k=new InheritableThreadLocal<Integer>();k.set(5);var t=Thread.ofVirtual().inheritInheritableThreadLocals(true).start(()->System.out.print(k.get()));t.join(); // 5\n```",
+        "transfer": {
+          "question": "Замените true на false в inheritInheritableThreadLocals.",
+          "answer": "null: унаследованное отображение не создаётся."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/InheritableThreadLocal.html"
+      }
+    },
+    "OCP25-J09-077": {
+      "en": {
+        "theory": "Disabled inheritance uses the initial thread-local value",
+        "rule": "Disabled inheritance uses the initial thread-local value",
+        "reasoning": "The builder disables inheritance of inheritable thread-local values. The child has no inherited mapping; the default initialValue is null, printed as text. A assumes primitive zero; B assumes unboxing rather than the earlier-applicable print(Object) overload; D ignores disabled inheritance.",
+        "distractors": {
+          "A": "Initial value is null in original code.",
+          "B": "Original print does not unbox.",
+          "C": "Correct: null when inheritance disabled.",
+          "D": "Parent value is not copied."
+        },
+        "example": "```java\nvar k=new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}};k.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(false).start(()->System.out.print(k.get()));t.join(); // 5\n```",
+        "transfer": {
+          "question": "Replace the local constructor with new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}.",
+          "answer": "5; disabled inheritance does not disable the child's initialValue."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "При отключённом наследовании используется начальное thread-local значение",
+        "rule": "При отключённом наследовании используется начальное thread-local значение",
+        "reasoning": "Builder отключает наследование inheritable thread-local. У child нет унаследованного отображения; initialValue по умолчанию null, печатается текст. A предполагает primitive zero; B предполагает unboxing вместо раньше применимой print(Object); D игнорирует отключение наследования.",
+        "distractors": {
+          "A": "Начальное значение в исходнике null.",
+          "B": "Исходный print не выполняет unboxing.",
+          "C": "Верно: null при отключённом наследовании.",
+          "D": "Значение родителя не копируется."
+        },
+        "example": "```java\nvar k=new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}};k.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(false).start(()->System.out.print(k.get()));t.join(); // 5\n```",
+        "transfer": {
+          "question": "Замените конструктор local на new InheritableThreadLocal<Integer>(){protected Integer initialValue(){return 5;}}.",
+          "answer": "5: отключённое наследование не отключает initialValue ребёнка."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-078": {
+      "en": {
+        "theory": "Virtual threads obey the one-start rule",
+        "rule": "Virtual threads obey the one-start rule",
+        "reasoning": "The one-start rule also applies to virtual threads. After start and join, t is terminated; starting the same object again throws IllegalThreadStateException. A assumes reuse; B names the wrong failure; C mistakes lifecycle checking for compilation.",
+        "distractors": {
+          "A": "Restart is rejected.",
+          "B": "Wrong exception type.",
+          "C": "Method calls compile.",
+          "D": "Correct: second start is illegal."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().start(()->{});t.join();System.out.print(t.getState()); // TERMINATED\n```",
+        "transfer": {
+          "question": "Replace the final t.start() with System.out.print(t.isAlive()).",
+          "answer": "false; the virtual thread terminated before the read."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      },
+      "ru": {
+        "theory": "Виртуальные потоки соблюдают правило однократного start",
+        "rule": "Виртуальные потоки соблюдают правило однократного start",
+        "reasoning": "Правило одного start действует и для virtual threads. После start и join t завершён; повторный start того же объекта выбрасывает IllegalThreadStateException. A предполагает повторное использование; B называет другой тип; C путает lifecycle-проверку с компиляцией.",
+        "distractors": {
+          "A": "Повторный запуск отклоняется.",
+          "B": "Неверный тип исключения.",
+          "C": "Вызовы компилируются.",
+          "D": "Верно: второй start недопустим."
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().start(()->{});t.join();System.out.print(t.getState()); // TERMINATED\n```",
+        "transfer": {
+          "question": "Замените последний t.start() на System.out.print(t.isAlive()).",
+          "answer": "false: виртуальный поток завершён до чтения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"
+      }
+    },
+    "OCP25-J09-079": {
+      "en": {
+        "theory": "ScopedValue is a final Java 25 API",
+        "rule": "ScopedValue is a final Java 25 API",
+        "reasoning": "where binds KEY to A for the dynamic extent of run. Inside the lambda KEY.get returns A. B,D true. A incorrectly requires preview in 25; C incorrectly treats Java 21 preview as final; E incorrectly extends the binding beyond scope exit. ScopedValue is final in Java 25, JEP 506.",
+        "distractors": {
+          "A": "No preview flag needed in 25.",
+          "B": "Correct: bound value A.",
+          "C": "Java 21 version was preview.",
+          "D": "Correct: binding accessible within run.",
+          "E": "Binding ends when scope exits."
+        },
+        "example": "```java\nScopedValue.where(KEY,\"X\").run(()->System.out.print(KEY.get())); // X\n```",
+        "transfer": {
+          "question": "Replace KEY.get() inside the print with KEY.isBound().",
+          "answer": "true; KEY is bound during run's dynamic extent."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      },
+      "ru": {
+        "theory": "ScopedValue — финальный API Java 25",
+        "rule": "ScopedValue — финальный API Java 25",
+        "reasoning": "where связывает KEY с A на динамическую область run. Внутри lambda KEY.get возвращает A. B,D верны. A ошибочно требует preview в 25; C считает preview Java 21 стабильным; E ошибочно продлевает привязку после выхода. ScopedValue стабилен в Java 25, JEP 506.",
+        "distractors": {
+          "A": "Preview-флаг в 25 не нужен.",
+          "B": "Верно: связанное значение A.",
+          "C": "В Java 21 это preview.",
+          "D": "Верно: binding доступен внутри run.",
+          "E": "Binding заканчивается при выходе."
+        },
+        "example": "```java\nScopedValue.where(KEY,\"X\").run(()->System.out.print(KEY.get())); // X\n```",
+        "transfer": {
+          "question": "Замените KEY.get() в выводе на KEY.isBound().",
+          "answer": "true: KEY связан в динамической области run."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      }
+    },
+    "OCP25-J09-080": {
+      "en": {
+        "theory": "isBound is safe outside a scope; get is not",
+        "rule": "isBound is safe outside a scope; get is not",
+        "reasoning": "The run scope completes; its binding is removed, and there is no outer binding for KEY in this fixture. isBound returns false. B assumes persistent assignment; C treats a final Java 25 API as unavailable; D confuses isBound with get on an unbound key.",
+        "distractors": {
+          "A": "Correct: scope has exited.",
+          "B": "Binding is not persistent.",
+          "C": "API is final in Java 25.",
+          "D": "isBound does not require a bound value."
+        },
+        "example": "```java\nSystem.out.print(KEY.isBound()); // false when unbound\n```",
+        "transfer": {
+          "question": "Replace KEY.isBound() after run with KEY.get().",
+          "answer": "NoSuchElementException; no binding remains after run."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      },
+      "ru": {
+        "theory": "isBound безопасен вне области; get — нет",
+        "rule": "isBound безопасен вне области; get — нет",
+        "reasoning": "Область run завершается; привязка снимается, внешней привязки KEY в примере нет. isBound=false. B предполагает постоянное присваивание; C считает стабильный Java 25 API недоступным; D путает isBound с get для несвязанного ключа.",
+        "distractors": {
+          "A": "Верно: выход из области выполнен.",
+          "B": "Binding не постоянен.",
+          "C": "API финализирован в Java 25.",
+          "D": "isBound не требует связанного значения."
+        },
+        "example": "```java\nSystem.out.print(KEY.isBound()); // false when unbound\n```",
+        "transfer": {
+          "question": "Замените KEY.isBound() после run на KEY.get().",
+          "answer": "NoSuchElementException: после run binding отсутствует."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      }
+    },
+    "OCP25-J09-081": {
+      "en": {
+        "theory": "Join publishes worker actions without requiring volatile",
+        "rule": "Join publishes worker actions without requiring volatile",
+        "reasoning": "The worker writes x=7. Successful join establishes a happens-before edge from all its actions to main's subsequent read; with no competing writes main sees 7. B,E true; A demands unnecessary volatile; C confuses visibility with atomic increment; D denies join's publication guarantee.",
+        "distractors": {
+          "A": "Join supplies the needed happens-before edge.",
+          "B": "Correct: worker actions precede successful join return.",
+          "C": "Join does not create atomic compound operations.",
+          "D": "Stale zero is excluded under given assumptions.",
+          "E": "Correct: the worker wrote 7."
+        },
+        "example": "```java\nThread t=new Thread(()->x=12);t.start();t.join();System.out.print(x); // 12\n```",
+        "transfer": {
+          "question": "Replace worker assignment x=7 with x=12.",
+          "answer": "12; successful join guarantees visibility of that write."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      },
+      "ru": {
+        "theory": "Join публикует действия worker без обязательного volatile",
+        "rule": "Join публикует действия worker без обязательного volatile",
+        "reasoning": "Worker пишет x=7. Успешный join устанавливает happens-before от всех его действий к последующему чтению main; без конкурирующих записей main видит 7. B,E верны; A требует лишний volatile; C путает видимость с атомарным инкрементом; D отрицает гарантию публикации join.",
+        "distractors": {
+          "A": "Join даёт нужный happens-before.",
+          "B": "Верно: действия worker предшествуют возврату join.",
+          "C": "Join не создаёт атомарные составные операции.",
+          "D": "Устаревший ноль исключён при данных условиях.",
+          "E": "Верно: worker записал 7."
+        },
+        "example": "```java\nThread t=new Thread(()->x=12);t.start();t.join();System.out.print(x); // 12\n```",
+        "transfer": {
+          "question": "Замените присваивание worker x=7 на x=12.",
+          "answer": "12: успешный join гарантирует видимость записи."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      }
+    },
+    "OCP25-J09-082": {
+      "en": {
+        "theory": "Start publishes earlier caller actions",
+        "rule": "Start publishes earlier caller actions",
+        "reasoning": "main writes x=9 before t.start. A call to start happens-before every action in the started thread, and program order connects the write to start. Thus worker reads 9. A,D ignore safe publication; B wrongly rejects access to the static field. No volatile is needed for this one-way publication.",
+        "distractors": {
+          "A": "Start establishes publication.",
+          "B": "Access to static field compiles.",
+          "C": "Correct: preceding write is visible.",
+          "D": "Zero is excluded by happens-before."
+        },
+        "example": "```java\nx=3;Thread t=new Thread(()->System.out.print(x));t.start();t.join(); // 3\n```",
+        "transfer": {
+          "question": "Replace t.start();t.join(); with t.run();.",
+          "answer": "9; direct platform Thread.run executes in main, so program order suffices."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      },
+      "ru": {
+        "theory": "Start публикует предшествующие действия вызывающего",
+        "rule": "Start публикует предшествующие действия вызывающего",
+        "reasoning": "Main пишет x=9 до t.start. Вызов start happens-before всех действий запущенного потока, program order соединяет запись со start. Worker читает 9. A,D игнорируют безопасную публикацию; B отклоняет доступ к static field. Volatile для этой односторонней публикации не нужен.",
+        "distractors": {
+          "A": "Start устанавливает публикацию.",
+          "B": "Доступ к static полю компилируется.",
+          "C": "Верно: предшествующая запись видна.",
+          "D": "Ноль исключён happens-before."
+        },
+        "example": "```java\nx=3;Thread t=new Thread(()->System.out.print(x));t.start();t.join(); // 3\n```",
+        "transfer": {
+          "question": "Замените t.start();t.join(); на t.run();.",
+          "answer": "9: прямой platform Thread.run выполняется в main, поэтому достаточно program order."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      }
+    },
+    "OCP25-J09-083": {
+      "en": {
+        "theory": "Future.get publishes completed task effects",
+        "rule": "Future.get publishes completed task effects",
+        "reasoning": "The task writes x=4 before it completes. Future.get returning successfully establishes a memory-consistency edge from task actions to subsequent caller actions. main therefore reads 4. A,B ignore that edge; C rejects a legal Runnable block and declared checked exceptions. This is not a guarantee for a read performed before get.",
+        "distractors": {
+          "A": "Task write is visible after get.",
+          "B": "Stale zero is excluded.",
+          "C": "Runnable block and throws are valid.",
+          "D": "Correct: task wrote 4."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){e.submit(()->{x=8;}).get();System.out.print(x);} // 8\n```",
+        "transfer": {
+          "question": "Replace x=4 in the submitted task with x=8.",
+          "answer": "8; successful get orders the task write before the caller read."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "Future.get публикует эффекты завершённой задачи",
+        "rule": "Future.get публикует эффекты завершённой задачи",
+        "reasoning": "Задача пишет x=4 до завершения. Успешный Future.get устанавливает memory-consistency edge от действий задачи к последующим действиям вызывающего. Main читает 4. A,B игнорируют edge; C отклоняет допустимый Runnable-блок и throws. Для чтения до get такой гарантии нет.",
+        "distractors": {
+          "A": "Запись задачи видна после get.",
+          "B": "Устаревший ноль исключён.",
+          "C": "Runnable-блок и throws допустимы.",
+          "D": "Верно: задача записала 4."
+        },
+        "example": "```java\ntry(var e=Executors.newSingleThreadExecutor()){e.submit(()->{x=8;}).get();System.out.print(x);} // 8\n```",
+        "transfer": {
+          "question": "Замените x=4 в отправленной задаче на x=8.",
+          "answer": "8: успешный get упорядочивает запись задачи перед чтением вызывающего."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J09-084": {
+      "en": {
+        "theory": "CountDownLatch publishes actions before countDown",
+        "rule": "CountDownLatch publishes actions before countDown",
+        "reasoning": "Worker writes x=6 then countDown. Actions before countDown happen-before actions after successful await; join also publishes termination here. B,D true. A demands unnecessary volatile; C confuses latch release with full thread termination; E wrongly treats a one-shot latch as resettable. Removing join here would still publish x through await.",
+        "distractors": {
+          "A": "Latch establishes happens-before.",
+          "B": "Correct: write of 6 is published.",
+          "C": "Latch does not await entire thread termination.",
+          "D": "Correct: actions before countDown are visible after await.",
+          "E": "Latch is one-shot."
+        },
+        "example": "```java\nvar l=new CountDownLatch(1);Thread t=new Thread(()->{x=2;l.countDown();});t.start();l.await();System.out.print(x); // 2\n```",
+        "transfer": {
+          "question": "Remove t.join(), retaining l.await().",
+          "answer": "6; the latch alone publishes the write preceding countDown."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html"
+      },
+      "ru": {
+        "theory": "CountDownLatch публикует действия до countDown",
+        "rule": "CountDownLatch публикует действия до countDown",
+        "reasoning": "Worker пишет x=6, затем countDown. Действия до countDown happen-before действий после успешного await; join здесь дополнительно публикует завершение. B,D верны. A требует лишний volatile; C путает освобождение latch с завершением потока; E считает одноразовый latch сбрасываемым. Без join x всё равно публиковался бы через await.",
+        "distractors": {
+          "A": "Latch устанавливает happens-before.",
+          "B": "Верно: запись 6 опубликована.",
+          "C": "Latch не ждёт завершения всего потока.",
+          "D": "Верно: действия до countDown видны после await.",
+          "E": "Latch однократный."
+        },
+        "example": "```java\nvar l=new CountDownLatch(1);Thread t=new Thread(()->{x=2;l.countDown();});t.start();l.await();System.out.print(x); // 2\n```",
+        "transfer": {
+          "question": "Удалите t.join(), сохранив l.await().",
+          "answer": "6: одного latch достаточно для публикации записи до countDown."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html"
+      }
+    },
+    "OCP25-J09-085": {
+      "en": {
+        "theory": "CountDownLatch never decrements below zero",
+        "rule": "CountDownLatch never decrements below zero",
+        "reasoning": "Count starts at 1. The first countDown reduces it to zero; subsequent calls have no effect. A correct; B assumes negative count; C ignores the first decrement; D assumes extra countDown is prohibited. A CountDownLatch cannot be reset.",
+        "distractors": {
+          "A": "Correct: count stays zero.",
+          "B": "Count cannot become negative through countDown.",
+          "C": "First decrement reaches zero.",
+          "D": "Extra countDown is a no-op."
+        },
+        "example": "```java\nvar l=new CountDownLatch(0);l.countDown();System.out.print(l.getCount()); // 0\n```",
+        "transfer": {
+          "question": "Replace new CountDownLatch(1) with new CountDownLatch(3).",
+          "answer": "1; two decrements from three leave one."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html"
+      },
+      "ru": {
+        "theory": "CountDownLatch не уменьшается ниже нуля",
+        "rule": "CountDownLatch не уменьшается ниже нуля",
+        "reasoning": "Счётчик начинается с 1. Первый countDown уменьшает до нуля; дальнейшие вызовы не действуют. A верно; B предполагает отрицательный счётчик; C игнорирует первое уменьшение; D считает лишний countDown запрещённым. CountDownLatch не сбрасывается.",
+        "distractors": {
+          "A": "Верно: счётчик остаётся нулём.",
+          "B": "countDown не делает счётчик отрицательным.",
+          "C": "Первое уменьшение достигает нуля.",
+          "D": "Лишний countDown — no-op."
+        },
+        "example": "```java\nvar l=new CountDownLatch(0);l.countDown();System.out.print(l.getCount()); // 0\n```",
+        "transfer": {
+          "question": "Замените new CountDownLatch(1) на new CountDownLatch(3).",
+          "answer": "1: два уменьшения из трёх оставляют один."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CountDownLatch.html"
+      }
+    },
+    "OCP25-J09-086": {
+      "en": {
+        "theory": "Semaphore tryAcquire consumes a permit only on success",
+        "rule": "Semaphore tryAcquire consumes a permit only on success",
+        "reasoning": "One permit is available. The first tryAcquire succeeds and consumes it; the second immediately fails. The later release restores one permit but does not affect the already printed true:false. A assumes lock-ownership checks; C assumes unlimited acquisition; D ignores the available first permit.",
+        "distractors": {
+          "A": "No lock ownership exception.",
+          "B": "Correct: first consumes the only permit.",
+          "C": "Second acquisition finds no permit.",
+          "D": "First permit is available."
+        },
+        "example": "```java\nvar s=new Semaphore(1);System.out.print(s.tryAcquire()+\":\"+s.tryAcquire()); // true:false\n```",
+        "transfer": {
+          "question": "Replace new Semaphore(1) with new Semaphore(2).",
+          "answer": "true:true; two permits permit both acquisitions."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html"
+      },
+      "ru": {
+        "theory": "Semaphore tryAcquire расходует permit только при успехе",
+        "rule": "Semaphore tryAcquire расходует permit только при успехе",
+        "reasoning": "Доступно одно разрешение. Первый tryAcquire успешен и потребляет его; второй сразу неуспешен. Последующий release восстанавливает разрешение, но не меняет уже выведенное true:false. A предполагает ownership-проверку; C считает захват неограниченным; D игнорирует первое разрешение.",
+        "distractors": {
+          "A": "Нет исключения владения lock.",
+          "B": "Верно: первый расходует единственный permit.",
+          "C": "Второй захват не находит permit.",
+          "D": "Первый permit доступен."
+        },
+        "example": "```java\nvar s=new Semaphore(1);System.out.print(s.tryAcquire()+\":\"+s.tryAcquire()); // true:false\n```",
+        "transfer": {
+          "question": "Замените new Semaphore(1) на new Semaphore(2).",
+          "answer": "true:true: два permit позволяют оба захвата."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html"
+      }
+    },
+    "OCP25-J09-087": {
+      "en": {
+        "theory": "Semaphore permits are not thread-owned locks",
+        "rule": "Semaphore permits are not thread-owned locks",
+        "reasoning": "Unlike ReentrantLock, Semaphore permits are not owned by particular threads. release increases the permit count even without a matching acquire in the caller. C=1; A applies monitor ownership rules; B assumes unmatched release is forbidden; D ignores the increment. Applications must maintain their own permit-balance discipline.",
+        "distractors": {
+          "A": "Monitor ownership rules do not apply.",
+          "B": "Unmatched release is permitted.",
+          "C": "Correct: one permit added.",
+          "D": "Release changes the count."
+        },
+        "example": "```java\nvar s=new Semaphore(0);s.release(2);System.out.print(s.availablePermits()); // 2\n```",
+        "transfer": {
+          "question": "Replace s.release() with s.release(3).",
+          "answer": "3; release increases the permit count without requiring prior ownership."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html"
+      },
+      "ru": {
+        "theory": "Permit Semaphore не является lock с владельцем",
+        "rule": "Permit Semaphore не является lock с владельцем",
+        "reasoning": "В отличие от ReentrantLock, разрешения Semaphore не принадлежат конкретным потокам. release увеличивает счётчик даже без соответствующего acquire у вызывающего. C=1; A применяет monitor ownership; B считает unmatched release запрещённым; D игнорирует увеличение. Приложение само соблюдает баланс разрешений.",
+        "distractors": {
+          "A": "Правила владения монитором не применяются.",
+          "B": "Release без acquire допустим.",
+          "C": "Верно: добавлен один permit.",
+          "D": "Release меняет счётчик."
+        },
+        "example": "```java\nvar s=new Semaphore(0);s.release(2);System.out.print(s.availablePermits()); // 2\n```",
+        "transfer": {
+          "question": "Замените s.release() на s.release(3).",
+          "answer": "3: release увеличивает счётчик без требования предварительного владения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html"
+      }
+    },
+    "OCP25-J09-088": {
+      "en": {
+        "theory": "thenApply maps; thenCompose flattens stages",
+        "rule": "thenApply maps; thenCompose flattens stages",
+        "reasoning": "completedFuture supplies 2. thenApply transforms successful completion into 2*3=6, producing another future. join returns 6. A confuses join with checked get failure; B rejects a valid lambda; D ignores the transformation.",
+        "distractors": {
+          "A": "Successful join returns value.",
+          "B": "Lambda is valid.",
+          "C": "Correct: 2 times 3.",
+          "D": "Transformation is not ignored."
+        },
+        "example": "```java\nCompletableFuture.completedFuture(3).thenCompose(x->CompletableFuture.completedFuture(x+1)).join(); // 4\n```",
+        "transfer": {
+          "question": "Replace thenApply(x->x*3) with thenCompose(x->CompletableFuture.completedFuture(x*4)).",
+          "answer": "8; composition flattens the returned successful stage."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      },
+      "ru": {
+        "theory": "thenApply отображает; thenCompose объединяет стадии",
+        "rule": "thenApply отображает; thenCompose объединяет стадии",
+        "reasoning": "completedFuture предоставляет 2. thenApply преобразует успешное завершение в 2*3=6, создавая другой future. join возвращает 6. A путает join с checked-сбоем get; B отклоняет lambda; D игнорирует преобразование.",
+        "distractors": {
+          "A": "Успешный join возвращает значение.",
+          "B": "Лямбда допустима.",
+          "C": "Верно: 2 умножить на 3.",
+          "D": "Преобразование не игнорируется."
+        },
+        "example": "```java\nCompletableFuture.completedFuture(3).thenCompose(x->CompletableFuture.completedFuture(x+1)).join(); // 4\n```",
+        "transfer": {
+          "question": "Замените thenApply(x->x*3) на thenCompose(x->CompletableFuture.completedFuture(x*4)).",
+          "answer": "8: композиция разворачивает возвращённую успешную стадию."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      }
+    },
+    "OCP25-J09-089": {
+      "en": {
+        "theory": "CompletableFuture join and get use different exception wrappers",
+        "rule": "CompletableFuture join and get use different exception wrappers",
+        "reasoning": "failedFuture records IOException as the exceptional completion. join throws CompletionException; catch handles that wrapper and prints its cause's simple name IOException. A describes get's wrapper; B prints the caught wrapper instead of its cause; C rejects a valid generic static call.",
+        "distractors": {
+          "A": "ExecutionException is the get wrapper, not printed cause.",
+          "B": "The catch prints the cause rather than wrapper.",
+          "C": "Valid generic call.",
+          "D": "Correct: original failure is IOException."
+        },
+        "example": "```java\nvar f=CompletableFuture.<Integer>failedFuture(new IOException());try{f.get();}catch(ExecutionException e){System.out.print(e.getCause().getClass().getSimpleName());} // IOException\n```",
+        "transfer": {
+          "question": "Replace f.join() with f.get() and catch(CompletionException e) with catch(ExecutionException e).",
+          "answer": "IOException; get changes the wrapper, not the original cause."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      },
+      "ru": {
+        "theory": "CompletableFuture join и get используют разные обёртки",
+        "rule": "CompletableFuture join и get используют разные обёртки",
+        "reasoning": "failedFuture сохраняет IOException как exceptional completion. join выбрасывает CompletionException; catch обрабатывает обёртку и печатает простое имя cause IOException. A описывает обёртку get; B печатает саму обёртку вместо cause; C отклоняет generic static-вызов.",
+        "distractors": {
+          "A": "ExecutionException — обёртка get, не выводимый cause.",
+          "B": "Catch выводит cause, не обёртку.",
+          "C": "Generic-вызов допустим.",
+          "D": "Верно: исходный сбой IOException."
+        },
+        "example": "```java\nvar f=CompletableFuture.<Integer>failedFuture(new IOException());try{f.get();}catch(ExecutionException e){System.out.print(e.getCause().getClass().getSimpleName());} // IOException\n```",
+        "transfer": {
+          "question": "Замените f.join() на f.get(), а catch(CompletionException e) на catch(ExecutionException e).",
+          "answer": "IOException: get меняет обёртку, но не исходный cause."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      }
+    },
+    "OCP25-J09-090": {
+      "en": {
+        "theory": "Volatile compound increment is not atomic; test invariants, not accidental results",
+        "rule": "Volatile compound increment is not atomic; test invariants, not accidental results",
+        "reasoning": "Each volatile n++ reads n, adds one, and writes it back; the read and write are separate synchronization actions, not one atomic update. Two threads can read the same value and overwrite each other's increments. Each write is one greater than a previously read value, with at most 200 increment writes and no overflow, so after both joins the final value is positive and at most 200. Serial execution can produce 200. A,C,D true; B confuses volatile visibility/ordering with atomicity; E assumes one particular interleaving. Example: both read 0, both write 1, so two increments contributed only one. One passing probe checks the bound, not all interleavings or absence of lost updates.",
+        "distractors": {
+          "A": "Correct: every write increments a previously observed nonnegative value, bounded by 200 writes.",
+          "B": "Visibility does not make the read-modify-write atomic.",
+          "C": "Correct: overlapping read/write sequences can lose increments.",
+          "D": "Correct: serial execution reaches 200.",
+          "E": "Other interleavings are legal."
+        },
+        "example": "```java\nvar n=new AtomicInteger();Runnable r=()->{for(int i=0;i<100;i++)n.incrementAndGet();};Thread a=new Thread(r),b=new Thread(r);a.start();b.start();a.join();b.join();System.out.print(n.get()); // 200\n```",
+        "transfer": {
+          "question": "Replace static volatile int n with static final AtomicInteger n=new AtomicInteger(); replace n++ with n.incrementAndGet() and print n.get() after both joins.",
+          "answer": "200; all 200 atomic updates contribute once. A single original passing run cannot prove atomicity."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      },
+      "ru": {
+        "theory": "Составной volatile-инкремент не атомарен; проверяй инварианты, не случайный результат",
+        "rule": "Составной volatile-инкремент не атомарен; проверяй инварианты, не случайный результат",
+        "reasoning": "Каждый volatile n++ читает n, прибавляет единицу и записывает назад; чтение и запись — отдельные synchronization actions, не одно атомарное обновление. Два потока могут прочитать одно значение и перезаписать инкременты друг друга. Каждая запись на единицу больше прочитанного значения, всего не более 200 записей и без переполнения, поэтому после обоих join итог положителен и не превышает 200. Последовательное выполнение может дать 200. A,C,D верны; B путает видимость/упорядочивание volatile с атомарностью; E предполагает одно чередование. Например: оба читают 0, оба пишут 1, два инкремента дали лишь единицу. Один успешный тест проверяет границу, не все interleaving и не отсутствие потерь.\n\nПрактика переноса: замени volatile-счётчик на AtomicInteger, n++ на n.incrementAndGet(), а после обоих join выведи n.get(). Предскажи точное значение. Каждый атомарный инкремент учитывается, поэтому при заданных условиях гарантировано 200. Исходный инвариант не доказывает атомарность.",
+        "distractors": {
+          "A": "Верно: каждая запись увеличивает ранее прочитанное неотрицательное значение, ограниченное 200 записями.",
+          "B": "Видимость не делает read-modify-write атомарным.",
+          "C": "Верно: пересечение чтения и записи может потерять инкременты.",
+          "D": "Верно: последовательное выполнение достигает 200.",
+          "E": "Другие чередования допустимы."
+        },
+        "example": "```java\nvar n=new AtomicInteger();Runnable r=()->{for(int i=0;i<100;i++)n.incrementAndGet();};Thread a=new Thread(r),b=new Thread(r);a.start();b.start();a.join();b.join();System.out.print(n.get()); // 200\n```",
+        "transfer": {
+          "question": "Замените static volatile int n на static final AtomicInteger n=new AtomicInteger(); замените n++ на n.incrementAndGet() и выведите n.get() после обоих join.",
+          "answer": "200: все 200 атомарных обновлений учитываются по одному разу. Один успешный исходный запуск не доказывает атомарность."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4.5"
+      }
+    }
+  }
+}
