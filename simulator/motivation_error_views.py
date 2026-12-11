@@ -1,10 +1,12 @@
 """Error Revenge view, no answer keys or active result leakage."""
 from html import escape
 from engine import form_label
+from motivation_ux import recovery_summary
 def h(v):return escape(str(v),quote=True)
 def error_html(r,token):
     body='<section id="error-revenge"><h1>Error Revenge / Работа над ошибками</h1><p>Current question revisions only. Recovery requires two eligible spaced advances after the error (stage 3); due refresh and regression remain visible. / Только текущие редакции. Устранение ошибки требует двух интервальных подтверждений после ошибки, а не одного ответа.</p><p><a href="/motivation">Motivation</a> · <a href="/study">Study / Тренировка</a></p>'
     body+='<p>Affected questions / Вопросы с ошибками: '+h(r["affected"])+' · Episodes / Эпизоды: '+h(r["episodes"])+' · Historical recoveries / Исторические восстановления: '+h(r["historical_recoveries"])+'</p>'
+    body+=recovery_summary(r["counts"])
     for state,n in r["counts"].items():body+='<p data-error-state="'+h(state)+'">'+h(state)+': '+h(n)+'</p>'
     body+='<p>Eligible / Доступно: '+h(r["eligible"])+' · Deferred / Отложено: '+h(r["deferred"])+' · Busy / В работе: '+h(r["busy"])+'</p>'
     if r["active"]:body+='<p><a href="/attempt/'+h(r["active"])+'">Resume existing practice / Продолжить текущую тренировку</a></p>'

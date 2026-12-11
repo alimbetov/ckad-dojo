@@ -172,6 +172,23 @@ class HttpTests(unittest.TestCase):
         self.now=midnight(day+timedelta(days=1),zone)+60
         self.assertIn("Planned rest / Запланированный отдых",self.request("GET","/motivation")[2])
         self.assertEqual(self.request("POST","/motivation/rest",{"csrf":token,"day":future,"action":"cancel"})[0],400)
+    def test_motivation_navigation_discoverability(self):
+        body=self.request("GET","/")[2]
+        self.assertIn('id="motivation-disabled"',body)
+        self.assertNotIn('id="motivation-command-center"',body)
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        for path in ("/","/dashboard"):
+            body=self.request("GET",path)[2]
+            self.assertIn('id="motivation-launch"',body)
+            self.assertIn('href="/motivation/boss"',body)
+            self.assertIn('href="/motivation/errors"',body)
+            self.assertNotIn('id="motivation-result"',body)
+        body=self.request("GET","/study")[2]
+        self.assertIn('id="motivation-command-center"',body)
+        self.assertIn("Java Explorer",body)
+        body=self.request("GET","/motivation")[2]
+        self.assertIn('id="daily-missions"',body)
+        self.assertEqual(body.count('class="mot-medal"'),17)
     def test_motivation_opt_in_and_finalized_progress(self):
         self.assertEqual(self.request("GET","/motivation")[0],404)
         self.stop_server();self.motivation_enabled=True;self.start_server()
@@ -188,6 +205,9 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.rsplit("/",1)[-1])["questions"][0]
         _,_,body=self.request("GET",path)
         self.assertNotIn("Daily Missions",body)
+        self.assertNotIn('id="motivation-command-center"',body)
+        self.assertNotIn('id="motivation-result"',body)
+        self.assertNotIn('href="/motivation"',body)
         self.assertNotIn("Explanation (English)</h3>",body)
         status,_,_=self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,
             "choice":self.displayed(path,0,q["correct"]),"confidence":"SURE","review":1})
@@ -196,7 +216,16 @@ class HttpTests(unittest.TestCase):
         _,_,body=self.request("GET",path+"?review=1")
         self.now+=1
         self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
-        self.assertIn("Result — 1/10",self.request("GET",path)[2])
+        result=self.request("GET",path)[2]
+        self.assertIn("Result — 1/10",result)
+        self.assertIn('id="motivation-result"',result)
+        self.assertIn("XP за эту попытку",result)
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            balance=read.db.execute("SELECT COALESCE(SUM(points),0) FROM motivation_xp").fetchone()[0]
+        self.assertGreater(balance,0)
+        self.assertIn('id="motivation-result"',self.request("GET",path)[2])
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            self.assertEqual(read.db.execute("SELECT COALESCE(SUM(points),0) FROM motivation_xp").fetchone()[0],balance)
         _,_,body=self.request("GET","/motivation")
         self.assertIn("1/10",body)
         self.assertNotIn("999999",body)

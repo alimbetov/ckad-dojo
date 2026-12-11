@@ -127,3 +127,5 @@ New exact-SHA workflow checks auth on both tracks, CSRF separation, isolated por
 ## Optional Motivation MVP / Мотивационный модуль
 
 After backup and qualification of the selected SHA, set `CERT_DOJO_MOTIVATION=1` in the existing `.env` (do not replace credentials), then `docker compose up -d --wait`. Open http://127.0.0.1:8080/motivation with existing Basic authentication. `CERT_DOJO_MOTIVATION_TZ=Asia/Almaty` is the default; mission calendar is pinned on first use. Disabling the flag preserves the additive SQLite tables. The feature is Java-only and never changes exam readiness. Dedicated qualification uses `motivation_smoke.py` only on a disposable volume; never run CI cleanup on real data.
+
+The R11 candidate adds explicit motivation links on home/dashboard, a study/center progress panel and finalized-attempt feedback. Set `CERT_DOJO_MOTIVATION=1` in the existing `.env` before recreating app; the flag stays opt-in. The container healthcheck dashboard does not freeze missions or reconcile motivation data.

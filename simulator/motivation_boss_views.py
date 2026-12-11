@@ -6,7 +6,7 @@ def arena_html(r,token):
     if r["active"]:body+='<p><a href="/attempt/'+h(r["active"])+'">Resume existing practice / Продолжить текущую тренировку</a></p>'
     body+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">'
     for d in r["definitions"]:
-        body+='<article data-boss="'+h(d["code"])+'" style="border:1px solid currentColor;border-radius:10px;padding:12px;overflow-wrap:anywhere"><h2>'+h(d["title"])+'</h2><p>'+h(d["module"] or "All Java modules")+' · L4–L5</p><p>Pool / Банк: '+h(d["pool"])+' · Not previously assigned locally / Не назначались локально: '+h(d["fresh"])+'</p><p>Current blueprint victories / Победы текущей версии: '+h(d["current_wins"])+' · Historical / Исторические: '+h(d["wins"])+'</p>'
+        body+='<article class="mot-ux" data-boss="'+h(d["code"])+'"><span class="mot-mark" aria-hidden="true">'+h(d["code"][:3])+'</span><h2>'+h(d["title"])+'</h2><p>'+h(d["module"] or "All Java modules")+' · L4–L5</p><p>Pool / Банк: '+h(d["pool"])+' · Not previously assigned locally / Не назначались локально: '+h(d["fresh"])+'</p><p>Current blueprint victories / Победы текущей версии: '+h(d["current_wins"])+' · Historical / Исторические: '+h(d["wins"])+'</p>'
         for n in d["sizes"]:
             if n>d["pool"]:body+='<p>'+h(n)+' — Insufficient pool / Недостаточно заданий</p>'
             elif not r["active"]:

@@ -21,6 +21,7 @@ from datetime import datetime
 from academy import Academy, PersonalSpring, expert_html
 from spring_exam_web import exam_get, exam_post
 from navigation import NAV_CSS, navigation_html, catalog_html
+from motivation_ux import UX_CSS as MOT_UX_CSS, launch as motivation_launch, overview as motivation_overview, reward as motivation_reward
 from answer_review import REVIEW_CSS, answer_option_html, review_legend
 from usability import UX_CSS, review_tools, review_script, question_state, result_metrics, spring_selection
 from mastery_zones import ZONE_CSS, java_evidence, zone_overview, zone_detail, spring_evidence
@@ -101,7 +102,7 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
-CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS + WORKSPACE_CSS + ANALYTICS_CSS
+CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS + WORKSPACE_CSS + ANALYTICS_CSS + MOT_UX_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     if '<header class="exam-header">' in body:body+=FOCUS_SCRIPT
@@ -644,6 +645,14 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
         bosses=Bosses(store,items)
         from motivation_errors import ErrorRevenge
         error_revenge=ErrorRevenge(motivation,learning)
+    def motivation_snapshot():
+        xp=motivation.report();daily=missions.report();active=activity.report()
+        return xp,daily,active,achievements.report(xp,active),campaign.report()
+    def command_center(snapshot,compact=False):
+        active=next((a['id'] for a in store.history() if a['finished'] is None),None)
+        return motivation_overview(*snapshot,active=active,compact=compact)
+    def add_panel(body,panel):
+        return body.replace('<!--dojo-navigation-->','<!--dojo-navigation-->'+panel,1)
     def get_spring():
         nonlocal personal_spring
         if personal_spring is None:
@@ -655,7 +664,10 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 path=urlparse(self.path).path
                 session=academy.session(self.headers.get("Cookie","")) if academy is not None else None
                 active="dashboard" if path in ("/dashboard","/galaxy","/heatmap","/code-lab","/analytics") else "catalog" if path=="/catalog" else "academy" if path=="/academy" else "spring" if path=="/spring" or path.startswith("/spring/") or session is not None and session.track=="spring-professional" else "java"
-                body=body.replace("<!--dojo-navigation-->",navigation_html(active,spring_db is not None,academy is not None,session),1)
+                # No motivation navigation or feedback in unfinished exam/review or Spring pages.
+                visible=motivation is not None and '<header class="exam-header">' not in body and not path.startswith("/spring")
+                if visible and path.startswith("/motivation"):active="motivation"
+                body=body.replace("<!--dojo-navigation-->",navigation_html(active,spring_db is not None,academy is not None,session,motivation=visible),1)
             data=body.encode("utf-8");self.send_response(status)
             self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff");self.send_header("X-Frame-Options","DENY")
@@ -695,9 +707,8 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 from motivation_activity_views import activity_html
                 from motivation_campaign_views import campaign_html
                 from motivation_achievement_views import gallery_html
-                xp=motivation.report();daily=missions.report();active=activity.report()
-                awards=achievements.report(xp,active)
-                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+gallery_html(awards)+'<p><a href="/galaxy">Knowledge Galaxy progression / Прогресс знаний</a> · <a href="/motivation/boss">Boss Battle Arena / Арена испытаний</a> · <a href="/motivation/errors">Error Revenge / Работа над ошибками</a></p>'+activity_html(active,token)+motivation_html(xp,daily)))
+                snap=motivation_snapshot();xp,daily,active,awards,cp=snap
+                return self.send_html(page("Knowledge XP",command_center(snap)+campaign_html(cp,token)+motivation_html(xp,daily)+gallery_html(awards)+activity_html(active,token)))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
@@ -717,7 +728,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                         timed=[{"id":r["id"],"started":r["started"],**{k:v for k,v in exam.result(r["id"]).items() if k in ("correct","total","percent","completion","elapsed")}} for r in exam.history() if r["finished"]]
                     return self.send_html(page("Learning analytics",analytics_html(items,history,store.clock(),java,spring,learning.dashboard(items),timed,registry_snapshot(items,workspace.seed if spring is not None else None))))
                 if path=="/dashboard":
-                    return self.send_html(page("Certification dashboard", ('<p><a href="/motivation">Knowledge XP / Очки знаний</a></p>' if motivation is not None else "")+dashboard_html(java,spring,learning.dashboard(items))))
+                    return self.send_html(page("Certification dashboard", motivation_launch(motivation is not None)+dashboard_html(java,spring,learning.dashboard(items))))
                 if path=="/heatmap":
                     try:return self.send_html(page("Interactive heatmap",heatmap_html(java,spring,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                     except ValueError:return self.send_html(page("Invalid request","Invalid heatmap filter"),400)
@@ -745,7 +756,12 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 except KeyError:return self.send_html(page("Not found","Track route unavailable"),404)
             u=urlparse(self.path)
             try:
-                if u.path=="/":return self.send_html(home(store,token,learning,items,full_forms,translations,pairs))
+                if u.path=="/":
+                    body=home(store,token,learning,items,full_forms,translations,pairs)
+                    if academy is None:
+                        # Do not freeze daily mission targets on a passive home visit.
+                        body=add_panel(body,motivation_launch(motivation is not None))
+                    return self.send_html(body)
                 if u.path=="/zones":
                     report=java_evidence(items,store.history(),store.clock(),pairs)
                     module=parse_qs(u.query).get("module",["all"])[0]
@@ -753,10 +769,19 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if u.path=="/learning":return self.send_html(learning_page(learning,items))
                 if u.path=="/mastery":return self.send_html(mastery_page(store,items,parse_qs(u.query)))
                 if u.path=="/knowledge":return self.send_html(knowledge_page(store,items,pairs,token,parse_qs(u.query)))
-                if u.path=="/study":return self.send_html(study_page(learning,items,pairs,token,parse_qs(u.query)))
+                if u.path=="/study":
+                    body=study_page(learning,items,pairs,token,parse_qs(u.query))
+                    if motivation is not None:body=add_panel(body,command_center(motivation_snapshot(),compact=True))
+                    return self.send_html(body)
                 if not u.path.startswith("/attempt/"):raise KeyError(u.path)
                 a=store.get(u.path.split("/")[-1])
-                if a["finished"] is not None:return self.send_html(results(a,learning,token,translations))
+                if a["finished"] is not None:
+                    body=results(a,learning,token,translations)
+                    if motivation is not None:
+                        xp,daily,active,awards,_=motivation_snapshot()
+                        entries=motivation.db.execute("SELECT points FROM motivation_xp WHERE attempt=?",(a["id"],)).fetchall()
+                        body=add_panel(body,motivation_reward(a,xp,active,daily,awards,entries))
+                    return self.send_html(body)
                 query=parse_qs(u.query)
                 if query.get("review")==["1"]:
                     return self.send_html(review_page(a,token,store.clock(),query.get("filter",["all"])[0]))
@@ -878,12 +903,12 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             finally:super().server_close()
     return ManagedServer(("0.0.0.0" if private_proxy_network else "127.0.0.1",port),Handler)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");p.add_argument("--academy-root",type=Path,help="Opt-in local trusted profiles; never expose publicly");p.add_argument("--private-proxy-spring",action="store_true",help="Explicitly enable single-person Spring behind the isolated authenticated proxy");args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);p.add_argument("--db",type=Path,default=Path.home()/".cert-dojo"/"attempts.sqlite3");p.add_argument("--private-proxy-network",action="store_true",help="Only for an isolated, authenticated reverse-proxy deployment; never publish the backend port");p.add_argument("--academy-root",type=Path,help="Opt-in local trusted profiles; never expose publicly");p.add_argument("--private-proxy-spring",action="store_true",help="Explicitly enable single-person Spring behind the isolated authenticated proxy");p.add_argument("--motivation",action="store_true",help="Enable personal Java motivation (same as CERT_DOJO_MOTIVATION=1)");args=p.parse_args()
     if args.private_proxy_spring and (not args.private_proxy_network or args.academy_root is not None):p.error("--private-proxy-spring requires --private-proxy-network and no Academy profiles")
     items,cases=load_bank();forms=practice_forms(items)
     args.db.parent.mkdir(parents=True,exist_ok=True);store=Store(args.db)
     spring_db=args.db.with_name(args.db.stem+"-spring.sqlite3") if args.academy_root is None and (not args.private_proxy_network or args.private_proxy_spring) else None
-    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db,private_proxy_spring=args.private_proxy_spring,motivation_enabled=os.environ.get("CERT_DOJO_MOTIVATION")=="1",motivation_timezone=os.environ.get("CERT_DOJO_MOTIVATION_TZ","Asia/Almaty"))
+    server=make_server(store,forms,args.port,items,private_proxy_network=args.private_proxy_network,academy_root=args.academy_root,spring_db=spring_db,private_proxy_spring=args.private_proxy_spring,motivation_enabled=args.motivation or os.environ.get("CERT_DOJO_MOTIVATION")=="1",motivation_timezone=os.environ.get("CERT_DOJO_MOTIVATION_TZ","Asia/Almaty"))
     location="Private reverse-proxy backend (do not expose directly)" if args.private_proxy_network else f"Open http://127.0.0.1:{server.server_port}"
     print(f"Loaded {len(items)} study questions / {cases} cases. {location}",flush=True)
     try:server.serve_forever()

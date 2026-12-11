@@ -130,3 +130,7 @@ Java /zones (module query) and Spring /spring/zones (module path) are read-only 
 
 ## Spring Multiple Choice R1.7A
 Spring supports radio single-choice and checkbox multiple-choice questions with exact-set scoring (no partial credit); multi questions can be skipped and score zero. Bilingual instruction indicates the number of expected choices. Legacy integer answers are still readable, new multi answers are sorted arrays in the same JSON column; no schema migration. Completed attempts grade their immutable snapshots, and zones use the same exact-set evaluator. Three pilot questions remain DRAFT; this is not a timed or scaled official exam simulation.
+
+## Motivation interface (R11 candidate)
+
+Personal Java: `python simulator/app.py --motivation` (or `CERT_DOJO_MOTIVATION=1`). The home and dashboard expose the motivation launch tiles; `/study` and `/motivation` show the evidence-based command center. Finalized Java results show ledger XP attributed to that attempt and present-day progress. Active attempts and Spring/Academy remain outside motivation feedback. The flag remains off by default; no historical XP is fabricated. Opening study or motivation freezes eligible mission targets under the existing policy; passive home/dashboard does not.

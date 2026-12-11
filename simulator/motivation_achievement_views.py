@@ -23,5 +23,5 @@ def gallery_html(r):
     for g in r["gallery"]:
         recognized="" if g["recognized"] is None else '<p>Recognized UTC / Получено: '+h(datetime.fromtimestamp(g["recognized"],timezone.utc).isoformat())+'</p>'
         actual=g["actual"];pct=0 if actual is None else min(100,max(0,100*actual/g["target"]))
-        out+='<article style="border:1px solid currentColor;border-radius:10px;padding:10px;overflow-wrap:anywhere" data-achievement="'+h(g["code"])+'" data-state="'+h(g["state"])+'"><h3>'+h(g["en"])+' / '+h(g["ru"])+'</h3><p>'+h(states[g["state"]])+'</p><progress max="100" value="'+h(pct)+'" aria-label="'+h(g["en"])+'"></progress><p>'+h(fmt(actual))+' / '+h(g["target"])+'</p>'+recognized+'</article>'
+        out+='<article style="border:1px solid currentColor;border-radius:10px;padding:10px;overflow-wrap:anywhere" data-achievement="'+h(g["code"])+'" data-state="'+h(g["state"])+'"><span class="mot-medal" aria-hidden="true">'+h(g["code"].split("_")[0][:3])+'</span><h3>'+h(g["en"])+' / '+h(g["ru"])+'</h3><p>'+h(states[g["state"]])+'</p><progress max="100" value="'+h(pct)+'" aria-label="'+h(g["en"])+'"></progress><p>'+h(fmt(actual))+' / '+h(g["target"])+'</p>'+recognized+'</article>'
     return out+'</div></section>'

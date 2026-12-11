@@ -56,6 +56,8 @@ def main():
                 # Verify the real compact switch snippet, including its original-source toggle.
                 compact="final int a=1,b=1+0;switch(1){case a:break;case b:break;}"
                 compact_idx=next(i for i,q in enumerate(full[fi]) if compact in q["prompt"])
+                expect(page.locator("#motivation-result")).to_have_count(0)
+                expect(page.locator(".dojo-nav a[href=\"/motivation\"]")).to_have_count(0)
                 page.goto(attempt+f"?q={compact_idx}")
                 frame=page.locator(".code-frame").filter(has=page.locator(".source-original"))
                 expect(frame).to_have_count(1)
@@ -361,7 +363,10 @@ def main():
                 page.screenshot(path=str(ARTIFACT/"mobile-cert-analytics.png"),full_page=True)
                 # Dedicated opt-in motivation journey, native forms even without JS.
                 mp=browser.new_page(viewport={"width":1440,"height":900},java_script_enabled=False)
-                mp.goto(base+"/motivation")
+                mp.goto(base)
+                expect(mp.locator("#motivation-launch")).to_be_visible()
+                mp.locator(".dojo-nav").get_by_role("link",name="Мотивация / Motivation").click()
+                expect(mp.locator("#motivation-command-center")).to_be_visible()
                 expect(mp.locator("#career-rank strong")).to_have_text(re.compile(r"^Java (Explorer|Apprentice|Practitioner|Advanced|Expert|Mastery Candidate)$"))
                 expect(mp.locator("[data-achievement]")).to_have_count(17)
                 expect(mp.locator("#training-activity [role=listitem]")).to_have_count(84)

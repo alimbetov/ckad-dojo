@@ -25,11 +25,12 @@ def track_links(personal_spring,academy,session):
         return java,spring
     return "/", "/spring" if personal_spring else None
 
-def navigation_html(active,personal_spring,academy,session=None):
+def navigation_html(active,personal_spring,academy,session=None,*,motivation=False):
     java,spring=track_links(personal_spring,academy,session)
     entries=[("java",java,"OCP Java 25"),("spring",spring,"Spring Professional"),("catalog","/catalog","Все направления / Catalog")]
     if academy:entries.append(("academy","/academy","Профиль / Track"))
     else:entries.insert(0,("dashboard","/dashboard","Dashboard / Подготовка"))
+    if motivation and not academy:entries.append(("motivation","/motivation","Мотивация / Motivation"))
     html='<nav class="dojo-nav" aria-label="Certification navigation">'
     for key,url,label in entries:
         if url is not None:
