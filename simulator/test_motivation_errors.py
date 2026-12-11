@@ -55,6 +55,15 @@ class ErrorTests(unittest.TestCase):
         repeat=next(x for x in rows if x["best"]["fresh"]==0)
         self.assertEqual(repeat["attempts"],2)
         self.assertEqual(repeat["improvement"],1)
+    def test_same_time_exposure_and_active_fence(self):
+        first=self.s.start(0,[self.items[0]])
+        second=self.s.start(0,[self.items[0]])
+        self.s.save(second,0,["A"],confidence="SURE")
+        self.now+=1;self.s.finish(second)
+        rows=records(self.s.history(),self.now)
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0]["best"]["fresh"],0)
+        self.assertEqual(rows[0]["best"]["attempt"],second)
+        self.assertIsNone(self.s.get(first)["finished"])
     def test_view_and_no_answer_content(self):
         self.attempt("B");html=error_html(self.e.report(),"<csrf>")
         self.assertIn("Error Revenge",html)

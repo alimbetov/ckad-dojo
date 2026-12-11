@@ -3,7 +3,7 @@
 Derived from finalized canonical evidence. Recovery uses existing mastery transitions;
 no XP bonuses, new scheduler, or official readiness.
 """
-from collections import defaultdict
+from collections import defaultdict,Counter
 from hashlib import sha256
 import json
 from engine import score
@@ -51,11 +51,15 @@ def records(history,now):
     eligible=sorted((a for a in history if a["form"] in PRACTICE_FORMS and a["started"]<=now),
                     key=lambda a:(a["started"],a["id"]))
     assigned=set();groups=defaultdict(list)
-    # Equal timestamps count as already exposed when another assignment shares the item.
+    # Linear pass over assigned snapshots (after ordering); equal-time shared IDs
+    # conservatively count as exposed for both attempts, even if one is unfinished.
+    assignments={a["id"]:{(q["id"],revision(q)) for q in a["questions"]} for a in eligible}
+    at_time=defaultdict(Counter)
+    for a in eligible:at_time[a["started"]].update(assignments[a["id"]])
     for a in eligible:
-        keys={(q["id"],revision(q)) for q in a["questions"]}
-        same_time={ (q["id"],revision(q)) for other in eligible if other["id"]!=a["id"] and other["started"]==a["started"] for q in other["questions"]}
-        fresh=len(keys-(assigned|same_time));assigned.update(keys)
+        keys=assignments[a["id"]]
+        fresh=sum(key not in assigned and at_time[a["started"]][key]==1 for key in keys)
+        assigned.update(keys)
         if a["finished"] is None or a["finished"]>now or a["finished"]<a["started"]:continue
         s=score(a)
         if s["completion"]!="SUBMITTED" or not all(len(a["answers"].get(str(i),[]))==len(q["correct"]) for i,q in enumerate(a["questions"])):continue

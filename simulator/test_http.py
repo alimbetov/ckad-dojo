@@ -74,6 +74,27 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("POST",path,{"csrf":"invalid","size":10})[0],403)
         self.assertEqual(self.request("POST",path,{"csrf":token,"size":10},host="bad.invalid")[0],403)
         self.assertEqual(self.request("POST",path,{"csrf":token,"size":10})[0],400)
+        self.now+=1
+        status,h,_=self.request("POST","/adaptive",{"csrf":token,"size":10})
+        self.assertEqual(status,303);attempt=h["Location"]
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            q=read.get(attempt.rsplit("/",1)[-1])["questions"][0]
+        wrong=next(k for k in q["options"] if k not in q["correct"])
+        body=self.request("GET",attempt)[2]
+        self.assertEqual(self.request("POST",attempt,{"csrf":token,"revision":self.revision(body),"index":0,
+            "choice":self.displayed(attempt,0,[wrong]),"confidence":"SURE","review":1})[0],303)
+        body=self.request("GET",attempt+"?review=1")[2];self.now+=1
+        self.assertEqual(self.request("POST",attempt,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
+        self.assertIn('data-error-item="'+q["id"]+'"',self.request("GET","/motivation/errors")[2])
+        self.assertEqual(self.request("POST",path,{"csrf":token,"size":10})[0],400)
+        self.now+=86401
+        status,h,_=self.request("POST",path,{"csrf":token,"size":10})
+        self.assertEqual(status,303);remediation=h["Location"]
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            snapshot=read.get(remediation.rsplit("/",1)[-1])
+            self.assertEqual([x["id"] for x in snapshot["questions"]],[q["id"]])
+            self.assertEqual(snapshot["generation"]["purpose"],"ERROR_REVENGE")
+        self.assertEqual(self.request("POST",path,{"csrf":token,"size":10})[1]["Location"],remediation)
     def test_motivation_boss_http(self):
         self.assertEqual(self.request("GET","/motivation/boss")[0],404)
         self.stop_server();self.motivation_enabled=True;self.start_server()
