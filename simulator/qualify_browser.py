@@ -343,6 +343,18 @@ def main():
                 expect(page.locator(".nav button")).to_have_count(60)
                 page.locator("#exam-focus").click()
                 expect(page.locator(".dojo-nav")).to_be_visible()
+                page.goto(base+"/analytics")
+                expect(page.locator("h1")).to_have_text("Learning Performance & Memory")
+                expect(page.locator("#memory-timeline")).to_be_visible()
+                expect(page.locator("[data-radar]")).to_have_count(2)
+                expect(page.locator("#error-time-machine")).to_be_visible()
+                expect(page.locator("#readiness-evidence")).to_contain_text("NO-GO")
+                expect(page.get_by_role("heading",name="Spring Timed Exam History")).to_be_visible()
+                check_width(page)
+                page.screenshot(path=str(ARTIFACT/"desktop-cert-analytics.png"),full_page=True)
+                page.set_viewport_size({"width":390,"height":844})
+                check_width(page)
+                page.screenshot(path=str(ARTIFACT/"mobile-cert-analytics.png"),full_page=True)
                 assert not errors,errors
                 browser.close()
         finally:

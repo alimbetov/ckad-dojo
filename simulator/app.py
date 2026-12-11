@@ -25,6 +25,7 @@ from usability import UX_CSS, review_tools, review_script, question_state, resul
 from mastery_zones import ZONE_CSS, java_evidence, zone_overview, zone_detail, spring_evidence
 from certification_dashboard import DESIGN_CSS, dashboard_html, galaxy_html
 from design_workspaces import WORKSPACE_CSS, FOCUS_SCRIPT, heatmap_html, code_lab_html
+from certification_analytics import ANALYTICS_CSS, analytics_html
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
@@ -98,7 +99,7 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
-CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS + WORKSPACE_CSS
+CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS + WORKSPACE_CSS + ANALYTICS_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     if '<header class="exam-header">' in body:body+=FOCUS_SCRIPT
@@ -626,7 +627,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if status == 200:
                 path=urlparse(self.path).path
                 session=academy.session(self.headers.get("Cookie","")) if academy is not None else None
-                active="dashboard" if path in ("/dashboard","/galaxy","/heatmap","/code-lab") else "catalog" if path=="/catalog" else "academy" if path=="/academy" else "spring" if path=="/spring" or path.startswith("/spring/") or session is not None and session.track=="spring-professional" else "java"
+                active="dashboard" if path in ("/dashboard","/galaxy","/heatmap","/code-lab","/analytics") else "catalog" if path=="/catalog" else "academy" if path=="/academy" else "spring" if path=="/spring" or path.startswith("/spring/") or session is not None and session.track=="spring-professional" else "java"
                 body=body.replace("<!--dojo-navigation-->",navigation_html(active,spring_db is not None,academy is not None,session),1)
             data=body.encode("utf-8");self.send_response(status)
             self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Cache-Control","no-store")
@@ -659,12 +660,19 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
-            if academy is None and path in ("/dashboard","/galaxy","/heatmap"):
-                java=java_evidence(items,store.history(),store.clock(),pairs)
+            if academy is None and path in ("/dashboard","/galaxy","/heatmap","/analytics"):
+                history=store.history()
+                java=java_evidence(items,history,store.clock(),pairs)
                 spring=None
                 if spring_db is not None:
                     workspace=get_spring()
                     spring=spring_evidence(workspace.seed,workspace.session.store.history())
+                if path=="/analytics":
+                    timed=[]
+                    if spring_db is not None:
+                        exam=get_spring().timed()
+                        timed=[{"id":r["id"],"started":r["started"],**{k:v for k,v in exam.result(r["id"]).items() if k in ("correct","total","percent","completion","elapsed")}} for r in exam.history() if r["finished"]]
+                    return self.send_html(page("Learning analytics",analytics_html(items,history,store.clock(),java,spring,learning.dashboard(items),timed)))
                 if path=="/dashboard":
                     return self.send_html(page("Certification dashboard",dashboard_html(java,spring,learning.dashboard(items))))
                 if path=="/heatmap":
