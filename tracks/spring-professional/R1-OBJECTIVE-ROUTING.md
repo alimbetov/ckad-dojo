@@ -21,3 +21,6 @@ Security: 26 → 60; Testing: 2 → 26; Boot: 6 → 35. New original single-choi
 
 ## R1.3B–C — Testing author closure
 54 original bilingual single-choice drafts SPR-S05-027–080, Testing total 80. Historical Framework 5.3 / Boot 2.5 documentation references, explicit per-option feedback and changed-case prompts. Existing 231 items preserved. No independent semantic review or executable qualification; author difficulty labels provisional.
+
+## R1.4B / R1.5A — Boot and MVC expansion
+Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individual misconception feedback, version-pinned documentation and transfer prompts. Config data, binding, conditions, startup, actuator, MVC arguments, negotiation, exception handling and REST client. Prior 285 items preserved. No independent semantic or executable qualification. Remaining: Boot 55, MVC 61.
