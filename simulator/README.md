@@ -12,6 +12,10 @@ python simulator/app.py
 On Windows use `py -3.12 simulator/app.py` if necessary. Open http://127.0.0.1:8765.
 Use --port 8766 to change port; --db PATH to choose storage. Default ~/.cert-dojo/attempts.sqlite3. Ctrl+C stops the server. Localhost only, not a production web service.
 
+## Docker Compose — Java + Spring
+
+Для защищённого персонального запуска в контейнерах (Windows, macOS, Linux, VPS) см. [инструкцию Docker Compose](../deploy/cert-dojo/README.md). Dashboard локального Python: http://127.0.0.1:8765/dashboard. Docker Dashboard: http://127.0.0.1:8080/dashboard. Базы Python и Docker раздельные; миграция не автоматическая.
+
 ## Modes
 Five fixed, nonoverlapping practice forms sampled from the 1000 existing questions, 50 each, 120 minutes. Internal exact-set multi-select scoring. Navigation saves answers and review flags; Save before closing the tab. The server enforces deadlines across restart; unfinished sessions can be resumed. No answers or bilingual rationale rendered before submission. Results show module scores and full EN/RU review. Question snapshots and attempts persist in SQLite.
 

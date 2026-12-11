@@ -2,6 +2,77 @@
 
 Практическая подготовка к сертификациям Java, Oracle Database, Kubernetes, Spring и AWS. Репозиторий сохраняет имя ckad-dojo; CKAD остаётся самостоятельным треком.
 
+## Быстрый запуск CERT-DOJO — Java 25 + Spring
+
+Два режима: локальный Python (без Docker) или защищённый Docker Compose (один пользователь, несколько устройств). Текущий банк — 1000 Java + 600 Spring, тренировочные задания; не независимый экзаменационный резерв.
+
+### Получить проект
+
+```bash
+git clone --branch feat/certification-dojo-r0 https://github.com/alimbetov/ckad-dojo.git
+cd ckad-dojo
+```
+
+Для существующей копии: проверить отсутствие незакоммиченных изменений, выполнить `git switch feat/certification-dojo-r0` и `git pull --ff-only origin feat/certification-dojo-r0`. Для рабочего VPS выбирать SHA с пройденным CI, а не автоматически развёртывать HEAD.
+
+### Вариант A — Python 3.12+
+
+Из корня репозитория:
+
+```bash
+python simulator/app.py
+```
+
+Windows: `py -3.12 simulator/app.py`. Открыть [Dashboard](http://127.0.0.1:8765/dashboard). Остановка — Ctrl+C. Данные по умолчанию в ~/.cert-dojo; этот режим доступен только с локального компьютера.
+
+### Вариант B — Docker Compose
+
+Требуется запущенный Docker Desktop (Windows/macOS) или Docker Engine + Compose v2 (Linux). Проверить `docker version` и `docker compose version`.
+
+Из корня репозитория выполнить `cd deploy/cert-dojo`.
+
+**Windows PowerShell — первоначальная настройка:**
+
+```powershell
+New-Item -ItemType Directory -Force auth
+docker run --rm -it --entrypoint htpasswd -v "${PWD}/auth:/auth" httpd:2.4-alpine -cB /auth/users.htpasswd dojo
+```
+
+**Linux / macOS — первоначальная настройка:**
+
+```bash
+mkdir -p auth
+chmod 700 auth
+docker run --rm -it --entrypoint htpasswd -v "$PWD/auth:/auth" httpd:2.4-alpine -cB /auth/users.htpasswd dojo
+chmod 644 auth/users.htpasswd
+```
+
+Задать собственный пароль. Если auth/users.htpasswd уже существует, пропустить создание (флаг -c перезаписывает файл).
+
+**Запуск на любой ОС:**
+
+```bash
+docker compose up --build -d --wait
+docker compose ps
+```
+
+Открыть [http://127.0.0.1:8080/dashboard](http://127.0.0.1:8080/dashboard), логин dojo и заданный пароль.
+
+| Экран | Python | Docker |
+|---|---|---|
+| Dashboard | [8765/dashboard](http://127.0.0.1:8765/dashboard) | [8080/dashboard](http://127.0.0.1:8080/dashboard) |
+| Java | [8765/](http://127.0.0.1:8765/) | [8080/](http://127.0.0.1:8080/) |
+| Spring Practice | [8765/spring](http://127.0.0.1:8765/spring) | [8080/spring](http://127.0.0.1:8080/spring) |
+| Spring Exam | [8765/spring/exam](http://127.0.0.1:8765/spring/exam) | [8080/spring/exam](http://127.0.0.1:8080/spring/exam) |
+| Galaxy | [8765/galaxy](http://127.0.0.1:8765/galaxy) | [8080/galaxy](http://127.0.0.1:8080/galaxy) |
+| Heatmap | [8765/heatmap](http://127.0.0.1:8765/heatmap) | [8080/heatmap](http://127.0.0.1:8080/heatmap) |
+| Code Lab | [8765/code-lab](http://127.0.0.1:8765/code-lab) | [8080/code-lab](http://127.0.0.1:8080/code-lab) |
+| Analytics | [8765/analytics](http://127.0.0.1:8765/analytics) | [8080/analytics](http://127.0.0.1:8080/analytics) |
+
+Для Docker: `docker compose logs -f` — логи; `docker compose stop` — остановка; `docker compose up -d --wait` — повторный запуск. Не использовать `docker compose down -v` с рабочими данными. Python и Docker используют разные базы; автоматической миграции нет.
+
+Подробно: [Docker, Windows/macOS/Linux, VPS, обновление, backup/restore и диагностика](deploy/cert-dojo/README.md) · [Локальный Python](simulator/README.md). Unified Compose — кандидат до успешной exact-SHA квалификации; наружу не публиковать порты 8080/8765 без защищённого доступа.
+
 ## Roadmap (2026-12-09)
 
 Приоритет определён для Senior Java Backend → Solution Architect / DevOps. Сроки — оценка, а не гарантия. Одновременно: один основной трек и один вспомогательный.
