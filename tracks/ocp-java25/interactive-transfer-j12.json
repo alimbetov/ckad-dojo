@@ -1,0 +1,3782 @@
+{
+  "schema": 1,
+  "classification": "PUBLISHED_EXACT_PRACTICE",
+  "status": "EDITORIAL_DRAFT",
+  "entries": [
+    {
+      "id": "TRANSFER-EXACT-J12-001",
+      "source_id": "OCP25-J12-001",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint _=1;System.out.print(\"D\");\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-001",
+        "edits": [
+          [
+            "int _=1",
+            "int ignored=1"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "D",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "D",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace int _=1 with int ignored=1.",
+            "answer": "Both standard targets compile; running either class prints D."
+          },
+          "ru": {
+            "question": "Замените int _=1 на int ignored=1.",
+            "answer": "Оба стандартных target компилируются, запуск печатает D."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint ignored=1;System.out.print(\"D\");\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"D\"",
+        "B": "Release 21: Output: \"D\" | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"A\" | Release 25: Output: \"A\"",
+        "D": "Release 21: Output: \"D\" | Release 25: Output: \"D\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-002",
+      "source_id": "OCP25-J12-002",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry{throw new RuntimeException();}catch(RuntimeException _){System.out.print(\"C\");}\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-002",
+        "edits": [
+          [
+            "catch(RuntimeException _)",
+            "catch(RuntimeException ex)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "C",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "C",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Rename the catch parameter from _ to ex.",
+            "answer": "Both targets compile; execution prints C."
+          },
+          "ru": {
+            "question": "Переименуйте параметр catch из _ в ex.",
+            "answer": "Оба target компилируются, выполнение печатает C."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry{throw new RuntimeException();}catch(RuntimeException ex){System.out.print(\"C\");}\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"C\"",
+        "B": "Release 21: Output: \"C\" | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"C\" | Release 25: Output: \"C\"",
+        "D": "Release 21: Output: \"D\" | Release 25: Output: \"D\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-003",
+      "source_id": "OCP25-J12-003",
+      "source_prompt": "Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)\n\n```java\nimport java.util.function.*;import java.util.stream.*;\nclass Test{public static void main(String[] args){BiFunction<Integer,Integer,Integer> f=(_,b)->b*2;System.out.print(Stream.of(1,2,3).map(n->f.apply(100,n)).reduce(0,Integer::sum));}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-003",
+        "edits": [
+          [
+            "(_,b)->b*2",
+            "(a,b)->b*2"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "12",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "12",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace (_,b)->b*2 with (a,b)->b*2.",
+            "answer": "Both releases compile; the release 25 launch prints 12."
+          },
+          "ru": {
+            "question": "Замените (_,b)->b*2 на (a,b)->b*2.",
+            "answer": "Оба release компилируются, запуск 25 печатает 12."
+          }
+        }
+      },
+      "variant_code": "import java.util.function.*;import java.util.stream.*;\nclass Test{public static void main(String[] args){BiFunction<Integer,Integer,Integer> f=(a,b)->b*2;System.out.print(Stream.of(1,2,3).map(n->f.apply(100,n)).reduce(0,Integer::sum));}}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"12\"",
+        "B": "Release 21: Output: \"12\" | Release 25: Output: \"12\"",
+        "C": "Release 21: Output: \"12\" | Release 25: Compilation fails",
+        "D": "Release 21: Output: \"21\" | Release 25: Output: \"21\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-004",
+      "source_id": "OCP25-J12-004",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord P(int x,int y){}\npublic static void main(String[] args) throws Exception {\nObject o=new P(1,2);if(o instanceof P(int x,_))System.out.print(x);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-004",
+        "edits": [
+          [
+            "P(int x,_)",
+            "P(int x,int y)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "1",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "1",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace P(int x,_) with P(int x,int y).",
+            "answer": "Both targets compile; if launched, output 1."
+          },
+          "ru": {
+            "question": "Замените P(int x,_) на P(int x,int y).",
+            "answer": "Оба target компилируются, при запуске вывод 1."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord P(int x,int y){}\npublic static void main(String[] args) throws Exception {\nObject o=new P(1,2);if(o instanceof P(int x,int y))System.out.print(x);\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"1\"",
+        "B": "Release 21: Output: \"1\" | Release 25: Output: \"1\"",
+        "C": "Release 21: Output: \"1\" | Release 25: Compilation fails",
+        "D": "Release 21: Output: \"0\" | Release 25: Output: \"0\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-005",
+      "source_id": "OCP25-J12-005",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint _=1;System.out.print(_);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-005",
+        "edits": [
+          [
+            "System.out.print(_)",
+            "System.out.print(\"OK\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+          },
+          "25": {
+            "compile": true,
+            "stdout": "OK",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace System.out.print(_) with System.out.print(\"OK\").",
+            "answer": "Only release 25 compiles; execution prints OK."
+          },
+          "ru": {
+            "question": "Замените System.out.print(_) на System.out.print(\"OK\").",
+            "answer": "Компилируется только 25, выполнение печатает OK."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint _=1;System.out.print(\"OK\");\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"OK\"",
+        "B": "Release 21: Output: \"OK\" | Release 25: Output: \"OK\"",
+        "C": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "D": "Release 21: Compilation fails | Release 25: Output: \"NO\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-006",
+      "source_id": "OCP25-J12-006",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord P(int x,int y){}\npublic static void main(String[] args) throws Exception {\nObject o=new P(1,2);if(o instanceof P(int a,int b))System.out.print(a+b);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-006",
+        "edits": [
+          [
+            "P(int a,int b))System.out.print(a+b)",
+            "P(int a,_))System.out.print(a)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+          },
+          "25": {
+            "compile": true,
+            "stdout": "1",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace P(int a,int b) with P(int a,_) and print a.",
+            "answer": "Only release 25 compiles; execution prints 1."
+          },
+          "ru": {
+            "question": "Замените P(int a,int b) на P(int a,_) и печатайте a.",
+            "answer": "Компилируется только 25, вывод 1."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord P(int x,int y){}\npublic static void main(String[] args) throws Exception {\nObject o=new P(1,2);if(o instanceof P(int a,_))System.out.print(a);\n}\n}\n",
+      "options": {
+        "A": "Release 21: Output: \"1\" | Release 25: Output: \"1\"",
+        "B": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "C": "Release 21: Compilation fails | Release 25: Output: \"0\"",
+        "D": "Release 21: Compilation fails | Release 25: Output: \"1\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-007",
+      "source_id": "OCP25-J12-007",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"x\";System.out.print(switch(o){case String s when s.length()==1->1;default->0;});\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-007",
+        "edits": [
+          [
+            "s.length()==1",
+            "s.length()==2"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "0",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "0",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the guard to s.length()==2.",
+            "answer": "Both compile; the default branch prints 0."
+          },
+          "ru": {
+            "question": "Замените guard на s.length()==2.",
+            "answer": "Оба компилируются, default печатает 0."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"x\";System.out.print(switch(o){case String s when s.length()==2->1;default->0;});\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"0\"",
+        "B": "Release 21: Output: \"0\" | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"0\" | Release 25: Output: \"0\"",
+        "D": "Release 21: Output: \"1\" | Release 25: Output: \"1\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-008",
+      "source_id": "OCP25-J12-008",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));a.addFirst(0);System.out.print(a);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-008",
+        "edits": [
+          [
+            "a.addFirst(0)",
+            "a.addLast(0)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "[1, 2, 0]",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "[1, 2, 0]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace a.addFirst(0) with a.addLast(0).",
+            "answer": "Both compile; output [1, 2, 0]."
+          },
+          "ru": {
+            "question": "Замените a.addFirst(0) на a.addLast(0).",
+            "answer": "Оба компилируются, вывод [1, 2, 0]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));a.addLast(0);System.out.print(a);\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"[1, 2, 0]\"",
+        "B": "Release 21: Output: \"[1, 2, 0]\" | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"[1, 2, 0]\" | Release 25: Output: \"[1, 2, 0]\"",
+        "D": "Release 21: Output: \"[1, 2]\" | Release 25: Output: \"[1, 2]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-009",
+      "source_id": "OCP25-J12-009",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual());\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-009",
+        "edits": [
+          [
+            "Thread.ofVirtual()",
+            "Thread.ofPlatform()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "false",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "false",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace Thread.ofVirtual() with Thread.ofPlatform().",
+            "answer": "Both compile; isVirtual prints false."
+          },
+          "ru": {
+            "question": "Замените Thread.ofVirtual() на Thread.ofPlatform().",
+            "answer": "Оба компилируются, isVirtual печатает false."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofPlatform().unstarted(()->{});System.out.print(t.isVirtual());\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"false\"",
+        "B": "Release 21: Output: \"false\" | Release 25: Output: \"false\"",
+        "C": "Release 21: Output: \"false\" | Release 25: Compilation fails",
+        "D": "Release 21: Output: \"true\" | Release 25: Output: \"true\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-010",
+      "source_id": "OCP25-J12-010",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Stream.of(2,3).gather(Gatherers.scan(()->1,(a,b)->a*b)).toList());\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-010",
+        "edits": [
+          [
+            "()->1",
+            "()->2"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "compiler.err.cant.resolve"
+          },
+          "25": {
+            "compile": true,
+            "stdout": "[4, 12]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the initializer from ()->1 to ()->2.",
+            "answer": "Only 25 compiles; execution prints [4, 12]."
+          },
+          "ru": {
+            "question": "Замените initializer ()->1 на ()->2.",
+            "answer": "Компилируется только 25, вывод [4, 12]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Stream.of(2,3).gather(Gatherers.scan(()->2,(a,b)->a*b)).toList());\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"[4, 12]\"",
+        "B": "Release 21: Output: \"[4, 12]\" | Release 25: Output: \"[4, 12]\"",
+        "C": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "D": "Release 21: Compilation fails | Release 25: Output: \"[4, 8]\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-011",
+      "source_id": "OCP25-J12-011",
+      "source_prompt": "Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)\n\n```java\nimport java.util.stream.*;\nclass Test{public static void main(String[] args){var w=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList();System.out.print(w+\":\"+w.stream().mapToInt(java.util.List::size).sum());}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-011",
+        "edits": [
+          [
+            "windowFixed(2)",
+            "windowFixed(3)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "compiler.err.cant.resolve"
+          },
+          "25": {
+            "compile": true,
+            "stdout": "[[1, 2, 3], [4, 5]]:5",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change windowFixed(2) to windowFixed(3).",
+            "answer": "Only 25 compiles; output [[1, 2, 3], [4, 5]]:5."
+          },
+          "ru": {
+            "question": "Замените windowFixed(2) на windowFixed(3).",
+            "answer": "Компилируется только 25, вывод [[1, 2, 3], [4, 5]]:5."
+          }
+        }
+      },
+      "variant_code": "import java.util.stream.*;\nclass Test{public static void main(String[] args){var w=Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(3)).toList();System.out.print(w+\":\"+w.stream().mapToInt(java.util.List::size).sum());}}\n",
+      "options": {
+        "A": "Release 21: Output: \"[[1, 2, 3], [4, 5]]:5\" | Release 25: Output: \"[[1, 2, 3], [4, 5]]:5\"",
+        "B": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "C": "Release 21: Compilation fails | Release 25: Output: \"[[1, 2, 3], [4, 5]]:2\"",
+        "D": "Release 21: Compilation fails | Release 25: Output: \"[[1, 2, 3], [4, 5]]:5\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-012",
+      "source_id": "OCP25-J12-012",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<Integer> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,3).run(()->System.out.print(K.get()*2));\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-012",
+        "edits": [
+          [
+            "ScopedValue.where(K,3).run(()->System.out.print(K.get()*2));",
+            "ScopedValue.where(K,3).run(()->System.out.print(K.get()*2));System.out.print(\":\"+K.isBound());"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "(?:compiler\\.err\\.cant\\.resolve[^\\n]*ScopedValue|compiler\\.err\\.is\\.preview:\\s+java\\.lang\\.ScopedValue)"
+          },
+          "25": {
+            "compile": true,
+            "stdout": "6:false",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "After run returns, append System.out.print(\":\"+K.isBound()).",
+            "answer": "Only 25 compiles; output 6:false."
+          },
+          "ru": {
+            "question": "После завершения run добавьте System.out.print(\":\"+K.isBound()).",
+            "answer": "Компилируется только 25, вывод 6:false."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<Integer> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,3).run(()->System.out.print(K.get()*2));System.out.print(\":\"+K.isBound());\n}\n}\n",
+      "options": {
+        "A": "Release 21: Output: \"6:false\" | Release 25: Output: \"6:false\"",
+        "B": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "C": "Release 21: Compilation fails | Release 25: Output: \"6:true\"",
+        "D": "Release 21: Compilation fails | Release 25: Output: \"6:false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-013",
+      "source_id": "OCP25-J12-013",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(int x){System.out.print(x);}}static class B extends A{B(){int n=2;super(n+1);}}\npublic static void main(String[] args) throws Exception {\nnew B();\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-013",
+        "edits": [
+          [
+            "int n=2;super(n+1);",
+            "super(3);"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "3",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace int n=2;super(n+1); with super(3);.",
+            "answer": "Both standard targets compile; execution prints 3."
+          },
+          "ru": {
+            "question": "Замените int n=2;super(n+1); на super(3);.",
+            "answer": "Оба стандартных target компилируются, вывод 3."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(int x){System.out.print(x);}}static class B extends A{B(){super(3);}}\npublic static void main(String[] args) throws Exception {\nnew B();\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"3\"",
+        "B": "Release 21: Output: \"3\" | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"3\" | Release 25: Output: \"3\"",
+        "D": "Release 21: Output: \"2\" | Release 25: Output: \"2\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-014",
+      "source_id": "OCP25-J12-014",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){}}static class B extends A{int n;B(){this.n=3;super();}}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(new B().n);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-014",
+        "edits": [
+          [
+            "this.n=3;",
+            "this.n+=3;"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+          },
+          "25": {
+            "compile": false,
+            "diagnostic": "compiler.err.(cant.ref.before.ctor.called|early.ref|cant.assign.val.to.final.var)"
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace this.n=3; with this.n+=3; before super().",
+            "answer": "Neither compiles; compound assignment reads the receiver field in early construction."
+          },
+          "ru": {
+            "question": "Замените this.n=3; на this.n+=3; перед super().",
+            "answer": "Ни один не компилируется: compound assignment читает поле receiver в early construction."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){}}static class B extends A{int n;B(){this.n+=3;super();}}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(new B().n);\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"0\"",
+        "B": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"1\" | Release 25: Output: \"1\"",
+        "D": "Release 21: Output: \"2\" | Release 25: Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-015",
+      "source_id": "OCP25-J12-015",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compare standard --release 21 and 25 without preview.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){}}static class B extends A{int n=1;B(){n=2;super();}}\npublic static void main(String[] args) throws Exception {\nnew B();\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-015",
+        "edits": [
+          [
+            "int n=1;",
+            "int n;"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+          },
+          "25": {
+            "compile": true,
+            "stdout": "",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove =1 from the field declaration; leave the constructor unchanged.",
+            "answer": "Only 25 compiles; execution has no output."
+          },
+          "ru": {
+            "question": "Удалите =1 из объявления поля, не меняя конструктор.",
+            "answer": "Компилируется только 25, вывод отсутствует."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){}}static class B extends A{int n;B(){n=2;super();}}\npublic static void main(String[] args) throws Exception {\nnew B();\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Normal completion; no output",
+        "B": "Release 21: Normal completion; no output | Release 25: Normal completion; no output",
+        "C": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "D": "Release 21: Compilation fails | Release 25: Output: \"1\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-016",
+      "source_id": "OCP25-J12-016",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nlong x=2;System.out.print(switch(x){case 2L->1;default->0;});\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-016",
+        "edits": [
+          [
+            "long x=2",
+            "int x=2"
+          ],
+          [
+            "case 2L",
+            "case 2"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "1",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "1",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change long x=2 to int x=2 and case 2L to case 2.",
+            "answer": "Both standard targets compile; execution prints 1."
+          },
+          "ru": {
+            "question": "Замените long x=2 на int x=2 и case 2L на case 2.",
+            "answer": "Оба стандартных target компилируются, вывод 1."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint x=2;System.out.print(switch(x){case 2->1;default->0;});\n}\n}\n",
+      "options": {
+        "A": "Release 21: Output: \"1\" | Release 25: Output: \"1\"",
+        "B": "Release 21: Compilation fails | Release 25: Output: \"1\"",
+        "C": "Release 21: Output: \"1\" | Release 25: Compilation fails",
+        "D": "Release 21: Output: \"0\" | Release 25: Output: \"0\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-017",
+      "source_id": "OCP25-J12-017",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint x=3;if(x instanceof int n)System.out.print(n);\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-017",
+        "edits": [
+          [
+            "if(x instanceof int n)System.out.print(n);",
+            "if(x==3)System.out.print(x);"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "3",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace the if expression with if(x==3)System.out.print(x);.",
+            "answer": "Both standard targets compile; execution prints 3."
+          },
+          "ru": {
+            "question": "Замените if на if(x==3)System.out.print(x);.",
+            "answer": "Оба стандартных target компилируются, вывод 3."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint x=3;if(x==3)System.out.print(x);\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"3\"",
+        "B": "Release 21: Output: \"3\" | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"1\" | Release 25: Output: \"1\"",
+        "D": "Release 21: Output: \"3\" | Release 25: Output: \"3\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-018",
+      "source_id": "OCP25-J12-018",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=\"A\";System.out.print(STR.\"Value: \\{s}\");\n}\n}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-018",
+        "edits": [
+          [
+            "STR.\"Value: \\{s}\"",
+            "\"Value: \"+s"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "Value: A",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "Value: A",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace the template expression with \"Value: \"+s.",
+            "answer": "Both standard targets compile; execution prints Value: A."
+          },
+          "ru": {
+            "question": "Замените выражение шаблона на \"Value: \"+s.",
+            "answer": "Оба стандартных target компилируются, вывод Value: A."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=\"A\";System.out.print(\"Value: \"+s);\n}\n}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"Value: A\"",
+        "B": "Release 21: Output: \"Value: A\" | Release 25: Compilation fails",
+        "C": "Release 21: Output: \"Value: A\" | Release 25: Output: \"Value: A\"",
+        "D": "Release 21: Output: \"A\" | Release 25: Output: \"A\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-019",
+      "source_id": "OCP25-J12-019",
+      "source_prompt": "Evaluate each release compilation independently (no preview), then launch the release 25 class only if it compiles. Which result is correct? (Select one.)\n\n```java\nimport module java.base;\nclass Test{public static void main(String[] args){var a=new ArrayList<>(List.of(1,2,3));var r=a.reversed();r.addFirst(4);System.out.print(a+\":\"+r.getLast());}}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-019",
+        "edits": [
+          [
+            "r.addFirst(4)",
+            "r.addLast(4)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": false,
+            "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+          },
+          "25": {
+            "compile": true,
+            "stdout": "[4, 1, 2, 3]:4",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace r.addFirst(4) with r.addLast(4).",
+            "answer": "Only 25 compiles; output [4, 1, 2, 3]:4."
+          },
+          "ru": {
+            "question": "Замените r.addFirst(4) на r.addLast(4).",
+            "answer": "Компилируется только 25, вывод [4, 1, 2, 3]:4."
+          }
+        }
+      },
+      "variant_code": "import module java.base;\nclass Test{public static void main(String[] args){var a=new ArrayList<>(List.of(1,2,3));var r=a.reversed();r.addLast(4);System.out.print(a+\":\"+r.getLast());}}\n",
+      "options": {
+        "A": "Release 21: Output: \"[4, 1, 2, 3]:4\" | Release 25: Output: \"[4, 1, 2, 3]:4\"",
+        "B": "Release 21: Compilation fails | Release 25: Output: \"[4, 1, 2, 3]:4\"",
+        "C": "Release 21: Compilation fails | Release 25: Compilation fails",
+        "D": "Release 21: Compilation fails | Release 25: Output: \"[1, 2, 3, 4]:4\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-020",
+      "source_id": "OCP25-J12-020",
+      "source_prompt": "Using JDK 25 javac with --release 21 and --release 25, both without preview, which compilation result is correct? (Select one.)\n\n```java\nvoid main(){System.out.print(\"OK\");}\n```\n\n```sh\njavac --release 21 -encoding UTF-8 -d out21 Test.java\njavac --release 25 -encoding UTF-8 -d out25 Test.java\n```",
+      "case": {
+        "id": "OCP25-J12-020",
+        "edits": [
+          [
+            "void main(){System.out.print(\"OK\");}",
+            "class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "21": {
+            "compile": true,
+            "stdout": "OK",
+            "exception": null
+          },
+          "25": {
+            "compile": true,
+            "stdout": "OK",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace the whole source with class Test {public static void main(String[] args){System.out.print(\"OK\");}}.",
+            "answer": "Both standard targets compile; execution prints OK."
+          },
+          "ru": {
+            "question": "Замените весь исходник на class Test {public static void main(String[] args){System.out.print(\"OK\");}}.",
+            "answer": "Оба стандартных target компилируются, вывод OK."
+          }
+        }
+      },
+      "variant_code": "class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n",
+      "options": {
+        "A": "Release 21: Compilation fails | Release 25: Output: \"OK\"",
+        "B": "Release 21: Output: \"OK\" | Release 25: Output: \"OK\"",
+        "C": "Release 21: Output: \"OK\" | Release 25: Compilation fails",
+        "D": "Release 21: Output: \"NO\" | Release 25: Output: \"NO\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-021",
+      "source_id": "OCP25-J12-021",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nvoid main(){System.out.print(List.of(1,2).size());}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-021",
+        "edits": [
+          [
+            "void main(){System.out.print(List.of(1,2).size());}",
+            "class Test {void main(){System.out.print(List.of(1,2).size());}}"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": false,
+            "diagnostic": "compiler.err.cant.resolve"
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Wrap the same method in an ordinary class Test without adding imports.",
+            "answer": "Compilation fails because List is not in scope."
+          },
+          "ru": {
+            "question": "Поместите тот же метод в обычный класс Test, не добавляя imports.",
+            "answer": "Компиляция не проходит: List не в области видимости."
+          }
+        }
+      },
+      "variant_code": "class Test {void main(){System.out.print(List.of(1,2).size());}}\n",
+      "options": {
+        "A": "Release 25: Compilation fails",
+        "B": "Release 25: Output: \"1\"",
+        "C": "Release 25: Output: \"[]\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-022",
+      "source_id": "OCP25-J12-022",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nint n=2;\nint f(long x){return n+1;} int f(Integer x){return n+2;}\nvoid main(){n++;System.out.print(f(1)+\":\"+f(Integer.valueOf(1))+\":\"+n);}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-022",
+        "edits": [
+          [
+            "System.out.print(f(1)+",
+            "System.out.print(f(1L)+"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "4:5:3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace f(1) with f(1L), leaving all other code unchanged.",
+            "answer": "Still prints 4:5:3; the long overload is now an exact match."
+          },
+          "ru": {
+            "question": "Замените f(1) на f(1L), остальное не меняйте.",
+            "answer": "Вывод остаётся 4:5:3, long-перегрузка теперь точно совпадает."
+          }
+        }
+      },
+      "variant_code": "int n=2;\nint f(long x){return n+1;} int f(Integer x){return n+2;}\nvoid main(){n++;System.out.print(f(1L)+\":\"+f(Integer.valueOf(1))+\":\"+n);}\n",
+      "options": {
+        "A": "Release 25: Output: \"4:5:2\"",
+        "B": "Release 25: Output: \"4:3:5\"",
+        "C": "Release 25: Output: \"5:4:3\"",
+        "D": "Release 25: Output: \"4:5:3\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-023",
+      "source_id": "OCP25-J12-023",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nList<Integer> values=List.of(1,2,3,4);\nvoid main(){var m=values.stream().collect(Collectors.partitioningBy(n->n%2==0));System.out.print(m.get(true)+\":\"+m.get(false));}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-023",
+        "edits": [
+          [
+            "n->n%2==0",
+            "n->n>2"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "[3, 4]:[1, 2]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the predicate to n>2.",
+            "answer": "Output [3, 4]:[1, 2]."
+          },
+          "ru": {
+            "question": "Замените предикат на n>2.",
+            "answer": "Вывод [3, 4]:[1, 2]."
+          }
+        }
+      },
+      "variant_code": "List<Integer> values=List.of(1,2,3,4);\nvoid main(){var m=values.stream().collect(Collectors.partitioningBy(n->n>2));System.out.print(m.get(true)+\":\"+m.get(false));}\n",
+      "options": {
+        "A": "Release 25: Output: \"[1, 2]:[3, 4]\"",
+        "B": "Release 25: Output: \"[3, 4]:[3, 4]\"",
+        "C": "Release 25: Output: \"[3, 4]:[1, 2]\"",
+        "D": "Release 25: Output: \"[1, 2]:[1, 2]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-024",
+      "source_id": "OCP25-J12-024",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nStringBuilder b=new StringBuilder(\"A\");\nString get(){return b.toString();}\nvoid main(){Supplier<String> s=this::get;b.append(\"B\");System.out.print(s.get()+\":\"+b.length());}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-024",
+        "edits": [
+          [
+            "b.append(\"B\")",
+            "b.append(\"CD\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "ACD:3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace b.append(\"B\") with b.append(\"CD\").",
+            "answer": "Output ACD:3."
+          },
+          "ru": {
+            "question": "Замените b.append(\"B\") на b.append(\"CD\").",
+            "answer": "Вывод ACD:3."
+          }
+        }
+      },
+      "variant_code": "StringBuilder b=new StringBuilder(\"A\");\nString get(){return b.toString();}\nvoid main(){Supplier<String> s=this::get;b.append(\"CD\");System.out.print(s.get()+\":\"+b.length());}\n",
+      "options": {
+        "A": "Release 25: Output: \"ABC:3\"",
+        "B": "Release 25: Output: \"ACD:2\"",
+        "C": "Release 25: Output: \"ACD:3\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-025",
+      "source_id": "OCP25-J12-025",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nprivate void main(){System.out.print(\"A\");}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-025",
+        "edits": [
+          [
+            "private void main()",
+            "void main()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "A",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove private from the method declaration.",
+            "answer": "Compilation and launch succeed; output A."
+          },
+          "ru": {
+            "question": "Удалите private из объявления метода.",
+            "answer": "Компиляция и запуск успешны, вывод A."
+          }
+        }
+      },
+      "variant_code": "void main(){System.out.print(\"A\");}\n",
+      "options": {
+        "A": "Release 25: Output: \"B\"",
+        "B": "Release 25: Output: \"A\"",
+        "C": "Release 25: Output: \"AB\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-026",
+      "source_id": "OCP25-J12-026",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Test{static{System.out.print(\"S\");}{System.out.print(\"I\");}Test(){System.out.print(\"C\");}void main(){System.out.print(\"M\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-026",
+        "edits": [
+          [
+            "void main()",
+            "static void main()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "SM",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Make void main() static, leaving the initializers and constructor unchanged.",
+            "answer": "Output SM; no instance is created for the static main."
+          },
+          "ru": {
+            "question": "Сделайте void main() static, не меняя initializer и конструктор.",
+            "answer": "Вывод SM, экземпляр для static main не создаётся."
+          }
+        }
+      },
+      "variant_code": "class Test{static{System.out.print(\"S\");}{System.out.print(\"I\");}Test(){System.out.print(\"C\");}static void main(){System.out.print(\"M\");}}\n",
+      "options": {
+        "A": "Release 25: Output: \"SM\"",
+        "B": "Release 25: Output: \"M\"",
+        "C": "Release 25: Output: \"ISM\"",
+        "D": "Release 25: Output: \"IM\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-027",
+      "source_id": "OCP25-J12-027",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nclass Test {private void main(){System.out.print(\"A\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-027",
+        "edits": [
+          [
+            "private void main()",
+            "void main()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "A",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove private, keeping the explicit class declaration.",
+            "answer": "Compilation and launch succeed; output A."
+          },
+          "ru": {
+            "question": "Удалите private, сохранив явное объявление класса.",
+            "answer": "Компиляция и запуск успешны, вывод A."
+          }
+        }
+      },
+      "variant_code": "class Test {void main(){System.out.print(\"A\");}}\n",
+      "options": {
+        "A": "Release 25: Output: \"B\"",
+        "B": "Release 25: Output: \"AB\"",
+        "C": "Release 25: Compilation fails",
+        "D": "Release 25: Output: \"A\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-028",
+      "source_id": "OCP25-J12-028",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Test{void main(){System.out.print(\"N\");}static void main(String[] args){System.out.print(\"A\"+args.length);}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-028",
+        "edits": [],
+        "args": [
+          "X",
+          "Y"
+        ],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "A2",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change launch command to java -cp out Test X Y.",
+            "answer": "Output A2."
+          },
+          "ru": {
+            "question": "Замените команду запуска на java -cp out Test X Y.",
+            "answer": "Вывод A2."
+          }
+        }
+      },
+      "variant_code": "class Test{void main(){System.out.print(\"N\");}static void main(String[] args){System.out.print(\"A\"+args.length);}}\n",
+      "options": {
+        "A": "Release 25: Output: \"A0\"",
+        "B": "Release 25: Output: \"A1\"",
+        "C": "Release 25: Output: \"A\"",
+        "D": "Release 25: Output: \"A2\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-029",
+      "source_id": "OCP25-J12-029",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Base{void main(String[] args){System.out.print(\"B\"+args.length);}}class Test extends Base{Test(){System.out.print(\"T\");}void main(){System.out.print(\"N\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-029",
+        "edits": [
+          [
+            "class Base{void main(String[] args)",
+            "class Base{private void main(String[] args)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "TN",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change Base.main(String[] args) to private void main(String[] args).",
+            "answer": "Output TN; the private method is not inherited as a candidate, so Test's no-arg main runs."
+          },
+          "ru": {
+            "question": "Сделайте Base.main(String[] args) private void main(String[] args).",
+            "answer": "Вывод TN: private-метод не наследуется как candidate, запускается no-arg main класса Test."
+          }
+        }
+      },
+      "variant_code": "class Base{private void main(String[] args){System.out.print(\"B\"+args.length);}}class Test extends Base{Test(){System.out.print(\"T\");}void main(){System.out.print(\"N\");}}\n",
+      "options": {
+        "A": "Release 25: Output: \"N\"",
+        "B": "Release 25: Output: \"T\"",
+        "C": "Release 25: Output: \"TN\"",
+        "D": "Release 25: Output: \"TA\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-030",
+      "source_id": "OCP25-J12-030",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nclass Test {void main(){System.out.print(\"N\");} static void main(String... args){System.out.print(\"A\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-030",
+        "edits": [
+          [
+            "static void main(String... args)",
+            "private static void main(String... args)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "N",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change static void main(String... args) to private static void main(String... args).",
+            "answer": "Output N; the private method is excluded and the instance no-arg main is selected."
+          },
+          "ru": {
+            "question": "Замените static void main(String... args) на private static void main(String... args).",
+            "answer": "Вывод N: private-метод исключён, выбран instance no-arg main."
+          }
+        }
+      },
+      "variant_code": "class Test {void main(){System.out.print(\"N\");} private static void main(String... args){System.out.print(\"A\");}}\n",
+      "options": {
+        "A": "Release 25: Output: \"A\"",
+        "B": "Release 25: Output: \"N\"",
+        "C": "Release 25: Output: \"TN\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-031",
+      "source_id": "OCP25-J12-031",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nclass Test {Test(int x){} void main(){System.out.print(\"A\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-031",
+        "edits": [
+          [
+            "Test(int x){}",
+            "Test(){} Test(int x){}"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "A",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Add Test(){} alongside Test(int x).",
+            "answer": "Launch prints A."
+          },
+          "ru": {
+            "question": "Добавьте Test(){} наряду с Test(int x).",
+            "answer": "Запуск печатает A."
+          }
+        }
+      },
+      "variant_code": "class Test {Test(){} Test(int x){} void main(){System.out.print(\"A\");}}\n",
+      "options": {
+        "A": "Release 25: Output: \"A\"",
+        "B": "Release 25: Output: \"B\"",
+        "C": "Release 25: Output: \"AB\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-032",
+      "source_id": "OCP25-J12-032",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Test{static class A{A(int x){System.out.print(\"A\"+x);}}static class B extends A{B(int x){int n=Math.abs(x);System.out.print(\"P\");super(n);System.out.print(\"B\");}}static void main(){new B(-3);}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-032",
+        "edits": [
+          [
+            "new B(-3)",
+            "new B(-5)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "PA5B",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change new B(-3) to new B(-5).",
+            "answer": "PA5B."
+          },
+          "ru": {
+            "question": "Замените new B(-3) на new B(-5).",
+            "answer": "PA5B."
+          }
+        }
+      },
+      "variant_code": "class Test{static class A{A(int x){System.out.print(\"A\"+x);}}static class B extends A{B(int x){int n=Math.abs(x);System.out.print(\"P\");super(n);System.out.print(\"B\");}}static void main(){new B(-5);}}\n",
+      "options": {
+        "A": "Release 25: Output: \"PA5B\"",
+        "B": "Release 25: Output: \"P5AB\"",
+        "C": "Release 25: Output: \"PA5\"",
+        "D": "Release 25: Output: \"AP5B\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-033",
+      "source_id": "OCP25-J12-033",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nclass Test {private Test(){} void main(){System.out.print(\"I\");}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-033",
+        "edits": [
+          [
+            "void main()",
+            "static void main()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "I",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Make void main() static, keeping the private constructor.",
+            "answer": "Output I; no receiver is needed."
+          },
+          "ru": {
+            "question": "Сделайте void main() статическим, сохранив private-конструктор.",
+            "answer": "Вывод I: receiver не нужен."
+          }
+        }
+      },
+      "variant_code": "class Test {private Test(){} static void main(){System.out.print(\"I\");}}\n",
+      "options": {
+        "A": "Release 25: Output: \"PI\"",
+        "B": "Release 25: Output: \"IC\"",
+        "C": "Release 25: Compilation fails",
+        "D": "Release 25: Output: \"I\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-034",
+      "source_id": "OCP25-J12-034",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Test{static class A{int x=mark(\"I\");static int mark(String s){System.out.print(s);return 1;}A(){int n=3;System.out.print(\"P\");this(n);System.out.print(x);}A(int n){x+=n;System.out.print(\"C\");}}static void main(){new A();}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-034",
+        "edits": [
+          [
+            "int n=3;",
+            "int n=5;"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "PIC6",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change int n=3 in A() to int n=5.",
+            "answer": "PIC6."
+          },
+          "ru": {
+            "question": "Замените int n=3 в A() на int n=5.",
+            "answer": "PIC6."
+          }
+        }
+      },
+      "variant_code": "class Test{static class A{int x=mark(\"I\");static int mark(String s){System.out.print(s);return 1;}A(){int n=5;System.out.print(\"P\");this(n);System.out.print(x);}A(int n){x+=n;System.out.print(\"C\");}}static void main(){new A();}}\n",
+      "options": {
+        "A": "Release 25: Output: \"PC6\"",
+        "B": "Release 25: Output: \"PIC5\"",
+        "C": "Release 25: Output: \"PIC6\"",
+        "D": "Release 25: Output: \"IPC6\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-035",
+      "source_id": "OCP25-J12-035",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nimport module java.base;\nclass Test{static void main(){Map<Integer,List<String>> m=Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length));System.out.print(m.get(1)+\":\"+m.get(2));}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-035",
+        "edits": [
+          [
+            "Stream.of(\"a\",\"bb\",\"c\")",
+            "Stream.of(\"a\",\"bb\",\"ccc\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "[a]:[bb]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace \"c\" in Stream.of with \"ccc\".",
+            "answer": "Output [a]:[bb]; ccc belongs to key 3."
+          },
+          "ru": {
+            "question": "Замените \"c\" в Stream.of на \"ccc\".",
+            "answer": "Вывод [a]:[bb], ccc относится к ключу 3."
+          }
+        }
+      },
+      "variant_code": "import module java.base;\nclass Test{static void main(){Map<Integer,List<String>> m=Stream.of(\"a\",\"bb\",\"ccc\").collect(Collectors.groupingBy(String::length));System.out.print(m.get(1)+\":\"+m.get(2));}}\n",
+      "options": {
+        "A": "Release 25: Output: \"[a, bb]:[ccc]\"",
+        "B": "Release 25: Output: \"[a]:[bb]\"",
+        "C": "Release 25: Output: \"[a]:[bb, ccc]\"",
+        "D": "Release 25: Output: \"[bb]:[a]\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-036",
+      "source_id": "OCP25-J12-036",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport module java.sql;\nclass Test {static void main(){System.out.print(Logger.class.getModule().getName());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-036",
+        "edits": [
+          [
+            "Logger.class",
+            "java.sql.Connection.class"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "java.sql",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace Logger.class with java.sql.Connection.class.",
+            "answer": "Output java.sql."
+          },
+          "ru": {
+            "question": "Замените Logger.class на java.sql.Connection.class.",
+            "answer": "Вывод java.sql."
+          }
+        }
+      },
+      "variant_code": "import module java.sql;\nclass Test {static void main(){System.out.print(java.sql.Connection.class.getModule().getName());}}\n",
+      "options": {
+        "A": "Release 25: Output: \"java.base\"",
+        "B": "Release 25: Output: \"java.sql\"",
+        "C": "Release 25: Output: \"java.util\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-037",
+      "source_id": "OCP25-J12-037",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport module java.base; import module java.sql;\nclass Test {static void main(){Date d=null;}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-037",
+        "edits": [
+          [
+            "Date d=null",
+            "java.util.Date d=null"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace Date d=null with java.util.Date d=null.",
+            "answer": "Compilation and launch succeed; no output."
+          },
+          "ru": {
+            "question": "Замените Date d=null на java.util.Date d=null.",
+            "answer": "Компиляция и запуск успешны, вывода нет."
+          }
+        }
+      },
+      "variant_code": "import module java.base; import module java.sql;\nclass Test {static void main(){java.util.Date d=null;}}\n",
+      "options": {
+        "A": "Release 25: Normal completion; no output",
+        "B": "Release 25: Output: \"A\"",
+        "C": "Release 25: Output: \"null\"",
+        "D": "Release 25: Output: \"0\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-038",
+      "source_id": "OCP25-J12-038",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport module java.base; import module java.sql; import java.sql.Date;\nclass Test {static void main(){System.out.print(Date.class.getModule().getName());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-038",
+        "edits": [
+          [
+            "import java.sql.Date;",
+            "import java.util.Date;"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "java.base",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change import java.sql.Date to import java.util.Date.",
+            "answer": "Output java.base."
+          },
+          "ru": {
+            "question": "Замените import java.sql.Date на import java.util.Date.",
+            "answer": "Вывод java.base."
+          }
+        }
+      },
+      "variant_code": "import module java.base; import module java.sql; import java.util.Date;\nclass Test {static void main(){System.out.print(Date.class.getModule().getName());}}\n",
+      "options": {
+        "A": "Release 25: Output: \"java.sql\"",
+        "B": "Release 25: Output: \"unnamed\"",
+        "C": "Release 25: Output: \"null\"",
+        "D": "Release 25: Output: \"java.base\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-039",
+      "source_id": "OCP25-J12-039",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nimport module java.base;import module java.sql;import java.util.Date;\nclass Test{static void main(){Date d=new Date(0);System.out.print(d.getClass().getModule().getName()+\":\"+d.getTime());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-039",
+        "edits": [
+          [
+            "new Date(0)",
+            "new Date(1000)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "java.base:1000",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change new Date(0) to new Date(1000).",
+            "answer": "Output java.base:1000."
+          },
+          "ru": {
+            "question": "Замените new Date(0) на new Date(1000).",
+            "answer": "Вывод java.base:1000."
+          }
+        }
+      },
+      "variant_code": "import module java.base;import module java.sql;import java.util.Date;\nclass Test{static void main(){Date d=new Date(1000);System.out.print(d.getClass().getModule().getName()+\":\"+d.getTime());}}\n",
+      "options": {
+        "A": "Release 25: Output: \"java.base:0\"",
+        "B": "Release 25: Output: \"java.sql:1000\"",
+        "C": "Release 25: Output: \"java.base:1000\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-040",
+      "source_id": "OCP25-J12-040",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nclass Test{static final ScopedValue<String> V=ScopedValue.newInstance();static void main(){ScopedValue.where(V,\"A\").run(()->{System.out.print(V.get());ScopedValue.where(V,\"B\").run(()->System.out.print(V.get()));System.out.print(V.get());});System.out.print(\":\"+V.isBound());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-040",
+        "edits": [
+          [
+            "ScopedValue.where(V,\"B\")",
+            "ScopedValue.where(V,\"C\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "ACA:false",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the inner binding from B to C.",
+            "answer": "ACA:false."
+          },
+          "ru": {
+            "question": "Замените внутренний binding B на C.",
+            "answer": "ACA:false."
+          }
+        }
+      },
+      "variant_code": "class Test{static final ScopedValue<String> V=ScopedValue.newInstance();static void main(){ScopedValue.where(V,\"A\").run(()->{System.out.print(V.get());ScopedValue.where(V,\"C\").run(()->System.out.print(V.get()));System.out.print(V.get());});System.out.print(\":\"+V.isBound());}}\n",
+      "options": {
+        "A": "Release 25: Output: \"ACA:true\"",
+        "B": "Release 25: Output: \"ABC:false\"",
+        "C": "Release 25: Output: \"ACA:false\"",
+        "D": "Release 25: Output: \"AC:false\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-041",
+      "source_id": "OCP25-J12-041",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint i=1;var a=List.of(i++,++i);System.out.print(a+\":\"+i);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-041",
+        "edits": [
+          [
+            "List.of(i++,++i)",
+            "List.of(++i,i++)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "[2, 2]:3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace List.of(i++,++i) with List.of(++i,i++).",
+            "answer": "[2, 2]:3."
+          },
+          "ru": {
+            "question": "Замените List.of(i++,++i) на List.of(++i,i++).",
+            "answer": "[2, 2]:3."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nint i=1;var a=List.of(++i,i++);System.out.print(a+\":\"+i);\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"[2, 2]:2\"",
+        "B": "Release 25: Output: \"[2, 2]:3\"",
+        "C": "Release 25: Output: \"[2, 3]:3\"",
+        "D": "Release 25: Output: \"[2]:3\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-042",
+      "source_id": "OCP25-J12-042",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands on JDK 25 without preview. What happens? (Select one.)\n\n```java\nimport module java.base;\nclass Test{sealed interface S permits A,B{}record A(int n)implements S{}record B(String s)implements S{}static int f(S s){return switch(s){case A(int n) when n>0->n;case A(int n)->0;case B(String t)->t.length();};}static void main(){System.out.print(Stream.<S>of(new A(3),new A(-2),new B(\"xy\")).mapToInt(Test::f).sum());}}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-042",
+        "edits": [
+          [
+            "new A(-2)",
+            "new A(2)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "7",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change new A(-2) to new A(2).",
+            "answer": "Output 7."
+          },
+          "ru": {
+            "question": "Замените new A(-2) на new A(2).",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_code": "import module java.base;\nclass Test{sealed interface S permits A,B{}record A(int n)implements S{}record B(String s)implements S{}static int f(S s){return switch(s){case A(int n) when n>0->n;case A(int n)->0;case B(String t)->t.length();};}static void main(){System.out.print(Stream.<S>of(new A(3),new A(2),new B(\"xy\")).mapToInt(Test::f).sum());}}\n",
+      "options": {
+        "A": "Release 25: Output: \"7\"",
+        "B": "Release 25: Output: \"0\"",
+        "C": "Release 25: Output: \"6\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-043",
+      "source_id": "OCP25-J12-043",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nInteger a=null;System.out.print(false&a>0);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-043",
+        "edits": [
+          [
+            "false&a>0",
+            "false&&a>0"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "false",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace & with &&.",
+            "answer": "Output false; right operand is skipped."
+          },
+          "ru": {
+            "question": "Замените & на &&.",
+            "answer": "Вывод false: правый операнд пропущен."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nInteger a=null;System.out.print(false&&a>0);\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"true\"",
+        "B": "Release 25: Output: \"0\"",
+        "C": "Release 25: Normal completion; no output",
+        "D": "Release 25: Output: \"false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-044",
+      "source_id": "OCP25-J12-044",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord R(StringBuilder b){}\npublic static void main(String[] args) throws Exception {\nvar b=new StringBuilder(\"A\");var r=new R(b);b.append(\"B\");System.out.print(r.b());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-044",
+        "edits": [
+          [
+            "new R(b)",
+            "new R(new StringBuilder(b))"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "A",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Construct r with new R(new StringBuilder(b)) before appending to b.",
+            "answer": "Output A; the record now refers to a separate builder."
+          },
+          "ru": {
+            "question": "Создайте r через new R(new StringBuilder(b)) до append к b.",
+            "answer": "Вывод A: record теперь ссылается на отдельный builder."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord R(StringBuilder b){}\npublic static void main(String[] args) throws Exception {\nvar b=new StringBuilder(\"A\");var r=new R(new StringBuilder(b));b.append(\"B\");System.out.print(r.b());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"AB\"",
+        "B": "Release 25: Output: \"B\"",
+        "C": "Release 25: Normal completion; no output",
+        "D": "Release 25: Output: \"A\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-045",
+      "source_id": "OCP25-J12-045",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord R(int n){R{n=Math.abs(n);}}\npublic static void main(String[] args) throws Exception {\nObject o=new R(-4);System.out.print(switch(o){case R(int n) when n>2->n;default->0;});\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-045",
+        "edits": [
+          [
+            "new R(-4)",
+            "new R(-2)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "0",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Construct new R(-2) instead.",
+            "answer": "Output 0; normalized 2 does not satisfy n>2."
+          },
+          "ru": {
+            "question": "Создайте new R(-2).",
+            "answer": "Вывод 0: нормализованное 2 не удовлетворяет n>2."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord R(int n){R{n=Math.abs(n);}}\npublic static void main(String[] args) throws Exception {\nObject o=new R(-2);System.out.print(switch(o){case R(int n) when n>2->n;default->0;});\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1\"",
+        "B": "Release 25: Output: \"2\"",
+        "C": "Release 25: Output: \"0\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-046",
+      "source_id": "OCP25-J12-046",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord R(String s){}\npublic static void main(String[] args) throws Exception {\nObject o=new R(null);System.out.print(switch(o){case R(String s) when s==null->1;case R(var s)->2;default->3;});\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-046",
+        "edits": [
+          [
+            "new R(null)",
+            "new R(\"x\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "2",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change new R(null) to new R(\"x\").",
+            "answer": "Output 2; first guard is false, second pattern matches."
+          },
+          "ru": {
+            "question": "Замените new R(null) на new R(\"x\").",
+            "answer": "Вывод 2: первый guard ложен, второй паттерн подходит."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nrecord R(String s){}\npublic static void main(String[] args) throws Exception {\nObject o=new R(\"x\");System.out.print(switch(o){case R(String s) when s==null->1;case R(var s)->2;default->3;});\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"0\"",
+        "B": "Release 25: Output: \"2\"",
+        "C": "Release 25: Output: \"1\"",
+        "D": "Release 25: Output: \"3\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-047",
+      "source_id": "OCP25-J12-047",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nsealed interface S permits R{}record R(int n)implements S{}\npublic static void main(String[] args) throws Exception {\nS s=null;System.out.print(switch(s){case R r->r.n();});\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-047",
+        "edits": [
+          [
+            "case R r->r.n();",
+            "case null->0;case R r->r.n();"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "0",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Add case null->0 before case R r.",
+            "answer": "Output 0."
+          },
+          "ru": {
+            "question": "Добавьте case null->0 перед case R r.",
+            "answer": "Вывод 0."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nsealed interface S permits R{}record R(int n)implements S{}\npublic static void main(String[] args) throws Exception {\nS s=null;System.out.print(switch(s){case null->0;case R r->r.n();});\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"0\"",
+        "B": "Release 25: Output: \"1\"",
+        "C": "Release 25: Output: \"2\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-048",
+      "source_id": "OCP25-J12-048",
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{int f(Object o){return 1;}}static class B extends A{int f(Object o){return 2;}int f(String s){return 3;}}\npublic static void main(String[] args) throws Exception {\nA a=new B();Function<String,Integer> f=a::f;System.out.print(f.apply(\"x\"));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-048",
+        "edits": [
+          [
+            "A a=new B()",
+            "B a=new B()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Declare B a=new B() instead of A a=new B().",
+            "answer": "Output 3; f(String) is now a visible more-specific overload."
+          },
+          "ru": {
+            "question": "Объявите B a=new B() вместо A a=new B().",
+            "answer": "Вывод 3: f(String) теперь видимая более специфичная перегрузка."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{int f(Object o){return 1;}}static class B extends A{int f(Object o){return 2;}int f(String s){return 3;}}\npublic static void main(String[] args) throws Exception {\nB a=new B();Function<String,Integer> f=a::f;System.out.print(f.apply(\"x\"));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"3\"",
+        "B": "Release 25: Output: \"1\"",
+        "C": "Release 25: Output: \"2\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-049",
+      "source_id": "OCP25-J12-049",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{static int n=1;int f(){return n;}}static class B extends A{static int n=2;int f(){return n;}}\npublic static void main(String[] args) throws Exception {\nA a=new B();System.out.print(a.n+\":\"+a.f());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-049",
+        "edits": [
+          [
+            "A a=new B()",
+            "B a=new B()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "2:2",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Declare B a=new B() instead.",
+            "answer": "Output 2:2."
+          },
+          "ru": {
+            "question": "Объявите B a=new B().",
+            "answer": "Вывод 2:2."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{static int n=1;int f(){return n;}}static class B extends A{static int n=2;int f(){return n;}}\npublic static void main(String[] args) throws Exception {\nB a=new B();System.out.print(a.n+\":\"+a.f());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1:2\"",
+        "B": "Release 25: Output: \"2:1\"",
+        "C": "Release 25: Output: \"1:1\"",
+        "D": "Release 25: Output: \"2:2\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-050",
+      "source_id": "OCP25-J12-050",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){f();}void f(){}}static class B extends A{int n;B(){n=4;super();n++;}void f(){System.out.print(n);}}\npublic static void main(String[] args) throws Exception {\nvar b=new B();System.out.print(\":\"+b.n);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-050",
+        "edits": [
+          [
+            "n=4;super();n++;",
+            "super();n=4;n++;"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "0:5",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Move n=4 after super(), before n++.",
+            "answer": "Output 0:5; the superclass call sees the default field value."
+          },
+          "ru": {
+            "question": "Переместите n=4 после super(), перед n++.",
+            "answer": "Вывод 0:5: вызов из суперкласса видит значение поля по умолчанию."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class A{A(){f();}void f(){}}static class B extends A{int n;B(){super();n=4;n++;}void f(){System.out.print(n);}}\npublic static void main(String[] args) throws Exception {\nvar b=new B();System.out.print(\":\"+b.n);\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"5:5\"",
+        "B": "Release 25: Output: \"0:0\"",
+        "C": "Release 25: Output: \"0:5\"",
+        "D": "Release 25: Output: \"5:0\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-051",
+      "source_id": "OCP25-J12-051",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic <T> T id(T x){return x;}\npublic static void main(String[] args) throws Exception {\nvar x=id(1);x=2.5;\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-051",
+        "edits": [
+          [
+            "var x=id(1)",
+            "Number x=id(1)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace var x=id(1) with Number x=id(1).",
+            "answer": "Compilation and execution succeed; x becomes a Double, with no output."
+          },
+          "ru": {
+            "question": "Замените var x=id(1) на Number x=id(1).",
+            "answer": "Компиляция и выполнение успешны: x становится Double, вывода нет."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic <T> T id(T x){return x;}\npublic static void main(String[] args) throws Exception {\nNumber x=id(1);x=2.5;\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1\"",
+        "B": "Release 25: Normal completion; no output",
+        "C": "Release 25: Output: \"2\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-052",
+      "source_id": "OCP25-J12-052",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<? extends Number> a=new ArrayList<>(List.of(1));a.add(null);System.out.print(a.stream().filter(Objects::nonNull).count());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-052",
+        "edits": [
+          [
+            "a.add(null)",
+            "a.add(2)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": false,
+            "diagnostic": "compiler.err.(cant.apply.symbol|prob.found.req|incompatible.types)"
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace a.add(null) with a.add(2).",
+            "answer": "Compilation fails because the exact captured subtype of Number is unknown."
+          },
+          "ru": {
+            "question": "Замените a.add(null) на a.add(2).",
+            "answer": "Компиляция не проходит: точный captured subtype Number неизвестен."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<? extends Number> a=new ArrayList<>(List.of(1));a.add(2);System.out.print(a.stream().filter(Objects::nonNull).count());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1\"",
+        "B": "Release 25: Compilation fails",
+        "C": "Release 25: Output: \"null\"",
+        "D": "Release 25: Output: \"2\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-053",
+      "source_id": "OCP25-J12-053",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<? super Integer> a=new ArrayList<Number>();a.add(1);System.out.print(a.stream().mapToInt(x->x.intValue()).sum());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-053",
+        "edits": [
+          [
+            "List<? super Integer> a",
+            "List<Number> a"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "1",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Declare List<Number> a=new ArrayList<Number>() instead.",
+            "answer": "Output 1; Number exposes intValue()."
+          },
+          "ru": {
+            "question": "Объявите List<Number> a=new ArrayList<Number>().",
+            "answer": "Вывод 1: Number предоставляет intValue()."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<Number> a=new ArrayList<Number>();a.add(1);System.out.print(a.stream().mapToInt(x->x.intValue()).sum());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1\"",
+        "B": "Release 25: Output: \"0\"",
+        "C": "Release 25: Output: \"2\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-054",
+      "source_id": "OCP25-J12-054",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<String> a=new ArrayList<>();List raw=a;raw.add(1);System.out.print(a.stream().map(String::length).toList());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-054",
+        "edits": [
+          [
+            "raw.add(1)",
+            "raw.add(\"abc\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "[3]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace raw.add(1) with raw.add(\"abc\").",
+            "answer": "Output [3], though the raw call still carries an unchecked warning."
+          },
+          "ru": {
+            "question": "Замените raw.add(1) на raw.add(\"abc\").",
+            "answer": "Вывод [3], хотя raw call всё ещё даёт unchecked warning."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nList<String> a=new ArrayList<>();List raw=a;raw.add(\"abc\");System.out.print(a.stream().map(String::length).toList());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"[1, 3]\"",
+        "B": "Release 25: Output: \"[1]\"",
+        "C": "Release 25: Compilation fails",
+        "D": "Release 25: Output: \"[3]\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-055",
+      "source_id": "OCP25-J12-055",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2,3));var b=a.reversed();b.removeFirst();System.out.print(a);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-055",
+        "edits": [
+          [
+            "b.removeFirst()",
+            "b.removeLast()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "[2, 3]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace b.removeFirst() with b.removeLast().",
+            "answer": "Output [2, 3]."
+          },
+          "ru": {
+            "question": "Замените b.removeFirst() на b.removeLast().",
+            "answer": "Вывод [2, 3]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2,3));var b=a.reversed();b.removeLast();System.out.print(a);\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"[1, 2, 3]\"",
+        "B": "Release 25: Output: \"[3, 2]\"",
+        "C": "Release 25: Output: \"[2, 3]\"",
+        "D": "Release 25: Output: \"[2]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-056",
+      "source_id": "OCP25-J12-056",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new TreeSet<String>(Comparator.comparingInt(String::length));a.addAll(List.of(\"a\",\"b\",\"cc\"));System.out.print(a.stream().mapToInt(String::length).sum());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-056",
+        "edits": [
+          [
+            "Comparator.comparingInt(String::length)",
+            "Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "4",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Use Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).",
+            "answer": "Output 4; the tie-breaker distinguishes a and b."
+          },
+          "ru": {
+            "question": "Используйте Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).",
+            "answer": "Вывод 4: tie-breaker различает a и b."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new TreeSet<String>(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));a.addAll(List.of(\"a\",\"b\",\"cc\"));System.out.print(a.stream().mapToInt(String::length).sum());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"2\"",
+        "B": "Release 25: Output: \"3\"",
+        "C": "Release 25: Output: \"4\"",
+        "D": "Release 25: Output: \"5\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-057",
+      "source_id": "OCP25-J12-057",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));var b=List.copyOf(a);a.add(3);System.out.print(Stream.concat(a.stream(),b.stream()).count());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-057",
+        "edits": [
+          [
+            "List.copyOf(a)",
+            "Collections.unmodifiableList(a)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "6",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace List.copyOf(a) with Collections.unmodifiableList(a).",
+            "answer": "Output 6; the unmodifiable wrapper is a live view of a."
+          },
+          "ru": {
+            "question": "Замените List.copyOf(a) на Collections.unmodifiableList(a).",
+            "answer": "Вывод 6: unmodifiable wrapper — живое представление a."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));var b=Collections.unmodifiableList(a);a.add(3);System.out.print(Stream.concat(a.stream(),b.stream()).count());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"5\"",
+        "B": "Release 25: Output: \"6\"",
+        "C": "Release 25: Output: \"7\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-058",
+      "source_id": "OCP25-J12-058",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new HashMap<String,Integer>();m.put(\"a\",null);System.out.print(Optional.ofNullable(m.getOrDefault(\"a\",9)).orElse(3));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-058",
+        "edits": [
+          [
+            "m.put(\"a\",null);",
+            ""
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "9",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove m.put(\"a\",null).",
+            "answer": "Output 9; the key is now absent."
+          },
+          "ru": {
+            "question": "Удалите m.put(\"a\",null).",
+            "answer": "Вывод 9: ключ теперь отсутствует."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new HashMap<String,Integer>();System.out.print(Optional.ofNullable(m.getOrDefault(\"a\",9)).orElse(3));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"9\"",
+        "B": "Release 25: Output: \"0\"",
+        "C": "Release 25: Output: \"7\"",
+        "D": "Release 25: Output: \"null\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-059",
+      "source_id": "OCP25-J12-059",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2,1));a.remove(Integer.valueOf(1));System.out.print(a.stream().reduce(0,Integer::sum));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-059",
+        "edits": [
+          [
+            "a.remove(Integer.valueOf(1))",
+            "a.remove(Integer.valueOf(2))"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "2",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace a.remove(Integer.valueOf(1)) with a.remove(Integer.valueOf(2)).",
+            "answer": "Output 2; remaining values are [1,1]."
+          },
+          "ru": {
+            "question": "Замените a.remove(Integer.valueOf(1)) на a.remove(Integer.valueOf(2)).",
+            "answer": "Вывод 2: остаются [1,1]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2,1));a.remove(Integer.valueOf(2));System.out.print(a.stream().reduce(0,Integer::sum));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1\"",
+        "B": "Release 25: Output: \"3\"",
+        "C": "Release 25: Output: \"0\"",
+        "D": "Release 25: Output: \"2\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-060",
+      "source_id": "OCP25-J12-060",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2,1));a.remove(1);System.out.print(a.stream().reduce(0,Integer::sum));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-060",
+        "edits": [
+          [
+            "a.remove(1)",
+            "a.remove(0)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace a.remove(1) with a.remove(0).",
+            "answer": "Output 3; remaining values are [2,1]."
+          },
+          "ru": {
+            "question": "Замените a.remove(1) на a.remove(0).",
+            "answer": "Вывод 3: остаются [2,1]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2,1));a.remove(0);System.out.print(a.stream().reduce(0,Integer::sum));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1\"",
+        "B": "Release 25: Output: \"2\"",
+        "C": "Release 25: Compilation fails",
+        "D": "Release 25: Output: \"3\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-061",
+      "source_id": "OCP25-J12-061",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=null;Supplier<Integer> f=()->s.length();System.out.print(Optional.of(4).orElseGet(f));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-061",
+        "edits": [
+          [
+            "Optional.of(4)",
+            "Optional.<Integer>empty()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "",
+            "exception": "NullPointerException"
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace Optional.of(4) with Optional.<Integer>empty().",
+            "answer": "Throws NullPointerException when f.get() executes."
+          },
+          "ru": {
+            "question": "Замените Optional.of(4) на Optional.<Integer>empty().",
+            "answer": "При f.get() возникает NullPointerException."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=null;Supplier<Integer> f=()->s.length();System.out.print(Optional.<Integer>empty().orElseGet(f));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"null\"",
+        "B": "Release 25: Output: \"1\"",
+        "C": "Release 25: Uncaught main exception: NullPointerException; no stdout",
+        "D": "Release 25: Output: \"0\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-062",
+      "source_id": "OCP25-J12-062",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=null;Supplier<Integer> f=s::length;System.out.print(Optional.of(4).orElseGet(f));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-062",
+        "edits": [
+          [
+            "s::length",
+            "()->s.length()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "4",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace s::length with ()->s.length().",
+            "answer": "Output 4; supplier body is never invoked."
+          },
+          "ru": {
+            "question": "Замените s::length на ()->s.length().",
+            "answer": "Вывод 4: тело supplier не вызывается."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nString s=null;Supplier<Integer> f=()->s.length();System.out.print(Optional.of(4).orElseGet(f));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"0\"",
+        "B": "Release 25: Output: \"4\"",
+        "C": "Release 25: Output: \"5\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-063",
+      "source_id": "OCP25-J12-063",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length,Collectors.filtering(s->s.startsWith(\"z\"),Collectors.counting())));System.out.print(m.get(1)+\":\"+m.get(2));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-063",
+        "edits": [
+          [
+            "startsWith(\"z\")",
+            "startsWith(\"a\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "1:0",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change startsWith(\"z\") to startsWith(\"a\").",
+            "answer": "Output 1:0."
+          },
+          "ru": {
+            "question": "Замените startsWith(\"z\") на startsWith(\"a\").",
+            "answer": "Вывод 1:0."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=Stream.of(\"a\",\"bb\",\"c\").collect(Collectors.groupingBy(String::length,Collectors.filtering(s->s.startsWith(\"a\"),Collectors.counting())));System.out.print(m.get(1)+\":\"+m.get(2));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1:0\"",
+        "B": "Release 25: Output: \"0:1\"",
+        "C": "Release 25: Output: \"1:1\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-064",
+      "source_id": "OCP25-J12-064",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=Stream.of(\"a\",\"bb\",\"c\").filter(s->s.startsWith(\"z\")).collect(Collectors.groupingBy(String::length,Collectors.counting()));System.out.print(m.size());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-064",
+        "edits": [
+          [
+            "startsWith(\"z\")",
+            "startsWith(\"b\")"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "1",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change startsWith(\"z\") to startsWith(\"b\").",
+            "answer": "Output 1; only key 2 is present."
+          },
+          "ru": {
+            "question": "Замените startsWith(\"z\") на startsWith(\"b\").",
+            "answer": "Вывод 1: присутствует только ключ 2."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=Stream.of(\"a\",\"bb\",\"c\").filter(s->s.startsWith(\"b\")).collect(Collectors.groupingBy(String::length,Collectors.counting()));System.out.print(m.size());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"1\"",
+        "B": "Release 25: Output: \"0\"",
+        "C": "Release 25: Output: \"2\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-065",
+      "source_id": "OCP25-J12-065",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Stream.of(\"x\",null).toList();System.out.print(Optional.ofNullable(a.get(1)).orElse(\"z\"));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-065",
+        "edits": [
+          [
+            "a.get(1)",
+            "a.get(0)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "x",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace a.get(1) with a.get(0).",
+            "answer": "Output x."
+          },
+          "ru": {
+            "question": "Замените a.get(1) на a.get(0).",
+            "answer": "Вывод x."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Stream.of(\"x\",null).toList();System.out.print(Optional.ofNullable(a.get(0)).orElse(\"z\"));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"null\"",
+        "B": "Release 25: Output: \"X\"",
+        "C": "Release 25: Normal completion; no output",
+        "D": "Release 25: Output: \"x\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-066",
+      "source_id": "OCP25-J12-066",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nStream.of(\"x\",null).collect(Collectors.toUnmodifiableList());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-066",
+        "edits": [
+          [
+            "Stream.of(\"x\",null).collect(Collectors.toUnmodifiableList());",
+            "System.out.print(Stream.of(\"x\",null).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList()));"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "[x]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Add filter(Objects::nonNull) before collect and print the resulting list.",
+            "answer": "Output [x]."
+          },
+          "ru": {
+            "question": "Добавьте filter(Objects::nonNull) перед collect и напечатайте список.",
+            "answer": "Вывод [x]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Stream.of(\"x\",null).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList()));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"[]\"",
+        "B": "Release 25: Output: \"[X]\"",
+        "C": "Release 25: Output: \"[x]\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-067",
+      "source_id": "OCP25-J12-067",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar n=IntStream.of(Integer.MAX_VALUE,1).sum();System.out.print(Optional.of(n).filter(x->x>0).orElse(7));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-067",
+        "edits": [
+          [
+            ".sum()",
+            ".reduce(0,Math::addExact)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "",
+            "exception": "ArithmeticException"
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace sum() with reduce(0,Math::addExact).",
+            "answer": "Throws ArithmeticException before Optional construction."
+          },
+          "ru": {
+            "question": "Замените sum() на reduce(0,Math::addExact).",
+            "answer": "Возникает ArithmeticException до создания Optional."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar n=IntStream.of(Integer.MAX_VALUE,1).reduce(0,Math::addExact);System.out.print(Optional.of(n).filter(x->x>0).orElse(7));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"null\"",
+        "B": "Release 25: Uncaught main exception: ArithmeticException; no stdout",
+        "C": "Release 25: Output: \"0\"",
+        "D": "Release 25: Output: \"1\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-068",
+      "source_id": "OCP25-J12-068",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar n=IntStream.of(Integer.MAX_VALUE,1).asLongStream().sum();System.out.print(Optional.of(n).filter(x->x>0).orElse(7L));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-068",
+        "edits": [
+          [
+            "IntStream.of(Integer.MAX_VALUE,1).asLongStream().sum()",
+            "(long) IntStream.of(Integer.MAX_VALUE,1).sum()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "7",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace the asLongStream().sum() chain with (long) IntStream.of(Integer.MAX_VALUE,1).sum() as the initializer.",
+            "answer": "Output 7; widening after overflow preserves the negative result."
+          },
+          "ru": {
+            "question": "Замените инициализатор на (long) IntStream.of(Integer.MAX_VALUE,1).sum().",
+            "answer": "Вывод 7: widening после переполнения сохраняет отрицательный результат."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar n=(long) IntStream.of(Integer.MAX_VALUE,1).sum();System.out.print(Optional.of(n).filter(x->x>0).orElse(7L));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"0\"",
+        "B": "Release 25: Output: \"7\"",
+        "C": "Release 25: Output: \"6\"",
+        "D": "Release 25: Output: \"8\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-069",
+      "source_id": "OCP25-J12-069",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class R implements AutoCloseable{public void close(){throw new IllegalStateException(\"C\");}}\npublic static void main(String[] args) throws Exception {\ntry(R r=new R()){Optional.empty().orElseThrow();}catch(Exception e){System.out.print(e.getClass().getSimpleName()+\":\"+e.getSuppressed()[0].getMessage());}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-069",
+        "edits": [
+          [
+            "Optional.empty().orElseThrow()",
+            "Optional.of(1).orElseThrow()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "",
+            "exception": "ArrayIndexOutOfBoundsException"
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace Optional.empty().orElseThrow() with Optional.of(1).orElseThrow(), keeping catch unchanged.",
+            "answer": "Close failure is primary, but getSuppressed()[0] throws ArrayIndexOutOfBoundsException before print executes."
+          },
+          "ru": {
+            "question": "Замените Optional.empty().orElseThrow() на Optional.of(1).orElseThrow(), сохранив catch.",
+            "answer": "Ошибка close становится primary, но getSuppressed()[0] вызывает ArrayIndexOutOfBoundsException до print."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic class R implements AutoCloseable{public void close(){throw new IllegalStateException(\"C\");}}\npublic static void main(String[] args) throws Exception {\ntry(R r=new R()){Optional.of(1).orElseThrow();}catch(Exception e){System.out.print(e.getClass().getSimpleName()+\":\"+e.getSuppressed()[0].getMessage());}\n}\n}\n",
+      "options": {
+        "A": "Release 25: Uncaught main exception: ArrayIndexOutOfBoundsException; no stdout",
+        "B": "Release 25: Output: \"0\"",
+        "C": "Release 25: Output: \"1\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-070",
+      "source_id": "OCP25-J12-070",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic int f(){try{return Stream.of(1,2).mapToInt(x->x).sum();}finally{return 0;}}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(f());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-070",
+        "edits": [
+          [
+            "finally{return 0;}",
+            "finally{System.out.print(\"F\");}"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "F3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace finally{return 0;} with finally{System.out.print(\"F\");}.",
+            "answer": "Output F3; normal finally completion preserves the pending return."
+          },
+          "ru": {
+            "question": "Замените finally{return 0;} на finally{System.out.print(\"F\");}.",
+            "answer": "Вывод F3: нормальное завершение finally сохраняет ожидающий return."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic int f(){try{return Stream.of(1,2).mapToInt(x->x).sum();}finally{System.out.print(\"F\");}}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(f());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"3\"",
+        "B": "Release 25: Output: \"F4\"",
+        "C": "Release 25: Output: \"3F\"",
+        "D": "Release 25: Output: \"F3\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-071",
+      "source_id": "OCP25-J12-071",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"1\\n2\");try(var s=Files.lines(p)){System.out.print(s.mapToInt(Integer::parseInt).sum());}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-071",
+        "edits": [
+          [
+            "\"1\\n2\"",
+            "\"1\\n2\\n4\""
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "7",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Write \"1\\n2\\n4\" instead.",
+            "answer": "Output 7 under the same filesystem assumptions."
+          },
+          "ru": {
+            "question": "Запишите \"1\\n2\\n4\" вместо исходного текста.",
+            "answer": "Вывод 7 при тех же условиях ФС."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"1\\n2\\n4\");try(var s=Files.lines(p)){System.out.print(s.mapToInt(Integer::parseInt).sum());}\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"0\"",
+        "B": "Release 25: Output: \"8\"",
+        "C": "Release 25: Output: \"7\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-072",
+      "source_id": "OCP25-J12-072",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\nb\\na\");try(var s=Files.lines(p)){System.out.print(s.distinct().sorted().collect(Collectors.joining()));}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-072",
+        "edits": [
+          [
+            ".distinct()",
+            ""
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "aab",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove distinct() but keep sorted().",
+            "answer": "Output aab."
+          },
+          "ru": {
+            "question": "Удалите distinct(), сохранив sorted().",
+            "answer": "Вывод aab."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\nb\\na\");try(var s=Files.lines(p)){System.out.print(s.sorted().collect(Collectors.joining()));}\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"ab\"",
+        "B": "Release 25: Output: \"aba\"",
+        "C": "Release 25: Output: \"aab\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-073",
+      "source_id": "OCP25-J12-073",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar dates=Stream.of(LocalDate.of(2024,1,31),LocalDate.of(2024,2,29)).map(x->x.plusMonths(1)).toList();System.out.print(dates);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-073",
+        "edits": [
+          [
+            "LocalDate.of(2024,1,31)",
+            "LocalDate.of(2023,1,31)"
+          ],
+          [
+            "LocalDate.of(2024,2,29)",
+            "LocalDate.of(2023,2,28)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "[2023-02-28, 2023-03-28]",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace both years 2024 with 2023 and the February day 29 with 28.",
+            "answer": "Output [2023-02-28, 2023-03-28]."
+          },
+          "ru": {
+            "question": "Замените оба года 2024 на 2023 и день февраля 29 на 28.",
+            "answer": "Вывод [2023-02-28, 2023-03-28]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar dates=Stream.of(LocalDate.of(2023,1,31),LocalDate.of(2023,2,28)).map(x->x.plusMonths(1)).toList();System.out.print(dates);\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"[2023-02-28, 2023-03-31]\"",
+        "B": "Release 25: Output: \"[2023-02-28, 2023-03-28]\"",
+        "C": "Release 25: Output: \"[2023-03-01, 2023-04-01]\"",
+        "D": "Release 25: Output: \"[2023-02-28]\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-074",
+      "source_id": "OCP25-J12-074",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar d=LocalDate.of(2024,1,1);Supplier<LocalDate> s=()->d.plusDays(1);System.out.print(s.get()+\":\"+d);\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-074",
+        "edits": [
+          [
+            "plusDays(1)",
+            "plusDays(2)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "2024-01-03:2024-01-01",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change plusDays(1) to plusDays(2).",
+            "answer": "Output 2024-01-03:2024-01-01."
+          },
+          "ru": {
+            "question": "Замените plusDays(1) на plusDays(2).",
+            "answer": "Вывод 2024-01-03:2024-01-01."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar d=LocalDate.of(2024,1,1);Supplier<LocalDate> s=()->d.plusDays(2);System.out.print(s.get()+\":\"+d);\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"2024-01-03:2024-01-01\"",
+        "B": "Release 25: Output: \"2024-01-01:2024-01-03\"",
+        "C": "Release 25: Output: \"2024-01-03:2024-01-03\"",
+        "D": "Release 25: Output: \"2024-01-01:2024-01-01\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-075",
+      "source_id": "OCP25-J12-075",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();try(var e=Executors.newVirtualThreadPerTaskExecutor()){var f=e.submit(()->IntStream.range(0,10).forEach(i->a.incrementAndGet()));f.get();}System.out.print(a.get());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-075",
+        "edits": [
+          [
+            "range(0,10)",
+            "rangeClosed(0,10)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "11",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace range(0,10) with rangeClosed(0,10).",
+            "answer": "Output 11."
+          },
+          "ru": {
+            "question": "Замените range(0,10) на rangeClosed(0,10).",
+            "answer": "Вывод 11."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();try(var e=Executors.newVirtualThreadPerTaskExecutor()){var f=e.submit(()->IntStream.rangeClosed(0,10).forEach(i->a.incrementAndGet()));f.get();}System.out.print(a.get());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"7\"",
+        "B": "Release 25: Output: \"10\"",
+        "C": "Release 25: Compilation fails",
+        "D": "Release 25: Output: \"11\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-076",
+      "source_id": "OCP25-J12-076",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();IntStream.range(0,100).parallel().forEach(i->a.incrementAndGet());System.out.print(a.get());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-076",
+        "edits": [
+          [
+            "range(0,100)",
+            "range(0,50)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "50",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Change range(0,100) to range(0,50).",
+            "answer": "Output 50."
+          },
+          "ru": {
+            "question": "Замените range(0,100) на range(0,50).",
+            "answer": "Вывод 50."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();IntStream.range(0,50).parallel().forEach(i->a.incrementAndGet());System.out.print(a.get());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"0\"",
+        "B": "Release 25: Output: \"25\"",
+        "C": "Release 25: Output: \"100\"",
+        "D": "Release 25: Output: \"50\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-077",
+      "source_id": "OCP25-J12-077",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();IntStream.range(0,100).parallel().forEach(i->m.merge(\"x\",1,Integer::sum));System.out.print(m.get(\"x\"));\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-077",
+        "edits": [
+          [
+            "m.merge(\"x\",1,Integer::sum)",
+            "m.merge(\"x\",2,Integer::sum)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "200",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace merge value 1 with 2.",
+            "answer": "Output 200."
+          },
+          "ru": {
+            "question": "Замените значение merge 1 на 2.",
+            "answer": "Вывод 200."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();IntStream.range(0,100).parallel().forEach(i->m.merge(\"x\",2,Integer::sum));System.out.print(m.get(\"x\"));\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"100\"",
+        "B": "Release 25: Output: \"199\"",
+        "C": "Release 25: Output: \"200\"",
+        "D": "Release 25: Output: \"201\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-078",
+      "source_id": "OCP25-J12-078",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->Optional.<Integer>empty().orElseThrow());try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-078",
+        "edits": [
+          [
+            "Optional.<Integer>empty()",
+            "Optional.of(4)"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace Optional.<Integer>empty() with Optional.of(4), keeping the rest unchanged.",
+            "answer": "No output; get succeeds and catch is skipped."
+          },
+          "ru": {
+            "question": "Замените Optional.<Integer>empty() на Optional.of(4), остальное не меняйте.",
+            "answer": "Вывода нет: get успешен, catch пропущен."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->Optional.of(4).orElseThrow());try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"X\"",
+        "B": "Release 25: Normal completion; no output",
+        "C": "Release 25: Output: \"null\"",
+        "D": "Release 25: Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-079",
+      "source_id": "OCP25-J12-079",
+      "source_prompt": "Compile and, only if compilation succeeds, launch with the shown commands. What happens on JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.completedFuture(List.of(1,2,3)).thenApply(l->l.stream().mapToInt(i->i).sum());System.out.print(f.join());\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-079",
+        "edits": [
+          [
+            ".sum()",
+            ".count()"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "3",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace sum() inside thenApply with count().",
+            "answer": "Output 3, as the resulting future contains a Long."
+          },
+          "ru": {
+            "question": "Замените sum() внутри thenApply на count().",
+            "answer": "Вывод 3: resulting future содержит Long."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.completedFuture(List.of(1,2,3)).thenApply(l->l.stream().mapToInt(i->i).count());System.out.print(f.join());\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"3\"",
+        "B": "Release 25: Output: \"2\"",
+        "C": "Release 25: Output: \"4\"",
+        "D": "Release 25: Normal completion; no output"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J12-080",
+      "source_id": "OCP25-J12-080",
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n```java\nimport java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<String> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,\"A\").run(()->{Supplier<String> s=K::get;ScopedValue.where(K,\"B\").run(()->System.out.print(s.get()));System.out.print(s.get());});\n}\n}\n```\n\n```sh\njavac --release 25 -encoding UTF-8 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J12-080",
+        "edits": [
+          [
+            "Supplier<String> s=K::get;",
+            "String v=K.get();Supplier<String> s=()->v;"
+          ]
+        ],
+        "args": [],
+        "expected": {
+          "25": {
+            "compile": true,
+            "stdout": "AA",
+            "exception": null
+          }
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace Supplier<String> s=K::get with String v=K.get() and Supplier<String> s=()->v.",
+            "answer": "Output AA; the lambda now captures the previously read value."
+          },
+          "ru": {
+            "question": "Замените Supplier<String> s=K::get на String v=K.get() и Supplier<String> s=()->v.",
+            "answer": "Вывод AA: lambda теперь захватывает ранее прочитанное значение."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.time.*;\nimport java.io.*;\nimport java.nio.file.*;\nclass Test {\nstatic final ScopedValue<String> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,\"A\").run(()->{String v=K.get();Supplier<String> s=()->v;ScopedValue.where(K,\"B\").run(()->System.out.print(s.get()));System.out.print(s.get());});\n}\n}\n",
+      "options": {
+        "A": "Release 25: Output: \"AA\"",
+        "B": "Release 25: Output: \"AB\"",
+        "C": "Release 25: Output: \"BA\"",
+        "D": "Release 25: Output: \"A\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204153
+      }
+    }
+  ]
+}

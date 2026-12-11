@@ -48,7 +48,7 @@ class ReserveTests(unittest.TestCase):
     def test_corpus_inventory(self):
         items,cases=load_bank();docs=documents(items)
         self.assertEqual((len(items),cases),(1000,1170))
-        self.assertEqual(sum(d["id"].startswith("TRANSFER-") for d in docs),519)
+        self.assertEqual(sum(d["id"].startswith("TRANSFER-") for d in docs),669)
         self.assertEqual(sum(d["id"].startswith("RATIONALE:") for d in docs),1000)
         self.assertEqual(sum(d["id"].startswith(("FIXTURE:","FILES:")) for d in docs),1170)
         self.assertEqual(len({d["id"] for d in docs}),len(docs))

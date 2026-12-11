@@ -1,0 +1,3869 @@
+{
+  "schema": 1,
+  "classification": "PUBLISHED_EXACT_PRACTICE",
+  "status": "EDITORIAL_DRAFT",
+  "entries": [
+    {
+      "id": "TRANSFER-EXACT-J11-001",
+      "source_id": "OCP25-J11-001",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-001",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "exports p;",
+            "replacement": "exports p to app;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Qualify the export to app.",
+            "answer": "Still prints 7."
+          },
+          "ru": {
+            "question": "Ограничьте экспорт модулем app.",
+            "answer": "Вывод остаётся 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p to app;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Launch fails during module resolution",
+        "D": "Output: \"7\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-002",
+      "source_id": "OCP25-J11-002",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-002",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "module lib {}",
+            "replacement": "module lib {exports p;}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add exports p to lib.",
+            "answer": "Compilation and launch succeed; output 7."
+          },
+          "ru": {
+            "question": "Добавьте exports p в lib.",
+            "answer": "Компиляция и запуск успешны, вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"7\"",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-003",
+      "source_id": "OCP25-J11-003",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-003",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": "module app {}",
+            "replacement": "module app {requires lib;}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add requires lib to app.",
+            "answer": "Prints 7 after successful compilation."
+          },
+          "ru": {
+            "question": "Добавьте requires lib в app.",
+            "answer": "После компиляции вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"7\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-004",
+      "source_id": "OCP25-J11-004",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(String.class.getModule().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-004",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": "module app {}",
+            "replacement": "module app {requires java.base;}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "java.base"
+        },
+        "transfer": {
+          "en": {
+            "question": "Explicitly declare requires java.base in app.",
+            "answer": "Still prints java.base."
+          },
+          "ru": {
+            "question": "Явно объявите requires java.base в app.",
+            "answer": "Вывод java.base не меняется."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires java.base;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(String.class.getModule().getName());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"app\"",
+        "B": "Output: \"java.base\"",
+        "C": "Output: \"lib\"",
+        "D": "Output: \"null\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-005",
+      "source_id": "OCP25-J11-005",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to app;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires transitive lib; exports q;}\n```\n\n**src/mid/q/Marker.java**\n\n```java\npackage q; public class Marker {public static int value(){return 2;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value()+q.Marker.value());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-005",
+        "edits": [
+          {
+            "file": "src/mid/module-info.java",
+            "old": "requires transitive lib;",
+            "replacement": "requires lib;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "compile_error",
+          "pattern": "compiler.err.package.not.visible"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove transitive from mid's requires lib.",
+            "answer": "Compilation fails: app no longer reads lib."
+          },
+          "ru": {
+            "question": "Удалите transitive из requires lib модуля mid.",
+            "answer": "Ошибка компиляции: app больше не читает lib."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p to app;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/mid/module-info.java": "module mid {requires lib; exports q;}",
+          "src/mid/q/Marker.java": "package q; public class Marker {public static int value(){return 2;}}",
+          "src/app/module-info.java": "module app {requires mid;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value()+q.Marker.value());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,mid,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Compilation fails",
+        "B": "Output: \"7\"",
+        "C": "Launch fails during module resolution",
+        "D": "Uncaught main exception: IllegalAccessError; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-006",
+      "source_id": "OCP25-J11-006",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to mid;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires transitive lib; exports q;}\n```\n\n**src/mid/q/Marker.java**\n\n```java\npackage q; public class Marker {public static int value(){return 2;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\n```",
+      "case": {
+        "id": "OCP25-J11-006",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "exports p to mid;",
+            "replacement": "exports p to app;"
+          }
+        ],
+        "command_edits": [],
+        "append_command": "java --module-path out -m app/a.Main",
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Export p to app instead of mid.",
+            "answer": "The shown javac command succeeds; if launched with the full module path, prints 7."
+          },
+          "ru": {
+            "question": "Экспортируйте p модулю app вместо mid.",
+            "answer": "Показанный javac успешен, при запуске с полным module path вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p to app;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/mid/module-info.java": "module mid {requires transitive lib; exports q;}",
+          "src/mid/q/Marker.java": "package q; public class Marker {public static int value(){return 2;}}",
+          "src/app/module-info.java": "module app {requires mid;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,mid,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Launch fails during module resolution",
+        "D": "Output: \"7\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-007",
+      "source_id": "OCP25-J11-007",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires lib; exports q;}\n```\n\n**src/mid/q/Marker.java**\n\n```java\npackage q; public class Marker {public static int value(){return 2;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib --add-reads app=lib\njava --module-path out --add-reads app=lib -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-007",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 0,
+            "old": " --add-reads app=lib",
+            "replacement": ""
+          }
+        ],
+        "expected": {
+          "kind": "compile_error",
+          "pattern": "compiler.err.package.not.visible"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove only javac's add-reads flag.",
+            "answer": "Compilation fails; the runtime flag cannot repair javac."
+          },
+          "ru": {
+            "question": "Удалите add-reads только из команды javac.",
+            "answer": "Компиляция не проходит, флаг запуска не исправляет javac."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/mid/module-info.java": "module mid {requires lib; exports q;}",
+          "src/mid/q/Marker.java": "package q; public class Marker {public static int value(){return 2;}}",
+          "src/app/module-info.java": "module app {requires mid;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,mid,lib",
+          "java --module-path out --add-reads app=lib -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Launch fails during module resolution",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: IllegalAccessError; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-008",
+      "source_id": "OCP25-J11-008",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {requires app; exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-008",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "requires app; ",
+            "replacement": ""
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": ""
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove requires app from lib.",
+            "answer": "Compilation and launch succeed; stdout is empty."
+          },
+          "ru": {
+            "question": "Удалите requires app из lib.",
+            "answer": "Компиляция и запуск успешны, stdout пуст."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Compilation fails",
+        "C": "Normal completion; no output",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-009",
+      "source_id": "OCP25-J11-009",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {opens p to app;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"secret\");f.setAccessible(true);System.out.print(f.getInt(null));}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-009",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "opens p to app;",
+            "replacement": "exports p;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "runtime_error",
+          "pattern": "Exception in thread \"main\" java\\.lang\\.reflect\\.InaccessibleObjectException",
+          "stdout": ""
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace opens p to app with exports p.",
+            "answer": "Compilation succeeds; setAccessible throws InaccessibleObjectException."
+          },
+          "ru": {
+            "question": "Замените opens p to app на exports p.",
+            "answer": "Компиляция успешна, setAccessible выбрасывает InaccessibleObjectException."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"secret\");f.setAccessible(true);System.out.print(f.getInt(null));}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Uncaught main exception: InaccessibleObjectException; no stdout",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: IllegalAccessException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-010",
+      "source_id": "OCP25-J11-010",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value()+\":\");try{var f=p.Api.class.getDeclaredField(\"secret\");f.setAccessible(true);}catch(java.lang.reflect.InaccessibleObjectException e){System.out.print(\"X\");}}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-010",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "exports p;",
+            "replacement": "exports p; opens p to app;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7:"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add opens p to app alongside exports p.",
+            "answer": "Output 7:; setAccessible succeeds and no X is printed."
+          },
+          "ru": {
+            "question": "Добавьте opens p to app наряду с exports p.",
+            "answer": "Вывод 7:, setAccessible успешен и X не печатается."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p; opens p to app;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value()+\":\");try{var f=p.Api.class.getDeclaredField(\"secret\");f.setAccessible(true);}catch(java.lang.reflect.InaccessibleObjectException e){System.out.print(\"X\");}}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7:\"",
+        "B": "Output: \"7:X\"",
+        "C": "Output: \"X\"",
+        "D": "Output: \"7\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-011",
+      "source_id": "OCP25-J11-011",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires static lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out/app -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-011",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": "requires static lib;",
+            "replacement": "requires lib;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "launch_error",
+          "pattern": "java\\.lang\\.module\\.FindException: Module lib not found, required by app"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change requires static lib to requires lib.",
+            "answer": "Compilation succeeds; launch fails during module resolution."
+          },
+          "ru": {
+            "question": "Замените requires static lib на requires lib.",
+            "answer": "Компиляция успешна, запуск падает на разрешении модулей."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out/app -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: NoClassDefFoundError; no stdout",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-012",
+      "source_id": "OCP25-J11-012",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires static lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent()+\":\"+p.Api.value());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out --add-modules lib -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-012",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "p.Api.value()",
+            "replacement": "8"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true:8"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace p.Api.value() with 8, keeping the command unchanged.",
+            "answer": "Output true:8; the explicit root still resolves lib."
+          },
+          "ru": {
+            "question": "Замените p.Api.value() на 8, не меняя команду.",
+            "answer": "Вывод true:8, явный root по-прежнему разрешает lib."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/app/module-info.java": "module app {requires static lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent()+\":\"+8);}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out --add-modules lib -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"false:8\"",
+        "B": "Output: \"true:7\"",
+        "C": "Launch fails during module resolution",
+        "D": "Output: \"true:8\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-013",
+      "source_id": "OCP25-J11-013",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(\"start\");}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out/app -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-013",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": "requires lib;",
+            "replacement": "requires static lib;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "start"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change requires lib to requires static lib.",
+            "answer": "Prints start; no runtime reference to lib is used."
+          },
+          "ru": {
+            "question": "Замените requires lib на requires static lib.",
+            "answer": "Вывод start, runtime-ссылки на lib нет."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/app/module-info.java": "module app {requires static lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(\"start\");}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out/app -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"start7\"",
+        "B": "Launch fails during module resolution",
+        "C": "Output: \"start\"",
+        "D": "Uncaught main exception: NoClassDefFoundError; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-014",
+      "source_id": "OCP25-J11-014",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int value(){return 7;} private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib --add-exports lib/p=app\njava --module-path out --add-exports lib/p=app -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-014",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 1,
+            "old": " --add-exports lib/p=app",
+            "replacement": ""
+          }
+        ],
+        "expected": {
+          "kind": "runtime_error",
+          "pattern": "Exception in thread \"main\" java\\.lang\\.IllegalAccessError",
+          "stdout": ""
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove only the runtime add-exports flag.",
+            "answer": "Compilation succeeds; launch reaches main but the direct access fails with IllegalAccessError."
+          },
+          "ru": {
+            "question": "Удалите add-exports только из команды java.",
+            "answer": "Компиляция успешна, main запускается, прямой доступ вызывает IllegalAccessError."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int value(){return 7;} private static int secret=9;}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.value());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib --add-exports lib/p=app",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Uncaught main exception: IllegalAccessError; no stdout",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-015",
+      "source_id": "OCP25-J11-015",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.class.getModule().canRead(Main.class.getModule()));}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-015",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "p.Api.class.getModule().canRead(Main.class.getModule())",
+            "replacement": "Main.class.getModule().canRead(p.Api.class.getModule())"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Reverse receiver and argument in canRead: Main.class.getModule().canRead(p.Api.class.getModule()).",
+            "answer": "Output true."
+          },
+          "ru": {
+            "question": "Поменяйте местами модули: Main.class.getModule().canRead(p.Api.class.getModule()).",
+            "answer": "Вывод true."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(Main.class.getModule().canRead(p.Api.class.getModule()));}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-016",
+      "source_id": "OCP25-J11-016",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-016",
+        "edits": [
+          {
+            "file": "src/lib/p/Api.java",
+            "old": "package p; class Api",
+            "replacement": "package p; public class Api"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Make Api public.",
+            "answer": "Prints 7."
+          },
+          "ru": {
+            "question": "Сделайте Api public.",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Output: \"0\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-017",
+      "source_id": "OCP25-J11-017",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-017",
+        "edits": [
+          {
+            "file": "src/lib/p/Api.java",
+            "old": "static int f()",
+            "replacement": "public static int f()"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Make f public static.",
+            "answer": "Prints 7."
+          },
+          "ru": {
+            "question": "Сделайте f public static.",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: IllegalAccessError; no stdout",
+        "D": "Output: \"7\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-018",
+      "source_id": "OCP25-J11-018",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(q.Hidden.f());}}\n```\n\n**src/lib/q/Hidden.java**\n\n```java\npackage q; public class Hidden {public static int f(){return 7;}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-018",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "exports p;",
+            "replacement": "exports p; exports q;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add exports q to lib.",
+            "answer": "Prints 7."
+          },
+          "ru": {
+            "question": "Добавьте exports q в lib.",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p; exports q;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(q.Hidden.f());}}",
+          "src/lib/q/Hidden.java": "package q; public class Hidden {public static int f(){return 7;}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"7\"",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-019",
+      "source_id": "OCP25-J11-019",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Base.java**\n\n```java\npackage p; public class Base {protected int n=7;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main extends p.Base {int f(Main x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-019",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "f(Main x)",
+            "replacement": "f(p.Base x)"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "compile_error",
+          "pattern": "compiler.err.report.access|compiler.err.protected.access"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change parameter Main x to p.Base x.",
+            "answer": "Compilation fails at x.n."
+          },
+          "ru": {
+            "question": "Замените параметр Main x на p.Base x.",
+            "answer": "Ошибка компиляции на x.n."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Base.java": "package p; public class Base {protected int n=7;}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main extends p.Base {int f(p.Base x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Compilation fails",
+        "C": "Launch fails during module resolution",
+        "D": "Uncaught main exception: IllegalAccessError; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-020",
+      "source_id": "OCP25-J11-020",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Base.java**\n\n```java\npackage p; public class Base {protected int n=7;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main extends p.Base {int f(p.Base x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\n```",
+      "case": {
+        "id": "OCP25-J11-020",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "f(p.Base x)",
+            "replacement": "f(Main x)"
+          }
+        ],
+        "command_edits": [],
+        "append_command": "java --module-path out -m app/a.Main",
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the parameter type to Main.",
+            "answer": "The shown javac succeeds; subsequent launch prints 7."
+          },
+          "ru": {
+            "question": "Замените тип параметра на Main.",
+            "answer": "Показанный javac успешен, последующий запуск печатает 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Base.java": "package p; public class Base {protected int n=7;}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main extends p.Base {int f(Main x){return x.n;} public static void main(String[] a){System.out.print(new Main().f(new Main()));}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"7\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-021",
+      "source_id": "OCP25-J11-021",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to app;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-021",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "exports p to app;",
+            "replacement": "exports p to other;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "compile_error",
+          "pattern": "compiler.err.package.not.visible"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the target from app to other.",
+            "answer": "Compilation fails; a warning about other does not grant app access."
+          },
+          "ru": {
+            "question": "Замените адресата app на other.",
+            "answer": "Ошибка компиляции, предупреждение об other не даёт app доступа."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p to other;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Compilation fails",
+        "B": "Output: \"7\"",
+        "C": "Launch fails during module resolution",
+        "D": "Uncaught main exception: IllegalAccessError; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-022",
+      "source_id": "OCP25-J11-022",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p to other;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-022",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "exports p to other;",
+            "replacement": "exports p to app;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace other with app.",
+            "answer": "Prints 7."
+          },
+          "ru": {
+            "question": "Замените other на app.",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p to app;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Launch fails during module resolution",
+        "D": "Output: \"7\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-023",
+      "source_id": "OCP25-J11-023",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {opens p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-023",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "opens p;",
+            "replacement": "exports p;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace opens p with exports p.",
+            "answer": "Prints 7."
+          },
+          "ru": {
+            "question": "Замените opens p на exports p.",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"7\"",
+        "D": "Uncaught main exception: InaccessibleObjectException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-024",
+      "source_id": "OCP25-J11-024",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nopen module lib {}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-024",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "open module lib {}",
+            "replacement": "open module lib {exports p;}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add exports p inside the open module.",
+            "answer": "Prints 7; reflection remains open."
+          },
+          "ru": {
+            "question": "Добавьте exports p внутри open module.",
+            "answer": "Вывод 7, рефлексия остаётся открытой."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "open module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"7\"",
+        "D": "Uncaught main exception: IllegalAccessException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-025",
+      "source_id": "OCP25-J11-025",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nopen module lib {}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int secret=9;}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var f=Class.forName(\"p.Api\").getDeclaredField(\"secret\");System.out.print(f.trySetAccessible()+\":\"+f.getInt(null));}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-025",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "open module lib {}",
+            "replacement": "module lib {}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "runtime_error",
+          "pattern": "Exception in thread \"main\" java\\.lang\\.IllegalAccessException",
+          "stdout": ""
+        },
+        "transfer": {
+          "en": {
+            "question": "Change open module lib to module lib, leaving it empty.",
+            "answer": "trySetAccessible returns false; getInt throws IllegalAccessException before print executes."
+          },
+          "ru": {
+            "question": "Замените open module lib на module lib, оставив его пустым.",
+            "answer": "trySetAccessible возвращает false, getInt выбрасывает IllegalAccessException до выполнения print."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {}",
+          "src/lib/p/Api.java": "package p; public class Api {private static int secret=9;}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var f=Class.forName(\"p.Api\").getDeclaredField(\"secret\");System.out.print(f.trySetAccessible()+\":\"+f.getInt(null));}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Uncaught main exception: IllegalAccessException; no stdout",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: InaccessibleObjectException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-026",
+      "source_id": "OCP25-J11-026",
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int n=7;public static int f(){return n;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-026",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "exports p;",
+            "replacement": "exports p; opens p to app;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add opens p to app.",
+            "answer": "Output true."
+          },
+          "ru": {
+            "question": "Добавьте opens p to app.",
+            "answer": "Вывод true."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p; opens p to app;}",
+          "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-027",
+      "source_id": "OCP25-J11-027",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {opens p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int n=7;public static int f(){return n;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-027",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "opens p;",
+            "replacement": "exports p;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "false"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace opens p with exports p.",
+            "answer": "Output false."
+          },
+          "ru": {
+            "question": "Замените opens p на exports p.",
+            "answer": "Вывод false."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Compilation fails",
+        "C": "Launch fails during module resolution",
+        "D": "Output: \"false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-028",
+      "source_id": "OCP25-J11-028",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {opens p to app;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int n=7;public static int f(){return n;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-028",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "opens p to app;",
+            "replacement": "opens p to other;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "false"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the opens target to other.",
+            "answer": "Output false; app is not an authorized target."
+          },
+          "ru": {
+            "question": "Замените адресат opens на other.",
+            "answer": "Вывод false, app не разрешённый адресат."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {opens p to other;}",
+          "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Compilation fails",
+        "C": "Launch fails during module resolution",
+        "D": "Output: \"false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-029",
+      "source_id": "OCP25-J11-029",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {opens p to other;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int n=7;public static int f(){return n;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-029",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "opens p to other;",
+            "replacement": "opens p to app;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change other to app.",
+            "answer": "Output true."
+          },
+          "ru": {
+            "question": "Замените other на app.",
+            "answer": "Вывод true."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {opens p to app;}",
+          "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Compilation fails",
+        "C": "Output: \"true\"",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-030",
+      "source_id": "OCP25-J11-030",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nopen module lib {}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {private static int n=7;public static int f(){return n;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-030",
+        "edits": [
+          {
+            "file": "src/lib/module-info.java",
+            "old": "open module lib {}",
+            "replacement": "module lib {}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "false"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove open from the module declaration.",
+            "answer": "Output false."
+          },
+          "ru": {
+            "question": "Удалите open из объявления модуля.",
+            "answer": "Вывод false."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {}",
+          "src/lib/p/Api.java": "package p; public class Api {private static int n=7;public static int f(){return n;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var c=Class.forName(\"p.Api\");var f=c.getDeclaredField(\"n\");System.out.print(f.trySetAccessible());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-031",
+      "source_id": "OCP25-J11-031",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires lib; exports q;}\n```\n\n**src/mid/q/Mid.java**\n\n```java\npackage q; public class Mid {public static int f(){return p.Api.f();}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-031",
+        "edits": [
+          {
+            "file": "src/mid/module-info.java",
+            "old": "requires lib;",
+            "replacement": "requires transitive lib;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change mid's requires lib to requires transitive lib.",
+            "answer": "Prints 7."
+          },
+          "ru": {
+            "question": "Замените requires lib модуля mid на requires transitive lib.",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires mid;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+          "src/mid/module-info.java": "module mid {requires transitive lib; exports q;}",
+          "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,mid,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Output: \"0\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-032",
+      "source_id": "OCP25-J11-032",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires transitive lib; exports q;}\n```\n\n**src/mid/q/Mid.java**\n\n```java\npackage q; public class Mid {public static int f(){return p.Api.f();}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-032",
+        "edits": [
+          {
+            "file": "src/mid/module-info.java",
+            "old": "requires transitive lib;",
+            "replacement": "requires lib;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "compile_error",
+          "pattern": "compiler.err.package.not.visible"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove transitive from mid's requires.",
+            "answer": "Compilation fails because app cannot read lib."
+          },
+          "ru": {
+            "question": "Удалите transitive из requires модуля mid.",
+            "answer": "Ошибка компиляции: app не читает lib."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires mid;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+          "src/mid/module-info.java": "module mid {requires lib; exports q;}",
+          "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,mid,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Compilation fails",
+        "B": "Output: \"7\"",
+        "C": "Launch fails during module resolution",
+        "D": "Uncaught main exception: IllegalAccessError; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-033",
+      "source_id": "OCP25-J11-033",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires mid; requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\n**src/mid/module-info.java**\n\n```java\nmodule mid {requires lib; exports q;}\n```\n\n**src/mid/q/Mid.java**\n\n```java\npackage q; public class Mid {public static int f(){return p.Api.f();}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,mid,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-033",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": " requires lib;",
+            "replacement": ""
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "compile_error",
+          "pattern": "compiler.err.package.not.visible"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove requires lib from app only.",
+            "answer": "Compilation fails; mid's ordinary requires does not propagate."
+          },
+          "ru": {
+            "question": "Удалите requires lib только из app.",
+            "answer": "Компиляция не проходит, обычный requires mid не передаёт чтение."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires mid;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}",
+          "src/mid/module-info.java": "module mid {requires lib; exports q;}",
+          "src/mid/q/Mid.java": "package q; public class Mid {public static int f(){return p.Api.f();}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,mid,lib",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Launch fails during module resolution",
+        "C": "Uncaught main exception: IllegalAccessError; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-034",
+      "source_id": "OCP25-J11-034",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires static lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out --add-modules lib -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-034",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": "requires static lib;",
+            "replacement": "requires lib;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change requires static lib to requires lib, keeping the launch flags.",
+            "answer": "Output still 7; lib is now also a mandatory runtime dependency."
+          },
+          "ru": {
+            "question": "Замените requires static lib на requires lib, сохранив флаги запуска.",
+            "answer": "Вывод по-прежнему 7, lib теперь также обязательная runtime-зависимость."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out --add-modules lib -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"7\"",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-035",
+      "source_id": "OCP25-J11-035",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires static lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-035",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 1,
+            "old": "--module-path out",
+            "replacement": "--module-path out --add-modules lib"
+          }
+        ],
+        "expected": {
+          "kind": "stdout",
+          "value": "true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add --add-modules lib to the java command.",
+            "answer": "Output true: lib is now selected as a root."
+          },
+          "ru": {
+            "question": "Добавьте --add-modules lib в команду java.",
+            "answer": "Вывод true: lib выбран как root."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires static lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "java --module-path out --add-modules lib -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Output: \"true\"",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-036",
+      "source_id": "OCP25-J11-036",
+      "source_prompt": "Which three statements are correct? (Choose three.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-036",
+        "edits": [
+          {
+            "file": "src/provider/impl/Provider.java",
+            "old": "return 7;",
+            "replacement": "return 11;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "11"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change Provider.n to return 11.",
+            "answer": "Output 11."
+          },
+          "ru": {
+            "question": "Измените Provider.n: return 11.",
+            "answer": "Вывод 11."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 11;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Output: \"11\"",
+        "C": "Output: \"0\"",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-037",
+      "source_id": "OCP25-J11-037",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api;} \n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){try{ServiceLoader.load(S.class);}catch(java.util.ServiceConfigurationError e){System.out.print(\"E\");}}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-037",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": "requires api;",
+            "replacement": "requires api; uses api.S;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": ""
+        },
+        "transfer": {
+          "en": {
+            "question": "Add uses api.S to app, keeping the main body unchanged.",
+            "answer": "No output: load succeeds and catch is skipped."
+          },
+          "ru": {
+            "question": "Добавьте uses api.S в app, не меняя main.",
+            "answer": "Вывода нет: load успешен, catch пропущен."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){try{ServiceLoader.load(S.class);}catch(java.util.ServiceConfigurationError e){System.out.print(\"E\");}}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ServiceConfigurationError; no stdout",
+        "C": "Compilation fails",
+        "D": "Output: \"X\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-038",
+      "source_id": "OCP25-J11-038",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().isEmpty());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-038",
+        "edits": [
+          {
+            "file": "src/provider/module-info.java",
+            "old": "requires api;",
+            "replacement": "requires api; provides api.S with impl.Provider;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "false"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add provides api.S with impl.Provider to provider.",
+            "answer": "Output false: a provider is discovered."
+          },
+          "ru": {
+            "question": "Добавьте provides api.S with impl.Provider в provider.",
+            "answer": "Вывод false: провайдер найден."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().isEmpty());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: ServiceConfigurationError; no stdout",
+        "D": "Output: \"false\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-039",
+      "source_id": "OCP25-J11-039",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {private Provider(){}public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-039",
+        "edits": [
+          {
+            "file": "src/provider/impl/Provider.java",
+            "old": "private Provider()",
+            "replacement": "public Provider()"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Make Provider() public.",
+            "answer": "Compilation and launch succeed; output 7."
+          },
+          "ru": {
+            "question": "Сделайте Provider() публичным.",
+            "answer": "Компиляция и запуск успешны, вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){}public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"7\"",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-040",
+      "source_id": "OCP25-J11-040",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider {public Provider(){}public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-040",
+        "edits": [
+          {
+            "file": "src/provider/impl/Provider.java",
+            "old": "class Provider {",
+            "replacement": "class Provider implements api.S {"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "7"
+        },
+        "transfer": {
+          "en": {
+            "question": "Add implements api.S to Provider.",
+            "answer": "Output 7."
+          },
+          "ru": {
+            "question": "Добавьте implements api.S к Provider.",
+            "answer": "Вывод 7."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){}public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"7\"",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-041",
+      "source_id": "OCP25-J11-041",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider {private Provider(){} public static api.S provider(){return ()->8;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-041",
+        "edits": [
+          {
+            "file": "src/provider/impl/Provider.java",
+            "old": "()->8",
+            "replacement": "()->13"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "13"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the lambda body from 8 to 13.",
+            "answer": "Output 13."
+          },
+          "ru": {
+            "question": "Замените тело лямбды 8 на 13.",
+            "answer": "Вывод 13."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider {private Provider(){} public static api.S provider(){return ()->13;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"7\"",
+        "B": "Output: \"13\"",
+        "C": "Output: \"11\"",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-042",
+      "source_id": "OCP25-J11-042",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider {public static String provider(){return \"x\";}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-042",
+        "edits": [
+          {
+            "file": "src/provider/impl/Provider.java",
+            "old": "public static String provider(){return \"x\";}",
+            "replacement": "public static api.S provider(){return ()->9;}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "9"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace the method with public static api.S provider(){return ()->9;}",
+            "answer": "Output 9."
+          },
+          "ru": {
+            "question": "Замените метод на public static api.S provider(){return ()->9;}",
+            "answer": "Вывод 9."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider {public static api.S provider(){return ()->9;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().n());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"9\"",
+        "B": "Output: \"7\"",
+        "C": "Output: \"13\"",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-043",
+      "source_id": "OCP25-J11-043",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider, impl.Other;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().count());}}\n```\n\n**src/provider/impl/Other.java**\n\n```java\npackage impl; public class Other implements api.S {public int n(){return 8;}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-043",
+        "edits": [
+          {
+            "file": "src/provider/module-info.java",
+            "old": ", impl.Other",
+            "replacement": ""
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "1"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove impl.Other from the provides list.",
+            "answer": "Output 1."
+          },
+          "ru": {
+            "question": "Удалите impl.Other из списка provides.",
+            "answer": "Вывод 1."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().count());}}",
+          "src/provider/impl/Other.java": "package impl; public class Other implements api.S {public int n(){return 8;}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"2\"",
+        "C": "Uncaught main exception: ServiceConfigurationError; no stdout",
+        "D": "Output: \"1\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-044",
+      "source_id": "OCP25-J11-044",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().findFirst().orElseThrow().type().getSimpleName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-044",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "type().getSimpleName()",
+            "replacement": "type().getName()"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "impl.Provider"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace type().getSimpleName() with type().getName().",
+            "answer": "Output impl.Provider."
+          },
+          "ru": {
+            "question": "Замените type().getSimpleName() на type().getName().",
+            "answer": "Вывод impl.Provider."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).stream().findFirst().orElseThrow().type().getName());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"api.Service\"",
+        "B": "Output: \"impl.Main\"",
+        "C": "Uncaught main exception: ServiceConfigurationError; no stdout",
+        "D": "Output: \"impl.Provider\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-045",
+      "source_id": "OCP25-J11-045",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){var l=ServiceLoader.load(S.class);System.out.print(l.findFirst().orElseThrow()==l.findFirst().orElseThrow());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-045",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "l.findFirst().orElseThrow()==l.findFirst().orElseThrow()",
+            "replacement": "ServiceLoader.load(S.class).findFirst().orElseThrow()==ServiceLoader.load(S.class).findFirst().orElseThrow()"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "false"
+        },
+        "transfer": {
+          "en": {
+            "question": "Compare results from two independently created ServiceLoader.load(S.class) instances instead.",
+            "answer": "False for this constructor-based provider: each loader constructs its own instance."
+          },
+          "ru": {
+            "question": "Сравните результаты двух независимо созданных ServiceLoader.load(S.class).",
+            "answer": "False для данного провайдера: каждый loader создаёт свой объект."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){var l=ServiceLoader.load(S.class);System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow()==ServiceLoader.load(S.class).findFirst().orElseThrow());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Compilation fails",
+        "C": "Output: \"false\"",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-046",
+      "source_id": "OCP25-J11-046",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){var l=ServiceLoader.load(S.class);var a=l.findFirst().orElseThrow();l.reload();System.out.print(a==l.findFirst().orElseThrow());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-046",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "l.reload();",
+            "replacement": ""
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove l.reload().",
+            "answer": "Output true: the cached provider is reused."
+          },
+          "ru": {
+            "question": "Удалите l.reload().",
+            "answer": "Вывод true: кэшированный провайдер переиспользуется."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){var l=ServiceLoader.load(S.class);var a=l.findFirst().orElseThrow();System.out.print(a==l.findFirst().orElseThrow());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Output: \"true\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-047",
+      "source_id": "OCP25-J11-047",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/spi/module-info.java**\n\n```java\nmodule spi {exports s;}\n```\n\n**src/spi/s/S.java**\n\n```java\npackage s; public interface S {String name();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires spi; provides s.S with impl.P;}\n```\n\n**src/provider/impl/P.java**\n\n```java\npackage impl; public class P implements s.S {public P(){} public String name(){return \"P\";}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires spi; uses s.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var s=java.util.ServiceLoader.load(s.S.class).findFirst().orElseThrow();System.out.print(s.name());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,spi,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-047",
+        "edits": [
+          {
+            "file": "src/provider/impl/P.java",
+            "old": "return \"P\";",
+            "replacement": "return \"Q\";"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "Q"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change P.name() to return Q.",
+            "answer": "Output Q."
+          },
+          "ru": {
+            "question": "Измените P.name(): return \"Q\".",
+            "answer": "Вывод Q."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/spi/module-info.java": "module spi {exports s;}",
+          "src/spi/s/S.java": "package s; public interface S {String name();}",
+          "src/provider/module-info.java": "module provider {requires spi; provides s.S with impl.P;}",
+          "src/provider/impl/P.java": "package impl; public class P implements s.S {public P(){} public String name(){return \"Q\";}}",
+          "src/app/module-info.java": "module app {requires spi; uses s.S;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var s=java.util.ServiceLoader.load(s.S.class).findFirst().orElseThrow();System.out.print(s.name());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,spi,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"Q\"",
+        "B": "Output: \"P\"",
+        "C": "Output: \"PQ\"",
+        "D": "Uncaught main exception: ServiceConfigurationError; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-048",
+      "source_id": "OCP25-J11-048",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/spi/module-info.java**\n\n```java\nmodule spi {exports s;}\n```\n\n**src/spi/s/S.java**\n\n```java\npackage s; public interface S {String name();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires spi; provides s.S with impl.P;}\n```\n\n**src/provider/impl/P.java**\n\n```java\npackage impl; public class P implements s.S {public P(){} public String name(){return \"P\";}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires spi; }\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {try{java.util.ServiceLoader.load(s.S.class);}catch(java.util.ServiceConfigurationError e){System.out.print(\"X\");}}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,spi,provider\njava --module-path out --add-modules provider -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-048",
+        "edits": [
+          {
+            "file": "src/app/module-info.java",
+            "old": "requires spi;",
+            "replacement": "requires spi; uses s.S;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": ""
+        },
+        "transfer": {
+          "en": {
+            "question": "Add uses s.S to app.",
+            "answer": "No output: load succeeds and catch is skipped."
+          },
+          "ru": {
+            "question": "Добавьте uses s.S в app.",
+            "answer": "Вывода нет: load успешен, catch пропущен."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/spi/module-info.java": "module spi {exports s;}",
+          "src/spi/s/S.java": "package s; public interface S {String name();}",
+          "src/provider/module-info.java": "module provider {requires spi; provides s.S with impl.P;}",
+          "src/provider/impl/P.java": "package impl; public class P implements s.S {public P(){} public String name(){return \"P\";}}",
+          "src/app/module-info.java": "module app {requires spi; uses s.S; }",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {try{java.util.ServiceLoader.load(s.S.class);}catch(java.util.ServiceConfigurationError e){System.out.print(\"X\");}}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,spi,provider",
+          "java --module-path out --add-modules provider -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ServiceConfigurationError; no stdout",
+        "C": "Compilation fails",
+        "D": "Output: \"X\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-049",
+      "source_id": "OCP25-J11-049",
+      "source_prompt": "In a fresh isolated JDK 25 workspace, execute the shown commands in order, stopping if compilation fails. Which result is correct? (Select one.)\n\n**src/spi/module-info.java**\n\n```java\nmodule spi {exports s;}\n```\n\n**src/spi/s/S.java**\n\n```java\npackage s; public interface S {String name();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires spi; provides s.S with impl.P;}\n```\n\n**src/provider/impl/P.java**\n\n```java\npackage impl; public class P {private P(){} public static s.S provider(){return ()->\"F\";}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires spi; uses s.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {var s=java.util.ServiceLoader.load(s.S.class).findFirst().orElseThrow();System.out.print(s.name());}}\n```\n\nCommands:\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,spi,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-049",
+        "edits": [
+          {
+            "file": "src/provider/impl/P.java",
+            "old": "()->\"F\"",
+            "replacement": "()->\"G\""
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "G"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change the returned lambda to ()->\"G\".",
+            "answer": "Output G."
+          },
+          "ru": {
+            "question": "Замените возвращаемую лямбду на ()->\"G\".",
+            "answer": "Вывод G."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/spi/module-info.java": "module spi {exports s;}",
+          "src/spi/s/S.java": "package s; public interface S {String name();}",
+          "src/provider/module-info.java": "module provider {requires spi; provides s.S with impl.P;}",
+          "src/provider/impl/P.java": "package impl; public class P {private P(){} public static s.S provider(){return ()->\"G\";}}",
+          "src/app/module-info.java": "module app {requires spi; uses s.S;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {var s=java.util.ServiceLoader.load(s.S.class).findFirst().orElseThrow();System.out.print(s.name());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,spi,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"F\"",
+        "B": "Output: \"FG\"",
+        "C": "Uncaught main exception: ServiceConfigurationError; no stdout",
+        "D": "Output: \"G\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-050",
+      "source_id": "OCP25-J11-050",
+      "source_prompt": "Compile the supplied modules, then launch only if compilation succeeds. Which result is correct? (Select one.)\n\n**src/api/module-info.java**\n\n```java\nmodule api {exports api;}\n```\n\n**src/api/api/S.java**\n\n```java\npackage api; public interface S {int n();}\n```\n\n**src/provider/module-info.java**\n\n```java\nmodule provider {requires api; provides api.S with impl.Provider;}\n```\n\n**src/provider/impl/Provider.java**\n\n```java\npackage impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires api; uses api.S;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(ServiceLoader.load(S.class).findFirst().orElseThrow().getClass().getModule().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,api,provider\njava --module-path out -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-050",
+        "edits": [
+          {
+            "file": "src/app/a/Main.java",
+            "old": "ServiceLoader.load(S.class).findFirst().orElseThrow().getClass().getModule().getName()",
+            "replacement": "S.class.getModule().getName()"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "api"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace the print expression with S.class.getModule().getName().",
+            "answer": "Output api."
+          },
+          "ru": {
+            "question": "Замените выражение печати на S.class.getModule().getName().",
+            "answer": "Вывод api."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/api/module-info.java": "module api {exports api;}",
+          "src/api/api/S.java": "package api; public interface S {int n();}",
+          "src/provider/module-info.java": "module provider {requires api; provides api.S with impl.Provider;}",
+          "src/provider/impl/Provider.java": "package impl; public class Provider implements api.S {public Provider(){} public int n(){return 7;}}",
+          "src/app/module-info.java": "module app {requires api; uses api.S;}",
+          "src/app/a/Main.java": "package a; import api.S; import java.util.ServiceLoader; public class Main {public static void main(String[] args){System.out.print(S.class.getModule().getName());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,api,provider",
+          "java --module-path out -m app/a.Main"
+        ]
+      },
+      "options": {
+        "A": "Output: \"impl\"",
+        "B": "Output: \"app\"",
+        "C": "Output: \"api\"",
+        "D": "Output: \"java.base\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-051",
+      "source_id": "OCP25-J11-051",
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar --main-class Test -C out .\njava -jar app.jar\n```",
+      "case": {
+        "id": "OCP25-J11-051",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 1,
+            "old": " --main-class Test",
+            "replacement": ""
+          }
+        ],
+        "expected": {
+          "kind": "runtime_error",
+          "pattern": "no main manifest attribute",
+          "stdout": ""
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove --main-class Test from the jar command.",
+            "answer": "Archive creation succeeds, but java -jar fails for a missing main manifest attribute."
+          },
+          "ru": {
+            "question": "Удалите --main-class Test из команды jar.",
+            "answer": "Архив создаётся, но java -jar завершается ошибкой из-за отсутствия Main-Class."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "public class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "jar --create --file app.jar -C out .",
+          "java -jar app.jar"
+        ]
+      },
+      "options": {
+        "A": "Output: \"OK\"",
+        "B": "Launch fails: no main manifest attribute",
+        "C": "Compilation fails",
+        "D": "Launch fails during module resolution"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-052",
+      "source_id": "OCP25-J11-052",
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar -C out .\njava -jar app.jar\n```",
+      "case": {
+        "id": "OCP25-J11-052",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 2,
+            "old": "java -jar app.jar",
+            "replacement": "java -cp app.jar Test"
+          }
+        ],
+        "expected": {
+          "kind": "stdout",
+          "value": "OK"
+        },
+        "transfer": {
+          "en": {
+            "question": "Launch with java -cp app.jar Test instead.",
+            "answer": "Output OK; explicit class selection bypasses Main-Class."
+          },
+          "ru": {
+            "question": "Запустите java -cp app.jar Test вместо java -jar.",
+            "answer": "Вывод OK: класс указан явно, Main-Class не нужен."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "public class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "jar --create --file app.jar -C out .",
+          "java -cp app.jar Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"NO\"",
+        "B": "Output: \"OK\"",
+        "C": "Launch fails: no main manifest attribute",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-053",
+      "source_id": "OCP25-J11-053",
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\npublic class Test {public static void main(String[] args){System.out.print(\"OK\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njar --create --file app.jar --main-class Test -C out .\njava -cp app.jar Test\n```",
+      "case": {
+        "id": "OCP25-J11-053",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 1,
+            "old": " --main-class Test",
+            "replacement": ""
+          }
+        ],
+        "expected": {
+          "kind": "stdout",
+          "value": "OK"
+        },
+        "transfer": {
+          "en": {
+            "question": "Remove --main-class Test from the archive creation command, keeping java -cp app.jar Test.",
+            "answer": "Still prints OK."
+          },
+          "ru": {
+            "question": "Удалите --main-class Test из создания архива, сохранив java -cp app.jar Test.",
+            "answer": "Вывод остаётся OK."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "public class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "jar --create --file app.jar -C out .",
+          "java -cp app.jar Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"OK\"",
+        "B": "Output: \"NO\"",
+        "C": "Launch fails: no main manifest attribute",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-054",
+      "source_id": "OCP25-J11-054",
+      "source_prompt": "Given the files and command in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)\n\n**Main.java**\n\n```java\nclass Main {public static void main(String[] args){System.out.print(Helper.value());}}\n```\n\n**Helper.java**\n\n```java\nclass Helper {static int value(){return 8;}}\n```\n\nCommands:\n\n```sh\njava Main.java\n```",
+      "case": {
+        "id": "OCP25-J11-054",
+        "edits": [
+          {
+            "file": "Helper.java",
+            "old": "return 8;",
+            "replacement": "return 12;"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "12"
+        },
+        "transfer": {
+          "en": {
+            "question": "Change Helper.value() to return 12.",
+            "answer": "Output 12."
+          },
+          "ru": {
+            "question": "Измените Helper.value(): return 12.",
+            "answer": "Вывод 12."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Main.java": "class Main {public static void main(String[] args){System.out.print(Helper.value());}}",
+          "Helper.java": "class Helper {static int value(){return 12;}}"
+        },
+        "commands": [
+          "java Main.java"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"7\"",
+        "C": "Compilation fails",
+        "D": "Output: \"12\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-055",
+      "source_id": "OCP25-J11-055",
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njar --create --file lib.jar -C out/lib .\njar --describe-module --file lib.jar\n```",
+      "case": {
+        "id": "OCP25-J11-055",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 1,
+            "old": "--file lib.jar -C out/lib",
+            "replacement": "--file app.jar -C out/app"
+          },
+          {
+            "index": 2,
+            "old": "--file lib.jar",
+            "replacement": "--file app.jar"
+          }
+        ],
+        "expected": {
+          "kind": "tool_output",
+          "pattern": "(?m)^requires lib(?:\\s|$)",
+          "forbidden": "(?m)^exports p(?:\\s|$)"
+        },
+        "transfer": {
+          "en": {
+            "question": "Create app.jar from out/app instead and describe it.",
+            "answer": "The explicit app descriptor reports requires lib rather than lib's exports p."
+          },
+          "ru": {
+            "question": "Создайте app.jar из out/app и опишите его.",
+            "answer": "Явный дескриптор app сообщает requires lib вместо exports p модуля lib."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "jar --create --file app.jar -C out/app .",
+          "jar --describe-module --file app.jar"
+        ]
+      },
+      "options": {
+        "A": "Descriptor reports exports p, not requires lib",
+        "B": "Descriptor reports neither requires lib nor exports p",
+        "C": "Descriptor reports requires lib, not exports p",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-056",
+      "source_id": "OCP25-J11-056",
+      "source_prompt": "Which two statements are correct? (Choose two.) Compile first; launch only if compilation succeeds, where applicable.\n\n**p/A.java**\n\n```java\npackage p; public class A {}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out p/A.java\njar --create --file sample-lib-1.0.jar -C out .\njar --describe-module --file sample-lib-1.0.jar\n```",
+      "case": {
+        "id": "OCP25-J11-056",
+        "edits": [],
+        "command_edits": [],
+        "expected": {
+          "kind": "tool_output",
+          "pattern": "(?m)^sample\\.lib@1\\.0(?:\\s|$)"
+        },
+        "transfer": {
+          "en": {
+            "question": "What automatic module name is derived from sample-lib-1.0.jar without Automatic-Module-Name?",
+            "answer": "sample.lib; the version suffix is separated and hyphens become dots."
+          },
+          "ru": {
+            "question": "Какое имя automatic module выводится из sample-lib-1.0.jar без Automatic-Module-Name?",
+            "answer": "sample.lib: суффикс версии отделяется, дефисы заменяются точками."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "p/A.java": "package p; public class A {}"
+        },
+        "commands": [
+          "javac --release 25 -d out p/A.java",
+          "jar --create --file sample-lib-1.0.jar -C out .",
+          "jar --describe-module --file sample-lib-1.0.jar"
+        ]
+      },
+      "options": {
+        "A": "Automatic module name: sample-lib-1.0",
+        "B": "Automatic module name: sample.lib.1.0",
+        "C": "Automatic module name: sample.lib",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-057",
+      "source_id": "OCP25-J11-057",
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njdeps --module-path out --module app\n```",
+      "case": {
+        "id": "OCP25-J11-057",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 1,
+            "old": "--module-path out --module app",
+            "replacement": "--module-path out --print-module-deps --module app"
+          }
+        ],
+        "expected": {
+          "kind": "module_list",
+          "modules": [
+            "java.base",
+            "lib"
+          ]
+        },
+        "transfer": {
+          "en": {
+            "question": "Use jdeps --module-path out --print-module-deps --module app instead.",
+            "answer": "Reports a comma-separated dependency list suitable for --add-modules, rather than launching Main."
+          },
+          "ru": {
+            "question": "Используйте jdeps --module-path out --print-module-deps --module app.",
+            "answer": "Показывает разделённый запятыми список зависимостей для --add-modules, не запускает Main."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "jdeps --module-path out --print-module-deps --module app"
+        ]
+      },
+      "options": {
+        "A": "Dependency modules: app, java.base, lib",
+        "B": "Dependency modules: java.base, lib",
+        "C": "Dependency modules: java.base",
+        "D": "Output: \"7\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-058",
+      "source_id": "OCP25-J11-058",
+      "source_prompt": "Given the files and command in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)\n\n**app/Main.java**\n\n```java\npackage app; public class Main {public static void main(String[] args){System.out.print(util.Helper.value()+\":\"+args[0]);}}\n```\n\n**util/Helper.java**\n\n```java\npackage util; public class Helper {public static int value(){return 9;}}\n```\n\nCommands:\n\n```sh\njava app/Main.java X\n```",
+      "case": {
+        "id": "OCP25-J11-058",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 0,
+            "old": "app/Main.java X",
+            "replacement": "app/Main.java Y"
+          }
+        ],
+        "expected": {
+          "kind": "stdout",
+          "value": "9:Y"
+        },
+        "transfer": {
+          "en": {
+            "question": "Run java app/Main.java Y.",
+            "answer": "Output 9:Y."
+          },
+          "ru": {
+            "question": "Выполните java app/Main.java Y.",
+            "answer": "Вывод 9:Y."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "app/Main.java": "package app; public class Main {public static void main(String[] args){System.out.print(util.Helper.value()+\":\"+args[0]);}}",
+          "util/Helper.java": "package util; public class Helper {public static int value(){return 9;}}"
+        },
+        "commands": [
+          "java app/Main.java Y"
+        ]
+      },
+      "options": {
+        "A": "Output: \"9:Y\"",
+        "B": "Output: \"9:X\"",
+        "C": "Output: \"8:Y\"",
+        "D": "Output: \"9\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-059",
+      "source_id": "OCP25-J11-059",
+      "source_prompt": "Given the files and commands shown, which statement is correct? (Select one.)\n\n**src/lib/module-info.java**\n\n```java\nmodule lib {exports p;}\n```\n\n**src/lib/p/Api.java**\n\n```java\npackage p; public class Api {public static int f(){return 7;}}\n```\n\n**src/app/module-info.java**\n\n```java\nmodule app {requires lib;}\n```\n\n**src/app/a/Main.java**\n\n```java\npackage a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 --module-source-path src -d out -m app,lib\njlink --module-path out --add-modules app --output image\nimage/bin/java -m app/a.Main\n```",
+      "case": {
+        "id": "OCP25-J11-059",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 2,
+            "old": "image/bin/java -m app/a.Main",
+            "replacement": "image/bin/java --list-modules"
+          }
+        ],
+        "expected": {
+          "kind": "linked_modules",
+          "modules": [
+            "app",
+            "lib",
+            "java.base"
+          ]
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace the final command with image/bin/java --list-modules.",
+            "answer": "Lists the linked modules including app, lib and java.base; does not execute Main."
+          },
+          "ru": {
+            "question": "Замените последнюю команду на image/bin/java --list-modules.",
+            "answer": "Перечисляет связанные модули, включая app, lib и java.base, не запускает Main."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "src/lib/module-info.java": "module lib {exports p;}",
+          "src/lib/p/Api.java": "package p; public class Api {public static int f(){return 7;}}",
+          "src/app/module-info.java": "module app {requires lib;}",
+          "src/app/a/Main.java": "package a; public class Main {public static void main(String[] args) throws Exception {System.out.print(p.Api.f());}}"
+        },
+        "commands": [
+          "javac --release 25 --module-source-path src -d out -m app,lib",
+          "jlink --module-path out --add-modules app --output image",
+          "image/bin/java --list-modules"
+        ]
+      },
+      "options": {
+        "A": "Linked modules: app, java.base",
+        "B": "Linked modules: java.base, lib",
+        "C": "Output: \"7\"",
+        "D": "Linked modules: app, java.base, lib"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-060",
+      "source_id": "OCP25-J11-060",
+      "source_prompt": "Given these files in a fresh Linux JDK 25 workspace with no precompiled classes, which statement is correct? (Select one.)\n\n**Main.java**\n\n```java\nclass Main {public static void main(String[] args){System.out.print(Helper.value());}}\n```\n\n**Helper.java**\n\n```java\nclass Helper {static int value(){int _=1;return 8;}}\n```\n\n```sh\njava --source 21 Main.java\n```",
+      "case": {
+        "id": "OCP25-J11-060",
+        "edits": [],
+        "command_edits": [
+          {
+            "index": 0,
+            "old": "--source 21",
+            "replacement": "--source 25"
+          }
+        ],
+        "expected": {
+          "kind": "stdout",
+          "value": "8"
+        },
+        "transfer": {
+          "en": {
+            "question": "Use java --source 25 Main.java instead.",
+            "answer": "Output 8: unnamed local variables are standard by Java25."
+          },
+          "ru": {
+            "question": "Используйте java --source 25 Main.java.",
+            "answer": "Вывод 8: unnamed local variables стандартны в Java25."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Main.java": "class Main {public static void main(String[] args){System.out.print(Helper.value());}}",
+          "Helper.java": "class Helper {static int value(){int _=1;return 8;}}"
+        },
+        "commands": [
+          "java --source 25 Main.java"
+        ]
+      },
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: IllegalArgumentException; no stdout",
+        "D": "Output: \"8\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-061",
+      "source_id": "OCP25-J11-061",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {var e=new SQLException(\"bad\",\"23000\",42);System.out.print(e.getSQLState()+\":\"+e.getErrorCode());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-061",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "new SQLException(\"bad\",\"23000\",42)",
+            "replacement": "new SQLException(\"bad\")"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "null:0"
+        },
+        "transfer": {
+          "en": {
+            "question": "Use new SQLException(\"bad\") instead.",
+            "answer": "Output null:0."
+          },
+          "ru": {
+            "question": "Используйте new SQLException(\"bad\") вместо исходного конструктора.",
+            "answer": "Вывод null:0."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {var e=new SQLException(\"bad\");System.out.print(e.getSQLState()+\":\"+e.getErrorCode());}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"null:1\"",
+        "B": "Output: \"A:0\"",
+        "C": "Output: \"null:0\"",
+        "D": "Uncaught main exception: SQLException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-062",
+      "source_id": "OCP25-J11-062",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {var e=new SQLException(\"A\");e.setNextException(new SQLException(\"B\"));System.out.print(e.getNextException().getMessage());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-062",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "getNextException().getMessage()",
+            "replacement": "getMessage()"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "A"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace getNextException().getMessage() with getMessage().",
+            "answer": "Output A."
+          },
+          "ru": {
+            "question": "Замените getNextException().getMessage() на getMessage().",
+            "answer": "Вывод A."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {var e=new SQLException(\"A\");e.setNextException(new SQLException(\"B\"));System.out.print(e.getMessage());}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"B\"",
+        "B": "Output: \"A\"",
+        "C": "Output: \"null\"",
+        "D": "Uncaught main exception: SQLException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-063",
+      "source_id": "OCP25-J11-063",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(new SQLTimeoutException() instanceof SQLTransientException);}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-063",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "instanceof SQLTransientException",
+            "replacement": "instanceof SQLException"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Test new SQLTimeoutException() instanceof SQLException instead.",
+            "answer": "True: the superclass chain includes SQLException."
+          },
+          "ru": {
+            "question": "Проверьте new SQLTimeoutException() instanceof SQLException.",
+            "answer": "True: цепочка наследования включает SQLException."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(new SQLTimeoutException() instanceof SQLException);}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: SQLException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-064",
+      "source_id": "OCP25-J11-064",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(new SQLIntegrityConstraintViolationException() instanceof SQLNonTransientException);}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-064",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "instanceof SQLNonTransientException",
+            "replacement": "instanceof SQLException"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Replace SQLNonTransientException with SQLException in the instanceof expression.",
+            "answer": "True: SQLException is an ancestor."
+          },
+          "ru": {
+            "question": "Замените SQLNonTransientException на SQLException в instanceof.",
+            "answer": "True: SQLException — предок."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(new SQLIntegrityConstraintViolationException() instanceof SQLException);}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: SQLException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-065",
+      "source_id": "OCP25-J11-065",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(AutoCloseable.class.isAssignableFrom(Connection.class)+\":\"+AutoCloseable.class.isAssignableFrom(ResultSet.class));}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-065",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "AutoCloseable.class.isAssignableFrom(Connection.class)",
+            "replacement": "Connection.class.isAssignableFrom(AutoCloseable.class)"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "false:true"
+        },
+        "transfer": {
+          "en": {
+            "question": "Reverse the first check to Connection.class.isAssignableFrom(AutoCloseable.class).",
+            "answer": "Output false:true."
+          },
+          "ru": {
+            "question": "Разверните первую проверку: Connection.class.isAssignableFrom(AutoCloseable.class).",
+            "answer": "Вывод false:true."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Connection.class.isAssignableFrom(AutoCloseable.class)+\":\"+AutoCloseable.class.isAssignableFrom(ResultSet.class));}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true:true\"",
+        "B": "Output: \"false:false\"",
+        "C": "Output: \"true:false\"",
+        "D": "Output: \"false:true\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-066",
+      "source_id": "OCP25-J11-066",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.isAssignableFrom(PreparedStatement.class)+\":\"+PreparedStatement.class.isAssignableFrom(CallableStatement.class));}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-066",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "PreparedStatement.class.isAssignableFrom(CallableStatement.class)",
+            "replacement": "CallableStatement.class.isAssignableFrom(PreparedStatement.class)"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "true:false"
+        },
+        "transfer": {
+          "en": {
+            "question": "Reverse the second check to CallableStatement.class.isAssignableFrom(PreparedStatement.class).",
+            "answer": "Output true:false."
+          },
+          "ru": {
+            "question": "Разверните вторую проверку: CallableStatement.class.isAssignableFrom(PreparedStatement.class).",
+            "answer": "Вывод true:false."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.isAssignableFrom(PreparedStatement.class)+\":\"+CallableStatement.class.isAssignableFrom(PreparedStatement.class));}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"true:true\"",
+        "B": "Output: \"false:false\"",
+        "C": "Output: \"true:false\"",
+        "D": "Output: \"false:true\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-067",
+      "source_id": "OCP25-J11-067",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Connection.class.getMethod(\"setAutoCommit\",boolean.class).getReturnType().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-067",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "getMethod(\"setAutoCommit\",boolean.class)",
+            "replacement": "getMethod(\"getAutoCommit\")"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "boolean"
+        },
+        "transfer": {
+          "en": {
+            "question": "Inspect Connection.class.getMethod(\"getAutoCommit\").getReturnType().getName().",
+            "answer": "Output boolean."
+          },
+          "ru": {
+            "question": "Проверьте Connection.class.getMethod(\"getAutoCommit\").getReturnType().getName().",
+            "answer": "Вывод boolean."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Connection.class.getMethod(\"getAutoCommit\").getReturnType().getName());}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"int\"",
+        "B": "Output: \"boolean\"",
+        "C": "Output: \"Boolean\"",
+        "D": "Output: \"void\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-068",
+      "source_id": "OCP25-J11-068",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeQuery\",String.class).getReturnType().getSimpleName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-068",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "getMethod(\"executeQuery\",String.class)",
+            "replacement": "getMethod(\"execute\",String.class)"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "boolean"
+        },
+        "transfer": {
+          "en": {
+            "question": "Inspect execute(String) instead of executeQuery(String).",
+            "answer": "Output boolean."
+          },
+          "ru": {
+            "question": "Проверьте execute(String) вместо executeQuery(String).",
+            "answer": "Вывод boolean."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"execute\",String.class).getReturnType().getSimpleName());}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"int\"",
+        "B": "Output: \"boolean\"",
+        "C": "Output: \"Boolean\"",
+        "D": "Output: \"void\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-069",
+      "source_id": "OCP25-J11-069",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeUpdate\",String.class).getReturnType().getName());}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-069",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "getMethod(\"executeUpdate\",String.class)",
+            "replacement": "getMethod(\"executeLargeUpdate\",String.class)"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "long"
+        },
+        "transfer": {
+          "en": {
+            "question": "Inspect executeLargeUpdate(String) instead.",
+            "answer": "Output long."
+          },
+          "ru": {
+            "question": "Проверьте executeLargeUpdate(String) вместо executeUpdate(String).",
+            "answer": "Вывод long."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {System.out.print(Statement.class.getMethod(\"executeLargeUpdate\",String.class).getReturnType().getName());}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"long\"",
+        "B": "Output: \"int\"",
+        "C": "Output: \"Long\"",
+        "D": "Output: \"void\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J11-070",
+      "source_id": "OCP25-J11-070",
+      "source_prompt": "Which statement is correct? (Select one.)\n\n**Test.java**\n\n```java\nimport java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");}}\n```\n\nCommands (fresh Linux JDK 25 workspace):\n\n```sh\njavac --release 25 -d out Test.java\njava -cp out Test\n```",
+      "case": {
+        "id": "OCP25-J11-070",
+        "edits": [
+          {
+            "file": "Test.java",
+            "old": "DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");",
+            "replacement": "try {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");} catch(SQLException e){System.out.print(\"NO\");}"
+          }
+        ],
+        "command_edits": [],
+        "expected": {
+          "kind": "stdout",
+          "value": "NO"
+        },
+        "transfer": {
+          "en": {
+            "question": "Wrap the call in try/catch(SQLException e) and print \"NO\" in the catch.",
+            "answer": "Output NO in the same clean environment."
+          },
+          "ru": {
+            "question": "Поместите вызов в try/catch(SQLException e) с печатью \"NO\" в catch.",
+            "answer": "Вывод NO в том же чистом окружении."
+          }
+        }
+      },
+      "variant_project": {
+        "files": {
+          "Test.java": "import java.sql.*; import java.util.*; class Test {public static void main(String[] args) throws Exception {try {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");} catch(SQLException e){System.out.print(\"NO\");}}}"
+        },
+        "commands": [
+          "javac --release 25 -d out Test.java",
+          "java -cp out Test"
+        ]
+      },
+      "options": {
+        "A": "Output: \"YES\"",
+        "B": "Uncaught main exception: SQLException; no stdout",
+        "C": "Compilation fails",
+        "D": "Output: \"NO\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "ac1a4163a81f28859dffcd8fa4ae23029d39b65b",
+        "run": 48725204173
+      }
+    }
+  ]
+}

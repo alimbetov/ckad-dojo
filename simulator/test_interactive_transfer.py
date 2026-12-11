@@ -15,8 +15,8 @@ class InteractiveTransferTests(unittest.TestCase):
         cls.pairs=load_interactive_pairs(cls.items)
     def test_inventory_and_no_answer_leak(self):
         self.assertEqual(len(load_pairs(self.items)),9)
-        self.assertEqual(len(self.pairs),519)
-        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),510)
+        self.assertEqual(len(self.pairs),669)
+        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),660)
         pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J10"]
         self.assertEqual(len(pilot),70)
         self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J10-%03d"%n for n in range(1,71)})
@@ -116,6 +116,32 @@ class InteractiveTransferTests(unittest.TestCase):
                 self.assertEqual(score(store.get(aid))["correct"],1)
                 self.assertIsNone(score(store.get(aid))["threshold"])
             finally:store.close()
+    def test_j11_j12_project_and_release_inventory(self):
+        from localization import blocks
+        translations=load_translations([p["variant"] for p in self.pairs.values()])
+        for module,total in (("J11",70),("J12",80)):
+            pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]==module]
+            self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-"+module+"-%03d"%n for n in range(1,total+1)})
+            for p in pilot:
+                q=p["variant"]
+                self.assertEqual(blocks(q["prompt"]),blocks(translations[q["id"]]["prompt_ru"]))
+        for identity,expected in [("J11-005","Compilation fails"),("J11-011","Launch fails during module resolution"),("J11-055","Descriptor reports requires lib, not exports p"),("J12-012",'Release 21: Compilation fails | Release 25: Output: "6:false"'),("J12-028",'Release 25: Output: "A2"')]:
+            q=self.pairs["TRANSFER-EXACT-"+identity]["variant"]
+            self.assertEqual(q["options"][q["correct"][0]],expected)
+        for identity in ("J11-011","J12-028"):
+            p=self.pairs["TRANSFER-EXACT-"+identity];q=p["variant"]
+            with tempfile.TemporaryDirectory() as tmp:
+                store=Store(Path(tmp)/"db",lambda:1000)
+                try:
+                    aid=store.start_generated(TRANSFER_FORM,[q],configuration(p))
+                    html=question(store.get(aid),0,"token",1000,load_translations([q]))
+                    self.assertNotIn(q["ru"],html)
+                    self.assertIn("module-info.java" if identity.startswith("J11") else "Аргументы программы",html)
+                    store.save(aid,0,q["correct"],confidence="SURE")
+                    store.finish(aid)
+                    self.assertEqual(score(store.get(aid))["correct"],1)
+                    self.assertIsNone(score(store.get(aid))["threshold"])
+                finally:store.close()
     def test_stale_source_rejected(self):
         changed=[{**q,"prompt":q["prompt"]+" changed"} if q["id"]=="OCP25-J10-001" else q for q in self.items]
         with self.assertRaisesRegex(ValueError,"Stale interactive"):
