@@ -5,3 +5,6 @@ Base 331f229518f0aed8f86be83aba47d7154abffae4. R1 historical simulator and unifi
 - R4E: native bilingual forms on /motivation; version fence, existing CSRF/Host, opt-in only. No Spring/Academy campaign. Historical campaign rows/events remain; UI shows latest only. Future history browser and recurring rest rules deferred.
 - R4F: seven campaign unit methods plus one HTTP journey; lifecycle, presets, validation, restart, stale version, rest, coverage, due, frozen mission targets, active session, expiration and readiness isolation. Tests added, not yet executed at author time. Since-creation practice stats include paused periods, current canonical revisions only; not measured study time.
 - R4-RQ: current exact SHA, motivation-specific browser/Docker journey, process-crash and performance qualification, independent review/pilot remain open. No bank/scoring changes. Feature flag unchanged: CERT_DOJO_MOTIVATION=1.
+
+## R4 successor
+Workload shown as a range max(unanswered,due) to unanswered+due rather than claiming a non-overlapping sum. Capacity gap is a range. Any active admitted Java practice session can be resumed regardless of configured 10/20 size; expired/paused campaign still has explicit precedence. Added overlap and cross-size resume regression. Test execution remains pending.\n

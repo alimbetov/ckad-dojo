@@ -121,7 +121,11 @@ class Campaign:
         # Budget is a planning estimate only. Reserve current eligible reviews once;
         # future recall, explanations, labs and mock exams consume extra time.
         capacity=planned*row["daily_minutes"]//3
-        lower_bound=incomplete+due
+        # The same unanswered item can also be due. Bounds are descriptive, not forecasts.
+        workload_min=max(incomplete,due)
+        workload_max=incomplete+due
+        active=next((a["id"] for a in sorted(history,key=lambda a:(a["started"],a["id"]))
+                     if a["finished"] is None and a["form"] in PRACTICE_FORMS | {30}),None)
         weak=[]
         for m,g in master["modules"].items():
             n=g["first_total"]
@@ -142,18 +146,19 @@ class Campaign:
             if ids:sessions.append(a["id"]);attempted.update(ids);days.add(local_date(a["finished"],self.zone).isoformat())
         if row["status"]!="ACTIVE":next_action="CAMPAIGN_INACTIVE"
         elif not remaining:next_action="TARGET_PASSED"
-        elif p["active"]:next_action="RESUME"
+        elif active:next_action="RESUME"
         elif self.missions.is_rest(today):next_action="REST"
         elif due:next_action="REVIEW"
         elif eligible_new:next_action="NEW"
         elif p["pairs"]:next_action="TRANSFER"
         else:next_action="NO_ELIGIBLE_TASKS"
         result.update(remaining_days=remaining,planned_days=planned,budget_minutes=planned*row["daily_minutes"],
-            capacity=capacity,coverage_lower_bound=lower_bound,capacity_gap=max(0,lower_bound-capacity),
-            daily_needed=None if not planned else ceil(lower_bound/planned),phase=phase,
+            capacity=capacity,workload_min=workload_min,workload_max=workload_max,
+            capacity_gap=max(0,workload_min-capacity),potential_gap=max(0,workload_max-capacity),
+            daily_needed=None if not planned else ceil(workload_max/planned),phase=phase,
             summary=s,unseen=unseen,incomplete=incomplete,due=due,weak=weak[:5],
             size=size,mission_cap=cap,selected_count=min(cap,len(p["selected"])),
-            next_action=next_action,active_attempt=p["active"],
+            next_action=next_action,active_attempt=active,
             campaign_sessions=len(sessions),campaign_items=len(attempted),campaign_days=len(days),
             events=[dict(e) for e in self.db.execute("SELECT * FROM motivation_campaign_event WHERE campaign_id=? ORDER BY version DESC",(row["id"],))])
         return result

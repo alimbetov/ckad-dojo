@@ -22,7 +22,7 @@ def campaign_html(r,token):
     head+='<p>Stage / Этап: '+h(phases[r["phase"]])+' · '+h(r["phase"])+'</p>'
     head+='<p>Current bank / Текущий банк: '+h(s["answered"])+'/'+h(s["total"])+' answered · First score / Первый результат: '+h(first)+' · Due reviews / К повторению: '+h(r["due"])+'</p>'
     head+='<progress max="'+h(max(1,s["total"]))+'" value="'+h(s["answered"])+'" aria-label="Bank coverage"></progress>'
-    head+='<p>Lower bound / Минимальная оценка: '+h(r["coverage_lower_bound"])+' tasks (unanswered + current due, possible overlap). Estimated capacity / Оценка ресурса: '+h(r["capacity"])+' slots at 3 min. Gap / Дефицит: '+h(r["capacity_gap"])+'</p>'
+    head+='<p>Current workload range / Диапазон текущей нагрузки: '+h(r["workload_min"])+'–'+h(r["workload_max"])+' tasks (unanswered and due may overlap). Estimated capacity / Оценка ресурса: '+h(r["capacity"])+' slots at 3 min. Possible gap / Возможный дефицит: '+h(r["capacity_gap"])+'–'+h(r["potential_gap"])+'</p>'
     head+='<p>Planning estimate, not a prediction; future reviews, reading, labs and exams need additional time. / Это оценка бюджета, не прогноз сдачи; будущие повторения, теория и экзамены требуют времени.</p>'
     head+='<p>Since creation incl. pauses / С начала, включая паузу: '+h(r["campaign_sessions"])+' sessions · '+h(r["campaign_items"])+' distinct current items · '+h(r["campaign_days"])+' practice days.</p>'
     head+='<p>Next / Далее: '+h(actions[r["next_action"]])+'</p>'

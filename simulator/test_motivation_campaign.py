@@ -87,6 +87,17 @@ class CampaignTests(unittest.TestCase):
         r=self.c.report();self.assertEqual(r["remaining_days"],0)
         self.assertEqual(r["next_action"],"TARGET_PASSED");self.assertIsNone(r["daily_needed"])
         self.assertIsNone(self.c.active_budget())
+    def test_overlap_bounds_and_other_size_resume(self):
+        self.c.create(15,preset=21)
+        self.now+=1;aid=self.store.start(0,[self.items[0]])
+        self.now+=1;self.store.finish(aid)
+        self.now+=DAY
+        r=self.c.report()
+        self.assertEqual((r["incomplete"],r["due"]),(40,1))
+        self.assertEqual((r["workload_min"],r["workload_max"]),(40,41))
+        aid=self.store.start_generated(31,self.items[:20],{"mode":"study","size":20,"policy":"R5.6-v1"})
+        r=self.c.report();self.assertEqual(r["next_action"],"RESUME")
+        self.assertEqual(r["active_attempt"],aid)
     def test_view_and_no_certification_claim(self):
         self.assertIn("Certification Campaign",campaign_html(self.c.report(),"<csrf>"))
         self.c.create(60,preset=42)
