@@ -24,3 +24,6 @@ Security: 26 → 60; Testing: 2 → 26; Boot: 6 → 35. New original single-choi
 
 ## R1.4B / R1.5A — Boot and MVC expansion
 Boot 35 → 65; MVC 9 → 19. Original EN/RU single-choice drafts with individual misconception feedback, version-pinned documentation and transfer prompts. Config data, binding, conditions, startup, actuator, MVC arguments, negotiation, exception handling and REST client. Prior 285 items preserved. No independent semantic or executable qualification. Remaining: Boot 55, MVC 61.
+
+## R1.4C–D — Boot author closure
+55 original EN/RU drafts SPR-S06-066–120. Config precedence, binding, conditional configuration, data and MVC integration, packaging and Actuator health/metrics/security. Version-specific Boot 2.5.7 documentation; these are historical exam-study examples, not production version recommendations. All earlier 325 items unchanged. Author difficulty and coverage are provisional; no semantic independence or executed examples claimed.

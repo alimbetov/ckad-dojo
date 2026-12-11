@@ -5,7 +5,7 @@ from catalog import spring_seed
 class SpringBankExpansionTests(unittest.TestCase):
     def test_exact_inventory_and_explanation_contract(self):
         seed=spring_seed()
-        self.assertEqual(Counter(q["module"] for q in seed),{"S01":39,"S02":62,"S03":19,"S04":60,"S05":80,"S06":65})
+        self.assertEqual(Counter(q["module"] for q in seed),{"S01":39,"S02":62,"S03":19,"S04":60,"S05":80,"S06":120})
         self.assertEqual(len({q["id"] for q in seed}),len(seed))
         self.assertEqual(len({q["prompt"]["en"] for q in seed}),len(seed))
         for q in seed:

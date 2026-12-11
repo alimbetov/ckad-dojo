@@ -18418,6 +18418,3031 @@
       "reference": "https://docs.spring.io/spring-framework/docs/5.3.24/reference/html/web.html",
       "baseline": "Spring Framework 5.3 historical study",
       "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-066",
+      "module": "S06",
+      "topic": "Packaged configuration precedence",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "The jar contains app.limit=10 and an external ./application.properties sets 30. No other overrides exist. Which wins in Boot 2.5?",
+        "ru": "В jar app.limit=10, внешний ./application.properties задаёт 30. Других override нет. Что победит в Boot 2.5?"
+      },
+      "options": {
+        "en": [
+          "10",
+          "30",
+          "40",
+          "Startup fails"
+        ],
+        "ru": [
+          "10",
+          "30",
+          "40",
+          "Ошибка запуска"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "External config data overrides packaged config data under the default search order.",
+          "reasoning": "External config data overrides packaged config data under the default search order.",
+          "options": [
+            "Incorrect: Packaged data has lower priority here.",
+            "Correct: External config data overrides packaged config data under the default search order.",
+            "Incorrect: Values are not summed.",
+            "Incorrect: Overriding a property is supported."
+          ],
+          "transfer": "Add a command-line value of 50."
+        },
+        "ru": {
+          "rule": "Внешний config data переопределяет packaged config data при стандартном порядке поиска.",
+          "reasoning": "Внешний config data переопределяет packaged config data при стандартном порядке поиска.",
+          "options": [
+            "Неверно: Packaged data здесь имеет меньший приоритет.",
+            "Верно: Внешний config data переопределяет packaged config data при стандартном порядке поиска.",
+            "Неверно: Значения не суммируются.",
+            "Неверно: Переопределение property поддерживается."
+          ],
+          "transfer": "Добавьте command-line значение 50."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-067",
+      "module": "S06",
+      "topic": "YAML properties precedence",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Both application.yml and application.properties exist in the same config location and define app.mode differently. Which format takes precedence?",
+        "ru": "В одном config location существуют application.yml и application.properties с разным app.mode. Какой формат приоритетнее?"
+      },
+      "options": {
+        "en": [
+          ".yml",
+          "Random order",
+          ".properties",
+          "Both are concatenated"
+        ],
+        "ru": [
+          ".yml",
+          "Случайный порядок",
+          ".properties",
+          "Оба объединяются в строку"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot gives .properties precedence at the same location; use one format consistently.",
+          "reasoning": "Boot gives .properties precedence at the same location; use one format consistently.",
+          "options": [
+            "Incorrect: YAML has lower priority in this collision.",
+            "Incorrect: The precedence is defined.",
+            "Correct: Boot gives .properties precedence at the same location; use one format consistently.",
+            "Incorrect: Property values are not concatenated."
+          ],
+          "transfer": "Move YAML to a higher-priority external location."
+        },
+        "ru": {
+          "rule": "Boot отдаёт приоритет .properties в одном location; используйте один формат последовательно.",
+          "reasoning": "Boot отдаёт приоритет .properties в одном location; используйте один формат последовательно.",
+          "options": [
+            "Неверно: YAML при таком конфликте имеет меньший приоритет.",
+            "Неверно: Приоритет определён.",
+            "Верно: Boot отдаёт приоритет .properties в одном location; используйте один формат последовательно.",
+            "Неверно: Property values не объединяются в строку."
+          ],
+          "transfer": "Переместите YAML во внешний location с более высоким приоритетом."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-068",
+      "module": "S06",
+      "topic": "Imported configuration priority",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "application.properties declares app.limit=10 and spring.config.import=extra.properties. The import defines app.limit=40. With no other sources, what value wins?",
+        "ru": "application.properties объявляет app.limit=10 и spring.config.import=extra.properties. Import задаёт app.limit=40. Без других sources что победит?"
+      },
+      "options": {
+        "en": [
+          "10",
+          "50",
+          "No property",
+          "40"
+        ],
+        "ru": [
+          "10",
+          "50",
+          "Property отсутствует",
+          "40"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Imported config data has precedence over the document declaring the import.",
+          "reasoning": "Imported config data has precedence over the document declaring the import.",
+          "options": [
+            "Incorrect: The import overrides the declaring document.",
+            "Incorrect: No addition occurs.",
+            "Incorrect: Both sources provide a value.",
+            "Correct: Imported config data has precedence over the document declaring the import."
+          ],
+          "transfer": "Consider two imports defining the same key."
+        },
+        "ru": {
+          "rule": "Импортированный config data имеет приоритет над объявившим import документом.",
+          "reasoning": "Импортированный config data имеет приоритет над объявившим import документом.",
+          "options": [
+            "Неверно: Import переопределяет объявивший его документ.",
+            "Неверно: Сложение не происходит.",
+            "Неверно: Оба sources задают значение.",
+            "Верно: Импортированный config data имеет приоритет над объявившим import документом."
+          ],
+          "transfer": "Рассмотрите два imports с одинаковым ключом."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-069",
+      "module": "S06",
+      "topic": "Default profile activation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "No active profiles are specified and the default profile is not customized. Which @Profile matches?",
+        "ru": "Active profiles не заданы, default profile не изменён. Какой @Profile совпадает?"
+      },
+      "options": {
+        "en": [
+          "@Profile(\"default\")",
+          "@Profile(\"prod\")",
+          "@Profile(\"test\")",
+          "@Profile(\"all\")"
+        ],
+        "ru": [
+          "@Profile(\"default\")",
+          "@Profile(\"prod\")",
+          "@Profile(\"test\")",
+          "@Profile(\"all\")"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The default profile is used when no active profile is set.",
+          "reasoning": "The default profile is used when no active profile is set.",
+          "options": [
+            "Correct: The default profile is used when no active profile is set.",
+            "Incorrect: prod is not activated.",
+            "Incorrect: test is not activated.",
+            "Incorrect: all has no special wildcard meaning."
+          ],
+          "transfer": "Activate prod explicitly."
+        },
+        "ru": {
+          "rule": "Default profile используется, когда active profile не задан.",
+          "reasoning": "Default profile используется, когда active profile не задан.",
+          "options": [
+            "Верно: Default profile используется, когда active profile не задан.",
+            "Неверно: prod не активирован.",
+            "Неверно: test не активирован.",
+            "Неверно: all не имеет специального смысла wildcard."
+          ],
+          "transfer": "Явно активируйте prod."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-070",
+      "module": "S06",
+      "topic": "Profile include behavior",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Boot uses spring.profiles.active=prod and spring.profiles.include=metrics in a non-profile-specific document. Which profiles are active?",
+        "ru": "Boot использует spring.profiles.active=prod и spring.profiles.include=metrics в непрофильном документе. Какие profiles активны?"
+      },
+      "options": {
+        "en": [
+          "Only metrics",
+          "prod and metrics",
+          "Only prod",
+          "Neither"
+        ],
+        "ru": [
+          "Только metrics",
+          "prod и metrics",
+          "Только prod",
+          "Ни один"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Profile include adds profiles to the active set rather than replacing it.",
+          "reasoning": "Profile include adds profiles to the active set rather than replacing it.",
+          "options": [
+            "Incorrect: Explicit prod remains active.",
+            "Correct: Profile include adds profiles to the active set rather than replacing it.",
+            "Incorrect: metrics is included.",
+            "Incorrect: Both have been configured."
+          ],
+          "transfer": "Compare include with replacing spring.profiles.active."
+        },
+        "ru": {
+          "rule": "Profile include добавляет profiles к active set вместо замены.",
+          "reasoning": "Profile include добавляет profiles к active set вместо замены.",
+          "options": [
+            "Неверно: Явный prod остаётся активным.",
+            "Верно: Profile include добавляет profiles к active set вместо замены.",
+            "Неверно: metrics включается.",
+            "Неверно: Оба настроены."
+          ],
+          "transfer": "Сравните include с заменой spring.profiles.active."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-071",
+      "module": "S06",
+      "topic": "Profile activation placement",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Why should spring.profiles.active not be placed inside a document activated by spring.config.activate.on-profile?",
+        "ru": "Почему spring.profiles.active нельзя размещать в документе с spring.config.activate.on-profile?"
+      },
+      "options": {
+        "en": [
+          "Profiles cannot be used in YAML",
+          "Active profiles are only Java constants",
+          "Boot 2.5 restricts active profile declarations to non-profile-specific documents",
+          "A profile-specific document cannot contain any settings"
+        ],
+        "ru": [
+          "Profiles нельзя использовать в YAML",
+          "Active profiles только Java constants",
+          "Boot 2.5 ограничивает active profile declarations непрофильными документами",
+          "Профильный документ вообще не может содержать settings"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Config data processing separates profile selection from profile-activated document contributions.",
+          "reasoning": "Config data processing separates profile selection from profile-activated document contributions.",
+          "options": [
+            "Incorrect: YAML supports profile documents.",
+            "Incorrect: External configuration is supported.",
+            "Correct: Config data processing separates profile selection from profile-activated document contributions.",
+            "Incorrect: Profile-specific settings are valid except restricted selection keys."
+          ],
+          "transfer": "Move selection to a base document."
+        },
+        "ru": {
+          "rule": "Config data processing отделяет выбор profiles от вкладов активированных документов.",
+          "reasoning": "Config data processing отделяет выбор profiles от вкладов активированных документов.",
+          "options": [
+            "Неверно: YAML поддерживает профильные документы.",
+            "Неверно: Внешняя configuration поддерживается.",
+            "Верно: Config data processing отделяет выбор profiles от вкладов активированных документов.",
+            "Неверно: Профильные settings допустимы кроме ограниченных ключей выбора."
+          ],
+          "transfer": "Перенесите выбор в базовый документ."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-072",
+      "module": "S06",
+      "topic": "Placeholder reference",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "app.host=localhost and app.url=http://${app.host}:8080 are configured. What does resolving app.url normally yield?",
+        "ru": "Настроены app.host=localhost и app.url=http://${app.host}:8080. Что обычно даёт разрешение app.url?"
+      },
+      "options": {
+        "en": [
+          "http://app.host:8080",
+          "localhost only",
+          "An allocated random port",
+          "http://localhost:8080"
+        ],
+        "ru": [
+          "http://app.host:8080",
+          "Только localhost",
+          "Случайно выделенный порт",
+          "http://localhost:8080"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Property placeholders can refer to other Environment properties.",
+          "reasoning": "Property placeholders can refer to other Environment properties.",
+          "options": [
+            "Incorrect: The placeholder resolves the value, not the key name.",
+            "Incorrect: The surrounding literal is retained.",
+            "Incorrect: This is string resolution, not port allocation.",
+            "Correct: Property placeholders can refer to other Environment properties."
+          ],
+          "transfer": "Override app.host in the environment."
+        },
+        "ru": {
+          "rule": "Property placeholders могут ссылаться на другие Environment properties.",
+          "reasoning": "Property placeholders могут ссылаться на другие Environment properties.",
+          "options": [
+            "Неверно: Placeholder разрешает значение, не имя ключа.",
+            "Неверно: Окружающий литерал сохраняется.",
+            "Неверно: Это разрешение строки, не выделение порта.",
+            "Верно: Property placeholders могут ссылаться на другие Environment properties."
+          ],
+          "transfer": "Переопределите app.host в environment."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-073",
+      "module": "S06",
+      "topic": "Random value property source",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which Boot configuration expression supplies a random UUID from RandomValuePropertySource?",
+        "ru": "Какое Boot configuration expression предоставляет случайный UUID из RandomValuePropertySource?"
+      },
+      "options": {
+        "en": [
+          "${random.uuid}",
+          "${server.uuid}",
+          "${spring.profiles.uuid}",
+          "${logging.uuid}"
+        ],
+        "ru": [
+          "${random.uuid}",
+          "${server.uuid}",
+          "${spring.profiles.uuid}",
+          "${logging.uuid}"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot supplies random.* properties via a dedicated source; do not treat generated values as durable credentials.",
+          "reasoning": "Boot supplies random.* properties via a dedicated source; do not treat generated values as durable credentials.",
+          "options": [
+            "Correct: Boot supplies random.* properties via a dedicated source; do not treat generated values as durable credentials.",
+            "Incorrect: server.uuid is not the random source key.",
+            "Incorrect: Profiles do not generate UUIDs.",
+            "Incorrect: Logging does not generate this property."
+          ],
+          "transfer": "What happens to a generated value across independent starts?"
+        },
+        "ru": {
+          "rule": "Boot предоставляет random.* properties специальным source; не считайте generated values долговременными credentials.",
+          "reasoning": "Boot предоставляет random.* properties специальным source; не считайте generated values долговременными credentials.",
+          "options": [
+            "Верно: Boot предоставляет random.* properties специальным source; не считайте generated values долговременными credentials.",
+            "Неверно: server.uuid не ключ random source.",
+            "Неверно: Profiles не генерируют UUID.",
+            "Неверно: Logging не генерирует это property."
+          ],
+          "transfer": "Что происходит с generated value при независимых запусках?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-074",
+      "module": "S06",
+      "topic": "Missing required config data",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "spring.config.import=file:./required.properties references a missing file, without optional and with default failure behavior. What happens?",
+        "ru": "spring.config.import=file:./required.properties ссылается на отсутствующий файл, без optional и со стандартным поведением ошибок. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "An empty file is always created",
+          "Startup fails during config data loading",
+          "Boot ignores every import",
+          "Only health status changes"
+        ],
+        "ru": [
+          "Всегда создаётся пустой файл",
+          "Запуск завершается ошибкой config data loading",
+          "Boot игнорирует все imports",
+          "Меняется только health status"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A missing required config data location is a startup error by default.",
+          "reasoning": "A missing required config data location is a startup error by default.",
+          "options": [
+            "Incorrect: Boot does not create the missing file.",
+            "Correct: A missing required config data location is a startup error by default.",
+            "Incorrect: Required imports are not silently ignored.",
+            "Incorrect: The error precedes normal endpoint operation."
+          ],
+          "transfer": "Add optional: if absence is acceptable."
+        },
+        "ru": {
+          "rule": "Отсутствующий обязательный config data location по умолчанию вызывает ошибку запуска.",
+          "reasoning": "Отсутствующий обязательный config data location по умолчанию вызывает ошибку запуска.",
+          "options": [
+            "Неверно: Boot не создаёт отсутствующий файл.",
+            "Верно: Отсутствующий обязательный config data location по умолчанию вызывает ошибку запуска.",
+            "Неверно: Обязательные imports не игнорируются молча.",
+            "Неверно: Ошибка предшествует работе endpoints."
+          ],
+          "transfer": "Добавьте optional:, если отсутствие допустимо."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-075",
+      "module": "S06",
+      "topic": "Validated numeric settings",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A registered @Validated ConfigurationProperties bean declares @Min(1) int workers. A validation provider is present and workers=0. What happens?",
+        "ru": "Registered @Validated ConfigurationProperties bean объявляет @Min(1) int workers. Validation provider есть и workers=0. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "Boot silently clamps it to 1",
+          "Validation waits for an HTTP request",
+          "Binding validation fails",
+          "workers becomes a String"
+        ],
+        "ru": [
+          "Boot молча округляет до 1",
+          "Validation ждёт HTTP request",
+          "Binding validation завершается ошибкой",
+          "workers становится String"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Constraint validation rejects invalid bound values; it does not silently repair them.",
+          "reasoning": "Constraint validation rejects invalid bound values; it does not silently repair them.",
+          "options": [
+            "Incorrect: @Min is a constraint, not a converter.",
+            "Incorrect: Configuration validation occurs at binding.",
+            "Correct: Constraint validation rejects invalid bound values; it does not silently repair them.",
+            "Incorrect: Target remains int."
+          ],
+          "transfer": "Use workers=2 and retest binding."
+        },
+        "ru": {
+          "rule": "Constraint validation отклоняет неверные bound values, а не исправляет их молча.",
+          "reasoning": "Constraint validation отклоняет неверные bound values, а не исправляет их молча.",
+          "options": [
+            "Неверно: @Min — constraint, а не converter.",
+            "Неверно: Configuration validation выполняется при binding.",
+            "Верно: Constraint validation отклоняет неверные bound values, а не исправляет их молча.",
+            "Неверно: Target остаётся int."
+          ],
+          "transfer": "Используйте workers=2 и повторите binding."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-076",
+      "module": "S06",
+      "topic": "Configuration metadata processor",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Why add spring-boot-configuration-processor as an annotation processor?",
+        "ru": "Зачем добавлять spring-boot-configuration-processor как annotation processor?"
+      },
+      "options": {
+        "en": [
+          "Start a servlet container",
+          "Replace property validation",
+          "Create production secrets",
+          "Generate metadata for configuration property tooling"
+        ],
+        "ru": [
+          "Запускать servlet container",
+          "Заменять property validation",
+          "Создавать production secrets",
+          "Генерировать metadata для tooling configuration properties"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The processor generates configuration metadata used by IDEs and other tools.",
+          "reasoning": "The processor generates configuration metadata used by IDEs and other tools.",
+          "options": [
+            "Incorrect: It is a compile-time processor.",
+            "Incorrect: Metadata does not enforce constraints.",
+            "Incorrect: Metadata is not secret generation.",
+            "Correct: The processor generates configuration metadata used by IDEs and other tools."
+          ],
+          "transfer": "How can a custom property gain IDE completion?"
+        },
+        "ru": {
+          "rule": "Processor генерирует configuration metadata для IDE и других tools.",
+          "reasoning": "Processor генерирует configuration metadata для IDE и других tools.",
+          "options": [
+            "Неверно: Это compile-time processor.",
+            "Неверно: Metadata не применяет constraints.",
+            "Неверно: Metadata не генерация secrets.",
+            "Верно: Processor генерирует configuration metadata для IDE и других tools."
+          ],
+          "transfer": "Как custom property получает IDE completion?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-077",
+      "module": "S06",
+      "topic": "Bean overriding guard",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two explicit bean definitions use the same name in Boot 2.5 with default overriding policy. What is expected?",
+        "ru": "Две явные bean definitions имеют одно имя в Boot 2.5 со стандартной overriding policy. Что ожидается?"
+      },
+      "options": {
+        "en": [
+          "A bean definition overriding failure",
+          "The latter always wins",
+          "Both are exposed by the same name",
+          "Primary automatically resolves the name conflict"
+        ],
+        "ru": [
+          "Ошибка bean definition overriding",
+          "Последняя всегда побеждает",
+          "Обе доступны по одному имени",
+          "Primary автоматически решает конфликт имени"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot disables bean definition overriding by default; use unique names or explicitly justified override configuration.",
+          "reasoning": "Boot disables bean definition overriding by default; use unique names or explicitly justified override configuration.",
+          "options": [
+            "Correct: Boot disables bean definition overriding by default; use unique names or explicitly justified override configuration.",
+            "Incorrect: Silent replacement is not default.",
+            "Incorrect: One registry key cannot name two independent definitions.",
+            "Incorrect: Primary handles candidate selection, not duplicate registration."
+          ],
+          "transfer": "Compare with a missing-bean condition that backs off."
+        },
+        "ru": {
+          "rule": "Boot по умолчанию отключает bean definition overriding; используйте уникальные имена или обоснованное override configuration.",
+          "reasoning": "Boot по умолчанию отключает bean definition overriding; используйте уникальные имена или обоснованное override configuration.",
+          "options": [
+            "Верно: Boot по умолчанию отключает bean definition overriding; используйте уникальные имена или обоснованное override configuration.",
+            "Неверно: Молчаливая замена не default.",
+            "Неверно: Один ключ registry не именует две независимые definitions.",
+            "Неверно: Primary управляет выбором candidate, не duplicate registration."
+          ],
+          "transfer": "Сравните с missing-bean condition, которая отступает."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-078",
+      "module": "S06",
+      "topic": "Lazy initialization startup",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "spring.main.lazy-initialization=true is set. Why might an invalid bean configuration be detected later?",
+        "ru": "Установлено spring.main.lazy-initialization=true. Почему неверная bean configuration может обнаружиться позже?"
+      },
+      "options": {
+        "en": [
+          "Boot validates all lazy beans earlier",
+          "Some beans initialize only when first needed",
+          "Lazy means every bean is permanently disabled",
+          "Lazy prevents all dependency resolution"
+        ],
+        "ru": [
+          "Boot проверяет все lazy beans раньше",
+          "Некоторые beans инициализируются при первом обращении",
+          "Lazy означает, что все beans навсегда отключены",
+          "Lazy запрещает любое dependency resolution"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Lazy initialization can defer bean creation and associated failures until usage; it is not a guarantee of a healthy application.",
+          "reasoning": "Lazy initialization can defer bean creation and associated failures until usage; it is not a guarantee of a healthy application.",
+          "options": [
+            "Incorrect: Deferral is the trade-off.",
+            "Correct: Lazy initialization can defer bean creation and associated failures until usage; it is not a guarantee of a healthy application.",
+            "Incorrect: Lazy beans remain available.",
+            "Incorrect: Required dependencies are still resolved when needed."
+          ],
+          "transfer": "Force eager initialization of a critical bean."
+        },
+        "ru": {
+          "rule": "Lazy initialization может отложить создание beans и ошибки до использования; это не гарантия работоспособности.",
+          "reasoning": "Lazy initialization может отложить создание beans и ошибки до использования; это не гарантия работоспособности.",
+          "options": [
+            "Неверно: Отсрочка — компромисс.",
+            "Верно: Lazy initialization может отложить создание beans и ошибки до использования; это не гарантия работоспособности.",
+            "Неверно: Lazy beans остаются доступны.",
+            "Неверно: Обязательные dependencies разрешаются при необходимости."
+          ],
+          "transfer": "Принудительно задайте eager initialization критического bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-079",
+      "module": "S06",
+      "topic": "Auto configuration registration key",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A historical Boot 2.5 starter publishes auto-configuration candidates in META-INF/spring.factories. Under which key?",
+        "ru": "Исторический Boot 2.5 starter публикует auto-configuration candidates в META-INF/spring.factories. Под каким ключом?"
+      },
+      "options": {
+        "en": [
+          "org.springframework.stereotype.Controller",
+          "javax.persistence.Entity",
+          "org.springframework.boot.autoconfigure.EnableAutoConfiguration",
+          "spring.main.banner-mode"
+        ],
+        "ru": [
+          "org.springframework.stereotype.Controller",
+          "javax.persistence.Entity",
+          "org.springframework.boot.autoconfigure.EnableAutoConfiguration",
+          "spring.main.banner-mode"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot 2.5 discovers auto-configuration candidates through the EnableAutoConfiguration spring.factories entry.",
+          "reasoning": "Boot 2.5 discovers auto-configuration candidates through the EnableAutoConfiguration spring.factories entry.",
+          "options": [
+            "Incorrect: Controller is a stereotype.",
+            "Incorrect: Entity is persistence metadata.",
+            "Correct: Boot 2.5 discovers auto-configuration candidates through the EnableAutoConfiguration spring.factories entry.",
+            "Incorrect: Banner mode is an application property."
+          ],
+          "transfer": "Contrast this historical mechanism with later Boot versions."
+        },
+        "ru": {
+          "rule": "Boot 2.5 обнаруживает auto-configuration candidates через запись EnableAutoConfiguration spring.factories.",
+          "reasoning": "Boot 2.5 обнаруживает auto-configuration candidates через запись EnableAutoConfiguration spring.factories.",
+          "options": [
+            "Неверно: Controller — stereotype.",
+            "Неверно: Entity — persistence metadata.",
+            "Верно: Boot 2.5 обнаруживает auto-configuration candidates через запись EnableAutoConfiguration spring.factories.",
+            "Неверно: Banner mode — application property."
+          ],
+          "transfer": "Сравните исторический механизм с более поздними версиями Boot."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-080",
+      "module": "S06",
+      "topic": "Auto configuration isolated scan",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Why should a reusable Boot 2.5 auto-configuration class not depend on broad component scanning?",
+        "ru": "Почему reusable Boot 2.5 auto-configuration class не должна зависеть от широкого component scanning?"
+      },
+      "options": {
+        "en": [
+          "Component scanning guarantees no conflicts",
+          "All users share the starter's package as scan root",
+          "Conditions work only on scanned controllers",
+          "Explicit imports and conditional beans make registration predictable"
+        ],
+        "ru": [
+          "Component scanning гарантирует отсутствие конфликтов",
+          "Все users используют package starter как scan root",
+          "Conditions работают только на scanned controllers",
+          "Явные imports и conditional beans делают регистрацию предсказуемой"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Auto-configuration should register narrowly selected components and back off according to conditions.",
+          "reasoning": "Auto-configuration should register narrowly selected components and back off according to conditions.",
+          "options": [
+            "Incorrect: Scanning can add unintended beans.",
+            "Incorrect: Consumer package roots differ.",
+            "Incorrect: Conditions apply to configuration and bean methods.",
+            "Correct: Auto-configuration should register narrowly selected components and back off according to conditions."
+          ],
+          "transfer": "Design a starter with one explicit conditional bean."
+        },
+        "ru": {
+          "rule": "Auto-configuration должна регистрировать узко выбранные components и отступать по conditions.",
+          "reasoning": "Auto-configuration должна регистрировать узко выбранные components и отступать по conditions.",
+          "options": [
+            "Неверно: Scanning может добавить нежелательные beans.",
+            "Неверно: Package roots потребителей различаются.",
+            "Неверно: Conditions применяются к configuration и bean methods.",
+            "Верно: Auto-configuration должна регистрировать узко выбранные components и отступать по conditions."
+          ],
+          "transfer": "Спроектируйте starter с одним явным conditional bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-081",
+      "module": "S06",
+      "topic": "Property condition false string",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "@ConditionalOnProperty(name=\"app.enabled\") has no havingValue. The property equals false. Does it match?",
+        "ru": "@ConditionalOnProperty(name=\"app.enabled\") без havingValue. Property равно false. Совпадает ли условие?"
+      },
+      "options": {
+        "en": [
+          "No",
+          "Yes, any existing property matches",
+          "Only in test profile",
+          "Only when a DataSource exists"
+        ],
+        "ru": [
+          "Нет",
+          "Да, любая существующая property совпадает",
+          "Только в test profile",
+          "Только при наличии DataSource"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Without havingValue, the default accepts a present value other than false, unless configured otherwise.",
+          "reasoning": "Without havingValue, the default accepts a present value other than false, unless configured otherwise.",
+          "options": [
+            "Correct: Without havingValue, the default accepts a present value other than false, unless configured otherwise.",
+            "Incorrect: false is the excluded default value.",
+            "Incorrect: No profile condition is stated.",
+            "Incorrect: No datasource condition is stated."
+          ],
+          "transfer": "Set the property to true."
+        },
+        "ru": {
+          "rule": "Без havingValue стандарт принимает существующее значение кроме false, если не настроено иначе.",
+          "reasoning": "Без havingValue стандарт принимает существующее значение кроме false, если не настроено иначе.",
+          "options": [
+            "Верно: Без havingValue стандарт принимает существующее значение кроме false, если не настроено иначе.",
+            "Неверно: false — исключённое стандартное значение.",
+            "Неверно: Profile condition не задано.",
+            "Неверно: Datasource condition не задано."
+          ],
+          "transfer": "Установите property true."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-082",
+      "module": "S06",
+      "topic": "Property match missing true",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "@ConditionalOnProperty(name=\"feature.x\", havingValue=\"true\", matchIfMissing=true) sees no property. What occurs?",
+        "ru": "@ConditionalOnProperty(name=\"feature.x\", havingValue=\"true\", matchIfMissing=true) не находит property. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "It never matches absent values",
+          "The condition matches",
+          "Boot creates feature.x=false",
+          "It switches to reactive mode"
+        ],
+        "ru": [
+          "Оно никогда не совпадает при отсутствии",
+          "Условие совпадает",
+          "Boot создаёт feature.x=false",
+          "Оно переключает reactive mode"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "matchIfMissing explicitly controls the absent-property case.",
+          "reasoning": "matchIfMissing explicitly controls the absent-property case.",
+          "options": [
+            "Incorrect: The flag permits a missing property.",
+            "Correct: matchIfMissing explicitly controls the absent-property case.",
+            "Incorrect: Conditions do not create the setting.",
+            "Incorrect: Web application type is independent."
+          ],
+          "transfer": "Set feature.x=false explicitly."
+        },
+        "ru": {
+          "rule": "matchIfMissing явно управляет случаем отсутствия property.",
+          "reasoning": "matchIfMissing явно управляет случаем отсутствия property.",
+          "options": [
+            "Неверно: Flag допускает отсутствие property.",
+            "Верно: matchIfMissing явно управляет случаем отсутствия property.",
+            "Неверно: Conditions не создают setting.",
+            "Неверно: Web application type независим."
+          ],
+          "transfer": "Явно задайте feature.x=false."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-083",
+      "module": "S06",
+      "topic": "Missing bean search strategy",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A child context uses ConditionalOnMissingBean with search=ALL. Its parent already defines the required type. What is expected?",
+        "ru": "Child context использует ConditionalOnMissingBean с search=ALL. Parent уже объявляет требуемый type. Что ожидается?"
+      },
+      "options": {
+        "en": [
+          "Only local definitions are checked",
+          "Parent is automatically deleted",
+          "The parent bean can prevent a match",
+          "The condition ignores all parents by definition"
+        ],
+        "ru": [
+          "Проверяются только local definitions",
+          "Parent автоматически удаляется",
+          "Parent bean может предотвратить совпадение",
+          "Condition по определению игнорирует всех parents"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SearchStrategy.ALL includes ancestor contexts in the bean condition lookup.",
+          "reasoning": "SearchStrategy.ALL includes ancestor contexts in the bean condition lookup.",
+          "options": [
+            "Incorrect: Local-only lookup is CURRENT.",
+            "Incorrect: Condition evaluation does not delete contexts.",
+            "Correct: SearchStrategy.ALL includes ancestor contexts in the bean condition lookup.",
+            "Incorrect: ALL includes ancestors."
+          ],
+          "transfer": "Change search to CURRENT."
+        },
+        "ru": {
+          "rule": "SearchStrategy.ALL включает ancestor contexts в поиск bean condition.",
+          "reasoning": "SearchStrategy.ALL включает ancestor contexts в поиск bean condition.",
+          "options": [
+            "Неверно: Local-only lookup — CURRENT.",
+            "Неверно: Condition evaluation не удаляет contexts.",
+            "Верно: SearchStrategy.ALL включает ancestor contexts в поиск bean condition.",
+            "Неверно: ALL включает ancestors."
+          ],
+          "transfer": "Замените search на CURRENT."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-084",
+      "module": "S06",
+      "topic": "Bean method return metadata",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An auto-configured @Bean method returns Object but creates a Client. Why prefer declaring Client as its return type?",
+        "ru": "Auto-configured @Bean method возвращает Object, но создаёт Client. Почему лучше объявить return type Client?"
+      },
+      "options": {
+        "en": [
+          "Object return automatically disables AOP",
+          "Client return forces singleton scope",
+          "Return type changes HTTP status",
+          "Bean conditions can use richer type metadata before instantiation"
+        ],
+        "ru": [
+          "Object return автоматически отключает AOP",
+          "Client return принуждает singleton scope",
+          "Return type меняет HTTP status",
+          "Bean conditions могут использовать более точную type metadata до instantiation"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Specific return types improve bean type prediction for conditions that inspect available definitions.",
+          "reasoning": "Specific return types improve bean type prediction for conditions that inspect available definitions.",
+          "options": [
+            "Incorrect: Object does not inherently disable AOP.",
+            "Incorrect: Scope is separately configured.",
+            "Incorrect: This is container metadata.",
+            "Correct: Specific return types improve bean type prediction for conditions that inspect available definitions."
+          ],
+          "transfer": "Consider ConditionalOnBean(Client.class) before initialization."
+        },
+        "ru": {
+          "rule": "Конкретные return types улучшают определение bean type для conditions, изучающих definitions.",
+          "reasoning": "Конкретные return types улучшают определение bean type для conditions, изучающих definitions.",
+          "options": [
+            "Неверно: Object сам не отключает AOP.",
+            "Неверно: Scope настраивается отдельно.",
+            "Неверно: Это container metadata.",
+            "Верно: Конкретные return types улучшают определение bean type для conditions, изучающих definitions."
+          ],
+          "transfer": "Рассмотрите ConditionalOnBean(Client.class) до initialization."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-085",
+      "module": "S06",
+      "topic": "Auto configuration classpath isolation",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An optional type is absent. A conditional @Bean method directly references it in its signature inside a loaded configuration class. What robust design avoids early linkage problems?",
+        "ru": "Optional type отсутствует. Conditional @Bean method напрямую ссылается на него в signature загруженного configuration class. Какой дизайн избегает ранних linkage problems?"
+      },
+      "options": {
+        "en": [
+          "Isolate the method in a separate class-level conditional configuration",
+          "Catch an exception inside the bean method only",
+          "Force eager initialization",
+          "Disable all classpath checks"
+        ],
+        "ru": [
+          "Изолировать метод в отдельной class-level conditional configuration",
+          "Только поймать exception внутри bean method",
+          "Принудительно eager initialization",
+          "Отключить все classpath checks"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A class-level conditional boundary can avoid loading a configuration containing optional types before the condition matches.",
+          "reasoning": "A class-level conditional boundary can avoid loading a configuration containing optional types before the condition matches.",
+          "options": [
+            "Correct: A class-level conditional boundary can avoid loading a configuration containing optional types before the condition matches.",
+            "Incorrect: Signature resolution can precede method execution.",
+            "Incorrect: Eager loading does not fix missing types.",
+            "Incorrect: Removing checks increases linkage risk."
+          ],
+          "transfer": "Test with FilteredClassLoader."
+        },
+        "ru": {
+          "rule": "Class-level conditional boundary может избежать загрузки configuration с optional types до совпадения condition.",
+          "reasoning": "Class-level conditional boundary может избежать загрузки configuration с optional types до совпадения condition.",
+          "options": [
+            "Верно: Class-level conditional boundary может избежать загрузки configuration с optional types до совпадения condition.",
+            "Неверно: Signature resolution может предшествовать выполнению метода.",
+            "Неверно: Eager loading не исправляет отсутствующие types.",
+            "Неверно: Удаление checks увеличивает linkage risk."
+          ],
+          "transfer": "Проверьте через FilteredClassLoader."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-086",
+      "module": "S06",
+      "topic": "DataSource classpath trigger",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Boot application adds JDBC starter and H2, with no explicit datasource bean or URL. Which behavior is possible under defaults?",
+        "ru": "Boot application добавляет JDBC starter и H2 без явного datasource bean или URL. Какое поведение возможно по умолчанию?"
+      },
+      "options": {
+        "en": [
+          "Boot requires PostgreSQL in every case",
+          "Boot configures an embedded DataSource",
+          "Boot creates no datasource if URL absent",
+          "Boot starts a Kafka broker"
+        ],
+        "ru": [
+          "Boot всегда требует PostgreSQL",
+          "Boot настраивает embedded DataSource",
+          "Boot не создаёт datasource без URL",
+          "Boot запускает Kafka broker"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "When an embedded database is available, datasource auto-configuration can select it without an explicit URL.",
+          "reasoning": "When an embedded database is available, datasource auto-configuration can select it without an explicit URL.",
+          "options": [
+            "Incorrect: An embedded database can satisfy the configuration.",
+            "Correct: When an embedded database is available, datasource auto-configuration can select it without an explicit URL.",
+            "Incorrect: Explicit URL is not required in this case.",
+            "Incorrect: JDBC does not start Kafka."
+          ],
+          "transfer": "Remove the embedded driver and omit URL."
+        },
+        "ru": {
+          "rule": "При доступной embedded database datasource auto-configuration может выбрать её без явного URL.",
+          "reasoning": "При доступной embedded database datasource auto-configuration может выбрать её без явного URL.",
+          "options": [
+            "Неверно: Embedded database может удовлетворить configuration.",
+            "Верно: При доступной embedded database datasource auto-configuration может выбрать её без явного URL.",
+            "Неверно: Явный URL в этом случае не нужен.",
+            "Неверно: JDBC не запускает Kafka."
+          ],
+          "transfer": "Удалите embedded driver и не задавайте URL."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-087",
+      "module": "S06",
+      "topic": "Custom datasource backoff",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A user declares a DataSource bean with custom pooling. What normally happens to Boot's default datasource creation?",
+        "ru": "Пользователь объявляет DataSource bean с custom pooling. Что обычно происходит с созданием default datasource Boot?"
+      },
+      "options": {
+        "en": [
+          "Boot always overrides the user bean",
+          "Boot creates a second pool necessarily",
+          "Default datasource creation backs off",
+          "All JDBC functionality is disabled"
+        ],
+        "ru": [
+          "Boot всегда переопределяет user bean",
+          "Boot обязательно создаёт второй pool",
+          "Создание default datasource отступает",
+          "Вся JDBC functionality отключается"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default creation is conditional on missing user datasource configuration; other compatible auto-configuration may still use it.",
+          "reasoning": "Default creation is conditional on missing user datasource configuration; other compatible auto-configuration may still use it.",
+          "options": [
+            "Incorrect: User configuration is intended to win.",
+            "Incorrect: A second pool is not mandatory.",
+            "Correct: Default creation is conditional on missing user datasource configuration; other compatible auto-configuration may still use it.",
+            "Incorrect: JdbcTemplate can use the user datasource."
+          ],
+          "transfer": "Predict behavior with a user JdbcTemplate bean too."
+        },
+        "ru": {
+          "rule": "Default creation зависит от отсутствия user datasource configuration; другая совместимая auto-configuration может его использовать.",
+          "reasoning": "Default creation зависит от отсутствия user datasource configuration; другая совместимая auto-configuration может его использовать.",
+          "options": [
+            "Неверно: User configuration должна побеждать.",
+            "Неверно: Второй pool не обязателен.",
+            "Верно: Default creation зависит от отсутствия user datasource configuration; другая совместимая auto-configuration может его использовать.",
+            "Неверно: JdbcTemplate может использовать user datasource."
+          ],
+          "transfer": "Предскажите поведение также с user JdbcTemplate bean."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-088",
+      "module": "S06",
+      "topic": "JdbcTemplate auto configuration candidate",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two DataSource beans exist with no primary. Why might automatic JdbcTemplate creation not match?",
+        "ru": "Есть два DataSource beans без primary. Почему автоматическое создание JdbcTemplate может не совпасть?"
+      },
+      "options": {
+        "en": [
+          "JDBC is incompatible with multiple databases",
+          "Every datasource must be embedded",
+          "Both beans are automatically deleted",
+          "No single datasource candidate can be selected"
+        ],
+        "ru": [
+          "JDBC несовместим с несколькими БД",
+          "Каждый datasource должен быть embedded",
+          "Оба beans автоматически удаляются",
+          "Нельзя выбрать единственный datasource candidate"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot's JdbcTemplate configuration requires a suitable single candidate; configure explicit templates or a primary datasource.",
+          "reasoning": "Boot's JdbcTemplate configuration requires a suitable single candidate; configure explicit templates or a primary datasource.",
+          "options": [
+            "Incorrect: Multiple databases are supported with explicit wiring.",
+            "Incorrect: External databases are supported.",
+            "Incorrect: Conditions do not delete user beans.",
+            "Correct: Boot's JdbcTemplate configuration requires a suitable single candidate; configure explicit templates or a primary datasource."
+          ],
+          "transfer": "Mark one datasource Primary."
+        },
+        "ru": {
+          "rule": "JdbcTemplate configuration Boot требует подходящего single candidate; настройте явные templates или primary datasource.",
+          "reasoning": "JdbcTemplate configuration Boot требует подходящего single candidate; настройте явные templates или primary datasource.",
+          "options": [
+            "Неверно: Несколько БД поддерживаются при явном wiring.",
+            "Неверно: External databases поддерживаются.",
+            "Неверно: Conditions не удаляют user beans.",
+            "Верно: JdbcTemplate configuration Boot требует подходящего single candidate; настройте явные templates или primary datasource."
+          ],
+          "transfer": "Отметьте один datasource Primary."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-089",
+      "module": "S06",
+      "topic": "JPA schema production control",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A production schema is managed by versioned migrations. Which Hibernate ddl-auto setting avoids schema generation while validating mappings against it?",
+        "ru": "Production schema управляется versioned migrations. Какая Hibernate ddl-auto настройка избегает генерации schema, проверяя mappings?"
+      },
+      "options": {
+        "en": [
+          "validate",
+          "create-drop",
+          "create",
+          "update"
+        ],
+        "ru": [
+          "validate",
+          "create-drop",
+          "create",
+          "update"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "validate checks mapping compatibility without creating or updating schema.",
+          "reasoning": "validate checks mapping compatibility without creating or updating schema.",
+          "options": [
+            "Correct: validate checks mapping compatibility without creating or updating schema.",
+            "Incorrect: create-drop recreates and drops schema.",
+            "Incorrect: create can recreate schema.",
+            "Incorrect: update can modify schema."
+          ],
+          "transfer": "Compare none with validate."
+        },
+        "ru": {
+          "rule": "validate проверяет совместимость mappings без создания или изменения schema.",
+          "reasoning": "validate проверяет совместимость mappings без создания или изменения schema.",
+          "options": [
+            "Верно: validate проверяет совместимость mappings без создания или изменения schema.",
+            "Неверно: create-drop пересоздаёт и удаляет schema.",
+            "Неверно: create может пересоздать schema.",
+            "Неверно: update может изменить schema."
+          ],
+          "transfer": "Сравните none и validate."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-090",
+      "module": "S06",
+      "topic": "Open in view boundary",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A servlet Boot JPA application sets spring.jpa.open-in-view=false. What must service code consider before returning a DTO?",
+        "ru": "Servlet Boot JPA application задаёт spring.jpa.open-in-view=false. Что service code должен учитывать перед возвратом DTO?"
+      },
+      "options": {
+        "en": [
+          "All lazy associations become eager automatically",
+          "Load required lazy data within an appropriate persistence boundary",
+          "Every request creates two commits",
+          "JPA is disabled entirely"
+        ],
+        "ru": [
+          "Все lazy associations автоматически становятся eager",
+          "Загрузить нужные lazy data внутри подходящей persistence boundary",
+          "Каждый request создаёт два commits",
+          "JPA полностью отключается"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Disabling open-in-view avoids keeping the persistence context open for the whole web request; plan loading inside service boundaries.",
+          "reasoning": "Disabling open-in-view avoids keeping the persistence context open for the whole web request; plan loading inside service boundaries.",
+          "options": [
+            "Incorrect: Fetch mappings are unchanged.",
+            "Correct: Disabling open-in-view avoids keeping the persistence context open for the whole web request; plan loading inside service boundaries.",
+            "Incorrect: The flag does not force commits.",
+            "Incorrect: JPA remains usable."
+          ],
+          "transfer": "Use a projection or explicit fetch plan."
+        },
+        "ru": {
+          "rule": "Отключение open-in-view не сохраняет persistence context открытым весь web request; планируйте загрузку внутри service boundaries.",
+          "reasoning": "Отключение open-in-view не сохраняет persistence context открытым весь web request; планируйте загрузку внутри service boundaries.",
+          "options": [
+            "Неверно: Fetch mappings не меняются.",
+            "Верно: Отключение open-in-view не сохраняет persistence context открытым весь web request; планируйте загрузку внутри service boundaries.",
+            "Неверно: Flag не принуждает commits.",
+            "Неверно: JPA остаётся доступной."
+          ],
+          "transfer": "Используйте projection или явный fetch plan."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-091",
+      "module": "S06",
+      "topic": "SQL initialization mode",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "In Boot 2.5 a non-embedded test datasource should run basic SQL initialization scripts. Which setting enables that mode?",
+        "ru": "В Boot 2.5 non-embedded test datasource должен выполнять basic SQL initialization scripts. Какая настройка включает режим?"
+      },
+      "options": {
+        "en": [
+          "spring.sql.init.mode=never",
+          "server.port=0",
+          "spring.sql.init.mode=always",
+          "spring.main.lazy-initialization=true"
+        ],
+        "ru": [
+          "spring.sql.init.mode=never",
+          "server.port=0",
+          "spring.sql.init.mode=always",
+          "spring.main.lazy-initialization=true"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The SQL initialization mode controls whether script initialization runs for embedded and external datasources.",
+          "reasoning": "The SQL initialization mode controls whether script initialization runs for embedded and external datasources.",
+          "options": [
+            "Incorrect: never disables script initialization.",
+            "Incorrect: Port selection does not run scripts.",
+            "Correct: The SQL initialization mode controls whether script initialization runs for embedded and external datasources.",
+            "Incorrect: Lazy bean policy is unrelated."
+          ],
+          "transfer": "What risk follows enabling scripts against production?"
+        },
+        "ru": {
+          "rule": "SQL initialization mode управляет выполнением script initialization для embedded и external datasources.",
+          "reasoning": "SQL initialization mode управляет выполнением script initialization для embedded и external datasources.",
+          "options": [
+            "Неверно: never отключает script initialization.",
+            "Неверно: Выбор порта не запускает scripts.",
+            "Верно: SQL initialization mode управляет выполнением script initialization для embedded и external datasources.",
+            "Неверно: Lazy bean policy не связана."
+          ],
+          "transfer": "Какой риск возникает при включении scripts в production?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-092",
+      "module": "S06",
+      "topic": "Migration ownership",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Flyway owns the schema in a Boot application. Why avoid also relying on Hibernate create-drop for that schema?",
+        "ru": "Flyway управляет schema в Boot application. Почему нельзя одновременно полагаться на Hibernate create-drop для той же schema?"
+      },
+      "options": {
+        "en": [
+          "Flyway and JPA cannot coexist",
+          "Hibernate never generates schema",
+          "Flyway only configures HTTP endpoints",
+          "Competing schema lifecycle mechanisms may conflict or destroy data"
+        ],
+        "ru": [
+          "Flyway и JPA не могут сосуществовать",
+          "Hibernate никогда не генерирует schema",
+          "Flyway только настраивает HTTP endpoints",
+          "Конкурирующие schema lifecycle mechanisms могут конфликтовать или уничтожить data"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Prefer one deliberate schema ownership strategy; migrations and ORM validation have distinct responsibilities.",
+          "reasoning": "Prefer one deliberate schema ownership strategy; migrations and ORM validation have distinct responsibilities.",
+          "options": [
+            "Incorrect: They can coexist with correct responsibilities.",
+            "Incorrect: Hibernate DDL generation is configurable.",
+            "Incorrect: Flyway manages database migrations.",
+            "Correct: Prefer one deliberate schema ownership strategy; migrations and ORM validation have distinct responsibilities."
+          ],
+          "transfer": "Use migrations plus ddl-auto=validate."
+        },
+        "ru": {
+          "rule": "Предпочитайте одну явную schema ownership strategy; migrations и ORM validation имеют разные обязанности.",
+          "reasoning": "Предпочитайте одну явную schema ownership strategy; migrations и ORM validation имеют разные обязанности.",
+          "options": [
+            "Неверно: Они могут сосуществовать при правильных обязанностях.",
+            "Неверно: Hibernate DDL generation настраивается.",
+            "Неверно: Flyway управляет database migrations.",
+            "Верно: Предпочитайте одну явную schema ownership strategy; migrations и ORM validation имеют разные обязанности."
+          ],
+          "transfer": "Используйте migrations плюс ddl-auto=validate."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-093",
+      "module": "S06",
+      "topic": "Servlet server substitution",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Boot servlet project wants Jetty instead of default embedded Tomcat. What dependency change is required?",
+        "ru": "Boot servlet project хочет Jetty вместо default embedded Tomcat. Какое изменение dependencies нужно?"
+      },
+      "options": {
+        "en": [
+          "Exclude starter-tomcat and add starter-jetty",
+          "Add a JPA Entity",
+          "Set logging.level.jetty=DEBUG only",
+          "Replace all controllers with repositories"
+        ],
+        "ru": [
+          "Исключить starter-tomcat и добавить starter-jetty",
+          "Добавить JPA Entity",
+          "Только logging.level.jetty=DEBUG",
+          "Заменить все controllers repositories"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Choose a compatible embedded server starter and remove the undesired default server dependency.",
+          "reasoning": "Choose a compatible embedded server starter and remove the undesired default server dependency.",
+          "options": [
+            "Correct: Choose a compatible embedded server starter and remove the undesired default server dependency.",
+            "Incorrect: Entity mapping does not select a server.",
+            "Incorrect: Logging does not change dependencies.",
+            "Incorrect: Controller architecture can remain unchanged."
+          ],
+          "transfer": "Inspect the dependency tree after the change."
+        },
+        "ru": {
+          "rule": "Выберите совместимый embedded server starter и удалите нежелательную default server dependency.",
+          "reasoning": "Выберите совместимый embedded server starter и удалите нежелательную default server dependency.",
+          "options": [
+            "Верно: Выберите совместимый embedded server starter и удалите нежелательную default server dependency.",
+            "Неверно: Entity mapping не выбирает server.",
+            "Неверно: Logging не меняет dependencies.",
+            "Неверно: Controller architecture может сохраниться."
+          ],
+          "transfer": "Проверьте dependency tree после изменения."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-094",
+      "module": "S06",
+      "topic": "WAR deployment initializer",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Boot servlet application is packaged for deployment to a traditional servlet container. Which Boot class commonly supplies the initializer?",
+        "ru": "Boot servlet application упаковывается для deployment в traditional servlet container. Какой Boot class обычно предоставляет initializer?"
+      },
+      "options": {
+        "en": [
+          "CommandLineRunner",
+          "SpringBootServletInitializer",
+          "HealthIndicator",
+          "JdbcTemplate"
+        ],
+        "ru": [
+          "CommandLineRunner",
+          "SpringBootServletInitializer",
+          "HealthIndicator",
+          "JdbcTemplate"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SpringBootServletInitializer supports application startup through a servlet container's initialization flow.",
+          "reasoning": "SpringBootServletInitializer supports application startup through a servlet container's initialization flow.",
+          "options": [
+            "Incorrect: Runner is a startup callback, not container bootstrap.",
+            "Correct: SpringBootServletInitializer supports application startup through a servlet container's initialization flow.",
+            "Incorrect: Health checks run after initialization.",
+            "Incorrect: JDBC utility is unrelated."
+          ],
+          "transfer": "Compare executable JAR deployment."
+        },
+        "ru": {
+          "rule": "SpringBootServletInitializer поддерживает запуск через initialization flow servlet container.",
+          "reasoning": "SpringBootServletInitializer поддерживает запуск через initialization flow servlet container.",
+          "options": [
+            "Неверно: Runner — startup callback, не container bootstrap.",
+            "Верно: SpringBootServletInitializer поддерживает запуск через initialization flow servlet container.",
+            "Неверно: Health checks работают после initialization.",
+            "Неверно: JDBC utility не связан."
+          ],
+          "transfer": "Сравните executable JAR deployment."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-095",
+      "module": "S06",
+      "topic": "MVC customization without takeover",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Boot MVC application needs an extra formatter while retaining MVC auto-configuration. Which approach?",
+        "ru": "Boot MVC application требует дополнительный formatter при сохранении MVC auto-configuration. Какой подход?"
+      },
+      "options": {
+        "en": [
+          "EnableWebMvc solely to add formatter",
+          "Disable DispatcherServlet",
+          "A WebMvcConfigurer bean without EnableWebMvc",
+          "Replace ApplicationContext with EntityManager"
+        ],
+        "ru": [
+          "EnableWebMvc только для добавления formatter",
+          "Отключить DispatcherServlet",
+          "WebMvcConfigurer bean без EnableWebMvc",
+          "Заменить ApplicationContext на EntityManager"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot MVC customizations can be added via WebMvcConfigurer while avoiding full MVC takeover.",
+          "reasoning": "Boot MVC customizations can be added via WebMvcConfigurer while avoiding full MVC takeover.",
+          "options": [
+            "Incorrect: EnableWebMvc takes control of MVC configuration and backs off Boot defaults.",
+            "Incorrect: DispatcherServlet is essential for MVC.",
+            "Correct: Boot MVC customizations can be added via WebMvcConfigurer while avoiding full MVC takeover.",
+            "Incorrect: EntityManager is persistence infrastructure."
+          ],
+          "transfer": "When would EnableWebMvc be intentional?"
+        },
+        "ru": {
+          "rule": "Boot MVC customizations добавляются через WebMvcConfigurer без полного takeover MVC.",
+          "reasoning": "Boot MVC customizations добавляются через WebMvcConfigurer без полного takeover MVC.",
+          "options": [
+            "Неверно: EnableWebMvc берёт управление MVC configuration и отключает Boot defaults.",
+            "Неверно: DispatcherServlet необходим MVC.",
+            "Верно: Boot MVC customizations добавляются через WebMvcConfigurer без полного takeover MVC.",
+            "Неверно: EntityManager — persistence infrastructure."
+          ],
+          "transfer": "Когда EnableWebMvc используется намеренно?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-096",
+      "module": "S06",
+      "topic": "Static resource default location",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A file is packaged at classpath:/static/help.html. Under default Boot MVC static resource mapping, which path serves it?",
+        "ru": "Файл упакован в classpath:/static/help.html. При default Boot MVC static resource mapping какой path его отдаёт?"
+      },
+      "options": {
+        "en": [
+          "/static/help.html necessarily",
+          "/actuator/help.html",
+          "/api/help.html necessarily",
+          "/help.html"
+        ],
+        "ru": [
+          "Обязательно /static/help.html",
+          "/actuator/help.html",
+          "Обязательно /api/help.html",
+          "/help.html"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default static resource locations are mapped to URL paths without the classpath location prefix.",
+          "reasoning": "Default static resource locations are mapped to URL paths without the classpath location prefix.",
+          "options": [
+            "Incorrect: static is a resource location, not necessarily the URL prefix.",
+            "Incorrect: Actuator is management infrastructure.",
+            "Incorrect: No api prefix was configured.",
+            "Correct: Default static resource locations are mapped to URL paths without the classpath location prefix."
+          ],
+          "transfer": "Change the static path pattern deliberately."
+        },
+        "ru": {
+          "rule": "Default static resource locations отображаются в URL paths без префикса classpath location.",
+          "reasoning": "Default static resource locations отображаются в URL paths без префикса classpath location.",
+          "options": [
+            "Неверно: static — resource location, не обязательно URL prefix.",
+            "Неверно: Actuator — management infrastructure.",
+            "Неверно: api prefix не настроен.",
+            "Верно: Default static resource locations отображаются в URL paths без префикса classpath location."
+          ],
+          "transfer": "Явно измените static path pattern."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-097",
+      "module": "S06",
+      "topic": "Jackson configuration property",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Boot MVC application wants pretty-printed JSON from its auto-configured ObjectMapper. Which property family configures Jackson features?",
+        "ru": "Boot MVC application хочет pretty-printed JSON от auto-configured ObjectMapper. Какое семейство properties настраивает Jackson features?"
+      },
+      "options": {
+        "en": [
+          "spring.jackson.*",
+          "spring.jpa.*",
+          "management.metrics.*",
+          "server.ssl.*"
+        ],
+        "ru": [
+          "spring.jackson.*",
+          "spring.jpa.*",
+          "management.metrics.*",
+          "server.ssl.*"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot maps spring.jackson configuration into Jackson auto-configuration where applicable.",
+          "reasoning": "Boot maps spring.jackson configuration into Jackson auto-configuration where applicable.",
+          "options": [
+            "Correct: Boot maps spring.jackson configuration into Jackson auto-configuration where applicable.",
+            "Incorrect: JPA is persistence.",
+            "Incorrect: Metrics are instrumentation.",
+            "Incorrect: SSL configures transport."
+          ],
+          "transfer": "What if a custom ObjectMapper replaces the default?"
+        },
+        "ru": {
+          "rule": "Boot отображает spring.jackson configuration в Jackson auto-configuration при применимости.",
+          "reasoning": "Boot отображает spring.jackson configuration в Jackson auto-configuration при применимости.",
+          "options": [
+            "Верно: Boot отображает spring.jackson configuration в Jackson auto-configuration при применимости.",
+            "Неверно: JPA — persistence.",
+            "Неверно: Metrics — instrumentation.",
+            "Неверно: SSL настраивает транспорт."
+          ],
+          "transfer": "Что если custom ObjectMapper заменяет default?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-098",
+      "module": "S06",
+      "topic": "Custom ObjectMapper backoff",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A user supplies a custom ObjectMapper bean. Can they assume Boot creates an additional default mapper with every spring.jackson setting applied?",
+        "ru": "Пользователь предоставляет custom ObjectMapper bean. Можно ли считать, что Boot создаёт дополнительный default mapper со всеми spring.jackson settings?"
+      },
+      "options": {
+        "en": [
+          "Yes, two mappers are mandatory",
+          "No, default mapper creation can back off",
+          "Yes, custom beans are never used",
+          "No JSON can be processed"
+        ],
+        "ru": [
+          "Да, два mappers обязательны",
+          "Нет, создание default mapper может отступить",
+          "Да, custom beans никогда не используются",
+          "JSON невозможно обрабатывать"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "User-provided mappers change auto-configuration; use the configured builder or explicitly verify required settings.",
+          "reasoning": "User-provided mappers change auto-configuration; use the configured builder or explicitly verify required settings.",
+          "options": [
+            "Incorrect: Default creation is conditional.",
+            "Correct: User-provided mappers change auto-configuration; use the configured builder or explicitly verify required settings.",
+            "Incorrect: Custom beans can be selected.",
+            "Incorrect: A custom mapper can still process JSON."
+          ],
+          "transfer": "Compare customizer versus replacing the mapper."
+        },
+        "ru": {
+          "rule": "User-provided mappers меняют auto-configuration; используйте configured builder или явно проверьте required settings.",
+          "reasoning": "User-provided mappers меняют auto-configuration; используйте configured builder или явно проверьте required settings.",
+          "options": [
+            "Неверно: Default creation условно.",
+            "Верно: User-provided mappers меняют auto-configuration; используйте configured builder или явно проверьте required settings.",
+            "Неверно: Custom beans могут выбираться.",
+            "Неверно: Custom mapper всё ещё обрабатывает JSON."
+          ],
+          "transfer": "Сравните customizer с заменой mapper."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-099",
+      "module": "S06",
+      "topic": "Application error fallback",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An unhandled servlet error reaches Boot's default error handling. Which default mapping provides the error response?",
+        "ru": "Необработанная servlet error достигает default error handling Boot. Какой default mapping предоставляет error response?"
+      },
+      "options": {
+        "en": [
+          "/actuator/health",
+          "/login necessarily",
+          "/error",
+          "/beans"
+        ],
+        "ru": [
+          "/actuator/health",
+          "Обязательно /login",
+          "/error",
+          "/beans"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot supplies fallback error handling at /error unless customized.",
+          "reasoning": "Boot supplies fallback error handling at /error unless customized.",
+          "options": [
+            "Incorrect: Health reports health state.",
+            "Incorrect: Login is authentication flow.",
+            "Correct: Boot supplies fallback error handling at /error unless customized.",
+            "Incorrect: Beans is not the error mapping."
+          ],
+          "transfer": "Customize a REST error contract via advice."
+        },
+        "ru": {
+          "rule": "Boot предоставляет fallback error handling на /error, если не настроено иначе.",
+          "reasoning": "Boot предоставляет fallback error handling на /error, если не настроено иначе.",
+          "options": [
+            "Неверно: Health сообщает состояние health.",
+            "Неверно: Login — authentication flow.",
+            "Верно: Boot предоставляет fallback error handling на /error, если не настроено иначе.",
+            "Неверно: Beans не error mapping."
+          ],
+          "transfer": "Настройте REST error contract через advice."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-100",
+      "module": "S06",
+      "topic": "Error message disclosure",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A production Boot 2.5 API should avoid exposing exception messages in its default error response. Which setting expresses that choice?",
+        "ru": "Production Boot 2.5 API не должен раскрывать exception messages в default error response. Какая настройка выражает это?"
+      },
+      "options": {
+        "en": [
+          "server.error.include-message=always",
+          "logging.level.root=OFF only",
+          "management.endpoint.health.show-details=always",
+          "server.error.include-message=never"
+        ],
+        "ru": [
+          "server.error.include-message=always",
+          "Только logging.level.root=OFF",
+          "management.endpoint.health.show-details=always",
+          "server.error.include-message=never"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Error response detail policies should be explicitly controlled; they are distinct from server log verbosity.",
+          "reasoning": "Error response detail policies should be explicitly controlled; they are distinct from server log verbosity.",
+          "options": [
+            "Incorrect: always exposes messages.",
+            "Incorrect: Log levels do not determine response fields.",
+            "Incorrect: Health details are a separate endpoint policy.",
+            "Correct: Error response detail policies should be explicitly controlled; they are distinct from server log verbosity."
+          ],
+          "transfer": "Check a custom error controller independently."
+        },
+        "ru": {
+          "rule": "Error response detail policies следует явно контролировать; они отличаются от verbosity server logs.",
+          "reasoning": "Error response detail policies следует явно контролировать; они отличаются от verbosity server logs.",
+          "options": [
+            "Неверно: always раскрывает messages.",
+            "Неверно: Log levels не определяют response fields.",
+            "Неверно: Health details — отдельная endpoint policy.",
+            "Верно: Error response detail policies следует явно контролировать; они отличаются от verbosity server logs."
+          ],
+          "transfer": "Отдельно проверьте custom error controller."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/htmlsingle/",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-101",
+      "module": "S06",
+      "topic": "Actuator dependency",
+      "difficulty": "L2",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which starter is intended to add Boot production monitoring and management features?",
+        "ru": "Какой starter предназначен для production monitoring и management features Boot?"
+      },
+      "options": {
+        "en": [
+          "spring-boot-starter-actuator",
+          "spring-boot-starter-data-jpa only",
+          "spring-boot-starter-test only",
+          "spring-boot-starter-validation only"
+        ],
+        "ru": [
+          "spring-boot-starter-actuator",
+          "Только spring-boot-starter-data-jpa",
+          "Только spring-boot-starter-test",
+          "Только spring-boot-starter-validation"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Actuator supplies production-ready management features and metrics integration.",
+          "reasoning": "Actuator supplies production-ready management features and metrics integration.",
+          "options": [
+            "Correct: Actuator supplies production-ready management features and metrics integration.",
+            "Incorrect: JPA starter addresses persistence.",
+            "Incorrect: Test starter supplies testing dependencies.",
+            "Incorrect: Validation starter supplies constraint validation."
+          ],
+          "transfer": "Decide which endpoints should be exposed."
+        },
+        "ru": {
+          "rule": "Actuator предоставляет production-ready management features и metrics integration.",
+          "reasoning": "Actuator предоставляет production-ready management features и metrics integration.",
+          "options": [
+            "Верно: Actuator предоставляет production-ready management features и metrics integration.",
+            "Неверно: JPA starter предназначен для persistence.",
+            "Неверно: Test starter предоставляет testing dependencies.",
+            "Неверно: Validation starter предоставляет constraint validation."
+          ],
+          "transfer": "Определите какие endpoints следует expose."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-102",
+      "module": "S06",
+      "topic": "Default HTTP exposure",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Under unmodified Boot 2.5.7 Actuator HTTP exposure settings, which endpoint IDs are included by default?",
+        "ru": "При неизменённых Boot 2.5.7 Actuator HTTP exposure settings какие endpoint IDs включены по умолчанию?"
+      },
+      "options": {
+        "en": [
+          "Every enabled endpoint",
+          "health and info",
+          "Only heapdump",
+          "Only shutdown"
+        ],
+        "ru": [
+          "Каждый enabled endpoint",
+          "health и info",
+          "Только heapdump",
+          "Только shutdown"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Boot 2.5 has a narrow default web exposure set; endpoint enablement alone does not imply web exposure.",
+          "reasoning": "Boot 2.5 has a narrow default web exposure set; endpoint enablement alone does not imply web exposure.",
+          "options": [
+            "Incorrect: Most enabled endpoints are not exposed by default.",
+            "Correct: Boot 2.5 has a narrow default web exposure set; endpoint enablement alone does not imply web exposure.",
+            "Incorrect: Heapdump is not in the default set.",
+            "Incorrect: Shutdown is not exposed by default."
+          ],
+          "transfer": "Explicitly include metrics and verify security."
+        },
+        "ru": {
+          "rule": "Boot 2.5 имеет узкий default web exposure set; endpoint enablement само не означает web exposure.",
+          "reasoning": "Boot 2.5 имеет узкий default web exposure set; endpoint enablement само не означает web exposure.",
+          "options": [
+            "Неверно: Большинство enabled endpoints не exposed по умолчанию.",
+            "Верно: Boot 2.5 имеет узкий default web exposure set; endpoint enablement само не означает web exposure.",
+            "Неверно: Heapdump не входит в default set.",
+            "Неверно: Shutdown не exposed по умолчанию."
+          ],
+          "transfer": "Явно включите metrics и проверьте security."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-103",
+      "module": "S06",
+      "topic": "Exposure exclusion precedence",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "management.endpoints.web.exposure.include=* and exclude=env are configured. Is env exposed via HTTP?",
+        "ru": "Настроены management.endpoints.web.exposure.include=* и exclude=env. Exposed ли env через HTTP?"
+      },
+      "options": {
+        "en": [
+          "Yes, wildcard always wins",
+          "Only when env contains a password",
+          "No, exclude takes precedence",
+          "It becomes a JDBC endpoint"
+        ],
+        "ru": [
+          "Да, wildcard всегда побеждает",
+          "Только если env содержит пароль",
+          "Нет, exclude приоритетнее",
+          "Он становится JDBC endpoint"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Exposure exclusions take precedence over includes.",
+          "reasoning": "Exposure exclusions take precedence over includes.",
+          "options": [
+            "Incorrect: Wildcard does not defeat explicit exclusion.",
+            "Incorrect: Values inside env do not determine exposure.",
+            "Correct: Exposure exclusions take precedence over includes.",
+            "Incorrect: Endpoint identity remains env."
+          ],
+          "transfer": "Exclude env and heapdump together."
+        },
+        "ru": {
+          "rule": "Exposure exclusions имеют приоритет над includes.",
+          "reasoning": "Exposure exclusions имеют приоритет над includes.",
+          "options": [
+            "Неверно: Wildcard не отменяет явное exclusion.",
+            "Неверно: Values внутри env не определяют exposure.",
+            "Верно: Exposure exclusions имеют приоритет над includes.",
+            "Неверно: Endpoint identity остаётся env."
+          ],
+          "transfer": "Исключите env и heapdump вместе."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-104",
+      "module": "S06",
+      "topic": "Shutdown endpoint opt in",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Boot 2.5 application has Actuator. Is the shutdown endpoint enabled by default?",
+        "ru": "Boot 2.5 application имеет Actuator. Включён ли shutdown endpoint по умолчанию?"
+      },
+      "options": {
+        "en": [
+          "Yes, always publicly writable",
+          "Yes, when health is UP",
+          "Yes, when JPA is present",
+          "No, it requires explicit enablement"
+        ],
+        "ru": [
+          "Да, всегда public writable",
+          "Да, когда health UP",
+          "Да, при наличии JPA",
+          "Нет, требует явного enablement"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Shutdown is disabled by default and should be exposed and authorized only deliberately.",
+          "reasoning": "Shutdown is disabled by default and should be exposed and authorized only deliberately.",
+          "options": [
+            "Incorrect: Public write access is not default.",
+            "Incorrect: Health status does not enable it.",
+            "Incorrect: JPA is unrelated.",
+            "Correct: Shutdown is disabled by default and should be exposed and authorized only deliberately."
+          ],
+          "transfer": "Explain why exposure alone is insufficient."
+        },
+        "ru": {
+          "rule": "Shutdown отключён по умолчанию; expose и authorize его следует только намеренно.",
+          "reasoning": "Shutdown отключён по умолчанию; expose и authorize его следует только намеренно.",
+          "options": [
+            "Неверно: Public write access не default.",
+            "Неверно: Health status не включает его.",
+            "Неверно: JPA не связано.",
+            "Верно: Shutdown отключён по умолчанию; expose и authorize его следует только намеренно."
+          ],
+          "transfer": "Объясните почему exposure само недостаточно."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-105",
+      "module": "S06",
+      "topic": "Actuator path remapping",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Default management base path is /actuator and management.endpoints.web.path-mapping.health=healthcheck. Which path serves health?",
+        "ru": "Default management base path /actuator и management.endpoints.web.path-mapping.health=healthcheck. Какой path отдаёт health?"
+      },
+      "options": {
+        "en": [
+          "/actuator/healthcheck",
+          "/healthcheck necessarily",
+          "/actuator/health always",
+          "/actuator/health/healthcheck"
+        ],
+        "ru": [
+          "/actuator/healthcheck",
+          "Обязательно /healthcheck",
+          "Всегда /actuator/health",
+          "/actuator/health/healthcheck"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Individual endpoint path mapping replaces that endpoint's path segment under the management base path.",
+          "reasoning": "Individual endpoint path mapping replaces that endpoint's path segment under the management base path.",
+          "options": [
+            "Correct: Individual endpoint path mapping replaces that endpoint's path segment under the management base path.",
+            "Incorrect: Base path still applies.",
+            "Incorrect: Health segment is remapped.",
+            "Incorrect: Mapping replaces rather than appends the segment."
+          ],
+          "transfer": "Change the base path to /manage as well."
+        },
+        "ru": {
+          "rule": "Individual endpoint path mapping заменяет path segment endpoint под management base path.",
+          "reasoning": "Individual endpoint path mapping заменяет path segment endpoint под management base path.",
+          "options": [
+            "Верно: Individual endpoint path mapping заменяет path segment endpoint под management base path.",
+            "Неверно: Base path всё ещё применяется.",
+            "Неверно: Health segment переотображён.",
+            "Неверно: Mapping заменяет, не добавляет segment."
+          ],
+          "transfer": "Измените также base path на /manage."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-106",
+      "module": "S06",
+      "topic": "Disable management HTTP",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Which Boot setting disables HTTP management endpoints by using the special management port value?",
+        "ru": "Какая Boot setting отключает HTTP management endpoints специальным значением management port?"
+      },
+      "options": {
+        "en": [
+          "management.server.port=0",
+          "management.server.port=-1",
+          "server.port=8080",
+          "logging.level.root=OFF"
+        ],
+        "ru": [
+          "management.server.port=0",
+          "management.server.port=-1",
+          "server.port=8080",
+          "logging.level.root=OFF"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "A management port of -1 disables management HTTP exposure, not necessarily other management transports.",
+          "reasoning": "A management port of -1 disables management HTTP exposure, not necessarily other management transports.",
+          "options": [
+            "Incorrect: Zero selects a random port.",
+            "Correct: A management port of -1 disables management HTTP exposure, not necessarily other management transports.",
+            "Incorrect: 8080 is the application port setting here.",
+            "Incorrect: Logging does not disable endpoint transport."
+          ],
+          "transfer": "What management transport might still be configured?"
+        },
+        "ru": {
+          "rule": "Management port -1 отключает management HTTP exposure, не обязательно другие management transports.",
+          "reasoning": "Management port -1 отключает management HTTP exposure, не обязательно другие management transports.",
+          "options": [
+            "Неверно: Zero выбирает случайный порт.",
+            "Верно: Management port -1 отключает management HTTP exposure, не обязательно другие management transports.",
+            "Неверно: 8080 здесь настройка app port.",
+            "Неверно: Logging не отключает endpoint transport."
+          ],
+          "transfer": "Какой management transport всё ещё может быть настроен?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-107",
+      "module": "S06",
+      "topic": "Actuator endpoint matcher",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A custom servlet security policy must target all Actuator endpoints independently of their configured paths. Which Boot matcher helps?",
+        "ru": "Custom servlet security policy должна охватывать Actuator endpoints независимо от configured paths. Какой Boot matcher помогает?"
+      },
+      "options": {
+        "en": [
+          "antMatchers(\"/actuator/**\") as path-independent solution",
+          "@Primary on HealthIndicator",
+          "EndpointRequest.toAnyEndpoint()",
+          "@Transactional on a controller"
+        ],
+        "ru": [
+          "antMatchers(\"/actuator/**\") как независимое от path решение",
+          "@Primary на HealthIndicator",
+          "EndpointRequest.toAnyEndpoint()",
+          "@Transactional на controller"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "EndpointRequest matches management endpoint locations using Boot's endpoint information.",
+          "reasoning": "EndpointRequest matches management endpoint locations using Boot's endpoint information.",
+          "options": [
+            "Incorrect: Literal patterns depend on configured paths.",
+            "Incorrect: Primary does not define access policy.",
+            "Correct: EndpointRequest matches management endpoint locations using Boot's endpoint information.",
+            "Incorrect: Transactions are not web authorization."
+          ],
+          "transfer": "Remap the base path and verify the matcher."
+        },
+        "ru": {
+          "rule": "EndpointRequest сопоставляет management endpoint locations с помощью информации Boot об endpoints.",
+          "reasoning": "EndpointRequest сопоставляет management endpoint locations с помощью информации Boot об endpoints.",
+          "options": [
+            "Неверно: Literal patterns зависят от configured paths.",
+            "Неверно: Primary не задаёт access policy.",
+            "Верно: EndpointRequest сопоставляет management endpoint locations с помощью информации Boot об endpoints.",
+            "Неверно: Transactions не web authorization."
+          ],
+          "transfer": "Измените base path и проверьте matcher."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-108",
+      "module": "S06",
+      "topic": "Health HTTP mapping",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "With default Actuator health HTTP status mapping, aggregate DOWN is returned. Which HTTP status normally accompanies it?",
+        "ru": "При default Actuator health HTTP status mapping возвращён aggregate DOWN. Какой HTTP status обычно сопровождает его?"
+      },
+      "options": {
+        "en": [
+          "200 always",
+          "404",
+          "401",
+          "503"
+        ],
+        "ru": [
+          "Всегда 200",
+          "404",
+          "401",
+          "503"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DOWN and OUT_OF_SERVICE map to service unavailable by default; health status and HTTP mapping are configurable separately.",
+          "reasoning": "DOWN and OUT_OF_SERVICE map to service unavailable by default; health status and HTTP mapping are configurable separately.",
+          "options": [
+            "Incorrect: DOWN is mapped to failure by default.",
+            "Incorrect: The endpoint exists.",
+            "Incorrect: Authentication failure is unrelated to health state.",
+            "Correct: DOWN and OUT_OF_SERVICE map to service unavailable by default; health status and HTTP mapping are configurable separately."
+          ],
+          "transfer": "Consider a custom health status and mapping."
+        },
+        "ru": {
+          "rule": "DOWN и OUT_OF_SERVICE по умолчанию отображаются в service unavailable; health status и HTTP mapping настраиваются отдельно.",
+          "reasoning": "DOWN и OUT_OF_SERVICE по умолчанию отображаются в service unavailable; health status и HTTP mapping настраиваются отдельно.",
+          "options": [
+            "Неверно: DOWN по умолчанию отображается в ошибку.",
+            "Неверно: Endpoint существует.",
+            "Неверно: Authentication failure не связано с health state.",
+            "Верно: DOWN и OUT_OF_SERVICE по умолчанию отображаются в service unavailable; health status и HTTP mapping настраиваются отдельно."
+          ],
+          "transfer": "Рассмотрите custom health status и mapping."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-109",
+      "module": "S06",
+      "topic": "Custom health mapping replacement",
+      "difficulty": "L5",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Boot 2.5 adds a custom health status HTTP mapping. Why must default DOWN and OUT_OF_SERVICE mappings be considered explicitly?",
+        "ru": "Boot 2.5 добавляет custom health status HTTP mapping. Почему необходимо явно учитывать default DOWN и OUT_OF_SERVICE mappings?"
+      },
+      "options": {
+        "en": [
+          "Custom mappings disable the default mappings",
+          "Custom mappings always merge with every default",
+          "HTTP codes cannot be mapped from health status",
+          "Health indicators stop running"
+        ],
+        "ru": [
+          "Custom mappings отключают default mappings",
+          "Custom mappings всегда объединяются со всеми defaults",
+          "HTTP codes нельзя отображать из health status",
+          "Health indicators прекращают работу"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "When supplying custom HTTP status mappings, re-declare required default failure mappings to preserve behavior.",
+          "reasoning": "When supplying custom HTTP status mappings, re-declare required default failure mappings to preserve behavior.",
+          "options": [
+            "Correct: When supplying custom HTTP status mappings, re-declare required default failure mappings to preserve behavior.",
+            "Incorrect: Do not assume a default merge.",
+            "Incorrect: Status mapping is configurable.",
+            "Incorrect: Only HTTP mapping is affected."
+          ],
+          "transfer": "Add an explicit DOWN=503 mapping."
+        },
+        "ru": {
+          "rule": "При задании custom HTTP status mappings повторно объявите нужные default failure mappings для сохранения поведения.",
+          "reasoning": "При задании custom HTTP status mappings повторно объявите нужные default failure mappings для сохранения поведения.",
+          "options": [
+            "Верно: При задании custom HTTP status mappings повторно объявите нужные default failure mappings для сохранения поведения.",
+            "Неверно: Не предполагайте default merge.",
+            "Неверно: Status mapping настраивается.",
+            "Неверно: Затронут только HTTP mapping."
+          ],
+          "transfer": "Добавьте явное DOWN=503 mapping."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-110",
+      "module": "S06",
+      "topic": "Health component groups",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Operations wants a health endpoint for only db and diskSpace contributors. What Actuator mechanism supports it?",
+        "ru": "Operations хочет health endpoint только для db и diskSpace contributors. Какой Actuator mechanism поддерживает это?"
+      },
+      "options": {
+        "en": [
+          "Delete all other health indicators",
+          "A named health group with include list",
+          "Set root logging to DEBUG",
+          "Define a new transaction manager"
+        ],
+        "ru": [
+          "Удалить все остальные health indicators",
+          "Named health group с include list",
+          "Установить root logging DEBUG",
+          "Определить новый transaction manager"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Health groups select subsets of health contributors without removing them from global health.",
+          "reasoning": "Health groups select subsets of health contributors without removing them from global health.",
+          "options": [
+            "Incorrect: Global contributors can remain available.",
+            "Correct: Health groups select subsets of health contributors without removing them from global health.",
+            "Incorrect: Logging does not select health groups.",
+            "Incorrect: Transaction management is independent."
+          ],
+          "transfer": "Create a readiness group with relevant dependencies."
+        },
+        "ru": {
+          "rule": "Health groups выбирают подмножества health contributors, не удаляя их из global health.",
+          "reasoning": "Health groups выбирают подмножества health contributors, не удаляя их из global health.",
+          "options": [
+            "Неверно: Global contributors могут оставаться доступны.",
+            "Верно: Health groups выбирают подмножества health contributors, не удаляя их из global health.",
+            "Неверно: Logging не выбирает health groups.",
+            "Неверно: Transaction management независимо."
+          ],
+          "transfer": "Создайте readiness group с нужными dependencies."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-111",
+      "module": "S06",
+      "topic": "Health details authorization",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "health.show-details is set to when_authorized and health.roles=OPS. What does a caller without OPS normally see if allowed to access the endpoint?",
+        "ru": "health.show-details задан when_authorized и health.roles=OPS. Что обычно видит caller без OPS, если доступ к endpoint разрешён?"
+      },
+      "options": {
+        "en": [
+          "All details because endpoint is accessible",
+          "No health checks run",
+          "Health status without protected details",
+          "All database passwords"
+        ],
+        "ru": [
+          "Все details, так как endpoint доступен",
+          "Health checks не выполняются",
+          "Health status без защищённых details",
+          "Все database passwords"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Endpoint access and visibility of health details are separate decisions.",
+          "reasoning": "Endpoint access and visibility of health details are separate decisions.",
+          "options": [
+            "Incorrect: Endpoint access does not imply detail authorization.",
+            "Incorrect: Indicators can still run.",
+            "Correct: Endpoint access and visibility of health details are separate decisions.",
+            "Incorrect: Secrets must not be disclosed."
+          ],
+          "transfer": "Grant the configured role and retest visibility."
+        },
+        "ru": {
+          "rule": "Endpoint access и видимость health details — отдельные решения.",
+          "reasoning": "Endpoint access и видимость health details — отдельные решения.",
+          "options": [
+            "Неверно: Endpoint access не подразумевает detail authorization.",
+            "Неверно: Indicators всё ещё могут выполняться.",
+            "Верно: Endpoint access и видимость health details — отдельные решения.",
+            "Неверно: Secrets не должны раскрываться."
+          ],
+          "transfer": "Предоставьте настроенную роль и повторите проверку visibility."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-112",
+      "module": "S06",
+      "topic": "Readiness probe enablement",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Outside Kubernetes, a Boot 2.5 application wants explicit liveness and readiness health probes. Which setting?",
+        "ru": "Вне Kubernetes Boot 2.5 application хочет явные liveness и readiness health probes. Какая настройка?"
+      },
+      "options": {
+        "en": [
+          "management.endpoint.shutdown.enabled=true",
+          "spring.jpa.show-sql=true",
+          "server.error.include-message=always",
+          "management.endpoint.health.probes.enabled=true"
+        ],
+        "ru": [
+          "management.endpoint.shutdown.enabled=true",
+          "spring.jpa.show-sql=true",
+          "server.error.include-message=always",
+          "management.endpoint.health.probes.enabled=true"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Probe enablement exposes dedicated health groups when configured; confirm transport exposure and access separately.",
+          "reasoning": "Probe enablement exposes dedicated health groups when configured; confirm transport exposure and access separately.",
+          "options": [
+            "Incorrect: Shutdown does not enable probes.",
+            "Incorrect: SQL logging is unrelated.",
+            "Incorrect: Error detail configuration is unrelated.",
+            "Correct: Probe enablement exposes dedicated health groups when configured; confirm transport exposure and access separately."
+          ],
+          "transfer": "Compare readiness refusal with liveness failure."
+        },
+        "ru": {
+          "rule": "Probe enablement предоставляет dedicated health groups при настройке; отдельно проверьте transport exposure и access.",
+          "reasoning": "Probe enablement предоставляет dedicated health groups при настройке; отдельно проверьте transport exposure и access.",
+          "options": [
+            "Неверно: Shutdown не включает probes.",
+            "Неверно: SQL logging не связано.",
+            "Неверно: Error detail configuration не связана.",
+            "Верно: Probe enablement предоставляет dedicated health groups при настройке; отдельно проверьте transport exposure и access."
+          ],
+          "transfer": "Сравните readiness refusal с liveness failure."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-113",
+      "module": "S06",
+      "topic": "Availability readiness transition",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A running Boot application is deliberately marked ReadinessState.REFUSING_TRAFFIC. Does that alone imply its liveness is broken?",
+        "ru": "Работающее Boot application намеренно помечено ReadinessState.REFUSING_TRAFFIC. Означает ли это само по себе сломанную liveness?"
+      },
+      "options": {
+        "en": [
+          "No, these are distinct availability states",
+          "Yes, every readiness failure requires restart",
+          "Yes, every refusal terminates the JVM",
+          "No, readiness has no operational purpose"
+        ],
+        "ru": [
+          "Нет, это разные availability states",
+          "Да, каждый readiness failure требует restart",
+          "Да, каждый refusal завершает JVM",
+          "Нет, readiness не имеет operational purpose"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Readiness controls traffic eligibility independently of liveness, which indicates whether the process should be restarted.",
+          "reasoning": "Readiness controls traffic eligibility independently of liveness, which indicates whether the process should be restarted.",
+          "options": [
+            "Correct: Readiness controls traffic eligibility independently of liveness, which indicates whether the process should be restarted.",
+            "Incorrect: Traffic refusal need not require restart.",
+            "Incorrect: A state transition does not terminate the JVM.",
+            "Incorrect: Readiness matters to traffic routing."
+          ],
+          "transfer": "Consider a temporary maintenance window."
+        },
+        "ru": {
+          "rule": "Readiness управляет допуском traffic независимо от liveness, которая показывает необходимость restart процесса.",
+          "reasoning": "Readiness управляет допуском traffic независимо от liveness, которая показывает необходимость restart процесса.",
+          "options": [
+            "Верно: Readiness управляет допуском traffic независимо от liveness, которая показывает необходимость restart процесса.",
+            "Неверно: Traffic refusal не обязательно требует restart.",
+            "Неверно: State transition не завершает JVM.",
+            "Неверно: Readiness важна для traffic routing."
+          ],
+          "transfer": "Рассмотрите временное maintenance window."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-114",
+      "module": "S06",
+      "topic": "Custom endpoint write operation",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A custom Actuator endpoint declares @WriteOperation. Which HTTP method convention is used for it?",
+        "ru": "Custom Actuator endpoint объявляет @WriteOperation. Какой HTTP method convention используется?"
+      },
+      "options": {
+        "en": [
+          "GET",
+          "POST",
+          "DELETE",
+          "HEAD"
+        ],
+        "ru": [
+          "GET",
+          "POST",
+          "DELETE",
+          "HEAD"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "WriteOperation is mapped to POST when exposed over HTTP; protect state-changing operations.",
+          "reasoning": "WriteOperation is mapped to POST when exposed over HTTP; protect state-changing operations.",
+          "options": [
+            "Incorrect: GET is used for read operations.",
+            "Correct: WriteOperation is mapped to POST when exposed over HTTP; protect state-changing operations.",
+            "Incorrect: DELETE corresponds to DeleteOperation.",
+            "Incorrect: HEAD is not the write operation mapping."
+          ],
+          "transfer": "Compare DeleteOperation."
+        },
+        "ru": {
+          "rule": "WriteOperation отображается в POST при HTTP exposure; защищайте state-changing operations.",
+          "reasoning": "WriteOperation отображается в POST при HTTP exposure; защищайте state-changing operations.",
+          "options": [
+            "Неверно: GET используется для read operations.",
+            "Верно: WriteOperation отображается в POST при HTTP exposure; защищайте state-changing operations.",
+            "Неверно: DELETE соответствует DeleteOperation.",
+            "Неверно: HEAD не write operation mapping."
+          ],
+          "transfer": "Сравните DeleteOperation."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-115",
+      "module": "S06",
+      "topic": "Metrics endpoint lookup",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An operator wants to inspect recorded metric names and values from a running Boot application. Which exposed Actuator endpoint is intended?",
+        "ru": "Operator хочет проверить recorded metric names и values работающего Boot application. Какой exposed Actuator endpoint предназначен для этого?"
+      },
+      "options": {
+        "en": [
+          "beans",
+          "mappings",
+          "metrics",
+          "conditions"
+        ],
+        "ru": [
+          "beans",
+          "mappings",
+          "metrics",
+          "conditions"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The metrics endpoint provides diagnostic access to available meter names and individual measurements.",
+          "reasoning": "The metrics endpoint provides diagnostic access to available meter names and individual measurements.",
+          "options": [
+            "Incorrect: Beans lists registered beans.",
+            "Incorrect: Mappings lists request mappings.",
+            "Correct: The metrics endpoint provides diagnostic access to available meter names and individual measurements.",
+            "Incorrect: Conditions reports configuration matches."
+          ],
+          "transfer": "Inspect a specific metric with tag filters."
+        },
+        "ru": {
+          "rule": "Metrics endpoint предоставляет diagnostic access к доступным meter names и отдельным measurements.",
+          "reasoning": "Metrics endpoint предоставляет diagnostic access к доступным meter names и отдельным measurements.",
+          "options": [
+            "Неверно: Beans перечисляет registered beans.",
+            "Неверно: Mappings перечисляет request mappings.",
+            "Верно: Metrics endpoint предоставляет diagnostic access к доступным meter names и отдельным measurements.",
+            "Неверно: Conditions сообщает configuration matches."
+          ],
+          "transfer": "Проверьте конкретную metric с tag filters."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-116",
+      "module": "S06",
+      "topic": "Prometheus endpoint prerequisite",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A Boot 2.5 application wants Actuator's Prometheus scrape endpoint. What extra dependency is normally needed?",
+        "ru": "Boot 2.5 application хочет Prometheus scrape endpoint Actuator. Какая extra dependency обычно нужна?"
+      },
+      "options": {
+        "en": [
+          "spring-boot-starter-data-jpa only",
+          "Mockito only",
+          "A servlet controller named prometheus only",
+          "micrometer-registry-prometheus"
+        ],
+        "ru": [
+          "Только spring-boot-starter-data-jpa",
+          "Только Mockito",
+          "Только servlet controller с именем prometheus",
+          "micrometer-registry-prometheus"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The Prometheus registry integration supplies Prometheus-format metrics; web exposure is separately required.",
+          "reasoning": "The Prometheus registry integration supplies Prometheus-format metrics; web exposure is separately required.",
+          "options": [
+            "Incorrect: Persistence starter does not supply that registry.",
+            "Incorrect: Mockito is a testing library.",
+            "Incorrect: A controller name does not register a meter backend.",
+            "Correct: The Prometheus registry integration supplies Prometheus-format metrics; web exposure is separately required."
+          ],
+          "transfer": "Configure the scrape endpoint exposure narrowly."
+        },
+        "ru": {
+          "rule": "Prometheus registry integration предоставляет metrics в формате Prometheus; отдельно требуется web exposure.",
+          "reasoning": "Prometheus registry integration предоставляет metrics в формате Prometheus; отдельно требуется web exposure.",
+          "options": [
+            "Неверно: Persistence starter не предоставляет этот registry.",
+            "Неверно: Mockito — testing library.",
+            "Неверно: Имя controller не регистрирует meter backend.",
+            "Верно: Prometheus registry integration предоставляет metrics в формате Prometheus; отдельно требуется web exposure."
+          ],
+          "transfer": "Настройте exposure scrape endpoint узко."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-117",
+      "module": "S06",
+      "topic": "Meter identity tags",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "Two counters share name orders but have distinct bounded outcome tags success and failure. What does the registry distinguish?",
+        "ru": "Два counters имеют имя orders, но разные bounded outcome tags success и failure. Что различает registry?"
+      },
+      "options": {
+        "en": [
+          "Separate meter identities by name and tags",
+          "One counter regardless of tags",
+          "Two databases",
+          "Two health groups automatically"
+        ],
+        "ru": [
+          "Отдельные meter identities по name и tags",
+          "Один counter независимо от tags",
+          "Две базы данных",
+          "Автоматически две health groups"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Meter identity includes the metric name and tags, enabling separate outcome series.",
+          "reasoning": "Meter identity includes the metric name and tags, enabling separate outcome series.",
+          "options": [
+            "Correct: Meter identity includes the metric name and tags, enabling separate outcome series.",
+            "Incorrect: Tags distinguish meter identities.",
+            "Incorrect: Metrics do not create databases.",
+            "Incorrect: Health groups are separate management features."
+          ],
+          "transfer": "Why keep outcome values bounded?"
+        },
+        "ru": {
+          "rule": "Meter identity включает metric name и tags, позволяя отдельные outcome series.",
+          "reasoning": "Meter identity включает metric name и tags, позволяя отдельные outcome series.",
+          "options": [
+            "Верно: Meter identity включает metric name и tags, позволяя отдельные outcome series.",
+            "Неверно: Tags различают meter identities.",
+            "Неверно: Metrics не создают БД.",
+            "Неверно: Health groups — отдельные management features."
+          ],
+          "transfer": "Почему outcome values должны быть ограничены?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-118",
+      "module": "S06",
+      "topic": "Actuator conditions diagnosis",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "An operator needs to know why an auto-configuration did not match, without reading the entire startup log. Which exposed endpoint?",
+        "ru": "Operator должен понять почему auto-configuration не совпала, без чтения всего startup log. Какой exposed endpoint?"
+      },
+      "options": {
+        "en": [
+          "health",
+          "conditions",
+          "metrics",
+          "threaddump"
+        ],
+        "ru": [
+          "health",
+          "conditions",
+          "metrics",
+          "threaddump"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "The conditions endpoint exposes condition evaluation results for configuration diagnostics.",
+          "reasoning": "The conditions endpoint exposes condition evaluation results for configuration diagnostics.",
+          "options": [
+            "Incorrect: Health reports health status.",
+            "Correct: The conditions endpoint exposes condition evaluation results for configuration diagnostics.",
+            "Incorrect: Metrics reports measurements.",
+            "Incorrect: Threaddump reports threads."
+          ],
+          "transfer": "Diagnose a missing class condition."
+        },
+        "ru": {
+          "rule": "Conditions endpoint предоставляет condition evaluation results для configuration diagnostics.",
+          "reasoning": "Conditions endpoint предоставляет condition evaluation results для configuration diagnostics.",
+          "options": [
+            "Неверно: Health сообщает health status.",
+            "Верно: Conditions endpoint предоставляет condition evaluation results для configuration diagnostics.",
+            "Неверно: Metrics сообщает measurements.",
+            "Неверно: Threaddump сообщает threads."
+          ],
+          "transfer": "Диагностируйте missing class condition."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-119",
+      "module": "S06",
+      "topic": "Actuator mapping diagnostics",
+      "difficulty": "L3",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A deployed MVC endpoint unexpectedly returns 404. Which exposed Actuator endpoint can help inspect registered request mappings?",
+        "ru": "Развёрнутый MVC endpoint неожиданно возвращает 404. Какой exposed Actuator endpoint поможет проверить registered request mappings?"
+      },
+      "options": {
+        "en": [
+          "loggers",
+          "info",
+          "mappings",
+          "health"
+        ],
+        "ru": [
+          "loggers",
+          "info",
+          "mappings",
+          "health"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Mappings provides diagnostic information about registered handler mappings; it does not prove every route is authorized.",
+          "reasoning": "Mappings provides diagnostic information about registered handler mappings; it does not prove every route is authorized.",
+          "options": [
+            "Incorrect: Loggers manages log levels.",
+            "Incorrect: Info exposes application information.",
+            "Correct: Mappings provides diagnostic information about registered handler mappings; it does not prove every route is authorized.",
+            "Incorrect: Health does not enumerate routes."
+          ],
+          "transfer": "Compare a registered route with a security denial."
+        },
+        "ru": {
+          "rule": "Mappings предоставляет diagnostic information о registered handler mappings; не доказывает авторизацию каждого route.",
+          "reasoning": "Mappings предоставляет diagnostic information о registered handler mappings; не доказывает авторизацию каждого route.",
+          "options": [
+            "Неверно: Loggers управляет log levels.",
+            "Неверно: Info предоставляет application information.",
+            "Верно: Mappings предоставляет diagnostic information о registered handler mappings; не доказывает авторизацию каждого route.",
+            "Неверно: Health не перечисляет routes."
+          ],
+          "transfer": "Сравните registered route с security denial."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
+    },
+    {
+      "id": "SPR-S06-120",
+      "module": "S06",
+      "topic": "Actuator sensitive endpoints",
+      "difficulty": "L4",
+      "status": "DRAFT",
+      "prompt": {
+        "en": "A monitoring agent needs health and metrics only. Which exposure design minimizes unnecessary management access?",
+        "ru": "Monitoring agent нужны только health и metrics. Какой exposure design минимизирует лишний management access?"
+      },
+      "options": {
+        "en": [
+          "Expose all endpoints publicly",
+          "Disable authorization for all management paths",
+          "Assume a separate port alone guarantees security",
+          "Explicitly expose required endpoints and authorize the agent appropriately"
+        ],
+        "ru": [
+          "Expose все endpoints публично",
+          "Отключить authorization всех management paths",
+          "Считать, что отдельный порт сам гарантирует security",
+          "Явно expose нужные endpoints и соответствующим образом authorize agent"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Enablement, exposure, network access and authorization are separate layers; apply least privilege to management operations.",
+          "reasoning": "Enablement, exposure, network access and authorization are separate layers; apply least privilege to management operations.",
+          "options": [
+            "Incorrect: Wildcard public exposure increases attack surface.",
+            "Incorrect: Management operations still need access controls.",
+            "Incorrect: Port separation alone does not authenticate callers.",
+            "Correct: Enablement, exposure, network access and authorization are separate layers; apply least privilege to management operations."
+          ],
+          "transfer": "Verify that the agent cannot access env or heapdump."
+        },
+        "ru": {
+          "rule": "Enablement, exposure, network access и authorization — отдельные уровни; применяйте least privilege к management operations.",
+          "reasoning": "Enablement, exposure, network access и authorization — отдельные уровни; применяйте least privilege к management operations.",
+          "options": [
+            "Неверно: Wildcard public exposure увеличивает поверхность атаки.",
+            "Неверно: Management operations требуют access controls.",
+            "Неверно: Port separation сама не аутентифицирует callers.",
+            "Верно: Enablement, exposure, network access и authorization — отдельные уровни; применяйте least privilege к management operations."
+          ],
+          "transfer": "Проверьте что agent не может получить доступ к env или heapdump."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-boot/docs/2.5.7/reference/html/actuator.html",
+      "baseline": "Spring Boot 2.5 historical study",
+      "objective_status": "PROVISIONAL_MODULE_ROUTING"
     }
   ]
 }
