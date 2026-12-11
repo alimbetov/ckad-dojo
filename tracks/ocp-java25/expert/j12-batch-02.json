@@ -1,0 +1,1092 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J12-031": {
+      "en": {
+        "theory": "Instance launch needs an eligible zero-argument constructor",
+        "rule": "Instance launch needs an eligible zero-argument constructor",
+        "reasoning": "Test compiles as an ordinary class. Its only constructor needs an int, so the launcher cannot create the receiver.",
+        "distractors": {
+          "A": "Ordinary class is valid",
+          "B": "Receiver cannot be created",
+          "C": "No default value is supplied",
+          "D": "Correct: launch fails"
+        },
+        "example": "```java\nclass Test {Test(){} Test(int x){} void main(){System.out.print(\"A\");}}\n```",
+        "transfer": {
+          "question": "Add Test(){} alongside Test(int x).",
+          "answer": "Launch prints A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      },
+      "ru": {
+        "theory": "Instance launch требует допустимого конструктора без аргументов",
+        "rule": "Instance launch требует допустимого конструктора без аргументов",
+        "reasoning": "Test компилируется как обычный класс. Единственный конструктор требует int, поэтому launcher не может создать receiver.",
+        "distractors": {
+          "A": "Обычный класс допустим",
+          "B": "Receiver не создаётся",
+          "C": "Значение по умолчанию не передаётся",
+          "D": "Верно: ошибка запуска"
+        },
+        "example": "```java\nclass Test {Test(){} Test(int x){} void main(){System.out.print(\"A\");}}\n```",
+        "transfer": {
+          "question": "Добавьте Test(){} наряду с Test(int x).",
+          "answer": "Запуск печатает A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      }
+    },
+    "OCP25-J12-032": {
+      "en": {
+        "theory": "Constructor prologue executes before superclass invocation",
+        "rule": "Constructor prologue executes before superclass invocation",
+        "reasoning": "Math.abs(-3) is 3. The prologue prints P, super prints A3, and the epilogue prints B.",
+        "distractors": {
+          "A": "Correct: PA3B",
+          "B": "P precedes super",
+          "C": "abs removes minus",
+          "D": "Java 25 permits the prologue"
+        },
+        "example": "```java\nB(int x){int n=Math.abs(x);System.out.print(\"P\");super(n);System.out.print(\"B\");}\n```",
+        "transfer": {
+          "question": "Change new B(-3) to new B(-5).",
+          "answer": "PA5B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Пролог конструктора выполняется до вызова super",
+        "rule": "Пролог конструктора выполняется до вызова super",
+        "reasoning": "Math.abs(-3) равен 3. Пролог печатает P, super — A3, эпилог — B.",
+        "distractors": {
+          "A": "Верно: PA3B",
+          "B": "P предшествует super",
+          "C": "abs убирает минус",
+          "D": "Java 25 разрешает пролог"
+        },
+        "example": "```java\nB(int x){int n=Math.abs(x);System.out.print(\"P\");super(n);System.out.print(\"B\");}\n```",
+        "transfer": {
+          "question": "Замените new B(-3) на new B(-5).",
+          "answer": "PA5B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J12-033": {
+      "en": {
+        "theory": "A private zero-argument constructor cannot serve instance launch",
+        "rule": "A private zero-argument constructor cannot serve instance launch",
+        "reasoning": "The ordinary class and method compile, but the launcher needs a non-private zero-argument constructor for this instance main.",
+        "distractors": {
+          "A": "Correct: launch fails",
+          "B": "Private constructor is legal source",
+          "C": "Instance is not constructed",
+          "D": "No output"
+        },
+        "example": "```java\nclass Test {private Test(){} static void main(){System.out.print(\"I\");}}\n```",
+        "transfer": {
+          "question": "Make void main() static, keeping the private constructor.",
+          "answer": "Output I; no receiver is needed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      },
+      "ru": {
+        "theory": "Private-конструктор без аргументов непригоден для instance launch",
+        "rule": "Private-конструктор без аргументов непригоден для instance launch",
+        "reasoning": "Обычный класс и метод компилируются, но для instance main launcher нужен non-private конструктор без аргументов.",
+        "distractors": {
+          "A": "Верно: ошибка запуска",
+          "B": "Private-конструктор допустим в исходнике",
+          "C": "Экземпляр не создаётся",
+          "D": "Вывода нет"
+        },
+        "example": "```java\nclass Test {private Test(){} static void main(){System.out.print(\"I\");}}\n```",
+        "transfer": {
+          "question": "Сделайте void main() статическим, сохранив private-конструктор.",
+          "answer": "Вывод I: receiver не нужен."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      }
+    },
+    "OCP25-J12-034": {
+      "en": {
+        "theory": "Delegating constructor prologue runs before instance initialization",
+        "rule": "Delegating constructor prologue runs before instance initialization",
+        "reasoning": "A() prints P before this(3). The target constructor initializes x to 1, printing I, then adds 3 and prints C. Returning to A() prints 4.",
+        "distractors": {
+          "A": "I follows P",
+          "B": "Correct: PIC4",
+          "C": "x becomes 4",
+          "D": "Java 25 permits statements before this()"
+        },
+        "example": "```java\nA(){int n=5;System.out.print(\"P\");this(n);System.out.print(x);}\n```",
+        "transfer": {
+          "question": "Change int n=3 in A() to int n=5.",
+          "answer": "PIC6."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Пролог делегирующего конструктора выполняется до instance initialization",
+        "rule": "Пролог делегирующего конструктора выполняется до instance initialization",
+        "reasoning": "A() печатает P перед this(3). Целевой конструктор инициализирует x значением 1, печатая I, затем добавляет 3 и печатает C. Возврат в A() печатает 4.",
+        "distractors": {
+          "A": "I следует за P",
+          "B": "Верно: PIC4",
+          "C": "x становится 4",
+          "D": "Java 25 допускает операторы до this()"
+        },
+        "example": "```java\nA(){int n=5;System.out.print(\"P\");this(n);System.out.print(x);}\n```",
+        "transfer": {
+          "question": "Замените int n=3 в A() на int n=5.",
+          "answer": "PIC6."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J12-035": {
+      "en": {
+        "theory": "Module imports supply exported public types",
+        "rule": "Module imports supply exported public types",
+        "reasoning": "java.base exports the collection and stream packages. groupingBy groups a,c under length 1 and bb under length 2, preserving encounter order within lists.",
+        "distractors": {
+          "A": "c is not lost",
+          "B": "Groups are reversed",
+          "C": "Correct: [a, c]:[bb]",
+          "D": "Module import is legal in 25"
+        },
+        "example": "```java\nimport module java.base;\n```",
+        "transfer": {
+          "question": "Replace \"c\" in Stream.of with \"ccc\".",
+          "answer": "Output [a]:[bb]; ccc belongs to key 3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5"
+      },
+      "ru": {
+        "theory": "Module import предоставляет экспортируемые public-типы",
+        "rule": "Module import предоставляет экспортируемые public-типы",
+        "reasoning": "java.base экспортирует пакеты коллекций и stream. groupingBy группирует a,c по длине 1, bb по длине 2, сохраняя порядок внутри списков.",
+        "distractors": {
+          "A": "c не теряется",
+          "B": "Группы переставлены",
+          "C": "Верно: [a, c]:[bb]",
+          "D": "Module import допустим в 25"
+        },
+        "example": "```java\nimport module java.base;\n```",
+        "transfer": {
+          "question": "Замените \"c\" в Stream.of на \"ccc\".",
+          "answer": "Вывод [a]:[bb], ccc относится к ключу 3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5"
+      }
+    },
+    "OCP25-J12-036": {
+      "en": {
+        "theory": "Module import includes transitively read modules",
+        "rule": "Module import includes transitively read modules",
+        "reasoning": "java.sql requires transitive java.logging. Logger becomes available through the module import, but its defining module remains java.logging.",
+        "distractors": {
+          "A": "Logger is in scope",
+          "B": "Import does not relocate the class",
+          "C": "Logger is not in java.base",
+          "D": "Correct: java.logging"
+        },
+        "example": "```java\nimport module java.sql;\n```",
+        "transfer": {
+          "question": "Replace Logger.class with java.sql.Connection.class.",
+          "answer": "Output java.sql."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5"
+      },
+      "ru": {
+        "theory": "Module import охватывает транзитивно читаемые модули",
+        "rule": "Module import охватывает транзитивно читаемые модули",
+        "reasoning": "java.sql содержит requires transitive java.logging. Logger доступен через module import, но определяющий модуль остаётся java.logging.",
+        "distractors": {
+          "A": "Logger в области видимости",
+          "B": "Импорт не переносит класс",
+          "C": "Logger не в java.base",
+          "D": "Верно: java.logging"
+        },
+        "example": "```java\nimport module java.sql;\n```",
+        "transfer": {
+          "question": "Замените Logger.class на java.sql.Connection.class.",
+          "answer": "Вывод java.sql."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5"
+      }
+    },
+    "OCP25-J12-037": {
+      "en": {
+        "theory": "Two module imports may introduce ambiguity",
+        "rule": "Two module imports may introduce ambiguity",
+        "reasoning": "java.util.Date and java.sql.Date are both accessible via module imports. A simple Date reference is ambiguous at compile time. A and D are true.",
+        "distractors": {
+          "A": "Correct: two Date types",
+          "B": "No automatic preference",
+          "C": "Ambiguity is compile-time",
+          "D": "Correct: compilation fails",
+          "E": "Import order cannot resolve it"
+        },
+        "example": "```java\njava.util.Date d=null;\n```",
+        "transfer": {
+          "question": "Replace Date d=null with java.util.Date d=null.",
+          "answer": "Compilation and launch succeed; no output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5"
+      },
+      "ru": {
+        "theory": "Два module import могут создать неоднозначность",
+        "rule": "Два module import могут создать неоднозначность",
+        "reasoning": "java.util.Date и java.sql.Date доступны через module import. Простое имя Date неоднозначно при компиляции. Верны A и D.",
+        "distractors": {
+          "A": "Верно: два типа Date",
+          "B": "Автоматического приоритета нет",
+          "C": "Неоднозначность при компиляции",
+          "D": "Верно: ошибка компиляции",
+          "E": "Порядок импорта не решает её"
+        },
+        "example": "```java\njava.util.Date d=null;\n```",
+        "transfer": {
+          "question": "Замените Date d=null на java.util.Date d=null.",
+          "answer": "Компиляция и запуск успешны, вывода нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.5"
+      }
+    },
+    "OCP25-J12-038": {
+      "en": {
+        "theory": "Single-type import disambiguates module imports",
+        "rule": "Single-type import disambiguates module imports",
+        "reasoning": "The explicit single-type import java.sql.Date takes precedence over types brought in by module imports. Its defining module is java.sql.",
+        "distractors": {
+          "A": "Correct: java.sql",
+          "B": "Explicit import resolves ambiguity",
+          "C": "java.util.Date is not selected",
+          "D": "Valid static main"
+        },
+        "example": "```java\nimport java.sql.Date;\n```",
+        "transfer": {
+          "question": "Change import java.sql.Date to import java.util.Date.",
+          "answer": "Output java.base."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.1"
+      },
+      "ru": {
+        "theory": "Single-type import устраняет неоднозначность module imports",
+        "rule": "Single-type import устраняет неоднозначность module imports",
+        "reasoning": "Явный single-type import java.sql.Date имеет приоритет над типами module imports. Определяющий модуль — java.sql.",
+        "distractors": {
+          "A": "Верно: java.sql",
+          "B": "Явный импорт снимает неоднозначность",
+          "C": "java.util.Date не выбран",
+          "D": "Static main допустим"
+        },
+        "example": "```java\nimport java.sql.Date;\n```",
+        "transfer": {
+          "question": "Замените import java.sql.Date на import java.util.Date.",
+          "answer": "Вывод java.base."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.5.1"
+      }
+    },
+    "OCP25-J12-039": {
+      "en": {
+        "theory": "Explicit type import fixes constructor and defining module",
+        "rule": "Explicit type import fixes constructor and defining module",
+        "reasoning": "Date resolves to java.util.Date. The constructor uses epoch milliseconds 0, and the class belongs to java.base.",
+        "distractors": {
+          "A": "Wrong selected class",
+          "B": "Explicit import removes ambiguity",
+          "C": "getTime returns 0",
+          "D": "Correct: java.base:0"
+        },
+        "example": "```java\nDate d=new Date(1000);\n```",
+        "transfer": {
+          "question": "Change new Date(0) to new Date(1000).",
+          "answer": "Output java.base:1000."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Date.html"
+      },
+      "ru": {
+        "theory": "Явный импорт определяет тип конструктора и модуль",
+        "rule": "Явный импорт определяет тип конструктора и модуль",
+        "reasoning": "Date разрешается как java.util.Date. Конструктор получает 0 миллисекунд эпохи, класс принадлежит java.base.",
+        "distractors": {
+          "A": "Неверно выбран класс",
+          "B": "Явный импорт убирает неоднозначность",
+          "C": "getTime возвращает 0",
+          "D": "Верно: java.base:0"
+        },
+        "example": "```java\nDate d=new Date(1000);\n```",
+        "transfer": {
+          "question": "Замените new Date(0) на new Date(1000).",
+          "answer": "Вывод java.base:1000."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Date.html"
+      }
+    },
+    "OCP25-J12-040": {
+      "en": {
+        "theory": "Nested ScopedValue binding restores the outer value",
+        "rule": "Nested ScopedValue binding restores the outer value",
+        "reasoning": "The outer scope binds A, the nested scope binds B, then A is restored. After outer run finishes the key is unbound.",
+        "distractors": {
+          "A": "Correct: ABA:false",
+          "B": "Inner value does not leak",
+          "C": "Outer binding ends",
+          "D": "API is final in 25"
+        },
+        "example": "```java\nScopedValue.where(V,\"B\").run(()->System.out.print(V.get()));\n```",
+        "transfer": {
+          "question": "Change the inner binding from B to C.",
+          "answer": "ACA:false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      },
+      "ru": {
+        "theory": "Вложенный binding ScopedValue восстанавливает внешнее значение",
+        "rule": "Вложенный binding ScopedValue восстанавливает внешнее значение",
+        "reasoning": "Внешняя область связывает A, вложенная — B, затем A восстанавливается. После outer run ключ не связан.",
+        "distractors": {
+          "A": "Верно: ABA:false",
+          "B": "Внутреннее значение не утекает",
+          "C": "Внешний binding завершается",
+          "D": "API стандартен в 25"
+        },
+        "example": "```java\nScopedValue.where(V,\"B\").run(()->System.out.print(V.get()));\n```",
+        "transfer": {
+          "question": "Замените внутренний binding B на C.",
+          "answer": "ACA:false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      }
+    },
+    "OCP25-J12-041": {
+      "en": {
+        "theory": "Arguments evaluate left to right",
+        "rule": "Arguments evaluate left to right",
+        "reasoning": "i++ contributes 1 then increments i to 2. ++i increments to 3 and contributes 3. The final i is 3.",
+        "distractors": {
+          "A": "Postfix contributes old value",
+          "B": "Both expressions are legal",
+          "C": "Correct: [1, 3]:3",
+          "D": "Second increment is not omitted"
+        },
+        "example": "```java\nvar a=List.of(++i,i++);\n```",
+        "transfer": {
+          "question": "Replace List.of(i++,++i) with List.of(++i,i++).",
+          "answer": "[2, 2]:3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.4"
+      },
+      "ru": {
+        "theory": "Аргументы вычисляются слева направо",
+        "rule": "Аргументы вычисляются слева направо",
+        "reasoning": "i++ передаёт 1 и увеличивает i до 2. ++i увеличивает до 3 и передаёт 3. Итоговое i равно 3.",
+        "distractors": {
+          "A": "Postfix даёт старое значение",
+          "B": "Оба выражения допустимы",
+          "C": "Верно: [1, 3]:3",
+          "D": "Второй инкремент не пропущен"
+        },
+        "example": "```java\nvar a=List.of(++i,i++);\n```",
+        "transfer": {
+          "question": "Замените List.of(i++,++i) на List.of(++i,i++).",
+          "answer": "[2, 2]:3."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7.4"
+      }
+    },
+    "OCP25-J12-042": {
+      "en": {
+        "theory": "Sealed switch combines guards and record patterns",
+        "rule": "Sealed switch combines guards and record patterns",
+        "reasoning": "A(3) matches the positive guard, A(-2) matches the next A pattern and yields 0, B(\"xy\") yields 2. The exhaustive switch sums to 5.",
+        "distractors": {
+          "A": "B contributes 2",
+          "B": "Correct: 3+0+2",
+          "C": "Negative A contributes 0",
+          "D": "All permitted types are covered"
+        },
+        "example": "```java\ncase A(int n) when n>0->n;\n```",
+        "transfer": {
+          "question": "Change new A(-2) to new A(2).",
+          "answer": "Output 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11"
+      },
+      "ru": {
+        "theory": "Sealed switch объединяет guards и record patterns",
+        "rule": "Sealed switch объединяет guards и record patterns",
+        "reasoning": "A(3) проходит positive guard, A(-2) попадает во второй A и даёт 0, B(\"xy\") даёт 2. Исчерпывающий switch суммирует 5.",
+        "distractors": {
+          "A": "B добавляет 2",
+          "B": "Верно: 3+0+2",
+          "C": "Отрицательный A даёт 0",
+          "D": "Все permitted types покрыты"
+        },
+        "example": "```java\ncase A(int n) when n>0->n;\n```",
+        "transfer": {
+          "question": "Замените new A(-2) на new A(2).",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11"
+      }
+    },
+    "OCP25-J12-043": {
+      "en": {
+        "theory": "Boolean ampersand does not short circuit",
+        "rule": "Boolean ampersand does not short circuit",
+        "reasoning": "The relational expression a>0 needs unboxing of null. Boolean & evaluates both operands even when the left one is false, causing NullPointerException.",
+        "distractors": {
+          "A": "Correct: null unboxing",
+          "B": "Right side is evaluated",
+          "C": "No boolean result is produced",
+          "D": "Operator typing is valid"
+        },
+        "example": "```java\nSystem.out.print(false&&a>0);\n```",
+        "transfer": {
+          "question": "Replace & with &&.",
+          "answer": "Output false; right operand is skipped."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23"
+      },
+      "ru": {
+        "theory": "Булевый & не выполняет short circuit",
+        "rule": "Булевый & не выполняет short circuit",
+        "reasoning": "Выражение a>0 требует unboxing null. Булевый & вычисляет оба операнда даже при false слева, вызывая NullPointerException.",
+        "distractors": {
+          "A": "Верно: unboxing null",
+          "B": "Правая часть вычисляется",
+          "C": "Булевый результат не получен",
+          "D": "Типы операторов допустимы"
+        },
+        "example": "```java\nSystem.out.print(false&&a>0);\n```",
+        "transfer": {
+          "question": "Замените & на &&.",
+          "answer": "Вывод false: правый операнд пропущен."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.23"
+      }
+    },
+    "OCP25-J12-044": {
+      "en": {
+        "theory": "Records are shallowly immutable",
+        "rule": "Records are shallowly immutable",
+        "reasoning": "The record holds the same StringBuilder reference. Mutating the referenced object changes its observed content even though the component field is final.",
+        "distractors": {
+          "A": "Mutable component types are legal",
+          "B": "Correct: AB",
+          "C": "No defensive copy is automatic",
+          "D": "Append retains A"
+        },
+        "example": "```java\nrecord R(StringBuilder b){}\n```",
+        "transfer": {
+          "question": "Construct r with new R(new StringBuilder(b)) before appending to b.",
+          "answer": "Output A; the record now refers to a separate builder."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      },
+      "ru": {
+        "theory": "Records обладают поверхностной неизменяемостью",
+        "rule": "Records обладают поверхностной неизменяемостью",
+        "reasoning": "Record хранит ту же ссылку StringBuilder. Изменение объекта меняет его содержимое, хотя поле компонента final.",
+        "distractors": {
+          "A": "Изменяемые компоненты допустимы",
+          "B": "Верно: AB",
+          "C": "Автоматической defensive copy нет",
+          "D": "Append сохраняет A"
+        },
+        "example": "```java\nrecord R(StringBuilder b){}\n```",
+        "transfer": {
+          "question": "Создайте r через new R(new StringBuilder(b)) до append к b.",
+          "answer": "Вывод A: record теперь ссылается на отдельный builder."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      }
+    },
+    "OCP25-J12-045": {
+      "en": {
+        "theory": "Compact record constructor normalizes parameters before field assignment",
+        "rule": "Compact record constructor normalizes parameters before field assignment",
+        "reasoning": "The compact constructor changes n from -4 to 4 before implicit component assignment. The record pattern extracts 4 and the guard is true.",
+        "distractors": {
+          "A": "Compact constructor is valid",
+          "B": "Correct: 4",
+          "C": "Parameter is normalized",
+          "D": "Guard succeeds"
+        },
+        "example": "```java\nrecord R(int n){R{n=Math.abs(n);}}\n```",
+        "transfer": {
+          "question": "Construct new R(-2) instead.",
+          "answer": "Output 0; normalized 2 does not satisfy n>2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      },
+      "ru": {
+        "theory": "Compact-конструктор record нормализует параметры до присваивания полям",
+        "rule": "Compact-конструктор record нормализует параметры до присваивания полям",
+        "reasoning": "Compact-конструктор меняет n с -4 на 4 до неявного присваивания компоненту. Record pattern извлекает 4, guard истинен.",
+        "distractors": {
+          "A": "Compact-конструктор допустим",
+          "B": "Верно: 4",
+          "C": "Параметр нормализован",
+          "D": "Guard проходит"
+        },
+        "example": "```java\nrecord R(int n){R{n=Math.abs(n);}}\n```",
+        "transfer": {
+          "question": "Создайте new R(-2).",
+          "answer": "Вывод 0: нормализованное 2 не удовлетворяет n>2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      }
+    },
+    "OCP25-J12-046": {
+      "en": {
+        "theory": "A nested unconditional type pattern can match null",
+        "rule": "A nested unconditional type pattern can match null",
+        "reasoning": "The record itself is non-null. Its String component is null, and the nested String pattern is unconditional for the declared String type, so it matches null and the guard succeeds.",
+        "distractors": {
+          "A": "First case matches",
+          "B": "No null selector or dereference",
+          "C": "Correct: 1",
+          "D": "First guard succeeds before second pattern"
+        },
+        "example": "```java\ncase R(String s) when s==null->1;\n```",
+        "transfer": {
+          "question": "Change new R(null) to new R(\"x\").",
+          "answer": "Output 2; first guard is false, second pattern matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Вложенный unconditional type pattern может сопоставить null",
+        "rule": "Вложенный unconditional type pattern может сопоставить null",
+        "reasoning": "Сам record не null. Компонент String равен null, а вложенный String pattern безусловен для объявленного String, поэтому сопоставляет null и guard проходит.",
+        "distractors": {
+          "A": "Первый case подходит",
+          "B": "Нет null selector или dereference",
+          "C": "Верно: 1",
+          "D": "Первый guard проходит до второго паттерна"
+        },
+        "example": "```java\ncase R(String s) when s==null->1;\n```",
+        "transfer": {
+          "question": "Замените new R(null) на new R(\"x\").",
+          "answer": "Вывод 2: первый guard ложен, второй паттерн подходит."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J12-047": {
+      "en": {
+        "theory": "Exhaustiveness does not imply null handling",
+        "rule": "Exhaustiveness does not imply null handling",
+        "reasoning": "The sealed hierarchy is covered by case R, so compilation succeeds. The selector is null and no case null exists; switch throws NullPointerException.",
+        "distractors": {
+          "A": "No implicit zero",
+          "B": "Switch is exhaustive for non-null types",
+          "C": "Null selector is not a MatchException here",
+          "D": "Correct: NullPointerException"
+        },
+        "example": "```java\nswitch(s){case null->0;case R r->r.n();}\n```",
+        "transfer": {
+          "question": "Add case null->0 before case R r.",
+          "answer": "Output 0."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11"
+      },
+      "ru": {
+        "theory": "Исчерпывающий switch не означает обработку null",
+        "rule": "Исчерпывающий switch не означает обработку null",
+        "reasoning": "Sealed-иерархия покрыта case R, компиляция успешна. Selector равен null, case null отсутствует, switch выбрасывает NullPointerException.",
+        "distractors": {
+          "A": "Неявного нуля нет",
+          "B": "Switch исчерпывающий для non-null типов",
+          "C": "Null selector здесь не MatchException",
+          "D": "Верно: NullPointerException"
+        },
+        "example": "```java\nswitch(s){case null->0;case R r->r.n();}\n```",
+        "transfer": {
+          "question": "Добавьте case null->0 перед case R r.",
+          "answer": "Вывод 0."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11"
+      }
+    },
+    "OCP25-J12-048": {
+      "en": {
+        "theory": "Overload selection precedes virtual dispatch",
+        "rule": "Overload selection precedes virtual dispatch",
+        "reasoning": "The receiver is statically A, so a::f selects f(Object). Runtime dispatch invokes B's override, returning 2. A,C,E are true.",
+        "distractors": {
+          "A": "Correct: override B.f(Object)",
+          "B": "Method references preserve dispatch",
+          "C": "Correct: 2",
+          "D": "B.f(String) is not in A's overload set",
+          "E": "Correct: declared type matters"
+        },
+        "example": "```java\nFunction<String,Integer> f=a::f;\n```",
+        "transfer": {
+          "question": "Declare B a=new B() instead of A a=new B().",
+          "answer": "Output 3; f(String) is now a visible more-specific overload."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13"
+      },
+      "ru": {
+        "theory": "Выбор перегрузки предшествует virtual dispatch",
+        "rule": "Выбор перегрузки предшествует virtual dispatch",
+        "reasoning": "Receiver статически A, поэтому a::f выбирает f(Object). Runtime dispatch вызывает override B, возвращая 2. Верны A,C,E.",
+        "distractors": {
+          "A": "Верно: override B.f(Object)",
+          "B": "Method reference сохраняет dispatch",
+          "C": "Верно: 2",
+          "D": "B.f(String) не в наборе перегрузок A",
+          "E": "Верно: важен объявленный тип"
+        },
+        "example": "```java\nFunction<String,Integer> f=a::f;\n```",
+        "transfer": {
+          "question": "Объявите B a=new B() вместо A a=new B().",
+          "answer": "Вывод 3: f(String) теперь видимая более специфичная перегрузка."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13"
+      }
+    },
+    "OCP25-J12-049": {
+      "en": {
+        "theory": "Static fields are selected by declared type",
+        "rule": "Static fields are selected by declared type",
+        "reasoning": "a.n refers to A.n, 1. a.f() dispatches to B.f, whose unqualified n refers to B.n, 2.",
+        "distractors": {
+          "A": "Correct: 1:2",
+          "B": "Static field is not polymorphic",
+          "C": "Instance method is overridden",
+          "D": "Access is legal"
+        },
+        "example": "```java\nA a=new B();System.out.print(a.n+\":\"+a.f());\n```",
+        "transfer": {
+          "question": "Declare B a=new B() instead.",
+          "answer": "Output 2:2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      },
+      "ru": {
+        "theory": "Static-поля выбираются по объявленному типу",
+        "rule": "Static-поля выбираются по объявленному типу",
+        "reasoning": "a.n означает A.n, 1. a.f() вызывает B.f, где n означает B.n, 2.",
+        "distractors": {
+          "A": "Верно: 1:2",
+          "B": "Static-поле не полиморфно",
+          "C": "Instance-метод переопределён",
+          "D": "Доступ допустим"
+        },
+        "example": "```java\nA a=new B();System.out.print(a.n+\":\"+a.f());\n```",
+        "transfer": {
+          "question": "Объявите B a=new B().",
+          "answer": "Вывод 2:2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      }
+    },
+    "OCP25-J12-050": {
+      "en": {
+        "theory": "Early field writes can affect superclass virtual calls",
+        "rule": "Early field writes can affect superclass virtual calls",
+        "reasoning": "B.n has no declaration initializer and is assigned 4 before super. A's constructor invokes the override B.f, printing 4. The epilogue increments n to 5.",
+        "distractors": {
+          "A": "Early simple write is legal",
+          "B": "Correct: 4:5",
+          "C": "Field is assigned before super",
+          "D": "Increment occurs after f"
+        },
+        "example": "```java\nB(){n=4;super();n++;}\n```",
+        "transfer": {
+          "question": "Move n=4 after super(), before n++.",
+          "answer": "Output 0:5; the superclass call sees the default field value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Ранние записи полей влияют на virtual calls суперкласса",
+        "rule": "Ранние записи полей влияют на virtual calls суперкласса",
+        "reasoning": "B.n не имеет initializer в объявлении и получает 4 до super. Конструктор A вызывает override B.f, печатая 4. Эпилог увеличивает n до 5.",
+        "distractors": {
+          "A": "Ранняя простая запись допустима",
+          "B": "Верно: 4:5",
+          "C": "Поле присвоено до super",
+          "D": "Инкремент после f"
+        },
+        "example": "```java\nB(){n=4;super();n++;}\n```",
+        "transfer": {
+          "question": "Переместите n=4 после super(), перед n++.",
+          "answer": "Вывод 0:5: вызов из суперкласса видит значение поля по умолчанию."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J12-051": {
+      "en": {
+        "theory": "Var inference fixes the local static type",
+        "rule": "Var inference fixes the local static type",
+        "reasoning": "id(1) infers Integer through boxing. var x has static type Integer; a double literal cannot be assigned to it later.",
+        "distractors": {
+          "A": "No runtime cast is reached",
+          "B": "Type does not widen on assignment",
+          "C": "Correct: compile failure",
+          "D": "No print occurs"
+        },
+        "example": "```java\nNumber x=id(1);x=2.5;\n```",
+        "transfer": {
+          "question": "Replace var x=id(1) with Number x=id(1).",
+          "answer": "Compilation and execution succeed; x becomes a Double, with no output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4"
+      },
+      "ru": {
+        "theory": "Var inference фиксирует статический тип локальной переменной",
+        "rule": "Var inference фиксирует статический тип локальной переменной",
+        "reasoning": "id(1) выводит Integer через boxing. var x имеет статический тип Integer; double-литерал нельзя присвоить позднее.",
+        "distractors": {
+          "A": "До runtime cast не доходит",
+          "B": "Тип не расширяется при присваивании",
+          "C": "Верно: ошибка компиляции",
+          "D": "Печати нет"
+        },
+        "example": "```java\nNumber x=id(1);x=2.5;\n```",
+        "transfer": {
+          "question": "Замените var x=id(1) на Number x=id(1).",
+          "answer": "Компиляция и выполнение успешны: x становится Double, вывода нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4"
+      }
+    },
+    "OCP25-J12-052": {
+      "en": {
+        "theory": "Upper-bounded wildcards accept null but not arbitrary numbers",
+        "rule": "Upper-bounded wildcards accept null but not arbitrary numbers",
+        "reasoning": "The backing ArrayList is mutable. A null value fits any reference capture, and nonNull filters it out, leaving one element.",
+        "distractors": {
+          "A": "Null is filtered",
+          "B": "Adding null is type-safe",
+          "C": "ArrayList is mutable",
+          "D": "Correct: count 1"
+        },
+        "example": "```java\nList<? extends Number> a=new ArrayList<>(List.of(1));a.add(null);\n```",
+        "transfer": {
+          "question": "Replace a.add(null) with a.add(2).",
+          "answer": "Compilation fails because the exact captured subtype of Number is unknown."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Upper-bounded wildcard принимает null, но не произвольные числа",
+        "rule": "Upper-bounded wildcard принимает null, но не произвольные числа",
+        "reasoning": "Исходный ArrayList изменяем. Null подходит любому reference capture, nonNull отфильтровывает его, остаётся один элемент.",
+        "distractors": {
+          "A": "Null отфильтрован",
+          "B": "Добавление null типобезопасно",
+          "C": "ArrayList изменяем",
+          "D": "Верно: count 1"
+        },
+        "example": "```java\nList<? extends Number> a=new ArrayList<>(List.of(1));a.add(null);\n```",
+        "transfer": {
+          "question": "Замените a.add(null) на a.add(2).",
+          "answer": "Компиляция не проходит: точный captured subtype Number неизвестен."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J12-053": {
+      "en": {
+        "theory": "Lower-bounded wildcards are read as Object",
+        "rule": "Lower-bounded wildcards are read as Object",
+        "reasoning": "Integer can be added to List<? super Integer>. Its read type has upper bound Object, so x.intValue() is not available. C,E are true.",
+        "distractors": {
+          "A": "No execution",
+          "B": "Stream retains captured type",
+          "C": "Correct: compile failure",
+          "D": "Number is not guaranteed",
+          "E": "Correct: intValue unavailable"
+        },
+        "example": "```java\nList<? super Integer> a=new ArrayList<Number>();a.add(1);\n```",
+        "transfer": {
+          "question": "Declare List<Number> a=new ArrayList<Number>() instead.",
+          "answer": "Output 1; Number exposes intValue()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Lower-bounded wildcard при чтении даёт Object",
+        "rule": "Lower-bounded wildcard при чтении даёт Object",
+        "reasoning": "Integer можно добавить в List<? super Integer>. Верхняя граница типа при чтении — Object, поэтому x.intValue() недоступен. Верны C,E.",
+        "distractors": {
+          "A": "Выполнения нет",
+          "B": "Stream сохраняет captured type",
+          "C": "Верно: ошибка компиляции",
+          "D": "Number не гарантирован",
+          "E": "Верно: intValue недоступен"
+        },
+        "example": "```java\nList<? super Integer> a=new ArrayList<Number>();a.add(1);\n```",
+        "transfer": {
+          "question": "Объявите List<Number> a=new ArrayList<Number>().",
+          "answer": "Вывод 1: Number предоставляет intValue()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J12-054": {
+      "en": {
+        "theory": "Raw aliases can create heap pollution",
+        "rule": "Raw aliases can create heap pollution",
+        "reasoning": "raw.add(1) compiles with unchecked warning and inserts Integer into the same list. The String method reference needs a String at runtime and fails with ClassCastException.",
+        "distractors": {
+          "A": "Correct: wrong element type at runtime",
+          "B": "Raw call is unchecked, not rejected",
+          "C": "Integer is not a String",
+          "D": "No array store occurs"
+        },
+        "example": "```java\nList raw=a;raw.add(1);\n```",
+        "transfer": {
+          "question": "Replace raw.add(1) with raw.add(\"abc\").",
+          "answer": "Output [3], though the raw call still carries an unchecked warning."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      },
+      "ru": {
+        "theory": "Raw aliases могут создать heap pollution",
+        "rule": "Raw aliases могут создать heap pollution",
+        "reasoning": "raw.add(1) компилируется с unchecked warning и вставляет Integer в тот же список. String method reference требует String при выполнении и вызывает ClassCastException.",
+        "distractors": {
+          "A": "Верно: неверный тип элемента при выполнении",
+          "B": "Raw call unchecked, не запрещён",
+          "C": "Integer не String",
+          "D": "Записи в массив нет"
+        },
+        "example": "```java\nList raw=a;raw.add(1);\n```",
+        "transfer": {
+          "question": "Замените raw.add(1) на raw.add(\"abc\").",
+          "answer": "Вывод [3], хотя raw call всё ещё даёт unchecked warning."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2"
+      }
+    },
+    "OCP25-J12-055": {
+      "en": {
+        "theory": "Reversed list is a write-through view",
+        "rule": "Reversed list is a write-through view",
+        "reasoning": "b presents the original list in reverse order. b.removeFirst removes original last element 3, so a becomes [1,2].",
+        "distractors": {
+          "A": "Mutable backing list supports removal",
+          "B": "Correct: [1, 2]",
+          "C": "Wrong original end",
+          "D": "View is backed by a"
+        },
+        "example": "```java\nvar b=a.reversed();b.removeLast();\n```",
+        "transfer": {
+          "question": "Replace b.removeFirst() with b.removeLast().",
+          "answer": "Output [2, 3]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "Reversed list — представление с записью в исходный список",
+        "rule": "Reversed list — представление с записью в исходный список",
+        "reasoning": "b представляет исходный список в обратном порядке. b.removeFirst удаляет последний элемент исходного списка 3, a становится [1,2].",
+        "distractors": {
+          "A": "Изменяемый список поддерживает удаление",
+          "B": "Верно: [1, 2]",
+          "C": "Неверный конец списка",
+          "D": "View связан с a"
+        },
+        "example": "```java\nvar b=a.reversed();b.removeLast();\n```",
+        "transfer": {
+          "question": "Замените b.removeFirst() на b.removeLast().",
+          "answer": "Вывод [2, 3]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J12-056": {
+      "en": {
+        "theory": "TreeSet uniqueness is determined by comparator equivalence",
+        "rule": "TreeSet uniqueness is determined by comparator equivalence",
+        "reasoning": "The comparator uses string length. a and b compare equal, so only the first length-one element remains. cc contributes 2, total 3.",
+        "distractors": {
+          "A": "One length-one value remains",
+          "B": "Comparator is valid",
+          "C": "Correct: 1+2",
+          "D": "Equal comparison suppresses b"
+        },
+        "example": "```java\nnew TreeSet<String>(Comparator.comparingInt(String::length))\n```",
+        "transfer": {
+          "question": "Use Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).",
+          "answer": "Output 4; the tie-breaker distinguishes a and b."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      },
+      "ru": {
+        "theory": "Уникальность TreeSet определяется эквивалентностью компаратора",
+        "rule": "Уникальность TreeSet определяется эквивалентностью компаратора",
+        "reasoning": "Компаратор использует длину строки. a и b сравниваются как равные, остаётся первый элемент длины 1. cc добавляет 2, сумма 3.",
+        "distractors": {
+          "A": "Остаётся одно значение длины 1",
+          "B": "Компаратор допустим",
+          "C": "Верно: 1+2",
+          "D": "Равное сравнение исключает b"
+        },
+        "example": "```java\nnew TreeSet<String>(Comparator.comparingInt(String::length))\n```",
+        "transfer": {
+          "question": "Используйте Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).",
+          "answer": "Вывод 4: tie-breaker различает a и b."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      }
+    },
+    "OCP25-J12-057": {
+      "en": {
+        "theory": "List.copyOf is an unmodifiable snapshot of membership",
+        "rule": "List.copyOf is an unmodifiable snapshot of membership",
+        "reasoning": "b contains the two elements at copying time. Adding 3 to a changes only a, so concatenated stream counts 3+2=5.",
+        "distractors": {
+          "A": "a has three elements",
+          "B": "Source remains mutable",
+          "C": "Correct: 5",
+          "D": "b does not grow with a"
+        },
+        "example": "```java\nvar b=List.copyOf(a);\n```",
+        "transfer": {
+          "question": "Replace List.copyOf(a) with Collections.unmodifiableList(a).",
+          "answer": "Output 6; the unmodifiable wrapper is a live view of a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "List.copyOf — неизменяемый снимок состава",
+        "rule": "List.copyOf — неизменяемый снимок состава",
+        "reasoning": "b содержит два элемента на момент копирования. Добавление 3 меняет только a, concatenated stream считает 3+2=5.",
+        "distractors": {
+          "A": "a содержит три элемента",
+          "B": "Источник остаётся изменяемым",
+          "C": "Верно: 5",
+          "D": "b не растёт вместе с a"
+        },
+        "example": "```java\nvar b=List.copyOf(a);\n```",
+        "transfer": {
+          "question": "Замените List.copyOf(a) на Collections.unmodifiableList(a).",
+          "answer": "Вывод 6: unmodifiable wrapper — живое представление a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J12-058": {
+      "en": {
+        "theory": "A present null mapping is not an absent key",
+        "rule": "A present null mapping is not an absent key",
+        "reasoning": "HashMap contains a mapped null. getOrDefault returns null rather than 9; ofNullable creates an empty Optional and orElse yields 3.",
+        "distractors": {
+          "A": "Default only applies to absent mapping",
+          "B": "orElse supplies fallback",
+          "C": "ofNullable accepts null",
+          "D": "Correct: 3"
+        },
+        "example": "```java\nOptional.ofNullable(m.getOrDefault(\"a\",9)).orElse(3)\n```",
+        "transfer": {
+          "question": "Remove m.put(\"a\",null).",
+          "answer": "Output 9; the key is now absent."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "Присутствующее отображение null не равно отсутствующему ключу",
+        "rule": "Присутствующее отображение null не равно отсутствующему ключу",
+        "reasoning": "HashMap содержит ключ со значением null. getOrDefault возвращает null, не 9; ofNullable создаёт пустой Optional, orElse даёт 3.",
+        "distractors": {
+          "A": "Default действует при отсутствии mapping",
+          "B": "orElse даёт fallback",
+          "C": "ofNullable принимает null",
+          "D": "Верно: 3"
+        },
+        "example": "```java\nOptional.ofNullable(m.getOrDefault(\"a\",9)).orElse(3)\n```",
+        "transfer": {
+          "question": "Удалите m.put(\"a\",null).",
+          "answer": "Вывод 9: ключ теперь отсутствует."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    "OCP25-J12-059": {
+      "en": {
+        "theory": "Boxed Integer selects remove(Object)",
+        "rule": "Boxed Integer selects remove(Object)",
+        "reasoning": "Integer.valueOf(1) matches remove(Object) by reference widening before unboxing is considered. The first 1 is removed, leaving [2,1] and sum 3.",
+        "distractors": {
+          "A": "Correct: sum 3",
+          "B": "Not index removal",
+          "C": "An element is removed",
+          "D": "Overload is valid"
+        },
+        "example": "```java\na.remove(Integer.valueOf(1));\n```",
+        "transfer": {
+          "question": "Replace a.remove(Integer.valueOf(1)) with a.remove(Integer.valueOf(2)).",
+          "answer": "Output 2; remaining values are [1,1]."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Boxed Integer выбирает remove(Object)",
+        "rule": "Boxed Integer выбирает remove(Object)",
+        "reasoning": "Integer.valueOf(1) выбирает remove(Object) через widening ссылки до рассмотрения unboxing. Удаляется первая 1, остаётся [2,1], сумма 3.",
+        "distractors": {
+          "A": "Верно: сумма 3",
+          "B": "Не удаление по индексу",
+          "C": "Элемент удалён",
+          "D": "Перегрузка допустима"
+        },
+        "example": "```java\na.remove(Integer.valueOf(1));\n```",
+        "transfer": {
+          "question": "Замените a.remove(Integer.valueOf(1)) на a.remove(Integer.valueOf(2)).",
+          "answer": "Вывод 2: остаются [1,1]."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J12-060": {
+      "en": {
+        "theory": "Primitive int selects remove(int index)",
+        "rule": "Primitive int selects remove(int index)",
+        "reasoning": "The literal 1 selects the index overload in the strict invocation phase. Index 1 holds 2; remaining elements are 1 and 1.",
+        "distractors": {
+          "A": "Valid index overload",
+          "B": "Correct: sum 2",
+          "C": "Not removal by value",
+          "D": "One element is removed"
+        },
+        "example": "```java\na.remove(1);\n```",
+        "transfer": {
+          "question": "Replace a.remove(1) with a.remove(0).",
+          "answer": "Output 3; remaining values are [2,1]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "Primitive int выбирает remove(int index)",
+        "rule": "Primitive int выбирает remove(int index)",
+        "reasoning": "Литерал 1 выбирает индексную перегрузку в strict invocation phase. На индексе 1 находится 2; остаются 1 и 1.",
+        "distractors": {
+          "A": "Индексная перегрузка допустима",
+          "B": "Верно: сумма 2",
+          "C": "Не удаление по значению",
+          "D": "Один элемент удалён"
+        },
+        "example": "```java\na.remove(1);\n```",
+        "transfer": {
+          "question": "Замените a.remove(1) на a.remove(0).",
+          "answer": "Вывод 3: остаются [2,1]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    }
+  }
+}
