@@ -63,6 +63,23 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
         self.assertIn(FIELD,q)
         return display_choices(q,keys)
+    def test_motivation_boss_http(self):
+        self.assertEqual(self.request("GET","/motivation/boss")[0],404)
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        token=self.token();path="/motivation/boss/start"
+        data=dict(csrf=token,boss="GENERICS",size=10)
+        self.assertEqual(self.request("POST",path,{**data,"csrf":"invalid"})[0],403)
+        self.assertEqual(self.request("POST",path,data,host="bad.invalid")[0],403)
+        self.assertEqual(self.request("POST",path,{**data,"boss":"BAD"})[0],400)
+        status,headers,_=self.request("POST",path,data)
+        self.assertEqual(status,303);attempt=headers["Location"]
+        self.assertEqual(self.request("POST",path,data)[1]["Location"],attempt)
+        body=self.request("GET",attempt)[2]
+        self.assertNotIn("Explanation (English)</h3>",body)
+        self.assertNotIn("Victory / Победа",body)
+        self.assertIn("Resume existing practice",self.request("GET","/motivation/boss")[2])
+        self.stop_server();self.start_server();token=self.token()
+        self.assertEqual(self.request("POST",path,{**data,"csrf":token})[1]["Location"],attempt)
     def test_motivation_galaxy_drilldown_http(self):
         status,_,body=self.request("GET","/galaxy")
         self.assertEqual(status,200);self.assertNotIn("data-galaxy-ring=",body)

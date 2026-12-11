@@ -9,6 +9,7 @@ import json
 from mastery_zones import metrics,evidence,zone,evidence_threshold
 from motivation_adapters import PRACTICE_FORMS
 from knowledge import pair_report
+from motivation_skill_taxonomy import skill,VERSION as SKILL_VERSION
 
 POLICY="MOT-R6-v1"
 
@@ -53,11 +54,23 @@ def progression(java,paired_rows):
         m=summarize(rs,module_pairs[module]);m["module"]=module
         m["topics"]=[dict(id=topic_id(mod,topic),topic=topic,**summarize(tr,topic_pairs[(mod,topic)]))
                       for (mod,topic),tr in sorted(topics.items()) if mod==module]
+        skill_groups=defaultdict(list);skill_pairs=defaultdict(list);definitions={}
+        for row in rs:
+            definition=skill(module,row["topic"]);sid=definition["id"]
+            definitions[sid]=definition;skill_groups[sid].append(row)
+        for pair in module_pairs[module]:
+            sid=skill(module,by_id[pair["source_id"]]["topic"])["id"]
+            skill_pairs[sid].append(pair)
+        m["skills"]=[dict(**definitions[sid],**summarize(sr,skill_pairs[sid]),
+                         topics=sorted({row["topic"] for row in sr}))
+                     for sid,sr in sorted(skill_groups.items())]
         modules[module]=m
     weak=sorted((m for m in modules.values() if m["state"]=="WEAK_FIRST"),
                 key=lambda m:(m["first_accuracy"],-m["due"],m["module"]))
     return dict(policy=POLICY,modules=modules,total=summarize(rows,paired_rows),
-        topic_count=len(topics),weak=[m["module"] for m in weak],
+        topic_count=len(topics),skill_version=SKILL_VERSION,
+        skill_count=sum(len(m["skills"]) for m in modules.values()),
+        unmapped=sum(s["total"] for m in modules.values() for s in m["skills"] if s["status"]=="UNMAPPED"),weak=[m["module"] for m in weak],
         broad=sum(m["state"] in ("BROAD_STRONG_PRACTICE","FRESH_RETENTION_BROAD") for m in modules.values()),
         readiness="NOT_ELIGIBLE_STUDY_BANK",taxonomy="AUTHORED_BANK_TOPICS_NOT_INDEPENDENTLY_QUALIFIED")
 
