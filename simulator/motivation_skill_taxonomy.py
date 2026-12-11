@@ -226,7 +226,7 @@ FAMILIES.update({
       "Flexible constructor delegation and instance initialization"
     ],
     "MODULE_IMPORTS": [
-      "Module import and sequenced collection and reversed view",
+      "Module import, sequenced collection and reversed view",
       "Module import and generic collector target type",
       "Single-type import resolves module-import collision"
     ],
