@@ -9917,46 +9917,47 @@
       "module": "S04",
       "topic": "JSR-250 method annotations",
       "prompt": {
-        "en": "Which legacy method-security setting enables @RolesAllowed in Spring Security 5.5?",
-        "ru": "Какая legacy method-security настройка включает @RolesAllowed в Spring Security 5.5?"
+        "en": "A Spring Security 5.5 application uses legacy EnableGlobalMethodSecurity configuration. Which two statements are correct?",
+        "ru": "Приложение Spring Security 5.5 использует legacy EnableGlobalMethodSecurity configuration. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "@EnableGlobalMethodSecurity(jsr250Enabled = true)",
-          "@EnableGlobalMethodSecurity(prePostEnabled = true) alone",
-          "@EnableCaching",
-          "@EnableWebMvc alone"
+          "jsr250Enabled=true enables JSR-250 method annotations",
+          "prePostEnabled=true enables PreAuthorize and PostAuthorize support",
+          "prePostEnabled alone enables RolesAllowed by contract",
+          "EnableWebMvc activates all method security annotations"
         ],
         "ru": [
-          "@EnableGlobalMethodSecurity(jsr250Enabled = true)",
-          "Только @EnableGlobalMethodSecurity(prePostEnabled = true)",
-          "@EnableCaching",
-          "Только @EnableWebMvc"
+          "jsr250Enabled=true включает JSR-250 method annotations",
+          "prePostEnabled=true включает поддержку PreAuthorize и PostAuthorize",
+          "Один prePostEnabled по контракту включает RolesAllowed",
+          "EnableWebMvc активирует все method security annotations"
         ]
       },
       "correct": [
-        0
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "JSR-250 annotations have their own enablement switch in the historical configuration.",
-          "reasoning": "JSR-250 annotations have their own enablement switch in the historical configuration.",
+          "rule": "JSR-250 annotations have their own enablement flag. Pre/post expressions use a separate flag.",
+          "reasoning": "JSR-250 annotations have their own enablement flag. Pre/post expressions use a separate flag.",
           "options": [
-            "Correct: JSR-250 annotations have their own enablement switch in the historical configuration.",
-            "Incorrect: @EnableGlobalMethodSecurity(prePostEnabled = true) alone. JSR-250 annotations have their own enablement switch in the historical configuration.",
-            "Incorrect: @EnableCaching. JSR-250 annotations have their own enablement switch in the historical configuration.",
-            "Incorrect: @EnableWebMvc alone. JSR-250 annotations have their own enablement switch in the historical configuration."
+            "Correct: JSR-250 annotations have their own enablement flag.",
+            "Correct: Pre/post expressions use a separate flag.",
+            "Incorrect: JSR-250 support is not enabled by the pre/post flag alone.",
+            "Incorrect: MVC configuration is separate from method security."
           ],
           "transfer": "Compare enabling @Secured and @PreAuthorize."
         },
         "ru": {
-          "rule": "JSR-250 annotations имеют отдельный флаг включения в исторической конфигурации.",
-          "reasoning": "JSR-250 annotations имеют отдельный флаг включения в исторической конфигурации.",
+          "rule": "JSR-250 annotations имеют собственный enablement flag. Pre/post expressions используют отдельный flag.",
+          "reasoning": "JSR-250 annotations имеют собственный enablement flag. Pre/post expressions используют отдельный flag.",
           "options": [
-            "Верно: JSR-250 annotations имеют отдельный флаг включения в исторической конфигурации.",
-            "Неверно: Только @EnableGlobalMethodSecurity(prePostEnabled = true). JSR-250 annotations имеют отдельный флаг включения в исторической конфигурации.",
-            "Неверно: @EnableCaching. JSR-250 annotations имеют отдельный флаг включения в исторической конфигурации.",
-            "Неверно: Только @EnableWebMvc. JSR-250 annotations имеют отдельный флаг включения в исторической конфигурации."
+            "Верно: JSR-250 annotations имеют собственный enablement flag.",
+            "Верно: Pre/post expressions используют отдельный flag.",
+            "Неверно: JSR-250 support не включается одним pre/post flag.",
+            "Неверно: MVC configuration отделена от method security."
           ],
           "transfer": "Сравните включение @Secured и @PreAuthorize."
         }
@@ -9972,46 +9973,47 @@
       "module": "S04",
       "topic": "Role hierarchy",
       "prompt": {
-        "en": "A configured role hierarchy states ROLE_ADMIN > ROLE_USER and is used by authorization. An ADMIN accesses a USER-only rule. What is expected?",
-        "ru": "Настроенная role hierarchy задаёт ROLE_ADMIN > ROLE_USER и используется в authorization. ADMIN обращается к правилу только USER. Что ожидается?"
+        "en": "A role hierarchy ROLE_ADMIN > ROLE_USER is wired into the authorization mechanism used for a USER rule. Which two statements are correct?",
+        "ru": "Role hierarchy ROLE_ADMIN > ROLE_USER подключена к authorization mechanism, используемому для правила USER. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "ADMIN is rejected because exact roles never expand",
-          "The reachable USER role satisfies the rule",
-          "The account permanently loses ADMIN",
-          "All anonymous users inherit USER"
+          "ROLE_ADMIN can satisfy the USER rule through the hierarchy",
+          "ROLE_USER is automatically promoted to ROLE_ADMIN",
+          "The check can use reachable authorities without permanently modifying the original account roles",
+          "A declared hierarchy has the same effect even if the check does not use it"
         ],
         "ru": [
-          "ADMIN отклоняется, так как роли никогда не расширяются",
-          "Достижимая роль USER удовлетворяет правилу",
-          "Аккаунт навсегда теряет ADMIN",
-          "Все anonymous users наследуют USER"
+          "ROLE_ADMIN может удовлетворить правилу USER через hierarchy",
+          "ROLE_USER автоматически повышается до ROLE_ADMIN",
+          "Проверка может использовать reachable authorities без постоянного изменения ролей аккаунта",
+          "Объявленная hierarchy оказывает тот же эффект, даже если проверка её не использует"
         ]
       },
       "correct": [
-        1
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "A role hierarchy expands reachable authorities for checks that use it; the hierarchy must actually be wired into the authorization mechanism.",
-          "reasoning": "A role hierarchy expands reachable authorities for checks that use it; the hierarchy must actually be wired into the authorization mechanism.",
+          "rule": "The hierarchy expands reachable lower authorities. Effective authority calculation is not persistent account mutation.",
+          "reasoning": "The hierarchy expands reachable lower authorities. Effective authority calculation is not persistent account mutation.",
           "options": [
-            "Incorrect: ADMIN is rejected because exact roles never expand. A role hierarchy expands reachable authorities for checks that use it; the hierarchy must actually be wired into the authorization mechanism.",
-            "Correct: A role hierarchy expands reachable authorities for checks that use it; the hierarchy must actually be wired into the authorization mechanism.",
-            "Incorrect: The account permanently loses ADMIN. A role hierarchy expands reachable authorities for checks that use it; the hierarchy must actually be wired into the authorization mechanism.",
-            "Incorrect: All anonymous users inherit USER. A role hierarchy expands reachable authorities for checks that use it; the hierarchy must actually be wired into the authorization mechanism."
+            "Correct: The hierarchy expands reachable lower authorities.",
+            "Incorrect: The hierarchy is directional.",
+            "Correct: Effective authority calculation is not persistent account mutation.",
+            "Incorrect: Authorization must actually consult the hierarchy."
           ],
           "transfer": "What happens if the hierarchy is not used by the expression handler?"
         },
         "ru": {
-          "rule": "Role hierarchy расширяет достижимые authorities для использующих её проверок; она должна быть подключена к механизму authorization.",
-          "reasoning": "Role hierarchy расширяет достижимые authorities для использующих её проверок; она должна быть подключена к механизму authorization.",
+          "rule": "Hierarchy расширяет достижимые нижние authorities. Вычисление effective authorities не меняет аккаунт постоянно.",
+          "reasoning": "Hierarchy расширяет достижимые нижние authorities. Вычисление effective authorities не меняет аккаунт постоянно.",
           "options": [
-            "Неверно: ADMIN отклоняется, так как роли никогда не расширяются. Role hierarchy расширяет достижимые authorities для использующих её проверок; она должна быть подключена к механизму authorization.",
-            "Верно: Role hierarchy расширяет достижимые authorities для использующих её проверок; она должна быть подключена к механизму authorization.",
-            "Неверно: Аккаунт навсегда теряет ADMIN. Role hierarchy расширяет достижимые authorities для использующих её проверок; она должна быть подключена к механизму authorization.",
-            "Неверно: Все anonymous users наследуют USER. Role hierarchy расширяет достижимые authorities для использующих её проверок; она должна быть подключена к механизму authorization."
+            "Верно: Hierarchy расширяет достижимые нижние authorities.",
+            "Неверно: Hierarchy направленная.",
+            "Верно: Вычисление effective authorities не меняет аккаунт постоянно.",
+            "Неверно: Authorization должна реально использовать hierarchy."
           ],
           "transfer": "Что произойдёт, если hierarchy не используется expression handler?"
         }
@@ -10250,46 +10252,47 @@
       "module": "S04",
       "topic": "MockMvc CSRF test",
       "prompt": {
-        "en": "A security-enabled MockMvc POST test should pass CSRF validation. Which request postprocessor supplies a valid token?",
-        "ru": "Security-enabled MockMvc POST test должен пройти CSRF validation. Какой request postprocessor предоставляет корректный токен?"
+        "en": "A Spring Security-enabled MockMvc POST test needs to satisfy active CSRF protection. Which two statements are correct?",
+        "ru": "MockMvc POST test с Spring Security должен удовлетворить активной CSRF protection. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "with(user('alice')) alone",
-          "accept(application/json)",
-          "with(csrf())",
-          "andExpect(status().isOk())"
+          "with(csrf()) can supply a valid CSRF token",
+          "with(user(\"alice\")) supplies a CSRF token by itself",
+          "An expected 200 status changes the submitted request token",
+          "A separate authentication setup may still be required"
         ],
         "ru": [
-          "Только with(user('alice'))",
-          "accept(application/json)",
-          "with(csrf())",
-          "andExpect(status().isOk())"
+          "with(csrf()) может предоставить валидный CSRF token",
+          "with(user(\"alice\")) сам предоставляет CSRF token",
+          "Ожидаемый status 200 меняет отправленный request token",
+          "Может всё ещё требоваться отдельная authentication setup"
         ]
       },
       "correct": [
-        2
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "The CSRF request postprocessor supplies the matching token; user authentication and response assertions are separate.",
-          "reasoning": "The CSRF request postprocessor supplies the matching token; user authentication and response assertions are separate.",
+          "rule": "The csrf postprocessor sets the expected token. CSRF validation and authentication are separate checks.",
+          "reasoning": "The csrf postprocessor sets the expected token. CSRF validation and authentication are separate checks.",
           "options": [
-            "Incorrect: with(user('alice')) alone. The CSRF request postprocessor supplies the matching token; user authentication and response assertions are separate.",
-            "Incorrect: accept(application/json). The CSRF request postprocessor supplies the matching token; user authentication and response assertions are separate.",
-            "Correct: The CSRF request postprocessor supplies the matching token; user authentication and response assertions are separate.",
-            "Incorrect: andExpect(status().isOk()). The CSRF request postprocessor supplies the matching token; user authentication and response assertions are separate."
+            "Correct: The csrf postprocessor sets the expected token.",
+            "Incorrect: The user helper sets authentication, not a CSRF token.",
+            "Incorrect: Response assertions do not modify the request.",
+            "Correct: CSRF validation and authentication are separate checks."
           ],
           "transfer": "How can an invalid token be tested using the CSRF test helper?"
         },
         "ru": {
-          "rule": "CSRF request postprocessor передаёт соответствующий токен; аутентификация пользователя и проверки ответа — отдельные действия.",
-          "reasoning": "CSRF request postprocessor передаёт соответствующий токен; аутентификация пользователя и проверки ответа — отдельные действия.",
+          "rule": "Csrf postprocessor устанавливает ожидаемый token. CSRF validation и authentication — разные проверки.",
+          "reasoning": "Csrf postprocessor устанавливает ожидаемый token. CSRF validation и authentication — разные проверки.",
           "options": [
-            "Неверно: Только with(user('alice')). CSRF request postprocessor передаёт соответствующий токен; аутентификация пользователя и проверки ответа — отдельные действия.",
-            "Неверно: accept(application/json). CSRF request postprocessor передаёт соответствующий токен; аутентификация пользователя и проверки ответа — отдельные действия.",
-            "Верно: CSRF request postprocessor передаёт соответствующий токен; аутентификация пользователя и проверки ответа — отдельные действия.",
-            "Неверно: andExpect(status().isOk()). CSRF request postprocessor передаёт соответствующий токен; аутентификация пользователя и проверки ответа — отдельные действия."
+            "Верно: Csrf postprocessor устанавливает ожидаемый token.",
+            "Неверно: User helper задаёт authentication, а не CSRF token.",
+            "Неверно: Response assertions не изменяют request.",
+            "Верно: CSRF validation и authentication — разные проверки."
           ],
           "transfer": "Как проверить неверный токен через CSRF test helper?"
         }
@@ -15158,46 +15161,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A RestTemplate client must POST JSON. Which facility verifies outgoing method and body without a remote server?",
-        "ru": "RestTemplate client должен POST JSON. Какое средство проверяет исходящие method и body без remote server?"
+        "en": "A RestTemplate client POSTs JSON and is tested with a bound MockRestServiceServer. Which two statements are correct?",
+        "ru": "RestTemplate client выполняет POST JSON и тестируется с подключённым MockRestServiceServer. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "MockRestServiceServer request matchers",
-          "Unrelated MockMvc controller",
-          "JPA flush",
-          "@ActiveProfiles alone"
+          "The test must call a real remote server",
+          "Request expectations can assert the outgoing HTTP method",
+          "Request expectations can assert the JSON body and supply a controlled response",
+          "MockMvc controller assertions automatically verify this client request"
         ],
         "ru": [
-          "MockRestServiceServer request matchers",
-          "Несвязанный MockMvc controller",
-          "JPA flush",
-          "Только @ActiveProfiles"
+          "Тест обязан вызывать реальный remote server",
+          "Request expectations могут проверять исходящий HTTP method",
+          "Request expectations могут проверять JSON body и предоставлять controlled response",
+          "MockMvc controller assertions автоматически проверяют этот client request"
         ]
       },
       "correct": [
-        0
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Client expectations assert request details and return controlled responses.",
-          "reasoning": "Client expectations assert request details and return controlled responses.",
+          "rule": "Client request matchers verify the method. Mock server expectations support content matching and response creation.",
+          "reasoning": "Client request matchers verify the method. Mock server expectations support content matching and response creation.",
           "options": [
-            "Correct: Client expectations assert request details and return controlled responses.",
-            "Incorrect: MockMvc tests server-side MVC.",
-            "Incorrect: Flush concerns persistence.",
-            "Incorrect: Profiles do not assert HTTP."
+            "Incorrect: The mock request factory avoids real network calls.",
+            "Correct: Client request matchers verify the method.",
+            "Correct: Mock server expectations support content matching and response creation.",
+            "Incorrect: Server-side MVC tests are a separate boundary."
           ],
           "transfer": "Simulate a 503 response."
         },
         "ru": {
-          "rule": "Client expectations проверяют request details и возвращают controlled responses.",
-          "reasoning": "Client expectations проверяют request details и возвращают controlled responses.",
+          "rule": "Client request matchers проверяют method. Mock server expectations поддерживают проверку content и создание response.",
+          "reasoning": "Client request matchers проверяют method. Mock server expectations поддерживают проверку content и создание response.",
           "options": [
-            "Верно: Client expectations проверяют request details и возвращают controlled responses.",
-            "Неверно: MockMvc проверяет server-side MVC.",
-            "Неверно: Flush касается persistence.",
-            "Неверно: Profiles не проверяют HTTP."
+            "Неверно: Mock request factory избегает реальных network calls.",
+            "Верно: Client request matchers проверяют method.",
+            "Верно: Mock server expectations поддерживают проверку content и создание response.",
+            "Неверно: Server-side MVC tests — другая граница."
           ],
           "transfer": "Смоделируйте response 503."
         }
@@ -15213,46 +15217,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two JSON objects have identical values in different member order. Which test comparison is appropriate?",
-        "ru": "Два JSON objects имеют одинаковые values в разном порядке полей. Какое сравнение подходит?"
+        "en": "Two JSON objects have equal member names and values but a different member order. Which two statements are correct?",
+        "ru": "Два JSON objects имеют одинаковые имена и значения полей, но разный порядок members. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "First-character equality",
-          "Semantic JSON assertion",
-          "Mandatory byte equality",
-          "Skip serialization"
+          "Object member order alone necessarily changes the JSON object meaning",
+          "Semantic object comparison can treat them as equal",
+          "A semantic assertion requires identical whitespace",
+          "Byte equality is a different contract from JSON object equality"
         ],
         "ru": [
-          "Равенство первого символа",
-          "Semantic JSON assertion",
-          "Обязательное побайтовое равенство",
-          "Пропустить serialization"
+          "Один порядок object members обязательно меняет смысл JSON object",
+          "Semantic object comparison может считать их равными",
+          "Semantic assertion требует одинаковые whitespace",
+          "Byte equality — другой контракт, чем JSON object equality"
         ]
       },
       "correct": [
-        1
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Compare JSON object structure and values instead of incidental formatting.",
-          "reasoning": "Compare JSON object structure and values instead of incidental formatting.",
+          "rule": "JSON object members are unordered for semantic comparison. Serialized byte identity can impose stricter requirements.",
+          "reasoning": "JSON object members are unordered for semantic comparison. Serialized byte identity can impose stricter requirements.",
           "options": [
-            "Incorrect: One character cannot prove equivalence.",
-            "Correct: Compare JSON object structure and values instead of incidental formatting.",
-            "Incorrect: Member order may differ.",
-            "Incorrect: Serialization is under test."
+            "Incorrect: Member order does not by itself change object values.",
+            "Correct: JSON object members are unordered for semantic comparison.",
+            "Incorrect: Formatting is not semantic object content.",
+            "Correct: Serialized byte identity can impose stricter requirements."
           ],
           "transfer": "When is byte equality part of the contract?"
         },
         "ru": {
-          "rule": "Сравнивайте структуру и values JSON object вместо случайного formatting.",
-          "reasoning": "Сравнивайте структуру и values JSON object вместо случайного formatting.",
+          "rule": "JSON object members не упорядочены для semantic comparison. Идентичность serialized bytes может задавать более строгие требования.",
+          "reasoning": "JSON object members не упорядочены для semantic comparison. Идентичность serialized bytes может задавать более строгие требования.",
           "options": [
-            "Неверно: Один символ не доказывает равенство.",
-            "Верно: Сравнивайте структуру и values JSON object вместо случайного formatting.",
-            "Неверно: Порядок полей может отличаться.",
-            "Неверно: Serialization проверяется."
+            "Неверно: Порядок members сам по себе не меняет object values.",
+            "Верно: JSON object members не упорядочены для semantic comparison.",
+            "Неверно: Formatting не является semantic object content.",
+            "Верно: Идентичность serialized bytes может задавать более строгие требования."
           ],
           "transfer": "Когда побайтовое равенство входит в контракт?"
         }
@@ -15268,46 +15273,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "JsonTest must deserialize JSON into OrderDto. Which operation fits?",
-        "ru": "JsonTest должен десериализовать JSON в OrderDto. Какая операция подходит?"
+        "en": "A Boot JsonTest uses JacksonTester<OrderDto> to check JSON mapping. Which two statements are correct?",
+        "ru": "Boot JsonTest использует JacksonTester<OrderDto> для проверки JSON mapping. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "JacksonTester.write(dto) only",
-          "MockMvc redirect assertion",
-          "JacksonTester.parseObject(json)",
-          "EntityManager.flush()"
+          "parseObject returns a database-managed entity by contract",
+          "JacksonTester requires a listening HTTP server",
+          "parseObject can deserialize a JSON string to OrderDto",
+          "write can serialize an OrderDto for JSON assertions"
         ],
         "ru": [
-          "Только JacksonTester.write(dto)",
-          "MockMvc redirect assertion",
-          "JacksonTester.parseObject(json)",
-          "EntityManager.flush()"
+          "parseObject по контракту возвращает database-managed entity",
+          "JacksonTester требует listening HTTP server",
+          "parseObject может десериализовать JSON string в OrderDto",
+          "write может сериализовать OrderDto для JSON assertions"
         ]
       },
       "correct": [
-        2
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "parseObject reads JSON into the target type for field assertions.",
-          "reasoning": "parseObject reads JSON into the target type for field assertions.",
+          "rule": "The tester provides typed deserialization. The tester also supports JSON serialization assertions.",
+          "reasoning": "The tester provides typed deserialization. The tester also supports JSON serialization assertions.",
           "options": [
-            "Incorrect: write tests the opposite direction.",
-            "Incorrect: Redirects do not deserialize DTOs.",
-            "Correct: parseObject reads JSON into the target type for field assertions.",
-            "Incorrect: Flush concerns persistence."
+            "Incorrect: JSON mapping does not imply persistence management.",
+            "Incorrect: The JSON slice can run without a server.",
+            "Correct: The tester provides typed deserialization.",
+            "Correct: The tester also supports JSON serialization assertions."
           ],
           "transfer": "Test an unknown input property."
         },
         "ru": {
-          "rule": "parseObject читает JSON в target type для проверок fields.",
-          "reasoning": "parseObject читает JSON в target type для проверок fields.",
+          "rule": "Tester предоставляет typed deserialization. Tester также поддерживает JSON serialization assertions.",
+          "reasoning": "Tester предоставляет typed deserialization. Tester также поддерживает JSON serialization assertions.",
           "options": [
-            "Неверно: write проверяет обратное направление.",
-            "Неверно: Redirects не десериализуют DTOs.",
-            "Верно: parseObject читает JSON в target type для проверок fields.",
-            "Неверно: Flush касается persistence."
+            "Неверно: JSON mapping не означает persistence management.",
+            "Неверно: JSON slice может выполняться без server.",
+            "Верно: Tester предоставляет typed deserialization.",
+            "Верно: Tester также поддерживает JSON serialization assertions."
           ],
           "transfer": "Проверьте неизвестное input property."
         }
@@ -15323,46 +15329,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two PaymentClient beans exist. Replace only externalGateway in a Boot test. What is needed?",
-        "ru": "Есть два PaymentClient beans. Замените только externalGateway в Boot test. Что нужно?"
+        "en": "A Boot 2.5 test has two PaymentClient beans and needs to replace only externalGateway with MockBean. Which two statements are correct?",
+        "ru": "Boot 2.5 test имеет два PaymentClient beans и должен заменить только externalGateway через MockBean. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Unqualified type regardless of ambiguity",
-          "@Commit",
-          "Disable both clients",
-          "Matching bean name or qualifier"
+          "A matching bean name can disambiguate replacement",
+          "Qualifier metadata can disambiguate a field-level mock",
+          "An unqualified type necessarily replaces both beans",
+          "Commit identifies the bean to be mocked"
         ],
         "ru": [
-          "Тип без qualifier независимо от неоднозначности",
-          "@Commit",
-          "Отключить оба clients",
-          "Соответствующее bean name или qualifier"
+          "Подходящее имя bean может разрешить неоднозначность replacement",
+          "Qualifier metadata может разрешить неоднозначность field-level mock",
+          "Неквалифицированный тип обязательно заменяет оба beans",
+          "Commit определяет bean для mocking"
         ]
       },
       "correct": [
-        3
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "MockBean can target named or qualified beans to disambiguate replacement.",
-          "reasoning": "MockBean can target named or qualified beans to disambiguate replacement.",
+          "rule": "MockBean supports targeting by name. A qualifier narrows candidates when several beans match.",
+          "reasoning": "MockBean supports targeting by name. A qualifier narrows candidates when several beans match.",
           "options": [
-            "Incorrect: Type alone may be ambiguous.",
-            "Incorrect: Commit controls transaction completion.",
-            "Incorrect: Both clients need not be replaced.",
-            "Correct: MockBean can target named or qualified beans to disambiguate replacement."
+            "Correct: MockBean supports targeting by name.",
+            "Correct: A qualifier narrows candidates when several beans match.",
+            "Incorrect: A single replacement needs disambiguation rather than replacing every match.",
+            "Incorrect: Commit concerns test transactions."
           ],
           "transfer": "What if the specified bean name does not exist?"
         },
         "ru": {
-          "rule": "MockBean может выбирать named или qualified beans для однозначной замены.",
-          "reasoning": "MockBean может выбирать named или qualified beans для однозначной замены.",
+          "rule": "MockBean поддерживает targeting по имени. Qualifier сужает кандидатов при нескольких совпадениях.",
+          "reasoning": "MockBean поддерживает targeting по имени. Qualifier сужает кандидатов при нескольких совпадениях.",
           "options": [
-            "Неверно: Тип сам может быть неоднозначным.",
-            "Неверно: Commit управляет завершением transaction.",
-            "Неверно: Не требуется заменять оба clients.",
-            "Верно: MockBean может выбирать named или qualified beans для однозначной замены."
+            "Верно: MockBean поддерживает targeting по имени.",
+            "Верно: Qualifier сужает кандидатов при нескольких совпадениях.",
+            "Неверно: Одиночная замена требует disambiguation, а не замены всех совпадений.",
+            "Неверно: Commit относится к test transactions."
           ],
           "transfer": "Что если указанное bean name не существует?"
         }
@@ -15378,46 +15385,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "What may happen on an unstubbed call to an existing service wrapped with SpyBean?",
-        "ru": "Что может произойти при unstubbed call существующего service с SpyBean?"
+        "en": "A Boot test wraps an existing service with SpyBean, and the service method has side effects. Which two statements are correct?",
+        "ru": "Boot test оборачивает существующий service через SpyBean, метод service имеет side effects. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Real method executes",
-          "Every call returns null",
-          "All writes are disabled",
-          "Every call rolls back"
+          "An unstubbed call can execute real behavior",
+          "A spy automatically disables all side effects",
+          "A spy guarantees transaction rollback for each call",
+          "Mockito doReturn can stub a spy without invoking the real method at setup"
         ],
         "ru": [
-          "Выполняется реальный метод",
-          "Каждый вызов возвращает null",
-          "Все записи отключены",
-          "Каждый вызов откатывается"
+          "Unstubbed call может выполнять реальное поведение",
+          "Spy автоматически отключает все side effects",
+          "Spy гарантирует transaction rollback для каждого вызова",
+          "Mockito doReturn может настроить stub spy без вызова реального метода при setup"
         ]
       },
       "correct": [
-        0
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Spies can invoke real behavior unless stubbed; side effects remain possible.",
-          "reasoning": "Spies can invoke real behavior unless stubbed; side effects remain possible.",
+          "rule": "A spy delegates unstubbed calls to real behavior. doReturn avoids evaluating the real invocation during stubbing.",
+          "reasoning": "A spy delegates unstubbed calls to real behavior. doReturn avoids evaluating the real invocation during stubbing.",
           "options": [
-            "Correct: Spies can invoke real behavior unless stubbed; side effects remain possible.",
-            "Incorrect: Spy differs from plain mock.",
-            "Incorrect: Real method may write.",
-            "Incorrect: Rollback depends on transaction boundaries."
+            "Correct: A spy delegates unstubbed calls to real behavior.",
+            "Incorrect: Real calls may retain side effects.",
+            "Incorrect: Transaction behavior is controlled separately.",
+            "Correct: doReturn avoids evaluating the real invocation during stubbing."
           ],
           "transfer": "Explain why doReturn can avoid real calls during stubbing."
         },
         "ru": {
-          "rule": "Spies могут вызывать реальное поведение без stubbing; побочные эффекты возможны.",
-          "reasoning": "Spies могут вызывать реальное поведение без stubbing; побочные эффекты возможны.",
+          "rule": "Spy делегирует unstubbed calls реальному поведению. doReturn избегает вычисления реального вызова при stubbing.",
+          "reasoning": "Spy делегирует unstubbed calls реальному поведению. doReturn избегает вычисления реального вызова при stubbing.",
           "options": [
-            "Верно: Spies могут вызывать реальное поведение без stubbing; побочные эффекты возможны.",
-            "Неверно: Spy отличается от plain mock.",
-            "Неверно: Реальный метод может записывать.",
-            "Неверно: Rollback зависит от transaction boundaries."
+            "Верно: Spy делегирует unstubbed calls реальному поведению.",
+            "Неверно: Реальные вызовы могут сохранять side effects.",
+            "Неверно: Transaction behavior управляется отдельно.",
+            "Верно: doReturn избегает вычисления реального вызова при stubbing."
           ],
           "transfer": "Объясните почему doReturn позволяет избежать реального вызова при stubbing."
         }
@@ -18474,46 +18482,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "The jar contains app.limit=10 and an external ./application.properties sets 30. No other overrides exist. Which wins in Boot 2.5?",
-        "ru": "В jar app.limit=10, внешний ./application.properties задаёт 30. Других override нет. Что победит в Boot 2.5?"
+        "en": "Boot 2.5 uses default config search locations: packaged app.limit=10 and external application.properties app.limit=30. Which two statements are correct?",
+        "ru": "Boot 2.5 использует стандартные config search locations: packaged app.limit=10 и external application.properties app.limit=30. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "10",
-          "30",
-          "40",
-          "Startup fails"
+          "Packaged configuration has precedence over the external file",
+          "With no other overrides the effective limit is 30",
+          "A command-line argument --app.limit=50 can override both under default settings",
+          "The numeric values are added together"
         ],
         "ru": [
-          "10",
-          "30",
-          "40",
-          "Ошибка запуска"
+          "Packaged configuration имеет приоритет над external file",
+          "Без других overrides effective limit равен 30",
+          "Command-line argument --app.limit=50 может переопределить оба при стандартных настройках",
+          "Числовые значения складываются"
         ]
       },
       "correct": [
-        1
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "External config data overrides packaged config data under the default search order.",
-          "reasoning": "External config data overrides packaged config data under the default search order.",
+          "rule": "External config data takes precedence over packaged data. Command-line properties normally have higher precedence.",
+          "reasoning": "External config data takes precedence over packaged data. Command-line properties normally have higher precedence.",
           "options": [
-            "Incorrect: Packaged data has lower priority here.",
-            "Correct: External config data overrides packaged config data under the default search order.",
-            "Incorrect: Values are not summed.",
-            "Incorrect: Overriding a property is supported."
+            "Incorrect: The default config ordering favors the external file.",
+            "Correct: External config data takes precedence over packaged data.",
+            "Correct: Command-line properties normally have higher precedence.",
+            "Incorrect: Property precedence selects a value rather than adding values."
           ],
           "transfer": "Add a command-line value of 50."
         },
         "ru": {
-          "rule": "Внешний config data переопределяет packaged config data при стандартном порядке поиска.",
-          "reasoning": "Внешний config data переопределяет packaged config data при стандартном порядке поиска.",
+          "rule": "External config data имеет приоритет над packaged data. Command-line properties обычно имеют более высокий приоритет.",
+          "reasoning": "External config data имеет приоритет над packaged data. Command-line properties обычно имеют более высокий приоритет.",
           "options": [
-            "Неверно: Packaged data здесь имеет меньший приоритет.",
-            "Верно: Внешний config data переопределяет packaged config data при стандартном порядке поиска.",
-            "Неверно: Значения не суммируются.",
-            "Неверно: Переопределение property поддерживается."
+            "Неверно: Стандартный config ordering отдаёт приоритет external file.",
+            "Верно: External config data имеет приоритет над packaged data.",
+            "Верно: Command-line properties обычно имеют более высокий приоритет.",
+            "Неверно: Property precedence выбирает значение, а не складывает значения."
           ],
           "transfer": "Добавьте command-line значение 50."
         }
@@ -18529,46 +18538,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Both application.yml and application.properties exist in the same config location and define app.mode differently. Which format takes precedence?",
-        "ru": "В одном config location существуют application.yml и application.properties с разным app.mode. Какой формат приоритетнее?"
+        "en": "Boot 2.5 finds application.yml and application.properties in the same configuration location, both defining app.mode. Which two statements are correct?",
+        "ru": "Boot 2.5 находит application.yml и application.properties в одном configuration location, оба определяют app.mode. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          ".yml",
-          "Random order",
-          ".properties",
-          "Both are concatenated"
+          "YAML takes precedence at the same location",
+          "The properties file takes precedence at the same location",
+          "The two conflicting scalar values are concatenated",
+          "Using one format consistently reduces precedence confusion"
         ],
         "ru": [
-          ".yml",
-          "Случайный порядок",
-          ".properties",
-          "Оба объединяются в строку"
+          "YAML имеет приоритет в одном location",
+          "Properties file имеет приоритет в одном location",
+          "Два конфликтующих scalar values конкатенируются",
+          "Последовательное использование одного формата снижает путаницу precedence"
         ]
       },
       "correct": [
-        2
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Boot gives .properties precedence at the same location; use one format consistently.",
-          "reasoning": "Boot gives .properties precedence at the same location; use one format consistently.",
+          "rule": "The documented same-location preference favors properties. Consistent format avoids a format-based conflict.",
+          "reasoning": "The documented same-location preference favors properties. Consistent format avoids a format-based conflict.",
           "options": [
-            "Incorrect: YAML has lower priority in this collision.",
-            "Incorrect: The precedence is defined.",
-            "Correct: Boot gives .properties precedence at the same location; use one format consistently.",
-            "Incorrect: Property values are not concatenated."
+            "Incorrect: YAML has no same-location precedence over properties.",
+            "Correct: The documented same-location preference favors properties.",
+            "Incorrect: Scalar resolution selects one effective value.",
+            "Correct: Consistent format avoids a format-based conflict."
           ],
           "transfer": "Move YAML to a higher-priority external location."
         },
         "ru": {
-          "rule": "Boot отдаёт приоритет .properties в одном location; используйте один формат последовательно.",
-          "reasoning": "Boot отдаёт приоритет .properties в одном location; используйте один формат последовательно.",
+          "rule": "Документированный same-location preference отдаёт приоритет properties. Единый формат избегает конфликта форматов.",
+          "reasoning": "Документированный same-location preference отдаёт приоритет properties. Единый формат избегает конфликта форматов.",
           "options": [
-            "Неверно: YAML при таком конфликте имеет меньший приоритет.",
-            "Неверно: Приоритет определён.",
-            "Верно: Boot отдаёт приоритет .properties в одном location; используйте один формат последовательно.",
-            "Неверно: Property values не объединяются в строку."
+            "Неверно: YAML не имеет same-location precedence над properties.",
+            "Верно: Документированный same-location preference отдаёт приоритет properties.",
+            "Неверно: Scalar resolution выбирает одно effective value.",
+            "Верно: Единый формат избегает конфликта форматов."
           ],
           "transfer": "Переместите YAML во внешний location с более высоким приоритетом."
         }
@@ -18584,46 +18594,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "application.properties declares app.limit=10 and spring.config.import=extra.properties. The import defines app.limit=40. With no other sources, what value wins?",
-        "ru": "application.properties объявляет app.limit=10 и spring.config.import=extra.properties. Import задаёт app.limit=40. Без других sources что победит?"
+        "en": "Boot 2.5 application.properties defines app.limit=10 and imports extra.properties, which defines app.limit=40; no other sources override these. Which two statements are correct?",
+        "ru": "Boot 2.5 application.properties задаёт app.limit=10 и импортирует extra.properties с app.limit=40; другие источники их не переопределяют. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "10",
-          "50",
-          "No property",
-          "40"
+          "The declaring document necessarily wins over imported values",
+          "Config data import only works with Java annotations",
+          "The imported value 40 takes precedence",
+          "A missing required import can fail startup unless handled by an optional import or applicable setting"
         ],
         "ru": [
-          "10",
-          "50",
-          "Property отсутствует",
-          "40"
+          "Declaring document обязательно имеет приоритет над imported values",
+          "Config data import работает только с Java annotations",
+          "Импортированное значение 40 имеет приоритет",
+          "Отсутствующий обязательный import может вызвать startup failure без optional import или применимой настройки"
         ]
       },
       "correct": [
+        2,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "Imported config data has precedence over the document declaring the import.",
-          "reasoning": "Imported config data has precedence over the document declaring the import.",
+          "rule": "Imports are treated as additional documents taking precedence over the declaring document. Required missing config data can raise an error.",
+          "reasoning": "Imports are treated as additional documents taking precedence over the declaring document. Required missing config data can raise an error.",
           "options": [
-            "Incorrect: The import overrides the declaring document.",
-            "Incorrect: No addition occurs.",
-            "Incorrect: Both sources provide a value.",
-            "Correct: Imported config data has precedence over the document declaring the import."
+            "Incorrect: The declaring document does not override its imported value by default.",
+            "Incorrect: spring.config.import is a configuration property.",
+            "Correct: Imports are treated as additional documents taking precedence over the declaring document.",
+            "Correct: Required missing config data can raise an error."
           ],
           "transfer": "Consider two imports defining the same key."
         },
         "ru": {
-          "rule": "Импортированный config data имеет приоритет над объявившим import документом.",
-          "reasoning": "Импортированный config data имеет приоритет над объявившим import документом.",
+          "rule": "Imports рассматриваются как дополнительные documents с приоритетом над declaring document. Отсутствующие обязательные config data могут вызвать ошибку.",
+          "reasoning": "Imports рассматриваются как дополнительные documents с приоритетом над declaring document. Отсутствующие обязательные config data могут вызвать ошибку.",
           "options": [
-            "Неверно: Import переопределяет объявивший его документ.",
-            "Неверно: Сложение не происходит.",
-            "Неверно: Оба sources задают значение.",
-            "Верно: Импортированный config data имеет приоритет над объявившим import документом."
+            "Неверно: Declaring document по умолчанию не переопределяет imported value.",
+            "Неверно: spring.config.import является configuration property.",
+            "Верно: Imports рассматриваются как дополнительные documents с приоритетом над declaring document.",
+            "Верно: Отсутствующие обязательные config data могут вызвать ошибку."
           ],
           "transfer": "Рассмотрите два imports с одинаковым ключом."
         }
@@ -18639,46 +18650,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "No active profiles are specified and the default profile is not customized. Which @Profile matches?",
-        "ru": "Active profiles не заданы, default profile не изменён. Какой @Profile совпадает?"
+        "en": "A Spring Boot 2.5 environment has no active profiles and the default profile is not customized. Which two statements are correct?",
+        "ru": "Spring Boot 2.5 environment не имеет active profiles, default profile не настроен вручную. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "@Profile(\"default\")",
-          "@Profile(\"prod\")",
-          "@Profile(\"test\")",
-          "@Profile(\"all\")"
+          "A bean annotated Profile(\"default\") can match",
+          "The profile name all automatically matches every configuration",
+          "Explicitly activating prod normally removes reliance on the default profile",
+          "The default profile is automatically active alongside every explicit profile"
         ],
         "ru": [
-          "@Profile(\"default\")",
-          "@Profile(\"prod\")",
-          "@Profile(\"test\")",
-          "@Profile(\"all\")"
+          "Bean с Profile(\"default\") может совпасть",
+          "Имя profile all автоматически совпадает с любой конфигурацией",
+          "Явная активация prod обычно устраняет использование default profile",
+          "Default profile автоматически активен вместе с каждым explicit profile"
         ]
       },
       "correct": [
-        0
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "The default profile is used when no active profile is set.",
-          "reasoning": "The default profile is used when no active profile is set.",
+          "rule": "Default profiles apply when active profiles are absent. An explicit active set takes precedence over fallback defaults.",
+          "reasoning": "Default profiles apply when active profiles are absent. An explicit active set takes precedence over fallback defaults.",
           "options": [
-            "Correct: The default profile is used when no active profile is set.",
-            "Incorrect: prod is not activated.",
-            "Incorrect: test is not activated.",
-            "Incorrect: all has no special wildcard meaning."
+            "Correct: Default profiles apply when active profiles are absent.",
+            "Incorrect: There is no built-in universal all profile.",
+            "Correct: An explicit active set takes precedence over fallback defaults.",
+            "Incorrect: Default fallback is not automatically added to every active set."
           ],
           "transfer": "Activate prod explicitly."
         },
         "ru": {
-          "rule": "Default profile используется, когда active profile не задан.",
-          "reasoning": "Default profile используется, когда active profile не задан.",
+          "rule": "Default profiles применяются при отсутствии active profiles. Explicit active set имеет приоритет над fallback defaults.",
+          "reasoning": "Default profiles применяются при отсутствии active profiles. Explicit active set имеет приоритет над fallback defaults.",
           "options": [
-            "Верно: Default profile используется, когда active profile не задан.",
-            "Неверно: prod не активирован.",
-            "Неверно: test не активирован.",
-            "Неверно: all не имеет специального смысла wildcard."
+            "Верно: Default profiles применяются при отсутствии active profiles.",
+            "Неверно: Встроенного универсального profile all нет.",
+            "Верно: Explicit active set имеет приоритет над fallback defaults.",
+            "Неверно: Default fallback не добавляется автоматически к каждому active set."
           ],
           "transfer": "Явно активируйте prod."
         }
@@ -18694,46 +18706,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Boot uses spring.profiles.active=prod and spring.profiles.include=metrics in a non-profile-specific document. Which profiles are active?",
-        "ru": "Boot использует spring.profiles.active=prod и spring.profiles.include=metrics в непрофильном документе. Какие profiles активны?"
+        "en": "Boot 2.5 base configuration sets spring.profiles.active=prod and spring.profiles.include=metrics. Which two statements are correct?",
+        "ru": "Базовая конфигурация Boot 2.5 задаёт spring.profiles.active=prod и spring.profiles.include=metrics. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Only metrics",
-          "prod and metrics",
-          "Only prod",
-          "Neither"
+          "prod remains active",
+          "include replaces prod with metrics",
+          "include is a property namespace for metrics values rather than profile activation",
+          "metrics is additionally activated"
         ],
         "ru": [
-          "Только metrics",
-          "prod и metrics",
-          "Только prod",
-          "Ни один"
+          "prod остаётся активным",
+          "include заменяет prod на metrics",
+          "include — namespace для metrics values, а не profile activation",
+          "metrics активируется дополнительно"
         ]
       },
       "correct": [
-        1
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Profile include adds profiles to the active set rather than replacing it.",
-          "reasoning": "Profile include adds profiles to the active set rather than replacing it.",
+          "rule": "The explicit active profile remains selected. Include adds profiles to the active set.",
+          "reasoning": "The explicit active profile remains selected. Include adds profiles to the active set.",
           "options": [
-            "Incorrect: Explicit prod remains active.",
-            "Correct: Profile include adds profiles to the active set rather than replacing it.",
-            "Incorrect: metrics is included.",
-            "Incorrect: Both have been configured."
+            "Correct: The explicit active profile remains selected.",
+            "Incorrect: Include does not replace the active profile list in this scenario.",
+            "Incorrect: The property controls profile inclusion.",
+            "Correct: Include adds profiles to the active set."
           ],
           "transfer": "Compare include with replacing spring.profiles.active."
         },
         "ru": {
-          "rule": "Profile include добавляет profiles к active set вместо замены.",
-          "reasoning": "Profile include добавляет profiles к active set вместо замены.",
+          "rule": "Explicit active profile остаётся выбранным. Include добавляет profiles в active set.",
+          "reasoning": "Explicit active profile остаётся выбранным. Include добавляет profiles в active set.",
           "options": [
-            "Неверно: Явный prod остаётся активным.",
-            "Верно: Profile include добавляет profiles к active set вместо замены.",
-            "Неверно: metrics включается.",
-            "Неверно: Оба настроены."
+            "Верно: Explicit active profile остаётся выбранным.",
+            "Неверно: Include не заменяет active profile list в этом сценарии.",
+            "Неверно: Property управляет profile inclusion.",
+            "Верно: Include добавляет profiles в active set."
           ],
           "transfer": "Сравните include с заменой spring.profiles.active."
         }
@@ -18749,46 +18762,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "Why should spring.profiles.active not be placed inside a document activated by spring.config.activate.on-profile?",
-        "ru": "Почему spring.profiles.active нельзя размещать в документе с spring.config.activate.on-profile?"
+        "en": "A Boot 2.5 config data document uses spring.config.activate.on-profile=prod. Which two statements are correct?",
+        "ru": "Boot 2.5 config data document использует spring.config.activate.on-profile=prod. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Profiles cannot be used in YAML",
-          "Active profiles are only Java constants",
-          "Boot 2.5 restricts active profile declarations to non-profile-specific documents",
-          "A profile-specific document cannot contain any settings"
+          "The activated document cannot contain any application properties",
+          "The document can contribute ordinary properties when prod is active",
+          "spring.profiles.include is unrestricted in profile-specific documents",
+          "spring.profiles.active belongs in a non-profile-specific document"
         ],
         "ru": [
-          "Profiles нельзя использовать в YAML",
-          "Active profiles только Java constants",
-          "Boot 2.5 ограничивает active profile declarations непрофильными документами",
-          "Профильный документ вообще не может содержать settings"
+          "Activated document не может содержать application properties",
+          "Document может предоставлять обычные properties, когда prod активен",
+          "spring.profiles.include не ограничен в profile-specific documents",
+          "spring.profiles.active должен находиться в non-profile-specific document"
         ]
       },
       "correct": [
-        2
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Config data processing separates profile selection from profile-activated document contributions.",
-          "reasoning": "Config data processing separates profile selection from profile-activated document contributions.",
+          "rule": "Profile activation controls document inclusion. Boot restricts active profile declarations in profile-specific documents.",
+          "reasoning": "Profile activation controls document inclusion. Boot restricts active profile declarations in profile-specific documents.",
           "options": [
-            "Incorrect: YAML supports profile documents.",
-            "Incorrect: External configuration is supported.",
-            "Correct: Config data processing separates profile selection from profile-activated document contributions.",
-            "Incorrect: Profile-specific settings are valid except restricted selection keys."
+            "Incorrect: Conditional documents may contain normal configuration.",
+            "Correct: Profile activation controls document inclusion.",
+            "Incorrect: The include property has the same placement restriction.",
+            "Correct: Boot restricts active profile declarations in profile-specific documents."
           ],
           "transfer": "Move selection to a base document."
         },
         "ru": {
-          "rule": "Config data processing отделяет выбор profiles от вкладов активированных документов.",
-          "reasoning": "Config data processing отделяет выбор profiles от вкладов активированных документов.",
+          "rule": "Profile activation управляет включением document. Boot ограничивает active profile declarations в profile-specific documents.",
+          "reasoning": "Profile activation управляет включением document. Boot ограничивает active profile declarations в profile-specific documents.",
           "options": [
-            "Неверно: YAML поддерживает профильные документы.",
-            "Неверно: Внешняя configuration поддерживается.",
-            "Верно: Config data processing отделяет выбор profiles от вкладов активированных документов.",
-            "Неверно: Профильные settings допустимы кроме ограниченных ключей выбора."
+            "Неверно: Conditional documents могут содержать обычную configuration.",
+            "Верно: Profile activation управляет включением document.",
+            "Неверно: Include property имеет то же ограничение размещения.",
+            "Верно: Boot ограничивает active profile declarations в profile-specific documents."
           ],
           "transfer": "Перенесите выбор в базовый документ."
         }
@@ -18804,46 +18818,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "app.host=localhost and app.url=http://${app.host}:8080 are configured. What does resolving app.url normally yield?",
-        "ru": "Настроены app.host=localhost и app.url=http://${app.host}:8080. Что обычно даёт разрешение app.url?"
+        "en": "Boot configuration has app.host=localhost and app.url=http://${app.host}:8080, with no conflicting values. Which two statements are correct?",
+        "ru": "Boot configuration имеет app.host=localhost и app.url=http://${app.host}:8080 без конфликтующих значений. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "http://app.host:8080",
-          "localhost only",
-          "An allocated random port",
-          "http://localhost:8080"
+          "The placeholder allocates an unused network port",
+          "Resolving app.url yields http://localhost:8080",
+          "A higher-priority app.host value can change the resolved URL",
+          "Placeholder resolution must preserve the literal app.host token"
         ],
         "ru": [
-          "http://app.host:8080",
-          "Только localhost",
-          "Случайно выделенный порт",
-          "http://localhost:8080"
+          "Placeholder выделяет свободный network port",
+          "Разрешение app.url даёт http://localhost:8080",
+          "Значение app.host с более высоким приоритетом может изменить разрешённый URL",
+          "Placeholder resolution обязан сохранять литеральный token app.host"
         ]
       },
       "correct": [
-        3
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Property placeholders can refer to other Environment properties.",
-          "reasoning": "Property placeholders can refer to other Environment properties.",
+          "rule": "The placeholder refers to another property. Environment property precedence affects referenced values.",
+          "reasoning": "The placeholder refers to another property. Environment property precedence affects referenced values.",
           "options": [
-            "Incorrect: The placeholder resolves the value, not the key name.",
-            "Incorrect: The surrounding literal is retained.",
-            "Incorrect: This is string resolution, not port allocation.",
-            "Correct: Property placeholders can refer to other Environment properties."
+            "Incorrect: Placeholders substitute configuration values rather than allocating ports.",
+            "Correct: The placeholder refers to another property.",
+            "Correct: Environment property precedence affects referenced values.",
+            "Incorrect: The referenced property is resolved in the output."
           ],
           "transfer": "Override app.host in the environment."
         },
         "ru": {
-          "rule": "Property placeholders могут ссылаться на другие Environment properties.",
-          "reasoning": "Property placeholders могут ссылаться на другие Environment properties.",
+          "rule": "Placeholder ссылается на другое property. Environment property precedence влияет на referenced values.",
+          "reasoning": "Placeholder ссылается на другое property. Environment property precedence влияет на referenced values.",
           "options": [
-            "Неверно: Placeholder разрешает значение, не имя ключа.",
-            "Неверно: Окружающий литерал сохраняется.",
-            "Неверно: Это разрешение строки, не выделение порта.",
-            "Верно: Property placeholders могут ссылаться на другие Environment properties."
+            "Неверно: Placeholders подставляют configuration values, а не выделяют порты.",
+            "Верно: Placeholder ссылается на другое property.",
+            "Верно: Environment property precedence влияет на referenced values.",
+            "Неверно: Referenced property разрешается в результате."
           ],
           "transfer": "Переопределите app.host в environment."
         }
@@ -18859,46 +18874,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "Which Boot configuration expression supplies a random UUID from RandomValuePropertySource?",
-        "ru": "Какое Boot configuration expression предоставляет случайный UUID из RandomValuePropertySource?"
+        "en": "A Boot 2.5 application uses RandomValuePropertySource during configuration binding. Which two statements are correct?",
+        "ru": "Приложение Boot 2.5 использует RandomValuePropertySource при configuration binding. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "${random.uuid}",
-          "${server.uuid}",
-          "${spring.profiles.uuid}",
-          "${logging.uuid}"
+          "server.uuid is the documented random UUID key",
+          "The random property source guarantees durable application identity",
+          "The random.uuid property can supply a random UUID",
+          "Generated random values should not be assumed to persist across restarts"
         ],
         "ru": [
-          "${random.uuid}",
-          "${server.uuid}",
-          "${spring.profiles.uuid}",
-          "${logging.uuid}"
+          "server.uuid — документированный ключ random UUID",
+          "Random property source гарантирует durable application identity",
+          "Property random.uuid может предоставить random UUID",
+          "Нельзя считать generated random values сохранёнными между restarts"
         ]
       },
       "correct": [
-        0
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Boot supplies random.* properties via a dedicated source; do not treat generated values as durable credentials.",
-          "reasoning": "Boot supplies random.* properties via a dedicated source; do not treat generated values as durable credentials.",
+          "rule": "Boot exposes random.* values from a dedicated property source. Random generation is not durable storage.",
+          "reasoning": "Boot exposes random.* values from a dedicated property source. Random generation is not durable storage.",
           "options": [
-            "Correct: Boot supplies random.* properties via a dedicated source; do not treat generated values as durable credentials.",
-            "Incorrect: server.uuid is not the random source key.",
-            "Incorrect: Profiles do not generate UUIDs.",
-            "Incorrect: Logging does not generate this property."
+            "Incorrect: random.uuid is the documented key.",
+            "Incorrect: Persistent identity requires explicit durable storage.",
+            "Correct: Boot exposes random.* values from a dedicated property source.",
+            "Correct: Random generation is not durable storage."
           ],
           "transfer": "What happens to a generated value across independent starts?"
         },
         "ru": {
-          "rule": "Boot предоставляет random.* properties специальным source; не считайте generated values долговременными credentials.",
-          "reasoning": "Boot предоставляет random.* properties специальным source; не считайте generated values долговременными credentials.",
+          "rule": "Boot предоставляет random.* values через отдельный property source. Random generation не является durable storage.",
+          "reasoning": "Boot предоставляет random.* values через отдельный property source. Random generation не является durable storage.",
           "options": [
-            "Верно: Boot предоставляет random.* properties специальным source; не считайте generated values долговременными credentials.",
-            "Неверно: server.uuid не ключ random source.",
-            "Неверно: Profiles не генерируют UUID.",
-            "Неверно: Logging не генерирует это property."
+            "Неверно: random.uuid — документированный ключ.",
+            "Неверно: Persistent identity требует явного durable storage.",
+            "Верно: Boot предоставляет random.* values через отдельный property source.",
+            "Верно: Random generation не является durable storage."
           ],
           "transfer": "Что происходит с generated value при независимых запусках?"
         }
@@ -23765,46 +23781,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An MVC handler needs to stream a generated file directly to the response OutputStream. Which return contract supports writing asynchronously?",
-        "ru": "MVC handler должен stream generated file напрямую в response OutputStream. Какой return contract поддерживает асинхронную запись?"
+        "en": "A Servlet MVC handler returns StreamingResponseBody with async support configured. Which two statements are correct?",
+        "ru": "Servlet MVC handler возвращает StreamingResponseBody при настроенной async support. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "StreamingResponseBody",
-          "BindingResult",
-          "ModelAndView only",
-          "HandlerInterceptor"
+          "Application code can write directly to the response OutputStream",
+          "The callback can only return a logical view name",
+          "A suitable async executor is important for blocking output writes",
+          "The whole response must be buffered as a byte array before writing"
         ],
         "ru": [
-          "StreamingResponseBody",
-          "BindingResult",
-          "Только ModelAndView",
-          "HandlerInterceptor"
+          "Код приложения может писать напрямую в response OutputStream",
+          "Callback может возвращать только логическое имя view",
+          "Подходящий async executor важен для блокирующих output writes",
+          "Весь response обязан буферизоваться как byte array до записи"
         ]
       },
       "correct": [
-        0
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "StreamingResponseBody allows application code to write to the response stream through MVC async handling.",
-          "reasoning": "StreamingResponseBody allows application code to write to the response stream through MVC async handling.",
+          "rule": "The callback exposes the output stream. Streaming writes may occupy an executor thread.",
+          "reasoning": "The callback exposes the output stream. Streaming writes may occupy an executor thread.",
           "options": [
-            "Correct: StreamingResponseBody allows application code to write to the response stream through MVC async handling.",
-            "Incorrect: BindingResult contains input errors.",
-            "Incorrect: ModelAndView is view rendering metadata.",
-            "Incorrect: Interceptor is not the streaming body contract."
+            "Correct: The callback exposes the output stream.",
+            "Incorrect: The callback writes a body rather than returning a view name.",
+            "Correct: Streaming writes may occupy an executor thread.",
+            "Incorrect: Streaming avoids a mandatory complete in-memory body."
           ],
           "transfer": "Configure a suitable task executor for slow clients."
         },
         "ru": {
-          "rule": "StreamingResponseBody позволяет application code писать в response stream через MVC async handling.",
-          "reasoning": "StreamingResponseBody позволяет application code писать в response stream через MVC async handling.",
+          "rule": "Callback предоставляет output stream. Streaming writes могут занимать поток executor.",
+          "reasoning": "Callback предоставляет output stream. Streaming writes могут занимать поток executor.",
           "options": [
-            "Верно: StreamingResponseBody позволяет application code писать в response stream через MVC async handling.",
-            "Неверно: BindingResult содержит input errors.",
-            "Неверно: ModelAndView — view rendering metadata.",
-            "Неверно: Interceptor не streaming body contract."
+            "Верно: Callback предоставляет output stream.",
+            "Неверно: Callback пишет тело, а не возвращает имя view.",
+            "Верно: Streaming writes могут занимать поток executor.",
+            "Неверно: Streaming не требует обязательного полного тела в памяти."
           ],
           "transfer": "Настройте подходящий task executor для медленных clients."
         }
@@ -23820,46 +23837,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A DeferredResult never receives a result before its configured timeout. Why must the application define timeout handling?",
-        "ru": "DeferredResult не получает result до configured timeout. Зачем application определять timeout handling?"
+        "en": "A DeferredResult has not been completed when the configured Servlet MVC async timeout expires. Which two statements are correct?",
+        "ru": "DeferredResult не завершён к истечению настроенного Servlet MVC async timeout. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Timeout guarantees eventual successful result",
-          "The async request can time out; completion and error policy must be explicit",
-          "A servlet thread waits forever by default in every case",
-          "Timeout automatically retries every business action"
+          "Timeout handling can provide an error or fallback result",
+          "Timeout guarantees successful completion",
+          "The original request is automatically retried as a new business command",
+          "The timeout alone does not prove that external business work stopped"
         ],
         "ru": [
-          "Timeout гарантирует eventual successful result",
-          "Async request может истечь по timeout; completion и error policy должны быть явными",
-          "Servlet thread всегда ждёт бесконечно",
-          "Timeout автоматически повторяет каждое business action"
+          "Timeout handling может предоставить error или fallback result",
+          "Timeout гарантирует успешное завершение",
+          "Исходный запрос автоматически повторяется как новая business command",
+          "Один timeout не доказывает остановку внешней бизнес-работы"
         ]
       },
       "correct": [
-        1
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Async completion is bounded by timeout and error handling; a timeout is not evidence of business completion.",
-          "reasoning": "Async completion is bounded by timeout and error handling; a timeout is not evidence of business completion.",
+          "rule": "DeferredResult supports explicit timeout handling. HTTP lifecycle and external work lifecycle are distinct.",
+          "reasoning": "DeferredResult supports explicit timeout handling. HTTP lifecycle and external work lifecycle are distinct.",
           "options": [
-            "Incorrect: Failure can occur instead.",
-            "Correct: Async completion is bounded by timeout and error handling; a timeout is not evidence of business completion.",
-            "Incorrect: Async processing releases the original thread.",
-            "Incorrect: Automatic business retry is not implied."
+            "Correct: DeferredResult supports explicit timeout handling.",
+            "Incorrect: Timeout is not a success signal.",
+            "Incorrect: Retry requires explicit business policy.",
+            "Correct: HTTP lifecycle and external work lifecycle are distinct."
           ],
           "transfer": "Choose a safe fallback for a delayed read."
         },
         "ru": {
-          "rule": "Async completion ограничено timeout и error handling; timeout не доказательство business completion.",
-          "reasoning": "Async completion ограничено timeout и error handling; timeout не доказательство business completion.",
+          "rule": "DeferredResult поддерживает явный timeout handling. HTTP lifecycle и lifecycle внешней работы различаются.",
+          "reasoning": "DeferredResult поддерживает явный timeout handling. HTTP lifecycle и lifecycle внешней работы различаются.",
           "options": [
-            "Неверно: Вместо этого может быть failure.",
-            "Верно: Async completion ограничено timeout и error handling; timeout не доказательство business completion.",
-            "Неверно: Async processing освобождает original thread.",
-            "Неверно: Автоматический business retry не подразумевается."
+            "Верно: DeferredResult поддерживает явный timeout handling.",
+            "Неверно: Timeout не является сигналом успеха.",
+            "Неверно: Retry требует явной бизнес-политики.",
+            "Верно: HTTP lifecycle и lifecycle внешней работы различаются."
           ],
           "transfer": "Выберите safe fallback для delayed read."
         }
@@ -23875,46 +23893,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A controller should allow browser requests from a specific frontend origin. Which MVC annotation defines such a local CORS rule?",
-        "ru": "Controller должен разрешать browser requests от конкретного frontend origin. Какая MVC annotation задаёт local CORS rule?"
+        "en": "A REST controller must permit a trusted browser frontend origin using Servlet MVC CORS configuration. Which two statements are correct?",
+        "ru": "REST controller должен разрешить доверенный browser frontend origin через Servlet MVC CORS configuration. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "@ResponseStatus(HttpStatus.OK)",
-          "@Transactional",
-          "@CrossOrigin(origins=\"https://app.example.com\")",
-          "@Primary"
+          "CrossOrigin replaces request authentication",
+          "CrossOrigin can configure a controller-local origin rule",
+          "Global MVC CORS configuration is also available",
+          "Transactional controls browser origin permission"
         ],
         "ru": [
-          "@ResponseStatus(HttpStatus.OK)",
-          "@Transactional",
-          "@CrossOrigin(origins=\"https://app.example.com\")",
-          "@Primary"
+          "CrossOrigin заменяет request authentication",
+          "CrossOrigin может настроить локальное правило origin для controller",
+          "Доступна и глобальная MVC CORS configuration",
+          "Transactional управляет разрешениями browser origin"
         ]
       },
       "correct": [
+        1,
         2
       ],
       "explanation": {
         "en": {
-          "rule": "CrossOrigin defines CORS policy for applicable MVC handlers; security integration must still be configured.",
-          "reasoning": "CrossOrigin defines CORS policy for applicable MVC handlers; security integration must still be configured.",
+          "rule": "Local annotations contribute CORS metadata. WebMvcConfigurer can register global CORS mappings.",
+          "reasoning": "Local annotations contribute CORS metadata. WebMvcConfigurer can register global CORS mappings.",
           "options": [
-            "Incorrect: Status does not set CORS policy.",
-            "Incorrect: Transactions are unrelated.",
-            "Correct: CrossOrigin defines CORS policy for applicable MVC handlers; security integration must still be configured.",
-            "Incorrect: Primary selects beans."
+            "Incorrect: CORS and authentication have different purposes.",
+            "Correct: Local annotations contribute CORS metadata.",
+            "Correct: WebMvcConfigurer can register global CORS mappings.",
+            "Incorrect: Transaction advice does not configure CORS."
           ],
           "transfer": "Compare local and global CORS configuration."
         },
         "ru": {
-          "rule": "CrossOrigin задаёт CORS policy применимых MVC handlers; security integration всё ещё требует настройки.",
-          "reasoning": "CrossOrigin задаёт CORS policy применимых MVC handlers; security integration всё ещё требует настройки.",
+          "rule": "Локальные аннотации добавляют CORS metadata. WebMvcConfigurer может регистрировать глобальные CORS mappings.",
+          "reasoning": "Локальные аннотации добавляют CORS metadata. WebMvcConfigurer может регистрировать глобальные CORS mappings.",
           "options": [
-            "Неверно: Status не задаёт CORS policy.",
-            "Неверно: Transactions не связаны.",
-            "Верно: CrossOrigin задаёт CORS policy применимых MVC handlers; security integration всё ещё требует настройки.",
-            "Неверно: Primary выбирает beans."
+            "Неверно: CORS и authentication имеют разные цели.",
+            "Верно: Локальные аннотации добавляют CORS metadata.",
+            "Верно: WebMvcConfigurer может регистрировать глобальные CORS mappings.",
+            "Неверно: Transaction advice не настраивает CORS."
           ],
           "transfer": "Сравните local и global CORS configuration."
         }
@@ -23930,46 +23949,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A Spring MVC CORS configuration allows credentials. Why is allowedOrigins(\"*\") incompatible with this policy?",
-        "ru": "Spring MVC CORS configuration разрешает credentials. Почему allowedOrigins(\"*\") несовместим с этой policy?"
+        "en": "A Servlet MVC CORS policy must support credentialed browser requests from known trusted origins. Which two statements are correct?",
+        "ru": "Servlet MVC CORS policy должна поддерживать credentialed browser requests от известных доверенных origins. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Cookies cannot ever be sent cross-origin",
-          "Wildcard disables every request automatically",
-          "CORS substitutes authentication",
-          "Credentialed CORS requires a concrete allowed origin in the response"
+          "A literal allowedOrigins(\"*\") is valid together with allowCredentials(true)",
+          "A concrete allowed origin can be configured",
+          "CORS permission removes the need to authorize the request",
+          "The response cannot use wildcard Access-Control-Allow-Origin for credentialed CORS"
         ],
         "ru": [
-          "Cookies никогда не отправляются cross-origin",
-          "Wildcard автоматически отключает каждый request",
-          "CORS заменяет authentication",
-          "Credentialed CORS требует конкретный allowed origin в response"
+          "Литеральный allowedOrigins(\"*\") допустим вместе с allowCredentials(true)",
+          "Можно настроить конкретный allowed origin",
+          "CORS permission устраняет необходимость авторизации запроса",
+          "Response не может использовать wildcard Access-Control-Allow-Origin для credentialed CORS"
         ]
       },
       "correct": [
+        1,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "The wildcard Access-Control-Allow-Origin cannot be used with credentialed browser CORS; configure trusted origins appropriately.",
-          "reasoning": "The wildcard Access-Control-Allow-Origin cannot be used with credentialed browser CORS; configure trusted origins appropriately.",
+          "rule": "Explicit origins support credentialed CORS. Credentialed browser CORS requires a non-wildcard response origin.",
+          "reasoning": "Explicit origins support credentialed CORS. Credentialed browser CORS requires a non-wildcard response origin.",
           "options": [
-            "Incorrect: Credentialed requests are possible with a proper policy.",
-            "Incorrect: Wildcard can support noncredentialed policies.",
-            "Incorrect: CORS is not authentication.",
-            "Correct: The wildcard Access-Control-Allow-Origin cannot be used with credentialed browser CORS; configure trusted origins appropriately."
+            "Incorrect: Spring rejects this incompatible literal-wildcard combination.",
+            "Correct: Explicit origins support credentialed CORS.",
+            "Incorrect: Origin checks do not replace authorization.",
+            "Correct: Credentialed browser CORS requires a non-wildcard response origin."
           ],
           "transfer": "Use an explicit trusted frontend origin."
         },
         "ru": {
-          "rule": "Wildcard Access-Control-Allow-Origin нельзя использовать с credentialed browser CORS; настройте trusted origins соответствующим образом.",
-          "reasoning": "Wildcard Access-Control-Allow-Origin нельзя использовать с credentialed browser CORS; настройте trusted origins соответствующим образом.",
+          "rule": "Явные origins поддерживают credentialed CORS. Credentialed browser CORS требует response origin без wildcard.",
+          "reasoning": "Явные origins поддерживают credentialed CORS. Credentialed browser CORS требует response origin без wildcard.",
           "options": [
-            "Неверно: Credentialed requests возможны при корректной policy.",
-            "Неверно: Wildcard может поддерживать noncredentialed policies.",
-            "Неверно: CORS не authentication.",
-            "Верно: Wildcard Access-Control-Allow-Origin нельзя использовать с credentialed browser CORS; настройте trusted origins соответствующим образом."
+            "Неверно: Spring отклоняет несовместимую literal-wildcard комбинацию.",
+            "Верно: Явные origins поддерживают credentialed CORS.",
+            "Неверно: Origin checks не заменяют authorization.",
+            "Верно: Credentialed browser CORS требует response origin без wildcard."
           ],
           "transfer": "Используйте явный trusted frontend origin."
         }
@@ -23985,46 +24005,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A read endpoint checks If-None-Match against the current ETag. The validator matches and the GET representation is unchanged. What response is appropriate?",
-        "ru": "Read endpoint проверяет If-None-Match по current ETag. Validator совпадает, GET representation не изменилась. Какой response подходит?"
+        "en": "A conditional GET has an If-None-Match validator that matches the current representation's ETag. Which two statements are correct?",
+        "ru": "Conditional GET имеет If-None-Match validator, совпадающий с ETag текущего представления. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "304 Not Modified without representation body",
-          "201 Created",
-          "412 necessarily for this GET",
-          "200 with mandatory full body"
+          "201 Created is the conditional GET success status",
+          "The server must retransmit the complete representation in a 304 response",
+          "304 Not Modified is appropriate",
+          "The response does not contain the representation body"
         ],
         "ru": [
-          "304 Not Modified без representation body",
-          "201 Created",
-          "Обязательно 412 для этого GET",
-          "200 с обязательным полным body"
+          "201 Created — успешный status conditional GET",
+          "Server обязан повторно передать всё представление в 304 response",
+          "304 Not Modified является подходящим ответом",
+          "Response не содержит тело представления"
         ]
       },
       "correct": [
-        0
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Conditional GET can avoid retransmitting unchanged representation data when its validator matches.",
-          "reasoning": "Conditional GET can avoid retransmitting unchanged representation data when its validator matches.",
+          "rule": "A matching validator permits a not-modified response. 304 carries no representation content.",
+          "reasoning": "A matching validator permits a not-modified response. 304 carries no representation content.",
           "options": [
-            "Correct: Conditional GET can avoid retransmitting unchanged representation data when its validator matches.",
-            "Incorrect: No creation occurred.",
-            "Incorrect: If-None-Match for an unchanged GET uses 304.",
-            "Incorrect: A full body need not be retransmitted."
+            "Incorrect: 201 describes resource creation.",
+            "Incorrect: Avoiding representation retransmission is the conditional GET purpose.",
+            "Correct: A matching validator permits a not-modified response.",
+            "Correct: 304 carries no representation content."
           ],
           "transfer": "Compare stale If-Match on an update."
         },
         "ru": {
-          "rule": "Conditional GET может избежать повторной передачи неизменённых representation data при совпадении validator.",
-          "reasoning": "Conditional GET может избежать повторной передачи неизменённых representation data при совпадении validator.",
+          "rule": "Совпавший validator допускает not-modified response. 304 не несёт содержимое представления.",
+          "reasoning": "Совпавший validator допускает not-modified response. 304 не несёт содержимое представления.",
           "options": [
-            "Верно: Conditional GET может избежать повторной передачи неизменённых representation data при совпадении validator.",
-            "Неверно: Создания не произошло.",
-            "Неверно: If-None-Match для неизменённого GET использует 304.",
-            "Неверно: Полное body не требуется повторно передавать."
+            "Неверно: 201 описывает создание ресурса.",
+            "Неверно: Цель conditional GET — избежать повторной передачи представления.",
+            "Верно: Совпавший validator допускает not-modified response.",
+            "Верно: 304 не несёт содержимое представления."
           ],
           "transfer": "Сравните stale If-Match при update."
         }
@@ -24865,46 +24886,47 @@
       "difficulty": "L2",
       "status": "DRAFT",
       "prompt": {
-        "en": "A DAO uses JdbcTemplate.query with a RowMapper. Who manages opening and releasing JDBC resources?",
-        "ru": "DAO использует JdbcTemplate.query с RowMapper. Кто управляет открытием и освобождением JDBC resources?"
+        "en": "A DAO invokes JdbcTemplate.query with a RowMapper and a configured DataSource. Which two statements are correct?",
+        "ru": "DAO вызывает JdbcTemplate.query с RowMapper и настроенным DataSource. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "RowMapper",
-          "EntityManager",
-          "JdbcTemplate",
-          "ControllerAdvice"
+          "JdbcTemplate manages JDBC resource acquisition and release",
+          "RowMapper maps individual current rows",
+          "RowMapper must close the shared connection after each row",
+          "JdbcTemplate requires every callback to translate SQLException manually"
         ],
         "ru": [
-          "RowMapper",
-          "EntityManager",
-          "JdbcTemplate",
-          "ControllerAdvice"
+          "JdbcTemplate управляет получением и освобождением JDBC resources",
+          "RowMapper отображает отдельные текущие строки",
+          "RowMapper обязан закрывать shared connection после каждой строки",
+          "JdbcTemplate требует вручную переводить SQLException в каждом callback"
         ]
       },
       "correct": [
-        2
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "The template manages JDBC resources and exception translation; the mapper converts individual rows.",
-          "reasoning": "The template manages JDBC resources and exception translation; the mapper converts individual rows.",
+          "rule": "The template manages resource lifecycle, including transaction-aware handling. Mapping is the callback responsibility.",
+          "reasoning": "The template manages resource lifecycle, including transaction-aware handling. Mapping is the callback responsibility.",
           "options": [
-            "Incorrect: RowMapper maps the current row only.",
-            "Incorrect: JPA EntityManager is not required for JDBC.",
-            "Correct: The template manages JDBC resources and exception translation; the mapper converts individual rows.",
-            "Incorrect: MVC advice is unrelated."
+            "Correct: The template manages resource lifecycle, including transaction-aware handling.",
+            "Correct: Mapping is the callback responsibility.",
+            "Incorrect: Closing the connection in a mapper violates the template lifecycle.",
+            "Incorrect: The template provides exception translation."
           ],
           "transfer": "Identify who closes a transaction-bound connection after commit."
         },
         "ru": {
-          "rule": "Template управляет JDBC resources и exception translation; mapper преобразует отдельные строки.",
-          "reasoning": "Template управляет JDBC resources и exception translation; mapper преобразует отдельные строки.",
+          "rule": "Template управляет lifecycle resources, включая transaction-aware handling. Mapping — ответственность callback.",
+          "reasoning": "Template управляет lifecycle resources, включая transaction-aware handling. Mapping — ответственность callback.",
           "options": [
-            "Неверно: RowMapper отображает только текущую строку.",
-            "Неверно: JPA EntityManager не нужен для JDBC.",
-            "Верно: Template управляет JDBC resources и exception translation; mapper преобразует отдельные строки.",
-            "Неверно: MVC advice не связано."
+            "Верно: Template управляет lifecycle resources, включая transaction-aware handling.",
+            "Верно: Mapping — ответственность callback.",
+            "Неверно: Закрытие connection в mapper нарушает lifecycle template.",
+            "Неверно: Template выполняет exception translation."
           ],
           "transfer": "Определите кто закрывает transaction-bound connection после commit."
         }
@@ -24920,46 +24942,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A RowMapper receives a ResultSet positioned on the current row. Should mapRow call next()?",
-        "ru": "RowMapper получает ResultSet на текущей строке. Должен ли mapRow вызывать next()?"
+        "en": "A RowMapper is called by JdbcTemplate with the ResultSet positioned on a row. Which two statements are correct?",
+        "ru": "RowMapper вызывается JdbcTemplate с ResultSet, установленным на строке. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Yes, before reading every column",
-          "Yes, until the result is exhausted",
-          "Only on the final row",
-          "No, iteration is controlled by the template"
+          "mapRow reads the current row",
+          "mapRow should call next before reading each row",
+          "The template controls cursor iteration",
+          "The mapper should close the ResultSet after each call"
         ],
         "ru": [
-          "Да, перед чтением каждого столбца",
-          "Да, до исчерпания результата",
-          "Только на последней строке",
-          "Нет, итерацией управляет template"
+          "mapRow читает текущую строку",
+          "mapRow должен вызывать next до чтения каждой строки",
+          "Template управляет итерацией cursor",
+          "Mapper должен закрывать ResultSet после каждого вызова"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "RowMapper maps one current row; advancing the cursor can skip rows.",
-          "reasoning": "RowMapper maps one current row; advancing the cursor can skip rows.",
+          "rule": "The callback maps the already-positioned row. JdbcTemplate advances the result cursor.",
+          "reasoning": "The callback maps the already-positioned row. JdbcTemplate advances the result cursor.",
           "options": [
-            "Incorrect: next advances to another row.",
-            "Incorrect: Whole-result traversal is not RowMapper's contract.",
-            "Incorrect: The contract is uniform for all rows.",
-            "Correct: RowMapper maps one current row; advancing the cursor can skip rows."
+            "Correct: The callback maps the already-positioned row.",
+            "Incorrect: Advancing inside mapRow can skip rows.",
+            "Correct: JdbcTemplate advances the result cursor.",
+            "Incorrect: Resource release belongs to the template."
           ],
           "transfer": "Compare ResultSetExtractor for grouping joined rows."
         },
         "ru": {
-          "rule": "RowMapper отображает одну текущую строку; перемещение cursor может пропустить строки.",
-          "reasoning": "RowMapper отображает одну текущую строку; перемещение cursor может пропустить строки.",
+          "rule": "Callback отображает уже установленную строку. JdbcTemplate продвигает result cursor.",
+          "reasoning": "Callback отображает уже установленную строку. JdbcTemplate продвигает result cursor.",
           "options": [
-            "Неверно: next перемещается на другую строку.",
-            "Неверно: Обход всего результата не контракт RowMapper.",
-            "Неверно: Контракт одинаков для всех строк.",
-            "Верно: RowMapper отображает одну текущую строку; перемещение cursor может пропустить строки."
+            "Верно: Callback отображает уже установленную строку.",
+            "Неверно: Продвижение внутри mapRow может пропускать строки.",
+            "Верно: JdbcTemplate продвигает result cursor.",
+            "Неверно: Освобождение ресурсов относится к template."
           ],
           "transfer": "Сравните ResultSetExtractor для группировки joined rows."
         }
@@ -24975,46 +24998,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "One order spans several joined rows. Which JDBC callback can traverse the entire result and assemble one aggregate?",
-        "ru": "Один order занимает несколько joined rows. Какой JDBC callback может обойти весь result и собрать aggregate?"
+        "en": "A joined JDBC result contains several rows per order, and a DAO needs one aggregate per order. Which two statements are correct?",
+        "ru": "Joined JDBC result содержит несколько строк на заказ, DAO нужен один aggregate на заказ. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "ResultSetExtractor",
-          "RowMapper alone for a single current row",
-          "PreparedStatementSetter",
-          "SQLExceptionTranslator"
+          "ResultSetExtractor can traverse the complete ResultSet",
+          "RowMapper is called only once for the entire ResultSet",
+          "PreparedStatementSetter is responsible for assembling the query result",
+          "An extractor can group rows by order ID into aggregates"
         ],
         "ru": [
-          "ResultSetExtractor",
-          "Только RowMapper одной текущей строки",
-          "PreparedStatementSetter",
-          "SQLExceptionTranslator"
+          "ResultSetExtractor может обходить весь ResultSet",
+          "RowMapper вызывается только один раз для всего ResultSet",
+          "PreparedStatementSetter отвечает за сбор результата query",
+          "Extractor может группировать строки по order ID в aggregates"
         ]
       },
       "correct": [
-        0
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "ResultSetExtractor works over the whole ResultSet and returns an aggregate result.",
-          "reasoning": "ResultSetExtractor works over the whole ResultSet and returns an aggregate result.",
+          "rule": "The extractor receives the entire result cursor. Whole-result processing supports grouping.",
+          "reasoning": "The extractor receives the entire result cursor. Whole-result processing supports grouping.",
           "options": [
-            "Correct: ResultSetExtractor works over the whole ResultSet and returns an aggregate result.",
-            "Incorrect: RowMapper has a per-row contract.",
-            "Incorrect: Setter binds statement inputs.",
-            "Incorrect: Translator converts exceptions."
+            "Correct: The extractor receives the entire result cursor.",
+            "Incorrect: RowMapper operates on individual rows.",
+            "Incorrect: PreparedStatementSetter binds input parameters.",
+            "Correct: Whole-result processing supports grouping."
           ],
           "transfer": "Group several line items by order ID."
         },
         "ru": {
-          "rule": "ResultSetExtractor работает со всем ResultSet и возвращает aggregate result.",
-          "reasoning": "ResultSetExtractor работает со всем ResultSet и возвращает aggregate result.",
+          "rule": "Extractor получает весь result cursor. Обработка всего результата поддерживает группировку.",
+          "reasoning": "Extractor получает весь result cursor. Обработка всего результата поддерживает группировку.",
           "options": [
-            "Верно: ResultSetExtractor работает со всем ResultSet и возвращает aggregate result.",
-            "Неверно: RowMapper имеет per-row contract.",
-            "Неверно: Setter связывает statement inputs.",
-            "Неверно: Translator преобразует exceptions."
+            "Верно: Extractor получает весь result cursor.",
+            "Неверно: RowMapper работает с отдельными строками.",
+            "Неверно: PreparedStatementSetter связывает входные параметры.",
+            "Верно: Обработка всего результата поддерживает группировку."
           ],
           "transfer": "Сгруппируйте несколько line items по order ID."
         }
@@ -25030,46 +25054,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A large query is processed row by row without collecting a returned list. Which callback is intended for side-effect processing of the current row?",
-        "ru": "Большой query обрабатывается построчно без сбора возвращаемого списка. Какой callback предназначен для обработки текущей строки с side effects?"
+        "en": "A JdbcTemplate query processes rows through RowCallbackHandler without building a result list. Which two statements are correct?",
+        "ru": "JdbcTemplate query обрабатывает строки через RowCallbackHandler без построения result list. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "KeyHolder",
-          "RowCallbackHandler",
-          "TransactionStatus",
-          "BeanPostProcessor"
+          "processRow must return an aggregate object",
+          "processRow handles the current row",
+          "JdbcTemplate controls moving to the next row",
+          "The callback must call next to advance the cursor"
         ],
         "ru": [
-          "KeyHolder",
-          "RowCallbackHandler",
-          "TransactionStatus",
-          "BeanPostProcessor"
+          "processRow должен возвращать aggregate object",
+          "processRow обрабатывает текущую строку",
+          "JdbcTemplate управляет переходом к следующей строке",
+          "Callback обязан вызывать next для продвижения cursor"
         ]
       },
       "correct": [
-        1
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "RowCallbackHandler processes each current row, while the template controls iteration.",
-          "reasoning": "RowCallbackHandler processes each current row, while the template controls iteration.",
+          "rule": "RowCallbackHandler is a per-row callback. Iteration remains under the template contract.",
+          "reasoning": "RowCallbackHandler is a per-row callback. Iteration remains under the template contract.",
           "options": [
-            "Incorrect: KeyHolder holds generated keys.",
-            "Correct: RowCallbackHandler processes each current row, while the template controls iteration.",
-            "Incorrect: TransactionStatus describes transaction state.",
-            "Incorrect: BeanPostProcessor concerns bean lifecycle."
+            "Incorrect: processRow returns void.",
+            "Correct: RowCallbackHandler is a per-row callback.",
+            "Correct: Iteration remains under the template contract.",
+            "Incorrect: The callback should not advance the cursor."
           ],
           "transfer": "Compare streaming to collecting a List in memory."
         },
         "ru": {
-          "rule": "RowCallbackHandler обрабатывает текущую строку, а template управляет итерацией.",
-          "reasoning": "RowCallbackHandler обрабатывает текущую строку, а template управляет итерацией.",
+          "rule": "RowCallbackHandler — callback для каждой строки. Итерация остаётся в контракте template.",
+          "reasoning": "RowCallbackHandler — callback для каждой строки. Итерация остаётся в контракте template.",
           "options": [
-            "Неверно: KeyHolder хранит generated keys.",
-            "Верно: RowCallbackHandler обрабатывает текущую строку, а template управляет итерацией.",
-            "Неверно: TransactionStatus описывает transaction state.",
-            "Неверно: BeanPostProcessor относится к bean lifecycle."
+            "Неверно: processRow возвращает void.",
+            "Верно: RowCallbackHandler — callback для каждой строки.",
+            "Верно: Итерация остаётся в контракте template.",
+            "Неверно: Callback не должен продвигать cursor."
           ],
           "transfer": "Сравните streaming со сбором List в памяти."
         }
@@ -25085,46 +25110,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "JdbcTemplate.queryForObject expects a single row but the query returns none. What normally happens?",
-        "ru": "JdbcTemplate.queryForObject ожидает одну строку, но query не возвращает ни одной. Что обычно происходит?"
+        "en": "JdbcTemplate.queryForObject expects one row, but the query returns no rows. Which two statements are correct?",
+        "ru": "JdbcTemplate.queryForObject ожидает одну строку, но query не возвращает строк. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "A new empty entity always",
-          "Zero regardless of target type",
-          "EmptyResultDataAccessException",
-          "SQLException exposed unchanged"
+          "The zero-row result must become numeric zero",
+          "EmptyResultDataAccessException is expected",
+          "The method silently creates an empty entity",
+          "An existing row containing SQL NULL is a different case"
         ],
         "ru": [
-          "Всегда новая пустая entity",
-          "Zero независимо от target type",
-          "EmptyResultDataAccessException",
-          "SQLException без изменений"
+          "Результат без строк обязан стать числовым нулём",
+          "Ожидается EmptyResultDataAccessException",
+          "Метод молча создаёт пустую entity",
+          "Существующая строка с SQL NULL — другой случай"
         ]
       },
       "correct": [
-        2
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "A zero-row result violates the single-row contract; Spring translates the failure into its data access exception hierarchy.",
-          "reasoning": "A zero-row result violates the single-row contract; Spring translates the failure into its data access exception hierarchy.",
+          "rule": "Zero rows violate the single-row result contract. Cardinality and a null column value are distinct.",
+          "reasoning": "Zero rows violate the single-row result contract. Cardinality and a null column value are distinct.",
           "options": [
-            "Incorrect: No row exists to map.",
-            "Incorrect: Zero is a value, not a missing row.",
-            "Correct: A zero-row result violates the single-row contract; Spring translates the failure into its data access exception hierarchy.",
-            "Incorrect: Template APIs use Spring exceptions."
+            "Incorrect: The API does not replace a missing row with zero.",
+            "Correct: Zero rows violate the single-row result contract.",
+            "Incorrect: The template does not manufacture domain objects for absent rows.",
+            "Correct: Cardinality and a null column value are distinct."
           ],
           "transfer": "Distinguish a single row whose SQL value is NULL."
         },
         "ru": {
-          "rule": "Ноль строк нарушает single-row contract; Spring выражает ошибку через data access exception hierarchy.",
-          "reasoning": "Ноль строк нарушает single-row contract; Spring выражает ошибку через data access exception hierarchy.",
+          "rule": "Ноль строк нарушает контракт single-row result. Cardinality и null column value различаются.",
+          "reasoning": "Ноль строк нарушает контракт single-row result. Cardinality и null column value различаются.",
           "options": [
-            "Неверно: Нет строки для mapping.",
-            "Неверно: Zero — значение, не отсутствующая строка.",
-            "Верно: Ноль строк нарушает single-row contract; Spring выражает ошибку через data access exception hierarchy.",
-            "Неверно: Template APIs используют Spring exceptions."
+            "Неверно: API не заменяет отсутствующую строку нулём.",
+            "Верно: Ноль строк нарушает контракт single-row result.",
+            "Неверно: Template не создаёт domain objects для отсутствующих строк.",
+            "Верно: Cardinality и null column value различаются."
           ],
           "transfer": "Отличите одну строку со значением SQL NULL."
         }
@@ -25140,46 +25166,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A queryForObject call using RowMapper returns two rows. Which failure is expected?",
-        "ru": "Вызов queryForObject с RowMapper возвращает две строки. Какая ошибка ожидается?"
+        "en": "JdbcTemplate.queryForObject with RowMapper receives two rows. Which two statements are correct?",
+        "ru": "JdbcTemplate.queryForObject с RowMapper получает две строки. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "The first row is always silently selected",
-          "Both rows become one object automatically",
-          "The table is locked forever",
-          "IncorrectResultSizeDataAccessException"
+          "The first row is silently accepted by the single-row contract",
+          "The two rows are automatically merged into one object",
+          "IncorrectResultSizeDataAccessException is expected",
+          "JdbcTemplate.query is suitable when multiple mapped results are intended"
         ],
         "ru": [
-          "Всегда молча выбирается первая строка",
-          "Обе строки автоматически становятся одним объектом",
-          "Таблица блокируется навсегда",
-          "IncorrectResultSizeDataAccessException"
+          "Первая строка молча принимается контрактом single-row",
+          "Две строки автоматически объединяются в один объект",
+          "Ожидается IncorrectResultSizeDataAccessException",
+          "JdbcTemplate.query подходит, когда нужны несколько mapped results"
         ]
       },
       "correct": [
+        2,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "The API requires exactly one row, so multiple rows are a result-size violation.",
-          "reasoning": "The API requires exactly one row, so multiple rows are a result-size violation.",
+          "rule": "The method requires exactly one result. The list-returning query contract supports multiple results.",
+          "reasoning": "The method requires exactly one result. The list-returning query contract supports multiple results.",
           "options": [
-            "Incorrect: Selection of the first row is not the contract.",
-            "Incorrect: Automatic aggregation is not implied.",
-            "Incorrect: Result size does not imply permanent locking.",
-            "Correct: The API requires exactly one row, so multiple rows are a result-size violation."
+            "Incorrect: Returning multiple rows violates the single-result contract.",
+            "Incorrect: Aggregation requires an explicit mapping strategy.",
+            "Correct: The method requires exactly one result.",
+            "Correct: The list-returning query contract supports multiple results."
           ],
           "transfer": "Use query for multiple results."
         },
         "ru": {
-          "rule": "API требует ровно одну строку, поэтому несколько строк нарушают размер результата.",
-          "reasoning": "API требует ровно одну строку, поэтому несколько строк нарушают размер результата.",
+          "rule": "Метод требует ровно один результат. Контракт query, возвращающий list, поддерживает несколько результатов.",
+          "reasoning": "Метод требует ровно один результат. Контракт query, возвращающий list, поддерживает несколько результатов.",
           "options": [
-            "Неверно: Выбор первой строки не контракт.",
-            "Неверно: Automatic aggregation не подразумевается.",
-            "Неверно: Размер результата не подразумевает постоянную блокировку.",
-            "Верно: API требует ровно одну строку, поэтому несколько строк нарушают размер результата."
+            "Неверно: Несколько строк нарушают single-result contract.",
+            "Неверно: Агрегация требует явной mapping strategy.",
+            "Верно: Метод требует ровно один результат.",
+            "Верно: Контракт query, возвращающий list, поддерживает несколько результатов."
           ],
           "transfer": "Используйте query для нескольких результатов."
         }
@@ -25195,46 +25222,47 @@
       "difficulty": "L2",
       "status": "DRAFT",
       "prompt": {
-        "en": "JdbcTemplate.update executes an UPDATE matching three rows. What is the usual return value?",
-        "ru": "JdbcTemplate.update выполняет UPDATE, совпавший с тремя строками. Каково обычное возвращаемое значение?"
+        "en": "JdbcTemplate.update executes an UPDATE and JDBC reports three affected rows. Which two statements are correct?",
+        "ru": "JdbcTemplate.update выполняет UPDATE, JDBC сообщает три affected rows. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "3",
-          "The number of columns",
-          "A ResultSet",
-          "The transaction ID"
+          "The update returns 3",
+          "A conditional update can use the row count to detect a missed predicate",
+          "The update returns the number of selected columns",
+          "A positive row count proves that the enclosing transaction committed"
         ],
         "ru": [
-          "3",
-          "Количество столбцов",
-          "ResultSet",
-          "Transaction ID"
+          "Update возвращает 3",
+          "Conditional update может использовать row count для обнаружения несработавшего predicate",
+          "Update возвращает число выбранных columns",
+          "Положительный row count доказывает commit внешней транзакции"
         ]
       },
       "correct": [
-        0
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "update returns the affected-row count supplied by JDBC.",
-          "reasoning": "update returns the affected-row count supplied by JDBC.",
+          "rule": "The return value is the JDBC affected-row count. A zero count can indicate that the condition did not match.",
+          "reasoning": "The return value is the JDBC affected-row count. A zero count can indicate that the condition did not match.",
           "options": [
-            "Correct: update returns the affected-row count supplied by JDBC.",
-            "Incorrect: Column count is unrelated.",
-            "Incorrect: UPDATE normally returns a count, not query rows.",
-            "Incorrect: It is not a transaction identifier."
+            "Correct: The return value is the JDBC affected-row count.",
+            "Correct: A zero count can indicate that the condition did not match.",
+            "Incorrect: Update count is not a result-set column count.",
+            "Incorrect: Statement execution and transaction completion are separate."
           ],
           "transfer": "Assert exactly one row for a conditional update."
         },
         "ru": {
-          "rule": "update возвращает affected-row count от JDBC.",
-          "reasoning": "update возвращает affected-row count от JDBC.",
+          "rule": "Возвращаемое значение — JDBC affected-row count. Нулевой count может означать, что условие не совпало.",
+          "reasoning": "Возвращаемое значение — JDBC affected-row count. Нулевой count может означать, что условие не совпало.",
           "options": [
-            "Верно: update возвращает affected-row count от JDBC.",
-            "Неверно: Количество столбцов не связано.",
-            "Неверно: UPDATE обычно возвращает count, не query rows.",
-            "Неверно: Это не transaction identifier."
+            "Верно: Возвращаемое значение — JDBC affected-row count.",
+            "Верно: Нулевой count может означать, что условие не совпало.",
+            "Неверно: Update count не является числом columns result set.",
+            "Неверно: Выполнение statement и завершение транзакции различаются."
           ],
           "transfer": "Проверьте ровно одну строку для conditional update."
         }
@@ -28459,46 +28487,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "An extension must change bean definitions before ordinary singleton creation. Which contract?",
-        "ru": "Extension должна менять bean definitions до создания обычных singletons. Какой contract?"
+        "en": "A container extension changes bean definition metadata before regular singleton creation. Which two statements are correct?",
+        "ru": "Расширение контейнера меняет метаданные bean definitions до создания обычных singleton. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "BeanPostProcessor after initialization only",
-          "ApplicationRunner",
-          "BeanFactoryPostProcessor",
-          "DisposableBean"
+          "BeanFactoryPostProcessor can modify definition metadata",
+          "Ordinary BeanPostProcessor callbacks operate on bean instances",
+          "BeanPostProcessor.after-initialization is the normal definition editing stage",
+          "ApplicationRunner executes before regular singleton instantiation"
         ],
         "ru": [
-          "BeanPostProcessor только после initialization",
-          "ApplicationRunner",
-          "BeanFactoryPostProcessor",
-          "DisposableBean"
+          "BeanFactoryPostProcessor может изменять метаданные definitions",
+          "Обычные callbacks BeanPostProcessor работают с экземплярами beans",
+          "After-initialization BeanPostProcessor — обычная стадия изменения definitions",
+          "ApplicationRunner выполняется до создания обычных singleton"
         ]
       },
       "correct": [
-        2
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "BeanFactoryPostProcessor operates on container metadata before regular bean instantiation.",
-          "reasoning": "BeanFactoryPostProcessor operates on container metadata before regular bean instantiation.",
+          "rule": "Factory postprocessing precedes ordinary instantiation. Instance postprocessing is a different lifecycle stage.",
+          "reasoning": "Factory postprocessing precedes ordinary instantiation. Instance postprocessing is a different lifecycle stage.",
           "options": [
-            "Incorrect: BeanPostProcessor handles bean instances.",
-            "Incorrect: Runner executes later in Boot startup.",
-            "Correct: BeanFactoryPostProcessor operates on container metadata before regular bean instantiation.",
-            "Incorrect: DisposableBean handles destruction."
+            "Correct: Factory postprocessing precedes ordinary instantiation.",
+            "Correct: Instance postprocessing is a different lifecycle stage.",
+            "Incorrect: After initialization is too late for normal definition configuration.",
+            "Incorrect: Runners execute after context refresh."
           ],
           "transfer": "Compare changing an instance after initialization."
         },
         "ru": {
-          "rule": "BeanFactoryPostProcessor работает с container metadata до обычной bean instantiation.",
-          "reasoning": "BeanFactoryPostProcessor работает с container metadata до обычной bean instantiation.",
+          "rule": "Factory postprocessing предшествует обычному созданию. Instance postprocessing — другая стадия lifecycle.",
+          "reasoning": "Factory postprocessing предшествует обычному созданию. Instance postprocessing — другая стадия lifecycle.",
           "options": [
-            "Неверно: BeanPostProcessor обрабатывает bean instances.",
-            "Неверно: Runner выполняется позже при Boot startup.",
-            "Верно: BeanFactoryPostProcessor работает с container metadata до обычной bean instantiation.",
-            "Неверно: DisposableBean обрабатывает destruction."
+            "Верно: Factory postprocessing предшествует обычному созданию.",
+            "Верно: Instance postprocessing — другая стадия lifecycle.",
+            "Неверно: After initialization слишком поздно для обычной настройки definitions.",
+            "Неверно: Runners выполняются после refresh контекста."
           ],
           "transfer": "Сравните изменение instance после initialization."
         }
@@ -28514,46 +28543,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A framework extension must register additional bean definitions early, before ordinary BeanFactoryPostProcessor processing. Which interface supports it?",
-        "ru": "Framework extension должна зарегистрировать дополнительные bean definitions рано, до обычной BeanFactoryPostProcessor processing. Какой interface поддерживает это?"
+        "en": "An extension implements BeanDefinitionRegistryPostProcessor in a standard refreshed context. Which two statements are correct?",
+        "ru": "Расширение реализует BeanDefinitionRegistryPostProcessor в обычном обновляемом контексте. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "InitializingBean",
-          "BeanNameAware",
-          "ApplicationListener alone",
-          "BeanDefinitionRegistryPostProcessor"
+          "postProcessBeanDefinitionRegistry can register definitions",
+          "The registry callback is an instance initialization callback",
+          "The interface extends BeanFactoryPostProcessor",
+          "Registration must wait for ApplicationReadyEvent"
         ],
         "ru": [
-          "InitializingBean",
-          "BeanNameAware",
-          "Только ApplicationListener",
-          "BeanDefinitionRegistryPostProcessor"
+          "postProcessBeanDefinitionRegistry может регистрировать definitions",
+          "Registry callback является callback инициализации экземпляра",
+          "Интерфейс расширяет BeanFactoryPostProcessor",
+          "Регистрация должна ждать ApplicationReadyEvent"
         ]
       },
       "correct": [
-        3
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "The registry postprocessor extends factory postprocessing with an early bean-definition registration callback.",
-          "reasoning": "The registry postprocessor extends factory postprocessing with an early bean-definition registration callback.",
+          "rule": "The registry callback accesses the definition registry early. The inherited factory callback is part of the same contract.",
+          "reasoning": "The registry callback accesses the definition registry early. The inherited factory callback is part of the same contract.",
           "options": [
-            "Incorrect: InitializingBean operates on an instance.",
-            "Incorrect: BeanNameAware receives the bean name.",
-            "Incorrect: An arbitrary event listener is not this registry phase.",
-            "Correct: The registry postprocessor extends factory postprocessing with an early bean-definition registration callback."
+            "Correct: The registry callback accesses the definition registry early.",
+            "Incorrect: The registry callback processes metadata, not instances.",
+            "Correct: The inherited factory callback is part of the same contract.",
+            "Incorrect: Startup runners and readiness come much later."
           ],
           "transfer": "Register a conditional infrastructure definition."
         },
         "ru": {
-          "rule": "Registry postprocessor расширяет factory postprocessing ранним callback регистрации bean definitions.",
-          "reasoning": "Registry postprocessor расширяет factory postprocessing ранним callback регистрации bean definitions.",
+          "rule": "Registry callback рано получает доступ к registry definitions. Унаследованный factory callback входит в тот же контракт.",
+          "reasoning": "Registry callback рано получает доступ к registry definitions. Унаследованный factory callback входит в тот же контракт.",
           "options": [
-            "Неверно: InitializingBean работает с instance.",
-            "Неверно: BeanNameAware получает bean name.",
-            "Неверно: Произвольный event listener не эта registry phase.",
-            "Верно: Registry postprocessor расширяет factory postprocessing ранним callback регистрации bean definitions."
+            "Верно: Registry callback рано получает доступ к registry definitions.",
+            "Неверно: Registry callback обрабатывает метаданные, а не экземпляры.",
+            "Верно: Унаследованный factory callback входит в тот же контракт.",
+            "Неверно: Runners и readiness наступают значительно позже."
           ],
           "transfer": "Зарегистрируйте conditional infrastructure definition."
         }
@@ -28569,46 +28599,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A BeanPostProcessor returns a proxy instead of the original bean from postProcessAfterInitialization. What object can consumers obtain?",
-        "ru": "BeanPostProcessor возвращает proxy вместо original bean из postProcessAfterInitialization. Какой object могут получить consumers?"
+        "en": "A BeanPostProcessor returns a wrapper from postProcessAfterInitialization for an ordinary singleton without circular references. Which two statements are correct?",
+        "ru": "BeanPostProcessor возвращает wrapper из postProcessAfterInitialization для обычного singleton без циклических зависимостей. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "The wrapped proxy returned by the postprocessor",
-          "Always the original unwrapped object",
-          "A BeanDefinition instead of an object",
-          "A new application context"
+          "The wrapper can be exposed as the managed bean",
+          "The container must discard every wrapper",
+          "The returned value must be a BeanDefinition",
+          "Later postprocessors can receive the wrapped reference"
         ],
         "ru": [
-          "Wrapped proxy, возвращённый postprocessor",
-          "Всегда original unwrapped object",
-          "BeanDefinition вместо object",
-          "Новый application context"
+          "Wrapper может предоставляться как managed bean",
+          "Контейнер обязан отбрасывать любой wrapper",
+          "Возвращаемое значение должно быть BeanDefinition",
+          "Последующие postprocessors могут получить wrapped reference"
         ]
       },
       "correct": [
-        0
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Postprocessors may substitute a wrapped object as the exposed bean, a common basis for AOP.",
-          "reasoning": "Postprocessors may substitute a wrapped object as the exposed bean, a common basis for AOP.",
+          "rule": "The return value is the reference passed along the chain. Postprocessors process the result of preceding postprocessors.",
+          "reasoning": "The return value is the reference passed along the chain. Postprocessors process the result of preceding postprocessors.",
           "options": [
-            "Correct: Postprocessors may substitute a wrapped object as the exposed bean, a common basis for AOP.",
-            "Incorrect: Returning a wrapper changes exposure.",
-            "Incorrect: Definition is metadata, not the exposed instance.",
-            "Incorrect: No new context is implied."
+            "Correct: The return value is the reference passed along the chain.",
+            "Incorrect: Wrapping is supported by the contract.",
+            "Incorrect: The contract returns an object instance.",
+            "Correct: Postprocessors process the result of preceding postprocessors."
           ],
           "transfer": "Consider injection by a concrete class with an interface proxy."
         },
         "ru": {
-          "rule": "Postprocessors могут заменять exposed bean обёрнутым object, что лежит в основе AOP.",
-          "reasoning": "Postprocessors могут заменять exposed bean обёрнутым object, что лежит в основе AOP.",
+          "rule": "Возвращённая ссылка передаётся по цепочке. Postprocessors обрабатывают результат предыдущих postprocessors.",
+          "reasoning": "Возвращённая ссылка передаётся по цепочке. Postprocessors обрабатывают результат предыдущих postprocessors.",
           "options": [
-            "Верно: Postprocessors могут заменять exposed bean обёрнутым object, что лежит в основе AOP.",
-            "Неверно: Возврат wrapper меняет exposure.",
-            "Неверно: Definition — metadata, не exposed instance.",
-            "Неверно: Новый context не подразумевается."
+            "Верно: Возвращённая ссылка передаётся по цепочке.",
+            "Неверно: Контракт поддерживает wrapping.",
+            "Неверно: Контракт возвращает экземпляр объекта.",
+            "Верно: Postprocessors обрабатывают результат предыдущих postprocessors."
           ],
           "transfer": "Рассмотрите injection по concrete class при interface proxy."
         }
@@ -28624,46 +28655,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A @Configuration class declares a BeanFactoryPostProcessor via a nonstatic @Bean method. Why can making it static be preferable?",
-        "ru": "@Configuration class объявляет BeanFactoryPostProcessor через nonstatic @Bean method. Почему static может быть предпочтительнее?"
+        "en": "A configuration class declares a BeanFactoryPostProcessor using a @Bean factory method. Which two statements are correct?",
+        "ru": "Configuration class объявляет BeanFactoryPostProcessor через @Bean factory method. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Static makes all postprocessors lazy",
-          "Avoid premature instantiation of the configuration instance",
-          "Static disables bean registration",
-          "Static guarantees all regular beans already exist"
+          "A static @Bean disables bean registration",
+          "A static factory method can avoid early construction of the configuration instance",
+          "Injecting ordinary beans into early infrastructure can trigger premature creation",
+          "Making the method static guarantees all regular beans are initialized"
         ],
         "ru": [
-          "Static делает все postprocessors lazy",
-          "Избежать преждевременной instantiation configuration instance",
-          "Static отключает bean registration",
-          "Static гарантирует существование всех regular beans"
+          "Static @Bean отключает регистрацию bean",
+          "Static factory method может избежать раннего создания экземпляра configuration",
+          "Внедрение обычных beans в раннюю инфраструктуру может вызвать преждевременное создание",
+          "Static method гарантирует инициализацию всех обычных beans"
         ]
       },
       "correct": [
-        1
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Static factory methods allow early infrastructure creation without first creating the configuration object.",
-          "reasoning": "Static factory methods allow early infrastructure creation without first creating the configuration object.",
+          "rule": "Static invocation does not need a configuration instance. Early infrastructure runs before normal bean creation.",
+          "reasoning": "Static invocation does not need a configuration instance. Early infrastructure runs before normal bean creation.",
           "options": [
-            "Incorrect: The postprocessor is early infrastructure.",
-            "Correct: Static factory methods allow early infrastructure creation without first creating the configuration object.",
-            "Incorrect: Static Bean methods can register beans.",
-            "Incorrect: Regular singleton initialization occurs later."
+            "Incorrect: Static factory methods can register beans.",
+            "Correct: Static invocation does not need a configuration instance.",
+            "Correct: Early infrastructure runs before normal bean creation.",
+            "Incorrect: The factory postprocessor phase is early."
           ],
           "transfer": "Consider dependencies on regular beans in the postprocessor."
         },
         "ru": {
-          "rule": "Static factory methods позволяют рано создать infrastructure без предварительного создания configuration object.",
-          "reasoning": "Static factory methods позволяют рано создать infrastructure без предварительного создания configuration object.",
+          "rule": "Static invocation не требует экземпляра configuration. Ранняя инфраструктура работает до обычного создания beans.",
+          "reasoning": "Static invocation не требует экземпляра configuration. Ранняя инфраструктура работает до обычного создания beans.",
           "options": [
-            "Неверно: Postprocessor — ранняя infrastructure.",
-            "Верно: Static factory methods позволяют рано создать infrastructure без предварительного создания configuration object.",
-            "Неверно: Static Bean methods могут регистрировать beans.",
-            "Неверно: Regular singleton initialization происходит позже."
+            "Неверно: Static factory methods могут регистрировать beans.",
+            "Верно: Static invocation не требует экземпляра configuration.",
+            "Верно: Ранняя инфраструктура работает до обычного создания beans.",
+            "Неверно: Стадия factory postprocessor является ранней."
           ],
           "transfer": "Рассмотрите dependencies postprocessor на regular beans."
         }
@@ -28679,46 +28711,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A bean defines distinct @PostConstruct, afterPropertiesSet, and custom init-method callbacks. What is their ordinary order?",
-        "ru": "Bean определяет разные callbacks @PostConstruct, afterPropertiesSet и custom init-method. Каков их обычный порядок?"
+        "en": "A managed bean has distinct @PostConstruct, afterPropertiesSet and custom init callbacks, with annotation processing enabled. Which two statements are correct?",
+        "ru": "Managed bean имеет разные @PostConstruct, afterPropertiesSet и custom init callbacks при включённой обработке аннотаций. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Custom init then PostConstruct then afterPropertiesSet",
-          "afterPropertiesSet then custom init then PostConstruct",
-          "PostConstruct then afterPropertiesSet then custom init",
-          "All execute concurrently"
+          "The custom method runs before PostConstruct",
+          "PostConstruct precedes afterPropertiesSet",
+          "The three callbacks are submitted concurrently by default",
+          "afterPropertiesSet precedes the custom init method"
         ],
         "ru": [
-          "Custom init затем PostConstruct затем afterPropertiesSet",
-          "afterPropertiesSet затем custom init затем PostConstruct",
-          "PostConstruct затем afterPropertiesSet затем custom init",
-          "Все выполняются параллельно"
+          "Custom method выполняется до PostConstruct",
+          "PostConstruct предшествует afterPropertiesSet",
+          "Три callbacks по умолчанию выполняются конкурентно",
+          "afterPropertiesSet предшествует custom init method"
         ]
       },
       "correct": [
-        2
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "When all three distinct mechanisms apply, lifecycle annotation precedes InitializingBean and custom init callback.",
-          "reasoning": "When all three distinct mechanisms apply, lifecycle annotation precedes InitializingBean and custom init callback.",
+          "rule": "Annotation initialization is first in this sequence. The interface callback precedes the configured method.",
+          "reasoning": "Annotation initialization is first in this sequence. The interface callback precedes the configured method.",
           "options": [
-            "Incorrect: Custom init comes last in this sequence.",
-            "Incorrect: PostConstruct runs earlier.",
-            "Correct: When all three distinct mechanisms apply, lifecycle annotation precedes InitializingBean and custom init callback.",
-            "Incorrect: These callbacks are ordered, not concurrent by contract."
+            "Incorrect: Configured init runs last among these mechanisms.",
+            "Correct: Annotation initialization is first in this sequence.",
+            "Incorrect: Ordinary initialization is sequential.",
+            "Correct: The interface callback precedes the configured method."
           ],
           "transfer": "Compare distinct destruction callback order."
         },
         "ru": {
-          "rule": "Когда применяются все три разных механизма, lifecycle annotation предшествует InitializingBean и custom init callback.",
-          "reasoning": "Когда применяются все три разных механизма, lifecycle annotation предшествует InitializingBean и custom init callback.",
+          "rule": "Annotation initialization первая в этой последовательности. Interface callback предшествует настроенному методу.",
+          "reasoning": "Annotation initialization первая в этой последовательности. Interface callback предшествует настроенному методу.",
           "options": [
-            "Неверно: Custom init последний в этой sequence.",
-            "Неверно: PostConstruct выполняется раньше.",
-            "Верно: Когда применяются все три разных механизма, lifecycle annotation предшествует InitializingBean и custom init callback.",
-            "Неверно: Эти callbacks упорядочены, не concurrent по контракту."
+            "Неверно: Configured init выполняется последним среди этих механизмов.",
+            "Верно: Annotation initialization первая в этой последовательности.",
+            "Неверно: Обычная инициализация последовательна.",
+            "Верно: Interface callback предшествует настроенному методу."
           ],
           "transfer": "Сравните порядок разных destruction callbacks."
         }
@@ -28734,46 +28767,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A singleton has distinct @PreDestroy, DisposableBean.destroy and a custom destroy method. On normal context shutdown, what order applies?",
-        "ru": "Singleton имеет разные @PreDestroy, DisposableBean.destroy и custom destroy method. При normal shutdown какой порядок?"
+        "en": "A managed singleton has distinct @PreDestroy, DisposableBean.destroy and custom destroy callbacks, with annotation processing enabled. Which two statements are correct?",
+        "ru": "Managed singleton имеет разные @PreDestroy, DisposableBean.destroy и custom destroy callbacks при включённой обработке аннотаций. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Custom destroy then PreDestroy then destroy",
-          "Destroy only, annotations ignored always",
-          "All callbacks after JVM exit",
-          "PreDestroy then destroy then custom destroy"
+          "The custom method must run before PreDestroy",
+          "Normal shutdown invokes only the interface callback",
+          "PreDestroy precedes DisposableBean.destroy",
+          "DisposableBean.destroy precedes the custom destroy method"
         ],
         "ru": [
-          "Custom destroy затем PreDestroy затем destroy",
-          "Только destroy, annotations всегда игнорируются",
-          "Все callbacks после JVM exit",
-          "PreDestroy затем destroy затем custom destroy"
+          "Custom method обязан выполняться до PreDestroy",
+          "Штатный shutdown вызывает только interface callback",
+          "PreDestroy предшествует DisposableBean.destroy",
+          "DisposableBean.destroy предшествует custom destroy method"
         ]
       },
       "correct": [
+        2,
         3
       ],
       "explanation": {
         "en": {
-          "rule": "The distinct destruction mechanisms execute annotation callback, DisposableBean callback, then custom destroy method.",
-          "reasoning": "The distinct destruction mechanisms execute annotation callback, DisposableBean callback, then custom destroy method.",
+          "rule": "Annotation destruction is first in the ordinary sequence. The configured destruction method follows the interface callback.",
+          "reasoning": "Annotation destruction is first in the ordinary sequence. The configured destruction method follows the interface callback.",
           "options": [
-            "Incorrect: Custom destroy is last here.",
-            "Incorrect: Annotation callbacks participate when configured.",
-            "Incorrect: Normal destruction occurs during shutdown, not after process exit.",
-            "Correct: The distinct destruction mechanisms execute annotation callback, DisposableBean callback, then custom destroy method."
+            "Incorrect: The custom method is last among these mechanisms.",
+            "Incorrect: Distinct registered mechanisms can all apply.",
+            "Correct: Annotation destruction is first in the ordinary sequence.",
+            "Correct: The configured destruction method follows the interface callback."
           ],
           "transfer": "Compare prototype destruction responsibility."
         },
         "ru": {
-          "rule": "Разные destruction mechanisms выполняют annotation callback, DisposableBean callback, затем custom destroy method.",
-          "reasoning": "Разные destruction mechanisms выполняют annotation callback, DisposableBean callback, затем custom destroy method.",
+          "rule": "Annotation destruction первая в обычной последовательности. Настроенный destruction method следует за interface callback.",
+          "reasoning": "Annotation destruction первая в обычной последовательности. Настроенный destruction method следует за interface callback.",
           "options": [
-            "Неверно: Custom destroy здесь последний.",
-            "Неверно: Annotation callbacks участвуют при настройке.",
-            "Неверно: Normal destruction происходит при shutdown, не после process exit.",
-            "Верно: Разные destruction mechanisms выполняют annotation callback, DisposableBean callback, затем custom destroy method."
+            "Неверно: Custom method последний среди этих механизмов.",
+            "Неверно: Все разные зарегистрированные механизмы могут применяться.",
+            "Верно: Annotation destruction первая в обычной последовательности.",
+            "Верно: Настроенный destruction method следует за interface callback."
           ],
           "transfer": "Сравните ответственность за prototype destruction."
         }
@@ -28789,46 +28823,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A bean implements BeanNameAware. What information does the container pass to its callback?",
-        "ru": "Bean реализует BeanNameAware. Какую информацию container передаёт callback?"
+        "en": "A Spring-managed bean implements BeanNameAware and InitializingBean. Which two statements are correct?",
+        "ru": "Spring-managed bean реализует BeanNameAware и InitializingBean. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Its bean name in the container",
-          "All application passwords",
-          "The HTTP request path",
-          "Every bean definition in every JVM"
+          "setBeanName receives the container bean name",
+          "The BeanNameAware callback precedes afterPropertiesSet",
+          "The callback receives the HTTP request path",
+          "BeanNameAware replaces dependency injection"
         ],
         "ru": [
-          "Его bean name в container",
-          "Все application passwords",
-          "HTTP request path",
-          "Каждую bean definition во всех JVM"
+          "setBeanName получает имя bean в контейнере",
+          "BeanNameAware callback предшествует afterPropertiesSet",
+          "Callback получает HTTP request path",
+          "BeanNameAware заменяет dependency injection"
         ]
       },
       "correct": [
-        0
+        0,
+        1
       ],
       "explanation": {
         "en": {
-          "rule": "BeanNameAware gives the managed instance its container-assigned bean name.",
-          "reasoning": "BeanNameAware gives the managed instance its container-assigned bean name.",
+          "rule": "The awareness contract supplies the bean name. Aware callbacks precede initialization callbacks.",
+          "reasoning": "The awareness contract supplies the bean name. Aware callbacks precede initialization callbacks.",
           "options": [
-            "Correct: BeanNameAware gives the managed instance its container-assigned bean name.",
-            "Incorrect: Name awareness does not grant credentials.",
-            "Incorrect: It is not request awareness.",
-            "Incorrect: It does not expose global definitions."
+            "Correct: The awareness contract supplies the bean name.",
+            "Correct: Aware callbacks precede initialization callbacks.",
+            "Incorrect: HTTP routing is unrelated to this awareness interface.",
+            "Incorrect: Aware callbacks supplement normal bean creation."
           ],
           "transfer": "Compare ApplicationContextAware."
         },
         "ru": {
-          "rule": "BeanNameAware предоставляет managed instance его container-assigned bean name.",
-          "reasoning": "BeanNameAware предоставляет managed instance его container-assigned bean name.",
+          "rule": "Awareness contract предоставляет имя bean. Aware callbacks предшествуют initialization callbacks.",
+          "reasoning": "Awareness contract предоставляет имя bean. Aware callbacks предшествуют initialization callbacks.",
           "options": [
-            "Верно: BeanNameAware предоставляет managed instance его container-assigned bean name.",
-            "Неверно: Name awareness не даёт credentials.",
-            "Неверно: Это не request awareness.",
-            "Неверно: Он не предоставляет global definitions."
+            "Верно: Awareness contract предоставляет имя bean.",
+            "Верно: Aware callbacks предшествуют initialization callbacks.",
+            "Неверно: HTTP routing не относится к этому awareness interface.",
+            "Неверно: Aware callbacks дополняют обычное создание bean."
           ],
           "transfer": "Сравните ApplicationContextAware."
         }
@@ -28844,46 +28879,47 @@
       "difficulty": "L3",
       "status": "DRAFT",
       "prompt": {
-        "en": "A standalone ConfigurableApplicationContext owns singleton resources. Which explicit operation initiates normal shutdown callbacks?",
-        "ru": "Standalone ConfigurableApplicationContext владеет singleton resources. Какая явная операция запускает normal shutdown callbacks?"
+        "en": "A standalone ConfigurableApplicationContext owns initialized singleton resources and closes normally. Which two statements are correct?",
+        "ru": "Standalone ConfigurableApplicationContext владеет инициализированными singleton resources и штатно закрывается. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "getBeanDefinitionNames()",
-          "close()",
-          "publishEvent(new Object()) alone",
-          "setEnvironment alone"
+          "close initiates context shutdown",
+          "Closing the context merely clears its display name",
+          "Applicable singleton destruction callbacks are invoked",
+          "An abrupt process kill guarantees the same callbacks"
         ],
         "ru": [
-          "getBeanDefinitionNames()",
-          "close()",
-          "Только publishEvent(new Object())",
-          "Только setEnvironment"
+          "close запускает shutdown контекста",
+          "Закрытие контекста лишь очищает его display name",
+          "Применимые singleton destruction callbacks вызываются",
+          "Внезапное завершение процесса гарантирует те же callbacks"
         ]
       },
       "correct": [
-        1
+        0,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Closing the context releases managed resources and invokes applicable singleton destruction callbacks.",
-          "reasoning": "Closing the context releases managed resources and invokes applicable singleton destruction callbacks.",
+          "rule": "Close releases context-managed resources. Managed singleton destruction is part of normal shutdown.",
+          "reasoning": "Close releases context-managed resources. Managed singleton destruction is part of normal shutdown.",
           "options": [
-            "Incorrect: Listing definitions does not shut down.",
-            "Correct: Closing the context releases managed resources and invokes applicable singleton destruction callbacks.",
-            "Incorrect: Publishing an arbitrary event is not closing.",
-            "Incorrect: Environment assignment is unrelated."
+            "Correct: Close releases context-managed resources.",
+            "Incorrect: Shutdown has lifecycle effects beyond naming.",
+            "Correct: Managed singleton destruction is part of normal shutdown.",
+            "Incorrect: Abrupt termination need not execute shutdown callbacks."
           ],
           "transfer": "Contrast abrupt process termination with normal close."
         },
         "ru": {
-          "rule": "Закрытие context освобождает managed resources и вызывает применимые singleton destruction callbacks.",
-          "reasoning": "Закрытие context освобождает managed resources и вызывает применимые singleton destruction callbacks.",
+          "rule": "Close освобождает управляемые контекстом ресурсы. Уничтожение managed singleton входит в штатный shutdown.",
+          "reasoning": "Close освобождает управляемые контекстом ресурсы. Уничтожение managed singleton входит в штатный shutdown.",
           "options": [
-            "Неверно: Перечисление definitions не shutdown.",
-            "Верно: Закрытие context освобождает managed resources и вызывает применимые singleton destruction callbacks.",
-            "Неверно: Публикация произвольного event не закрытие.",
-            "Неверно: Environment assignment не связан."
+            "Верно: Close освобождает управляемые контекстом ресурсы.",
+            "Неверно: Shutdown влияет на lifecycle, а не только на имя.",
+            "Верно: Уничтожение managed singleton входит в штатный shutdown.",
+            "Неверно: Внезапное завершение не обязано выполнять shutdown callbacks."
           ],
           "transfer": "Сравните abrupt process termination и normal close."
         }
@@ -28899,46 +28935,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A component must be started and stopped under container lifecycle management after initialization. Which interface adds auto-startup and phase support?",
-        "ru": "Component должен запускаться и останавливаться под container lifecycle management после initialization. Какой interface добавляет auto-startup и phase support?"
+        "en": "An infrastructure component implements SmartLifecycle and is managed by an application context. Which two statements are correct?",
+        "ru": "Infrastructure component реализует SmartLifecycle и управляется application context. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "BeanNameAware",
-          "RowMapper",
-          "SmartLifecycle",
-          "FactoryBean only"
+          "isAutoStartup can determine automatic startup on refresh",
+          "SmartLifecycle removes the need for ordinary initialization",
+          "SmartLifecycle is a JDBC row mapping interface",
+          "getPhase participates in lifecycle ordering"
         ],
         "ru": [
-          "BeanNameAware",
-          "RowMapper",
-          "SmartLifecycle",
-          "Только FactoryBean"
+          "isAutoStartup может определять автоматический запуск при refresh",
+          "SmartLifecycle устраняет обычную инициализацию",
+          "SmartLifecycle — JDBC row mapping interface",
+          "getPhase участвует в lifecycle ordering"
         ]
       },
       "correct": [
-        2
+        0,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "SmartLifecycle extends lifecycle management with phase ordering and auto-startup behavior.",
-          "reasoning": "SmartLifecycle extends lifecycle management with phase ordering and auto-startup behavior.",
+          "rule": "SmartLifecycle extends the lifecycle startup contract. Phases influence start and stop order.",
+          "reasoning": "SmartLifecycle extends the lifecycle startup contract. Phases influence start and stop order.",
           "options": [
-            "Incorrect: Name awareness does not start components.",
-            "Incorrect: RowMapper maps JDBC rows.",
-            "Correct: SmartLifecycle extends lifecycle management with phase ordering and auto-startup behavior.",
-            "Incorrect: FactoryBean creates products."
+            "Correct: SmartLifecycle extends the lifecycle startup contract.",
+            "Incorrect: Initialization and lifecycle start are separate stages.",
+            "Incorrect: RowMapper is the JDBC mapping contract.",
+            "Correct: Phases influence start and stop order."
           ],
           "transfer": "Compare lifecycle phase with bean initialization dependencies."
         },
         "ru": {
-          "rule": "SmartLifecycle расширяет lifecycle management phase ordering и auto-startup behavior.",
-          "reasoning": "SmartLifecycle расширяет lifecycle management phase ordering и auto-startup behavior.",
+          "rule": "SmartLifecycle расширяет контракт lifecycle startup. Phases влияют на порядок start и stop.",
+          "reasoning": "SmartLifecycle расширяет контракт lifecycle startup. Phases влияют на порядок start и stop.",
           "options": [
-            "Неверно: Name awareness не запускает components.",
-            "Неверно: RowMapper отображает JDBC rows.",
-            "Верно: SmartLifecycle расширяет lifecycle management phase ordering и auto-startup behavior.",
-            "Неверно: FactoryBean создаёт products."
+            "Верно: SmartLifecycle расширяет контракт lifecycle startup.",
+            "Неверно: Initialization и lifecycle start — отдельные стадии.",
+            "Неверно: RowMapper — JDBC mapping contract.",
+            "Верно: Phases влияют на порядок start и stop."
           ],
           "transfer": "Сравните lifecycle phase и bean initialization dependencies."
         }
@@ -28954,46 +28991,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "Two independent SmartLifecycle beans have phases -10 and 20. In normal startup and shutdown, which starts first and stops first?",
-        "ru": "Два independent SmartLifecycle beans имеют phases -10 и 20. При normal startup и shutdown какой запускается первым и какой останавливается первым?"
+        "en": "Two independent auto-starting SmartLifecycle beans have phases -10 and 20, with no dependency ordering constraints. Which two statements are correct?",
+        "ru": "Два независимых auto-starting SmartLifecycle beans имеют phases -10 и 20 без ограничений порядка зависимостей. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "20 starts and stops first",
-          "-10 starts and stops first",
-          "Phase never affects either order",
-          "-10 starts first; 20 stops first"
+          "Phase 20 starts first because its value is larger",
+          "Phase -10 starts before phase 20",
+          "Phase 20 stops before phase -10",
+          "Shutdown follows the same phase order as startup"
         ],
         "ru": [
-          "20 первым запускается и останавливается",
-          "-10 первым запускается и останавливается",
-          "Phase никогда не влияет на order",
-          "-10 запускается первым; 20 останавливается первым"
+          "Phase 20 запускается первым, поскольку его значение больше",
+          "Phase -10 запускается до phase 20",
+          "Phase 20 останавливается до phase -10",
+          "Shutdown следует тому же phase order, что startup"
         ]
       },
       "correct": [
-        3
+        1,
+        2
       ],
       "explanation": {
         "en": {
-          "rule": "Lower phases start before higher phases; shutdown reverses phase ordering, subject to dependencies.",
-          "reasoning": "Lower phases start before higher phases; shutdown reverses phase ordering, subject to dependencies.",
+          "rule": "Startup proceeds from lower to higher phases. Shutdown reverses the phase order.",
+          "reasoning": "Startup proceeds from lower to higher phases. Shutdown reverses the phase order.",
           "options": [
-            "Incorrect: Startup order is ascending.",
-            "Incorrect: Shutdown order is reversed.",
-            "Incorrect: Lifecycle phase expresses ordering.",
-            "Correct: Lower phases start before higher phases; shutdown reverses phase ordering, subject to dependencies."
+            "Incorrect: Larger phases start later.",
+            "Correct: Startup proceeds from lower to higher phases.",
+            "Correct: Shutdown reverses the phase order.",
+            "Incorrect: Shutdown proceeds from higher to lower phases."
           ],
           "transfer": "Choose phases for a message listener depending on a connection resource."
         },
         "ru": {
-          "rule": "Lower phases стартуют раньше higher phases; shutdown меняет phase order на обратный с учётом dependencies.",
-          "reasoning": "Lower phases стартуют раньше higher phases; shutdown меняет phase order на обратный с учётом dependencies.",
+          "rule": "Startup идёт от меньших к большим phases. Shutdown обращает порядок phases.",
+          "reasoning": "Startup идёт от меньших к большим phases. Shutdown обращает порядок phases.",
           "options": [
-            "Неверно: Startup order восходящий.",
-            "Неверно: Shutdown order обратный.",
-            "Неверно: Lifecycle phase выражает ordering.",
-            "Верно: Lower phases стартуют раньше higher phases; shutdown меняет phase order на обратный с учётом dependencies."
+            "Неверно: Большие phases запускаются позже.",
+            "Верно: Startup идёт от меньших к большим phases.",
+            "Верно: Shutdown обращает порядок phases.",
+            "Неверно: Shutdown идёт от больших к меньшим phases."
           ],
           "transfer": "Выберите phases для message listener, зависящего от connection resource."
         }
@@ -29009,46 +29047,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A bean named clientFactory implements FactoryBean<Client>. What does getBean(\"clientFactory\") normally return?",
-        "ru": "Bean clientFactory реализует FactoryBean<Client>. Что обычно возвращает getBean(\"clientFactory\")?"
+        "en": "A registered bean named clientFactory implements FactoryBean<Client> and returns a Client product. Which two statements are correct?",
+        "ru": "Зарегистрированный bean clientFactory реализует FactoryBean<Client> и возвращает продукт Client. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "The Client product",
-          "The FactoryBean instance necessarily",
-          "The context itself",
-          "A BeanDefinitionRegistry"
+          "Both lookups must return the factory object",
+          "getBean(\"clientFactory\") obtains the product",
+          "The ampersand prefix requests a second application context",
+          "getBean(\"&clientFactory\") obtains the FactoryBean"
         ],
         "ru": [
-          "Client product",
-          "Обязательно FactoryBean instance",
-          "Сам context",
-          "BeanDefinitionRegistry"
+          "Оба lookup обязаны возвращать factory object",
+          "getBean(\"clientFactory\") получает продукт",
+          "Префикс ampersand запрашивает второй application context",
+          "getBean(\"&clientFactory\") получает FactoryBean"
         ]
       },
       "correct": [
-        0
+        1,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "Normal lookup of a FactoryBean name returns its product; prefix the name with & to obtain the factory itself.",
-          "reasoning": "Normal lookup of a FactoryBean name returns its product; prefix the name with & to obtain the factory itself.",
+          "rule": "Normal name lookup dereferences the product. The factory dereference prefix accesses the factory itself.",
+          "reasoning": "Normal name lookup dereferences the product. The factory dereference prefix accesses the factory itself.",
           "options": [
-            "Correct: Normal lookup of a FactoryBean name returns its product; prefix the name with & to obtain the factory itself.",
-            "Incorrect: Factory dereference requires the special prefix.",
-            "Incorrect: Lookup does not return the context.",
-            "Incorrect: The product is an instance, not a registry."
+            "Incorrect: Product and factory are distinct lookup contracts.",
+            "Correct: Normal name lookup dereferences the product.",
+            "Incorrect: The prefix changes lookup semantics within the same container.",
+            "Correct: The factory dereference prefix accesses the factory itself."
           ],
           "transfer": "Look up \"&clientFactory\"."
         },
         "ru": {
-          "rule": "Normal lookup имени FactoryBean возвращает product; prefix & получает сам factory.",
-          "reasoning": "Normal lookup имени FactoryBean возвращает product; prefix & получает сам factory.",
+          "rule": "Обычный lookup имени возвращает продукт. Префикс factory dereference получает саму factory.",
+          "reasoning": "Обычный lookup имени возвращает продукт. Префикс factory dereference получает саму factory.",
           "options": [
-            "Верно: Normal lookup имени FactoryBean возвращает product; prefix & получает сам factory.",
-            "Неверно: Factory dereference требует специальный prefix.",
-            "Неверно: Lookup не возвращает context.",
-            "Неверно: Product — instance, не registry."
+            "Неверно: Продукт и factory имеют разные lookup contracts.",
+            "Верно: Обычный lookup имени возвращает продукт.",
+            "Неверно: Префикс меняет семантику lookup в том же контейнере.",
+            "Верно: Префикс factory dereference получает саму factory."
           ],
           "transfer": "Получите \"&clientFactory\"."
         }
@@ -29064,46 +29103,47 @@
       "difficulty": "L4",
       "status": "DRAFT",
       "prompt": {
-        "en": "A singleton FactoryBean reports isSingleton()=false. Does singleton scope of the factory imply its product is always cached as one object?",
-        "ru": "Singleton FactoryBean сообщает isSingleton()=false. Подразумевает ли singleton scope factory, что product всегда кешируется одним object?"
+        "en": "A singleton FactoryBean reports isSingleton()=false and creates a new product on each getObject call. Which two statements are correct?",
+        "ru": "Singleton FactoryBean сообщает isSingleton()=false и создаёт новый продукт при каждом getObject. Какие два утверждения верны?"
       },
       "options": {
         "en": [
-          "Yes, factory scope always forces singleton products",
-          "No, factory scope and product singleton contract are distinct",
-          "Yes, every product is the factory itself",
-          "No, the factory is automatically prototype"
+          "The factory must become prototype-scoped",
+          "The factory scope alone forces every product reference to be identical",
+          "The factory instance can remain singleton-scoped",
+          "Product lookup need not reuse a single cached product"
         ],
         "ru": [
-          "Да, scope factory всегда принуждает singleton products",
-          "Нет, scope factory и singleton contract product различаются",
-          "Да, каждый product — сам factory",
-          "Нет, factory автоматически prototype"
+          "Factory обязана стать prototype-scoped",
+          "Один scope factory заставляет все product references быть идентичными",
+          "Factory instance может оставаться singleton-scoped",
+          "Product lookup не обязан переиспользовать один cached product"
         ]
       },
       "correct": [
-        1
+        2,
+        3
       ],
       "explanation": {
         "en": {
-          "rule": "FactoryBean product caching depends on its product contract as well as the owning factory lifecycle.",
-          "reasoning": "FactoryBean product caching depends on its product contract as well as the owning factory lifecycle.",
+          "rule": "Factory scope is separate from product contract. A non-singleton product contract permits repeated product creation.",
+          "reasoning": "Factory scope is separate from product contract. A non-singleton product contract permits repeated product creation.",
           "options": [
-            "Incorrect: Factory singleton does not force product singleton.",
-            "Correct: FactoryBean product caching depends on its product contract as well as the owning factory lifecycle.",
-            "Incorrect: Factory and product can be different types.",
-            "Incorrect: Factory definition scope is unchanged."
+            "Incorrect: The factory definition does not change scope.",
+            "Incorrect: Product caching depends on more than factory scope.",
+            "Correct: Factory scope is separate from product contract.",
+            "Correct: A non-singleton product contract permits repeated product creation."
           ],
           "transfer": "Compare isSingleton()=true for a singleton factory."
         },
         "ru": {
-          "rule": "FactoryBean product caching зависит от product contract и lifecycle owning factory.",
-          "reasoning": "FactoryBean product caching зависит от product contract и lifecycle owning factory.",
+          "rule": "Scope factory отделён от product contract. Non-singleton product contract допускает повторное создание продукта.",
+          "reasoning": "Scope factory отделён от product contract. Non-singleton product contract допускает повторное создание продукта.",
           "options": [
-            "Неверно: Factory singleton не принуждает product singleton.",
-            "Верно: FactoryBean product caching зависит от product contract и lifecycle owning factory.",
-            "Неверно: Factory и product могут иметь разные types.",
-            "Неверно: Scope definition factory не меняется."
+            "Неверно: Factory definition не меняет scope.",
+            "Неверно: Product caching зависит не только от scope factory.",
+            "Верно: Scope factory отделён от product contract.",
+            "Верно: Non-singleton product contract допускает повторное создание продукта."
           ],
           "transfer": "Сравните isSingleton()=true для singleton factory."
         }
