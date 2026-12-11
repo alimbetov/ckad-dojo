@@ -156,7 +156,7 @@ def spring_evidence(items,history):
     for key,q in current.items():
         es=events[key]
         rows.append(dict(id=q["id"],module=q["module"],topic=q.get("topic") or q["module"],
-            level=q.get("level","UNCLASSIFIED"),answered=any(e[0] for e in es),
+            level=q.get("difficulty",q.get("level","UNCLASSIFIED")),answered=any(e[0] for e in es),
             first=es[0][1] if es else None,latest=es[-1][1] if es else None))
     return dict(rows=rows,transfer={},spring=True)
 

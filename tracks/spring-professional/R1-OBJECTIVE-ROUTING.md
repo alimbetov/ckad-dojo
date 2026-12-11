@@ -1,0 +1,17 @@
+# R1.1 — provisional objective routing; R1.2A — Security foundation
+Date: 2026-12-11. Status: AUTHOR DRAFT, not independent qualification.
+Official exam format: https://www.broadcom.com/support/education/software/certification/exams/spring-pro-develop-exam
+Official curriculum overview: https://spring-academy.broadcom.com/learning-path
+A 26 January 2024 guide copy at https://studylib.net/doc/27721429/spring-professional-develop-exam-guide--2024- provides provisional objective numbers and historical references. Direct official guide was not retrievable; do not claim verified full blueprint or current version alignment. Historical references: Framework 5.3, Boot 2.5, Data 2021.0. Security 5.5.8 reference used as teaching baseline: https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/
+
+| Internal module | Candidate guide objectives | Current gap |
+|---|---|---|
+| S01 | 1.1–1.6 | configuration, profiles, lifecycle, AOP; cache is supplemental |
+| S02 | 2.1–2.3 | JDBC, transactional tests, data repositories |
+| S03 | 3.1–3.2 | REST lifecycle, deployment, RestTemplate |
+| S04 | 5.1–5.3 | basic security, request authorization, method authorization |
+| S05 | 4.1–4.2 | JUnit 5, Spring integration, slices, MockMvc, databases |
+| S06 | 6.1–6.3 | dependency management, external configuration, autoconfiguration, Actuator health/metrics/security |
+
+Original Security items SPR-S04-002 through SPR-S04-026: candidate objectives 5.1–5.3, single choice with bilingual rule, option-specific reasoning and transfer prompt. All remain DRAFT. No exam dumps; no official weighting inferred. Existing IDs, answers and explanations unchanged. No independent semantic or runtime acceptance asserted. Transfer prompts are explanatory, not scored variants.
+Next: S04 26 → 60, testing, Boot and MVC gaps. Multi-select and timed 60-question exam require separate runtime qualification. 600 is a planning target, not a sufficiency claim.

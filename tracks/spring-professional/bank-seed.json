@@ -7088,6 +7088,1381 @@
       },
       "status": "DRAFT",
       "difficulty": "L3"
+    },
+    {
+      "id": "SPR-S04-002",
+      "module": "S04",
+      "topic": "Security context per thread",
+      "prompt": {
+        "en": "A servlet request has authenticated Alice. An unrelated executor thread starts a task without context propagation. What should the task assume?",
+        "ru": "Servlet-запрос аутентифицировал Alice. Независимый поток executor запускает задачу без передачи контекста. Что должна предполагать задача?"
+      },
+      "options": {
+        "en": [
+          "Every thread inherits Alice",
+          "Alice's authentication is not automatically available",
+          "The database supplies Alice",
+          "The task becomes ADMIN"
+        ],
+        "ru": [
+          "Все потоки наследуют Alice",
+          "Аутентификация Alice не передаётся автоматически",
+          "База данных предоставляет Alice",
+          "Задача становится ADMIN"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Use an explicit context-propagating executor when a task needs the caller's security context; clear the context after execution.",
+          "reasoning": "The default holder uses thread-local state.",
+          "options": [
+            "The default strategy is not inheritable.",
+            "The default holder uses thread-local state.",
+            "Persistence does not populate the holder.",
+            "A thread does not grant authorities."
+          ],
+          "transfer": "What changes if DelegatingSecurityContextExecutor wraps the executor?"
+        },
+        "ru": {
+          "rule": "Используйте executor с явной передачей security context, если задаче нужен контекст вызывающего; очищайте его после выполнения.",
+          "reasoning": "По умолчанию holder хранит состояние в ThreadLocal.",
+          "options": [
+            "Стратегия по умолчанию не наследуемая.",
+            "По умолчанию holder хранит состояние в ThreadLocal.",
+            "Хранилище не заполняет holder.",
+            "Поток не предоставляет права."
+          ],
+          "transfer": "Что изменится при обёртке executor в DelegatingSecurityContextExecutor?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.1",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-003",
+      "module": "S04",
+      "topic": "Principal and credentials",
+      "prompt": {
+        "en": "Which Authentication property represents the identity rather than proof of identity?",
+        "ru": "Какое свойство Authentication представляет личность, а не доказательство личности?"
+      },
+      "options": {
+        "en": [
+          "credentials",
+          "authorities",
+          "principal",
+          "details"
+        ],
+        "ru": [
+          "credentials",
+          "authorities",
+          "principal",
+          "details"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Authentication separates the principal, credentials, and granted authorities.",
+          "reasoning": "The principal identifies the subject.",
+          "options": [
+            "Credentials are proof such as a password.",
+            "Authorities express granted permissions.",
+            "The principal identifies the subject.",
+            "Details carry additional request information."
+          ],
+          "transfer": "After successful authentication, which property may be erased to reduce exposure?"
+        },
+        "ru": {
+          "rule": "Authentication разделяет principal, credentials и granted authorities.",
+          "reasoning": "Principal идентифицирует субъект.",
+          "options": [
+            "Credentials — доказательство, например пароль.",
+            "Authorities описывают права.",
+            "Principal идентифицирует субъект.",
+            "Details содержат дополнительные сведения о запросе."
+          ],
+          "transfer": "Какое свойство может быть очищено после успешной аутентификации для уменьшения риска утечки?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L2",
+      "objective_candidate": "5.1",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-004",
+      "module": "S04",
+      "topic": "Password hash verification",
+      "prompt": {
+        "en": "A stored BCrypt hash contains a salt. A new encode(raw) produces a different string. How should login verify the password?",
+        "ru": "Хеш BCrypt в базе содержит соль. Новый encode(raw) возвращает другую строку. Как проверять пароль при входе?"
+      },
+      "options": {
+        "en": [
+          "Compare two fresh hashes",
+          "Decrypt storedHash",
+          "Compare raw with storedHash",
+          "passwordEncoder.matches(raw, storedHash)"
+        ],
+        "ru": [
+          "Сравнить два свежих хеша",
+          "Расшифровать storedHash",
+          "Сравнить raw с storedHash",
+          "passwordEncoder.matches(raw, storedHash)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Use the encoder's verification API; never store or recover plaintext passwords.",
+          "reasoning": "Matches verifies using the encoded representation.",
+          "options": [
+            "Random salts make equality unreliable.",
+            "A password hash is not reversible encryption.",
+            "The representations differ.",
+            "Matches verifies using the encoded representation."
+          ],
+          "transfer": "Would two accounts with the same password necessarily have identical BCrypt hashes?"
+        },
+        "ru": {
+          "rule": "Используйте API проверки encoder; не храните и не восстанавливайте открытые пароли.",
+          "reasoning": "matches проверяет с учётом сохранённого хеша.",
+          "options": [
+            "Случайная соль делает сравнение ненадёжным.",
+            "Хеш пароля не является обратимым шифрованием.",
+            "Представления отличаются.",
+            "matches проверяет с учётом сохранённого хеша."
+          ],
+          "transfer": "Будут ли у двух аккаунтов с одинаковым паролем обязательно одинаковые хеши BCrypt?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.1",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-005",
+      "module": "S04",
+      "topic": "DelegatingPasswordEncoder identifier",
+      "prompt": {
+        "en": "A password starts with {bcrypt}. What does that prefix allow DelegatingPasswordEncoder to do?",
+        "ru": "Пароль в хранилище начинается с {bcrypt}. Для чего DelegatingPasswordEncoder использует префикс?"
+      },
+      "options": {
+        "en": [
+          "Select the encoder for verification",
+          "Determine the user's role",
+          "Decode the original password",
+          "Select a database transaction"
+        ],
+        "ru": [
+          "Выбрать encoder для проверки",
+          "Определить роль пользователя",
+          "Восстановить исходный пароль",
+          "Выбрать транзакцию БД"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "An identifier permits migration between password encoding schemes without changing existing stored hashes.",
+          "reasoning": "The identifier routes matching to BCrypt.",
+          "options": [
+            "The identifier routes matching to BCrypt.",
+            "Roles come from authorities.",
+            "The prefix does not make hashing reversible.",
+            "It describes encoding, not transactions."
+          ],
+          "transfer": "How can a system recognize a legacy hash while encoding new passwords with a stronger algorithm?"
+        },
+        "ru": {
+          "rule": "Идентификатор позволяет мигрировать между схемами кодирования без изменения старых хешей.",
+          "reasoning": "Идентификатор направляет проверку в BCrypt.",
+          "options": [
+            "Идентификатор направляет проверку в BCrypt.",
+            "Роли берутся из authorities.",
+            "Префикс не делает хеширование обратимым.",
+            "Он описывает кодирование, а не транзакции."
+          ],
+          "transfer": "Как распознавать старые хеши, кодируя новые пароли более сильным алгоритмом?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.1",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-006",
+      "module": "S04",
+      "topic": "CSRF and automatic credentials",
+      "prompt": {
+        "en": "A browser automatically sends a session cookie on a forged state-changing request. Which protection addresses this threat?",
+        "ru": "Браузер автоматически отправляет cookie сессии при поддельном запросе изменения состояния. Какая защита направлена на эту угрозу?"
+      },
+      "options": {
+        "en": [
+          "Password hashing alone",
+          "CSRF token validation",
+          "TLS alone",
+          "Changing the controller bean scope"
+        ],
+        "ru": [
+          "Только хеширование паролей",
+          "Проверка CSRF-токена",
+          "Только TLS",
+          "Изменение scope контроллера"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "CSRF matters when credentials are automatically attached by a browser; authentication alone does not prove request intent.",
+          "reasoning": "The attacker cannot normally supply the expected token.",
+          "options": [
+            "The user is already authenticated.",
+            "The attacker cannot normally supply the expected token.",
+            "TLS protects transport, not request intent.",
+            "Bean scope does not validate request origin."
+          ],
+          "transfer": "Is a JSON endpoint automatically exempt from CSRF just because it returns JSON?"
+        },
+        "ru": {
+          "rule": "CSRF важен при автоматической отправке credentials браузером; аутентификация не доказывает намерение запроса.",
+          "reasoning": "Атакующий обычно не может передать ожидаемый токен.",
+          "options": [
+            "Пользователь уже аутентифицирован.",
+            "Атакующий обычно не может передать ожидаемый токен.",
+            "TLS защищает транспорт, а не намерение запроса.",
+            "Scope не проверяет происхождение запроса."
+          ],
+          "transfer": "Освобождён ли JSON endpoint от CSRF только потому, что возвращает JSON?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.1",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-007",
+      "module": "S04",
+      "topic": "Default CSRF unsafe method",
+      "prompt": {
+        "en": "With default servlet CSRF protection enabled, an authenticated POST has no CSRF token. What is the expected outcome before the controller?",
+        "ru": "При включённой стандартной servlet CSRF-защите аутентифицированный POST не содержит CSRF-токена. Что произойдёт до контроллера?"
+      },
+      "options": {
+        "en": [
+          "Controller executes because login succeeded",
+          "Spring creates a valid token from the POST body",
+          "Request is rejected, normally HTTP 403",
+          "HTTP 200 with an empty body is required"
+        ],
+        "ru": [
+          "Контроллер выполняется, так как вход успешен",
+          "Spring создаёт корректный токен из POST body",
+          "Запрос отклоняется, обычно HTTP 403",
+          "Обязателен HTTP 200 с пустым телом"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Default CSRF checks unsafe HTTP methods independently of authorization.",
+          "reasoning": "An invalid or absent token fails CSRF validation.",
+          "options": [
+            "Authentication does not bypass CSRF.",
+            "The client must provide a matching token.",
+            "An invalid or absent token fails CSRF validation.",
+            "The request is denied before normal handling."
+          ],
+          "transfer": "What would a MockMvc POST need in addition to an authenticated user?"
+        },
+        "ru": {
+          "rule": "Стандартный CSRF проверяет небезопасные HTTP-методы независимо от авторизации.",
+          "reasoning": "Отсутствующий или неверный токен не проходит проверку.",
+          "options": [
+            "Аутентификация не отменяет CSRF.",
+            "Клиент должен передать соответствующий токен.",
+            "Отсутствующий или неверный токен не проходит проверку.",
+            "Запрос отклонён до обычной обработки."
+          ],
+          "transfer": "Что потребуется MockMvc POST помимо аутентифицированного пользователя?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-008",
+      "module": "S04",
+      "topic": "Filter chain delegation",
+      "prompt": {
+        "en": "Which component bridges the servlet container's filter lifecycle to a Spring-managed security filter bean?",
+        "ru": "Какой компонент связывает жизненный цикл servlet filter с security filter bean в Spring?"
+      },
+      "options": {
+        "en": [
+          "DispatcherServlet",
+          "JdbcTemplate",
+          "BeanFactoryPostProcessor",
+          "DelegatingFilterProxy"
+        ],
+        "ru": [
+          "DispatcherServlet",
+          "JdbcTemplate",
+          "BeanFactoryPostProcessor",
+          "DelegatingFilterProxy"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DelegatingFilterProxy lets the servlet container invoke a filter managed inside the application context.",
+          "reasoning": "It delegates calls to a Spring bean.",
+          "options": [
+            "It dispatches MVC requests after filters.",
+            "It provides JDBC access.",
+            "It changes bean definitions, not request filtering.",
+            "It delegates calls to a Spring bean."
+          ],
+          "transfer": "Which Spring Security filter bean typically receives that delegation?"
+        },
+        "ru": {
+          "rule": "DelegatingFilterProxy позволяет servlet-контейнеру вызывать filter, управляемый application context.",
+          "reasoning": "Он делегирует вызовы Spring bean.",
+          "options": [
+            "Он диспетчеризует MVC-запросы после filters.",
+            "Он предоставляет доступ JDBC.",
+            "Он изменяет bean definitions, а не фильтрует запросы.",
+            "Он делегирует вызовы Spring bean."
+          ],
+          "transfer": "Какой Spring Security filter bean обычно получает это делегирование?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-009",
+      "module": "S04",
+      "topic": "SecurityFilterChain first match",
+      "prompt": {
+        "en": "Two ordered security chains match /api/orders: a higher-priority /api/** chain and a fallback chain. Which chain is used?",
+        "ru": "Две упорядоченные security chains соответствуют /api/orders: приоритетная /api/** и резервная. Какая используется?"
+      },
+      "options": {
+        "en": [
+          "Only the first matching chain",
+          "Both chains are merged",
+          "The fallback always wins",
+          "The controller selects the chain"
+        ],
+        "ru": [
+          "Только первая подходящая chain",
+          "Обе chain объединяются",
+          "Резервная всегда побеждает",
+          "Контроллер выбирает chain"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Order specific request matchers before broad fallbacks; the first matching SecurityFilterChain supplies the filters.",
+          "reasoning": "FilterChainProxy selects the first match.",
+          "options": [
+            "FilterChainProxy selects the first match.",
+            "Chains are alternatives, not merged policies.",
+            "Ordering gives the specific chain priority.",
+            "Selection happens in the filter layer."
+          ],
+          "transfer": "What happens if the catch-all chain is ordered first?"
+        },
+        "ru": {
+          "rule": "Размещайте конкретные matchers до общих fallback; первая подходящая SecurityFilterChain определяет filters.",
+          "reasoning": "FilterChainProxy выбирает первое совпадение.",
+          "options": [
+            "FilterChainProxy выбирает первое совпадение.",
+            "Chains являются альтернативами, а не объединёнными политиками.",
+            "Порядок даёт приоритет конкретной chain.",
+            "Выбор происходит на уровне filters."
+          ],
+          "transfer": "Что произойдёт, если catch-all chain имеет первый приоритет?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L4",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-010",
+      "module": "S04",
+      "topic": "Request rule precedence",
+      "prompt": {
+        "en": "In authorizeRequests, antMatchers(\"/**\").permitAll() appears before antMatchers(\"/admin/**\").hasRole(\"ADMIN\"). What happens for /admin/users?",
+        "ru": "В authorizeRequests правило antMatchers(\"/**\").permitAll() расположено до antMatchers(\"/admin/**\").hasRole(\"ADMIN\"). Что произойдёт для /admin/users?"
+      },
+      "options": {
+        "en": [
+          "The most specific pattern always wins",
+          "The earlier permitAll rule matches first",
+          "Both rules require ADMIN",
+          "Spring rejects every such configuration at startup"
+        ],
+        "ru": [
+          "Всегда побеждает самый конкретный шаблон",
+          "Первым срабатывает permitAll",
+          "Оба правила требуют ADMIN",
+          "Spring всегда отклоняет такую конфигурацию при запуске"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "With the legacy 5.5 authorizeRequests DSL, list restrictive specific rules before broad rules. Other filters can still reject a request.",
+          "reasoning": "Rules are evaluated in declaration order.",
+          "options": [
+            "Specificity does not reorder these rules.",
+            "Rules are evaluated in declaration order.",
+            "The earlier match supplies the decision.",
+            "The pattern is legal but badly ordered."
+          ],
+          "transfer": "Reverse the two rules and predict the authorization decision for an ordinary USER."
+        },
+        "ru": {
+          "rule": "В legacy DSL 5.5 authorizeRequests конкретные ограничения должны предшествовать общим. Другие filters всё ещё могут отклонить запрос.",
+          "reasoning": "Правила оцениваются в порядке объявления.",
+          "options": [
+            "Конкретность не меняет порядок правил.",
+            "Правила оцениваются в порядке объявления.",
+            "Решение задаёт более раннее совпадение.",
+            "Шаблон допустим, но неверно упорядочен."
+          ],
+          "transfer": "Поменяйте порядок двух правил и предскажите решение для обычного USER."
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L4",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-011",
+      "module": "S04",
+      "topic": "Role prefix",
+      "prompt": {
+        "en": "Under the default role prefix, a user has authority ROLE_EDITOR. Which expression grants access?",
+        "ru": "При стандартном префиксе роли у пользователя authority ROLE_EDITOR. Какое выражение разрешит доступ?"
+      },
+      "options": {
+        "en": [
+          "hasAuthority('EDITOR')",
+          "hasAuthority('ADMIN')",
+          "hasRole('EDITOR')",
+          "hasRole('USER')"
+        ],
+        "ru": [
+          "hasAuthority('EDITOR')",
+          "hasAuthority('ADMIN')",
+          "hasRole('EDITOR')",
+          "hasRole('USER')"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "hasAuthority compares exact strings, whereas hasRole uses the configured role prefix.",
+          "reasoning": "hasRole adds the default ROLE_ prefix.",
+          "options": [
+            "Exact authority EDITOR is missing.",
+            "ADMIN is not granted.",
+            "hasRole adds the default ROLE_ prefix.",
+            "ROLE_USER is not granted."
+          ],
+          "transfer": "Would hasAuthority('ROLE_EDITOR') also permit this user?"
+        },
+        "ru": {
+          "rule": "hasAuthority сравнивает точные строки, а hasRole использует настроенный префикс роли.",
+          "reasoning": "hasRole добавляет стандартный префикс ROLE_.",
+          "options": [
+            "Точная authority EDITOR отсутствует.",
+            "ADMIN не предоставлена.",
+            "hasRole добавляет стандартный префикс ROLE_.",
+            "ROLE_USER не предоставлена."
+          ],
+          "transfer": "Разрешит ли доступ hasAuthority('ROLE_EDITOR')?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-012",
+      "module": "S04",
+      "topic": "AuthenticationEntryPoint",
+      "prompt": {
+        "en": "A protected endpoint configured for HTTP Basic receives no credentials. Which component starts the authentication challenge?",
+        "ru": "Защищённый endpoint с HTTP Basic получает запрос без credentials. Какой компонент инициирует authentication challenge?"
+      },
+      "options": {
+        "en": [
+          "AccessDeniedHandler for an authenticated user",
+          "PasswordEncoder",
+          "HandlerAdapter",
+          "AuthenticationEntryPoint"
+        ],
+        "ru": [
+          "AccessDeniedHandler для аутентифицированного пользователя",
+          "PasswordEncoder",
+          "HandlerAdapter",
+          "AuthenticationEntryPoint"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ExceptionTranslationFilter can invoke an AuthenticationEntryPoint for an unauthenticated protected request; Basic normally challenges with 401.",
+          "reasoning": "It starts the configured authentication mechanism.",
+          "options": [
+            "This handles denied access rather than starting login.",
+            "It verifies stored passwords.",
+            "MVC handler invocation is later.",
+            "It starts the configured authentication mechanism."
+          ],
+          "transfer": "How would the configured form-login entry point differ from Basic?"
+        },
+        "ru": {
+          "rule": "ExceptionTranslationFilter может вызвать AuthenticationEntryPoint для неаутентифицированного защищённого запроса; Basic обычно отвечает 401.",
+          "reasoning": "Он запускает настроенный механизм аутентификации.",
+          "options": [
+            "Он обрабатывает отказ в доступе, а не начинает вход.",
+            "Он проверяет сохранённые пароли.",
+            "Вызов MVC handler происходит позже.",
+            "Он запускает настроенный механизм аутентификации."
+          ],
+          "transfer": "Чем entry point form-login отличается от Basic?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-013",
+      "module": "S04",
+      "topic": "Authenticated access denial",
+      "prompt": {
+        "en": "Alice is authenticated with ROLE_USER and requests an ADMIN-only endpoint. Under default access-denied handling what response is expected?",
+        "ru": "Alice аутентифицирована с ROLE_USER и запрашивает endpoint только для ADMIN. Какой ответ ожидается при стандартной обработке отказа?"
+      },
+      "options": {
+        "en": [
+          "HTTP 403",
+          "HTTP 401 is always required",
+          "HTTP 200 because Alice logged in",
+          "HTTP 404 is mandatory"
+        ],
+        "ru": [
+          "HTTP 403",
+          "Всегда требуется HTTP 401",
+          "HTTP 200, так как Alice вошла",
+          "Обязателен HTTP 404"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "AccessDeniedHandler handles authorization failures for a fully authenticated user, normally returning 403.",
+          "reasoning": "Identity is known but permission is missing.",
+          "options": [
+            "Identity is known but permission is missing.",
+            "The problem is authorization, not missing authentication.",
+            "Login does not grant every permission.",
+            "Concealing resources requires custom behavior."
+          ],
+          "transfer": "What changes if the caller is anonymous and Basic authentication is configured?"
+        },
+        "ru": {
+          "rule": "AccessDeniedHandler обрабатывает отказ для полностью аутентифицированного пользователя, обычно возвращая 403.",
+          "reasoning": "Личность известна, но права отсутствуют.",
+          "options": [
+            "Личность известна, но права отсутствуют.",
+            "Проблема в авторизации, а не в отсутствии аутентификации.",
+            "Вход не предоставляет все права.",
+            "Сокрытие ресурсов требует особой настройки."
+          ],
+          "transfer": "Что изменится для anonymous caller при настроенной Basic authentication?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-014",
+      "module": "S04",
+      "topic": "UserDetailsService responsibility",
+      "prompt": {
+        "en": "Which interface loads user-specific data for DaoAuthenticationProvider?",
+        "ru": "Какой интерфейс загружает данные пользователя для DaoAuthenticationProvider?"
+      },
+      "options": {
+        "en": [
+          "SecurityContextRepository",
+          "UserDetailsService",
+          "AccessDecisionManager",
+          "CsrfTokenRepository"
+        ],
+        "ru": [
+          "SecurityContextRepository",
+          "UserDetailsService",
+          "AccessDecisionManager",
+          "CsrfTokenRepository"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "DaoAuthenticationProvider obtains user details and verifies presented credentials with a PasswordEncoder.",
+          "reasoning": "It loads UserDetails by username.",
+          "options": [
+            "It persists or loads the security context.",
+            "It loads UserDetails by username.",
+            "It evaluates authorization.",
+            "It stores CSRF tokens."
+          ],
+          "transfer": "Which collaborator verifies the supplied raw password?"
+        },
+        "ru": {
+          "rule": "DaoAuthenticationProvider получает данные пользователя и проверяет credentials через PasswordEncoder.",
+          "reasoning": "Он загружает UserDetails по username.",
+          "options": [
+            "Он сохраняет или загружает security context.",
+            "Он загружает UserDetails по username.",
+            "Он оценивает авторизацию.",
+            "Он хранит CSRF-токены."
+          ],
+          "transfer": "Какой collaborator проверяет переданный открытый пароль?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-015",
+      "module": "S04",
+      "topic": "ProviderManager delegation",
+      "prompt": {
+        "en": "An AuthenticationProvider does not support the incoming token class. What does ProviderManager do with that provider?",
+        "ru": "AuthenticationProvider не поддерживает класс входного токена. Что ProviderManager делает с таким provider?"
+      },
+      "options": {
+        "en": [
+          "Forces it to authenticate the token",
+          "Automatically grants all roles",
+          "Skips it and considers other providers",
+          "Always returns an anonymous token immediately"
+        ],
+        "ru": [
+          "Принуждает его аутентифицировать токен",
+          "Автоматически выдаёт все роли",
+          "Пропускает его и рассматривает другие providers",
+          "Всегда сразу возвращает anonymous token"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "ProviderManager delegates to compatible providers; authentication cannot be inferred from provider presence alone.",
+          "reasoning": "supports determines eligibility.",
+          "options": [
+            "Unsupported tokens are skipped.",
+            "No authentication success has occurred.",
+            "supports determines eligibility.",
+            "Other configured providers may authenticate."
+          ],
+          "transfer": "What if no provider supports the authentication token and no parent handles it?"
+        },
+        "ru": {
+          "rule": "ProviderManager делегирует подходящим providers; наличие provider само по себе не доказывает аутентификацию.",
+          "reasoning": "supports определяет применимость.",
+          "options": [
+            "Неподдерживаемые токены пропускаются.",
+            "Успешной аутентификации ещё нет.",
+            "supports определяет применимость.",
+            "Другие providers могут аутентифицировать."
+          ],
+          "transfer": "Что если ни один provider не поддерживает токен и parent его не обрабатывает?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-016",
+      "module": "S04",
+      "topic": "PermitAll versus ignored requests",
+      "prompt": {
+        "en": "A public page should still receive Spring Security headers. Which configuration is preferable?",
+        "ru": "Публичная страница должна получать Spring Security headers. Какой вариант предпочтителен?"
+      },
+      "options": {
+        "en": [
+          "Exclude it using web.ignoring",
+          "Remove every security filter globally",
+          "Give every visitor ROLE_ADMIN",
+          "Keep it in the security chain with permitAll"
+        ],
+        "ru": [
+          "Исключить через web.ignoring",
+          "Удалить все security filters глобально",
+          "Выдать всем ROLE_ADMIN",
+          "Оставить в security chain с permitAll"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PermitAll changes access policy; ignoring bypasses the Spring Security filter chain for that request.",
+          "reasoning": "Authorization is allowed while filters remain.",
+          "options": [
+            "Ignoring bypasses security filters.",
+            "That removes protections from other endpoints.",
+            "Public access does not require administrative privileges.",
+            "Authorization is allowed while filters remain."
+          ],
+          "transfer": "Can a POST still be rejected by CSRF when its authorization rule is permitAll?"
+        },
+        "ru": {
+          "rule": "PermitAll меняет политику доступа; ignoring обходит Spring Security filter chain для запроса.",
+          "reasoning": "Авторизация разрешена, но filters остаются.",
+          "options": [
+            "Ignoring обходит security filters.",
+            "Это удаляет защиту других endpoints.",
+            "Публичный доступ не требует административных прав.",
+            "Авторизация разрешена, но filters остаются."
+          ],
+          "transfer": "Может ли POST быть отклонён CSRF при правиле permitAll?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L4",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-017",
+      "module": "S04",
+      "topic": "HTTP Basic encoding",
+      "prompt": {
+        "en": "Does HTTP Basic itself encrypt the username and password in transit?",
+        "ru": "Шифрует ли HTTP Basic сам по себе имя пользователя и пароль при передаче?"
+      },
+      "options": {
+        "en": [
+          "No; use HTTPS to protect transport",
+          "Yes; Base64 is encryption",
+          "Yes; BCrypt encrypts the HTTP header",
+          "Yes; an ADMIN role enables encryption"
+        ],
+        "ru": [
+          "Нет; используйте HTTPS для защиты транспорта",
+          "Да; Base64 является шифрованием",
+          "Да; BCrypt шифрует HTTP header",
+          "Да; роль ADMIN включает шифрование"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Basic authentication transmits a reversibly encoded credential; TLS is the transport protection.",
+          "reasoning": "Base64 is encoding, not encryption.",
+          "options": [
+            "Base64 is encoding, not encryption.",
+            "Base64 is reversible without a key.",
+            "BCrypt verifies stored passwords, not transport.",
+            "Authorization is unrelated to TLS."
+          ],
+          "transfer": "Does HTTPS replace application authorization?"
+        },
+        "ru": {
+          "rule": "Basic authentication передаёт обратимо закодированные credentials; TLS обеспечивает транспортную защиту.",
+          "reasoning": "Base64 — кодирование, а не шифрование.",
+          "options": [
+            "Base64 — кодирование, а не шифрование.",
+            "Base64 обратим без ключа.",
+            "BCrypt проверяет сохранённые пароли, а не транспорт.",
+            "Авторизация не связана с TLS."
+          ],
+          "transfer": "Заменяет ли HTTPS авторизацию приложения?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L2",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-018",
+      "module": "S04",
+      "topic": "Stateless session policy",
+      "prompt": {
+        "en": "A bearer-token API sets SessionCreationPolicy.STATELESS. What does this imply for Spring Security's use of HttpSession?",
+        "ru": "API с bearer-token устанавливает SessionCreationPolicy.STATELESS. Что это означает для использования HttpSession в Spring Security?"
+      },
+      "options": {
+        "en": [
+          "Every request shares a stored authentication in HttpSession",
+          "It neither creates a session nor uses it to obtain the security context",
+          "No other application code can ever create a session",
+          "It automatically disables CSRF"
+        ],
+        "ru": [
+          "Все запросы используют сохранённую в HttpSession аутентификацию",
+          "Он не создаёт сессию и не использует её для получения security context",
+          "Другой код приложения никогда не может создать сессию",
+          "Она автоматически отключает CSRF"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Stateless security context persistence does not by itself decide all browser credential or CSRF risks.",
+          "reasoning": "Stateless policy avoids session-backed security context.",
+          "options": [
+            "That is stateful behavior.",
+            "Stateless policy avoids session-backed security context.",
+            "The policy governs Spring Security.",
+            "CSRF configuration is separate."
+          ],
+          "transfer": "What risk remains if a stateless API authenticates through automatically sent cookies?"
+        },
+        "ru": {
+          "rule": "Stateless-политика хранения security context сама по себе не определяет все риски credentials браузера или CSRF.",
+          "reasoning": "Stateless policy исключает session-backed security context.",
+          "options": [
+            "Это stateful-поведение.",
+            "Stateless policy исключает session-backed security context.",
+            "Политика регулирует Spring Security.",
+            "Конфигурация CSRF отдельна."
+          ],
+          "transfer": "Какой риск остаётся у stateless API с автоматически отправляемыми cookie?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L4",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-019",
+      "module": "S04",
+      "topic": "Form login success",
+      "prompt": {
+        "en": "After successful form login, the default saved-request-aware success handler finds a saved protected URL. What does it normally do?",
+        "ru": "После успешного form-login стандартный saved-request-aware success handler находит сохранённый защищённый URL. Что он обычно делает?"
+      },
+      "options": {
+        "en": [
+          "Always returns 403",
+          "Always calls the protected controller in the same POST",
+          "Redirects to the saved URL",
+          "Deletes all users from UserDetailsService"
+        ],
+        "ru": [
+          "Всегда возвращает 403",
+          "Всегда вызывает защищённый контроллер в том же POST",
+          "Перенаправляет на сохранённый URL",
+          "Удаляет всех пользователей из UserDetailsService"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "SavedRequestAwareAuthenticationSuccessHandler can restore the intended destination after login unless configured otherwise.",
+          "reasoning": "The saved request guides the success redirect.",
+          "options": [
+            "Authentication succeeded.",
+            "Default flow uses a redirect.",
+            "The saved request guides the success redirect.",
+            "Login does not mutate the user store that way."
+          ],
+          "transfer": "What could an always-use-default-target setting change?"
+        },
+        "ru": {
+          "rule": "SavedRequestAwareAuthenticationSuccessHandler может восстановить назначение после входа, если не настроено иначе.",
+          "reasoning": "Saved request задаёт перенаправление.",
+          "options": [
+            "Аутентификация успешна.",
+            "Стандартный поток использует redirect.",
+            "Saved request задаёт перенаправление.",
+            "Вход не изменяет хранилище таким образом."
+          ],
+          "transfer": "Что изменит настройка always-use-default-target?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.2",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-020",
+      "module": "S04",
+      "topic": "Enable pre/post annotations",
+      "prompt": {
+        "en": "In Spring Security 5.5 using legacy method security, which configuration enables @PreAuthorize evaluation?",
+        "ru": "В Spring Security 5.5 с legacy method security какая конфигурация включает обработку @PreAuthorize?"
+      },
+      "options": {
+        "en": [
+          "@EnableScheduling",
+          "@EnableTransactionManagement alone",
+          "@RestController alone",
+          "@EnableGlobalMethodSecurity(prePostEnabled = true)"
+        ],
+        "ru": [
+          "@EnableScheduling",
+          "Только @EnableTransactionManagement",
+          "Только @RestController",
+          "@EnableGlobalMethodSecurity(prePostEnabled = true)"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "For the legacy exam-era API, explicitly enable pre/post method security and invoke a Spring-managed proxy.",
+          "reasoning": "It enables pre/post annotations.",
+          "options": [
+            "It enables scheduled tasks.",
+            "Transaction advice is unrelated.",
+            "MVC stereotypes do not enable method security.",
+            "It enables pre/post annotations."
+          ],
+          "transfer": "Would enabling only securedEnabled activate @PreAuthorize?"
+        },
+        "ru": {
+          "rule": "Для legacy API экзамена явно включите pre/post method security и вызывайте Spring-managed proxy.",
+          "reasoning": "Она включает pre/post annotations.",
+          "options": [
+            "Она включает задачи по расписанию.",
+            "Transaction advice не связан с method security.",
+            "MVC stereotype не включает method security.",
+            "Она включает pre/post annotations."
+          ],
+          "transfer": "Включит ли только securedEnabled обработку @PreAuthorize?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/#method-security",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.3",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-021",
+      "module": "S04",
+      "topic": "PreAuthorize before invocation",
+      "prompt": {
+        "en": "A proxied method is annotated @PreAuthorize(\"hasRole('ADMIN')\"). The authenticated caller lacks ROLE_ADMIN. What happens?",
+        "ru": "Метод через proxy аннотирован @PreAuthorize(\"hasRole('ADMIN')\"). У аутентифицированного caller нет ROLE_ADMIN. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "The invocation is denied before the method body",
+          "The method executes and its result is filtered",
+          "The role is automatically added",
+          "Only MVC controllers can be denied"
+        ],
+        "ru": [
+          "Вызов запрещён до тела метода",
+          "Метод выполняется и результат фильтруется",
+          "Роль добавляется автоматически",
+          "Запрет возможен только для MVC controllers"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PreAuthorize is a before-invocation access check; use it to prevent unauthorized side effects.",
+          "reasoning": "Pre-authorization runs before invocation.",
+          "options": [
+            "Pre-authorization runs before invocation.",
+            "That describes a post-filtering mechanism.",
+            "The annotation checks authority; it does not grant it.",
+            "Service methods can also be secured."
+          ],
+          "transfer": "Why is a pre-check preferable for a method that transfers funds?"
+        },
+        "ru": {
+          "rule": "PreAuthorize проверяет доступ до вызова; используйте его для предотвращения неразрешённых побочных эффектов.",
+          "reasoning": "Pre-authorization выполняется перед вызовом.",
+          "options": [
+            "Pre-authorization выполняется перед вызовом.",
+            "Это описывает постфильтрацию.",
+            "Аннотация проверяет права, а не выдаёт их.",
+            "Service methods тоже защищаются."
+          ],
+          "transfer": "Почему предварительная проверка предпочтительна для метода перевода средств?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/#method-security",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.3",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-022",
+      "module": "S04",
+      "topic": "PostAuthorize returnObject",
+      "prompt": {
+        "en": "A method returns a document and @PostAuthorize checks returnObject.owner == authentication.name. The owner differs. What is the important consequence?",
+        "ru": "Метод возвращает документ, а @PostAuthorize проверяет returnObject.owner == authentication.name. Владелец другой. Какое важное следствие?"
+      },
+      "options": {
+        "en": [
+          "The method body never executes",
+          "The result is denied after the method has executed",
+          "The document owner is changed automatically",
+          "All side effects are always rolled back"
+        ],
+        "ru": [
+          "Тело метода не выполняется",
+          "Результат запрещён после выполнения метода",
+          "Владелец документа меняется автоматически",
+          "Все побочные эффекты всегда откатываются"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PostAuthorize controls access to the returned value, not whether earlier work happened. Avoid using it as the sole guard for writes.",
+          "reasoning": "PostAuthorize can inspect the returned object.",
+          "options": [
+            "That is a pre-authorization check.",
+            "PostAuthorize can inspect the returned object.",
+            "Access checks do not rewrite ownership.",
+            "Rollback depends on transaction boundaries and advice ordering."
+          ],
+          "transfer": "What would change if the ownership rule could be evaluated from a method argument before execution?"
+        },
+        "ru": {
+          "rule": "PostAuthorize контролирует доступ к результату, а не факт выполнения предыдущей работы. Не используйте его как единственную защиту записи.",
+          "reasoning": "PostAuthorize может проверить возвращённый объект.",
+          "options": [
+            "Так работает предварительная проверка.",
+            "PostAuthorize может проверить возвращённый объект.",
+            "Проверки доступа не меняют владельца.",
+            "Откат зависит от границ транзакции и порядка advice."
+          ],
+          "transfer": "Что изменится, если правило владения можно проверить по аргументу до выполнения?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/#method-security",
+      "status": "DRAFT",
+      "difficulty": "L4",
+      "objective_candidate": "5.3",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-023",
+      "module": "S04",
+      "topic": "PostFilter collection",
+      "prompt": {
+        "en": "A method returns a mutable list and @PostFilter(\"filterObject.owner == authentication.name\") is applied. What is filtered?",
+        "ru": "Метод возвращает изменяемый список и применяется @PostFilter(\"filterObject.owner == authentication.name\"). Что фильтруется?"
+      },
+      "options": {
+        "en": [
+          "The method arguments before invocation",
+          "All rows in the database permanently",
+          "Elements in the returned collection",
+          "The user's granted authorities"
+        ],
+        "ru": [
+          "Аргументы до вызова",
+          "Все строки БД навсегда",
+          "Элементы возвращённой коллекции",
+          "Granted authorities пользователя"
+        ]
+      },
+      "correct": [
+        2
+      ],
+      "explanation": {
+        "en": {
+          "rule": "PostFilter filters returned collections supported by method security; it is not a database query optimizer.",
+          "reasoning": "PostFilter evaluates each result element.",
+          "options": [
+            "That is the role of PreFilter.",
+            "Filtering a returned collection does not delete rows.",
+            "PostFilter evaluates each result element.",
+            "The expression filters objects, not permissions."
+          ],
+          "transfer": "Why might filtering a huge result in the database be preferable?"
+        },
+        "ru": {
+          "rule": "PostFilter фильтрует поддерживаемые возвращённые коллекции; это не оптимизатор запроса БД.",
+          "reasoning": "PostFilter проверяет каждый элемент результата.",
+          "options": [
+            "Это роль PreFilter.",
+            "Фильтрация результата не удаляет строки.",
+            "PostFilter проверяет каждый элемент результата.",
+            "Выражение фильтрует объекты, а не права."
+          ],
+          "transfer": "Почему фильтрация большого результата в БД может быть предпочтительнее?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/#method-security",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.3",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-024",
+      "module": "S04",
+      "topic": "Method security self invocation",
+      "prompt": {
+        "en": "A Spring service's public outer() calls this.adminOnly(). Only adminOnly() has @PreAuthorize. Assume ordinary proxy-based method security. Does this internal call traverse the security proxy?",
+        "ru": "Публичный outer() Spring service вызывает this.adminOnly(). Только adminOnly() имеет @PreAuthorize. Предположим обычную proxy-based method security. Проходит ли внутренний вызов через security proxy?"
+      },
+      "options": {
+        "en": [
+          "Yes; every Java call is intercepted",
+          "Yes; because both methods are public",
+          "No; method security works only with HTTP",
+          "No; direct self-invocation bypasses proxy advice"
+        ],
+        "ru": [
+          "Да; перехватываются все Java-вызовы",
+          "Да; оба метода public",
+          "Нет; method security работает только с HTTP",
+          "Нет; прямой self-invocation обходит proxy advice"
+        ]
+      },
+      "correct": [
+        3
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Proxy-based method security applies at intercepted proxy boundaries. Put a protected operation in a separately injected bean if needed.",
+          "reasoning": "The call targets this, not the proxy.",
+          "options": [
+            "Proxy interception is not universal weaving.",
+            "Public visibility alone does not route through proxy.",
+            "Method security is independent of HTTP.",
+            "The call targets this, not the proxy."
+          ],
+          "transfer": "What changes when outer invokes a separate secured Spring bean through its proxy?"
+        },
+        "ru": {
+          "rule": "Proxy-based method security применяется на перехватываемой границе proxy. При необходимости вынесите защищённую операцию в отдельный внедряемый bean.",
+          "reasoning": "Вызов направлен в this, а не proxy.",
+          "options": [
+            "Proxy interception не является универсальным weaving.",
+            "Видимость public не направляет вызов через proxy.",
+            "Method security не зависит от HTTP.",
+            "Вызов направлен в this, а не proxy."
+          ],
+          "transfer": "Что изменится, когда outer вызывает отдельный защищённый Spring bean через proxy?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/#method-security",
+      "status": "DRAFT",
+      "difficulty": "L4",
+      "objective_candidate": "5.3",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-025",
+      "module": "S04",
+      "topic": "Secured annotation",
+      "prompt": {
+        "en": "Legacy @Secured support is enabled. A method declares @Secured(\"ROLE_ADMIN\"). Which authority satisfies it under default role-based voting?",
+        "ru": "Legacy @Secured включён. Метод объявляет @Secured(\"ROLE_ADMIN\"). Какая authority удовлетворяет условию при стандартном role-based voting?"
+      },
+      "options": {
+        "en": [
+          "ROLE_ADMIN",
+          "ADMIN without ROLE_",
+          "ROLE_USER",
+          "No authority is necessary"
+        ],
+        "ru": [
+          "ROLE_ADMIN",
+          "ADMIN без ROLE_",
+          "ROLE_USER",
+          "Authority не требуется"
+        ]
+      },
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Enable securedEnabled for @Secured in the legacy configuration; it expresses role attributes rather than arbitrary SpEL.",
+          "reasoning": "The declared role matches the granted authority.",
+          "options": [
+            "The declared role matches the granted authority.",
+            "It is not the requested role string.",
+            "It is a different authority.",
+            "The annotation requests an access check."
+          ],
+          "transfer": "Which annotation is better when access depends on a method argument?"
+        },
+        "ru": {
+          "rule": "В legacy-конфигурации включите securedEnabled для @Secured; она задаёт ролевые атрибуты, а не произвольный SpEL.",
+          "reasoning": "Объявленная роль соответствует authority.",
+          "options": [
+            "Объявленная роль соответствует authority.",
+            "Это не требуемая строка роли.",
+            "Это другая authority.",
+            "Аннотация требует проверки доступа."
+          ],
+          "transfer": "Какая аннотация лучше, если доступ зависит от аргумента метода?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/#method-security",
+      "status": "DRAFT",
+      "difficulty": "L3",
+      "objective_candidate": "5.3",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
+    },
+    {
+      "id": "SPR-S04-026",
+      "module": "S04",
+      "topic": "Layered authorization",
+      "prompt": {
+        "en": "HTTP rules permit any authenticated caller to reach /orders. The proxied order service requires ROLE_MANAGER. A USER invokes it. What happens?",
+        "ru": "HTTP rules разрешают любому аутентифицированному caller обратиться к /orders. Proxied order service требует ROLE_MANAGER. USER вызывает его. Что происходит?"
+      },
+      "options": {
+        "en": [
+          "The web rule disables method security",
+          "Method authorization denies the call",
+          "The service grants ROLE_MANAGER",
+          "The method always succeeds if URL access succeeds"
+        ],
+        "ru": [
+          "Web rule отключает method security",
+          "Method authorization запрещает вызов",
+          "Service выдаёт ROLE_MANAGER",
+          "Метод всегда успешен при доступе к URL"
+        ]
+      },
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": {
+          "rule": "Use complementary request and method authorization; an allowed route does not imply permission to every invoked operation.",
+          "reasoning": "Web and method checks are distinct layers.",
+          "options": [
+            "Passing one layer does not bypass the next.",
+            "Web and method checks are distinct layers.",
+            "Method rules do not grant authorities.",
+            "URL authorization is not a guarantee of service authorization."
+          ],
+          "transfer": "How would the outcome change for a caller with ROLE_MANAGER?"
+        },
+        "ru": {
+          "rule": "Используйте взаимодополняющую request и method authorization; разрешённый route не означает доступ к любой вызываемой операции.",
+          "reasoning": "Web и method checks — отдельные уровни.",
+          "options": [
+            "Прохождение одного уровня не отменяет другой.",
+            "Web и method checks — отдельные уровни.",
+            "Method rules не выдают права.",
+            "URL authorization не гарантирует service authorization."
+          ],
+          "transfer": "Как изменится результат для caller с ROLE_MANAGER?"
+        }
+      },
+      "reference": "https://docs.spring.io/spring-security/site/docs/5.5.8/reference/html5/#method-security",
+      "status": "DRAFT",
+      "difficulty": "L4",
+      "objective_candidate": "5.3",
+      "baseline": "Spring Security 5.5 / Boot 2.5 (historical study only)"
     }
   ]
 }

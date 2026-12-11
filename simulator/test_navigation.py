@@ -49,7 +49,7 @@ class NavigationTests(unittest.TestCase):
                 self.assertEqual(status,303);java_attempt=headers["Location"]
                 status,_,catalog=request("GET","/catalog")
                 self.assertEqual(status,200)
-                for name in ("OCP Java SE 25","Spring Professional","Kubernetes","Oracle Database","413","119","14"):self.assertIn(name,catalog)
+                for name in ("OCP Java SE 25","Spring Professional","Kubernetes","Oracle Database","413","144","14"):self.assertIn(name,catalog)
                 status,_,spring=request("GET","/spring")
                 self.assertEqual(status,200);self.assertIn('href="/spring/library"',spring)
                 self.assertIn('href="/spring/library/assets/labs"',spring)
@@ -77,10 +77,10 @@ class NavigationTests(unittest.TestCase):
                 self.assertEqual(request("POST",spring_attempt,submitted)[0],303)
                 status,_,review=request("GET",spring_attempt)
                 self.assertEqual(status,200)
-                self.assertIn("Result: 60/119",review)
-                self.assertEqual(review.count('data-state="correct-selected"'),60)
-                self.assertEqual(review.count('data-state="wrong-selected"'),59)
-                self.assertEqual(review.count('data-state="correct-missed"'),59)
+                self.assertIn(f"Result: {(len(seed)+1)//2}/{len(seed)}",review)
+                self.assertEqual(review.count('data-state="correct-selected"'),(len(seed)+1)//2)
+                self.assertEqual(review.count('data-state="wrong-selected"'),len(seed)//2)
+                self.assertEqual(review.count('data-state="correct-missed"'),len(seed)//2)
             finally:
                 server.shutdown();thread.join(timeout=10)
                 self.assertFalse(thread.is_alive())
