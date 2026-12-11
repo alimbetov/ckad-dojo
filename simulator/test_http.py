@@ -63,6 +63,18 @@ class HttpTests(unittest.TestCase):
             q=read.get(path.split('?')[0].rsplit('/',1)[-1])['questions'][index]
         self.assertIn(FIELD,q)
         return display_choices(q,keys)
+    def test_motivation_galaxy_drilldown_http(self):
+        status,_,body=self.request("GET","/galaxy")
+        self.assertEqual(status,200);self.assertNotIn("data-galaxy-ring=",body)
+        self.stop_server();self.motivation_enabled=True;self.start_server()
+        status,headers,body=self.request("GET","/galaxy?module=J05")
+        self.assertEqual(status,200);self.assertEqual(headers["Cache-Control"],"no-store")
+        self.assertEqual(body.count("data-galaxy-ring="),12)
+        self.assertIn("data-galaxy-topic=",body)
+        self.assertIn("/zones?module=J05",body)
+        self.assertEqual(self.request("GET","/galaxy?module=INVALID")[0],400)
+        self.assertEqual(self.request("GET","/galaxy?module=J01&module=J05")[0],400)
+        self.assertEqual(self.request("GET","/galaxy",host="bad.invalid")[0],403)
     def test_motivation_achievement_gallery_http(self):
         self.stop_server();self.motivation_enabled=True;self.start_server()
         status,headers,body=self.request("GET","/motivation")

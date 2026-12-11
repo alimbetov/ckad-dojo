@@ -685,7 +685,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 from motivation_achievement_views import gallery_html
                 xp=motivation.report();daily=missions.report();active=activity.report()
                 awards=achievements.report(xp,active)
-                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+gallery_html(awards)+activity_html(active,token)+motivation_html(xp,daily)))
+                return self.send_html(page("Knowledge XP",campaign_html(campaign.report(),token)+gallery_html(awards)+'<p><a href="/galaxy">Knowledge Galaxy progression / Прогресс знаний</a></p>'+activity_html(active,token)+motivation_html(xp,daily)))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                 except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
@@ -709,6 +709,14 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if path=="/heatmap":
                     try:return self.send_html(page("Interactive heatmap",heatmap_html(java,spring,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                     except ValueError:return self.send_html(page("Invalid request","Invalid heatmap filter"),400)
+                if motivation is not None:
+                    from motivation_galaxy import project
+                    try:
+                        query=parse_qs(urlparse(self.path).query,keep_blank_values=True)
+                        selected=query.get("module",["all"])
+                        if len(selected)!=1:raise ValueError("Module")
+                        return self.send_html(page("Knowledge galaxy",galaxy_html(java,spring,project(java,items,pairs,history,store.clock()),selected[0])))
+                    except ValueError:return self.send_html(page("Invalid request","Invalid Galaxy module or evidence"),400)
                 return self.send_html(page("Knowledge galaxy",galaxy_html(java,spring)))
             if path=="/catalog":
                 return self.send_html(page("Certification catalog",catalog_html(len(items),len(pairs),spring_db is not None,academy is not None,session)))

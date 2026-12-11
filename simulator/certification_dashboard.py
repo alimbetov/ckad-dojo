@@ -94,7 +94,7 @@ def dashboard_html(java,spring,daily):
     body+='<p class="cert-muted">Java adaptive review counters, not exam readiness or a fixed daily quota.</p><div class="cert-actions">'+link("/study","Open daily plan",True)+link("/galaxy","Knowledge Galaxy")+link("/heatmap","Interactive heatmap")+link("/code-lab","Engineering Code Lab")+link("/analytics","Learning performance")+link("/learning","Error journal")+'</div></section>'
     return shell("Certification Dashboard",body)
 
-def map_track(report,spring=False):
+def map_track(report,spring=False,progression=None):
     groups=group_rows(report["rows"],"module")
     title="Spring Professional" if spring else "Java SE 25"
     base="/spring/zones" if spring else "/zones"
@@ -109,7 +109,15 @@ def map_track(report,spring=False):
     body+='<circle class="hub" cx="200" cy="200" r="38"/><text x="200" y="196" text-anchor="middle" font-size="12" font-weight="700">'+("SPRING" if spring else "JAVA 25")+'</text><text x="200" y="212" text-anchor="middle" font-size="10">Modules</text>'
     for module,m,color,label,sample,x,y in nodes:
         url=href(base,module,spring)
-        body+=f'<a href="{h(url)}" class="zone-{color}" aria-label="{h(module+" "+NAMES.get(module,module))}"><title>{h(module+" · "+sample)}</title><circle class="node" cx="{x:.2f}" cy="{y:.2f}" r="28"/><text class="node-label" x="{x:.2f}" y="{y-3:.2f}" text-anchor="middle" font-size="12">{h(module)}</text><text class="node-label" x="{x:.2f}" y="{y+11:.2f}" text-anchor="middle" font-size="9">{h(percentage(m["latest"],m["finalized"]))}</text></a>'
+        overlay=""
+        if progression is not None and module in progression["modules"]:
+            g=progression["modules"][module]
+            length=2*pi*32;filled=length*(g["coverage"] or 0)/100
+            overlay=f'<circle cx="{x:.2f}" cy="{y:.2f}" r="32" fill="none" stroke="var(--cert-track)" stroke-width="3"/><circle cx="{x:.2f}" cy="{y:.2f}" r="32" fill="none" stroke="var(--cert-coverage)" stroke-width="3" stroke-dasharray="{filled:.2f} {length:.2f}" transform="rotate(-90 {x:.2f} {y:.2f})" data-galaxy-ring="{h(module)}"/>'
+            if g["due"]:
+                overlay+=f'<text x="{x:.2f}" y="{y+23:.2f}" text-anchor="middle" font-size="8" font-weight="700">D:{g["due"]}</text>'
+            sample+=f' · coverage {g["answered"]}/{g["total"]} · due {g["due"]}'
+        body+=f'<a href="{h(url)}" class="zone-{color}" aria-label="{h(module+" "+NAMES.get(module,module)+" · "+sample)}"><title>{h(module+" · "+sample)}</title><circle class="node" cx="{x:.2f}" cy="{y:.2f}" r="28"/><text class="node-label" x="{x:.2f}" y="{y-3:.2f}" text-anchor="middle" font-size="12">{h(module)}</text><text class="node-label" x="{x:.2f}" y="{y+11:.2f}" text-anchor="middle" font-size="9">{h(percentage(m["latest"],m["finalized"]))}</text>{overlay}</a>'
     body+='</svg><div class="cert-node-list">'
     for module,m,color,label,sample,_,_ in nodes:
         body+=f'<a class="zone-{color}" href="{h(href(base,module,spring))}"><strong>{h(module+" · "+NAMES.get(module,module))}</strong><small>Accuracy: {h(percentage(m["latest"],m["finalized"]))} · {m["latest"]}/{m["finalized"]}</small><small>Coverage: {m["answered"]}/{m["total"]}</small><small>{h(sample)}</small></a>'
@@ -117,7 +125,12 @@ def map_track(report,spring=False):
     if spring:body+='<p class="cert-muted">Spring: untimed practice evidence only.</p>'
     return body+'</section>'
 
-def galaxy_html(java,spring):
-    body='<p class="cert-muted">Линии означают принадлежность модуля к треку, а не зависимости между правилами. Цвет использует существующий порог достаточности выборки Knowledge Zones; серый — нет или мало данных. Выберите модуль для матрицы тем и сложности.</p><p>'+link("/dashboard","Return to dashboard")+'</p><div class="cert-grid">'+map_track(java)
+def galaxy_html(java,spring,progression=None,selected="all"):
+    body='<p class="cert-muted">Линии означают принадлежность модуля к треку, а не зависимости между правилами. Цвет использует существующий порог достаточности выборки Knowledge Zones; серый — нет или мало данных. Выберите модуль для матрицы тем и сложности.</p><p>'+link("/dashboard","Return to dashboard")+'</p><div class="cert-grid">'+map_track(java,progression=progression)
     if spring is not None:body+=map_track(spring,True)
-    return shell("Knowledge Galaxy",body+'</div>')
+    body+='</div>'
+    if progression is not None:
+        from motivation_galaxy_views import details
+        body+=details(progression,selected)
+        if spring is not None:body+='<p>Spring motivation progression: unavailable / Недоступно; existing practice map remains available.</p>'
+    return shell("Knowledge Galaxy",body)
