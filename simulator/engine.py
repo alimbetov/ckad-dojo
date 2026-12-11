@@ -6,6 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 import secrets
 import math
+from answer_permutation import snapshot as permuted_snapshot
 
 DURATION=120*60
 LEGACY_FORM_COUNT=5
@@ -53,6 +54,9 @@ class Store:
             raise ValueError("Invalid practice/adaptive form")
     def _insert(self,form,questions,t,generation=None):
         aid=secrets.token_urlsafe(18)
+        # Transfer uses only outcome alternatives, not position-dependent choices.
+        # Do not change canonical question content or historical attempts.
+        if form==30:questions=[permuted_snapshot(q) for q in questions]
         duration=DURATION if 1<=form<=MAX_FORM else len(questions)*(144 if form in GENERATED_LABELS and form!=31 else 180)
         self.db.execute("INSERT INTO attempt(id,form,started,deadline,questions,generation) VALUES(?,?,?,?,?,?)",
             (aid,form,t,t+duration,json.dumps(questions,ensure_ascii=False),json.dumps(generation or {},sort_keys=True)))

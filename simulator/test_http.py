@@ -10,6 +10,13 @@ from urllib.parse import urlencode
 from app import make_server
 from bank import load_bank,practice_forms,full_bank_forms
 from engine import Store
+from contextlib import contextmanager
+
+@contextmanager
+def StoreReader(path):
+    store=Store(path,lambda:1000)
+    try:yield store
+    finally:store.close()
 
 class HttpTests(unittest.TestCase):
     @classmethod
@@ -182,7 +189,7 @@ class HttpTests(unittest.TestCase):
         pair=load_pairs(self.items)["TRANSFER-J05-004"]
         token=self.token();data={"csrf":token,"pair":pair["id"]}
         status,_,body=self.request("GET","/knowledge")
-        self.assertEqual(status,200);self.assertIn("9 published variants",body)
+        self.assertEqual(status,200);self.assertIn("669 published variants",body)
         self.assertIn("Study source",body);self.assertNotIn(pair["variant"]["ru"],body)
         self.assertEqual(self.request("POST","/transfer",data)[0],400)
         status,h,_=self.request("POST","/pair-source",data)
@@ -198,7 +205,12 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("POST","/transfer",data)[1]["Location"],path)
         _,_,body=self.request("GET",path)
         self.assertIn("Paired Practice",body);self.assertNotIn("Explanation (English)</h3>",body)
-        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,"choice":pair["variant"]["correct"],"confidence":"SURE","review":1})[0],303)
+        from answer_permutation import display_choices
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            q=read.get(path.rsplit("/",1)[-1])["questions"][0]
+        self.assertIn("display_to_canonical",q)
+        shown=display_choices(q,q["correct"])
+        self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,"choice":shown,"confidence":"SURE","review":1})[0],303)
         _,_,body=self.request("GET",path+"?review=1")
         self.assertEqual(self.request("POST",path,{"csrf":token,"revision":self.revision(body),"submit_review":1,"confirm":1})[0],303)
         _,_,body=self.request("GET",path)

@@ -20,6 +20,7 @@ from datetime import datetime
 from academy import Academy, expert_html
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
+from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
 
 CSS="""*{box-sizing:border-box}body{font:16px system-ui,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:1050px;margin:30px auto;padding:0 20px}h1{font-size:26px}h2{font-size:20px}section{background:white;border:1px solid #d9e0eb;border-radius:12px;padding:22px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px ui-monospace,monospace;background:#f2f4f8;padding:16px;border-radius:6px}button,.btn{display:inline-block;background:#245b9e;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;cursor:pointer;font:inherit}button.secondary{background:#506078}label.option{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #d9e0eb;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}label.option input{margin-top:5px;flex:none}.nav{display:flex;flex-wrap:wrap;gap:7px}.nav button{padding:7px 11px;background:#65758b}.nav button.done{background:#28734f}.nav button.partial{background:#245b9e}.nav button.current{outline:3px solid #111827}.nav button.flagged{border:2px solid #b97500}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#56657b}.warn{background:#fff6e1;border:1px solid #e8c97c;padding:12px;border-radius:6px}.ok{color:#17603b}.bad{color:#a22c30}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #d9e0eb}a{color:#245b9e}.timer{font:700 23px monospace}details{padding:12px 0;border-bottom:1px solid #d9e0eb}summary{cursor:pointer}"""
 CSS+="""
@@ -338,9 +339,9 @@ def question(a,index,token,now,translations=None):
     body+='<div class="bar"><strong>Question '+str(index+1)+'</strong><label>Code size <select id="code-size"><option>12</option><option selected>14</option><option>16</option><option>18</option></select></label></div>'
     body+=f'<p class="muted">Choose {count} answer{"s" if count!=1 else ""}. <span id="selection-count" aria-live="polite">{len(selected)} / {count} selected</span></p>'
     body+=localized_prompt(q,t) if learning_mode else prompt_html(q["prompt"])
-    for k,v in q["options"].items():
+    for label,k,v in display_options(q):
         typ="radio" if count==1 else "checkbox";checked=" checked" if k in selected else ""
-        body+=f'<label class="option"><input type="{typ}" name="choice" value="{h(k)}"{checked}><span class="option-text">{h(k)}. {localized_option(v,t["options_ru"][k]) if t else h(v)}</span></label>'
+        body+=f'<label class="option"><input type="{typ}" name="choice" value="{h(label)}"{checked}><span class="option-text">{h(label)}. {localized_option(v,t["options_ru"][k]) if t else h(v)}</span></label>'
     body+=f'<p><label><input type="checkbox" name="flag" value="1"{" checked" if index in a["flags"] else ""}> Mark for review</label></p>'
     body+='<p><label>Confidence <select name="confidence">'
     current=a.get("confidence",{}).get(str(index),"UNSET")
@@ -404,10 +405,13 @@ def results(a,learning=None,token="",translations=None):
         body+=f'<details><summary class="{"ok" if x["correct"] else "bad"}">{i}. {h(q["id"])} — {"Correct" if x["correct"] else "Incorrect"}</summary>'
         body+=localized_prompt(q,t) if learning_mode else prompt_html(q["prompt"])
         if learning_mode and not t:body+=language_span("Русский перевод пока недоступен. Показан английский оригинал.","missing",True,False)
-        for k,v in q["options"].items():
-            body+=f'<p class="option-text">{h(k)}. {localized_option(v,t["options_ru"][k]) if t else h(v)}</p>'
+        for label,k,v in display_options(q):
+            body+=f'<p class="option-text">{h(label)}. {localized_option(v,t["options_ru"][k]) if t else h(v)}</p>'
+        if FIELD in q:
+            legend=", ".join(label+" → "+key for label,key in permutation(q).items())
+            body+=f'<p class="muted">Attempt letters → original reference letters: {h(legend)}. Explanations use original reference letters. / Пояснения используют исходные буквы.</p>'
         timing_text=f'{x["observed_seconds"]:.1f}s' if x["observed_seconds"] is not None else "Not recorded"
-        body+=f'<p>Your answer: {h(", ".join(x["chosen"]) or "Unanswered")} · Correct: {h(", ".join(q["correct"]))} · Confidence: {h(x["confidence"])} · Observed time: {timing_text}</p><h3>Explanation (English)</h3><div class="explanation" lang="en">{prompt_html(q["en"])}</div><h3>Пояснение (Русский)</h3><div class="explanation" lang="ru">{prompt_html(q["ru"])}</div>'
+        body+=f'<p>Your answer: {h(", ".join(display_choices(q,x["chosen"])) or "Unanswered")} · Correct: {h(", ".join(display_choices(q,q["correct"])))} · Confidence: {h(x["confidence"])} · Observed time: {timing_text}</p><h3>Explanation (English)</h3><div class="explanation" lang="en">{prompt_html(q["en"])}</div><h3>Пояснение (Русский)</h3><div class="explanation" lang="ru">{prompt_html(q["ru"])}</div>'
         if learning is not None and a["form"]!=TRANSFER_FORM and not x["correct"]:
             category=learning.category(a["id"],q["id"])
             body+=f'<form method="post" action="/classify">{csrf(token)}{hidden("attempt",a["id"])}{hidden("qid",q["id"])}<label>Error category <select name="category">'
@@ -685,7 +689,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 i=int(f["index"][0]);nxt=int(f.get("next",[str(i)])[0])
                 if not 0<=nxt<len(a["questions"]):raise ValueError("Next")
                 observed=verify_view(a,i,expected,f["view_stamp"][0],token) if "view_stamp" in f else None
-                if not store.save(id,i,[] if "clear" in f else f.get("choice",[]),"flag" in f,
+                if not 0<=i<len(a["questions"]):raise ValueError("Question index")
+                choices=canonical_choices(a["questions"][i],[] if "clear" in f else f.get("choice",[]))
+                if not store.save(id,i,choices,"flag" in f,
                                   f.get("confidence",["UNSET"])[0],nxt,expected,observed):
                     return self.redirect("/attempt/"+id)
                 if "review" in f or "finish" in f:return self.redirect(f"/attempt/{id}?review=1")
