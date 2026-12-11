@@ -1,0 +1,1272 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J10-036": {
+      "en": {
+        "theory": "An absolute resolve operand replaces its base",
+        "rule": "An absolute resolve operand replaces its base",
+        "reasoning": "Both paths become absolute. resolve(q) returns q directly when q is absolute, rather than appending it to p. A assumes concatenation; B assumes disk access; C incorrectly rejects an absolute argument.",
+        "distractors": {
+          "A": "Absolute operand is not appended.",
+          "B": "No filesystem lookup is needed.",
+          "C": "Absolute operand is legal.",
+          "D": "Correct: q is returned."
+        },
+        "example": "```java\nPath.of(\"a\").toAbsolutePath().resolve(Path.of(\"b\").toAbsolutePath());\n```",
+        "transfer": {
+          "question": "Replace p.resolve(q).equals(q) with p.resolve(Path.of(\"b\")).equals(q).",
+          "answer": "false; relative b is appended to absolute a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "Абсолютный аргумент resolve заменяет базу",
+        "rule": "Абсолютный аргумент resolve заменяет базу",
+        "reasoning": "Оба пути становятся абсолютными. resolve(q) при абсолютном q возвращает непосредственно q, не добавляя его к p. A предполагает конкатенацию; B — обращение к диску; C ошибочно отклоняет абсолютный аргумент.",
+        "distractors": {
+          "A": "Абсолютный аргумент не добавляется.",
+          "B": "Поиск в файловой системе не нужен.",
+          "C": "Абсолютный аргумент допустим.",
+          "D": "Верно: возвращается q."
+        },
+        "example": "```java\nPath.of(\"a\").toAbsolutePath().resolve(Path.of(\"b\").toAbsolutePath());\n```",
+        "transfer": {
+          "question": "Замените p.resolve(q).equals(q) на p.resolve(Path.of(\"b\")).equals(q).",
+          "answer": "false: относительный b добавляется к абсолютному a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-037": {
+      "en": {
+        "theory": "Lexical simplification can differ from filesystem traversal",
+        "rule": "Lexical simplification can differ from filesystem traversal",
+        "reasoning": "On Linux actual traversal needs the missing directory. Normalize is lexical and yields f. Path.equals does not normalize implicitly.",
+        "distractors": {
+          "A": "equals does not normalize.",
+          "B": "Normalized f exists.",
+          "C": "Correct: missing ancestor prevents traversal.",
+          "D": "Original traversal cannot skip missing directory."
+        },
+        "example": "```java\nPath.of(\"missing\",\"..\",\"f\").normalize(); // f on Linux\n```",
+        "transfer": {
+          "question": "Create directory missing before evaluating Files.exists(p).",
+          "answer": "true:true:false; traversal is now possible but path representations remain distinct."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "Лексическое упрощение может отличаться от обхода файловой системы",
+        "rule": "Лексическое упрощение может отличаться от обхода файловой системы",
+        "reasoning": "В Linux для прохода missing/../f нужен существующий каталог missing. Его нет. normalize работает лексически и получает существующий f. equals не нормализует автоматически.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `true:true:true`; B = `false:false:false`; D = `true:true:false`): Предполагает неявную нормализацию; требует существования для normalize; игнорирует отсутствующий компонент при обращении к ФС.",
+        "distractors": {
+          "A": "equals не нормализует.",
+          "B": "Нормализованный f существует.",
+          "C": "Верно: отсутствующий предок мешает обходу.",
+          "D": "Исходный обход не может пропустить отсутствующий каталог."
+        },
+        "example": "```java\nPath.of(\"missing\",\"..\",\"f\").normalize(); // f on Linux\n```",
+        "transfer": {
+          "question": "Создайте каталог missing перед вычислением Files.exists(p).",
+          "answer": "true:true:false: обход теперь возможен, но представления путей различаются."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-038": {
+      "en": {
+        "theory": "Relativize constructs the route from the receiver to the target",
+        "rule": "Relativize constructs the route from the receiver to the target",
+        "reasoning": "From a/b to a/c, first go up from b to a, then down to c. Thus relativize yields ../c. A rejects valid types; C miscomputes the relative route; D assumes filesystem lookup. Both paths are relative and use the same provider.",
+        "distractors": {
+          "A": "Types are legal.",
+          "B": "Correct: ../c goes up then down.",
+          "C": "Both paths have a common first name.",
+          "D": "No filesystem access."
+        },
+        "example": "```java\nPath.of(\"a\",\"b\").relativize(Path.of(\"a\",\"d\")); // ../d on Linux\n```",
+        "transfer": {
+          "question": "Replace Path.of(\"..\",\"c\") with Path.of(\"c\").",
+          "answer": "false; the ascent from b is necessary."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "relativize строит маршрут от receiver до target",
+        "rule": "relativize строит маршрут от receiver до target",
+        "reasoning": "Из a/b в a/c сначала поднимаемся от b к a, затем спускаемся в c. relativize даёт ../c. A отклоняет допустимые типы; C неверно вычисляет относительный маршрут; D предполагает файловый поиск. Оба пути относительные и одного provider.",
+        "distractors": {
+          "A": "Типы допустимы.",
+          "B": "Верно: ../c поднимается и спускается.",
+          "C": "У путей общее первое имя.",
+          "D": "Доступ к файловой системе не нужен."
+        },
+        "example": "```java\nPath.of(\"a\",\"b\").relativize(Path.of(\"a\",\"d\")); // ../d on Linux\n```",
+        "transfer": {
+          "question": "Замените Path.of(\"..\",\"c\") на Path.of(\"c\").",
+          "answer": "false: подъём от b необходим."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-039": {
+      "en": {
+        "theory": "Relative and absolute paths cannot be relativized against each other on Linux",
+        "rule": "Relative and absolute paths cannot be relativized against each other on Linux",
+        "reasoning": "The receiver is relative and the argument absolute. The default Linux provider cannot construct a relative path between these incompatible forms and throws IllegalArgumentException. A predicts checked I/O failure; B confuses runtime validation with method lookup; D assumes silent success.",
+        "distractors": {
+          "A": "This is runtime argument validation.",
+          "B": "Signature compiles.",
+          "C": "Correct: incompatible forms.",
+          "D": "Original call throws."
+        },
+        "example": "```java\nPath.of(\"a\").relativize(Path.of(\"b\")); // ../b on Linux\n```",
+        "transfer": {
+          "question": "Replace the call with System.out.print(Path.of(\"a\").relativize(Path.of(\"b\")).equals(Path.of(\"..\",\"b\"))).",
+          "answer": "true; both paths are relative."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "На Linux нельзя вычислить relativize между относительным и абсолютным путями",
+        "rule": "На Linux нельзя вычислить relativize между относительным и абсолютным путями",
+        "reasoning": "Receiver относительный, аргумент абсолютный. Стандартный Linux provider не строит относительный путь между этими несовместимыми формами и выбрасывает IllegalArgumentException. A предполагает checked I/O-сбой; B путает runtime-проверку с поиском метода; D предполагает успех.",
+        "distractors": {
+          "A": "Это runtime-проверка аргумента.",
+          "B": "Сигнатура компилируется.",
+          "C": "Верно: формы несовместимы.",
+          "D": "Исходный вызов выбрасывает исключение."
+        },
+        "example": "```java\nPath.of(\"a\").relativize(Path.of(\"b\")); // ../b on Linux\n```",
+        "transfer": {
+          "question": "Замените вызов на System.out.print(Path.of(\"a\").relativize(Path.of(\"b\")).equals(Path.of(\"..\",\"b\"))).",
+          "answer": "true: оба пути относительные."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-040": {
+      "en": {
+        "theory": "startsWith and endsWith compare path components",
+        "rule": "startsWith and endsWith compare path components",
+        "reasoning": "Path compares components, not character prefixes. A relative suffix can match trailing components; an absolute suffix must match the complete path.",
+        "distractors": {
+          "A": "Partial component cannot match.",
+          "B": "Absolute suffix must match full path.",
+          "C": "/a is a valid prefix.",
+          "D": "Correct: component and root constraints."
+        },
+        "example": "```java\nPath.of(\"/a\",\"abc\").startsWith(\"/a/a\"); // false on Linux\n```",
+        "transfer": {
+          "question": "Replace p.startsWith(\"/a/a\") with p.startsWith(\"/a/abc\").",
+          "answer": "true:true:true:false; the first prefix now matches complete components."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "startsWith и endsWith сравнивают компоненты пути",
+        "rule": "startsWith и endsWith сравнивают компоненты пути",
+        "reasoning": "Path сравнивает компоненты, не символы. /a/a не совпадает с /a/abc; /a совпадает. Относительный суффикс abc/file подходит. Абсолютный /abc/file не равен полному пути.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `true:true:true:false`; B = `false:true:true:true`; C = `false:false:true:false`): Использует String.startsWith; игнорирует корень; отвергает допустимый префикс.",
+        "distractors": {
+          "A": "Часть компонента не совпадает.",
+          "B": "Абсолютный суффикс должен совпасть с полным путём.",
+          "C": "/a — допустимый префикс.",
+          "D": "Верно: ограничения компонентов и root."
+        },
+        "example": "```java\nPath.of(\"/a\",\"abc\").startsWith(\"/a/a\"); // false on Linux\n```",
+        "transfer": {
+          "question": "Замените p.startsWith(\"/a/a\") на p.startsWith(\"/a/abc\").",
+          "answer": "true:true:true:false: первый префикс теперь совпадает по целым компонентам."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-041": {
+      "en": {
+        "theory": "Repeated serialization writes reuse handles until reset",
+        "rule": "Repeated serialization writes reuse handles until reset",
+        "reasoning": "The second write reuses the first handle. Reset discards handles; the third write captures n=2 as a distinct restored object.",
+        "distractors": {
+          "A": "Correct: reset creates a new snapshot for third write.",
+          "B": "Second write is a handle, not a new snapshot.",
+          "C": "Mutation does not change serialized bytes.",
+          "D": "reset separates third identity."
+        },
+        "example": "```java\no.writeObject(d);o.reset();o.writeObject(d); // distinct restored references\n```",
+        "transfer": {
+          "question": "Remove o.reset().",
+          "answer": "1:1:1:true:true; all three reads resolve to the first object snapshot."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      },
+      "ru": {
+        "theory": "Повторные записи сериализации используют handles до reset",
+        "rule": "Повторные записи сериализации используют handles до reset",
+        "reasoning": "Первый writeObject записывает n=1 и handle. Второй записывает ссылку на этот handle, а не n=2. reset очищает таблицу ссылок, третий вызов фиксирует n=2. При чтении x==y, но y!=z.\n\nПравильный ответ — A. Неверные варианты по порядку (B = `1:2:2:false:false`; C = `2:2:2:true:true`; D = `1:1:1:true:true`): Предполагает новый снимок каждый раз; меняет записанное состояние задним числом; игнорирует reset.",
+        "distractors": {
+          "A": "Верно: reset создаёт новый снимок для третьей записи.",
+          "B": "Вторая запись — handle, не новый снимок.",
+          "C": "Изменение объекта не меняет записанные байты.",
+          "D": "reset отделяет третью идентичность."
+        },
+        "example": "```java\no.writeObject(d);o.reset();o.writeObject(d); // distinct restored references\n```",
+        "transfer": {
+          "question": "Удалите o.reset().",
+          "answer": "1:1:1:true:true: три чтения возвращают первый снимок объекта."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      }
+    },
+    "OCP25-J10-042": {
+      "en": {
+        "theory": "Path.equals is representation equality, not file identity",
+        "rule": "Path.equals is representation equality, not file identity",
+        "reasoning": "The original default Linux path retains the explicit dot component. normalize removes it, giving a/b; Path.equals compares the path representation, not file identity. B confuses equals with normalized equality or isSameFile; C assumes I/O; D wrongly makes lexical equality depend on file existence.",
+        "distractors": {
+          "A": "Correct: explicit dot is removed.",
+          "B": "equals does not normalize automatically.",
+          "C": "No I/O is required.",
+          "D": "Existence is irrelevant."
+        },
+        "example": "```java\nPath.of(\"a\",\".\",\"b\").normalize().equals(Path.of(\"a\",\"b\")); // true on Linux\n```",
+        "transfer": {
+          "question": "Replace Path.of(\"a\",\".\",\"b\") with Path.of(\"a\",\"b\").",
+          "answer": "true; the path is already normalized."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "Path.equals сравнивает представления, не идентичность файла",
+        "rule": "Path.equals сравнивает представления, не идентичность файла",
+        "reasoning": "Исходный путь стандартного Linux сохраняет явный компонент точки. normalize удаляет его, давая a/b; Path.equals сравнивает представление пути, не идентичность файла. B путает equals с равенством нормализованных путей или isSameFile; C предполагает I/O; D ошибочно связывает лексическое равенство с существованием файла.",
+        "distractors": {
+          "A": "Верно: явная точка удаляется.",
+          "B": "equals автоматически не нормализует.",
+          "C": "I/O не требуется.",
+          "D": "Существование несущественно."
+        },
+        "example": "```java\nPath.of(\"a\",\".\",\"b\").normalize().equals(Path.of(\"a\",\"b\")); // true on Linux\n```",
+        "transfer": {
+          "question": "Замените Path.of(\"a\",\".\",\"b\") на Path.of(\"a\",\"b\").",
+          "answer": "true: путь уже нормализован."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-043": {
+      "en": {
+        "theory": "Files.exists false can mean absence or inability to determine existence",
+        "rule": "Files.exists false can mean absence or inability to determine existence",
+        "reasoning": "In the specified fresh directory the entry missing does not exist. Files.exists returns false, rather than throwing for an absent path. A confuses a missing entry with a null Path; C assumes Path.of creates a file; D confuses exists with an operation such as readAttributes. A false result in general does not prove absence if existence cannot be determined.",
+        "distractors": {
+          "A": "Path reference is nonnull.",
+          "B": "Correct: missing entry yields false.",
+          "C": "Path.of does not create files.",
+          "D": "exists does not throw for ordinary absence."
+        },
+        "example": "```java\nFiles.exists(Path.of(\"absent\")); // false in a fresh directory\n```",
+        "transfer": {
+          "question": "Replace the print with p.toRealPath().",
+          "answer": "NoSuchFileException on the stated fresh Linux filesystem."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.exists false означает отсутствие или невозможность установить существование",
+        "rule": "Files.exists false означает отсутствие или невозможность установить существование",
+        "reasoning": "В заданной новой директории запись missing отсутствует. Files.exists возвращает false, а не исключение для отсутствующего пути. A путает отсутствующую запись с null Path; C считает Path.of созданием файла; D путает exists с операцией вроде readAttributes. В общем случае false также возможен, если существование невозможно определить.",
+        "distractors": {
+          "A": "Ссылка Path не null.",
+          "B": "Верно: отсутствие записи даёт false.",
+          "C": "Path.of не создаёт файл.",
+          "D": "exists не бросает при обычном отсутствии."
+        },
+        "example": "```java\nFiles.exists(Path.of(\"absent\")); // false in a fresh directory\n```",
+        "transfer": {
+          "question": "Замените вывод на p.toRealPath().",
+          "answer": "NoSuchFileException в заданной чистой файловой системе Linux."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-044": {
+      "en": {
+        "theory": "Default writeString creates or truncates",
+        "rule": "Default writeString creates or truncates",
+        "reasoning": "Without explicit options writeString opens for writing with CREATE and TRUNCATE_EXISTING. First write creates f containing A; second truncates and writes B. A assumes CREATE_NEW; C assumes APPEND; D ignores the second write.",
+        "distractors": {
+          "A": "Default options are not CREATE_NEW.",
+          "B": "Correct: second write truncates.",
+          "C": "APPEND is not requested.",
+          "D": "Second write replaces contents."
+        },
+        "example": "```java\nFiles.writeString(p,\"X\");Files.writeString(p,\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Change the second write to Files.writeString(p,\"B\",StandardOpenOption.CREATE_NEW).",
+          "answer": "FileAlreadyExistsException; CREATE_NEW rejects the existing file."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "writeString по умолчанию создаёт или усекает файл",
+        "rule": "writeString по умолчанию создаёт или усекает файл",
+        "reasoning": "Без явных опций writeString открывает для записи с CREATE и TRUNCATE_EXISTING. Первый вызов создаёт f с A; второй усекает и пишет B. A предполагает CREATE_NEW; C предполагает APPEND; D игнорирует вторую запись.",
+        "distractors": {
+          "A": "Опции по умолчанию не CREATE_NEW.",
+          "B": "Верно: вторая запись усекает файл.",
+          "C": "APPEND не запрошен.",
+          "D": "Вторая запись заменяет содержимое."
+        },
+        "example": "```java\nFiles.writeString(p,\"X\");Files.writeString(p,\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Замените вторую запись на Files.writeString(p,\"B\",StandardOpenOption.CREATE_NEW).",
+          "answer": "FileAlreadyExistsException: CREATE_NEW отклоняет существующий файл."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-045": {
+      "en": {
+        "theory": "APPEND preserves existing bytes",
+        "rule": "APPEND preserves existing bytes",
+        "reasoning": "The first write creates f with A. The second explicitly uses APPEND, preserving existing bytes and adding B at the end. A ignores the append; B predicts an error despite the existing writable file; D assumes truncation.",
+        "distractors": {
+          "A": "Append adds B.",
+          "B": "Existing writable target is valid.",
+          "C": "Correct: A followed by B.",
+          "D": "APPEND does not truncate."
+        },
+        "example": "```java\nFiles.writeString(p,\"X\");Files.writeString(p,\"Y\",StandardOpenOption.APPEND); // XY\n```",
+        "transfer": {
+          "question": "Remove StandardOpenOption.APPEND from the second write.",
+          "answer": "B; default write truncates existing content."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "APPEND сохраняет существующие байты",
+        "rule": "APPEND сохраняет существующие байты",
+        "reasoning": "Первая запись создаёт f с A. Вторая явно использует APPEND, сохраняет байты и добавляет B в конец. A игнорирует добавление; B предсказывает ошибку при существующем доступном файле; D предполагает усечение.",
+        "distractors": {
+          "A": "Append добавляет B.",
+          "B": "Существующая доступная цель допустима.",
+          "C": "Верно: A затем B.",
+          "D": "APPEND не усекает."
+        },
+        "example": "```java\nFiles.writeString(p,\"X\");Files.writeString(p,\"Y\",StandardOpenOption.APPEND); // XY\n```",
+        "transfer": {
+          "question": "Удалите StandardOpenOption.APPEND из второй записи.",
+          "answer": "B: запись по умолчанию усекает содержимое."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-046": {
+      "en": {
+        "theory": "Files.size measures encoded bytes, String.length UTF-16 units",
+        "rule": "Files.size measures encoded bytes, String.length UTF-16 units",
+        "reasoning": "The Unicode character é occupies two UTF-8 bytes but one UTF-16 code unit. Files.size returns 2, String.length returns 1, and writeString has completed. B,E true; A confuses bytes and characters; C confuses UTF-8 byte count with String length; D invents a required external flush.",
+        "distractors": {
+          "A": "Size is bytes.",
+          "B": "Correct: é uses two bytes.",
+          "C": "é uses one UTF-16 unit.",
+          "D": "writeString closes the output.",
+          "E": "Correct: 2:1."
+        },
+        "example": "```java\n\"😀\".getBytes(UTF_8).length; // 4\n```",
+        "transfer": {
+          "question": "Replace é with 😀 in the write.",
+          "answer": "4:2; supplementary code point uses four UTF-8 bytes and two UTF-16 units."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.size измеряет байты, String.length — UTF-16 units",
+        "rule": "Files.size измеряет байты, String.length — UTF-16 units",
+        "reasoning": "Символ é занимает два байта UTF-8, но одну единицу UTF-16. Files.size=2, String.length=1, writeString завершился. B,E верны; A путает байты и символы; C путает длину UTF-8 с длиной String; D придумывает обязательный внешний flush.",
+        "distractors": {
+          "A": "Размер измеряется в байтах.",
+          "B": "Верно: é занимает два байта.",
+          "C": "é занимает одну UTF-16 единицу.",
+          "D": "writeString закрывает вывод.",
+          "E": "Верно: 2:1."
+        },
+        "example": "```java\n\"😀\".getBytes(UTF_8).length; // 4\n```",
+        "transfer": {
+          "question": "Замените é на 😀 в записи.",
+          "answer": "4:2: supplementary code point занимает четыре UTF-8 байта и две UTF-16 единицы."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-047": {
+      "en": {
+        "theory": "Copy collision preserves target; replacement creates independent contents",
+        "rule": "Copy collision preserves target; replacement creates independent contents",
+        "reasoning": "The first copy fails and retains B. Replacement copies A; append adds C only to b.",
+        "distractors": {
+          "A": "Replacement does change b.",
+          "B": "Correct: failed collision then replace and append.",
+          "C": "First copy cannot overwrite without option.",
+          "D": "Separate files do not alias."
+        },
+        "example": "```java\nFiles.copy(a,b,StandardCopyOption.REPLACE_EXISTING); // b becomes copy of a\n```",
+        "transfer": {
+          "question": "Remove the second Files.copy call (the replacement).",
+          "answer": "B:A:BC; failed first copy leaves B, then append adds C."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Коллизия copy сохраняет target; замена создаёт независимое содержимое",
+        "rule": "Коллизия copy сохраняет target; замена создаёт независимое содержимое",
+        "reasoning": "Без REPLACE_EXISTING copy не перезаписывает b: catch читает B. Затем замена записывает A в b. APPEND дописывает C только в b; исходник остаётся A.\n\nПравильный ответ — B. Неверные варианты по порядку (A = `B:A:BC`; C = `A:A:AC`; D = `B:AC:AC`): Не выполняет замену; предполагает перезапись при первом copy; считает два файла одним.",
+        "distractors": {
+          "A": "Замена меняет b.",
+          "B": "Верно: коллизия, затем замена и append.",
+          "C": "Первый copy не перезаписывает без опции.",
+          "D": "Отдельные файлы не являются alias."
+        },
+        "example": "```java\nFiles.copy(a,b,StandardCopyOption.REPLACE_EXISTING); // b becomes copy of a\n```",
+        "transfer": {
+          "question": "Удалите второй вызов Files.copy (с заменой).",
+          "answer": "B:A:BC: неудачный первый copy оставляет B, затем append добавляет C."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-048": {
+      "en": {
+        "theory": "Directory copy is shallow; walk includes root",
+        "rule": "Directory copy is shallow; walk includes root",
+        "reasoning": "Directory copy is shallow, producing an empty directory. walk includes its starting path.",
+        "distractors": {
+          "A": "Copy is not recursive.",
+          "B": "walk includes roots.",
+          "C": "Correct: three source entries, one target root.",
+          "D": "Copied target is a directory."
+        },
+        "example": "```java\nFiles.copy(Path.of(\"a\"),Path.of(\"b\")); // empty target directory\n```",
+        "transfer": {
+          "question": "Replace Files.walk(Path.of(\"b\")) with Files.list(Path.of(\"b\")).",
+          "answer": "3:0:true; list excludes the empty target root."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Копирование каталога неглубокое; walk включает корень",
+        "rule": "Копирование каталога неглубокое; walk включает корень",
+        "reasoning": "Копирование каталога создаёт пустой b без потомков. walk включает стартовый путь: a, sub, f — три; b — один.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `3:3:true`; B = `2:0:true`; D = `3:1:false`): Предполагает рекурсивное копирование; исключает корни; считает b обычным файлом.",
+        "distractors": {
+          "A": "Copy не рекурсивен.",
+          "B": "walk включает корни.",
+          "C": "Верно: три записи источника, один корень цели.",
+          "D": "Скопированная цель — каталог."
+        },
+        "example": "```java\nFiles.copy(Path.of(\"a\"),Path.of(\"b\")); // empty target directory\n```",
+        "transfer": {
+          "question": "Замените Files.walk(Path.of(\"b\")) на Files.list(Path.of(\"b\")).",
+          "answer": "3:0:true: list исключает корень пустой цели."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-049": {
+      "en": {
+        "theory": "maxDepth includes paths at that depth; find filters by attributes",
+        "rule": "maxDepth includes paths at that depth; find filters by attributes",
+        "reasoning": "Depth one includes a, sub and f. find at depth two reaches both regular files.",
+        "distractors": {
+          "A": "walk includes start.",
+          "B": "walk depth one excludes g.",
+          "C": "find depth two includes g.",
+          "D": "Correct: three walk entries, two regular files."
+        },
+        "example": "```java\nFiles.walk(Path.of(\"a\"),0); // stream of the starting path; close it\n```",
+        "transfer": {
+          "question": "Change the find depth from 2 to 1.",
+          "answer": "3:1; only the direct regular file f is reachable by find."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "maxDepth включает пути на указанной глубине; find фильтрует по атрибутам",
+        "rule": "maxDepth включает пути на указанной глубине; find фильтрует по атрибутам",
+        "reasoning": "На глубине 1 walk видит a, sub и f. find с глубиной 2 видит f и g, фильтр выбирает обычные файлы. Граничная глубина включена.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `2:2`; B = `4:2`; C = `3:1`): Исключает корень; превышает глубину; исключает файл на граничной глубине.",
+        "distractors": {
+          "A": "walk включает старт.",
+          "B": "walk глубины один исключает g.",
+          "C": "find глубины два включает g.",
+          "D": "Верно: три записи walk, два обычных файла."
+        },
+        "example": "```java\nFiles.walk(Path.of(\"a\"),0); // stream of the starting path; close it\n```",
+        "transfer": {
+          "question": "Замените глубину find с 2 на 1.",
+          "answer": "3:1: find достигает только непосредственного обычного файла f."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-050": {
+      "en": {
+        "theory": "Serialization checks runtime object graph, not declared reference type",
+        "rule": "Serialization checks runtime object graph, not declared reference type",
+        "reasoning": "Transient ignored is skipped and defaults to null. kept is declared Object but holds a serializable String.",
+        "distractors": {
+          "A": "Correct: ignored defaults to null, kept is String.",
+          "B": "Initializer is bypassed.",
+          "C": "Transient Object is skipped; String is serializable.",
+          "D": "Nontransient kept is restored."
+        },
+        "example": "```java\n// Object kept=\"ok\"; // runtime String implements Serializable\n```",
+        "transfer": {
+          "question": "Remove transient from ignored.",
+          "answer": "NotSerializableException; the ordinary Object becomes reachable by default serialization."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html"
+      },
+      "ru": {
+        "theory": "Сериализация проверяет runtime-граф, не объявленный тип ссылки",
+        "rule": "Сериализация проверяет runtime-граф, не объявленный тип ссылки",
+        "reasoning": "ignored помечено transient, поэтому значение не записывается; при чтении null. kept объявлено Object, но фактически содержит сериализуемый String, который восстанавливается.\n\nПравильный ответ — A. Неверные варианты по порядку (B = `false:ok:true`; C = `NotSerializableException`; D = `true:null:false`): Запускает инициализатор при чтении; оценивает объявленный тип или transient-значение; теряет обычное сериализуемое поле.",
+        "distractors": {
+          "A": "Верно: ignored по умолчанию null, kept — String.",
+          "B": "Initializer пропускается.",
+          "C": "Transient Object исключён; String сериализуем.",
+          "D": "Nontransient kept восстанавливается."
+        },
+        "example": "```java\n// Object kept=\"ok\"; // runtime String implements Serializable\n```",
+        "transfer": {
+          "question": "Уберите transient у ignored.",
+          "answer": "NotSerializableException: обычный Object становится достижимым для default serialization."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html"
+      }
+    },
+    "OCP25-J10-051": {
+      "en": {
+        "theory": "REPLACE_EXISTING permits overwriting a copy target",
+        "rule": "REPLACE_EXISTING permits overwriting a copy target",
+        "reasoning": "REPLACE_EXISTING allows the existing b to be replaced by a copy of a. The content is A. A leaves the old target unchanged; B treats copy as append; C ignores the explicit replacement option.",
+        "distractors": {
+          "A": "Existing target is replaced.",
+          "B": "Copy does not append.",
+          "C": "Replacement option prevents collision failure here.",
+          "D": "Correct: target content becomes A."
+        },
+        "example": "```java\nFiles.copy(a,b,StandardCopyOption.REPLACE_EXISTING);\n```",
+        "transfer": {
+          "question": "Remove StandardCopyOption.REPLACE_EXISTING.",
+          "answer": "FileAlreadyExistsException on the stated Linux provider."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "REPLACE_EXISTING разрешает замену цели copy",
+        "rule": "REPLACE_EXISTING разрешает замену цели copy",
+        "reasoning": "REPLACE_EXISTING позволяет заменить существующий b копией a. Содержимое A. A оставляет прежнюю цель; B трактует copy как append; C игнорирует явную опцию замены.",
+        "distractors": {
+          "A": "Существующая цель заменяется.",
+          "B": "Copy не добавляет.",
+          "C": "Опция замены здесь предотвращает коллизию.",
+          "D": "Верно: содержимое цели становится A."
+        },
+        "example": "```java\nFiles.copy(a,b,StandardCopyOption.REPLACE_EXISTING);\n```",
+        "transfer": {
+          "question": "Удалите StandardCopyOption.REPLACE_EXISTING.",
+          "answer": "FileAlreadyExistsException в указанном Linux provider."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-052": {
+      "en": {
+        "theory": "Move removes the original entry; copy preserves it",
+        "rule": "Move removes the original entry; copy preserves it",
+        "reasoning": "The same-filesystem move renames the source entry a to b in this fixture. After successful move a no longer exists and b contains A. A applies copy semantics; B invents content based on the target name; C assumes an error despite the stated setup.",
+        "distractors": {
+          "A": "This describes copy.",
+          "B": "Target name does not determine bytes.",
+          "C": "No failure in specified fixture.",
+          "D": "Correct: source removed, content preserved."
+        },
+        "example": "```java\nFiles.copy(a,b); // source remains after success\n```",
+        "transfer": {
+          "question": "Replace Files.move(a,b) with Files.copy(a,b).",
+          "answer": "true:A; source still exists after copy."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Move удаляет исходную запись; copy сохраняет её",
+        "rule": "Move удаляет исходную запись; copy сохраняет её",
+        "reasoning": "move внутри одной файловой системы в примере переименовывает запись a в b. После успеха a отсутствует, b содержит A. A применяет семантику copy; B придумывает содержимое по имени цели; C предполагает сбой при заданных условиях.",
+        "distractors": {
+          "A": "Это описывает copy.",
+          "B": "Имя цели не определяет байты.",
+          "C": "В заданном fixture сбоя нет.",
+          "D": "Верно: источник удалён, содержимое сохранено."
+        },
+        "example": "```java\nFiles.copy(a,b); // source remains after success\n```",
+        "transfer": {
+          "question": "Замените Files.move(a,b) на Files.copy(a,b).",
+          "answer": "true:A: после copy источник существует."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-053": {
+      "en": {
+        "theory": "deleteIfExists tolerates absence, not a nonempty directory",
+        "rule": "deleteIfExists tolerates absence, not a nonempty directory",
+        "reasoning": "deleteIfExists suppresses absence, not a nonempty directory failure. Remove f, then a; a repeated deletion returns false.",
+        "distractors": {
+          "A": "Nonempty directory is not absence.",
+          "B": "Correct: exception, child removal, directory removal, absence.",
+          "C": "Empty directory can be removed.",
+          "D": "Repeat deletion returns false."
+        },
+        "example": "```java\nFiles.deleteIfExists(Path.of(\"missing\")); // false in fresh directory\n```",
+        "transfer": {
+          "question": "Move Files.deleteIfExists(f) before the first attempt to delete a, leaving all later print calls unchanged.",
+          "answer": "false:false:false; the child and then empty directory were already deleted; no N: prefix."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "deleteIfExists допускает отсутствие, но не непустой каталог",
+        "rule": "deleteIfExists допускает отсутствие, но не непустой каталог",
+        "reasoning": "deleteIfExists не подавляет ошибку непустого каталога; catch печатает N. После удаления f каталог пуст, его можно удалить. Повторная попытка для отсутствующего a возвращает false.\n\nПравильный ответ — B. Неверные варианты по порядку (A = `false:true:true:false`; C = `N:true:false:false`; D = `N:false:true:true`): Приравнивает непустой каталог к отсутствующему; запрещает удалять пустой каталог; путает результаты удаления.",
+        "distractors": {
+          "A": "Непустой каталог не означает отсутствие.",
+          "B": "Верно: исключение, удаление потомка, каталога, отсутствие.",
+          "C": "Пустой каталог можно удалить.",
+          "D": "Повторное удаление возвращает false."
+        },
+        "example": "```java\nFiles.deleteIfExists(Path.of(\"missing\")); // false in fresh directory\n```",
+        "transfer": {
+          "question": "Перенесите Files.deleteIfExists(f) перед первой попыткой удалить a, оставив последующие вызовы вывода неизменными.",
+          "answer": "false:false:false: потомок и пустой каталог уже удалены; префикса N: нет."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-054": {
+      "en": {
+        "theory": "Files.delete requires an existing entry",
+        "rule": "Files.delete requires an existing entry",
+        "reasoning": "delete requires the target to exist. The default Linux provider reports NoSuchFileException for the absent entry. A confuses checked exceptions with a missing declaration; C assumes silent absence handling; D describes a collision, not absence.",
+        "distractors": {
+          "A": "main declares Exception.",
+          "B": "Correct: missing entry.",
+          "C": "Original delete throws.",
+          "D": "Collision is unrelated."
+        },
+        "example": "```java\nFiles.deleteIfExists(Path.of(\"absent\")); // false on stated fixture\n```",
+        "transfer": {
+          "question": "Replace delete call with System.out.print(Files.deleteIfExists(Path.of(\"missing\"))).",
+          "answer": "false; absence is tolerated."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.delete требует существующую запись",
+        "rule": "Files.delete требует существующую запись",
+        "reasoning": "delete требует существования цели. Стандартный Linux provider сообщает NoSuchFileException для отсутствующей записи. A путает checked exception с отсутствующим объявлением; C предполагает молчаливую обработку отсутствия; D описывает коллизию, не отсутствие.",
+        "distractors": {
+          "A": "main объявляет Exception.",
+          "B": "Верно: запись отсутствует.",
+          "C": "Исходный delete выбрасывает исключение.",
+          "D": "Коллизия не относится к задаче."
+        },
+        "example": "```java\nFiles.deleteIfExists(Path.of(\"absent\")); // false on stated fixture\n```",
+        "transfer": {
+          "question": "Замените delete на System.out.print(Files.deleteIfExists(Path.of(\"missing\"))).",
+          "answer": "false: отсутствие допустимо."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-055": {
+      "en": {
+        "theory": "Files.delete does not recursively delete directories",
+        "rule": "Files.delete does not recursively delete directories",
+        "reasoning": "a contains f when delete(a) is called. Files.delete does not recursively remove children; the default Linux provider throws DirectoryNotEmptyException. A assumes a is absent; B ignores throws; D assumes recursive deletion or successful empty-directory deletion.",
+        "distractors": {
+          "A": "a exists.",
+          "B": "Checked exceptions declared.",
+          "C": "Correct: a contains f.",
+          "D": "No recursive deletion occurs."
+        },
+        "example": "```java\nFiles.delete(Path.of(\"a\",\"f\"));Files.delete(Path.of(\"a\")); // remove child first\n```",
+        "transfer": {
+          "question": "Delete a/f before a, then print Files.exists(Path.of(\"a\")).",
+          "answer": "false; empty directory is successfully removed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.delete не удаляет каталоги рекурсивно",
+        "rule": "Files.delete не удаляет каталоги рекурсивно",
+        "reasoning": "a содержит f при вызове delete(a). Files.delete не удаляет детей рекурсивно; стандартный Linux provider выбрасывает DirectoryNotEmptyException. A предполагает отсутствие a; B игнорирует throws; D предполагает рекурсивное удаление или успешное удаление пустого каталога.",
+        "distractors": {
+          "A": "a существует.",
+          "B": "Checked-исключения объявлены.",
+          "C": "Верно: a содержит f.",
+          "D": "Рекурсивного удаления нет."
+        },
+        "example": "```java\nFiles.delete(Path.of(\"a\",\"f\"));Files.delete(Path.of(\"a\")); // remove child first\n```",
+        "transfer": {
+          "question": "Удалите a/f перед a, затем выведите Files.exists(Path.of(\"a\")).",
+          "answer": "false: пустой каталог успешно удалён."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-056": {
+      "en": {
+        "theory": "Files.list excludes the start directory",
+        "rule": "Files.list excludes the start directory",
+        "reasoning": "Files.list returns only immediate entries of a: directory b and file f. It excludes a itself. Count=2. A counts only one kind of entry; D adds the root; B assumes an I/O error. The stream is closed by try-with-resources.",
+        "distractors": {
+          "A": "Both kinds of entries count.",
+          "B": "No I/O failure in fixture.",
+          "C": "Correct: two immediate children.",
+          "D": "list excludes a itself."
+        },
+        "example": "```java\ntry(var s=Files.list(Path.of(\"a\"))){System.out.print(s.count());}\n```",
+        "transfer": {
+          "question": "Replace Files.list with Files.walk.",
+          "answer": "3; walk includes a and both children."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.list исключает стартовый каталог",
+        "rule": "Files.list исключает стартовый каталог",
+        "reasoning": "Files.list возвращает только непосредственные записи a: каталог b и файл f. Сам a исключён. Count=2. A учитывает только один вид записи; D добавляет root; B предполагает I/O-сбой. Поток закрывается try-with-resources.",
+        "distractors": {
+          "A": "Учитываются оба типа записей.",
+          "B": "Сбоя I/O в fixture нет.",
+          "C": "Верно: два непосредственных потомка.",
+          "D": "list исключает сам a."
+        },
+        "example": "```java\ntry(var s=Files.list(Path.of(\"a\"))){System.out.print(s.count());}\n```",
+        "transfer": {
+          "question": "Замените Files.list на Files.walk.",
+          "answer": "3: walk включает a и обоих потомков."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-057": {
+      "en": {
+        "theory": "Files.walk includes starting path and descendants",
+        "rule": "Files.walk includes starting path and descendants",
+        "reasoning": "Files.walk includes its starting path and descendants. The tree contains a, a/b, a/b/f: three entries. A omits the root; B counts only files or one level; C assumes a failure. Traversal order is irrelevant to count.",
+        "distractors": {
+          "A": "Omitting root loses one entry.",
+          "B": "Not limited to direct children.",
+          "C": "No I/O failure in fixture.",
+          "D": "Correct: a, b, f."
+        },
+        "example": "```java\ntry(var s=Files.walk(Path.of(\"a\"),0)){System.out.print(s.count());} // 1\n```",
+        "transfer": {
+          "question": "Replace Files.walk with Files.list.",
+          "answer": "1; only direct child b is listed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.walk включает стартовый путь и потомков",
+        "rule": "Files.walk включает стартовый путь и потомков",
+        "reasoning": "Files.walk включает начальный путь и потомков. Дерево содержит a, a/b, a/b/f: три записи. A исключает root; B считает только файлы или один уровень; C предполагает сбой. Порядок обхода не влияет на count.",
+        "distractors": {
+          "A": "Исключение корня теряет одну запись.",
+          "B": "Не ограничен непосредственными потомками.",
+          "C": "Сбоя I/O нет.",
+          "D": "Верно: a, b, f."
+        },
+        "example": "```java\ntry(var s=Files.walk(Path.of(\"a\"),0)){System.out.print(s.count());} // 1\n```",
+        "transfer": {
+          "question": "Замените Files.walk на Files.list.",
+          "answer": "1: перечисляется только непосредственный потомок b."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-058": {
+      "en": {
+        "theory": "Walk depth is relative to its start",
+        "rule": "Walk depth is relative to its start",
+        "reasoning": "Depth is measured from start: a=0,b=1,f=2. maxDepth=1 includes a and b only, count=2. A,C,E true; B wrongly excludes start; D includes a deeper file.",
+        "distractors": {
+          "A": "Correct: direct children at depth one.",
+          "B": "Root included.",
+          "C": "Correct: a and b.",
+          "D": "f is at depth two.",
+          "E": "Correct: root depth zero."
+        },
+        "example": "```java\nFiles.walk(Path.of(\"a\"),0); // starting path only; close stream\n```",
+        "transfer": {
+          "question": "Change maxDepth from 1 to 0.",
+          "answer": "1; only a is at depth zero."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Глубина walk отсчитывается от стартового пути",
+        "rule": "Глубина walk отсчитывается от стартового пути",
+        "reasoning": "Глубина отсчитывается от start: a=0,b=1,f=2. maxDepth=1 включает только a и b, count=2. A,C,E верны; B ошибочно исключает start; D включает более глубокий файл.",
+        "distractors": {
+          "A": "Верно: прямые потомки на глубине один.",
+          "B": "Корень включён.",
+          "C": "Верно: a и b.",
+          "D": "f на глубине два.",
+          "E": "Верно: корень на глубине ноль."
+        },
+        "example": "```java\nFiles.walk(Path.of(\"a\"),0); // starting path only; close stream\n```",
+        "transfer": {
+          "question": "Замените maxDepth с 1 на 0.",
+          "answer": "1: только a находится на глубине ноль."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-059": {
+      "en": {
+        "theory": "Files.find emits only paths satisfying its predicate",
+        "rule": "Files.find emits only paths satisfying its predicate",
+        "reasoning": "The depth limit permits all three paths, but find emits only those satisfying the BasicFileAttributes predicate. Only f is a regular file. C counts two entries despite the filter; D counts everything; A assumes an I/O error. The stream must be closed.",
+        "distractors": {
+          "A": "Fixture is valid.",
+          "B": "Correct: only f is regular.",
+          "C": "Directories are excluded by predicate.",
+          "D": "Not every visited path is emitted."
+        },
+        "example": "```java\ntry(var s=Files.find(Path.of(\"a\"),3,(p,attr)->attr.isDirectory())){System.out.print(s.count());}\n```",
+        "transfer": {
+          "question": "Replace attr.isRegularFile() with attr.isDirectory().",
+          "answer": "2; a and b are directories."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.find выдаёт только пути, удовлетворяющие predicate",
+        "rule": "Files.find выдаёт только пути, удовлетворяющие predicate",
+        "reasoning": "Лимит глубины допускает все три пути, но find выдаёт только удовлетворяющие предикату BasicFileAttributes. Лишь f — regular file. C считает две записи вопреки фильтру; D считает всё; A предполагает I/O-сбой. Поток нужно закрыть.",
+        "distractors": {
+          "A": "Fixture допустим.",
+          "B": "Верно: только f обычный файл.",
+          "C": "Каталоги исключаются predicate.",
+          "D": "Не каждый посещённый путь выдаётся."
+        },
+        "example": "```java\ntry(var s=Files.find(Path.of(\"a\"),3,(p,attr)->attr.isDirectory())){System.out.print(s.count());}\n```",
+        "transfer": {
+          "question": "Замените attr.isRegularFile() на attr.isDirectory().",
+          "answer": "2: a и b — каталоги."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-060": {
+      "en": {
+        "theory": "Files.lines is a one-use stream; blank lines are not EOF",
+        "rule": "Files.lines is a one-use stream; blank lines are not EOF",
+        "reasoning": "Two lines exist: a and empty. The final separator does not create a third line. The stream has been linked and consumed, so reuse fails.",
+        "distractors": {
+          "A": "Trailing delimiter does not add extra line.",
+          "B": "Consumed stream cannot be reused.",
+          "C": "Correct: two lines, one empty, then failure.",
+          "D": "Actual blank line is retained."
+        },
+        "example": "```java\nFiles.writeString(p,\"a\\n\\n\");System.out.print(Files.readAllLines(p).size()); // 2\n```",
+        "transfer": {
+          "question": "Replace input a\\n\\n with a\\n.",
+          "answer": "1:0:used; no empty line remains, but reuse still fails."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.lines — одноразовый stream; пустые строки не EOF",
+        "rule": "Files.lines — одноразовый stream; пустые строки не EOF",
+        "reasoning": "Строки две: a и пустая. Последний перевод строки не создаёт третью строку. После filter и терминального count исходный Stream уже использован; повторный count приводит к IllegalStateException.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `3:2:used`; B = `2:1:2`; D = `1:0:used`): Добавляет лишнюю строку; повторно использует Stream; теряет реальную пустую строку.",
+        "distractors": {
+          "A": "Последний разделитель не добавляет строку.",
+          "B": "Потреблённый stream нельзя использовать повторно.",
+          "C": "Верно: две строки, одна пустая, затем сбой.",
+          "D": "Реальная пустая строка сохраняется."
+        },
+        "example": "```java\nFiles.writeString(p,\"a\\n\\n\");System.out.print(Files.readAllLines(p).size()); // 2\n```",
+        "transfer": {
+          "question": "Замените вход a\\n\\n на a\\n.",
+          "answer": "1:0:used: пустой строки нет, но повторное использование всё равно падает."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-061": {
+      "en": {
+        "theory": "Files.lines preserves line encounter order",
+        "rule": "Files.lines preserves line encounter order",
+        "reasoning": "Files.lines emits a and b separately. map transforms each to uppercase; toList preserves encounter order and print renders [A, B]. A merges the elements; D omits map; B assumes an I/O error. The stream is closed by the surrounding try.",
+        "distractors": {
+          "A": "map does not concatenate lines.",
+          "B": "Valid readable file.",
+          "C": "Correct: one mapped element per line.",
+          "D": "Mapping changes each line."
+        },
+        "example": "```java\ntry(var s=Files.lines(p)){System.out.print(s.toList());}\n```",
+        "transfer": {
+          "question": "Replace map(String::toUpperCase) with map(x->x+x).",
+          "answer": "[aa, bb]; each line is duplicated independently."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.lines сохраняет encounter order строк",
+        "rule": "Files.lines сохраняет encounter order строк",
+        "reasoning": "Files.lines выдаёт a и b отдельно. map преобразует каждый в верхний регистр; toList сохраняет encounter order, print выводит [A, B]. A объединяет элементы; D игнорирует map; B предполагает I/O-сбой. Поток закрывает окружающий try.",
+        "distractors": {
+          "A": "map не склеивает строки.",
+          "B": "Файл доступен.",
+          "C": "Верно: один преобразованный элемент на строку.",
+          "D": "Mapping меняет каждую строку."
+        },
+        "example": "```java\ntry(var s=Files.lines(p)){System.out.print(s.toList());}\n```",
+        "transfer": {
+          "question": "Замените map(String::toUpperCase) на map(x->x+x).",
+          "answer": "[aa, bb]: каждая строка удваивается отдельно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-062": {
+      "en": {
+        "theory": "A saved primitive attribute value does not update after a file changes",
+        "rule": "A saved primitive attribute value does not update after a file changes",
+        "reasoning": "UTF-8 encodes é in two bytes and A in one. The primitive old was saved before append; the new attributes report three bytes. String.length counts UTF-16 units.",
+        "distractors": {
+          "A": "Saved old cannot change.",
+          "B": "é initially uses two bytes.",
+          "C": "String length is not bytes.",
+          "D": "Correct: two then three bytes and two UTF-16 units."
+        },
+        "example": "```java\nlong before=Files.size(p);Files.writeString(p,\"X\",StandardOpenOption.APPEND); // before stays unchanged\n```",
+        "transfer": {
+          "question": "Replace appended A with 😀.",
+          "answer": "2:6:3; old size stays two, new bytes six, UTF-16 length three."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Сохранённое примитивное значение атрибута не обновляется после изменения файла",
+        "rule": "Сохранённое примитивное значение атрибута не обновляется после изменения файла",
+        "reasoning": "UTF-8 кодирует é двумя байтами, A одним. Примитив old сохранён до APPEND; новые атрибуты показывают три байта. Строка содержит две UTF-16 единицы.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `3:3:2`; B = `1:2:2`; C = `2:3:3`): Меняет уже сохранённый примитив; приравнивает байты к символам; использует размер файла вместо String.length.",
+        "distractors": {
+          "A": "Сохранённый old не меняется.",
+          "B": "é изначально занимает два байта.",
+          "C": "String.length не байты.",
+          "D": "Верно: два, затем три байта и две UTF-16 единицы."
+        },
+        "example": "```java\nlong before=Files.size(p);Files.writeString(p,\"X\",StandardOpenOption.APPEND); // before stays unchanged\n```",
+        "transfer": {
+          "question": "Замените добавляемый A на 😀.",
+          "answer": "2:6:3: прежний размер два, новый шесть байтов, UTF-16 длина три."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-063": {
+      "en": {
+        "theory": "createFile creates a regular file; createDirectory creates a directory",
+        "rule": "createFile creates a regular file; createDirectory creates a directory",
+        "reasoning": "createFile creates an ordinary empty regular file, not a directory. isDirectory is false, isRegularFile true. B reverses the tests; C treats both mutually exclusive classifications as true; D assumes neither applies.",
+        "distractors": {
+          "A": "Correct: empty regular file.",
+          "B": "Reverses file and directory.",
+          "C": "Both cannot be true for this fixture.",
+          "D": "File exists and is regular."
+        },
+        "example": "```java\nFiles.createDirectory(p); // isDirectory true\n```",
+        "transfer": {
+          "question": "Replace Files.createFile(p) with Files.createDirectory(p).",
+          "answer": "true:false; p is now a directory."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "createFile создаёт обычный файл; createDirectory создаёт каталог",
+        "rule": "createFile создаёт обычный файл; createDirectory создаёт каталог",
+        "reasoning": "createFile создаёт обычный пустой regular file, не каталог. isDirectory=false, isRegularFile=true. B меняет проверки местами; C считает обе взаимоисключающие классификации истинными; D считает обе ложными.",
+        "distractors": {
+          "A": "Верно: пустой обычный файл.",
+          "B": "Файл и каталог перепутаны.",
+          "C": "Оба не true в этом fixture.",
+          "D": "Файл существует и обычный."
+        },
+        "example": "```java\nFiles.createDirectory(p); // isDirectory true\n```",
+        "transfer": {
+          "question": "Замените Files.createFile(p) на Files.createDirectory(p).",
+          "answer": "true:false: p теперь каталог."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-064": {
+      "en": {
+        "theory": "Files.copy on directory does not copy children",
+        "rule": "Files.copy on directory does not copy children",
+        "reasoning": "Copying a directory creates a new empty directory entry; Files.copy is not a recursive tree-copy operation. c is a directory but c/b does not exist. B,D true; A calls it a regular file; C assumes recursive copy; E assumes directories cannot be copied at all.",
+        "distractors": {
+          "A": "Target is a directory.",
+          "B": "Correct: directory exists, child absent.",
+          "C": "Directory copy is shallow.",
+          "D": "Correct: target initially empty.",
+          "E": "Directory copy is permitted."
+        },
+        "example": "```java\nFiles.copy(Path.of(\"a\"),Path.of(\"c\")); // c is initially empty\n```",
+        "transfer": {
+          "question": "Add Files.createDirectory(Path.of(\"c\",\"b\")) immediately after copy.",
+          "answer": "true:true; child is explicitly created, not recursively copied."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.copy для каталога не копирует потомков",
+        "rule": "Files.copy для каталога не копирует потомков",
+        "reasoning": "Копирование каталога создаёт новую пустую запись каталога; Files.copy не копирует дерево рекурсивно. c — каталог, но c/b отсутствует. B,D верны; A считает его regular file; C предполагает рекурсию; E считает копирование каталога невозможным.",
+        "distractors": {
+          "A": "Цель — каталог.",
+          "B": "Верно: каталог есть, потомка нет.",
+          "C": "Копирование неглубокое.",
+          "D": "Верно: цель изначально пуста.",
+          "E": "Копирование каталога допустимо."
+        },
+        "example": "```java\nFiles.copy(Path.of(\"a\"),Path.of(\"c\")); // c is initially empty\n```",
+        "transfer": {
+          "question": "Добавьте Files.createDirectory(Path.of(\"c\",\"b\")) сразу после copy.",
+          "answer": "true:true: потомок явно создан, а не рекурсивно скопирован."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-065": {
+      "en": {
+        "theory": "isSameFile tests filesystem identity rather than Path.equals",
+        "rule": "isSameFile tests filesystem identity rather than Path.equals",
+        "reasoning": "Files.isSameFile tests whether paths locate the same file; f and ./f do so in this fixture. It may use filesystem access, unlike Path.equals. A confuses file identity with Java reference identity; C confuses lexical inequality with file identity; D ignores the existing file.",
+        "distractors": {
+          "A": "Reference identity is not required.",
+          "B": "Correct: both locate the same file.",
+          "C": "Lexically distinct paths can locate one file.",
+          "D": "f already exists."
+        },
+        "example": "```java\nPath.of(\"f\").equals(Path.of(\".\",\"f\")); // false on Linux\n```",
+        "transfer": {
+          "question": "Replace Files.isSameFile(p,Path.of(\".\",\"f\")) with p.equals(Path.of(\".\",\"f\")).",
+          "answer": "false; lexical path representations differ on Linux."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "isSameFile проверяет идентичность файла, не Path.equals",
+        "rule": "isSameFile проверяет идентичность файла, не Path.equals",
+        "reasoning": "Files.isSameFile проверяет, обозначают ли пути один файл; в примере f и ./f обозначают его. Возможен файловый доступ, в отличие от Path.equals. A путает идентичность файла с идентичностью Java-ссылки; C путает лексическое неравенство с идентичностью файла; D игнорирует существующий файл.",
+        "distractors": {
+          "A": "Идентичность ссылок не требуется.",
+          "B": "Верно: оба указывают на один файл.",
+          "C": "Разные лексические пути могут указывать на один файл.",
+          "D": "f уже существует."
+        },
+        "example": "```java\nPath.of(\"f\").equals(Path.of(\".\",\"f\")); // false on Linux\n```",
+        "transfer": {
+          "question": "Замените Files.isSameFile(p,Path.of(\".\",\"f\")) на p.equals(Path.of(\".\",\"f\")).",
+          "answer": "false: лексические представления путей различаются на Linux."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-066": {
+      "en": {
+        "theory": "InputStream.read returns int; char cast changes print overload",
+        "rule": "InputStream.read returns int; char cast changes print overload",
+        "reasoning": "The UTF-8 byte for x is 120. read returns that int; casting to char before print selects character output x. A assumes EOF before reading available data; B assumes an I/O failure; D ignores the cast and prints the numeric code.",
+        "distractors": {
+          "A": "Data is available.",
+          "B": "No I/O failure in fixture.",
+          "C": "Correct: cast selects char output.",
+          "D": "120 is the int before cast."
+        },
+        "example": "```java\nSystem.out.print((char)120); // x\n```",
+        "transfer": {
+          "question": "Remove (char) from the print expression.",
+          "answer": "120; print(int) prints the numeric byte value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "InputStream.read возвращает int; cast к char меняет перегрузку print",
+        "rule": "InputStream.read возвращает int; cast к char меняет перегрузку print",
+        "reasoning": "UTF-8 байт x равен 120. read возвращает int; cast к char перед print выбирает символьный вывод x. A предполагает EOF до чтения данных; B предполагает I/O-сбой; D игнорирует cast и печатает число.",
+        "distractors": {
+          "A": "Данные доступны.",
+          "B": "Сбоя I/O нет.",
+          "C": "Верно: cast выбирает вывод char.",
+          "D": "120 — int до cast."
+        },
+        "example": "```java\nSystem.out.print((char)120); // x\n```",
+        "transfer": {
+          "question": "Уберите (char) из выражения вывода.",
+          "answer": "120: print(int) выводит числовое значение байта."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-067": {
+      "en": {
+        "theory": "Default writer options create the file; WRITE alone does not",
+        "rule": "Default writer options create the file; WRITE alone does not",
+        "reasoning": "newBufferedWriter with no open options creates or truncates the target and uses the supplied UTF-8 charset. write stores A; close flushes it before readString. A ignores close-time flush; B ignores CREATE; C confuses default CREATE with CREATE_NEW.",
+        "distractors": {
+          "A": "close flushes content.",
+          "B": "Default includes CREATE.",
+          "C": "Default is not CREATE_NEW.",
+          "D": "Correct: A written and read."
+        },
+        "example": "```java\ntry(var w=Files.newBufferedWriter(p,UTF_8)){w.write(\"X\");}\n```",
+        "transfer": {
+          "question": "Add StandardOpenOption.WRITE as the only explicit option.",
+          "answer": "NoSuchFileException in the fresh directory; WRITE alone does not create."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Опции writer по умолчанию создают файл; один WRITE — нет",
+        "rule": "Опции writer по умолчанию создают файл; один WRITE — нет",
+        "reasoning": "newBufferedWriter без опций создаёт или усекает цель и использует указанный UTF-8. write сохраняет A; close сбрасывает буфер до readString. A игнорирует flush при close; B игнорирует CREATE; C путает CREATE по умолчанию с CREATE_NEW.",
+        "distractors": {
+          "A": "close сбрасывает содержимое.",
+          "B": "По умолчанию включён CREATE.",
+          "C": "По умолчанию не CREATE_NEW.",
+          "D": "Верно: A записано и прочитано."
+        },
+        "example": "```java\ntry(var w=Files.newBufferedWriter(p,UTF_8)){w.write(\"X\");}\n```",
+        "transfer": {
+          "question": "Добавьте StandardOpenOption.WRITE как единственную явную опцию.",
+          "answer": "NoSuchFileException в чистом каталоге: один WRITE не создаёт файл."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-068": {
+      "en": {
+        "theory": "BufferedWriter with APPEND adds to existing content",
+        "rule": "BufferedWriter with APPEND adds to existing content",
+        "reasoning": "f already contains A. The writer opens with APPEND, adds B, and close flushes before reading. A assumes truncation; B ignores the appended data; C assumes an error despite the existing writable target.",
+        "distractors": {
+          "A": "That would require truncation.",
+          "B": "Ignores B.",
+          "C": "Target is writable.",
+          "D": "Correct: A then B."
+        },
+        "example": "```java\ntry(var w=Files.newBufferedWriter(p,UTF_8,StandardOpenOption.APPEND)){w.write(\"X\");}\n```",
+        "transfer": {
+          "question": "Remove StandardOpenOption.APPEND.",
+          "answer": "B; default writer truncates the existing file."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "BufferedWriter с APPEND добавляет к существующему содержимому",
+        "rule": "BufferedWriter с APPEND добавляет к существующему содержимому",
+        "reasoning": "f уже содержит A. Writer открывается с APPEND, добавляет B, close сбрасывает буфер до чтения. A предполагает усечение; B игнорирует добавление; C предполагает сбой при существующей доступной цели.",
+        "distractors": {
+          "A": "Это потребовало бы усечения.",
+          "B": "Игнорирует B.",
+          "C": "Цель доступна для записи.",
+          "D": "Верно: A затем B."
+        },
+        "example": "```java\ntry(var w=Files.newBufferedWriter(p,UTF_8,StandardOpenOption.APPEND)){w.write(\"X\");}\n```",
+        "transfer": {
+          "question": "Удалите StandardOpenOption.APPEND.",
+          "answer": "B: writer по умолчанию усекает существующий файл."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J10-069": {
+      "en": {
+        "theory": "Terminal stream operation consumes the stream",
+        "rule": "Terminal stream operation consumes the stream",
+        "reasoning": "The first count is a terminal operation consuming the stream. The second attempts to reuse it; the stated JDK detects reuse and throws IllegalStateException. B assumes streams are repeatable; C confuses stream lifecycle with an I/O error; D assumes an exhausted stream can be consumed again. The API forbids reuse even when detection is not guaranteed in every implementation.",
+        "distractors": {
+          "A": "Correct: second use detected.",
+          "B": "Original second count throws.",
+          "C": "Failure is stream lifecycle, not file I/O.",
+          "D": "Consumed stream is not a reusable empty stream."
+        },
+        "example": "```java\ntry(var s=Files.lines(p)){System.out.print(s.count());}\n```",
+        "transfer": {
+          "question": "Replace both count calls with one System.out.print(s.count()).",
+          "answer": "1; single terminal operation counts the single line."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Терминальная операция потребляет stream",
+        "rule": "Терминальная операция потребляет stream",
+        "reasoning": "Первый count — терминальная операция, потребляющая поток. Второй пытается использовать его повторно; заданный JDK обнаруживает повтор и выбрасывает IllegalStateException. B считает stream повторно используемым; C путает жизненный цикл с I/O-сбоем; D предполагает возможность повторного потребления исчерпанного stream. API запрещает повтор, даже когда обнаружение не гарантируется любой реализацией.",
+        "distractors": {
+          "A": "Верно: повторное использование обнаружено.",
+          "B": "Исходный второй count выбрасывает исключение.",
+          "C": "Причина — lifecycle stream, не I/O.",
+          "D": "Потреблённый stream не является повторно используемым пустым stream."
+        },
+        "example": "```java\ntry(var s=Files.lines(p)){System.out.print(s.count());}\n```",
+        "transfer": {
+          "question": "Замените оба count одним System.out.print(s.count()).",
+          "answer": "1: единственная терминальная операция считает одну строку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J10-070": {
+      "en": {
+        "theory": "walkFileTree distinguishes directory callbacks from visitFile",
+        "rule": "walkFileTree distinguishes directory callbacks from visitFile",
+        "reasoning": "walkFileTree calls preVisitDirectory/postVisitDirectory for a and b, and visitFile for f. Only visitFile is overridden to increment n[0], so one increment occurs. C counts directories incorrectly; D counts all entries; A assumes a traversal failure. Mutating an array element is permitted despite the captured reference being effectively final.",
+        "distractors": {
+          "A": "Valid tree traversal.",
+          "B": "Correct: only f triggers overridden visitFile.",
+          "C": "Directory visits are not visitFile calls.",
+          "D": "Original increments for files only."
+        },
+        "example": "```java\n// visitFile counts files; preVisitDirectory counts entered directories\n```",
+        "transfer": {
+          "question": "Add override public FileVisitResult preVisitDirectory(Path p,BasicFileAttributes a){n[0]++;return FileVisitResult.CONTINUE;} alongside visitFile.",
+          "answer": "3; two directory entries and one file are counted by their respective callbacks."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/FileVisitor.html"
+      },
+      "ru": {
+        "theory": "walkFileTree различает callbacks каталога и visitFile",
+        "rule": "walkFileTree различает callbacks каталога и visitFile",
+        "reasoning": "walkFileTree вызывает preVisitDirectory/postVisitDirectory для a и b, visitFile для f. Только visitFile переопределён для увеличения n[0], поэтому один инкремент. C неверно считает каталоги; D считает все записи; A предполагает сбой обхода. Изменять элемент массива допустимо, хотя захваченная ссылка effectively final.",
+        "distractors": {
+          "A": "Обход дерева допустим.",
+          "B": "Верно: только f вызывает переопределённый visitFile.",
+          "C": "Каталоги не вызывают visitFile.",
+          "D": "Исходник увеличивает счётчик только для файлов."
+        },
+        "example": "```java\n// visitFile counts files; preVisitDirectory counts entered directories\n```",
+        "transfer": {
+          "question": "Добавьте override public FileVisitResult preVisitDirectory(Path p,BasicFileAttributes a){n[0]++;return FileVisitResult.CONTINUE;} рядом с visitFile.",
+          "answer": "3: два каталога и один файл учитываются своими callbacks."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/FileVisitor.html"
+      }
+    }
+  }
+}
