@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute staged R8.2A.1A replacements without admitting them into the bank."""
+"""Execute staged R8.2A.1A/B replacements without admitting them into the bank."""
 import hashlib
 import json
 import os
@@ -12,8 +12,12 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 TRACK = ROOT / "tracks/ocp-java25"
 PLAN = TRACK / "assurance/r82a1-l5-replacement-plan.json"
-DRAFT = TRACK / "assurance/r82a1a-l5-replacement-drafts.json"
-REPORT = ROOT / "r82a1a-l5-evidence.json"
+BATCH = os.getenv("R82A1_BATCH", "a")
+if BATCH not in ("a", "b"):
+    raise ValueError("unsupported staged batch")
+START = {"a": 0, "b": 7}[BATCH]
+DRAFT = TRACK / ("assurance/r82a1%s-l5-replacement-drafts.json" % BATCH)
+REPORT = ROOT / ("r82a1%s-l5-evidence.json" % BATCH)
 ENV = {k: v for k, v in os.environ.items()
        if k not in {"CLASSPATH", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVAC_OPTIONS"}}
 ENV.update({"LC_ALL": "C.UTF-8", "LANG": "C.UTF-8", "TZ": "UTC"})
@@ -40,7 +44,7 @@ def prepare():
     plan = json.loads(PLAN.read_text(encoding="utf-8"))
     data = json.loads(DRAFT.read_text(encoding="utf-8"))
     require(data["schema"] == 1 and data["status"] == "STAGED_NOT_ADMITTED", "draft schema")
-    expected_ids = {x["id"] for x in plan["items"][:7]}
+    expected_ids = {x["id"] for x in plan["items"][START:START + 7]}
     drafts = data["items"]
     require(len(drafts) == 7 and {d["id"] for d in drafts} == expected_ids, "draft IDs")
     plans = {p["id"]: p for p in plan["items"]}
@@ -94,7 +98,8 @@ def execute(qid, case):
             elif comp.returncode:
                 result["pass"] = False
             else:
-                exe = run(["java", "-cp", str(root), "Test"], root)
+                locale = ["-Djava.locale.providers=CLDR"] if BATCH == "b" else []
+                exe = run(["java", *locale, "-cp", str(root), "Test"], root)
                 result.update(run_exit=exe.returncode, stdout=exe.stdout, stderr=exe.stderr)
                 result["pass"] = bool(exe.returncode == 0 and not exe.stderr.strip()
                                       and exe.stdout == expect["stdout"])
@@ -108,7 +113,7 @@ def main():
     require(not os.getenv("GITHUB_SHA") or sha == os.environ["GITHUB_SHA"], "exact SHA mismatch")
     drafts = prepare()
     if sys.argv[1:] == ["--validate-only"]:
-        print("R8.2A.1A staging structure 7/7; 14 cases; no admission")
+        print("R8.2A.1%s staging structure 7/7; 14 cases; no admission" % BATCH.upper())
         return 0
     require(not sys.argv[1:], "unsupported arguments")
     require(sys.platform.startswith("linux"), "Linux required")
@@ -118,17 +123,26 @@ def main():
             "JDK25 compiler required")
     require(runtime.returncode == 0 and re.search(r'version "25(?:[.\s+\-]|")', runtime.stdout + runtime.stderr),
             "JDK25 runtime required")
+    provenance = {}
+    if BATCH == "b":
+        with tempfile.TemporaryDirectory(prefix="dojo-l5-tzdb-") as tmp:
+            root = Path(tmp)
+            source = root / "Tzdb.java"
+            source.write_text('class Tzdb { public static void main(String[] args) { System.out.print(java.time.zone.ZoneRulesProvider.getVersions("America/New_York").lastKey()); } }', encoding="utf-8")
+            tzdb = run(["java", "--source", "25", str(source)], root)
+            require(tzdb.returncode == 0 and bool(tzdb.stdout.strip()), "tzdb provenance unavailable")
+            provenance = {"tzdb_America_New_York": tzdb.stdout.strip(), "locale_provider": "CLDR"}
     results = [execute(d["id"], c) for d in drafts for c in d["cases"]]
     for item in results:
         print(item["id"], item["kind"], "PASS" if item["pass"] else "FAIL")
     passed = sum(x["pass"] for x in results)
-    report = {"head_sha": sha, "compiler": (compiler.stdout + compiler.stderr).strip(),
+    report = {"head_sha": sha, "batch": BATCH, "environment_provenance": provenance, "compiler": (compiler.stdout + compiler.stderr).strip(),
               "runtime": (runtime.stdout + runtime.stderr).strip(),
               "draft_sha256": hashlib.sha256(DRAFT.read_bytes()).hexdigest(),
               "canonical_bank_admitted": False, "independent_reviewed": 0,
               "total": len(results), "passed": passed, "results": results}
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("R8.2A.1A staged runtime: %d/14; no canonical admission" % passed)
+    print("R8.2A.1%s staged runtime: %d/14; no canonical admission" % (BATCH.upper(), passed))
     return 0 if passed == 14 else 1
 
 
