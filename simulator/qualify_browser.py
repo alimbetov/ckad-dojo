@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from bank import load_bank,practice_forms,full_bank_forms
+from catalog import spring_seed
 from engine import Store
 from app import make_server
 
@@ -206,7 +207,7 @@ def main():
                 page.get_by_role("link",name="Открыть Spring",exact=True).click()
                 expect(page.locator('select[name="size"]')).to_have_value("10")
                 page.get_by_role("button",name="Start / Resume practice",exact=True).click()
-                expect(page.locator('input[type="radio"][name="q9"]').first).to_be_visible()
+                expect(page.locator('input[name="q9"]').first).to_be_visible()
                 expect(page.locator('input[name="q10"]')).to_have_count(0)
                 for i in range(10):page.locator(f'input[name="q{i}"]').first.check()
                 page.get_by_role("button",name="Submit / Завершить",exact=True).click()
@@ -219,10 +220,39 @@ def main():
                 page.locator('select[name="module"]').select_option("S02")
                 page.locator('select[name="size"]').select_option("all")
                 page.get_by_role("button",name="Start / Resume practice",exact=True).click()
+                # Qualify every control group against the current module inventory,
+                # not the original one-question multiple-choice pilot.
+                data_questions=[q for q in spring_seed() if q["module"]=="S02"]
+                multi_questions=[q for q in data_questions if len(q["correct"])>1]
+                single_questions=[q for q in data_questions if len(q["correct"])==1]
+                assert multi_questions and single_questions
                 checks=page.locator('input[type="checkbox"][name^="q"]')
-                expect(checks).to_have_count(4)
-                checks.nth(0).check();checks.nth(1).check()
-                expect(checks.nth(0)).to_be_checked();expect(checks.nth(1)).to_be_checked()
+                radios=page.locator('input[type="radio"][name^="q"]')
+                expect(checks).to_have_count(sum(len(q["options"]["en"]) for q in multi_questions))
+                expect(radios).to_have_count(sum(len(q["options"]["en"]) for q in single_questions))
+                groups=page.locator('input[name^="q"]').evaluate_all("""els => {
+                    const groups = {};
+                    for (const el of els) {
+                        const group = groups[el.name] ??= {types: [], values: []};
+                        group.types.push(el.type);
+                        group.values.push(el.value);
+                    }
+                    return groups;
+                }""")
+                assert set(groups)=={f"q{i}" for i in range(len(data_questions))}
+                actual=[]
+                for group in groups.values():
+                    assert len(set(group["types"]))==1
+                    assert set(group["values"])=={str(i) for i in range(len(group["values"]))}
+                    actual.append((group["types"][0],len(group["values"])))
+                expected=[("checkbox" if len(q["correct"])>1 else "radio",len(q["options"]["en"])) for q in data_questions]
+                assert sorted(actual)==sorted(expected),(actual,expected)
+                first_multi=checks.first.get_attribute("name")
+                group=page.locator(f'input[type="checkbox"][name="{first_multi}"]')
+                group.nth(0).check();group.nth(1).check()
+                expect(group.nth(0)).to_be_checked();expect(group.nth(1)).to_be_checked()
+                group.nth(0).uncheck()
+                expect(group.nth(0)).not_to_be_checked();expect(group.nth(1)).to_be_checked()
                 expect(page.locator('[data-correct="true"]')).to_have_count(0)
                 page.goto(base+"/zones")
                 expect(page.locator(".zone-card")).to_have_count(12)
