@@ -24,6 +24,7 @@ from answer_review import REVIEW_CSS, answer_option_html, review_legend
 from usability import UX_CSS, review_tools, review_script, question_state, result_metrics, spring_selection
 from mastery_zones import ZONE_CSS, java_evidence, zone_overview, zone_detail, spring_evidence
 from certification_dashboard import DESIGN_CSS, dashboard_html, galaxy_html
+from design_workspaces import WORKSPACE_CSS, FOCUS_SCRIPT, heatmap_html, code_lab_html
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
@@ -97,9 +98,10 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
-CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS
+CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS + WORKSPACE_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
+    if '<header class="exam-header">' in body:body+=FOCUS_SCRIPT
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar dojo-brand"><a href="/">CERT DOJO</a><span class="muted">LOCAL PRACTICE</span></div><!--dojo-navigation-->'+body+'</main></body></html>'
 def prompt_html(text):
     """Safe shared rendering for prompt and both post-submit explanation fields."""
@@ -624,7 +626,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if status == 200:
                 path=urlparse(self.path).path
                 session=academy.session(self.headers.get("Cookie","")) if academy is not None else None
-                active="dashboard" if path in ("/dashboard","/galaxy") else "catalog" if path=="/catalog" else "academy" if path=="/academy" else "spring" if path=="/spring" or path.startswith("/spring/") or session is not None and session.track=="spring-professional" else "java"
+                active="dashboard" if path in ("/dashboard","/galaxy","/heatmap","/code-lab") else "catalog" if path=="/catalog" else "academy" if path=="/academy" else "spring" if path=="/spring" or path.startswith("/spring/") or session is not None and session.track=="spring-professional" else "java"
                 body=body.replace("<!--dojo-navigation-->",navigation_html(active,spring_db is not None,academy is not None,session),1)
             data=body.encode("utf-8");self.send_response(status)
             self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Cache-Control","no-store")
@@ -654,7 +656,10 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if ctx is None:return self.redirect("/academy")
             store,learning,token,session=ctx
             path=urlparse(self.path).path
-            if academy is None and path in ("/dashboard","/galaxy"):
+            if academy is None and path=="/code-lab":
+                try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
+                except ValueError:return self.send_html(page("Invalid request","Invalid Code Lab filter"),400)
+            if academy is None and path in ("/dashboard","/galaxy","/heatmap"):
                 java=java_evidence(items,store.history(),store.clock(),pairs)
                 spring=None
                 if spring_db is not None:
@@ -662,6 +667,9 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                     spring=spring_evidence(workspace.seed,workspace.session.store.history())
                 if path=="/dashboard":
                     return self.send_html(page("Certification dashboard",dashboard_html(java,spring,learning.dashboard(items))))
+                if path=="/heatmap":
+                    try:return self.send_html(page("Interactive heatmap",heatmap_html(java,spring,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
+                    except ValueError:return self.send_html(page("Invalid request","Invalid heatmap filter"),400)
                 return self.send_html(page("Knowledge galaxy",galaxy_html(java,spring)))
             if path=="/catalog":
                 return self.send_html(page("Certification catalog",catalog_html(len(items),len(pairs),spring_db is not None,academy is not None,session)))

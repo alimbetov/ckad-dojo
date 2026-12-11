@@ -87,7 +87,7 @@ def dashboard_html(java,spring,daily):
     if spring is not None:body+=track_card(spring,True)
     else:body+='<article class="cert-card"><h2>Spring Professional</h2><p class="cert-muted">Персональный Spring не включён в этом режиме.</p></article>'
     body+='</div><section><h2>Today / План подготовки</h2><div class="cert-stats">'+stat("Due for review",daily["due"])+stat("Scheduled",daily["scheduled"])+stat("Review cycles completed",daily["mastered"])+'</div>'
-    body+='<p class="cert-muted">Java adaptive review counters, not exam readiness or a fixed daily quota.</p><div class="cert-actions">'+link("/study","Open daily plan",True)+link("/galaxy","Knowledge Galaxy")+link("/learning","Error journal")+'</div></section>'
+    body+='<p class="cert-muted">Java adaptive review counters, not exam readiness or a fixed daily quota.</p><div class="cert-actions">'+link("/study","Open daily plan",True)+link("/galaxy","Knowledge Galaxy")+link("/heatmap","Interactive heatmap")+link("/code-lab","Engineering Code Lab")+link("/learning","Error journal")+'</div></section>'
     body+='<section><h2>Certification catalog</h2><div class="cert-grid"><article class="cert-card"><h3>Oracle SQL / PL/SQL</h3><p>Starter materials · interactive bank planned</p></article><article class="cert-card"><h3>CKAD / CKA</h3><p>CKAD starter lab · interactive bank planned</p></article></div><p>'+link("/catalog","All certification tracks")+'</p></section>'
     return shell("Certification Dashboard",body)
 
