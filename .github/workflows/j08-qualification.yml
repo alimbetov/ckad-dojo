@@ -18,9 +18,13 @@ jobs:
           java-version: '25'
       - name: Verify J08 executable cases
         run: python3 tools/qualify_j08.py
+      - name: Verify exact J08 textual transfer variants (001–070)
+        run: python3 tools/qualify_j08_exact_transfer.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: j08-qualification-report
-          path: j08-qualification-report.json
+          path: |
+            j08-qualification-report.json
+            j08-exact-transfer-report.json
           if-no-files-found: warn
