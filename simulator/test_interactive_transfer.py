@@ -15,8 +15,8 @@ class InteractiveTransferTests(unittest.TestCase):
         cls.pairs=load_interactive_pairs(cls.items)
     def test_inventory_and_no_answer_leak(self):
         self.assertEqual(len(load_pairs(self.items)),9)
-        self.assertEqual(len(self.pairs),169)
-        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),167)
+        self.assertEqual(len(self.pairs),269)
+        self.assertEqual(len({p["source"]["id"] for p in self.pairs.values()}),264)
         pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J10"]
         self.assertEqual(len(pilot),70)
         self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J10-%03d"%n for n in range(1,71)})
@@ -51,6 +51,26 @@ class InteractiveTransferTests(unittest.TestCase):
                 html=question(store.get(aid),0,"token",1000,load_translations([q]))
                 self.assertIn("Что произойдёт",html)
                 self.assertNotIn(q["en"],html)
+                self.assertNotIn(q["ru"],html)
+                store.save(aid,0,q["correct"],confidence="SURE")
+                store.finish(aid)
+                self.assertEqual(score(store.get(aid))["correct"],1)
+                self.assertIsNone(score(store.get(aid))["threshold"])
+            finally:store.close()
+    def test_j05_compile_runtime_and_output(self):
+        pilot=[p for p in self.pairs.values() if p["classification"]=="PUBLISHED_EXACT_PRACTICE" and p["source"]["module"]=="J05"]
+        self.assertEqual({p["source"]["id"] for p in pilot},{"OCP25-J05-%03d"%n for n in range(1,101)})
+        self.assertEqual(len(pilot),100)
+        for n,expected in [(15,"Compilation fails"),(14,"Uncaught main exception: UnsupportedOperationException; no stdout"),(1,'Output: "1"'),(4,"Normal completion; no output")]:
+            q=self.pairs["TRANSFER-EXACT-J05-%03d"%n]["variant"]
+            self.assertEqual(q["options"][q["correct"][0]],expected)
+        p=self.pairs["TRANSFER-EXACT-J05-015"];q=p["variant"]
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/"db",lambda:1000)
+            try:
+                aid=store.start_generated(TRANSFER_FORM,[q],configuration(p))
+                html=question(store.get(aid),0,"token",1000,load_translations([q]))
+                self.assertIn("Ошибка компиляции",html)
                 self.assertNotIn(q["ru"],html)
                 store.save(aid,0,q["correct"],confidence="SURE")
                 store.finish(aid)

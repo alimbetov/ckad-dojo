@@ -88,6 +88,7 @@ def pair_report(pairs,items,history,now):
 EXACT_PRACTICE_MODULES={
     "J10": ("interactive-transfer-pilot.json","j10/r728-exact-transfer.json",70,48713293891),
     "J09": ("interactive-transfer-j09.json","j09/r727-exact-transfer.json",90,48713293928),
+    "J05": ("interactive-transfer-j05.json","j05/r725-exact-transfer.json",100,48713293878),
 }
 HISTORICAL_RUNTIME_SHA="16071b1d970de8091363938d73b90a46264c2872"
 J09_HEADING="What happens when this modified Java SE 25 program is compiled and run? Assume normal scheduling progress, no resource exhaustion and no external interruption. Select one."
@@ -144,7 +145,7 @@ def load_interactive_pairs(items,track=TRACK):
                 heading=("What is the exact output of this modified Java SE 25 program? Assume normal execution in a fresh Linux workspace. Select one." if original_pilot else "What happens when this modified Java SE 25 program is compiled and run in a fresh Linux workspace? Select one.")
             else:
                 expected=exact_outcome(c)
-                heading=J09_HEADING
+                heading=J09_HEADING if module=="J09" else "What happens when this modified Java SE 25 program is compiled and run without preview? Select one."
             if (set(options)!=set("ABCD") or len(set(options.values()))!=4 or correct!=[k for k,v in options.items() if v==expected] or len(correct)!=1):
                 raise ValueError("Interactive variant answer mismatch "+sid)
             if entry["runtime_evidence"]!={"sha":HISTORICAL_RUNTIME_SHA,"run":run}:
