@@ -118,13 +118,21 @@ def error_html(items,errors):
     if not current:body+='<tr><td colspan="4">No current-revision error events.</td></tr>'
     return body+'</table></div><p>'+link("/learning","Open error journal",True)+'</p></section>'
 
-def readiness_html(spring_available):
-    # Release gate status from the existing documented baseline, deliberately
-    # not an automatic attestation or an inference from study scores.
-    body='<section id="readiness-evidence"><h2>Exam Readiness Evidence</h2><p class="analysis-note">NO-GO for independent paid-exam readiness. Study scores do not open qualification gates.</p><p class="cert-muted">Documented project baseline (DESIGN-R7 candidate), not a live independent attestation. Requalification is required after source changes.</p><div class="table-scroll"><table><tr><th>Gate</th><th>OCP Java</th>'+('<th>Spring</th>' if spring_available else '')+'</tr>'
-    for label,j,s in (("Official objective scope","Provisional","Provisional"),("Independent semantic acceptance","0/1000","0/600"),("Private unseen reserve","0/250","0/120"),("Qualified unseen attempts","Not admitted","Not admitted")):
-        body+=f'<tr><th scope="row">{label}</th><td>{j}</td>'+ (f'<td>{s}</td>' if spring_available else '')+'</tr>'
-    return body+'</table></div><p>References: project docs/EXAM-ASSURANCE.md, docs/SIM-R6-ARCHITECTURE.md and tracks/spring-professional/R2-EXAM-ASSURANCE.md. No probability of passing is computed.</p></section>'
+def readiness_html(spring_available,registry=None):
+    body='<section id="readiness-evidence"><h2>Exam Readiness Evidence</h2><p class="analysis-note">NO-GO for independent paid-exam readiness. Study scores do not open qualification gates.</p><p class="cert-muted">Live local registry projection, not an independent attestation. Reviewer identity and private reserve custody remain unverified.</p>'
+    if registry is None:
+        return body+'<p>Registry unavailable; all admission gates remain blocked.</p></section>'
+    tracks=["java"]+(["spring"] if spring_available else [])
+    body+='<div class="table-scroll"><table><tr><th>Gate</th><th>OCP Java</th>'+('<th>Spring</th>' if spring_available else '')+'</tr>'
+    for label,key in (("Objective registry","registry"),("Candidate routing","routed"),("Candidate objectives","objectives"),("Revision pins","binding"),("Review ledger","review_records"),("Independent admission","admitted"),("Private unseen reserve","reserve")):
+        body+=f'<tr><th scope="row">{label}</th>'
+        for track in tracks:
+            data=registry.get(track,{})
+            value=data.get(key)
+            if key in ("routed","admitted") and value is not None:value=f'{value}/{data["total"]}'
+            body+=f'<td>{h(value if value is not None else "—")}</td>'
+        body+='</tr>'
+    return body+'</table></div><p>No probability of passing is computed.</p></section>'
 
 def spring_combined_html(report):
     from spring_timed_evidence import combined_coverage
@@ -147,7 +155,7 @@ def timed_html(timed):
     if not timed:body+='<tr><td colspan="4">No completed timed exams.</td></tr>'
     return body+'</table></div></section>'
 
-def analytics_html(items,history,now,java,spring,daily,timed):
+def analytics_html(items,history,now,java,spring,daily,timed,registry=None):
     history=[a for a in history if a["form"]!=30]
     mastery=mastery_report(items,history,now)
     retention=retention_report(items,history,now).get("ALL",{})
@@ -160,4 +168,4 @@ def analytics_html(items,history,now,java,spring,daily,timed):
     if spring is not None:
         if "timed" in spring:body+=spring_combined_html(spring)
         body+=timed_html(timed)
-    return shell("Learning Performance & Memory",body+readiness_html(spring is not None))
+    return shell("Learning Performance & Memory",body+readiness_html(spring is not None,registry))

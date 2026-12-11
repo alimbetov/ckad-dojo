@@ -26,6 +26,7 @@ from mastery_zones import ZONE_CSS, java_evidence, zone_overview, zone_detail, s
 from certification_dashboard import DESIGN_CSS, dashboard_html, galaxy_html
 from design_workspaces import WORKSPACE_CSS, FOCUS_SCRIPT, heatmap_html, code_lab_html
 from certification_analytics import ANALYTICS_CSS, analytics_html
+from qualification_registry import registry_snapshot
 from code_display import FENCE,block_html,inline_html
 from localization import load_translations,translation_for,paired_parts,LEARNING_FORMS
 from answer_permutation import FIELD,display_options,display_choices,canonical_choices,permutation
@@ -674,7 +675,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                     if spring_db is not None:
                         exam=get_spring().timed()
                         timed=[{"id":r["id"],"started":r["started"],**{k:v for k,v in exam.result(r["id"]).items() if k in ("correct","total","percent","completion","elapsed")}} for r in exam.history() if r["finished"]]
-                    return self.send_html(page("Learning analytics",analytics_html(items,history,store.clock(),java,spring,learning.dashboard(items),timed)))
+                    return self.send_html(page("Learning analytics",analytics_html(items,history,store.clock(),java,spring,learning.dashboard(items),timed,registry_snapshot(items,workspace.seed if spring is not None else None))))
                 if path=="/dashboard":
                     return self.send_html(page("Certification dashboard",dashboard_html(java,spring,learning.dashboard(items))))
                 if path=="/heatmap":
