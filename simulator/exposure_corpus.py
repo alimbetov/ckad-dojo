@@ -7,6 +7,7 @@ from pathlib import Path
 # Current full manifests and one earlier, separately published J05 manifest.
 # Missing inventory must fail closed; a new manifest requires explicit review.
 MANIFESTS = {
+    "j03/audit-r710c-exact-transfer.json": 90,
     "j02/audit-r710b-exact-transfer.json": 80,
     "j01/audit-r710a-exact-transfer.json": 80,
     "j05/r724-exact-transfer.json": 46,
@@ -58,7 +59,7 @@ def reconstruct(q, case):
     """Return reconstructed source(s) and command/argument context; never execute."""
     identity=q["id"]
     prompt=q["prompt"]
-    if q["module"] in ("J01","J02") and "origin" in case:
+    if q["module"] in ("J01","J02","J03") and "origin" in case:
         from j01_transfer import core_source
         return [core_source(q,case,q["module"])], [], "[]"
     if q["module"]=="J11":
