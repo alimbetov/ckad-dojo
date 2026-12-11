@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "status": "STAGED_NOT_ADMITTED",
+  "baseline": "5176d92464705b672f933924ee151cd24aea7d9d",
+  "canonical_l5_unchanged": 29,
+  "proposed_l5_after_admission": 43,
+  "notes": "Seven batch B author drafts. 43 assumes admission of both A and B; no canonical admission. Runtime JDK25, tzdb and CLDR provenance, independent review and atomic dependent updates required.",
+  "items": [
+    {
+      "id": "OCP25-J05-087",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "5.1",
+      "baseline_answer_blob": "e383a3ac4012b3b62b3266e6ef42d045a8d1dff3",
+      "topic": "Live reversed view, endpoint mutation and snapshot",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "import java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var a=new ArrayList<>(List.of(\"a\",\"b\",\"c\"));\n  var r=a.reversed();\n  r.removeFirst(); r.addLast(\"d\");\n  var snapshot=List.copyOf(r);\n  a.addLast(\"e\");\n  System.out.print(a+\":\"+r+\":\"+snapshot);\n }\n}",
+      "options": {
+        "A": "[a, b, d, e]:[e, d, b, a]:[d, b, a]",
+        "B": "[d, a, b, e]:[e, b, a, d]:[b, a, d]",
+        "C": "[d, a, b, e]:[b, a, d]:[b, a, d]",
+        "D": "[d, a, b, e]:[e, b, a, d]:[e, b, a, d]"
+      },
+      "correct": [
+        "B"
+      ],
+      "expert": {
+        "en": {
+          "theory": "A reversed list is a live view with opposite encounter order; List.copyOf creates an unmodifiable snapshot of these immutable elements.",
+          "rule": "Removing first in r removes last in a; adding last in r inserts first in a.",
+          "reasoning": "After removing c and inserting d, a is [d,a,b]. The snapshot is [b,a,d]. Appending e to a updates r but not snapshot.",
+          "distractors": {
+            "A": "Reverses the insertion endpoint.",
+            "B": "Correct trace: After removing c and inserting d, a is [d,a,b]. The snapshot is [b,a,d]. Appending e to a updates r but not snapshot.",
+            "C": "Treats the live view as frozen.",
+            "D": "Treats the snapshot as a live view."
+          },
+          "example": "```java\nimport java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var a=new ArrayList<>(List.of(\"a\",\"b\",\"c\"));\n  var r=a.reversed();\n  r.removeFirst(); r.addLast(\"d\");\n  var snapshot=List.copyOf(r);\n  a.addLast(\"e\");\n  System.out.print(a+\":\"+r+\":\"+snapshot);\n }\n}\n```",
+          "transfer": {
+            "question": "Replace `r.addLast(\"d\")` with `r.addFirst(\"d\")`. What is printed?",
+            "answer": "Exact stdout: [a, b, d, e]:[e, d, b, a]:[d, b, a]"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+        },
+        "ru": {
+          "theory": "Reversed list — живое представление с обратным порядком; List.copyOf создаёт неизменяемый снимок этих неизменяемых элементов.",
+          "rule": "Удаление первого в r удаляет последний в a; добавление последнего в r вставляет первым в a.",
+          "reasoning": "После удаления c и вставки d список a равен [d,a,b]. Снимок [b,a,d]. Добавление e меняет r, но не снимок.",
+          "distractors": {
+            "A": "Путает конец вставки.",
+            "B": "Верная трассировка: После удаления c и вставки d список a равен [d,a,b]. Снимок [b,a,d]. Добавление e меняет r, но не снимок.",
+            "C": "Считает живое представление снимком.",
+            "D": "Считает снимок живым представлением."
+          },
+          "example": "```java\nimport java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var a=new ArrayList<>(List.of(\"a\",\"b\",\"c\"));\n  var r=a.reversed();\n  r.removeFirst(); r.addLast(\"d\");\n  var snapshot=List.copyOf(r);\n  a.addLast(\"e\");\n  System.out.print(a+\":\"+r+\":\"+snapshot);\n }\n}\n```",
+          "transfer": {
+            "question": "Замените `r.addLast(\"d\")` на `r.addFirst(\"d\")`. Что будет напечатано?",
+            "answer": "Точный stdout: [a, b, d, e]:[e, d, b, a]:[d, b, a]"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "import java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var a=new ArrayList<>(List.of(\"a\",\"b\",\"c\"));\n  var r=a.reversed();\n  r.removeFirst(); r.addLast(\"d\");\n  var snapshot=List.copyOf(r);\n  a.addLast(\"e\");\n  System.out.print(a+\":\"+r+\":\"+snapshot);\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "[d, a, b, e]:[e, b, a, d]:[b, a, d]"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "import java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var a=new ArrayList<>(List.of(\"a\",\"b\",\"c\"));\n  var r=a.reversed();\n  r.removeFirst(); r.addFirst(\"d\");\n  var snapshot=List.copyOf(r);\n  a.addLast(\"e\");\n  System.out.print(a+\":\"+r+\":\"+snapshot);\n }\n}",
+          "edit": [
+            "r.addLast(\"d\")",
+            "r.addFirst(\"d\")"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "[a, b, d, e]:[e, d, b, a]:[d, b, a]"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J05-092",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "5.1",
+      "baseline_answer_blob": "e383a3ac4012b3b62b3266e6ef42d045a8d1dff3",
+      "topic": "Comparator equivalence and reversed sorted-set view",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "import java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var s=new TreeSet<String>(Comparator.comparingInt(String::length));\n  s.addAll(List.of(\"bb\",\"aa\",\"c\",\"d\",\"eee\"));\n  var r=s.reversed(); r.removeFirst(); r.add(\"zz\");\n  System.out.print(s+\":\"+r);\n }\n}",
+      "options": {
+        "A": "[c, d, aa, bb, zz]:[zz, bb, aa, d, c]",
+        "B": "[c, zz]:[zz, c]",
+        "C": "[c, bb]:[bb, c]",
+        "D": "[bb, eee]:[eee, bb]"
+      },
+      "correct": [
+        "C"
+      ],
+      "expert": {
+        "en": {
+          "theory": "TreeSet uniqueness follows comparator equivalence, even when equals differs.",
+          "rule": "The reversed view is backed by the sorted set; ordinary add still uses its comparator.",
+          "reasoning": "bb wins over aa, c wins over d; removing the first reversed item deletes eee. zz compares equal to bb, so no insertion occurs.",
+          "distractors": {
+            "A": "Assumes a lexical tie-breaker not present in the original comparator.",
+            "B": "Assumes duplicate insertion replaces the existing representative.",
+            "C": "Correct trace: bb wins over aa, c wins over d; removing the first reversed item deletes eee. zz compares equal to bb, so no insertion occurs.",
+            "D": "Removes the wrong endpoint and misorders the surviving set."
+          },
+          "example": "```java\nimport java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var s=new TreeSet<String>(Comparator.comparingInt(String::length));\n  s.addAll(List.of(\"bb\",\"aa\",\"c\",\"d\",\"eee\"));\n  var r=s.reversed(); r.removeFirst(); r.add(\"zz\");\n  System.out.print(s+\":\"+r);\n }\n}\n```",
+          "transfer": {
+            "question": "Replace `Comparator.comparingInt(String::length)` with `Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())`. What is printed?",
+            "answer": "Exact stdout: [c, d, aa, bb, zz]:[zz, bb, aa, d, c]"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+        },
+        "ru": {
+          "theory": "Уникальность TreeSet определяется эквивалентностью компаратора, даже если equals различается.",
+          "rule": "Обратное представление связано с исходным набором; обычный add использует его компаратор.",
+          "reasoning": "bb сохраняется вместо aa, c вместо d; удаление первого в r удаляет eee. zz эквивалентен bb, вставки нет.",
+          "distractors": {
+            "A": "Предполагает отсутствующий лексический tie-breaker.",
+            "B": "Считает, что повторная вставка заменяет существующий элемент.",
+            "C": "Верная трассировка: bb сохраняется вместо aa, c вместо d; удаление первого в r удаляет eee. zz эквивалентен bb, вставки нет.",
+            "D": "Удаляет не тот конец и неверно определяет состав."
+          },
+          "example": "```java\nimport java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var s=new TreeSet<String>(Comparator.comparingInt(String::length));\n  s.addAll(List.of(\"bb\",\"aa\",\"c\",\"d\",\"eee\"));\n  var r=s.reversed(); r.removeFirst(); r.add(\"zz\");\n  System.out.print(s+\":\"+r);\n }\n}\n```",
+          "transfer": {
+            "question": "Замените `Comparator.comparingInt(String::length)` на `Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())`. Что будет напечатано?",
+            "answer": "Точный stdout: [c, d, aa, bb, zz]:[zz, bb, aa, d, c]"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "import java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var s=new TreeSet<String>(Comparator.comparingInt(String::length));\n  s.addAll(List.of(\"bb\",\"aa\",\"c\",\"d\",\"eee\"));\n  var r=s.reversed(); r.removeFirst(); r.add(\"zz\");\n  System.out.print(s+\":\"+r);\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "[c, bb]:[bb, c]"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "import java.util.*;\nclass Test {\n public static void main(String[] args) {\n  var s=new TreeSet<String>(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));\n  s.addAll(List.of(\"bb\",\"aa\",\"c\",\"d\",\"eee\"));\n  var r=s.reversed(); r.removeFirst(); r.add(\"zz\");\n  System.out.print(s+\":\"+r);\n }\n}",
+          "edit": [
+            "Comparator.comparingInt(String::length)",
+            "Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "[c, d, aa, bb, zz]:[zz, bb, aa, d, c]"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J06-102",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "6.2",
+      "baseline_answer_blob": "4ec653e8c0eff049d021b0b330ece563726aa8de",
+      "topic": "Scan and short-circuiting gatherer",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "import java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  var stop=Gatherer.<Integer,int[],Integer>ofSequential(\n    ()->new int[1],\n    (state,value,downstream)->downstream.push(value) && ++state[0]<3);\n  var x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.scan(()->0,Integer::sum))\n    .gather(stop).toList();\n  System.out.print(x);\n }\n}",
+      "options": {
+        "A": "[1, 3]",
+        "B": "[1, 2, 3]",
+        "C": "[1, 3, 6, 10, 15]",
+        "D": "[1, 3, 6]"
+      },
+      "correct": [
+        "D"
+      ],
+      "expert": {
+        "en": {
+          "theory": "Scan emits running accumulations, not original elements.",
+          "rule": "An integrator returns false to stop accepting upstream elements; this integrator pushes before returning false.",
+          "reasoning": "Running sums begin 1,3,6. The third sum is emitted, then the count reaches three and terminates.",
+          "distractors": {
+            "A": "Stops before pushing the third value.",
+            "B": "Confuses scan output with original input.",
+            "C": "Ignores integrator short circuit.",
+            "D": "Correct trace: Running sums begin 1,3,6. The third sum is emitted, then the count reaches three and terminates."
+          },
+          "example": "```java\nimport java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  var stop=Gatherer.<Integer,int[],Integer>ofSequential(\n    ()->new int[1],\n    (state,value,downstream)->downstream.push(value) && ++state[0]<3);\n  var x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.scan(()->0,Integer::sum))\n    .gather(stop).toList();\n  System.out.print(x);\n }\n}\n```",
+          "transfer": {
+            "question": "Replace `++state[0]<3` with `++state[0]<2`. What is printed?",
+            "answer": "Exact stdout: [1, 3]"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html"
+        },
+        "ru": {
+          "theory": "Scan выдаёт накопленные суммы, а не исходные элементы.",
+          "rule": "Интегратор возвращает false для прекращения приёма upstream; здесь push выполняется раньше проверки счётчика.",
+          "reasoning": "Первые суммы 1,3,6. Третья сумма передаётся downstream, затем счётчик достигает трёх и обработка прекращается.",
+          "distractors": {
+            "A": "Останавливается до передачи третьего значения.",
+            "B": "Путает результаты scan с исходными элементами.",
+            "C": "Игнорирует досрочное завершение интегратора.",
+            "D": "Верная трассировка: Первые суммы 1,3,6. Третья сумма передаётся downstream, затем счётчик достигает трёх и обработка прекращается."
+          },
+          "example": "```java\nimport java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  var stop=Gatherer.<Integer,int[],Integer>ofSequential(\n    ()->new int[1],\n    (state,value,downstream)->downstream.push(value) && ++state[0]<3);\n  var x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.scan(()->0,Integer::sum))\n    .gather(stop).toList();\n  System.out.print(x);\n }\n}\n```",
+          "transfer": {
+            "question": "Замените `++state[0]<3` на `++state[0]<2`. Что будет напечатано?",
+            "answer": "Точный stdout: [1, 3]"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherer.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "import java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  var stop=Gatherer.<Integer,int[],Integer>ofSequential(\n    ()->new int[1],\n    (state,value,downstream)->downstream.push(value) && ++state[0]<3);\n  var x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.scan(()->0,Integer::sum))\n    .gather(stop).toList();\n  System.out.print(x);\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "[1, 3, 6]"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "import java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  var stop=Gatherer.<Integer,int[],Integer>ofSequential(\n    ()->new int[1],\n    (state,value,downstream)->downstream.push(value) && ++state[0]<2);\n  var x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.scan(()->0,Integer::sum))\n    .gather(stop).toList();\n  System.out.print(x);\n }\n}",
+          "edit": [
+            "++state[0]<3",
+            "++state[0]<2"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "[1, 3]"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J06-104",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "6.2",
+      "baseline_answer_blob": "4ec653e8c0eff049d021b0b330ece563726aa8de",
+      "topic": "Fixed windows, partial final window and flattening",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "import java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  int x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.windowFixed(2))\n    .flatMap(w->Stream.of(w.getFirst(),w.getLast()))\n    .mapToInt(Integer::intValue).sum();\n  System.out.print(x);\n }\n}",
+      "options": {
+        "A": "20",
+        "B": "15",
+        "C": "10",
+        "D": "13"
+      },
+      "correct": [
+        "A"
+      ],
+      "expert": {
+        "en": {
+          "theory": "windowFixed partitions encounter-ordered input into nonoverlapping windows and emits a final partial window.",
+          "rule": "The flatMap emits both endpoints, even when they are the same element of a singleton window.",
+          "reasoning": "Windows [1,2],[3,4],[5] produce 1,2,3,4,5,5; their sum is 20.",
+          "distractors": {
+            "A": "Correct trace: Windows [1,2],[3,4],[5] produce 1,2,3,4,5,5; their sum is 20.",
+            "B": "Counts each source element only once.",
+            "C": "Drops the partial final window.",
+            "D": "Uses the result for width three."
+          },
+          "example": "```java\nimport java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  int x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.windowFixed(2))\n    .flatMap(w->Stream.of(w.getFirst(),w.getLast()))\n    .mapToInt(Integer::intValue).sum();\n  System.out.print(x);\n }\n}\n```",
+          "transfer": {
+            "question": "Replace `windowFixed(2)` with `windowFixed(3)`. What is printed?",
+            "answer": "Exact stdout: 13"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+        },
+        "ru": {
+          "theory": "windowFixed разбивает вход на непересекающиеся окна и выдаёт неполное последнее окно.",
+          "rule": "flatMap выдаёт оба конца даже у одноэлементного окна.",
+          "reasoning": "Окна [1,2],[3,4],[5] дают 1,2,3,4,5,5; сумма 20.",
+          "distractors": {
+            "A": "Верная трассировка: Окна [1,2],[3,4],[5] дают 1,2,3,4,5,5; сумма 20.",
+            "B": "Учитывает каждый исходный элемент только один раз.",
+            "C": "Отбрасывает неполное последнее окно.",
+            "D": "Использует результат для ширины три."
+          },
+          "example": "```java\nimport java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  int x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.windowFixed(2))\n    .flatMap(w->Stream.of(w.getFirst(),w.getLast()))\n    .mapToInt(Integer::intValue).sum();\n  System.out.print(x);\n }\n}\n```",
+          "transfer": {
+            "question": "Замените `windowFixed(2)` на `windowFixed(3)`. Что будет напечатано?",
+            "answer": "Точный stdout: 13"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "import java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  int x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.windowFixed(2))\n    .flatMap(w->Stream.of(w.getFirst(),w.getLast()))\n    .mapToInt(Integer::intValue).sum();\n  System.out.print(x);\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "20"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "import java.util.stream.*;\nclass Test {\n public static void main(String[] args) {\n  int x=Stream.of(1,2,3,4,5)\n    .gather(Gatherers.windowFixed(3))\n    .flatMap(w->Stream.of(w.getFirst(),w.getLast()))\n    .mapToInt(Integer::intValue).sum();\n  System.out.print(x);\n }\n}",
+          "edit": [
+            "windowFixed(2)",
+            "windowFixed(3)"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "13"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J08-005",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "1.3",
+      "baseline_answer_blob": "b5cebab7de599c1c8790bb41fd0103359b65a1bb",
+      "topic": "Calendar day versus elapsed duration across DST",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Assume the standard America/New_York zone rules for March 2025 (spring transition March 9). Select one.",
+      "code": "import java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,3,8,12,0,0,0,ZoneId.of(\"America/New_York\"));\n  var p=z.plus(Period.ofDays(1)); var d=z.plus(Duration.ofDays(1));\n  System.out.print(Duration.between(z,p).toSeconds()+\":\"+p.getHour()+\":\"+d.getHour()+\":\"+p.isEqual(d));\n }\n}",
+      "options": {
+        "A": "86400:12:12:true",
+        "B": "82800:12:13:false",
+        "C": "86400:13:13:true",
+        "D": "82800:13:12:false"
+      },
+      "correct": [
+        "B"
+      ],
+      "expert": {
+        "en": {
+          "theory": "Period is date-based; Duration.ofDays(1) is exactly 86400 seconds.",
+          "rule": "With the documented New York spring transition on 2025-03-09, the local day is 23 elapsed hours.",
+          "reasoning": "Period preserves noon, Duration reaches 13:00; the instants differ by an hour. Record the runtime tzdb version before admission.",
+          "distractors": {
+            "A": "Ignores the DST transition.",
+            "B": "Correct trace: Period preserves noon, Duration reaches 13:00; the instants differ by an hour. Record the runtime tzdb version before admission.",
+            "C": "Treats Period as elapsed duration.",
+            "D": "Swaps local-time results."
+          },
+          "example": "```java\nimport java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,3,8,12,0,0,0,ZoneId.of(\"America/New_York\"));\n  var p=z.plus(Period.ofDays(1)); var d=z.plus(Duration.ofDays(1));\n  System.out.print(Duration.between(z,p).toSeconds()+\":\"+p.getHour()+\":\"+d.getHour()+\":\"+p.isEqual(d));\n }\n}\n```",
+          "transfer": {
+            "question": "Replace `2025,3,8,12` with `2025,3,1,12`. What is printed?",
+            "answer": "Exact stdout: 86400:12:12:true"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+        },
+        "ru": {
+          "theory": "Period оперирует календарными датами; Duration.ofDays(1) равна ровно 86400 секундам.",
+          "rule": "При переходе New York на летнее время 09.03.2025 календарные сутки занимают 23 часа.",
+          "reasoning": "Period сохраняет полдень, Duration приводит к 13:00; моменты отличаются на час. До приёмки фиксировать версию tzdb.",
+          "distractors": {
+            "A": "Игнорирует переход DST.",
+            "B": "Верная трассировка: Period сохраняет полдень, Duration приводит к 13:00; моменты отличаются на час. До приёмки фиксировать версию tzdb.",
+            "C": "Приравнивает Period к Duration.",
+            "D": "Меняет местами результаты."
+          },
+          "example": "```java\nimport java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,3,8,12,0,0,0,ZoneId.of(\"America/New_York\"));\n  var p=z.plus(Period.ofDays(1)); var d=z.plus(Duration.ofDays(1));\n  System.out.print(Duration.between(z,p).toSeconds()+\":\"+p.getHour()+\":\"+d.getHour()+\":\"+p.isEqual(d));\n }\n}\n```",
+          "transfer": {
+            "question": "Замените `2025,3,8,12` на `2025,3,1,12`. Что будет напечатано?",
+            "answer": "Точный stdout: 86400:12:12:true"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "import java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,3,8,12,0,0,0,ZoneId.of(\"America/New_York\"));\n  var p=z.plus(Period.ofDays(1)); var d=z.plus(Duration.ofDays(1));\n  System.out.print(Duration.between(z,p).toSeconds()+\":\"+p.getHour()+\":\"+d.getHour()+\":\"+p.isEqual(d));\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "82800:12:13:false"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "import java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,3,1,12,0,0,0,ZoneId.of(\"America/New_York\"));\n  var p=z.plus(Period.ofDays(1)); var d=z.plus(Duration.ofDays(1));\n  System.out.print(Duration.between(z,p).toSeconds()+\":\"+p.getHour()+\":\"+d.getHour()+\":\"+p.isEqual(d));\n }\n}",
+          "edit": [
+            "2025,3,8,12",
+            "2025,3,1,12"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "86400:12:12:true"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J08-010",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "1.3",
+      "baseline_answer_blob": "b5cebab7de599c1c8790bb41fd0103359b65a1bb",
+      "topic": "DST overlap, instant identity and zone conversion",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Assume the standard America/New_York zone rules for November 2025 (overlap November 2). Select one.",
+      "code": "import java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,11,2,1,30,0,0,ZoneId.of(\"America/New_York\"));\n  var a=z.withEarlierOffsetAtOverlap(); var b=z.withLaterOffsetAtOverlap();\n  System.out.print(a.toLocalDateTime().equals(b.toLocalDateTime())+\":\"+a.isEqual(b)+\":\"+Duration.between(a,b).toSeconds()+\":\"+a.withZoneSameInstant(ZoneOffset.UTC).getHour()+\":\"+b.withZoneSameInstant(ZoneOffset.UTC).getHour());\n }\n}",
+      "options": {
+        "A": "true:true:0:5:5",
+        "B": "false:false:3600:5:6",
+        "C": "true:false:3600:5:6",
+        "D": "true:false:-3600:6:5"
+      },
+      "correct": [
+        "C"
+      ],
+      "expert": {
+        "en": {
+          "theory": "An overlap permits two offsets for one local date-time.",
+          "rule": "With New York's November 2025 overlap, the earlier offset is -04:00 and later is -05:00.",
+          "reasoning": "Both local times are 01:30, but UTC times are 05:30 and 06:30, one hour apart. Capture runtime tzdb provenance before admission.",
+          "distractors": {
+            "A": "Treats the same local time as the same instant.",
+            "B": "Treats differing offsets as differing local times.",
+            "C": "Correct trace: Both local times are 01:30, but UTC times are 05:30 and 06:30, one hour apart. Capture runtime tzdb provenance before admission.",
+            "D": "Reverses earlier and later instants."
+          },
+          "example": "```java\nimport java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,11,2,1,30,0,0,ZoneId.of(\"America/New_York\"));\n  var a=z.withEarlierOffsetAtOverlap(); var b=z.withLaterOffsetAtOverlap();\n  System.out.print(a.toLocalDateTime().equals(b.toLocalDateTime())+\":\"+a.isEqual(b)+\":\"+Duration.between(a,b).toSeconds()+\":\"+a.withZoneSameInstant(ZoneOffset.UTC).getHour()+\":\"+b.withZoneSameInstant(ZoneOffset.UTC).getHour());\n }\n}\n```",
+          "transfer": {
+            "question": "Replace `z.withLaterOffsetAtOverlap()` with `z.withEarlierOffsetAtOverlap()`. What is printed?",
+            "answer": "Exact stdout: true:true:0:5:5"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+        },
+        "ru": {
+          "theory": "При overlap одному локальному времени соответствуют два смещения.",
+          "rule": "В New York в ноябре 2025 раннее смещение -04:00, позднее -05:00.",
+          "reasoning": "Локальное время 01:30 одинаково, UTC 05:30 и 06:30 различаются на час. До приёмки фиксировать tzdb.",
+          "distractors": {
+            "A": "Приравнивает локальное время к моменту.",
+            "B": "Считает разные смещения разными локальными временами.",
+            "C": "Верная трассировка: Локальное время 01:30 одинаково, UTC 05:30 и 06:30 различаются на час. До приёмки фиксировать tzdb.",
+            "D": "Меняет местами ранний и поздний моменты."
+          },
+          "example": "```java\nimport java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,11,2,1,30,0,0,ZoneId.of(\"America/New_York\"));\n  var a=z.withEarlierOffsetAtOverlap(); var b=z.withLaterOffsetAtOverlap();\n  System.out.print(a.toLocalDateTime().equals(b.toLocalDateTime())+\":\"+a.isEqual(b)+\":\"+Duration.between(a,b).toSeconds()+\":\"+a.withZoneSameInstant(ZoneOffset.UTC).getHour()+\":\"+b.withZoneSameInstant(ZoneOffset.UTC).getHour());\n }\n}\n```",
+          "transfer": {
+            "question": "Замените `z.withLaterOffsetAtOverlap()` на `z.withEarlierOffsetAtOverlap()`. Что будет напечатано?",
+            "answer": "Точный stdout: true:true:0:5:5"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "import java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,11,2,1,30,0,0,ZoneId.of(\"America/New_York\"));\n  var a=z.withEarlierOffsetAtOverlap(); var b=z.withLaterOffsetAtOverlap();\n  System.out.print(a.toLocalDateTime().equals(b.toLocalDateTime())+\":\"+a.isEqual(b)+\":\"+Duration.between(a,b).toSeconds()+\":\"+a.withZoneSameInstant(ZoneOffset.UTC).getHour()+\":\"+b.withZoneSameInstant(ZoneOffset.UTC).getHour());\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "true:false:3600:5:6"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "import java.time.*;\nclass Test {\n public static void main(String[] args) {\n  var z=ZonedDateTime.of(2025,11,2,1,30,0,0,ZoneId.of(\"America/New_York\"));\n  var a=z.withEarlierOffsetAtOverlap(); var b=z.withEarlierOffsetAtOverlap();\n  System.out.print(a.toLocalDateTime().equals(b.toLocalDateTime())+\":\"+a.isEqual(b)+\":\"+Duration.between(a,b).toSeconds()+\":\"+a.withZoneSameInstant(ZoneOffset.UTC).getHour()+\":\"+b.withZoneSameInstant(ZoneOffset.UTC).getHour());\n }\n}",
+          "edit": [
+            "z.withLaterOffsetAtOverlap()",
+            "z.withEarlierOffsetAtOverlap()"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "true:true:0:5:5"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J08-046",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "10.1",
+      "baseline_answer_blob": "b5cebab7de599c1c8790bb41fd0103359b65a1bb",
+      "topic": "Locale-specific partial parsing and ParsePosition",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Assume standard JDK 25 CLDR locale data. Select one.",
+      "code": "import java.text.*;\nimport java.util.*;\nclass Test {\n static String parse(Locale locale,String text) {\n  var p=new ParsePosition(0);\n  var n=NumberFormat.getNumberInstance(locale).parse(text,p);\n  return n+\":\"+p.getIndex()+\":\"+(n!=null && p.getIndex()==text.length());\n }\n public static void main(String[] args) {\n  String text=\"1,234.5x\";\n  System.out.print(parse(Locale.US,text)+\"|\"+parse(Locale.GERMANY,text));\n }\n}",
+      "options": {
+        "A": "1234.5:7:true|1.234:5:true",
+        "B": "1234.5:8:true|1234.5:8:true",
+        "C": "1.234:5:false|1234.5:7:false",
+        "D": "1234.5:7:false|1.234:5:false"
+      },
+      "correct": [
+        "D"
+      ],
+      "expert": {
+        "en": {
+          "theory": "NumberFormat uses locale-specific grouping and decimal separators; successful parse can consume only a prefix.",
+          "rule": "ParsePosition.index denotes the first unconsumed character after a successful parse; validate full consumption explicitly.",
+          "reasoning": "US consumes 1,234.5 (7 chars); Germany consumes 1,234 (5 chars). Both leave trailing input.",
+          "distractors": {
+            "A": "Equates prefix success with full consumption.",
+            "B": "Ignores trailing input and locale differences.",
+            "C": "Swaps locale decimal conventions.",
+            "D": "Correct trace: US consumes 1,234.5 (7 chars); Germany consumes 1,234 (5 chars). Both leave trailing input."
+          },
+          "example": "```java\nimport java.text.*;\nimport java.util.*;\nclass Test {\n static String parse(Locale locale,String text) {\n  var p=new ParsePosition(0);\n  var n=NumberFormat.getNumberInstance(locale).parse(text,p);\n  return n+\":\"+p.getIndex()+\":\"+(n!=null && p.getIndex()==text.length());\n }\n public static void main(String[] args) {\n  String text=\"1,234.5x\";\n  System.out.print(parse(Locale.US,text)+\"|\"+parse(Locale.GERMANY,text));\n }\n}\n```",
+          "transfer": {
+            "question": "Replace `text=\"1,234.5x\"` with `text=\"1,234.5\"`. What is printed?",
+            "answer": "Exact stdout: 1234.5:7:true|1.234:5:false"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+        },
+        "ru": {
+          "theory": "NumberFormat использует локальные разделители групп и дробной части; успешный parse может прочитать только префикс.",
+          "rule": "ParsePosition.index указывает на первый непрочитанный символ; полноту разбора проверяют отдельно.",
+          "reasoning": "US читает 1,234.5 (7 символов), Germany читает 1,234 (5 символов). В обоих случаях остаётся хвост.",
+          "distractors": {
+            "A": "Приравнивает частичный разбор к полному.",
+            "B": "Игнорирует хвост и различие локалей.",
+            "C": "Меняет местами правила локалей.",
+            "D": "Верная трассировка: US читает 1,234.5 (7 символов), Germany читает 1,234 (5 символов). В обоих случаях остаётся хвост."
+          },
+          "example": "```java\nimport java.text.*;\nimport java.util.*;\nclass Test {\n static String parse(Locale locale,String text) {\n  var p=new ParsePosition(0);\n  var n=NumberFormat.getNumberInstance(locale).parse(text,p);\n  return n+\":\"+p.getIndex()+\":\"+(n!=null && p.getIndex()==text.length());\n }\n public static void main(String[] args) {\n  String text=\"1,234.5x\";\n  System.out.print(parse(Locale.US,text)+\"|\"+parse(Locale.GERMANY,text));\n }\n}\n```",
+          "transfer": {
+            "question": "Замените `text=\"1,234.5x\"` на `text=\"1,234.5\"`. Что будет напечатано?",
+            "answer": "Точный stdout: 1234.5:7:true|1.234:5:false"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/text/NumberFormat.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "import java.text.*;\nimport java.util.*;\nclass Test {\n static String parse(Locale locale,String text) {\n  var p=new ParsePosition(0);\n  var n=NumberFormat.getNumberInstance(locale).parse(text,p);\n  return n+\":\"+p.getIndex()+\":\"+(n!=null && p.getIndex()==text.length());\n }\n public static void main(String[] args) {\n  String text=\"1,234.5x\";\n  System.out.print(parse(Locale.US,text)+\"|\"+parse(Locale.GERMANY,text));\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "1234.5:7:false|1.234:5:false"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "import java.text.*;\nimport java.util.*;\nclass Test {\n static String parse(Locale locale,String text) {\n  var p=new ParsePosition(0);\n  var n=NumberFormat.getNumberInstance(locale).parse(text,p);\n  return n+\":\"+p.getIndex()+\":\"+(n!=null && p.getIndex()==text.length());\n }\n public static void main(String[] args) {\n  String text=\"1,234.5\";\n  System.out.print(parse(Locale.US,text)+\"|\"+parse(Locale.GERMANY,text));\n }\n}",
+          "edit": [
+            "text=\"1,234.5x\"",
+            "text=\"1,234.5\""
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "1234.5:7:true|1.234:5:false"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    }
+  ]
+}
