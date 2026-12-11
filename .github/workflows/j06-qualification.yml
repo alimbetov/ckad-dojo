@@ -18,9 +18,13 @@ jobs:
           java-version: '25'
       - name: Verify J06 executable cases
         run: python3 tools/qualify_j06.py
+      - name: Verify exact J06 textual transfer variants (001–060)
+        run: python3 tools/qualify_j06_exact_transfer.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: j06-qualification-report
-          path: j06-qualification-report.json
+          path: |
+            j06-qualification-report.json
+            j06-exact-transfer-report.json
           if-no-files-found: warn
