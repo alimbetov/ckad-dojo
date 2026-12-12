@@ -180,6 +180,7 @@ class HttpTests(unittest.TestCase):
         for path in ("/","/dashboard"):
             body=self.request("GET",path)[2]
             self.assertIn('id="motivation-command-center"',body)
+            self.assertIn('id="motivation-global-header"',body)
             self.assertIn("Knowledge XP",body)
             self.assertIn("Предварительный план",body)
             self.assertIn('href="/motivation/boss"',body)
@@ -196,6 +197,11 @@ class HttpTests(unittest.TestCase):
         body=self.request("GET","/motivation")[2]
         self.assertIn('id="daily-missions"',body)
         self.assertEqual(body.count('class="mot-medal"'),17)
+        self.assertEqual(len(set(re.findall(r'data-emblem="([^"]+)"',body))),17)
+        arena=self.request("GET","/motivation/boss")[2]
+        self.assertEqual(len(set(re.findall(r'data-emblem="([^"]+)"',arena))),4)
+        for path in ("/galaxy","/motivation/errors","/learning"):
+            self.assertIn('id="motivation-global-header"',self.request("GET",path)[2])
     def test_motivation_opt_in_and_finalized_progress(self):
         self.assertEqual(self.request("GET","/motivation")[0],404)
         self.stop_server();self.motivation_enabled=True;self.start_server()
@@ -214,6 +220,7 @@ class HttpTests(unittest.TestCase):
         self.assertNotIn("Daily Missions",body)
         self.assertNotIn('id="motivation-command-center"',body)
         self.assertNotIn('id="motivation-result"',body)
+        self.assertNotIn('id="motivation-global-header"',body)
         self.assertNotIn('href="/motivation"',body)
         self.assertNotIn("Explanation (English)</h3>",body)
         status,_,_=self.request("POST",path,{"csrf":token,"revision":self.revision(body),"index":0,
@@ -230,6 +237,12 @@ class HttpTests(unittest.TestCase):
         with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
             balance=read.db.execute("SELECT COALESCE(SUM(points),0) FROM motivation_xp").fetchone()[0]
         self.assertGreater(balance,0)
+        with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
+            positive,net=read.db.execute(
+                "SELECT COALESCE(SUM(CASE WHEN points>0 THEN points ELSE 0 END),0), COALESCE(SUM(points),0) FROM motivation_xp WHERE attempt=?",
+                (path.rsplit("/",1)[-1],)).fetchone()
+        self.assertIn(f'data-reward-positive="{positive}" data-reward-net="{net}"',result)
+        self.assertIn(f'<strong data-header-xp>{balance}</strong>',result)
         self.assertIn('id="motivation-result"',self.request("GET",path)[2])
         with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:
             self.assertEqual(read.db.execute("SELECT COALESCE(SUM(points),0) FROM motivation_xp").fetchone()[0],balance)

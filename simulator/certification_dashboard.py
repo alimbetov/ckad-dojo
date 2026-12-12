@@ -40,22 +40,14 @@ DESIGN_CSS="""
 @media(max-width:440px){.cert-stats{grid-template-columns:1fr}.cert-node-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.cert-design *{scroll-behavior:auto!important;transition:none!important}}
 """
-SCRIPT="""<script>
-(() => {
- const root=document.querySelector('.cert-design'), button=document.getElementById('cert-theme');
- if(!root||!button)return;
- let theme='light';try{if(localStorage.getItem('cert-design-theme')==='dark')theme='dark';}catch(e){}
- function apply(){root.dataset.theme=theme;button.textContent=theme==='dark'?'Light mode':'Dark mode';button.setAttribute('aria-pressed',String(theme==='dark'));}
- button.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('cert-design-theme',theme);}catch(e){}apply();});apply();
-})();
-</script>"""
+SCRIPT=""
 
 def h(v):return escape(str(v),quote=True)
 
 def shell(title,body):
     return ('<div class="cert-design" data-theme="light"><header class="cert-header"><div>'
             '<div class="cert-eyebrow">CERT DOJO · Certification Academy</div>'
-            f'<h1>{h(title)}</h1></div><button id="cert-theme" type="button" class="secondary" aria-pressed="false">Dark mode</button></header>'
+            f'<h1>{h(title)}</h1></div><span class="cert-muted">Тема — в общей панели</span></header>'
             +body+'</div>'+SCRIPT)
 
 def link(url,label,button=False):

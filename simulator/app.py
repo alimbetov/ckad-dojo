@@ -22,6 +22,7 @@ from academy import Academy, PersonalSpring, expert_html
 from spring_exam_web import exam_get, exam_post
 from navigation import NAV_CSS, navigation_html, catalog_html
 from motivation_ux import UX_CSS as MOT_UX_CSS, launch as motivation_launch, overview as motivation_overview, reward as motivation_reward
+from motivation_visual import VISUAL_CSS,THEME_CSS,THEME_CONTROL,THEME_BOOT,THEME_SCRIPT,header as motivation_header
 from answer_review import REVIEW_CSS, answer_option_html, review_legend
 from usability import UX_CSS, review_tools, review_script, question_state, result_metrics, spring_selection
 from mastery_zones import ZONE_CSS, java_evidence, zone_overview, zone_detail, spring_evidence
@@ -102,11 +103,11 @@ label.option:focus-within{outline:2px solid #245b9e}
 @media(max-width:450px){.workspace .nav{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-header .bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 """
-CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS + WORKSPACE_CSS + ANALYTICS_CSS + MOT_UX_CSS
+CSS += NAV_CSS + REVIEW_CSS + UX_CSS + ZONE_CSS + DESIGN_CSS + WORKSPACE_CSS + ANALYTICS_CSS + MOT_UX_CSS + VISUAL_CSS + THEME_CSS
 def h(x):return escape(str(x),quote=True)
 def page(title,body):
     if '<header class="exam-header">' in body:body+=FOCUS_SCRIPT
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title><style>'+CSS+'</style></head><body><main><div class="bar dojo-brand"><a href="/">CERT DOJO</a><span class="muted">LOCAL PRACTICE</span></div><!--dojo-navigation-->'+body+'</main></body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+'</title>'+THEME_BOOT+'<style>'+CSS+'</style></head><body><main><div class="bar dojo-brand"><a href="/">CERT DOJO</a><span class="muted">LOCAL PRACTICE</span>'+THEME_CONTROL+'</div><!--dojo-navigation-->'+body+THEME_SCRIPT+'</main></body></html>'
 def prompt_html(text):
     """Safe shared rendering for prompt and both post-submit explanation fields."""
     def prose(s):
@@ -659,6 +660,10 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             personal_spring=PersonalSpring(spring_db,store.clock)
         return personal_spring
     class Handler(BaseHTTPRequestHandler):
+        def mot_snapshot(self,*,persist_missions=True):
+            snap=motivation_snapshot(persist_missions=persist_missions)
+            self._mot_progress=(snap[0],snap[2],snap[3])
+            return snap
         def send_html(self,body,status=200):
             if status == 200:
                 path=urlparse(self.path).path
@@ -667,7 +672,14 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 # No motivation navigation or feedback in unfinished exam/review or Spring pages.
                 visible=motivation is not None and '<header class="exam-header">' not in body and not path.startswith("/spring")
                 if visible and path.startswith("/motivation"):active="motivation"
-                body=body.replace("<!--dojo-navigation-->",navigation_html(active,spring_db is not None,academy is not None,session,motivation=visible),1)
+                nav=navigation_html(active,spring_db is not None,academy is not None,session,motivation=visible)
+                if visible and path!='/health':
+                    progress=getattr(self,'_mot_progress',None)
+                    if progress is None:
+                        xp=motivation.report();act=activity.report()
+                        progress=(xp,act,achievements.report(xp,act))
+                    nav+=motivation_header(*progress)
+                body=body.replace('<!--dojo-navigation-->',nav,1)
             data=body.encode("utf-8");self.send_response(status)
             self.send_header("Content-Type","text/html; charset=utf-8");self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff");self.send_header("X-Frame-Options","DENY")
@@ -684,6 +696,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
             if session.track=='ocp-java25':session.store.permutation_admission=admission
             return session.store,session.learning,session.csrf,session
         def do_GET(self):
+            self._mot_progress=None
             if not self.allowed():return self.send_html(page("Forbidden","Forbidden"),403)
             if urlparse(self.path).path=="/health":return self.send_html(page("Health","OK"))
             if academy is not None and urlparse(self.path).path=="/academy":
@@ -708,7 +721,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 from motivation_activity_views import activity_html
                 from motivation_campaign_views import campaign_html
                 from motivation_achievement_views import gallery_html
-                snap=motivation_snapshot();xp,daily,active,awards,cp=snap
+                snap=self.mot_snapshot();xp,daily,active,awards,cp=snap
                 return self.send_html(page("Knowledge XP",command_center(snap)+campaign_html(cp,token)+motivation_html(xp,daily)+gallery_html(awards)+activity_html(active,token)))
             if academy is None and path=="/code-lab":
                 try:return self.send_html(page("Engineering Code Lab",code_lab_html(pairs,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
@@ -729,7 +742,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                         timed=[{"id":r["id"],"started":r["started"],**{k:v for k,v in exam.result(r["id"]).items() if k in ("correct","total","percent","completion","elapsed")}} for r in exam.history() if r["finished"]]
                     return self.send_html(page("Learning analytics",analytics_html(items,history,store.clock(),java,spring,learning.dashboard(items),timed,registry_snapshot(items,workspace.seed if spring is not None else None))))
                 if path=="/dashboard":
-                    return self.send_html(page("Certification dashboard", (command_center(motivation_snapshot(persist_missions=False)) if motivation is not None else motivation_launch(False))+dashboard_html(java,spring,learning.dashboard(items))))
+                    return self.send_html(page("Certification dashboard", (command_center(self.mot_snapshot(persist_missions=False)) if motivation is not None else motivation_launch(False))+dashboard_html(java,spring,learning.dashboard(items))))
                 if path=="/heatmap":
                     try:return self.send_html(page("Interactive heatmap",heatmap_html(java,spring,parse_qs(urlparse(self.path).query,keep_blank_values=True))))
                     except ValueError:return self.send_html(page("Invalid request","Invalid heatmap filter"),400)
@@ -761,7 +774,7 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                     body=home(store,token,learning,items,full_forms,translations,pairs)
                     if academy is None:
                         # Preview without freezing daily mission targets.
-                        panel=command_center(motivation_snapshot(persist_missions=False)) if motivation is not None else motivation_launch(False)
+                        panel=command_center(self.mot_snapshot(persist_missions=False)) if motivation is not None else motivation_launch(False)
                         body=add_panel(body,panel)
                     return self.send_html(body)
                 if u.path=="/zones":
@@ -773,14 +786,14 @@ def make_server(store,forms,port=8765,items=None,*,private_proxy_network=False,a
                 if u.path=="/knowledge":return self.send_html(knowledge_page(store,items,pairs,token,parse_qs(u.query)))
                 if u.path=="/study":
                     body=study_page(learning,items,pairs,token,parse_qs(u.query))
-                    if motivation is not None:body=add_panel(body,command_center(motivation_snapshot(),compact=True))
+                    if motivation is not None:body=add_panel(body,command_center(self.mot_snapshot(),compact=True))
                     return self.send_html(body)
                 if not u.path.startswith("/attempt/"):raise KeyError(u.path)
                 a=store.get(u.path.split("/")[-1])
                 if a["finished"] is not None:
                     body=results(a,learning,token,translations)
                     if motivation is not None:
-                        xp,daily,active,awards,_=motivation_snapshot(persist_missions=False)
+                        xp,daily,active,awards,_=self.mot_snapshot(persist_missions=False)
                         entries=motivation.db.execute("SELECT points FROM motivation_xp WHERE attempt=?",(a["id"],)).fetchall()
                         body=add_panel(body,motivation_reward(a,xp,active,daily,awards,entries))
                     return self.send_html(body)

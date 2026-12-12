@@ -27,7 +27,6 @@ UX_CSS="""
 .mot-recovery-bar{display:flex;min-height:14px;border-radius:7px;overflow:hidden;background:var(--mot-track);margin:12px 0}
 .mot-recovery-bar span{display:block;min-width:0}
 .mot-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
-@media(prefers-color-scheme:dark){.mot-ux{--mot-bg:#121b2c;--mot-card:#1e293b;--mot-ink:#f1f5f9;--mot-muted:#c0cce0;--mot-border:#43516b;--mot-accent:#c4b5fd;--mot-track:#334155;--mot-good:#86efac;--mot-warn:#fcd34d}}
 @media(max-width:450px){.mot-ux{padding:12px}.mot-metrics,.mot-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.mot-metric,.mot-tile{padding:10px}}
 """
 TILES=(
@@ -96,7 +95,7 @@ def reward(attempt,xp,activity,daily,awards,entries):
     ]
     for label,value in values:
         out+=metric(label,value)
-    out+='</div>'
+    out+='</div><span hidden data-reward-positive="'+h(positive)+'" data-reward-net="'+h(net)+'"></span>'
     if net!=positive:out+='<p>С учётом корректировок вклад попытки: '+h(net)+' XP.</p>'
     if not positive:out+='<p class="mot-sub">Нет нового начисления XP за эту попытку. Повторные, преждевременные, неуверенные и исторические ответы могут не давать XP.</p>'
     credited=sum(e["attempt"]==attempt["id"] for g in daily["day"]["goals"] for e in g["evidence"])

@@ -4,13 +4,13 @@ from html import escape
 def xp_html(report):
     def h(v):return escape(str(v),quote=True)
     rows="".join("<tr><td>"+h(r["local_day"])+"</td><td>"+h(r["qid"])+"</td><td>"+h(r["reward_kind"])+"</td><td>"+h(r["points"])+"</td><td>"+h(r["reason"])+"</td></tr>" for r in report["rows"])
-    return ('<h1>Knowledge XP / Очки знаний</h1><p><a href="/dashboard">Dashboard / Панель</a> · <a href="/study">Study / Тренировка</a></p>'
+    return ('<h1 id="knowledge-xp">Knowledge XP / Очки знаний</h1><p><a href="/dashboard">Dashboard / Панель</a> · <a href="/study">Study / Тренировка</a></p>'
         '<h2>'+h(report["balance"])+' XP</h2><p>OCP Java 25 · Practice only / Только практика. '
         'XP is not mastery or exam readiness / XP не является допуском к экзамену.</p>'
         '<p>Spring: unavailable / Недоступно. Policy: '+h(report["policy"])+' · '+h(report["timezone"])+'</p>'
-        '<div class="table-scroll" style="overflow-x:auto"><table><thead><tr><th>Date / Дата</th><th>Item</th><th>Reward</th><th>XP</th><th>Evidence / Причина</th></tr></thead><tbody>'
+        '<div class="table-scroll" style="overflow-x:auto"><table><thead><tr><th>Date / Дата</th><th>Вопрос</th><th>Награда</th><th>XP</th><th>Evidence / Причина</th></tr></thead><tbody>'
         +rows+'</tbody></table></div>' if rows else
-        '<h1>Knowledge XP / Очки знаний</h1><p><a href="/dashboard">Dashboard / Панель</a> · <a href="/study">Study / Тренировка</a></p>'
+        '<h1 id="knowledge-xp">Knowledge XP / Очки знаний</h1><p><a href="/dashboard">Dashboard / Панель</a> · <a href="/study">Study / Тренировка</a></p>'
         '<p>0 XP · No eligible events / Нет подходящих событий. Spring unavailable / Недоступно.</p>'
         '<p>Practice only / Только практика. Not exam readiness / Не допуск к экзамену.</p>')
 
