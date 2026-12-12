@@ -1,0 +1,1276 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J10-001": {
+      "en": {
+        "theory": "read() returns unsigned octets as int; -1 is EOF",
+        "rule": "read() returns unsigned octets as int; -1 is EOF",
+        "reasoning": "The signed byte -1 stores bits FF; read widens the unsigned value to int 255. The following reads give 0,127, then -1 for EOF. B,C,E true; A confuses stored data with EOF; D incorrectly uses byte as the return type.",
+        "distractors": {
+          "A": "Stored FF is data.",
+          "B": "Correct: fourth read is EOF.",
+          "C": "Correct: unsigned value widened to int.",
+          "D": "Return type is int.",
+          "E": "Correct: FF = 255."
+        },
+        "example": "```java\nnew ByteArrayInputStream(new byte[]{(byte)255}).read(); // 255\n```",
+        "transfer": {
+          "question": "Replace the first byte -1 with -128.",
+          "answer": "128:0:127:-1; only the fourth read encounters EOF."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      },
+      "ru": {
+        "theory": "read() возвращает unsigned byte как int; -1 означает EOF",
+        "rule": "read() возвращает unsigned byte как int; -1 означает EOF",
+        "reasoning": "Раздели четыре чтения на три байта данных и одно чтение после конца потока. Биты первого байта — 11111111. Метод read() возвращает их в int как 255. Следом придут 0 и 127, а только потом служебное значение −1. Верны B, C и E. В A смешаны байт из массива и признак конца потока. В D указан неверный тип результата.",
+        "distractors": {
+          "A": "FF в массиве — данные.",
+          "B": "Верно: четвёртое чтение — EOF.",
+          "C": "Верно: unsigned преобразуется в int.",
+          "D": "Тип результата int.",
+          "E": "Верно: FF = 255."
+        },
+        "example": "```java\nnew ByteArrayInputStream(new byte[]{(byte)255}).read(); // 255\n```",
+        "transfer": {
+          "question": "Замените первый byte -1 на -128.",
+          "answer": "128:0:127:-1: только четвёртое чтение достигает EOF."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      }
+    },
+    "OCP25-J10-002": {
+      "en": {
+        "theory": "Bulk read returns count, not requested capacity",
+        "rule": "Bulk read returns count, not requested capacity",
+        "reasoning": "The array has room for five bytes but only two remain in the source. The bulk read consumes both and returns 2; the next single read returns -1. A assumes zero is EOF; B assumes only one byte is read; D confuses capacity with count.",
+        "distractors": {
+          "A": "EOF is -1, not zero.",
+          "B": "Original buffer fits both bytes.",
+          "C": "Correct: two bytes consumed, then EOF.",
+          "D": "Capacity is not actual count."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(new byte[]{7});System.out.print(s.read(new byte[3])); // 1\n```",
+        "transfer": {
+          "question": "Change new byte[5] to new byte[1].",
+          "answer": "1:2; bulk read consumes one byte, then single read returns 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      },
+      "ru": {
+        "theory": "Bulk read возвращает количество, а не ёмкость",
+        "rule": "Bulk read возвращает количество, а не ёмкость",
+        "reasoning": "В первом вызове аргумент — буфер на пять байтов. В потоке всего два байта, и ByteArrayInputStream копирует оба. Первое напечатанное число 2 означает количество. Второй вызов уже достиг конца и возвращает −1. Ответ C. Ноль (A) мог бы быть значением байта данных. Вариант B пропускает чтение второго байта в буфер. Пять (D) — вместимость, а не число прочитанных байтов.",
+        "distractors": {
+          "A": "EOF — -1, не ноль.",
+          "B": "Исходный буфер вмещает оба байта.",
+          "C": "Верно: два байта, затем EOF.",
+          "D": "Ёмкость не равна количеству."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(new byte[]{7});System.out.print(s.read(new byte[3])); // 1\n```",
+        "transfer": {
+          "question": "Замените new byte[5] на new byte[1].",
+          "answer": "1:2: bulk read потребляет байт, затем read возвращает 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      }
+    },
+    "OCP25-J10-003": {
+      "en": {
+        "theory": "Default serialization saves nonstatic nontransient instance fields",
+        "rule": "Default serialization saves nonstatic nontransient instance fields",
+        "reasoning": "B: ordinary n is restored; transient t is zero because D's initializer does not run; static s remains 9. A restores transient/static values, C restores static state, D loses ordinary state.",
+        "distractors": {
+          "A": "Transient and static state are not restored.",
+          "B": "Correct: n saved, t defaults, s stays 9.",
+          "C": "Static s is not restored from object data.",
+          "D": "Ordinary n is restored."
+        },
+        "example": "```java\n// In the shown D: transient int t=4; // restored as 0 after default deserialization\n```",
+        "transfer": {
+          "question": "Remove transient from D.t, retaining all assignments.",
+          "answer": "8:4:9; t is now serialized, static s still belongs to the class."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      },
+      "ru": {
+        "theory": "Default serialization сохраняет nonstatic nontransient поля экземпляра",
+        "rule": "Default serialization сохраняет nonstatic nontransient поля экземпляра",
+        "reasoning": "B: обычное n восстанавливается, transient t равно нулю, инициализатор D не выполняется; static s остаётся 9. A восстанавливает transient/static, C восстанавливает static, D теряет обычное поле.",
+        "distractors": {
+          "A": "Transient и static не восстанавливаются.",
+          "B": "Верно: n сохранён, t по умолчанию, s остаётся 9.",
+          "C": "Static s не восстанавливается из объекта.",
+          "D": "Обычное n восстанавливается."
+        },
+        "example": "```java\n// In the shown D: transient int t=4; // restored as 0 after default deserialization\n```",
+        "transfer": {
+          "question": "Уберите transient у D.t, сохранив присваивания.",
+          "answer": "8:4:9: t теперь сериализуется, static s остаётся полем класса."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      }
+    },
+    "OCP25-J10-004": {
+      "en": {
+        "theory": "ByteArrayInputStream reset restores its mark",
+        "rule": "ByteArrayInputStream reset restores its mark",
+        "reasoning": "After reading 1, position is 1. mark records that position; the next read consumes 2. reset restores position 1, so read again gives 2. A resets to the initial position instead; B ignores reset; C assumes the mark is invalid. This stream does not use readAheadLimit to invalidate a mark.",
+        "distractors": {
+          "A": "Explicit mark is after first byte.",
+          "B": "reset restores unread data.",
+          "C": "This stream does not invalidate marks by readAheadLimit.",
+          "D": "Correct: read repeats byte 2."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(new byte[]{4,5});s.read();s.reset();System.out.print(s.read()); // 4\n```",
+        "transfer": {
+          "question": "Remove s.mark(1).",
+          "answer": "1; without an explicit mark, reset returns to the initial position."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      },
+      "ru": {
+        "theory": "ByteArrayInputStream.reset возвращает позицию mark",
+        "rule": "ByteArrayInputStream.reset возвращает позицию mark",
+        "reasoning": "После чтения 1 позиция равна 1. mark сохраняет её; следующее чтение потребляет 2. reset восстанавливает позицию 1, поэтому снова читается 2. A сбрасывает к началу; B игнорирует reset; C предполагает недействительную отметку. Этот поток не использует readAheadLimit для аннулирования mark.",
+        "distractors": {
+          "A": "Явный mark после первого байта.",
+          "B": "reset восстанавливает позицию.",
+          "C": "Этот поток не аннулирует mark по readAheadLimit.",
+          "D": "Верно: повторно читается 2."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(new byte[]{4,5});s.read();s.reset();System.out.print(s.read()); // 4\n```",
+        "transfer": {
+          "question": "Удалите s.mark(1).",
+          "answer": "1: без явного mark reset возвращает начальную позицию."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      }
+    },
+    "OCP25-J10-005": {
+      "en": {
+        "theory": "ByteArrayInputStream.close is a no-op",
+        "rule": "ByteArrayInputStream.close is a no-op",
+        "reasoning": "close is a no-op for ByteArrayInputStream; its data and cursor remain usable. A,C true. B generalizes file-stream behavior; D incorrectly moves the cursor to EOF; E ignores the legal methods and declared throws.",
+        "distractors": {
+          "A": "Correct: byte 1 remains available.",
+          "B": "Not all streams invalidate on close.",
+          "C": "Correct: this close has no effect.",
+          "D": "Close does not advance to EOF.",
+          "E": "Calls compile."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(new byte[]{3});s.close();System.out.print(s.read()); // 3\n```",
+        "transfer": {
+          "question": "Replace the print with System.out.print(s.read()+\":\"+s.read()).",
+          "answer": "1:2; closing does not change the cursor or data."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      },
+      "ru": {
+        "theory": "ByteArrayInputStream.close ничего не меняет",
+        "rule": "ByteArrayInputStream.close ничего не меняет",
+        "reasoning": "close у ByteArrayInputStream — no-op; данные и позиция доступны. A,C верны. B обобщает поведение файловых потоков; D ошибочно переводит курсор в EOF; E игнорирует допустимые методы и throws.",
+        "distractors": {
+          "A": "Верно: байт 1 доступен.",
+          "B": "Не все потоки становятся недоступными после close.",
+          "C": "Верно: этот close ничего не меняет.",
+          "D": "Close не перемещает к EOF.",
+          "E": "Вызовы компилируются."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(new byte[]{3});s.close();System.out.print(s.read()); // 3\n```",
+        "transfer": {
+          "question": "Замените вывод на System.out.print(s.read()+\":\"+s.read()).",
+          "answer": "1:2: close не меняет курсор или данные."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ByteArrayInputStream.html"
+      }
+    },
+    "OCP25-J10-006": {
+      "en": {
+        "theory": "First nonserializable superclass is constructed during deserialization",
+        "rule": "First nonserializable superclass is constructed during deserialization",
+        "reasoning": "C: the first nonserializable superclass constructor initializes p to 2; n is restored as 11. A serializes p, B reruns D's initializer, D omits P's initialization.",
+        "distractors": {
+          "A": "Original P is not serialized.",
+          "B": "D's initializer is not rerun.",
+          "C": "Correct: P initializes p; D restores n.",
+          "D": "P initialization runs."
+        },
+        "example": "```java\n// In the shown P: int p=2; // initializer runs during D reconstruction\n```",
+        "transfer": {
+          "question": "Make P implement Serializable, leaving p nontransient.",
+          "answer": "10:11; both instance fields are now in the serializable hierarchy."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html"
+      },
+      "ru": {
+        "theory": "Первый несериализуемый superclass конструируется при десериализации",
+        "rule": "Первый несериализуемый superclass конструируется при десериализации",
+        "reasoning": "C: конструктор первого несериализуемого предка задаёт p=2, n восстанавливается как 11. A сериализует p, B повторно запускает инициализатор D, D пропускает инициализацию P.",
+        "distractors": {
+          "A": "Исходный P не сериализуется.",
+          "B": "Initializer D не выполняется повторно.",
+          "C": "Верно: P инициализирует p; D восстанавливает n.",
+          "D": "Инициализация P выполняется."
+        },
+        "example": "```java\n// In the shown P: int p=2; // initializer runs during D reconstruction\n```",
+        "transfer": {
+          "question": "Добавьте P implements Serializable, оставив p nontransient.",
+          "answer": "10:11: оба поля теперь в сериализуемой иерархии."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html"
+      }
+    },
+    "OCP25-J10-007": {
+      "en": {
+        "theory": "Nonserializable superclass needs accessible no-arg constructor",
+        "rule": "Nonserializable superclass needs accessible no-arg constructor",
+        "reasoning": "D: the nonserializable superclass has no accessible no-argument constructor, so deserialization fails. A ignores legal Java source, B confuses writing an invalid graph with reconstruction, C assumes D's constructor is invoked.",
+        "distractors": {
+          "A": "Source is valid.",
+          "B": "Failure occurs on reading, not graph serialization.",
+          "C": "Original P lacks required constructor.",
+          "D": "Correct: reconstruction throws InvalidClassException."
+        },
+        "example": "```java\n// Add to P: P(){this(0);} // permits reconstruction of D\n```",
+        "transfer": {
+          "question": "Add P(){this(0);} to P.",
+          "answer": "Normal completion; an accessible no-arg superclass constructor exists."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html"
+      },
+      "ru": {
+        "theory": "Несериализуемый superclass требует доступный конструктор без аргументов",
+        "rule": "Несериализуемый superclass требует доступный конструктор без аргументов",
+        "reasoning": "D: у несериализуемого предка нет доступного конструктора без аргументов, поэтому чтение завершается InvalidClassException. A ошибочно отвергает исходник, B путает запись графа с восстановлением, C предполагает вызов конструктора D.",
+        "distractors": {
+          "A": "Исходник допустим.",
+          "B": "Сбой при чтении, не сериализации графа.",
+          "C": "У исходного P нет нужного конструктора.",
+          "D": "Верно: реконструкция вызывает InvalidClassException."
+        },
+        "example": "```java\n// Add to P: P(){this(0);} // permits reconstruction of D\n```",
+        "transfer": {
+          "question": "Добавьте P(){this(0);} в P.",
+          "answer": "Нормальное завершение: существует доступный конструктор superclass без аргументов."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html"
+      }
+    },
+    "OCP25-J10-008": {
+      "en": {
+        "theory": "Every reachable nontransient object must be serializable",
+        "rule": "Every reachable nontransient object must be serializable",
+        "reasoning": "A: serializability of the root does not make its ordinary referenced Object serializable. B assumes a compile-time constraint on writeObject(Object), C ignores graph traversal, D concerns class loading during reading.",
+        "distractors": {
+          "A": "Correct: referenced Object is not serializable.",
+          "B": "writeObject accepts Object at compile time.",
+          "C": "Graph traversal discovers the incompatible value.",
+          "D": "No class loading operation is involved."
+        },
+        "example": "```java\n// In D: transient Object value=new Object(); // excluded from default serialization\n```",
+        "transfer": {
+          "question": "Mark Object value transient.",
+          "answer": "Normal completion; the nonserializable reference is excluded."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      },
+      "ru": {
+        "theory": "Каждый достижимый nontransient объект должен сериализоваться",
+        "rule": "Каждый достижимый nontransient объект должен сериализоваться",
+        "reasoning": "A: Serializable корня не делает обычный объект по ссылке сериализуемым. B ошибочно требует проверку writeObject(Object) при компиляции, C игнорирует обход графа, D относится к загрузке классов при чтении.",
+        "distractors": {
+          "A": "Верно: Object по ссылке не сериализуем.",
+          "B": "writeObject принимает Object при компиляции.",
+          "C": "Обход графа обнаруживает несовместимое значение.",
+          "D": "Операции загрузки класса нет."
+        },
+        "example": "```java\n// In D: transient Object value=new Object(); // excluded from default serialization\n```",
+        "transfer": {
+          "question": "Добавьте transient к Object value.",
+          "answer": "Нормальное завершение: несериализуемая ссылка исключена."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      }
+    },
+    "OCP25-J10-009": {
+      "en": {
+        "theory": "ObjectOutputStream caches identity handles",
+        "rule": "ObjectOutputStream caches identity handles",
+        "reasoning": "B: a repeated write of the same object on one stream writes a handle, not a fresh snapshot. Both reads resolve to one object with the first saved value. A assumes two independent copies, C assumes a later update with same identity, D assumes the later field value replaced the stream data.",
+        "distractors": {
+          "A": "Needs reset or a distinct object.",
+          "B": "Correct: both reads refer to original snapshot.",
+          "C": "Handle reuse does not update fields.",
+          "D": "First snapshot cannot be retroactively changed."
+        },
+        "example": "```java\no.writeObject(d);d.n=5;o.reset();o.writeObject(d); // two independent snapshots in shown stream\n```",
+        "transfer": {
+          "question": "Insert o.reset() between d.n=9 and the second writeObject.",
+          "answer": "4:9:false; reset clears handles, so the second write stores a fresh object."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      },
+      "ru": {
+        "theory": "ObjectOutputStream кэширует handles по идентичности",
+        "rule": "ObjectOutputStream кэширует handles по идентичности",
+        "reasoning": "B: повторная запись того же объекта в один поток записывает handle, а не новый снимок. Оба чтения дают один объект с первым значением. A предполагает независимые копии, C обновление при общей идентичности, D замену ранее записанного значения.",
+        "distractors": {
+          "A": "Требуется reset или другой объект.",
+          "B": "Верно: оба чтения ссылаются на первый снимок.",
+          "C": "Повторное использование handle не обновляет поля.",
+          "D": "Первый снимок не изменяется задним числом."
+        },
+        "example": "```java\no.writeObject(d);d.n=5;o.reset();o.writeObject(d); // two independent snapshots in shown stream\n```",
+        "transfer": {
+          "question": "Добавьте o.reset() между d.n=9 и вторым writeObject.",
+          "answer": "4:9:false: reset очищает handles, второй write сохраняет новый снимок."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      }
+    },
+    "OCP25-J10-010": {
+      "en": {
+        "theory": "UTF-8 bytes, UTF-16 units and code points differ",
+        "rule": "UTF-8 bytes, UTF-16 units and code points differ",
+        "reasoning": "UTF-8 uses two bytes for é and four for 😀. Reader yields three UTF-16 units, but the string contains two code points.",
+        "distractors": {
+          "A": "Reader yields UTF-16 units.",
+          "B": "UTF-8 byte count is six.",
+          "C": "Correct: six bytes, three units, two points.",
+          "D": "Surrogate pair represents one point."
+        },
+        "example": "```java\nString s=\"😀\";System.out.print(s.getBytes(UTF_8).length+\":\"+s.length()); // 4:2\n```",
+        "transfer": {
+          "question": "Replace every literal é😀 with 😀.",
+          "answer": "4:2:1; four UTF-8 bytes, two UTF-16 units, one code point."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStreamReader.html"
+      },
+      "ru": {
+        "theory": "UTF-8 bytes, UTF-16 units и code points различаются",
+        "rule": "UTF-8 bytes, UTF-16 units и code points различаются",
+        "reasoning": "é занимает два байта UTF-8, 😀 — четыре. Reader возвращает UTF-16 единицы: é и две половины суррогатной пары. Code points всего два.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `6:2:2`; B = `3:3:2`; D = `6:3:3`): Считает code points вместо чтений; путает байты и UTF-16; считает половины пары отдельными code points.",
+        "distractors": {
+          "A": "Reader выдаёт UTF-16 единицы.",
+          "B": "UTF-8 содержит шесть байтов.",
+          "C": "Верно: шесть байтов, три единицы, две точки.",
+          "D": "Surrogate pair представляет одну точку."
+        },
+        "example": "```java\nString s=\"😀\";System.out.print(s.getBytes(UTF_8).length+\":\"+s.length()); // 4:2\n```",
+        "transfer": {
+          "question": "Замените все литералы é😀 на 😀.",
+          "answer": "4:2:1: четыре UTF-8 байта, две UTF-16 единицы, одна кодовая точка."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStreamReader.html"
+      }
+    },
+    "OCP25-J10-011": {
+      "en": {
+        "theory": "Reader reads UTF-16 units, not full supplementary code points",
+        "rule": "Reader reads UTF-16 units, not full supplementary code points",
+        "reasoning": "The supplementary character U+1F600 occupies two UTF-16 code units, D83D and DE00. Each read consumes one unit; high then low surrogate tests both succeed. A assumes neither is a surrogate; C,D recognize only one half.",
+        "distractors": {
+          "A": "Both units are surrogates.",
+          "B": "Correct: high then low.",
+          "C": "Second is a low surrogate.",
+          "D": "First is a high surrogate."
+        },
+        "example": "```java\nvar s=new StringReader(\"😀\");int h=s.read(),l=s.read();System.out.print(Character.toCodePoint((char)h,(char)l)); // 128512\n```",
+        "transfer": {
+          "question": "Swap the high and low surrogate predicates while preserving the read order.",
+          "answer": "false:false; the first unit is high, the second low."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Reader.html"
+      },
+      "ru": {
+        "theory": "Reader читает UTF-16 единицы, не целые supplementary code points",
+        "rule": "Reader читает UTF-16 единицы, не целые supplementary code points",
+        "reasoning": "Символ U+1F600 занимает две единицы UTF-16: D83D и DE00. Каждый read потребляет одну; проверки high, затем low surrogate обе успешны. A предполагает отсутствие суррогатов; C,D распознают только одну половину.",
+        "distractors": {
+          "A": "Обе единицы — surrogate.",
+          "B": "Верно: high, затем low.",
+          "C": "Вторая — low surrogate.",
+          "D": "Первая — high surrogate."
+        },
+        "example": "```java\nvar s=new StringReader(\"😀\");int h=s.read(),l=s.read();System.out.print(Character.toCodePoint((char)h,(char)l)); // 128512\n```",
+        "transfer": {
+          "question": "Поменяйте местами проверки high и low surrogate, сохранив порядок чтения.",
+          "answer": "false:false: первая единица high, вторая low."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Reader.html"
+      }
+    },
+    "OCP25-J10-012": {
+      "en": {
+        "theory": "StringReader rejects reads after close",
+        "rule": "StringReader rejects reads after close",
+        "reasoning": "Unlike ByteArrayInputStream, StringReader becomes unusable after close. read checks the closed state and throws IOException. A names the wrong exception; C confuses closed state with EOF; D assumes the unused result prevents execution.",
+        "distractors": {
+          "A": "Wrong exception type.",
+          "B": "Correct: closed state triggers IOException.",
+          "C": "Closed is not EOF.",
+          "D": "Discarding the result does not suppress the call."
+        },
+        "example": "```java\nvar s=new StringReader(\"A\");System.out.print(s.read()+\":\"+s.read()); // 65:-1\n```",
+        "transfer": {
+          "question": "Replace s.close();s.read(); with System.out.print(s.read());.",
+          "answer": "65; the UTF-16 unit for A is still readable."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/StringReader.html"
+      },
+      "ru": {
+        "theory": "StringReader отклоняет read после close",
+        "rule": "StringReader отклоняет read после close",
+        "reasoning": "В отличие от ByteArrayInputStream, StringReader после close непригоден для чтения. read проверяет закрытое состояние и выбрасывает IOException. A называет другой тип; C путает закрытие с EOF; D предполагает, что игнорирование результата отменяет вызов.",
+        "distractors": {
+          "A": "Неверный тип исключения.",
+          "B": "Верно: закрытое состояние вызывает IOException.",
+          "C": "Закрытое состояние не EOF.",
+          "D": "Игнорирование результата не отменяет вызов."
+        },
+        "example": "```java\nvar s=new StringReader(\"A\");System.out.print(s.read()+\":\"+s.read()); // 65:-1\n```",
+        "transfer": {
+          "question": "Замените s.close();s.read(); на System.out.print(s.read());.",
+          "answer": "65: UTF-16 единица A доступна."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/StringReader.html"
+      }
+    },
+    "OCP25-J10-013": {
+      "en": {
+        "theory": "reset clears serialization handles for subsequent writes",
+        "rule": "reset clears serialization handles for subsequent writes",
+        "reasoning": "C: reset clears the stream's object handles; the next write captures a new snapshot and the reader resets its handles too. A ignores reset, B rewrites the first value, D incorrectly shares identity.",
+        "distractors": {
+          "A": "Describes original without reset.",
+          "B": "First field snapshot remains 4.",
+          "C": "Correct: separate snapshots after reset.",
+          "D": "Reset prevents shared identity."
+        },
+        "example": "```java\no.writeObject(d);o.reset();o.writeObject(d); // independent identities on reading\n```",
+        "transfer": {
+          "question": "Remove o.reset().",
+          "answer": "4:4:true; second write becomes a back-reference."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      },
+      "ru": {
+        "theory": "reset очищает handles для последующих записей",
+        "rule": "reset очищает handles для последующих записей",
+        "reasoning": "C: reset очищает таблицу handle, следующая запись создаёт новый снимок, а reader также сбрасывает handle. A игнорирует reset, B изменяет первое значение, D ошибочно сохраняет общую идентичность.",
+        "distractors": {
+          "A": "Описывает вариант без reset.",
+          "B": "Первый снимок остаётся 4.",
+          "C": "Верно: отдельные снимки после reset.",
+          "D": "Reset исключает общую идентичность."
+        },
+        "example": "```java\no.writeObject(d);o.reset();o.writeObject(d); // independent identities on reading\n```",
+        "transfer": {
+          "question": "Удалите o.reset().",
+          "answer": "4:4:true: вторая запись становится обратной ссылкой."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectOutputStream.html"
+      }
+    },
+    "OCP25-J10-014": {
+      "en": {
+        "theory": "Explicit serialVersionUID defines stream class version",
+        "rule": "Explicit serialVersionUID defines stream class version",
+        "reasoning": "D: the explicit private static final long serialVersionUID defines the version. A/B invent a default; C rejects a legal declaration. A version mismatch on reading a stream normally yields InvalidClassException; this probe checks the declared UID, not a cross-version read.",
+        "distractors": {
+          "A": "No default of 1 here.",
+          "B": "Declared UID is not zero.",
+          "C": "Declaration compiles.",
+          "D": "Correct: explicit UID is 71."
+        },
+        "example": "```java\nprivate static final long serialVersionUID=42L; // in Serializable class\n```",
+        "transfer": {
+          "question": "Change 71L to 42L.",
+          "answer": "42; lookup returns the explicitly declared UID."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectStreamClass.html"
+      },
+      "ru": {
+        "theory": "Явный serialVersionUID определяет версию класса потока",
+        "rule": "Явный serialVersionUID определяет версию класса потока",
+        "reasoning": "D: явный private static final long serialVersionUID задаёт версию. A/B выдумывают значение по умолчанию, C отвергает допустимое объявление. Несовпадение версии при чтении обычно вызывает InvalidClassException; здесь проверяется объявленный UID, не чтение другой версии.",
+        "distractors": {
+          "A": "Здесь нет default 1.",
+          "B": "Объявленный UID не ноль.",
+          "C": "Объявление компилируется.",
+          "D": "Верно: явный UID равен 71."
+        },
+        "example": "```java\nprivate static final long serialVersionUID=42L; // in Serializable class\n```",
+        "transfer": {
+          "question": "Замените 71L на 42L.",
+          "answer": "42: lookup возвращает явно объявленный UID."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectStreamClass.html"
+      }
+    },
+    "OCP25-J10-015": {
+      "en": {
+        "theory": "InputStreamReader decodes bytes using its charset",
+        "rule": "InputStreamReader decodes bytes using its charset",
+        "reasoning": "UTF-8 encodes é as bytes C3 A9. InputStreamReader decodes those two bytes into one UTF-16 unit U+00E9=233. The second read is EOF. B reads raw bytes instead; C uses zero as EOF; D reverses the data read and EOF order.",
+        "distractors": {
+          "A": "Correct: decoded U+00E9 then EOF.",
+          "B": "Those are raw octets, not decoded units.",
+          "C": "EOF is -1.",
+          "D": "Data precedes EOF."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(\"é\".getBytes(UTF_8));System.out.print(s.read()+\":\"+s.read()); // 195:169\n```",
+        "transfer": {
+          "question": "Replace r.read()+\":\"+r.read() with (int)'é'+\":\"+\"é\".getBytes(UTF_8).length.",
+          "answer": "233:2; one UTF-16 unit occupies two UTF-8 bytes."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStreamReader.html"
+      },
+      "ru": {
+        "theory": "InputStreamReader декодирует байты указанной кодировкой",
+        "rule": "InputStreamReader декодирует байты указанной кодировкой",
+        "reasoning": "UTF-8 кодирует é байтами C3 A9. InputStreamReader декодирует два байта в одну единицу U+00E9=233. Второе чтение — EOF. B читает сырые байты; C использует ноль как EOF; D меняет местами чтение данных и EOF.",
+        "distractors": {
+          "A": "Верно: декодированная U+00E9, затем EOF.",
+          "B": "Это исходные байты, не декодированные единицы.",
+          "C": "EOF равен -1.",
+          "D": "Данные предшествуют EOF."
+        },
+        "example": "```java\nvar s=new ByteArrayInputStream(\"é\".getBytes(UTF_8));System.out.print(s.read()+\":\"+s.read()); // 195:169\n```",
+        "transfer": {
+          "question": "Замените r.read()+\":\"+r.read() на (int)'é'+\":\"+\"é\".getBytes(UTF_8).length.",
+          "answer": "233:2: одна UTF-16 единица занимает два UTF-8 байта."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/InputStreamReader.html"
+      }
+    },
+    "OCP25-J10-016": {
+      "en": {
+        "theory": "readLine strips CR, LF and CRLF terminators",
+        "rule": "readLine strips CR, LF and CRLF terminators",
+        "reasoning": "readLine recognizes CRLF as one delimiter, then LF and CR. It returns a,b,c without terminators, then null. A,B,C true; D confuses EOF with an empty line; E incorrectly retains delimiters.",
+        "distractors": {
+          "A": "Correct: three lines then null.",
+          "B": "Correct: all three separators recognized.",
+          "C": "Correct: no remaining chars means null.",
+          "D": "Empty string represents an empty line.",
+          "E": "Terminators are stripped."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"\\n\"));System.out.print(r.readLine().length()+\":\"+r.readLine()); // 0:null\n```",
+        "transfer": {
+          "question": "Replace the input with \"a\\r\\nb\\nc\" (no final CR).",
+          "answer": "abc:null; an unterminated final line is still returned."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      },
+      "ru": {
+        "theory": "readLine удаляет разделители CR, LF и CRLF",
+        "rule": "readLine удаляет разделители CR, LF и CRLF",
+        "reasoning": "readLine распознаёт CRLF как один разделитель, затем LF и CR. Возвращает a,b,c без разделителей, затем null. A,B,C верны; D путает EOF с пустой строкой; E ошибочно сохраняет разделители.",
+        "distractors": {
+          "A": "Верно: три строки, затем null.",
+          "B": "Верно: все три разделителя распознаются.",
+          "C": "Верно: отсутствие символов означает null.",
+          "D": "Пустая строка представляет пустую строку входа.",
+          "E": "Разделители удаляются."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"\\n\"));System.out.print(r.readLine().length()+\":\"+r.readLine()); // 0:null\n```",
+        "transfer": {
+          "question": "Замените вход на \"a\\r\\nb\\nc\" (без последнего CR).",
+          "answer": "abc:null: последняя строка без разделителя всё равно возвращается."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      }
+    },
+    "OCP25-J10-017": {
+      "en": {
+        "theory": "An empty line differs from end-of-file",
+        "rule": "An empty line differs from end-of-file",
+        "reasoning": "CRLF is one terminator. The following LF ends an empty line. The trailing CR terminates b without adding another line.",
+        "distractors": {
+          "A": "Delimiters are not line content.",
+          "B": "Trailing CR does not add another empty line.",
+          "C": "b precedes EOF.",
+          "D": "Correct: empty line length is zero."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"a\\n\\n\"));System.out.print(r.readLine()+\":\"+r.readLine().length()+\":\"+r.readLine()); // a:0:null\n```",
+        "transfer": {
+          "question": "Replace the consecutive CRLF and LF with two LF characters, retaining the final CR.",
+          "answer": "a:0:b:null; the two delimiters still enclose one empty line."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      },
+      "ru": {
+        "theory": "Пустая строка отличается от EOF",
+        "rule": "Пустая строка отличается от EOF",
+        "reasoning": "CRLF — один разделитель. Следующий LF завершает пустую строку длиной 0. Последний CR завершает b, не создавая ещё одну строку. При EOF возвращается null.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `a:1:b:null`; B = `a:0:b:`; C = `a:0:null:b`): Включает разделитель в содержимое; выдумывает последнюю пустую строку; нарушает порядок чтения.",
+        "distractors": {
+          "A": "Разделители не являются содержимым строки.",
+          "B": "Последний CR не добавляет ещё одну пустую строку.",
+          "C": "b предшествует EOF.",
+          "D": "Верно: длина пустой строки ноль."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"a\\n\\n\"));System.out.print(r.readLine()+\":\"+r.readLine().length()+\":\"+r.readLine()); // a:0:null\n```",
+        "transfer": {
+          "question": "Замените последовательность CRLF и LF двумя LF, сохранив последний CR.",
+          "answer": "a:0:b:null: два разделителя по-прежнему образуют одну пустую строку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      }
+    },
+    "OCP25-J10-018": {
+      "en": {
+        "theory": "BufferedReader.lines consumes the remaining reader lazily",
+        "rule": "BufferedReader.lines consumes the remaining reader lazily",
+        "reasoning": "The first readLine consumes a. The stream starts at the remaining reader position and toList drains b and c. No assumption about post-stream reader position is needed.",
+        "distractors": {
+          "A": "Correct: first read consumed a.",
+          "B": "Reader is not rewound.",
+          "C": "First read returns a, not b.",
+          "D": "Terminal toList consumes remaining lines."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"a\\nb\"));r.readLine();System.out.print(r.lines().toList()); // [b]\n```",
+        "transfer": {
+          "question": "Replace String first=r.readLine() with String first=\"X\".",
+          "answer": "X:[a, b, c]; no earlier read consumes a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      },
+      "ru": {
+        "theory": "BufferedReader.lines лениво потребляет остаток reader",
+        "rule": "BufferedReader.lines лениво потребляет остаток reader",
+        "reasoning": "readLine потребляет a. Поток lines начинает с оставшейся позиции, toList собирает b и c. Положение Reader после завершения потока здесь не проверяется.\n\nПравильный ответ — A. Неверные варианты по порядку (B = `a:[a, b, c]`; C = `b:[c]`; D = `a:[]`): Начинает чтение заново; неверно определяет первую строку; путает ленивое создание потока с пустым результатом.",
+        "distractors": {
+          "A": "Верно: первое чтение потребляет a.",
+          "B": "Reader не перематывается.",
+          "C": "Первое чтение возвращает a, не b.",
+          "D": "Терминальный toList потребляет остаток."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"a\\nb\"));r.readLine();System.out.print(r.lines().toList()); // [b]\n```",
+        "transfer": {
+          "question": "Замените String first=r.readLine() на String first=\"X\".",
+          "answer": "X:[a, b, c]: предварительное чтение больше не потребляет a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      }
+    },
+    "OCP25-J10-019": {
+      "en": {
+        "theory": "mark limit is not the initial buffer size",
+        "rule": "mark limit is not the initial buffer size",
+        "reasoning": "Mark is after a; two reads stay within the limit of four. Reset returns to b even though the original buffer is smaller.",
+        "distractors": {
+          "A": "Describes continuing without reset.",
+          "B": "Correct: the same b,c are read twice.",
+          "C": "Mark is after a.",
+          "D": "Two reads remain within the four-character limit."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"abc\"),1);r.mark(3);r.read();r.reset();System.out.print((char)r.read()); // a\n```",
+        "transfer": {
+          "question": "Remove r.reset().",
+          "answer": "bcde; the final reads continue from d instead of returning to the mark."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      },
+      "ru": {
+        "theory": "Mark limit не равен начальному размеру буфера",
+        "rule": "Mark limit не равен начальному размеру буфера",
+        "reasoning": "После чтения a mark сохраняет позицию перед b. Два чтения не превышают readAheadLimit=4. reset возвращает к b, даже если исходный буфер меньше лимита.\n\nПравильный ответ — B. Неверные варианты по порядку (A = `bcde`; C = `bcab`; D = `IOException`): Игнорирует reset; возвращает к началу; путает размер буфера и лимит mark.",
+        "distractors": {
+          "A": "Описывает продолжение без reset.",
+          "B": "Верно: b,c читаются повторно.",
+          "C": "Mark находится после a.",
+          "D": "Два чтения в пределах лимита четыре."
+        },
+        "example": "```java\nvar r=new BufferedReader(new StringReader(\"abc\"),1);r.mark(3);r.read();r.reset();System.out.print((char)r.read()); // a\n```",
+        "transfer": {
+          "question": "Удалите r.reset().",
+          "answer": "bcde: последние чтения продолжаются с d вместо возврата к mark."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedReader.html"
+      }
+    },
+    "OCP25-J10-020": {
+      "en": {
+        "theory": "flush transfers buffered output without closing",
+        "rule": "flush transfers buffered output without closing",
+        "reasoning": "One byte fits in the eight-byte buffer. Before flush, b.size is 0; afterward it is 1. A,C true; B assumes every write bypasses the buffer; D confuses flush and close; E denies successful flushing.",
+        "distractors": {
+          "A": "Correct: buffered then flushed.",
+          "B": "One byte fits in the buffer.",
+          "C": "Correct: flush sends pending data.",
+          "D": "Flush is not close.",
+          "E": "Underlying size increases."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();var w=new BufferedOutputStream(b,8);w.write(65);w.flush();System.out.print(b.size()); // 1\n```",
+        "transfer": {
+          "question": "Replace w.flush() with w.close().",
+          "answer": "0:1; close flushes the pending byte and the byte-array sink remains inspectable."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedOutputStream.html"
+      },
+      "ru": {
+        "theory": "flush передаёт буферизированный вывод без закрытия",
+        "rule": "flush передаёт буферизированный вывод без закрытия",
+        "reasoning": "Один байт помещается в восьмибайтовый буфер. До flush b.size=0, после — 1. A,C верны; B считает, что любая запись обходит буфер; D путает flush с close; E отрицает успешный flush.",
+        "distractors": {
+          "A": "Верно: буферизация, затем flush.",
+          "B": "Один байт помещается в буфер.",
+          "C": "Верно: flush отправляет данные.",
+          "D": "Flush не close.",
+          "E": "Размер underlying увеличивается."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();var w=new BufferedOutputStream(b,8);w.write(65);w.flush();System.out.print(b.size()); // 1\n```",
+        "transfer": {
+          "question": "Замените w.flush() на w.close().",
+          "answer": "0:1: close сбрасывает байт, byte-array sink доступен для проверки."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/BufferedOutputStream.html"
+      }
+    },
+    "OCP25-J10-021": {
+      "en": {
+        "theory": "Serializable subclass initializers are bypassed on default read",
+        "rule": "Serializable subclass initializers are bypassed on default read",
+        "reasoning": "The nonserializable superclass constructor initializes p to 6. D's constructor and initializers do not run. n is restored and transient t is zero.",
+        "distractors": {
+          "A": "P and transient t are not saved in original.",
+          "B": "D constructor does not run on read.",
+          "C": "Correct: P initializes, n restores, t defaults.",
+          "D": "P constructor increments p and t initializer does not run."
+        },
+        "example": "```java\n// In shown P: int p=5; P(){p++;} // p becomes 6 on reconstruction\n```",
+        "transfer": {
+          "question": "Remove transient from D.t.",
+          "answer": "6:30:40; P constructor still runs; both D fields restore from the stream."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html"
+      },
+      "ru": {
+        "theory": "Initializer сериализуемого subclass пропускается при default read",
+        "rule": "Initializer сериализуемого subclass пропускается при default read",
+        "reasoning": "При десериализации вызывается конструктор первого несериализуемого предка P: p=6. Конструктор и инициализаторы D не исполняются. n восстанавливается из потока, transient t получает 0.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `20:30:40`; B = `6:8:10`; D = `5:30:9`): Сериализует все поля; запускает конструктор D; неверно применяет инициализацию обоих классов.",
+        "distractors": {
+          "A": "В исходнике P и transient t не сохраняются.",
+          "B": "Конструктор D не выполняется при read.",
+          "C": "Верно: P инициализируется, n восстанавливается, t по умолчанию.",
+          "D": "Конструктор P увеличивает p, initializer t не выполняется."
+        },
+        "example": "```java\n// In shown P: int p=5; P(){p++;} // p becomes 6 on reconstruction\n```",
+        "transfer": {
+          "question": "Уберите transient у D.t.",
+          "answer": "6:30:40: конструктор P выполняется; оба поля D восстанавливаются."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Serializable.html"
+      }
+    },
+    "OCP25-J10-022": {
+      "en": {
+        "theory": "OutputStreamWriter encodes characters into bytes",
+        "rule": "OutputStreamWriter encodes characters into bytes",
+        "reasoning": "The writer encodes é in UTF-8 as C3 A9; closing ensures pending output reaches b. The byte count is two. A rejects a valid charset constructor; C counts UTF-16 units instead; D assumes four bytes for this code point.",
+        "distractors": {
+          "A": "Constructor is valid.",
+          "B": "Correct: é encodes into two bytes.",
+          "C": "Counts UTF-16 units instead.",
+          "D": "Four applies to a supplementary point, not é."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_8)){w.write(\"A\");}System.out.print(b.size()); // 1\n```",
+        "transfer": {
+          "question": "Replace w.write(\"é\") with w.write(\"😀\").",
+          "answer": "4; supplementary code point occupies four UTF-8 bytes."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/OutputStreamWriter.html"
+      },
+      "ru": {
+        "theory": "OutputStreamWriter кодирует символы в байты",
+        "rule": "OutputStreamWriter кодирует символы в байты",
+        "reasoning": "Writer кодирует é в UTF-8 как C3 A9; close передаёт остаток в b. Количество байтов 2. A отклоняет конструктор с charset; C считает единицы UTF-16; D предполагает четыре байта для этого code point.",
+        "distractors": {
+          "A": "Конструктор допустим.",
+          "B": "Верно: é кодируется двумя байтами.",
+          "C": "Считает UTF-16 единицы вместо байтов.",
+          "D": "Четыре относится к supplementary point, не é."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_8)){w.write(\"A\");}System.out.print(b.size()); // 1\n```",
+        "transfer": {
+          "question": "Замените w.write(\"é\") на w.write(\"😀\").",
+          "answer": "4: supplementary code point занимает четыре UTF-8 байта."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/OutputStreamWriter.html"
+      }
+    },
+    "OCP25-J10-023": {
+      "en": {
+        "theory": "readObject returns Object; incompatible cast fails at runtime",
+        "rule": "readObject returns Object; incompatible cast fails at runtime",
+        "reasoning": "A: readObject returns Object and restores String; the explicit cast compiles but fails at runtime. B assumes a missing class, C ignores the Object return type, D overlooks the cast.",
+        "distractors": {
+          "A": "Correct: String cannot cast to Integer.",
+          "B": "String class is available.",
+          "C": "Explicit cast from Object compiles.",
+          "D": "Original cast prevents printing A."
+        },
+        "example": "```java\n// After reading serialized String: String s=(String)i.readObject();\n```",
+        "transfer": {
+          "question": "Replace Integer n=(Integer)i.readObject() with String n=(String)i.readObject().",
+          "answer": "A; the restored object is a String."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html"
+      },
+      "ru": {
+        "theory": "readObject возвращает Object; несовместимый cast падает при выполнении",
+        "rule": "readObject возвращает Object; несовместимый cast падает при выполнении",
+        "reasoning": "A: readObject возвращает Object и восстанавливает String; явное приведение компилируется, но падает при выполнении. B предполагает отсутствующий класс, C игнорирует тип Object, D пропускает cast.",
+        "distractors": {
+          "A": "Верно: String нельзя привести к Integer.",
+          "B": "Класс String доступен.",
+          "C": "Явный cast из Object компилируется.",
+          "D": "Исходный cast препятствует выводу A."
+        },
+        "example": "```java\n// After reading serialized String: String s=(String)i.readObject();\n```",
+        "transfer": {
+          "question": "Замените Integer n=(Integer)i.readObject() на String n=(String)i.readObject().",
+          "answer": "A: восстановленный объект String."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/ObjectInputStream.html"
+      }
+    },
+    "OCP25-J10-024": {
+      "en": {
+        "theory": "Console.readPassword returns char[]; readLine returns String",
+        "rule": "Console.readPassword returns char[]; readLine returns String",
+        "reasoning": "B: readPassword returns char[] (can be cleared), readLine returns String. A confuses password with line, C gives the wrong line type, D rejects legal reflection. No interactive console is required for this probe.",
+        "distractors": {
+          "A": "Password is not String.",
+          "B": "Correct: char[] then String.",
+          "C": "Line is not char[].",
+          "D": "Reflection compiles without interactive console."
+        },
+        "example": "```java\nConsole.class.getMethod(\"readPassword\").getReturnType()==char[].class; // true\n```",
+        "transfer": {
+          "question": "Replace both getSimpleName() calls with isArray().",
+          "answer": "true:false; password result is an array, line result is not."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Console.html"
+      },
+      "ru": {
+        "theory": "Console.readPassword возвращает char[]; readLine — String",
+        "rule": "Console.readPassword возвращает char[]; readLine — String",
+        "reasoning": "B: readPassword возвращает char[] (можно очистить), readLine — String. A путает пароль со строкой, C ошибается в типе строки, D отвергает допустимую рефлексию. Для проверки не нужна интерактивная консоль.",
+        "distractors": {
+          "A": "Пароль не String.",
+          "B": "Верно: char[], затем String.",
+          "C": "Строка не char[].",
+          "D": "Reflection компилируется без интерактивной консоли."
+        },
+        "example": "```java\nConsole.class.getMethod(\"readPassword\").getReturnType()==char[].class; // true\n```",
+        "transfer": {
+          "question": "Замените оба getSimpleName() на isArray().",
+          "answer": "true:false: пароль — массив, строка — нет."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Console.html"
+      }
+    },
+    "OCP25-J10-025": {
+      "en": {
+        "theory": "A conditional evaluates only the chosen operand",
+        "rule": "A conditional evaluates only the chosen operand",
+        "reasoning": "C: the conditional operator evaluates only its chosen branch; the null receiver is never dereferenced. A assumes eager evaluation, B assumes readLine declares a checked exception, D confuses the literal with a null result. System.console may return null; the explicit fixture avoids environment dependence.",
+        "distractors": {
+          "A": "Original null branch avoids dereference.",
+          "B": "Conditional expression is valid.",
+          "C": "Correct: selected literal NO.",
+          "D": "Selected result is nonnull literal."
+        },
+        "example": "```java\nConsole c=null;System.out.print(c==null); // true\n```",
+        "transfer": {
+          "question": "Replace c==null with c!=null, preserving both branches.",
+          "answer": "NullPointerException; the null receiver's readLine is now evaluated."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Console.html"
+      },
+      "ru": {
+        "theory": "Условный оператор вычисляет только выбранный операнд",
+        "rule": "Условный оператор вычисляет только выбранный операнд",
+        "reasoning": "C: тернарный оператор вычисляет только выбранную ветвь; null receiver не разыменовывается. A предполагает вычисление обеих ветвей, B ошибочно требует checked exception от readLine, D путает литерал с null. System.console может вернуть null; явный fixture исключает зависимость от среды.",
+        "distractors": {
+          "A": "Исходная null-ветвь избегает dereference.",
+          "B": "Условное выражение допустимо.",
+          "C": "Верно: выбран литерал NO.",
+          "D": "Выбран ненулевой литерал."
+        },
+        "example": "```java\nConsole c=null;System.out.print(c==null); // true\n```",
+        "transfer": {
+          "question": "Замените c==null на c!=null, сохранив обе ветви.",
+          "answer": "NullPointerException: теперь вычисляется readLine на null."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/Console.html"
+      }
+    },
+    "OCP25-J10-026": {
+      "en": {
+        "theory": "PrintWriter records IOExceptions instead of propagating them",
+        "rule": "PrintWriter records IOExceptions instead of propagating them",
+        "reasoning": "Direct Writer.write propagates IOException. PrintWriter records the failure instead of propagating it; checkError returns true.",
+        "distractors": {
+          "A": "Error flag is true for original Bad.",
+          "B": "PrintWriter catches IOException internally.",
+          "C": "Checked handling is valid.",
+          "D": "Correct: direct write caught, wrapper reports error."
+        },
+        "example": "```java\nvar p=new PrintWriter(new StringWriter());p.write(\"x\");System.out.print(p.checkError()); // false\n```",
+        "transfer": {
+          "question": "Replace Writer w=new Bad() with Writer w=new StringWriter().",
+          "answer": "false; direct write succeeds and PrintWriter records no error."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintWriter.html"
+      },
+      "ru": {
+        "theory": "PrintWriter фиксирует IOException вместо распространения",
+        "rule": "PrintWriter фиксирует IOException вместо распространения",
+        "reasoning": "Прямой вызов Writer.write выбрасывает IOException, которую ловит catch. PrintWriter перехватывает её внутри и устанавливает флаг ошибки. checkError возвращает true.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `caught:false`; B = `IOException`; C = `Compilation fails`): Игнорирует флаг; предполагает проброс IOException из PrintWriter; отвергает корректный catch.",
+        "distractors": {
+          "A": "Флаг ошибки true для исходного Bad.",
+          "B": "PrintWriter перехватывает IOException внутри.",
+          "C": "Checked-обработка допустима.",
+          "D": "Верно: прямой write перехвачен, wrapper сообщает ошибку."
+        },
+        "example": "```java\nvar p=new PrintWriter(new StringWriter());p.write(\"x\");System.out.print(p.checkError()); // false\n```",
+        "transfer": {
+          "question": "Замените Writer w=new Bad() на Writer w=new StringWriter().",
+          "answer": "false: прямой write успешен, PrintWriter не фиксирует ошибку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintWriter.html"
+      }
+    },
+    "OCP25-J10-027": {
+      "en": {
+        "theory": "checkError reveals PrintWriter trouble state",
+        "rule": "checkError reveals PrintWriter trouble state",
+        "reasoning": "Bad.write throws IOException, but PrintWriter records I/O trouble instead of propagating that checked exception from print. checkError reports true. A assumes the caller must catch IOException; C ignores the internal error state; D assumes the wrapped exception escapes directly.",
+        "distractors": {
+          "A": "print does not declare checked IOException.",
+          "B": "Correct: error flag records failure.",
+          "C": "Bad.write fails.",
+          "D": "Checked failure is not propagated by print."
+        },
+        "example": "```java\nvar p=new PrintWriter(new StringWriter());System.out.print(p.checkError()); // false\n```",
+        "transfer": {
+          "question": "Replace new Bad() with new StringWriter().",
+          "answer": "false; the write succeeds without an I/O failure."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintWriter.html"
+      },
+      "ru": {
+        "theory": "checkError показывает состояние ошибки PrintWriter",
+        "rule": "checkError показывает состояние ошибки PrintWriter",
+        "reasoning": "Bad.write выбрасывает IOException, но PrintWriter фиксирует I/O-ошибку вместо распространения checked exception из print. checkError возвращает true. A предполагает обязательный catch; C игнорирует внутреннее состояние ошибки; D предполагает прямой выброс обёрнутого исключения.",
+        "distractors": {
+          "A": "print не объявляет checked IOException.",
+          "B": "Верно: флаг фиксирует сбой.",
+          "C": "Bad.write падает.",
+          "D": "Checked-сбой не распространяется через print."
+        },
+        "example": "```java\nvar p=new PrintWriter(new StringWriter());System.out.print(p.checkError()); // false\n```",
+        "transfer": {
+          "question": "Замените new Bad() на new StringWriter().",
+          "answer": "false: write успешен без ошибки I/O."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/PrintWriter.html"
+      }
+    },
+    "OCP25-J10-028": {
+      "en": {
+        "theory": "DataOutputStream uses primitive-specific binary widths",
+        "rule": "DataOutputStream uses primitive-specific binary widths",
+        "reasoning": "writeInt stores four bytes and writeBoolean one byte; the resulting size is five. C counts values rather than bytes; D incorrectly assumes both values occupy four bytes; A rejects legal methods.",
+        "distractors": {
+          "A": "Both methods exist.",
+          "B": "Correct: four plus one bytes.",
+          "C": "Counts values rather than bytes.",
+          "D": "Boolean uses one byte."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeLong(1);}System.out.print(b.size()); // 8\n```",
+        "transfer": {
+          "question": "Replace d.writeInt(42) with d.writeLong(42).",
+          "answer": "9; long uses eight bytes and boolean one."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/DataOutputStream.html"
+      },
+      "ru": {
+        "theory": "DataOutputStream использует бинарную ширину конкретного примитива",
+        "rule": "DataOutputStream использует бинарную ширину конкретного примитива",
+        "reasoning": "writeInt сохраняет четыре байта, writeBoolean — один; размер пять. C считает значения вместо байтов; D считает оба значения четырёхбайтовыми; A отклоняет методы.\n\nСвязанные практические задачи по сериализации (не изменение исходного вопроса): [лабораторные примеры](SERIALIZATION-LABS.md#028). Обычное поле экземпляра сохраняется, transient не записывается и после чтения получает значение по умолчанию. Явный serialVersionUID задаёт версию сериализуемого класса, а не поле состояния экземпляра. Статическое состояние принадлежит классу и не восстанавливается при обычной десериализации.",
+        "distractors": {
+          "A": "Оба метода существуют.",
+          "B": "Верно: четыре плюс один байт.",
+          "C": "Считает значения вместо байтов.",
+          "D": "Boolean занимает один байт."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeLong(1);}System.out.print(b.size()); // 8\n```",
+        "transfer": {
+          "question": "Замените d.writeInt(42) на d.writeLong(42).",
+          "answer": "9: long занимает восемь байтов, boolean один."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/DataOutputStream.html"
+      }
+    },
+    "OCP25-J10-029": {
+      "en": {
+        "theory": "DataOutputStream.writeInt is big-endian",
+        "rule": "DataOutputStream.writeInt is big-endian",
+        "reasoning": "258 equals 0x00000102. writeInt emits four bytes most-significant first; readUnsignedByte returns 0,0,1,2. A incorrectly places the nonzero bytes first; D uses little-endian order; B assumes the complete four-byte source is truncated.",
+        "distractors": {
+          "A": "Nonzero bytes are in wrong positions.",
+          "B": "All four bytes are present.",
+          "C": "Correct: most significant byte first.",
+          "D": "This reverses byte order."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeInt(256);}System.out.print(Arrays.toString(b.toByteArray())); // [0, 0, 1, 0]\n```",
+        "transfer": {
+          "question": "Change writeInt(258) to writeInt(65537).",
+          "answer": "0:1:0:1; 65537 is hexadecimal 00010001."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/DataOutputStream.html"
+      },
+      "ru": {
+        "theory": "DataOutputStream.writeInt использует big-endian",
+        "rule": "DataOutputStream.writeInt использует big-endian",
+        "reasoning": "258 = 0x00000102. writeInt выдаёт четыре байта начиная со старшего; readUnsignedByte возвращает 0,0,1,2. A неверно ставит ненулевые байты первыми; D использует little-endian; B считает полный четырёхбайтовый источник обрезанным.\n\nСвязанные практические задачи по сериализации (не изменение исходного вопроса): [лабораторные примеры](SERIALIZATION-LABS.md#029). Конструктор несериализуемого предка инициализирует p, поле сериализуемого потомка n восстанавливается из потока. Serializable у корня не делает сериализуемыми объекты, на которые ссылаются его обычные поля. transient исключает несериализуемую ссылку из стандартной сериализации.",
+        "distractors": {
+          "A": "Ненулевые байты в неверных позициях.",
+          "B": "Все четыре байта присутствуют.",
+          "C": "Верно: старший байт первым.",
+          "D": "Это обратный порядок байтов."
+        },
+        "example": "```java\nvar b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeInt(256);}System.out.print(Arrays.toString(b.toByteArray())); // [0, 0, 1, 0]\n```",
+        "transfer": {
+          "question": "Замените writeInt(258) на writeInt(65537).",
+          "answer": "0:1:0:1: 65537 в hex равно 00010001."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/DataOutputStream.html"
+      }
+    },
+    "OCP25-J10-030": {
+      "en": {
+        "theory": "readInt requires four bytes and throws EOFException if truncated",
+        "rule": "readInt requires four bytes and throws EOFException if truncated",
+        "reasoning": "readInt requires four bytes; only two are available. It throws EOFException rather than returning a sentinel or partial value. A applies InputStream.read EOF convention; B decodes a short; C assumes ignoring the return value suppresses the exception.",
+        "distractors": {
+          "A": "readInt does not return EOF sentinel.",
+          "B": "Two bytes cannot supply an int.",
+          "C": "Ignoring result does not suppress exception.",
+          "D": "Correct: truncated primitive triggers EOFException."
+        },
+        "example": "```java\ntry(var d=new DataInputStream(new ByteArrayInputStream(new byte[]{0,0,0,7}))){System.out.print(d.readInt());} // 7\n```",
+        "transfer": {
+          "question": "Replace new byte[]{1,2} with new byte[]{1,2,3,4} and print d.readInt().",
+          "answer": "16909060; hexadecimal 01020304 decoded big-endian."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/DataInputStream.html"
+      },
+      "ru": {
+        "theory": "readInt требует четыре байта и бросает EOFException при усечении",
+        "rule": "readInt требует четыре байта и бросает EOFException при усечении",
+        "reasoning": "readInt требует четыре байта, доступны только два. Возникает EOFException, не маркер или частичное значение. A применяет EOF от InputStream.read; B декодирует short; C считает игнорирование return подавлением исключения.",
+        "distractors": {
+          "A": "readInt не возвращает EOF sentinel.",
+          "B": "Два байта не образуют int.",
+          "C": "Игнорирование результата не отменяет исключение.",
+          "D": "Верно: усечённый примитив вызывает EOFException."
+        },
+        "example": "```java\ntry(var d=new DataInputStream(new ByteArrayInputStream(new byte[]{0,0,0,7}))){System.out.print(d.readInt());} // 7\n```",
+        "transfer": {
+          "question": "Замените new byte[]{1,2} на new byte[]{1,2,3,4} и выведите d.readInt().",
+          "answer": "16909060: hex 01020304 декодируется big-endian."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/DataInputStream.html"
+      }
+    },
+    "OCP25-J10-031": {
+      "en": {
+        "theory": "Path name count excludes root; filename is last component",
+        "rule": "Path name count excludes root; filename is last component",
+        "reasoning": "The relative path has three name elements a,b,c.txt. getFileName returns the last element. B drops one component; C selects the parent component; D selects the first element instead of the last.",
+        "distractors": {
+          "A": "Correct: three elements, last c.txt.",
+          "B": "Count includes all three names.",
+          "C": "b is parent's last name.",
+          "D": "a is first element."
+        },
+        "example": "```java\nvar p=Path.of(\"a\",\"b\");System.out.print(p.getNameCount()+\":\"+p.getFileName()); // 2:b\n```",
+        "transfer": {
+          "question": "Replace p.getFileName() with p.getParent().getFileName().",
+          "answer": "3:b; the filename of the parent is b."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "Path name count исключает root; filename — последний компонент",
+        "rule": "Path name count исключает root; filename — последний компонент",
+        "reasoning": "Относительный путь имеет три компонента a,b,c.txt. getFileName возвращает последний. B теряет компонент; C выбирает родительский компонент; D выбирает первый компонент вместо последнего.",
+        "distractors": {
+          "A": "Верно: три элемента, последний c.txt.",
+          "B": "Счётчик включает все три имени.",
+          "C": "b — последнее имя родителя.",
+          "D": "a — первый элемент."
+        },
+        "example": "```java\nvar p=Path.of(\"a\",\"b\");System.out.print(p.getNameCount()+\":\"+p.getFileName()); // 2:b\n```",
+        "transfer": {
+          "question": "Замените p.getFileName() на p.getParent().getFileName().",
+          "answer": "3:b: имя родительского пути — b."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-032": {
+      "en": {
+        "theory": "Path.getName uses zero-based indices",
+        "rule": "Path.getName uses zero-based indices",
+        "reasoning": "getName uses zero-based indices: a=0,b=1,c=2. B selects index 0; C selects index 2; D assumes the valid index is outside the range.",
+        "distractors": {
+          "A": "Correct: index 1 is b.",
+          "B": "a is index 0.",
+          "C": "c is index 2.",
+          "D": "Original index is valid."
+        },
+        "example": "```java\nPath.of(\"a\",\"b\").getName(0); // a\n```",
+        "transfer": {
+          "question": "Replace getName(1) with getName(3).",
+          "answer": "IllegalArgumentException; valid indices are 0 through 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "Path.getName использует индексы с нуля",
+        "rule": "Path.getName использует индексы с нуля",
+        "reasoning": "getName использует индексы от нуля: a=0,b=1,c=2. B выбирает 0; C выбирает 2; D считает допустимый индекс выходящим за диапазон.",
+        "distractors": {
+          "A": "Верно: индекс 1 — b.",
+          "B": "a имеет индекс 0.",
+          "C": "c имеет индекс 2.",
+          "D": "Исходный индекс допустим."
+        },
+        "example": "```java\nPath.of(\"a\",\"b\").getName(0); // a\n```",
+        "transfer": {
+          "question": "Замените getName(1) на getName(3).",
+          "answer": "IllegalArgumentException: допустимые индексы 0–2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-033": {
+      "en": {
+        "theory": "relativize produces a lexical route between compatible paths",
+        "rule": "relativize produces a lexical route between compatible paths",
+        "reasoning": "Normalize produces root/a. Relativize ascends once to root and descends into b/c. Resolve and normalize reconstruct b.",
+        "distractors": {
+          "A": "Correct: one ascent and round-trip.",
+          "B": "Missing ascent.",
+          "C": "normalize makes reconstructed path equal to b.",
+          "D": "Only one ascent is needed."
+        },
+        "example": "```java\nvar a=Path.of(\"x\",\"a\");var b=Path.of(\"x\",\"b\");System.out.print(a.relativize(b)); // ../b on Linux\n```",
+        "transfer": {
+          "question": "Change b to Path.of(\"root\",\"a\",\"c\").",
+          "answer": "c:true; b is now a direct lexical child of normalized a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "relativize строит лексический маршрут между совместимыми путями",
+        "rule": "relativize строит лексический маршрут между совместимыми путями",
+        "reasoning": "normalize превращает root/x/../a в root/a. Для перехода к root/b/c нужно подняться один раз и войти в b/c. resolve и normalize восстанавливают b.\n\nПравильный ответ — A. Неверные варианты по порядку (B = `b/c:true`; C = `../b/c:false`; D = `../../b/c:true`): Пропускает подъём; игнорирует normalize; поднимается дважды.",
+        "distractors": {
+          "A": "Верно: один подъём и обратное преобразование.",
+          "B": "Пропущен подъём.",
+          "C": "normalize делает восстановленный путь равным b.",
+          "D": "Нужен один подъём."
+        },
+        "example": "```java\nvar a=Path.of(\"x\",\"a\");var b=Path.of(\"x\",\"b\");System.out.print(a.relativize(b)); // ../b on Linux\n```",
+        "transfer": {
+          "question": "Замените b на Path.of(\"root\",\"a\",\"c\").",
+          "answer": "c:true: b теперь непосредственный лексический потомок нормализованного a."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-034": {
+      "en": {
+        "theory": "normalize is lexical, not filesystem resolution",
+        "rule": "normalize is lexical, not filesystem resolution",
+        "reasoning": "normalize removes the lexical pair a/.., leaving relative b. B,E true; A confuses normalization with toAbsolutePath; C,D confuse lexical transformation with filesystem lookup or toRealPath. Symlinks can make normalized paths refer to different objects.",
+        "distractors": {
+          "A": "normalize does not absolutize.",
+          "B": "Correct: a/.. disappears.",
+          "C": "No existence check.",
+          "D": "No symlink resolution.",
+          "E": "Correct: lexical simplification."
+        },
+        "example": "```java\nPath.of(\"x\",\"..\",\"y\").normalize().isAbsolute(); // false\n```",
+        "transfer": {
+          "question": "Append .isAbsolute() to normalize().",
+          "answer": "false; lexical simplification preserves relativity."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "normalize — лексическое преобразование, не поиск в файловой системе",
+        "rule": "normalize — лексическое преобразование, не поиск в файловой системе",
+        "reasoning": "normalize удаляет лексическую пару a/.., оставляя относительный b. B,E верны; A путает normalize с toAbsolutePath; C,D путают лексическое преобразование с файловым поиском или toRealPath. Symlink может привести к различным объектам после нормализации.",
+        "distractors": {
+          "A": "normalize не делает путь абсолютным.",
+          "B": "Верно: a/.. исчезает.",
+          "C": "Проверки существования нет.",
+          "D": "Symlink не разрешаются.",
+          "E": "Верно: лексическое упрощение."
+        },
+        "example": "```java\nPath.of(\"x\",\"..\",\"y\").normalize().isAbsolute(); // false\n```",
+        "transfer": {
+          "question": "Добавьте .isAbsolute() после normalize().",
+          "answer": "false: лексическое упрощение сохраняет относительность."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    },
+    "OCP25-J10-035": {
+      "en": {
+        "theory": "Absolute resolve operand replaces base; sibling uses parent",
+        "rule": "Absolute resolve operand replaces base; sibling uses parent",
+        "reasoning": "An absolute operand replaces the base. Sibling uses the parent. Relative resolve appends to the base.",
+        "distractors": {
+          "A": "Original absolute operand replaces base.",
+          "B": "Correct: absolute resolve, sibling, relative append.",
+          "C": "Sibling does not append to filename.",
+          "D": "Relative resolve appends to a, not its parent."
+        },
+        "example": "```java\nPath.of(\"/a/b\").resolveSibling(\"c\"); // /a/c on Linux\n```",
+        "transfer": {
+          "question": "Replace a.resolve(\"/y/b\") with a.resolve(\"y/b\").",
+          "answer": "/x/a/y/b:/x/a/y/c:/x/a/b on Linux; the first operand is now relative."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      },
+      "ru": {
+        "theory": "Абсолютный операнд resolve заменяет базу; sibling использует родителя",
+        "rule": "Абсолютный операнд resolve заменяет базу; sibling использует родителя",
+        "reasoning": "Абсолютный аргумент resolve заменяет базу. resolveSibling берёт родителя /y и добавляет c. Относительный resolve добавляет b к /x/a.\n\nПравильный ответ — B. Неверные варианты по порядку (A = `/x/a/y/b:/x/a/y/c:/x/a/b`; C = `/y/b:/y/b/c:/x/a/b`; D = `/y/b:/y/c:/x/b`): Присоединяет абсолютный путь; делает sibling дочерним; путает resolve и resolveSibling.",
+        "distractors": {
+          "A": "Исходный абсолютный операнд заменяет базу.",
+          "B": "Верно: absolute resolve, sibling, relative append.",
+          "C": "Sibling не добавляет к имени файла.",
+          "D": "Relative resolve добавляет к a, не к родителю."
+        },
+        "example": "```java\nPath.of(\"/a/b\").resolveSibling(\"c\"); // /a/c on Linux\n```",
+        "transfer": {
+          "question": "Замените a.resolve(\"/y/b\") на a.resolve(\"y/b\").",
+          "answer": "/x/a/y/b:/x/a/y/c:/x/a/b в Linux: первый операнд теперь относительный."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html"
+      }
+    }
+  }
+}

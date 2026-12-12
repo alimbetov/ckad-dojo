@@ -1,0 +1,620 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "cases": [
+    {
+      "id": "OCP25-J05-015",
+      "edits": [
+        [
+          "new int[]{1,2,3}",
+          "new Integer[]{1,2,3}"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.cant.resolve.location"
+    },
+    {
+      "id": "OCP25-J05-016",
+      "edits": [
+        [
+          "List<Number> n=new ArrayList<Integer>();",
+          "List<? extends Number> n=new ArrayList<Integer>();n.add(2.5);"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err"
+    },
+    {
+      "id": "OCP25-J05-017",
+      "edits": [
+        [
+          "static void f(List<Integer> x)",
+          "static void f(Set<Integer> x)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-018",
+      "edits": [
+        [
+          "new ArrayList<>()",
+          "new ArrayList<Integer>()"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err"
+    },
+    {
+      "id": "OCP25-J05-019",
+      "edits": [
+        [
+          "List<int> a=new ArrayList<>();",
+          "List<int[]> a=new ArrayList<>();a.add(new int[]{1});"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-020",
+      "edits": [
+        [
+          "List<Integer> b=new ArrayList<>();",
+          "List<Integer> b=new LinkedList<>();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-021",
+      "edits": [
+        [
+          "List<String>[] a=new List<String>[2]",
+          "List<?>[] a=new List<?>[2]"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-022",
+      "edits": [
+        [
+          "a[0].size()",
+          "a[1].size()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NullPointerException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-023",
+      "edits": [
+        [
+          "getDeclaredMethod(\"f\",Number.class)",
+          "getDeclaredMethod(\"f\",Integer.class)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NoSuchMethodException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-024",
+      "edits": [
+        [
+          "instanceof List<String>",
+          "instanceof List<?>"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-025",
+      "edits": [
+        [
+          "raw.add(1)",
+          "raw.add(\"ok\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-026",
+      "edits": [
+        [
+          "Object x=a.get(0)",
+          "String x=a.get(0)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "ClassCastException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-027",
+      "edits": [
+        [
+          "List<Number> n=one(1)",
+          "var n=one(1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-028",
+      "edits": [
+        [
+          "b[0]=List.of(1)",
+          "b[0]=42"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "ArrayStoreException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-029",
+      "edits": [
+        [
+          "static T x",
+          "T x"
+        ]
+      ],
+      "compile": true,
+      "stdout": "D",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-030",
+      "edits": [
+        [
+          "x.set(0,x.get(0))",
+          "x.set(0,null)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-031",
+      "edits": [
+        [
+          "x.set(0,x.get(1))",
+          "x.set(1,x.get(0))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 1]",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-032",
+      "edits": [
+        [
+          "var b=new Box<>(1)",
+          "Box<Number> b=new Box<>(1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-033",
+      "edits": [
+        [
+          "static <T> void f(){T x=new T();}",
+          "static <T> void f(java.util.function.Supplier<T> s){T x=s.get();}"
+        ],
+        [
+          "f();",
+          "f(StringBuilder::new);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-034",
+      "edits": [
+        [
+          "T[] a=new T[2];",
+          "T[] a=null;"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-035",
+      "edits": [
+        [
+          "static void f(List<String> a)",
+          "static void g(List<String> a)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-036",
+      "edits": [
+        [
+          "A<String>a=new B();System.out.print(a.f(\"a\"));",
+          "A a=new B();System.out.print(a.f(1));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "ClassCastException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-037",
+      "edits": [
+        [
+          "f(1,2)",
+          "f(1,2.0)"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err"
+    },
+    {
+      "id": "OCP25-J05-038",
+      "edits": [
+        [
+          "Comparable<T> & Number",
+          "Number & Comparable<T>"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-039",
+      "edits": [
+        [
+          "Test.<Number>f",
+          "Test.<Integer>f"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err"
+    },
+    {
+      "id": "OCP25-J05-040",
+      "edits": [
+        [
+          "Integer x=f(2.5)",
+          "Number x=f(2.5)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2.5",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-041",
+      "edits": [
+        [
+          "List<Number> b=new ArrayList<>()",
+          "List<Number> b=List.<Number>of()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "UnsupportedOperationException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-042",
+      "edits": [
+        [
+          "a.add(1);",
+          "a.add(null);System.out.print(a.size());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-043",
+      "edits": [
+        [
+          "System.out.print(a.size());",
+          "System.out.print(a.get(0).intValue());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NullPointerException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-044",
+      "edits": [
+        [
+          "a.add(1)",
+          "a.add(1L)"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err"
+    },
+    {
+      "id": "OCP25-J05-045",
+      "edits": [
+        [
+          "a.add(2.5);",
+          "a.add(2);System.out.print(a.size());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-046",
+      "edits": [
+        [
+          "Integer n=a.get(0);",
+          "Object n=a.get(0);System.out.print(n);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-047",
+      "edits": [
+        [
+          "List<Integer> b=new ArrayList<>()",
+          "List<Object> b=new ArrayList<>()"
+        ],
+        [
+          "copy(a,b);",
+          "copy(a,b);System.out.print(b.get(0));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2.5",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-048",
+      "edits": [
+        [
+          "List<?> a=new ArrayList<String>()",
+          "List a=new ArrayList<String>()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-049",
+      "edits": [
+        [
+          "a.get(0)==null",
+          "a.get(0).toString()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NullPointerException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-050",
+      "edits": [
+        [
+          "new ArrayList<>(List.of(1,2))",
+          "List.of(1,2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "UnsupportedOperationException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-051",
+      "edits": [
+        [
+          "a.remove(0)",
+          "a.remove(Integer.valueOf(0))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-052",
+      "edits": [
+        [
+          "a.set(0,a.get(0))",
+          "a.set(0,null);System.out.print(a.get(0))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-053",
+      "edits": [
+        [
+          "new ArrayList<>(List.of(1))",
+          "List.of(1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "UnsupportedOperationException",
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-054",
+      "edits": [
+        [
+          "List<? extends Number> a",
+          "List<Integer> a"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-055",
+      "edits": [
+        [
+          "cmp(2,3)",
+          "cmp(2,3.0)"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.cant.apply.symbol"
+    },
+    {
+      "id": "OCP25-J05-056",
+      "edits": [
+        [
+          "copy(List.of(3),dst)",
+          "copy(List.of(2.5),dst)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[2.5]",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-057",
+      "edits": [
+        [
+          "static void copy(List<? extends Number> src,List<? super Number> dst){dst.add(src.get(0));}",
+          "static <T> void copy(List<? extends T> s,List<? super T> d){d.add(s.get(0));}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-058",
+      "edits": [
+        [
+          "List.of(0,0)",
+          "List.of(0,0,9)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 2, 9]",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-059",
+      "edits": [
+        [
+          "new ArrayList<Number>()",
+          "new ArrayList<Number>(List.of(0))"
+        ],
+        [
+          "Collections.copy(dst,List.of(1));",
+          "Collections.copy(dst,List.of(1));System.out.print(dst);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1]",
+      "exception": null,
+      "diagnostic": null
+    },
+    {
+      "id": "OCP25-J05-060",
+      "edits": [
+        [
+          "a=List.of(1)",
+          "a=new ArrayList<>(List.of(1))"
+        ],
+        [
+          "a.add(null);",
+          "a.add(null);System.out.print(a.size());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null
+    }
+  ]
+}

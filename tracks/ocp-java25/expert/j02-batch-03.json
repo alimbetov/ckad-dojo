@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-021": {
+      "en": {
+        "theory": "The right operand of && is evaluated only when its left operand is true. A type pattern introduces its variable on successful matching.",
+        "rule": "Flow scope after a successful match",
+        "reasoning": "o references abc. The pattern binds s to that String; length 3 satisfies >2. The true branch prints 3.",
+        "distractors": {
+          "A": "Correct: actual length is 3.",
+          "B": "s is in scope on the RHS and true branch.",
+          "C": "Both tests succeed.",
+          "D": "2 is the threshold, not the length."
+        },
+        "example": "```java\nObject o=42;\nif(o instanceof String s && s.length()>2) System.out.print(s); // no output\n```",
+        "transfer": {
+          "question": "What if o is null?",
+          "answer": "No output: the type pattern fails and && skips the RHS."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.1"
+      },
+      "ru": {
+        "theory": "Правый операнд && вычисляется только при true слева. Type pattern вводит переменную при успешном сопоставлении.",
+        "rule": "Flow scope после успешного match",
+        "reasoning": "o ссылается на abc. Pattern связывает s с этой String; длина 3 удовлетворяет >2. Ветка true печатает 3.",
+        "distractors": {
+          "A": "Верно: фактическая длина 3.",
+          "B": "s доступна справа и в ветке true.",
+          "C": "Обе проверки успешны.",
+          "D": "2 — порог, не длина."
+        },
+        "example": "```java\nObject o=42;\nif(o instanceof String s && s.length()>2) System.out.print(s); // no output\n```",
+        "transfer": {
+          "question": "Что если o равна null?",
+          "answer": "Нет вывода: type pattern не совпадает, && пропускает RHS."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.1"
+      }
+    },
+    "OCP25-J02-022": {
+      "en": {
+        "theory": "A pattern variable is available where flow analysis establishes that the pattern matched. RHS of || runs when the left operand is false, unlike &&.",
+        "rule": "OR does not establish a positive pattern on its RHS",
+        "reasoning": "When instanceof is false, s is not bound. The RHS of || therefore cannot access s. With &&, s is bound on every path to its RHS; for abc, isEmpty is false.",
+        "distractors": {
+          "A": "Runtime short circuit cannot repair illegal source.",
+          "B": "No runtime execution occurs.",
+          "C": "Correct: s is not in scope on the RHS.",
+          "D": "Correct: && establishes the positive match before its RHS.",
+          "E": "Removing the declaration cannot introduce s."
+        },
+        "example": "```java\nObject o=\"\";\nif(o instanceof String s && s.isEmpty()) System.out.print(\"X\");\n```",
+        "transfer": {
+          "question": "Would !(o instanceof String s) || s.isEmpty() compile?",
+          "answer": "Yes: a false left operand means the original pattern succeeded."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.2"
+      },
+      "ru": {
+        "theory": "Pattern variable доступна там, где flow analysis гарантирует совпадение. RHS || выполняется при false слева, в отличие от &&.",
+        "rule": "OR не устанавливает положительный pattern справа",
+        "reasoning": "При false от instanceof s не связана. Поэтому RHS || не может читать s. При && s связана на каждом пути к RHS; для abc isEmpty ложно.",
+        "distractors": {
+          "A": "Runtime short circuit не исправляет недопустимый исходник.",
+          "B": "Runtime не начинается.",
+          "C": "Верно: s вне scope справа.",
+          "D": "Верно: && устанавливает match перед RHS.",
+          "E": "Удаление объявления не вводит s."
+        },
+        "example": "```java\nObject o=\"\";\nif(o instanceof String s && s.isEmpty()) System.out.print(\"X\");\n```",
+        "transfer": {
+          "question": "Компилируется ли !(o instanceof String s) || s.isEmpty()?",
+          "answer": "Да: false слева означает успешность исходного pattern."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.2"
+      }
+    },
+    "OCP25-J02-023": {
+      "en": {
+        "theory": "Flow scope can extend past an if when the alternative path cannot complete normally. A throwing guard rejects nonmatching values.",
+        "rule": "Guard clause establishes a pattern after if",
+        "reasoning": "abc matches String. The negation is false; the guard does not throw. Every normal path to the next statement has a successful match, so s is accessible and uppercase is ABC.",
+        "distractors": {
+          "A": "Correct: uppercase of abc.",
+          "B": "Throw prevents the nonmatching path from reaching the read.",
+          "C": "The actual input matches.",
+          "D": "Ignores uppercase conversion."
+        },
+        "example": "```java\nObject o=\"abc\";\nif(!(o instanceof String s)) throw new IllegalArgumentException();\nSystem.out.print(s.length()); // 3\n```",
+        "transfer": {
+          "question": "Replace o with 42. What happens?",
+          "answer": "IllegalArgumentException before the uppercase print."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2"
+      },
+      "ru": {
+        "theory": "Flow scope может продолжиться после if, когда альтернативный путь не может нормально завершиться. Guard с throw отвергает несовпавшие значения.",
+        "rule": "Guard clause устанавливает pattern после if",
+        "reasoning": "abc совпадает со String. Отрицание ложно; guard не выбрасывает исключение. Каждый нормальный путь к следующему statement имеет успешный match, поэтому s доступна и uppercase даёт ABC.",
+        "distractors": {
+          "A": "Верно: uppercase от abc.",
+          "B": "Throw не даёт несовпавшему пути дойти до чтения.",
+          "C": "Фактический input совпадает.",
+          "D": "Игнорирует преобразование регистра."
+        },
+        "example": "```java\nObject o=\"abc\";\nif(!(o instanceof String s)) throw new IllegalArgumentException();\nSystem.out.print(s.length()); // 3\n```",
+        "transfer": {
+          "question": "Замените o на 42. Что произойдёт?",
+          "answer": "IllegalArgumentException до вывода uppercase."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2"
+      }
+    },
+    "OCP25-J02-024": {
+      "en": {
+        "theory": "Pattern scope is determined by language flow rules, not by guessing the runtime class of an initializer.",
+        "rule": "A normally completing guard does not establish a match",
+        "reasoning": "The branch for a failed match only prints N and may finish normally. Control can reach the following print without a successful match; s is not in scope.",
+        "distractors": {
+          "A": "The initializer does not change the scope rule.",
+          "B": "Correct: the subsequent read is illegal.",
+          "C": "No runtime result exists.",
+          "D": "No runtime result exists, and the guard need not execute."
+        },
+        "example": "```java\nObject o=\"abc\";\nif(o instanceof String s) System.out.print(s);\nelse System.out.print(\"N\");\n```",
+        "transfer": {
+          "question": "Replace the first print with throw new IllegalArgumentException(). Does the following print compile?",
+          "answer": "Yes: the failed-match path cannot complete normally."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2"
+      },
+      "ru": {
+        "theory": "Scope pattern определяется правилами flow языка, а не догадкой о runtime-классе инициализатора.",
+        "rule": "Нормально завершающийся guard не устанавливает match",
+        "reasoning": "Ветка неуспешного match только печатает N и может нормально завершиться. Управление может дойти до следующего print без match; s вне scope.",
+        "distractors": {
+          "A": "Инициализатор не меняет правило scope.",
+          "B": "Верно: последующее чтение недопустимо.",
+          "C": "Runtime-результата нет.",
+          "D": "Runtime-результата нет, guard не обязан выполняться."
+        },
+        "example": "```java\nObject o=\"abc\";\nif(o instanceof String s) System.out.print(s);\nelse System.out.print(\"N\");\n```",
+        "transfer": {
+          "question": "Замените первый print на throw new IllegalArgumentException(). Компилируется ли последующий print?",
+          "answer": "Да: путь неуспешного match не может нормально завершиться."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.2.2"
+      }
+    },
+    "OCP25-J02-025": {
+      "en": {
+        "theory": "For !(o instanceof String s) || condition, the RHS is reached only if the negated test is false, which means s was bound. A false whole condition also establishes s in else.",
+        "rule": "Negation and OR establish flow scope",
+        "reasoning": "abc matches String, so the negated test is false. isEmpty is false. The whole condition is false and else prints abc.",
+        "distractors": {
+          "A": "Neither operand is true for abc.",
+          "B": "Negation provides a valid flow scope on the RHS and in else.",
+          "C": "Correct: else sees the matched variable.",
+          "D": "The else branch executes."
+        },
+        "example": "```java\nObject o=\"\";\nif(!(o instanceof String s)||s.isEmpty()) System.out.print(\"N\");\nelse System.out.print(s);\n```",
+        "transfer": {
+          "question": "What if o is an Integer?",
+          "answer": "N: the first operand is true and the RHS is skipped."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.2"
+      },
+      "ru": {
+        "theory": "Для !(o instanceof String s) || condition RHS достигается только при ложном отрицании, то есть s связана. Ложность всего условия также устанавливает s в else.",
+        "rule": "Отрицание и OR устанавливают flow scope",
+        "reasoning": "abc совпадает со String, отрицание ложно. isEmpty ложно. Всё условие ложно, else печатает abc.",
+        "distractors": {
+          "A": "Для abc ни один операнд не истинен.",
+          "B": "Отрицание создаёт допустимый flow scope справа и в else.",
+          "C": "Верно: else видит связанную переменную.",
+          "D": "Ветка else выполняется."
+        },
+        "example": "```java\nObject o=\"\";\nif(!(o instanceof String s)||s.isEmpty()) System.out.print(\"N\");\nelse System.out.print(s);\n```",
+        "transfer": {
+          "question": "Что если o является Integer?",
+          "answer": "N: первый операнд true, RHS пропускается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.3.1.2"
+      }
+    },
+    "OCP25-J02-026": {
+      "en": {
+        "theory": "A reference type pattern in instanceof requires a non-null compatible object. Testing a null reference with instanceof does not dereference it.",
+        "rule": "Null never matches a top-level type pattern",
+        "reasoning": "o is null. The pattern fails and s is not bound. The else branch prints N.",
+        "distractors": {
+          "A": "s is never bound to null by this test.",
+          "B": "Correct: else is selected.",
+          "C": "The instanceof pattern is legal.",
+          "D": "The test itself does not dereference null."
+        },
+        "example": "```java\nObject o=null;\nSystem.out.println(o instanceof String); // false\n```",
+        "transfer": {
+          "question": "What if o is an empty String?",
+          "answer": "The pattern succeeds and print(s) writes an empty string, not N."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      },
+      "ru": {
+        "theory": "Ссылочный type pattern в instanceof требует ненулевой совместимый объект. Проверка null через instanceof не разыменовывает ссылку.",
+        "rule": "Null не совпадает с top-level type pattern",
+        "reasoning": "o равна null. Pattern не совпадает, s не связывается. Ветка else печатает N.",
+        "distractors": {
+          "A": "s не связывается с null этим тестом.",
+          "B": "Верно: выбирается else.",
+          "C": "Instanceof pattern допустим.",
+          "D": "Тест сам не разыменовывает null."
+        },
+        "example": "```java\nObject o=null;\nSystem.out.println(o instanceof String); // false\n```",
+        "transfer": {
+          "question": "Что если o — пустая String?",
+          "answer": "Pattern совпадает, print(s) выводит пустую строку, не N."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      }
+    },
+    "OCP25-J02-027": {
+      "en": {
+        "theory": "For Java 25, a same-type reference pattern can be applicable; it still does not match null. Do not apply an older language-version restriction without checking the target release.",
+        "rule": "Same-type reference pattern in Java 25",
+        "reasoning": "The source type and pattern type are both String. With the Java 25 rules the match is legal; x is non-null and t receives the reference to x.",
+        "distractors": {
+          "A": "No null is present.",
+          "B": "Correct: the matched String prints x.",
+          "C": "The non-null String matches.",
+          "D": "Applies a restriction from an older language release."
+        },
+        "example": "```java\nString s=\"x\";\nif(s instanceof String t) System.out.print(t);\n```",
+        "transfer": {
+          "question": "If s=null, what does the same Java 25 program print?",
+          "answer": "Nothing: the null reference fails the type pattern."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      },
+      "ru": {
+        "theory": "В Java 25 ссылочный pattern того же типа может быть применим; он по-прежнему не совпадает с null. Не переносите ограничение старой версии без проверки целевого релиза.",
+        "rule": "Ссылочный pattern того же типа в Java 25",
+        "reasoning": "Исходный тип и тип pattern — String. По правилам Java 25 match допустим; x не null, t получает ссылку на x.",
+        "distractors": {
+          "A": "Null отсутствует.",
+          "B": "Верно: совпавшая String печатает x.",
+          "C": "Ненулевая String совпадает.",
+          "D": "Применяет ограничение более старой версии языка."
+        },
+        "example": "```java\nString s=\"x\";\nif(s instanceof String t) System.out.print(t);\n```",
+        "transfer": {
+          "question": "Если s=null, что печатает та же программа Java 25?",
+          "answer": "Ничего: null-ссылка не совпадает с type pattern."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2"
+      }
+    },
+    "OCP25-J02-028": {
+      "en": {
+        "theory": "A type pattern variable is not implicitly final. Reassigning it changes that local reference, not the original reference variable; String is immutable.",
+        "rule": "Pattern variable is an independent local reference",
+        "reasoning": "s and o initially refer to a. s+=\"b\" creates ab and assigns its reference to s. o still refers to a. Output ab:a.",
+        "distractors": {
+          "A": "Pattern variables may be reassigned unless declared final.",
+          "B": "Changing s does not reassign o.",
+          "C": "Correct: new s, original o.",
+          "D": "Ignores the compound assignment."
+        },
+        "example": "```java\nObject o=\"a\";\nif(o instanceof String s){s=\"z\"; System.out.print(o);} // a\n```",
+        "transfer": {
+          "question": "Would declaring final String s in the pattern allow s+=\"b\"?",
+          "answer": "No: the assignment would modify a final local variable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4"
+      },
+      "ru": {
+        "theory": "Type pattern variable не является implicitly final. Переприсваивание меняет локальную ссылку, не исходную переменную; String неизменяема.",
+        "rule": "Pattern variable — независимая локальная ссылка",
+        "reasoning": "s и o сначала ссылаются на a. s+=\"b\" создаёт ab и присваивает ссылку s. o остаётся ссылкой на a. Вывод ab:a.",
+        "distractors": {
+          "A": "Pattern variables допускают переприсваивание без final.",
+          "B": "Изменение s не переприсваивает o.",
+          "C": "Верно: новая s, исходная o.",
+          "D": "Игнорирует compound assignment."
+        },
+        "example": "```java\nObject o=\"a\";\nif(o instanceof String s){s=\"z\"; System.out.print(o);} // a\n```",
+        "transfer": {
+          "question": "Позволит ли final String s в pattern выполнить s+=\"b\"?",
+          "answer": "Нет: присваивание изменило бы final local variable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4"
+      }
+    },
+    "OCP25-J02-029": {
+      "en": {
+        "theory": "Switch pattern selection checks type compatibility and then a guard. A nonconstant guarded pattern does not dominate the later unguarded pattern of the same type.",
+        "rule": "Guarded pattern precedes unguarded fallback",
+        "reasoning": "abcd matches String and length 4 satisfies >3. The first rule returns 1; matching does not continue.",
+        "distractors": {
+          "A": "Correct: type and guard both match.",
+          "B": "The guarded-first ordering is valid.",
+          "C": "Default is not needed for this matched input.",
+          "D": "The earlier guarded rule succeeds."
+        },
+        "example": "```java\nObject o=\"abcd\";\nint x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};\n```",
+        "transfer": {
+          "question": "Swap the two String rules. Does it compile?",
+          "answer": "No: the unguarded String label dominates the later guarded String label."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Switch pattern проверяет совместимость типа, затем guard. Pattern с неконстантным guard не доминирует над последующим unguarded pattern того же типа.",
+        "rule": "Guarded pattern перед unguarded fallback",
+        "reasoning": "abcd совпадает со String, длина 4 удовлетворяет >3. Первое правило возвращает 1; поиск не продолжается.",
+        "distractors": {
+          "A": "Верно: тип и guard совпадают.",
+          "B": "Порядок guarded-first допустим.",
+          "C": "Default не нужен для совпавшего input.",
+          "D": "Первое guarded rule успешно."
+        },
+        "example": "```java\nObject o=\"abcd\";\nint x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};\n```",
+        "transfer": {
+          "question": "Поменяйте два String rule местами. Компилируется ли?",
+          "answer": "Нет: unguarded String доминирует над последующей guarded String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-030": {
+      "en": {
+        "theory": "A matching type does not select a guarded rule unless the guard is true. If false, selection continues to other applicable labels.",
+        "rule": "Guard failure continues label selection",
+        "reasoning": "ab matches String but length 2 does not exceed 3. The second String label has no guard and matches, yielding 2.",
+        "distractors": {
+          "A": "Ignores the failed guard.",
+          "B": "Correct: the second String rule matches.",
+          "C": "Guarded-first ordering is legal.",
+          "D": "Guard failure does not immediately select default."
+        },
+        "example": "```java\nObject o=42;\nint x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;}; // 3\n```",
+        "transfer": {
+          "question": "What if o is null and no case null is added?",
+          "answer": "NullPointerException: ordinary default does not handle null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      },
+      "ru": {
+        "theory": "Совпадение типа не выбирает guarded rule без true от guard. При false поиск продолжается по другим применимым меткам.",
+        "rule": "Неуспешный guard продолжает поиск метки",
+        "reasoning": "ab совпадает со String, но длина 2 не больше 3. Вторая String-метка без guard совпадает и даёт 2.",
+        "distractors": {
+          "A": "Игнорирует ложный guard.",
+          "B": "Верно: вторая String-ветка совпадает.",
+          "C": "Порядок guarded-first допустим.",
+          "D": "Ложный guard не выбирает default немедленно."
+        },
+        "example": "```java\nObject o=42;\nint x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;}; // 3\n```",
+        "transfer": {
+          "question": "Что если o=null и case null не добавлен?",
+          "answer": "NullPointerException: обычный default не обрабатывает null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      }
+    }
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-029": {
+      "en": {
+        "theory": "Class initialization runs once for each class in the superclass-first sequence. Instance initialization is repeated for each object, following the ordinary superclass constructor chain.",
+        "rule": "Two independent initialization phases",
+        "reasoning": "First new B initializes A (S) and B (T). Each allocation then initializes A.x (A), executes A() (a), initializes B.y (B), and executes B() (b). The second allocation adds only AaBb.",
+        "distractors": {
+          "A": "Reverses the static order.",
+          "B": "Runs B's field initializer before A's constructor.",
+          "C": "Correct: ST once, AaBb twice.",
+          "D": "Repeats static initialization."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"S\");} A(){System.out.print(\"a\");}} class B extends A{static{System.out.print(\"T\");} B(){System.out.print(\"b\");}}\nnew B();new B(); // STabab\n```",
+        "transfer": {
+          "question": "Replace the second new B() with new A(). What prints?",
+          "answer": "STAaBbAa: the second allocation needs only A's instance initialization."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Инициализация классов выполняется один раз для каждого класса, начиная с суперкласса. Инициализация экземпляров повторяется для каждого объекта по обычной цепочке конструкторов.",
+        "rule": "Две независимые фазы инициализации",
+        "reasoning": "Первый new B инициализирует A (S) и B (T). Каждое создание затем инициализирует A.x (A), выполняет A() (a), инициализирует B.y (B), выполняет B() (b). Второе создание добавляет только AaBb.",
+        "distractors": {
+          "A": "Меняет порядок static.",
+          "B": "Выполняет поле B до конструктора A.",
+          "C": "Верно: ST один раз, AaBb дважды.",
+          "D": "Повторяет static initialization."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"S\");} A(){System.out.print(\"a\");}} class B extends A{static{System.out.print(\"T\");} B(){System.out.print(\"b\");}}\nnew B();new B(); // STabab\n```",
+        "transfer": {
+          "question": "Замените второй new B() на new A(). Что выводится?",
+          "answer": "STAaBbAa: второе создание требует только инициализации экземпляра A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J03-030": {
+      "en": {
+        "theory": "this(...) delegates to another constructor of the same object. Instance initialization occurs once in the nondelegating constructor chain; the delegating epilogue follows.",
+        "rule": "Constructor delegation and shared state",
+        "reasoning": "n starts 0. The instance block increments to 1, A(int) adds 1, A() increments to 3 after this(1) returns.",
+        "distractors": {
+          "A": "Correct: n=3.",
+          "B": "Counts the same instance block twice.",
+          "C": "Correct: the int overload is selected.",
+          "D": "The no-arg epilogue runs after delegation.",
+          "E": "Correct: one instance initializer execution."
+        },
+        "example": "```java\nclass A{int n=2; A(){this(3);n++;} A(int x){n+=x;}}\nSystem.out.print(new A().n); // 6\n```",
+        "transfer": {
+          "question": "In the original, create two A() objects before printing A.n. What prints?",
+          "answer": "6: each new object adds 3 to the shared static field."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "this(...) делегирует другому конструктору того же объекта. Инициализация экземпляра выполняется один раз в неделегирующей цепочке; затем выполняется эпилог делегирующего конструктора.",
+        "rule": "Делегирование конструктора и общее состояние",
+        "reasoning": "n начинается с 0. Instance block увеличивает до 1, A(int) добавляет 1, A() увеличивает до 3 после возврата this(1).",
+        "distractors": {
+          "A": "Верно: n=3.",
+          "B": "Дважды считает один instance block.",
+          "C": "Верно: выбирается перегрузка с int.",
+          "D": "Эпилог без аргументов выполняется после делегирования.",
+          "E": "Верно: одна инициализация экземпляра."
+        },
+        "example": "```java\nclass A{int n=2; A(){this(3);n++;} A(int x){n+=x;}}\nSystem.out.print(new A().n); // 6\n```",
+        "transfer": {
+          "question": "В исходнике создайте два A() перед выводом A.n. Что выводится?",
+          "answer": "6: каждый новый объект добавляет 3 к общему static-полю."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J03-031": {
+      "en": {
+        "theory": "A default constructor is implicitly declared only if a normal class contains no constructor declarations. Declaring a parameterized constructor suppresses that default.",
+        "rule": "Default constructor generation",
+        "reasoning": "A(int) is the only declared constructor and cannot accept zero arguments. new A() is rejected at compilation.",
+        "distractors": {
+          "A": "Correct: no applicable constructor.",
+          "B": "Default generation is suppressed by A(int).",
+          "C": "No value is printed from invalid source.",
+          "D": "The error is compile-time, not a runtime argument exception."
+        },
+        "example": "```java\nclass A{A(int x){} A(){this(0);}}\nnew A();\n```",
+        "transfer": {
+          "question": "Add A(){this(7);} to the original. What happens?",
+          "answer": "It compiles and completes normally; the new overload delegates to A(int)."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9"
+      },
+      "ru": {
+        "theory": "Default constructor неявно объявляется только если обычный класс не содержит объявлений конструкторов. Параметризованный конструктор отменяет его генерацию.",
+        "rule": "Генерация default constructor",
+        "reasoning": "A(int) — единственный объявленный конструктор, не принимающий ноль аргументов. new A() отклоняется при компиляции.",
+        "distractors": {
+          "A": "Верно: применимого конструктора нет.",
+          "B": "Генерация default подавлена A(int).",
+          "C": "Недопустимый исходник ничего не выводит.",
+          "D": "Ошибка компиляции, а не runtime argument exception."
+        },
+        "example": "```java\nclass A{A(int x){} A(){this(0);}}\nnew A();\n```",
+        "transfer": {
+          "question": "Добавьте A(){this(7);} в исходник. Что произойдёт?",
+          "answer": "Компилируется и нормально завершается; новая перегрузка делегирует A(int)."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9"
+      }
+    },
+    "OCP25-J03-032": {
+      "en": {
+        "theory": "A constructor has no return type. A declaration with a return type, even void and the class name, is a method.",
+        "rule": "A same-name method is not a constructor",
+        "reasoning": "void A() is an ordinary method. No constructor is explicitly declared, so new A() uses the implicit default constructor and does not invoke that method.",
+        "distractors": {
+          "A": "Correct: no output.",
+          "B": "Would require calling A() as a method or removing void.",
+          "C": "The class has a valid default constructor.",
+          "D": "No null dereference occurs."
+        },
+        "example": "```java\nclass A{void A(){System.out.print(\"M\");}}\nnew A().A(); // M\n```",
+        "transfer": {
+          "question": "Remove void from the original declaration. What prints?",
+          "answer": "M: the declaration is now a no-argument constructor."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9"
+      },
+      "ru": {
+        "theory": "Конструктор не имеет return type. Объявление с return type, даже void и именем класса, является методом.",
+        "rule": "Одноимённый метод не является конструктором",
+        "reasoning": "void A() — обычный метод. Явных конструкторов нет, поэтому new A() использует неявный default constructor, не вызывая этот метод.",
+        "distractors": {
+          "A": "Верно: вывода нет.",
+          "B": "Требуется вызов A() как метода либо удаление void.",
+          "C": "У класса допустимый default constructor.",
+          "D": "Null dereference отсутствует."
+        },
+        "example": "```java\nclass A{void A(){System.out.print(\"M\");}}\nnew A().A(); // M\n```",
+        "transfer": {
+          "question": "Удалите void из исходного объявления. Что выводится?",
+          "answer": "M: объявление теперь является конструктором без аргументов."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.9"
+      }
+    },
+    "OCP25-J03-033": {
+      "en": {
+        "theory": "Java 25 permits statements before an explicit constructor invocation, subject to early construction restrictions. Local computation and static output that do not access the constructing instance are legal.",
+        "rule": "Java 25 flexible constructor prologue",
+        "reasoning": "k receives 3*2=6. The prologue prints P, super(k) prints 6, and the epilogue prints E.",
+        "distractors": {
+          "A": "Reorders the prologue after the superclass invocation.",
+          "B": "Passes n instead of computed k.",
+          "C": "Applies an obsolete first-statement rule to standard Java 25.",
+          "D": "Correct: P6E."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{B(int n){int k=n+1;super(k);}}\nnew B(3); // 4 (Java 25)\n```",
+        "transfer": {
+          "question": "Replace int k=n*2 with int k=n+2. What prints?",
+          "answer": "P5E: local computation precedes super and the epilogue follows."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Java 25 разрешает операторы до явного вызова конструктора с ограничениями early construction. Локальные вычисления и static output без доступа к создаваемому экземпляру допустимы.",
+        "rule": "Гибкий пролог конструктора Java 25",
+        "reasoning": "k получает 3*2=6. Пролог выводит P, super(k) выводит 6, эпилог выводит E.",
+        "distractors": {
+          "A": "Переносит пролог после вызова суперкласса.",
+          "B": "Передаёт n вместо вычисленного k.",
+          "C": "Применяет устаревшее требование первого оператора к standard Java 25.",
+          "D": "Верно: P6E."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(n);}} class B extends A{B(int n){int k=n+1;super(k);}}\nnew B(3); // 4 (Java 25)\n```",
+        "transfer": {
+          "question": "Замените int k=n*2 на int k=n+2. Что выводится?",
+          "answer": "P5E: локальное вычисление предшествует super, затем эпилог."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-034": {
+      "en": {
+        "theory": "When a constructor of an ordinary subclass has no explicit constructor invocation, an implicit super() is used. The superclass must have an accessible applicable no-argument constructor.",
+        "rule": "Implicit super requires an applicable constructor",
+        "reasoning": "B() has implicit super(). A declares only A(int), so no applicable superclass constructor exists.",
+        "distractors": {
+          "A": "No implicit zero argument is supplied.",
+          "B": "Failure occurs at compilation.",
+          "C": "Correct: super() is not applicable.",
+          "D": "Superclass construction cannot be omitted."
+        },
+        "example": "```java\nclass A{A(int x){}} class B extends A{B(){super(0);}}\nnew B();\n```",
+        "transfer": {
+          "question": "Insert super(5); into B's original constructor. What happens?",
+          "answer": "Compilation succeeds and construction completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Если конструктор обычного подкласса не содержит явного вызова конструктора, используется неявный super(). Суперкласс должен иметь доступный применимый конструктор без аргументов.",
+        "rule": "Неявный super требует применимого конструктора",
+        "reasoning": "B() содержит неявный super(). A объявляет только A(int), поэтому применимого конструктора суперкласса нет.",
+        "distractors": {
+          "A": "Неявный нулевой аргумент не передаётся.",
+          "B": "Ошибка происходит при компиляции.",
+          "C": "Верно: super() неприменим.",
+          "D": "Создание суперкласса нельзя пропустить."
+        },
+        "example": "```java\nclass A{A(int x){}} class B extends A{B(){super(0);}}\nnew B();\n```",
+        "transfer": {
+          "question": "Вставьте super(5); в исходный конструктор B. Что произойдёт?",
+          "answer": "Компиляция успешна, создание завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    },
+    "OCP25-J03-035": {
+      "en": {
+        "theory": "Compact record constructors have implicit component parameters. Their values can be normalized in the body; the component fields receive the resulting parameter values at normal completion.",
+        "rule": "Compact constructor parameter normalization",
+        "reasoning": "For (5,2), swap yields (2,5), then b+=a gives (2,7). For (2,5), no swap is needed and b becomes 7. Both records have equal component values.",
+        "distractors": {
+          "A": "Correct: 2:7:true.",
+          "B": "Misses the swap.",
+          "C": "Misses the addition.",
+          "D": "Parameter reassignment is legal; direct component-field assignment is restricted."
+        },
+        "example": "```java\nrecord R(int n){R{n=Math.max(0,n);}}\nSystem.out.print(new R(-3).n()); // 0\n```",
+        "transfer": {
+          "question": "Remove b+=a from the original constructor. What prints?",
+          "answer": "2:5:true: both inputs are still normalized by the swap."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      },
+      "ru": {
+        "theory": "Compact constructor record имеет неявные параметры компонентов. Их можно нормализовать в теле; поля компонентов получают итоговые значения параметров при нормальном завершении.",
+        "rule": "Нормализация параметров compact constructor",
+        "reasoning": "Для (5,2) обмен даёт (2,5), затем b+=a даёт (2,7). Для (2,5) обмен не нужен, b становится 7. Компоненты обоих record равны.",
+        "distractors": {
+          "A": "Верно: 2:7:true.",
+          "B": "Пропускает обмен.",
+          "C": "Пропускает сложение.",
+          "D": "Переприсваивание параметров допустимо; прямая запись в поля компонентов ограничена."
+        },
+        "example": "```java\nrecord R(int n){R{n=Math.max(0,n);}}\nSystem.out.print(new R(-3).n()); // 0\n```",
+        "transfer": {
+          "question": "Удалите b+=a из исходного конструктора. Что выводится?",
+          "answer": "2:5:true: оба входа по-прежнему нормализуются обменом."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      }
+    },
+    "OCP25-J03-036": {
+      "en": {
+        "theory": "A noncanonical record constructor must delegate via another constructor of the record. The generated equals compares component values; reference equality tests object identity.",
+        "rule": "Canonical delegation and record equality",
+        "reasoning": "R() delegates to R(-4), which normalizes to 4. The second new R(-4) also normalizes to 4. equals is true, but two separate allocations are not identical.",
+        "distractors": {
+          "A": "Misses normalization.",
+          "B": "Correct: 4:true:false.",
+          "C": "Confuses component equality with identity.",
+          "D": "Records are not automatically interned."
+        },
+        "example": "```java\nrecord R(int n){R(){this(4);}}\nSystem.out.print(new R().equals(new R(4))); // true\n```",
+        "transfer": {
+          "question": "Change the second construction to new R(5). What prints?",
+          "answer": "4:false:false: normalized components differ."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      },
+      "ru": {
+        "theory": "Неканонический конструктор record должен делегировать через другой конструктор этого record. Сгенерированный equals сравнивает значения компонентов; reference equality проверяет идентичность объекта.",
+        "rule": "Делегирование canonical constructor и равенство record",
+        "reasoning": "R() делегирует R(-4), нормализующему до 4. Второй new R(-4) также нормализует до 4. equals истинно, но два отдельных объекта не идентичны.",
+        "distractors": {
+          "A": "Пропускает нормализацию.",
+          "B": "Верно: 4:true:false.",
+          "C": "Путает равенство компонентов с идентичностью.",
+          "D": "Record автоматически не интернируются."
+        },
+        "example": "```java\nrecord R(int n){R(){this(4);}}\nSystem.out.print(new R().equals(new R(4))); // true\n```",
+        "transfer": {
+          "question": "Замените второе создание на new R(5). Что выводится?",
+          "answer": "4:false:false: нормализованные компоненты различаются."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      }
+    },
+    "OCP25-J03-037": {
+      "en": {
+        "theory": "An explicit alternate constructor invocation may not directly or indirectly invoke its own constructor in a cycle.",
+        "rule": "Recursive constructor invocation is illegal",
+        "reasoning": "A() calls A(int), which calls A(). The compiler detects the cycle; no instance is constructed.",
+        "distractors": {
+          "A": "Correct: recursive constructor invocation.",
+          "B": "No runtime stack overflow occurs because the source is rejected.",
+          "C": "Overloading does not exempt constructor cycles.",
+          "D": "No output from invalid source."
+        },
+        "example": "```java\nclass A{A(){this(1);} A(int n){System.out.print(n);}}\nnew A(); // 1\n```",
+        "transfer": {
+          "question": "Remove this() from A(int x) in the original. What happens?",
+          "answer": "It compiles and completes normally with no output; the delegation chain now terminates."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7.1"
+      },
+      "ru": {
+        "theory": "Явный alternate constructor invocation не может прямо или косвенно вызвать собственный конструктор по циклу.",
+        "rule": "Рекурсивный вызов конструктора недопустим",
+        "reasoning": "A() вызывает A(int), который вызывает A(). Компилятор обнаруживает цикл; экземпляр не создаётся.",
+        "distractors": {
+          "A": "Верно: рекурсивный вызов конструктора.",
+          "B": "Runtime stack overflow отсутствует, исходник отклонён.",
+          "C": "Перегрузка не отменяет запрет циклов.",
+          "D": "Недопустимый исходник не выводит данные."
+        },
+        "example": "```java\nclass A{A(){this(1);} A(int n){System.out.print(n);}}\nnew A(); // 1\n```",
+        "transfer": {
+          "question": "Удалите this() из A(int x) в исходнике. Что произойдёт?",
+          "answer": "Компилируется и нормально завершается без вывода; цепочка делегирования теперь конечна."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7.1"
+      }
+    },
+    "OCP25-J03-038": {
+      "en": {
+        "theory": "A constructor body allows at most one explicit constructor invocation, either alternate this(...) or superclass super(...). Flexible prologues do not change this restriction.",
+        "rule": "Exactly one explicit constructor invocation at most",
+        "reasoning": "A() contains both this(1) and super(). The body is illegal even in Java 25. A(int) would handle superclass construction in a valid delegation chain.",
+        "distractors": {
+          "A": "No runtime exception is reached.",
+          "B": "Correct: compile-time error.",
+          "C": "Java 25 permits a prologue, not multiple explicit invocations.",
+          "D": "No execution takes place."
+        },
+        "example": "```java\nclass A{A(){this(1);} A(int n){super();}}\nnew A();\n```",
+        "transfer": {
+          "question": "Remove super() from A() but leave A(int n) unchanged. Does it compile?",
+          "answer": "Yes: A() delegates once, and A(int) implicitly calls Object()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      },
+      "ru": {
+        "theory": "Тело конструктора допускает не более одного явного вызова конструктора: alternate this(...) либо superclass super(...). Гибкий пролог не меняет это ограничение.",
+        "rule": "Не более одного явного вызова конструктора",
+        "reasoning": "A() содержит и this(1), и super(). Тело недопустимо даже в Java 25. A(int) обеспечил бы создание суперкласса в допустимой цепочке делегирования.",
+        "distractors": {
+          "A": "Runtime exception не достигается.",
+          "B": "Верно: ошибка компиляции.",
+          "C": "Java 25 разрешает пролог, не несколько явных вызовов.",
+          "D": "Выполнение не начинается."
+        },
+        "example": "```java\nclass A{A(){this(1);} A(int n){super();}}\nnew A();\n```",
+        "transfer": {
+          "question": "Удалите super() из A(), оставив A(int n) без изменений. Компилируется ли?",
+          "answer": "Да: A() делегирует один раз, A(int) неявно вызывает Object()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7"
+      }
+    }
+  }
+}

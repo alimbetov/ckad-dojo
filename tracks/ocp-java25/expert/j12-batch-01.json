@@ -1,0 +1,1094 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J12-001": {
+      "en": {
+        "theory": "Unnamed local variables are final from Java 22",
+        "rule": "Unnamed local variables are final from Java 22",
+        "reasoning": "The declaration int _=1 is legal in standard 25 but not standard 21. Its initializer runs, yet no usable variable name exists.",
+        "distractors": {
+          "A": "Correct: final feature in 25",
+          "B": "21 requires preview for this syntax",
+          "C": "21 is not the only accepting release",
+          "D": "25 accepts unnamed declaration"
+        },
+        "example": "```java\nint _=1;\n```",
+        "transfer": {
+          "question": "Replace int _=1 with int ignored=1.",
+          "answer": "Both standard targets compile; running either class prints D."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Безымянные локальные переменные стандартны с Java 22",
+        "rule": "Безымянные локальные переменные стандартны с Java 22",
+        "reasoning": "Объявление int _=1 допустимо в стандартной Java 25, но не 21. Инициализатор выполняется, однако доступного имени переменной нет.",
+        "distractors": {
+          "A": "Верно: стандартная возможность в 25",
+          "B": "В 21 нужен preview",
+          "C": "Не только 21",
+          "D": "25 принимает безымянное объявление"
+        },
+        "example": "```java\nint _=1;\n```",
+        "transfer": {
+          "question": "Замените int _=1 на int ignored=1.",
+          "answer": "Оба стандартных target компилируются, запуск печатает D."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    },
+    "OCP25-J12-002": {
+      "en": {
+        "theory": "An unnamed catch parameter discards the exception binding",
+        "rule": "An unnamed catch parameter discards the exception binding",
+        "reasoning": "The exception is caught by its declared type. The underscore syntax is standard in 25, not 21; the handler prints C.",
+        "distractors": {
+          "A": "25 accepts this catch",
+          "B": "Correct: only 25",
+          "C": "21 standard rejects the underscore",
+          "D": "21 is not sufficient"
+        },
+        "example": "```java\ntry {throw new RuntimeException();} catch(RuntimeException _) {System.out.print(\"C\");}\n```",
+        "transfer": {
+          "question": "Rename the catch parameter from _ to ex.",
+          "answer": "Both targets compile; execution prints C."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Безымянный catch-параметр не связывает имя",
+        "rule": "Безымянный catch-параметр не связывает имя",
+        "reasoning": "Исключение перехватывается по объявленному типу. Синтаксис underscore стандартен в 25, но не 21; обработчик печатает C.",
+        "distractors": {
+          "A": "25 принимает catch",
+          "B": "Верно: только 25",
+          "C": "Стандартная 21 отклоняет underscore",
+          "D": "21 недостаточно"
+        },
+        "example": "```java\ntry {throw new RuntimeException();} catch(RuntimeException _) {System.out.print(\"C\");}\n```",
+        "transfer": {
+          "question": "Переименуйте параметр catch из _ в ex.",
+          "answer": "Оба target компилируются, выполнение печатает C."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    },
+    "OCP25-J12-003": {
+      "en": {
+        "theory": "Unnamed lambda parameters do not change functional arity",
+        "rule": "Unnamed lambda parameters do not change functional arity",
+        "reasoning": "BiFunction has two parameters. The first is unused, the second is doubled; the stream sums 2+4+6=12. Only standard 25 accepts the underscore.",
+        "distractors": {
+          "A": "6 omits doubling",
+          "B": "25 accepts unnamed parameters",
+          "C": "21 standard rejects syntax",
+          "D": "Correct: 25 prints 12"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(_,b)->b*2;\n```",
+        "transfer": {
+          "question": "Replace (_,b)->b*2 with (a,b)->b*2.",
+          "answer": "Both releases compile; the release 25 launch prints 12."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Безымянные параметры lambda не меняют арность",
+        "rule": "Безымянные параметры lambda не меняют арность",
+        "reasoning": "BiFunction имеет два параметра. Первый не используется, второй удваивается; stream суммирует 2+4+6=12. Только стандартная 25 принимает underscore.",
+        "distractors": {
+          "A": "6 игнорирует удвоение",
+          "B": "25 принимает безымянные параметры",
+          "C": "21 без preview отклоняет синтаксис",
+          "D": "Верно: 25 печатает 12"
+        },
+        "example": "```java\nBiFunction<Integer,Integer,Integer> f=(_,b)->b*2;\n```",
+        "transfer": {
+          "question": "Замените (_,b)->b*2 на (a,b)->b*2.",
+          "answer": "Оба release компилируются, запуск 25 печатает 12."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    },
+    "OCP25-J12-004": {
+      "en": {
+        "theory": "Unnamed record component patterns require standard Java 22 or later",
+        "rule": "Unnamed record component patterns require standard Java 22 or later",
+        "reasoning": "Record patterns themselves are standard in 21, but the unnamed second component is not. Release 25 accepts it and x is 1.",
+        "distractors": {
+          "A": "21 does not accept this unnamed pattern in standard mode",
+          "B": "21 is not the only accepting target",
+          "C": "25 accepts the pattern",
+          "D": "Correct: only 25"
+        },
+        "example": "```java\nif(o instanceof P(int x,_))System.out.print(x);\n```",
+        "transfer": {
+          "question": "Replace P(int x,_) with P(int x,int y).",
+          "answer": "Both targets compile; if launched, output 1."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Безымянные паттерны компонентов record стандартны с Java 22",
+        "rule": "Безымянные паттерны компонентов record стандартны с Java 22",
+        "reasoning": "Record patterns стандартны с 21, но безымянный второй компонент — нет. Release 25 принимает его, x равен 1.",
+        "distractors": {
+          "A": "21 без preview не принимает этот паттерн",
+          "B": "21 не единственный принимающий target",
+          "C": "25 принимает паттерн",
+          "D": "Верно: только 25"
+        },
+        "example": "```java\nif(o instanceof P(int x,_))System.out.print(x);\n```",
+        "transfer": {
+          "question": "Замените P(int x,_) на P(int x,int y).",
+          "answer": "Оба target компилируются, при запуске вывод 1."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    },
+    "OCP25-J12-005": {
+      "en": {
+        "theory": "An unnamed variable cannot be referenced",
+        "rule": "An unnamed variable cannot be referenced",
+        "reasoning": "Java 21 rejects the declaration in standard mode. Java 25 accepts the declaration but rejects reading _. A and C are true; no execution follows.",
+        "distractors": {
+          "A": "Correct: both reject source",
+          "B": "Underscore is not a usable variable name",
+          "C": "Correct: declaration is legal but reference is not",
+          "D": "21 standard rejects the declaration",
+          "E": "No output from invalid source"
+        },
+        "example": "```java\nint _=1;\n```",
+        "transfer": {
+          "question": "Replace System.out.print(_) with System.out.print(\"OK\").",
+          "answer": "Only release 25 compiles; execution prints OK."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      },
+      "ru": {
+        "theory": "Безымянную переменную нельзя читать",
+        "rule": "Безымянную переменную нельзя читать",
+        "reasoning": "Java 21 без preview отклоняет объявление. Java 25 допускает объявление, но запрещает чтение _. Верны A и C, запуска нет.",
+        "distractors": {
+          "A": "Верно: оба отклоняют исходник",
+          "B": "Underscore не является доступным именем",
+          "C": "Верно: объявление разрешено, чтение запрещено",
+          "D": "21 отклоняет объявление",
+          "E": "Недопустимый исходник не выполняется"
+        },
+        "example": "```java\nint _=1;\n```",
+        "transfer": {
+          "question": "Замените System.out.print(_) на System.out.print(\"OK\").",
+          "answer": "Компилируется только 25, выполнение печатает OK."
+        },
+        "reference": "https://openjdk.org/jeps/456"
+      }
+    },
+    "OCP25-J12-006": {
+      "en": {
+        "theory": "Named record patterns are standard since 21",
+        "rule": "Named record patterns are standard since 21",
+        "reasoning": "Both targets support record deconstruction. The two int components bind to a and b, so their sum is 3.",
+        "distractors": {
+          "A": "Correct: both compile",
+          "B": "25 retains the feature",
+          "C": "21 already supports it",
+          "D": "Both accept the named patterns"
+        },
+        "example": "```java\nif(o instanceof P(int a,int b))System.out.print(a+b);\n```",
+        "transfer": {
+          "question": "Replace P(int a,int b) with P(int a,_) and print a.",
+          "answer": "Only release 25 compiles; execution prints 1."
+        },
+        "reference": "https://openjdk.org/jeps/440"
+      },
+      "ru": {
+        "theory": "Именованные record patterns стандартны с 21",
+        "rule": "Именованные record patterns стандартны с 21",
+        "reasoning": "Оба target поддерживают деконструкцию record. Два int-компонента связываются с a и b, сумма равна 3.",
+        "distractors": {
+          "A": "Верно: оба компилируются",
+          "B": "25 сохраняет возможность",
+          "C": "21 уже поддерживает её",
+          "D": "Оба принимают именованные паттерны"
+        },
+        "example": "```java\nif(o instanceof P(int a,int b))System.out.print(a+b);\n```",
+        "transfer": {
+          "question": "Замените P(int a,int b) на P(int a,_) и печатайте a.",
+          "answer": "Компилируется только 25, вывод 1."
+        },
+        "reference": "https://openjdk.org/jeps/440"
+      }
+    },
+    "OCP25-J12-007": {
+      "en": {
+        "theory": "Guarded pattern switch is final in Java 21",
+        "rule": "Guarded pattern switch is final in Java 21",
+        "reasoning": "The String pattern matches x and its length guard is true. Both releases support when and evaluate the expression to 1.",
+        "distractors": {
+          "A": "Both accept the syntax",
+          "B": "Correct: both compile",
+          "C": "25 retains guarded switch",
+          "D": "21 already has guarded switch"
+        },
+        "example": "```java\nswitch(o){case String s when s.length()==1->1;default->0;}\n```",
+        "transfer": {
+          "question": "Change the guard to s.length()==2.",
+          "answer": "Both compile; the default branch prints 0."
+        },
+        "reference": "https://openjdk.org/jeps/441"
+      },
+      "ru": {
+        "theory": "Pattern switch с guard стандартен с Java 21",
+        "rule": "Pattern switch с guard стандартен с Java 21",
+        "reasoning": "Паттерн String сопоставляется с x, guard длины истинен. Оба release поддерживают when, результат 1.",
+        "distractors": {
+          "A": "Оба принимают синтаксис",
+          "B": "Верно: оба компилируются",
+          "C": "25 сохраняет switch с guard",
+          "D": "21 уже поддерживает guard"
+        },
+        "example": "```java\nswitch(o){case String s when s.length()==1->1;default->0;}\n```",
+        "transfer": {
+          "question": "Замените guard на s.length()==2.",
+          "answer": "Оба компилируются, default печатает 0."
+        },
+        "reference": "https://openjdk.org/jeps/441"
+      }
+    },
+    "OCP25-J12-008": {
+      "en": {
+        "theory": "Sequenced List operations are available since Java 21",
+        "rule": "Sequenced List operations are available since Java 21",
+        "reasoning": "ArrayList supports addFirst from the sequenced collection API. The insertion at the front gives [0, 1, 2] on both targets.",
+        "distractors": {
+          "A": "21 already exposes addFirst",
+          "B": "Both compile",
+          "C": "Correct: both accept the API",
+          "D": "25 retains addFirst"
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2));a.addFirst(0);\n```",
+        "transfer": {
+          "question": "Replace a.addFirst(0) with a.addLast(0).",
+          "answer": "Both compile; output [1, 2, 0]."
+        },
+        "reference": "https://openjdk.org/jeps/431"
+      },
+      "ru": {
+        "theory": "Операции Sequenced List доступны с Java 21",
+        "rule": "Операции Sequenced List доступны с Java 21",
+        "reasoning": "ArrayList поддерживает addFirst из sequenced collection API. Вставка в начало даёт [0, 1, 2] на обоих target.",
+        "distractors": {
+          "A": "21 уже предоставляет addFirst",
+          "B": "Оба компилируются",
+          "C": "Верно: оба поддерживают API",
+          "D": "25 сохраняет addFirst"
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2));a.addFirst(0);\n```",
+        "transfer": {
+          "question": "Замените a.addFirst(0) на a.addLast(0).",
+          "answer": "Оба компилируются, вывод [1, 2, 0]."
+        },
+        "reference": "https://openjdk.org/jeps/431"
+      }
+    },
+    "OCP25-J12-009": {
+      "en": {
+        "theory": "A virtual thread can be created without starting it",
+        "rule": "A virtual thread can be created without starting it",
+        "reasoning": "Virtual threads became final in 21. unstarted constructs a virtual thread; isVirtual describes its kind, not its execution state.",
+        "distractors": {
+          "A": "21 already supports virtual threads",
+          "B": "Both compile",
+          "C": "Correct: both accept API",
+          "D": "25 retains API"
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});\n```",
+        "transfer": {
+          "question": "Replace Thread.ofVirtual() with Thread.ofPlatform().",
+          "answer": "Both compile; isVirtual prints false."
+        },
+        "reference": "https://openjdk.org/jeps/444"
+      },
+      "ru": {
+        "theory": "Виртуальный поток можно создать без запуска",
+        "rule": "Виртуальный поток можно создать без запуска",
+        "reasoning": "Virtual threads стандартны с 21. unstarted создаёт виртуальный поток; isVirtual описывает вид потока, а не состояние выполнения.",
+        "distractors": {
+          "A": "21 уже поддерживает virtual threads",
+          "B": "Оба компилируются",
+          "C": "Верно: API доступен обоим",
+          "D": "25 сохраняет API"
+        },
+        "example": "```java\nvar t=Thread.ofVirtual().unstarted(()->{});\n```",
+        "transfer": {
+          "question": "Замените Thread.ofVirtual() на Thread.ofPlatform().",
+          "answer": "Оба компилируются, isVirtual печатает false."
+        },
+        "reference": "https://openjdk.org/jeps/444"
+      }
+    },
+    "OCP25-J12-010": {
+      "en": {
+        "theory": "Gatherers are final from Java 24",
+        "rule": "Gatherers are final from Java 24",
+        "reasoning": "The scan gatherer starts with 1 and emits successive products 2 and 6. Standard release 21 lacks this API; 25 accepts it.",
+        "distractors": {
+          "A": "21 lacks the API",
+          "B": "21 cannot be the only successful target",
+          "C": "25 has the API",
+          "D": "Correct: only 25"
+        },
+        "example": "```java\nStream.of(2,3).gather(Gatherers.scan(()->1,(a,b)->a*b)).toList()\n```",
+        "transfer": {
+          "question": "Change the initializer from ()->1 to ()->2.",
+          "answer": "Only 25 compiles; execution prints [4, 12]."
+        },
+        "reference": "https://openjdk.org/jeps/485"
+      },
+      "ru": {
+        "theory": "Gatherers стандартны с Java 24",
+        "rule": "Gatherers стандартны с Java 24",
+        "reasoning": "Scan gatherer начинает с 1 и выдаёт последовательные произведения 2 и 6. В стандартной 21 API отсутствует, 25 принимает его.",
+        "distractors": {
+          "A": "В 21 нет API",
+          "B": "21 не может быть единственным успешным target",
+          "C": "В 25 API есть",
+          "D": "Верно: только 25"
+        },
+        "example": "```java\nStream.of(2,3).gather(Gatherers.scan(()->1,(a,b)->a*b)).toList()\n```",
+        "transfer": {
+          "question": "Замените initializer ()->1 на ()->2.",
+          "answer": "Компилируется только 25, вывод [4, 12]."
+        },
+        "reference": "https://openjdk.org/jeps/485"
+      }
+    },
+    "OCP25-J12-011": {
+      "en": {
+        "theory": "Fixed windows preserve the final partial window",
+        "rule": "Fixed windows preserve the final partial window",
+        "reasoning": "windowFixed(2) partitions the five values into [1,2], [3,4], [5]. Summing window sizes yields 5. Release 21 does not expose Gatherers.",
+        "distractors": {
+          "A": "Correct: partial window retained",
+          "B": "Tail is not dropped",
+          "C": "These are fixed, not sliding windows",
+          "D": "21 lacks the API"
+        },
+        "example": "```java\nGatherers.windowFixed(3)\n```",
+        "transfer": {
+          "question": "Change windowFixed(2) to windowFixed(3).",
+          "answer": "Only 25 compiles; output [[1, 2, 3], [4, 5]]:5."
+        },
+        "reference": "https://openjdk.org/jeps/485"
+      },
+      "ru": {
+        "theory": "Fixed windows сохраняют последнее неполное окно",
+        "rule": "Fixed windows сохраняют последнее неполное окно",
+        "reasoning": "windowFixed(2) разбивает пять значений на [1,2], [3,4], [5]. Сумма размеров окон 5. Release 21 не предоставляет Gatherers.",
+        "distractors": {
+          "A": "Верно: неполное окно сохранено",
+          "B": "Хвост не отбрасывается",
+          "C": "Это fixed, не sliding окна",
+          "D": "В 21 нет API"
+        },
+        "example": "```java\nGatherers.windowFixed(3)\n```",
+        "transfer": {
+          "question": "Замените windowFixed(2) на windowFixed(3).",
+          "answer": "Компилируется только 25, вывод [[1, 2, 3], [4, 5]]:5."
+        },
+        "reference": "https://openjdk.org/jeps/485"
+      }
+    },
+    "OCP25-J12-012": {
+      "en": {
+        "theory": "ScopedValue has a bounded dynamic binding",
+        "rule": "ScopedValue has a bounded dynamic binding",
+        "reasoning": "ScopedValue is final in 25 but preview in 21. The run action sees K bound to 3 and prints 6. The binding ends with the action. B,D are true.",
+        "distractors": {
+          "A": "Binding is bounded",
+          "B": "Correct: 3 times 2",
+          "C": "25 API is final",
+          "D": "Correct: only 25 standard",
+          "E": "21 is preview"
+        },
+        "example": "```java\nScopedValue.where(K,3).run(()->System.out.print(K.get()));\n```",
+        "transfer": {
+          "question": "After run returns, append System.out.print(\":\"+K.isBound()).",
+          "answer": "Only 25 compiles; output 6:false."
+        },
+        "reference": "https://openjdk.org/jeps/506"
+      },
+      "ru": {
+        "theory": "ScopedValue имеет ограниченный динамический binding",
+        "rule": "ScopedValue имеет ограниченный динамический binding",
+        "reasoning": "ScopedValue стандартен в 25, но preview в 21. Действие run видит K со значением 3, печатает 6. Binding заканчивается с действием. Верны B,D.",
+        "distractors": {
+          "A": "Binding ограничен",
+          "B": "Верно: 3 умножить на 2",
+          "C": "API 25 стандартен",
+          "D": "Верно: только стандартная 25",
+          "E": "21 — preview"
+        },
+        "example": "```java\nScopedValue.where(K,3).run(()->System.out.print(K.get()));\n```",
+        "transfer": {
+          "question": "После завершения run добавьте System.out.print(\":\"+K.isBound()).",
+          "answer": "Компилируется только 25, вывод 6:false."
+        },
+        "reference": "https://openjdk.org/jeps/506"
+      }
+    },
+    "OCP25-J12-013": {
+      "en": {
+        "theory": "Constructor prologue can compute super arguments",
+        "rule": "Constructor prologue can compute super arguments",
+        "reasoning": "Java 25 flexible constructor bodies allow a local variable before the explicit invocation. Here n+1 is 3. Java 21 requires that invocation first.",
+        "distractors": {
+          "A": "25 permits local computation",
+          "B": "Correct: only 25",
+          "C": "21 rejects the prologue",
+          "D": "21 does not permit this order"
+        },
+        "example": "```java\nB(){int n=2;super(n+1);}\n```",
+        "transfer": {
+          "question": "Replace int n=2;super(n+1); with super(3);.",
+          "answer": "Both standard targets compile; execution prints 3."
+        },
+        "reference": "https://openjdk.org/jeps/513"
+      },
+      "ru": {
+        "theory": "Пролог конструктора может вычислять аргументы super",
+        "rule": "Пролог конструктора может вычислять аргументы super",
+        "reasoning": "Flexible constructor bodies Java 25 допускают локальную переменную до явного вызова. Здесь n+1 равно 3. Java 21 требует вызов первым.",
+        "distractors": {
+          "A": "25 допускает локальное вычисление",
+          "B": "Верно: только 25",
+          "C": "21 отклоняет пролог",
+          "D": "21 не допускает такой порядок"
+        },
+        "example": "```java\nB(){int n=2;super(n+1);}\n```",
+        "transfer": {
+          "question": "Замените int n=2;super(n+1); на super(3);.",
+          "answer": "Оба стандартных target компилируются, вывод 3."
+        },
+        "reference": "https://openjdk.org/jeps/513"
+      }
+    },
+    "OCP25-J12-014": {
+      "en": {
+        "theory": "Eligible own fields allow simple early assignment",
+        "rule": "Eligible own fields allow simple early assignment",
+        "reasoning": "B declares n without a declaration initializer. Java 25 allows this simple early assignment; n remains 3 after construction. Standard 21 forbids the prologue.",
+        "distractors": {
+          "A": "21 rejects the early statement",
+          "B": "25 permits this eligible write",
+          "C": "Correct: only 25",
+          "D": "21 still rejects it"
+        },
+        "example": "```java\nB(){this.n=3;super();}\n```",
+        "transfer": {
+          "question": "Replace this.n=3; with this.n+=3; before super().",
+          "answer": "Neither compiles; compound assignment reads the receiver field in early construction."
+        },
+        "reference": "https://openjdk.org/jeps/513"
+      },
+      "ru": {
+        "theory": "Допустимые собственные поля разрешают простое раннее присваивание",
+        "rule": "Допустимые собственные поля разрешают простое раннее присваивание",
+        "reasoning": "B объявляет n без initializer в декларации. Java 25 допускает простое раннее присваивание, после конструктора n равно 3. Стандартная 21 запрещает пролог.",
+        "distractors": {
+          "A": "21 отклоняет ранний оператор",
+          "B": "25 допускает эту запись",
+          "C": "Верно: только 25",
+          "D": "21 по-прежнему отклоняет"
+        },
+        "example": "```java\nB(){this.n=3;super();}\n```",
+        "transfer": {
+          "question": "Замените this.n=3; на this.n+=3; перед super().",
+          "answer": "Ни один не компилируется: compound assignment читает поле receiver в early construction."
+        },
+        "reference": "https://openjdk.org/jeps/513"
+      }
+    },
+    "OCP25-J12-015": {
+      "en": {
+        "theory": "A declaration initializer prevents early writes to that field",
+        "rule": "A declaration initializer prevents early writes to that field",
+        "reasoning": "n has a declaration initializer. Java 25's early write exception does not apply; Java 21 also rejects the prologue. A,C are true.",
+        "distractors": {
+          "A": "Correct: both fail",
+          "B": "Not all own fields qualify",
+          "C": "Correct: initializer blocks early write",
+          "D": "21 forbids the prologue",
+          "E": "No execution occurs"
+        },
+        "example": "```java\nint n;B(){n=2;super();}\n```",
+        "transfer": {
+          "question": "Remove =1 from the field declaration; leave the constructor unchanged.",
+          "answer": "Only 25 compiles; execution has no output."
+        },
+        "reference": "https://openjdk.org/jeps/513"
+      },
+      "ru": {
+        "theory": "Initializer в объявлении запрещает раннюю запись в это поле",
+        "rule": "Initializer в объявлении запрещает раннюю запись в это поле",
+        "reasoning": "У n есть initializer в объявлении. Исключение для ранней записи Java 25 неприменимо; Java 21 также отклоняет пролог. Верны A,C.",
+        "distractors": {
+          "A": "Верно: оба отклонены",
+          "B": "Не все собственные поля подходят",
+          "C": "Верно: initializer запрещает раннюю запись",
+          "D": "21 запрещает пролог",
+          "E": "Выполнения нет"
+        },
+        "example": "```java\nint n;B(){n=2;super();}\n```",
+        "transfer": {
+          "question": "Удалите =1 из объявления поля, не меняя конструктор.",
+          "answer": "Компилируется только 25, вывод отсутствует."
+        },
+        "reference": "https://openjdk.org/jeps/513"
+      }
+    },
+    "OCP25-J12-016": {
+      "en": {
+        "theory": "Long switch selectors require preview in Java 25",
+        "rule": "Long switch selectors require preview in Java 25",
+        "reasoning": "The long selector and long case constant need the primitive switch preview feature. Neither standard release accepts this program.",
+        "distractors": {
+          "A": "Correct: neither standard target",
+          "B": "Both reject without preview",
+          "C": "21 does not support long switch",
+          "D": "25 needs preview"
+        },
+        "example": "```java\nint x=2;System.out.print(switch(x){case 2->1;default->0;});\n```",
+        "transfer": {
+          "question": "Change long x=2 to int x=2 and case 2L to case 2.",
+          "answer": "Both standard targets compile; execution prints 1."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      },
+      "ru": {
+        "theory": "Long switch требует preview в Java 25",
+        "rule": "Long switch требует preview в Java 25",
+        "reasoning": "Long selector и long case требуют preview для primitive switch. Ни один стандартный release не принимает программу.",
+        "distractors": {
+          "A": "Верно: ни один стандартный target",
+          "B": "Оба отклоняют без preview",
+          "C": "21 не поддерживает long switch",
+          "D": "25 требует preview"
+        },
+        "example": "```java\nint x=2;System.out.print(switch(x){case 2->1;default->0;});\n```",
+        "transfer": {
+          "question": "Замените long x=2 на int x=2 и case 2L на case 2.",
+          "answer": "Оба стандартных target компилируются, вывод 1."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      }
+    },
+    "OCP25-J12-017": {
+      "en": {
+        "theory": "Top-level primitive patterns are preview in Java 25",
+        "rule": "Top-level primitive patterns are preview in Java 25",
+        "reasoning": "The primitive operand int x and primitive pattern int n require the preview extension. Standard 21 and 25 reject this source.",
+        "distractors": {
+          "A": "Correct: neither compiles",
+          "B": "Both reject preview-only pattern",
+          "C": "21 standard does not accept it",
+          "D": "25 needs preview"
+        },
+        "example": "```java\nint x=3;if(x==3)System.out.print(x);\n```",
+        "transfer": {
+          "question": "Replace the if expression with if(x==3)System.out.print(x);.",
+          "answer": "Both standard targets compile; execution prints 3."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      },
+      "ru": {
+        "theory": "Top-level primitive patterns в Java 25 находятся в preview",
+        "rule": "Top-level primitive patterns в Java 25 находятся в preview",
+        "reasoning": "Примитивный операнд int x и паттерн int n требуют preview-расширения. Стандартные 21 и 25 отклоняют исходник.",
+        "distractors": {
+          "A": "Верно: ни один не компилируется",
+          "B": "Оба отклоняют preview-паттерн",
+          "C": "21 не принимает его",
+          "D": "25 требует preview"
+        },
+        "example": "```java\nint x=3;if(x==3)System.out.print(x);\n```",
+        "transfer": {
+          "question": "Замените if на if(x==3)System.out.print(x);.",
+          "answer": "Оба стандартных target компилируются, вывод 3."
+        },
+        "reference": "https://openjdk.org/jeps/507"
+      }
+    },
+    "OCP25-J12-018": {
+      "en": {
+        "theory": "String templates were not finalized",
+        "rule": "String templates were not finalized",
+        "reasoning": "STR template syntax was preview in 21 and 22 and is not standard in 25. Neither standard compilation succeeds.",
+        "distractors": {
+          "A": "25 does not accept this template",
+          "B": "Correct: neither",
+          "C": "Neither accepts standard template syntax",
+          "D": "21 without preview rejects it"
+        },
+        "example": "```java\nString s=\"A\";System.out.print(\"Value: \"+s);\n```",
+        "transfer": {
+          "question": "Replace the template expression with \"Value: \"+s.",
+          "answer": "Both standard targets compile; execution prints Value: A."
+        },
+        "reference": "https://openjdk.org/jeps/459"
+      },
+      "ru": {
+        "theory": "String templates не стали стандартной возможностью",
+        "rule": "String templates не стали стандартной возможностью",
+        "reasoning": "Синтаксис STR был preview в 21 и 22 и не стал стандартным в 25. Ни одна стандартная компиляция не проходит.",
+        "distractors": {
+          "A": "25 не принимает этот шаблон",
+          "B": "Верно: ни один",
+          "C": "Оба не принимают стандартный template",
+          "D": "21 без preview отклоняет"
+        },
+        "example": "```java\nString s=\"A\";System.out.print(\"Value: \"+s);\n```",
+        "transfer": {
+          "question": "Замените выражение шаблона на \"Value: \"+s.",
+          "answer": "Оба стандартных target компилируются, вывод Value: A."
+        },
+        "reference": "https://openjdk.org/jeps/459"
+      }
+    },
+    "OCP25-J12-019": {
+      "en": {
+        "theory": "Module import and reversed list view are separate features",
+        "rule": "Module import and reversed list view are separate features",
+        "reasoning": "The module import is standard in 25 only. reversed() is a backed view from Java 21; adding to its front adds to the original tail, and its last element is the original first.",
+        "distractors": {
+          "A": "Adds to wrong end",
+          "B": "Correct: [1, 2, 3, 4]:1",
+          "C": "View mutation changes backing list",
+          "D": "21 rejects module import syntax"
+        },
+        "example": "```java\nvar r=a.reversed();r.addLast(4);\n```",
+        "transfer": {
+          "question": "Replace r.addFirst(4) with r.addLast(4).",
+          "answer": "Only 25 compiles; output [4, 1, 2, 3]:4."
+        },
+        "reference": "https://openjdk.org/jeps/511"
+      },
+      "ru": {
+        "theory": "Module import и reversed view — разные возможности",
+        "rule": "Module import и reversed view — разные возможности",
+        "reasoning": "Module import стандартен только в 25. reversed() — связанное представление с Java 21; вставка в его начало добавляет в конец исходного списка, последний элемент view — первый исходного.",
+        "distractors": {
+          "A": "Вставка не в тот конец",
+          "B": "Верно: [1, 2, 3, 4]:1",
+          "C": "Изменение view меняет исходный список",
+          "D": "21 отклоняет module import"
+        },
+        "example": "```java\nvar r=a.reversed();r.addLast(4);\n```",
+        "transfer": {
+          "question": "Замените r.addFirst(4) на r.addLast(4).",
+          "answer": "Компилируется только 25, вывод [4, 1, 2, 3]:4."
+        },
+        "reference": "https://openjdk.org/jeps/511"
+      }
+    },
+    "OCP25-J12-020": {
+      "en": {
+        "theory": "Compact source files are final in Java 25",
+        "rule": "Compact source files are final in Java 25",
+        "reasoning": "The source declares a candidate instance main in an implicitly declared class. Standard release 25 accepts it; standard 21 does not.",
+        "distractors": {
+          "A": "21 rejects compact syntax",
+          "B": "21 is not the successful target",
+          "C": "25 accepts it",
+          "D": "Correct: only 25"
+        },
+        "example": "```java\nvoid main(){System.out.print(\"OK\");}\n```",
+        "transfer": {
+          "question": "Replace the whole source with class Test {public static void main(String[] args){System.out.print(\"OK\");}}.",
+          "answer": "Both standard targets compile; execution prints OK."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      },
+      "ru": {
+        "theory": "Compact source files стандартны в Java 25",
+        "rule": "Compact source files стандартны в Java 25",
+        "reasoning": "Исходник объявляет candidate instance main в неявно объявленном классе. Стандартная 25 принимает его, 21 — нет.",
+        "distractors": {
+          "A": "21 отклоняет compact-синтаксис",
+          "B": "21 не успешный target",
+          "C": "25 принимает",
+          "D": "Верно: только 25"
+        },
+        "example": "```java\nvoid main(){System.out.print(\"OK\");}\n```",
+        "transfer": {
+          "question": "Замените весь исходник на class Test {public static void main(String[] args){System.out.print(\"OK\");}}.",
+          "answer": "Оба стандартных target компилируются, вывод OK."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      }
+    },
+    "OCP25-J12-021": {
+      "en": {
+        "theory": "Compact units implicitly import java.base exports",
+        "rule": "Compact units implicitly import java.base exports",
+        "reasoning": "The compact source can name List without an explicit import because public exported java.base types are implicitly imported. List.of(1,2).size() returns 2.",
+        "distractors": {
+          "A": "Implicit import supplies List",
+          "B": "List contains two elements",
+          "C": "Instance main is launchable",
+          "D": "Correct: 2"
+        },
+        "example": "```java\nvoid main(){System.out.print(List.of(1,2).size());}\n```",
+        "transfer": {
+          "question": "Wrap the same method in an ordinary class Test without adding imports.",
+          "answer": "Compilation fails because List is not in scope."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      },
+      "ru": {
+        "theory": "Compact units неявно импортируют экспорты java.base",
+        "rule": "Compact units неявно импортируют экспорты java.base",
+        "reasoning": "Compact source может использовать List без явного импорта: публичные экспортируемые типы java.base импортируются неявно. List.of(1,2).size() возвращает 2.",
+        "distractors": {
+          "A": "Неявный импорт предоставляет List",
+          "B": "В списке два элемента",
+          "C": "Instance main запускается",
+          "D": "Верно: 2"
+        },
+        "example": "```java\nvoid main(){System.out.print(List.of(1,2).size());}\n```",
+        "transfer": {
+          "question": "Поместите тот же метод в обычный класс Test, не добавляя imports.",
+          "answer": "Компиляция не проходит: List не в области видимости."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      }
+    },
+    "OCP25-J12-022": {
+      "en": {
+        "theory": "Compact class instance state and overload phases",
+        "rule": "Compact class instance state and overload phases",
+        "reasoning": "The launcher creates an instance, n starts at 2 then increments to 3. f(1) uses primitive widening to long before boxing; the Integer argument matches f(Integer) exactly.",
+        "distractors": {
+          "A": "Primitive widening wins over boxing",
+          "B": "Increment is executed",
+          "C": "Correct: 4:5:3",
+          "D": "Compact instance members are legal"
+        },
+        "example": "```java\nint f(long x){return n+1;} int f(Integer x){return n+2;}\n```",
+        "transfer": {
+          "question": "Replace f(1) with f(1L), leaving all other code unchanged.",
+          "answer": "Still prints 4:5:3; the long overload is now an exact match."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      },
+      "ru": {
+        "theory": "Состояние compact-класса и фазы перегрузки",
+        "rule": "Состояние compact-класса и фазы перегрузки",
+        "reasoning": "Launcher создаёт экземпляр, n начинается с 2 и увеличивается до 3. f(1) выбирает widening до long раньше boxing; Integer точно соответствует f(Integer).",
+        "distractors": {
+          "A": "Widening выигрывает у boxing",
+          "B": "Инкремент выполняется",
+          "C": "Верно: 4:5:3",
+          "D": "Instance members допустимы"
+        },
+        "example": "```java\nint f(long x){return n+1;} int f(Integer x){return n+2;}\n```",
+        "transfer": {
+          "question": "Замените f(1) на f(1L), остальное не меняйте.",
+          "answer": "Вывод остаётся 4:5:3, long-перегрузка теперь точно совпадает."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      }
+    },
+    "OCP25-J12-023": {
+      "en": {
+        "theory": "PartitioningBy groups elements by Boolean result",
+        "rule": "PartitioningBy groups elements by Boolean result",
+        "reasoning": "List and Collectors are available through the compact unit's implicit imports. Even values go to true, odd to false, in encounter order.",
+        "distractors": {
+          "A": "Partitions are reversed in A",
+          "B": "False partition is not empty",
+          "C": "Implicit imports suffice",
+          "D": "Correct: [2, 4]:[1, 3]"
+        },
+        "example": "```java\nCollectors.partitioningBy(n->n%2==0)\n```",
+        "transfer": {
+          "question": "Change the predicate to n>2.",
+          "answer": "Output [3, 4]:[1, 2]."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      },
+      "ru": {
+        "theory": "PartitioningBy группирует элементы по Boolean",
+        "rule": "PartitioningBy группирует элементы по Boolean",
+        "reasoning": "List и Collectors доступны через неявный импорт compact unit. Чётные значения попадают в true, нечётные — false, в encounter order.",
+        "distractors": {
+          "A": "В A группы перепутаны",
+          "B": "Группа false не пуста",
+          "C": "Неявных импортов достаточно",
+          "D": "Верно: [2, 4]:[1, 3]"
+        },
+        "example": "```java\nCollectors.partitioningBy(n->n%2==0)\n```",
+        "transfer": {
+          "question": "Замените предикат на n>2.",
+          "answer": "Вывод [3, 4]:[1, 2]."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      }
+    },
+    "OCP25-J12-024": {
+      "en": {
+        "theory": "A bound method reference captures a receiver, not a result",
+        "rule": "A bound method reference captures a receiver, not a result",
+        "reasoning": "this::get binds the receiver. get is invoked after b.append(\"B\"), so it sees the updated builder AB and length 2.",
+        "distractors": {
+          "A": "Correct: AB:2",
+          "B": "No snapshot of return value",
+          "C": "Builder length is 2",
+          "D": "Supplier and this are legal here"
+        },
+        "example": "```java\nSupplier<String> s=this::get;\n```",
+        "transfer": {
+          "question": "Replace b.append(\"B\") with b.append(\"CD\").",
+          "answer": "Output ACD:3."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      },
+      "ru": {
+        "theory": "Связанная ссылка на метод захватывает receiver, не результат",
+        "rule": "Связанная ссылка на метод захватывает receiver, не результат",
+        "reasoning": "this::get связывает receiver. get вызывается после b.append(\"B\"), поэтому видит изменённый builder AB и длину 2.",
+        "distractors": {
+          "A": "Верно: AB:2",
+          "B": "Снимка результата нет",
+          "C": "Длина builder равна 2",
+          "D": "Supplier и this допустимы"
+        },
+        "example": "```java\nSupplier<String> s=this::get;\n```",
+        "transfer": {
+          "question": "Замените b.append(\"B\") на b.append(\"CD\").",
+          "answer": "Вывод ACD:3."
+        },
+        "reference": "https://openjdk.org/jeps/512"
+      }
+    },
+    "OCP25-J12-025": {
+      "en": {
+        "theory": "Compact source must declare a candidate main",
+        "rule": "Compact source must declare a candidate main",
+        "reasoning": "A private main is not a candidate. Unlike an ordinary class, the implicitly declared class must declare a candidate main, so javac fails.",
+        "distractors": {
+          "A": "The compact source fails before launch",
+          "B": "No execution",
+          "C": "Correct: no candidate main",
+          "D": "Private main cannot launch"
+        },
+        "example": "```java\nvoid main(){System.out.print(\"A\");}\n```",
+        "transfer": {
+          "question": "Remove private from the method declaration.",
+          "answer": "Compilation and launch succeed; output A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.8"
+      },
+      "ru": {
+        "theory": "Compact source обязан объявлять candidate main",
+        "rule": "Compact source обязан объявлять candidate main",
+        "reasoning": "Private main не является candidate. В отличие от обычного класса, неявный класс обязан объявлять candidate main, поэтому javac завершается ошибкой.",
+        "distractors": {
+          "A": "Compact source отклоняется до запуска",
+          "B": "Выполнения нет",
+          "C": "Верно: нет candidate main",
+          "D": "Private main не запускается"
+        },
+        "example": "```java\nvoid main(){System.out.print(\"A\");}\n```",
+        "transfer": {
+          "question": "Удалите private из объявления метода.",
+          "answer": "Компиляция и запуск успешны, вывод A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.8"
+      }
+    },
+    "OCP25-J12-026": {
+      "en": {
+        "theory": "Instance main requires construction before invocation",
+        "rule": "Instance main requires construction before invocation",
+        "reasoning": "Class initialization prints S. The launcher constructs the instance, executing the instance initializer I and constructor C, then invokes main M.",
+        "distractors": {
+          "A": "Instance construction cannot be skipped",
+          "B": "Correct: SICM",
+          "C": "Main follows construction",
+          "D": "Instance main is valid in 25"
+        },
+        "example": "```java\nstatic void main(){System.out.print(\"M\");}\n```",
+        "transfer": {
+          "question": "Make void main() static, leaving the initializers and constructor unchanged.",
+          "answer": "Output SM; no instance is created for the static main."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      },
+      "ru": {
+        "theory": "Instance main требует создания экземпляра до вызова",
+        "rule": "Instance main требует создания экземпляра до вызова",
+        "reasoning": "Инициализация класса печатает S. Launcher создаёт экземпляр, выполняет instance initializer I и конструктор C, затем main M.",
+        "distractors": {
+          "A": "Создание экземпляра нельзя пропустить",
+          "B": "Верно: SICM",
+          "C": "Main после конструктора",
+          "D": "Instance main допустим в 25"
+        },
+        "example": "```java\nstatic void main(){System.out.print(\"M\");}\n```",
+        "transfer": {
+          "question": "Сделайте void main() static, не меняя initializer и конструктор.",
+          "answer": "Вывод SM, экземпляр для static main не создаётся."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      }
+    },
+    "OCP25-J12-027": {
+      "en": {
+        "theory": "An ordinary class may compile without a launchable main",
+        "rule": "An ordinary class may compile without a launchable main",
+        "reasoning": "The explicit Test class can declare a private method named main. It compiles, but the launcher cannot select a private candidate.",
+        "distractors": {
+          "A": "Correct: compile succeeds, launch fails",
+          "B": "Ordinary classes need no candidate at compile time",
+          "C": "Private method is not selected",
+          "D": "No printed output"
+        },
+        "example": "```java\nclass Test {void main(){System.out.print(\"A\");}}\n```",
+        "transfer": {
+          "question": "Remove private, keeping the explicit class declaration.",
+          "answer": "Compilation and launch succeed; output A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      },
+      "ru": {
+        "theory": "Обычный класс может компилироваться без запускаемого main",
+        "rule": "Обычный класс может компилироваться без запускаемого main",
+        "reasoning": "Явный класс Test может объявить private-метод main. Он компилируется, но launcher не может выбрать private candidate.",
+        "distractors": {
+          "A": "Верно: компиляция успешна, запуск нет",
+          "B": "Обычному классу candidate при компиляции не обязателен",
+          "C": "Private метод не выбирается",
+          "D": "Вывода нет"
+        },
+        "example": "```java\nclass Test {void main(){System.out.print(\"A\");}}\n```",
+        "transfer": {
+          "question": "Удалите private, сохранив явное объявление класса.",
+          "answer": "Компиляция и запуск успешны, вывод A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      }
+    },
+    "OCP25-J12-028": {
+      "en": {
+        "theory": "String-array main takes priority over no-arg main",
+        "rule": "String-array main takes priority over no-arg main",
+        "reasoning": "Both methods are candidates, but the String[] signature wins. No application arguments are supplied, so args.length is 0.",
+        "distractors": {
+          "A": "No-arg candidate loses",
+          "B": "Class name is not an application argument",
+          "C": "Correct: A0",
+          "D": "The overloads are legal"
+        },
+        "example": "```java\nstatic void main(String[] args){System.out.print(\"A\"+args.length);}\n```",
+        "transfer": {
+          "question": "Change launch command to java -cp out Test X Y.",
+          "answer": "Output A2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      },
+      "ru": {
+        "theory": "Main с массивом String приоритетнее main без аргументов",
+        "rule": "Main с массивом String приоритетнее main без аргументов",
+        "reasoning": "Оба метода являются candidate, но сигнатура String[] приоритетна. Аргументов приложения нет, args.length равно 0.",
+        "distractors": {
+          "A": "No-arg candidate проигрывает",
+          "B": "Имя класса не аргумент приложения",
+          "C": "Верно: A0",
+          "D": "Перегрузки допустимы"
+        },
+        "example": "```java\nstatic void main(String[] args){System.out.print(\"A\"+args.length);}\n```",
+        "transfer": {
+          "question": "Замените команду запуска на java -cp out Test X Y.",
+          "answer": "Вывод A2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      }
+    },
+    "OCP25-J12-029": {
+      "en": {
+        "theory": "An inherited eligible main can be selected",
+        "rule": "An inherited eligible main can be selected",
+        "reasoning": "The inherited package-access String[] main is a candidate in this same-package fixture and takes precedence. Test is constructed first, printing T, then Base.main prints B0.",
+        "distractors": {
+          "A": "String-array candidate wins",
+          "B": "Test must be constructed",
+          "C": "Inherited candidate is eligible",
+          "D": "Correct: TB0"
+        },
+        "example": "```java\nclass Base{void main(String[] args){System.out.print(\"B\"+args.length);}}\n```",
+        "transfer": {
+          "question": "Change Base.main(String[] args) to private void main(String[] args).",
+          "answer": "Output TN; the private method is not inherited as a candidate, so Test's no-arg main runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      },
+      "ru": {
+        "theory": "Унаследованный допустимый main может быть выбран",
+        "rule": "Унаследованный допустимый main может быть выбран",
+        "reasoning": "Унаследованный package-access main(String[]) является candidate в данном примере с одним пакетом и приоритетен. Сначала конструктор Test печатает T, затем Base.main печатает B0.",
+        "distractors": {
+          "A": "Candidate с массивом приоритетен",
+          "B": "Test должен быть создан",
+          "C": "Унаследованный candidate допустим",
+          "D": "Верно: TB0"
+        },
+        "example": "```java\nclass Base{void main(String[] args){System.out.print(\"B\"+args.length);}}\n```",
+        "transfer": {
+          "question": "Сделайте Base.main(String[] args) private void main(String[] args).",
+          "answer": "Вывод TN: private-метод не наследуется как candidate, запускается no-arg main класса Test."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      }
+    },
+    "OCP25-J12-030": {
+      "en": {
+        "theory": "Varargs main is a String-array candidate",
+        "rule": "Varargs main is a String-array candidate",
+        "reasoning": "String... declares a String[] parameter. Both candidates are valid; the one-parameter form wins and prints A. A,C are true.",
+        "distractors": {
+          "A": "Correct: A",
+          "B": "No-arg does not always win",
+          "C": "Correct: String[] priority",
+          "D": "Varargs is an array signature",
+          "E": "Both declarations compile"
+        },
+        "example": "```java\nstatic void main(String... args){System.out.print(\"A\");}\n```",
+        "transfer": {
+          "question": "Change static void main(String... args) to private static void main(String... args).",
+          "answer": "Output N; the private method is excluded and the instance no-arg main is selected."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      },
+      "ru": {
+        "theory": "Varargs main является candidate с массивом String",
+        "rule": "Varargs main является candidate с массивом String",
+        "reasoning": "String... объявляет параметр String[]. Оба candidate допустимы, одноаргументная форма приоритетна и печатает A. Верны A,C.",
+        "distractors": {
+          "A": "Верно: A",
+          "B": "No-arg не всегда выигрывает",
+          "C": "Верно: приоритет String[]",
+          "D": "Varargs — сигнатура массива",
+          "E": "Оба объявления компилируются"
+        },
+        "example": "```java\nstatic void main(String... args){System.out.print(\"A\");}\n```",
+        "transfer": {
+          "question": "Замените static void main(String... args) на private static void main(String... args).",
+          "answer": "Вывод N: private-метод исключён, выбран instance no-arg main."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.1.4"
+      }
+    }
+  }
+}

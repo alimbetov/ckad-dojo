@@ -1,0 +1,57 @@
+name: CERT-DOJO unified private compose qualification
+on:
+  push:
+    branches: [main, feat/certification-dojo-r0]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOJO_SMOKE_PASSWORD: disposable-ci-only-password
+    defaults:
+      run:
+        working-directory: deploy/cert-dojo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact candidate
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Create disposable credentials
+        run: |
+          mkdir -p auth
+          chmod 700 auth
+          printf '%s\n' "$DOJO_SMOKE_PASSWORD" | docker run --rm -i --entrypoint htpasswd httpd:2.4-alpine -niB dojo > auth/users.htpasswd
+          chmod 644 auth/users.htpasswd
+          docker compose config --quiet
+      - name: Build and start
+        run: docker compose up --build -d --wait
+      - name: Verify isolation and three study sessions
+        run: |
+          test -z "$(docker compose port app 8765 2>/dev/null || true)"
+          test "$(docker compose port proxy 8080)" = "127.0.0.1:8080"
+          test "$(docker compose exec -T app id -u)" = 10001
+          python3 smoke.py start
+      - name: Recreate and verify persisted sessions
+        run: |
+          docker compose down
+          docker compose up -d --wait
+          python3 smoke.py resume
+      - name: Offline backup and restore on disposable volume
+        run: |
+          docker compose stop proxy app
+          docker compose run --rm --no-deps -T app python simulator/backup_academy.py backup /data/live /data/ci-snapshot
+          docker compose run --rm --no-deps -T app sh -ec 'mv /data/live /data/ci-original; python simulator/backup_academy.py restore /data/ci-snapshot /data/live'
+          docker compose up -d --wait
+          python3 smoke.py resume
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          docker compose logs --no-color
+          docker compose down -v

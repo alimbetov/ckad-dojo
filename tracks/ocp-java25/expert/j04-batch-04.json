@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J04-031": {
+      "en": {
+        "theory": "Overload resolution searches the compile-time receiver type. Runtime dispatch cannot introduce a different signature.",
+        "rule": "Static receiver limits the overload set",
+        "reasoning": "A exposes f(Object); String widens to Object. B.f(String) is an overload, not an override, so A.f(Object) prints AO.",
+        "distractors": {
+          "A": "B.f(String) is not in the searched type.",
+          "B": "The widening conversion is legal.",
+          "C": "The selected method prints AO.",
+          "D": "Correct: inherited f(Object) executes."
+        },
+        "example": "```java\nclass A{String f(Object x){return \"AO\";}}class B extends A{String f(String x){return \"BS\";}}\nA a=new B();System.out.print(((B)a).f(\"x\")); // BS\n```",
+        "transfer": {
+          "question": "Replace A a=new B() by B a=new B(). What prints?",
+          "answer": "BS: the String overload becomes visible and more specific."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1"
+      },
+      "ru": {
+        "theory": "Overload resolution ищет методы по статическому типу receiver. Runtime dispatch не добавляет другую сигнатуру.",
+        "rule": "Статический тип receiver ограничивает набор перегрузок",
+        "reasoning": "A предоставляет f(Object); String расширяется до Object. B.f(String) — перегрузка, не override, поэтому A.f(Object) печатает AO.",
+        "distractors": {
+          "A": "B.f(String) отсутствует в искомом типе.",
+          "B": "Widening допустим.",
+          "C": "Выбранный метод печатает AO.",
+          "D": "Верно: выполняется унаследованный f(Object)."
+        },
+        "example": "```java\nclass A{String f(Object x){return \"AO\";}}class B extends A{String f(String x){return \"BS\";}}\nA a=new B();System.out.print(((B)a).f(\"x\")); // BS\n```",
+        "transfer": {
+          "question": "Замените A a=new B() на B a=new B(). Что выводится?",
+          "answer": "BS: перегрузка String становится доступной и более специфичной."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.1"
+      }
+    },
+    "OCP25-J04-032": {
+      "en": {
+        "theory": "First select the signature from the static receiver and argument types, then select its overriding implementation for the runtime receiver.",
+        "rule": "Overload selection is distinct from dispatch",
+        "reasoning": "The first call resolves A.f(Object), executes B.f(Object), prints BO. The cast exposes B.f(String) for the second call, which prints BS.",
+        "distractors": {
+          "A": "Correct: BOBS.",
+          "B": "Correct: lookup starts in A.",
+          "C": "Correct: override B.f(Object) executes.",
+          "D": "Virtual dispatch needs no downcast.",
+          "E": "The first call cannot select B's additional overload."
+        },
+        "example": "```java\nclass A{String f(Object x){return \"AO\";}}class B extends A{String f(Object x){return \"BO\";}String f(String x){return \"BS\";}}\nA a=new B();System.out.print(a.f(\"x\")+((B)a).f((Object)\"x\")); // BOBO\n```",
+        "transfer": {
+          "question": "Change only the second argument to (Object)\"x\". What prints?",
+          "answer": "BOBO: both calls select f(Object) and dispatch to B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      },
+      "ru": {
+        "theory": "Сначала выбирается сигнатура по статическим типам receiver и аргумента, затем её переопределённая реализация для runtime receiver.",
+        "rule": "Выбор overload отличается от dispatch",
+        "reasoning": "Первый вызов разрешает A.f(Object), выполняет B.f(Object), вывод BO. Cast открывает B.f(String) для второго вызова, вывод BS.",
+        "distractors": {
+          "A": "Верно: BOBS.",
+          "B": "Верно: поиск начинается в A.",
+          "C": "Верно: выполняется override B.f(Object).",
+          "D": "Virtual dispatch не требует downcast.",
+          "E": "Первый вызов не выбирает дополнительную перегрузку B."
+        },
+        "example": "```java\nclass A{String f(Object x){return \"AO\";}}class B extends A{String f(Object x){return \"BO\";}String f(String x){return \"BS\";}}\nA a=new B();System.out.print(a.f(\"x\")+((B)a).f((Object)\"x\")); // BOBO\n```",
+        "transfer": {
+          "question": "Замените только второй аргумент на (Object)\"x\". Что выводится?",
+          "answer": "BOBO: оба вызова выбирают f(Object) и выполняют B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      }
+    },
+    "OCP25-J04-033": {
+      "en": {
+        "theory": "A reference return type can be narrowed to a subtype in an override; the static result type still comes from the selected declaration.",
+        "rule": "Covariant reference result",
+        "reasoning": "Integer extends Number; B.f is legal and returns boxed 2. a.f dispatches to B, and print receives a Number reference containing 2.",
+        "distractors": {
+          "A": "Correct: 2.",
+          "B": "Incorrectly executes A.f.",
+          "C": "Covariant reference return is legal.",
+          "D": "No incompatible cast is requested."
+        },
+        "example": "```java\nclass A{Number f(){return 1;}}class B extends A{Integer f(){return 2;}}\nA a=new B();Number n=a.f();System.out.print(n.intValue()); // 2\n```",
+        "transfer": {
+          "question": "Replace print(a.f()) with Integer n=a.f();. Does it compile?",
+          "answer": "No: the compile-time return type is Number; assigning it to Integer requires a cast."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.5"
+      },
+      "ru": {
+        "theory": "Ссылочный return type можно сузить до подтипа в override; статический тип результата берётся из выбранного объявления.",
+        "rule": "Ковариантный ссылочный результат",
+        "reasoning": "Integer наследует Number; B.f допустим и возвращает boxed 2. a.f вызывает B, print получает Number-ссылку со значением 2.",
+        "distractors": {
+          "A": "Верно: 2.",
+          "B": "Ошибочно выполняет A.f.",
+          "C": "Covariant reference return допустим.",
+          "D": "Несовместимый cast не запрашивается."
+        },
+        "example": "```java\nclass A{Number f(){return 1;}}class B extends A{Integer f(){return 2;}}\nA a=new B();Number n=a.f();System.out.print(n.intValue()); // 2\n```",
+        "transfer": {
+          "question": "Замените print(a.f()) на Integer n=a.f();. Компилируется ли?",
+          "answer": "Нет: статический return type — Number; присваивание Integer требует cast."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.5"
+      }
+    },
+    "OCP25-J04-034": {
+      "en": {
+        "theory": "For an overriding method returning a primitive, return-type-substitutability requires the same primitive type. Widening of expression values is a separate rule.",
+        "rule": "Primitive return types must match",
+        "reasoning": "B.f has the same parameter signature but returns long instead of int. This invalid override prevents compilation even without a call.",
+        "distractors": {
+          "A": "Invalid source cannot execute.",
+          "B": "Correct: incompatible primitive return type.",
+          "C": "Widening is not primitive return covariance.",
+          "D": "No object is created by the rejected source."
+        },
+        "example": "```java\nclass A{long f(){return 1;}}class B extends A{long f(){return 2;}}\nSystem.out.print(new B().f()); // 2\n```",
+        "transfer": {
+          "question": "Change B's long return type to int. What happens in the original?",
+          "answer": "Compilation succeeds; new B() completes with no output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      },
+      "ru": {
+        "theory": "Для override с примитивным результатом return-type-substitutability требует тот же примитивный тип. Widening значений выражений — отдельное правило.",
+        "rule": "Примитивные return types должны совпадать",
+        "reasoning": "B.f имеет ту же сигнатуру параметров, но возвращает long вместо int. Недопустимый override препятствует компиляции даже без вызова.",
+        "distractors": {
+          "A": "Недопустимый исходник не выполняется.",
+          "B": "Верно: несовместимый primitive return type.",
+          "C": "Widening не является primitive return covariance.",
+          "D": "Объект отклонённым исходником не создаётся."
+        },
+        "example": "```java\nclass A{long f(){return 1;}}class B extends A{long f(){return 2;}}\nSystem.out.print(new B().f()); // 2\n```",
+        "transfer": {
+          "question": "Замените long return type B на int. Что произойдёт в исходнике?",
+          "answer": "Компиляция успешна; new B() завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      }
+    },
+    "OCP25-J04-035": {
+      "en": {
+        "theory": "An overriding method must provide at least the accessibility of the overridden method.",
+        "rule": "Override cannot reduce accessibility",
+        "reasoning": "A.f is public, whereas B.f is protected. The declaration violates the access rule before any invocation occurs.",
+        "distractors": {
+          "A": "This source violation is caught at compilation.",
+          "B": "No null dereference occurs.",
+          "C": "Correct: weaker access is illegal.",
+          "D": "Protected access does not preserve the public contract."
+        },
+        "example": "```java\nclass A{protected void f(){}}class B extends A{public void f(){}}\nnew B().f(); // legal\n```",
+        "transfer": {
+          "question": "Make B.f public. What happens?",
+          "answer": "Compilation succeeds and new B() completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      },
+      "ru": {
+        "theory": "Переопределяющий метод обязан предоставлять не меньшую доступность, чем переопределяемый.",
+        "rule": "Override не может сужать доступность",
+        "reasoning": "A.f public, B.f protected. Объявление нарушает правило доступа до любого вызова.",
+        "distractors": {
+          "A": "Нарушение исходника обнаруживается при компиляции.",
+          "B": "Null не разыменовывается.",
+          "C": "Верно: более слабый доступ запрещён.",
+          "D": "Protected не сохраняет public-контракт."
+        },
+        "example": "```java\nclass A{protected void f(){}}class B extends A{public void f(){}}\nnew B().f(); // legal\n```",
+        "transfer": {
+          "question": "Сделайте B.f public. Что произойдёт?",
+          "answer": "Компиляция успешна, new B() завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      }
+    },
+    "OCP25-J04-036": {
+      "en": {
+        "theory": "An override may narrow a reference result and omit checked exceptions. Invocation exception analysis uses the compile-time selected declaration, not the actual method body.",
+        "rule": "Checked exception obligation follows static declaration",
+        "reasoning": "Through a, f() has result Number and declares IOException; catch is valid. Through b, f() returns Integer without checked exceptions. Both execute B.f and return 2.",
+        "distractors": {
+          "A": "Incorrectly executes A.f on the first call.",
+          "B": "Correct: 2:2.",
+          "C": "B.f does not throw the declared IOException.",
+          "D": "Both covariance and checked-exception narrowing are legal."
+        },
+        "example": "```java\nclass A{Number f() throws java.io.IOException{return 1;}}class B extends A{Integer f(){return 2;}}\nB b=new B();System.out.print(b.f()); // 2; no catch required\n```",
+        "transfer": {
+          "question": "Remove the try/catch and keep the call through a in main without throws. Does it compile?",
+          "answer": "No: A.f declares IOException, which must be caught or declared."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      },
+      "ru": {
+        "theory": "Override может сузить ссылочный результат и убрать checked exceptions. Анализ исключений вызова использует статически выбранное объявление, а не фактическое тело.",
+        "rule": "Обязанность обработки checked exception определяется статическим объявлением",
+        "reasoning": "Через a f() имеет результат Number и объявляет IOException; catch допустим. Через b f() возвращает Integer без checked exceptions. Оба выполняют B.f и возвращают 2.",
+        "distractors": {
+          "A": "Ошибочно выполняет A.f при первом вызове.",
+          "B": "Верно: 2:2.",
+          "C": "B.f не выбрасывает объявленный IOException.",
+          "D": "Covariance и сужение checked exceptions допустимы."
+        },
+        "example": "```java\nclass A{Number f() throws java.io.IOException{return 1;}}class B extends A{Integer f(){return 2;}}\nB b=new B();System.out.print(b.f()); // 2; no catch required\n```",
+        "transfer": {
+          "question": "Удалите try/catch, сохранив вызов через a в main без throws. Компилируется ли?",
+          "answer": "Нет: A.f объявляет IOException, его необходимо обработать или объявить."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      }
+    },
+    "OCP25-J04-037": {
+      "en": {
+        "theory": "A final method cannot be overridden or hidden. Declaration checks apply regardless of whether the method is ever called.",
+        "rule": "Final method cannot be overridden",
+        "reasoning": "B.f attempts to override final A.f. Compilation fails at the declaration.",
+        "distractors": {
+          "A": "An unused illegal override is still illegal.",
+          "B": "No linkage error is reached.",
+          "C": "There is no recursive execution.",
+          "D": "Correct: overriding final is forbidden."
+        },
+        "example": "```java\nclass A{final void f(){}}class B extends A{void f(int n){}}\nnew B().f(1); // legal overload\n```",
+        "transfer": {
+          "question": "Change B.f() to B.f(int n), without changing A. Does it compile?",
+          "answer": "Yes: the parameter list differs, making it an overload, not an override."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3"
+      },
+      "ru": {
+        "theory": "Final method нельзя переопределить или скрыть. Проверка объявления не зависит от факта вызова.",
+        "rule": "Final method нельзя переопределить",
+        "reasoning": "B.f пытается переопределить final A.f. Компиляция отклоняется на объявлении.",
+        "distractors": {
+          "A": "Неиспользуемый недопустимый override остаётся недопустимым.",
+          "B": "Linkage error не достигается.",
+          "C": "Рекурсивного выполнения нет.",
+          "D": "Верно: overriding final запрещён."
+        },
+        "example": "```java\nclass A{final void f(){}}class B extends A{void f(int n){}}\nnew B().f(1); // legal overload\n```",
+        "transfer": {
+          "question": "Замените B.f() на B.f(int n), не меняя A. Компилируется ли?",
+          "answer": "Да: список параметров отличается, это перегрузка, а не override."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.3"
+      }
+    },
+    "OCP25-J04-038": {
+      "en": {
+        "theory": "A checked exception declared by an override must be permitted by the overridden declaration; the body need not actually throw for this rule to apply.",
+        "rule": "Checked throws cannot broaden",
+        "reasoning": "Exception is a superclass of IOException, not a permitted narrower checked type. B.f is invalid.",
+        "distractors": {
+          "A": "Correct: the declaration is rejected.",
+          "B": "An empty body does not repair a broader checked throws clause.",
+          "C": "Invalid source cannot throw this at runtime.",
+          "D": "No method executes."
+        },
+        "example": "```java\nclass A{void f() throws java.io.IOException{}}class B extends A{void f() throws java.io.FileNotFoundException{}}\nnew B(); // legal\n```",
+        "transfer": {
+          "question": "Change B's throws Exception to throws RuntimeException. Does it compile?",
+          "answer": "Yes: unchecked exceptions are not subject to this checked-exception narrowing restriction."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      },
+      "ru": {
+        "theory": "Checked exception из override должен быть разрешён переопределяемым объявлением; фактический throw в теле не требуется для применения правила.",
+        "rule": "Checked throws нельзя расширять",
+        "reasoning": "Exception — суперкласс IOException, не допустимый более узкий checked type. B.f недопустим.",
+        "distractors": {
+          "A": "Верно: объявление отклоняется.",
+          "B": "Пустое тело не исправляет расширенный checked throws.",
+          "C": "Недопустимый исходник не выбрасывает это в runtime.",
+          "D": "Метод не выполняется."
+        },
+        "example": "```java\nclass A{void f() throws java.io.IOException{}}class B extends A{void f() throws java.io.FileNotFoundException{}}\nnew B(); // legal\n```",
+        "transfer": {
+          "question": "Замените throws Exception у B на throws RuntimeException. Компилируется ли?",
+          "answer": "Да: unchecked exceptions не подпадают под данное ограничение checked exceptions."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      }
+    },
+    "OCP25-J04-039": {
+      "en": {
+        "theory": "A subclass override may declare fewer checked exceptions. A call through the subclass type uses that narrower declaration.",
+        "rule": "Override can remove checked throws",
+        "reasoning": "new B() has static type B. Its f declares no checked exception and prints B.",
+        "distractors": {
+          "A": "The selected declaration does not require handling IOException.",
+          "B": "Correct: B.f prints B.",
+          "C": "The superclass body is not selected.",
+          "D": "The call needs no checked catch."
+        },
+        "example": "```java\nclass A{void f() throws java.io.IOException{}}class B extends A{void f(){}}\nnew B().f(); // legal\n```",
+        "transfer": {
+          "question": "Replace new B().f() by A a=new B();a.f(); without adding catch or throws. Does it compile?",
+          "answer": "No: the selected declaration A.f still declares IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      },
+      "ru": {
+        "theory": "Override подкласса может объявлять меньше checked exceptions. Вызов через тип подкласса использует это более узкое объявление.",
+        "rule": "Override может убрать checked throws",
+        "reasoning": "new B() имеет статический тип B. Его f не объявляет checked exceptions и печатает B.",
+        "distractors": {
+          "A": "Выбранное объявление не требует обработки IOException.",
+          "B": "Верно: B.f печатает B.",
+          "C": "Тело суперкласса не выбирается.",
+          "D": "Вызову не требуется checked catch."
+        },
+        "example": "```java\nclass A{void f() throws java.io.IOException{}}class B extends A{void f(){}}\nnew B().f(); // legal\n```",
+        "transfer": {
+          "question": "Замените new B().f() на A a=new B();a.f(); без catch или throws. Компилируется ли?",
+          "answer": "Нет: выбранное объявление A.f по-прежнему объявляет IOException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      }
+    },
+    "OCP25-J04-040": {
+      "en": {
+        "theory": "A static inherited method cannot be overridden by an instance method with the same signature. Static is not a distinguishing part of the method signature.",
+        "rule": "Static and instance declarations cannot replace each other",
+        "reasoning": "A.f is static and B.f is instance. Both have the same signature, so the subclass declaration is rejected.",
+        "distractors": {
+          "A": "The source error precedes runtime.",
+          "B": "Correct: invalid static-to-instance override.",
+          "C": "Static modifier alone does not make an overload.",
+          "D": "No null dereference is reached."
+        },
+        "example": "```java\nclass A{static void f(){}}class B extends A{static void f(){}}\nB.f(); // legal hiding\n```",
+        "transfer": {
+          "question": "Add static to B.f. Does it compile?",
+          "answer": "Yes: the declaration now hides A.f, rather than attempting an instance override."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      },
+      "ru": {
+        "theory": "Унаследованный static method нельзя переопределить instance method той же сигнатуры. Static не является различающей частью сигнатуры.",
+        "rule": "Static и instance объявления не заменяют друг друга",
+        "reasoning": "A.f static, B.f instance. Сигнатуры совпадают, объявление подкласса отклоняется.",
+        "distractors": {
+          "A": "Ошибка исходника предшествует runtime.",
+          "B": "Верно: недопустимый static-to-instance override.",
+          "C": "Модификатор static сам по себе не создаёт перегрузку.",
+          "D": "Null не разыменовывается."
+        },
+        "example": "```java\nclass A{static void f(){}}class B extends A{static void f(){}}\nB.f(); // legal hiding\n```",
+        "transfer": {
+          "question": "Добавьте static к B.f. Компилируется ли?",
+          "answer": "Да: объявление теперь скрывает A.f, а не пытается выполнить instance override."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      }
+    },
+    "OCP25-J04-041": {
+      "en": {
+        "theory": "The abstract modifier prohibits direct instance creation even when the class has no abstract methods.",
+        "rule": "Abstract class cannot be directly instantiated",
+        "reasoning": "new A() attempts to instantiate an abstract class; compilation fails.",
+        "distractors": {
+          "A": "Reflection exceptions are irrelevant to this direct new expression.",
+          "B": "No execution occurs.",
+          "C": "Correct: direct instantiation is illegal.",
+          "D": "An empty body does not cancel abstract."
+        },
+        "example": "```java\nabstract class A{}class B extends A{}\nA a=new B(); // legal\n```",
+        "transfer": {
+          "question": "Replace new A() with new A(){}. Does it compile?",
+          "answer": "Yes: this creates an instance of an anonymous concrete subclass of A, which has no abstract methods to implement."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1"
+      },
+      "ru": {
+        "theory": "Модификатор abstract запрещает прямое создание экземпляра даже при отсутствии abstract methods.",
+        "rule": "Abstract class нельзя создать напрямую",
+        "reasoning": "new A() пытается создать экземпляр abstract class; компиляция отклоняется.",
+        "distractors": {
+          "A": "Исключения reflection не относятся к этому прямому new.",
+          "B": "Выполнения нет.",
+          "C": "Верно: прямое создание запрещено.",
+          "D": "Пустое тело не отменяет abstract."
+        },
+        "example": "```java\nabstract class A{}class B extends A{}\nA a=new B(); // legal\n```",
+        "transfer": {
+          "question": "Замените new A() на new A(){}. Компилируется ли?",
+          "answer": "Да: создаётся анонимный конкретный подкласс A, у которого нет abstract methods для реализации."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1"
+      }
+    },
+    "OCP25-J04-042": {
+      "en": {
+        "theory": "Although abstract classes cannot be instantiated directly, their constructors participate in concrete subclass construction.",
+        "rule": "Abstract superclass constructor executes",
+        "reasoning": "new B() implicitly invokes A(), printing A; after it returns, B() prints B.",
+        "distractors": {
+          "A": "Omits superclass construction.",
+          "B": "Reverses ordinary constructor ordering.",
+          "C": "Abstract superclass construction is valid.",
+          "D": "Correct: AB."
+        },
+        "example": "```java\nabstract class A{A(int n){System.out.print(n);}}class B extends A{B(){super(7);}}\nnew B(); // 7\n```",
+        "transfer": {
+          "question": "Remove B's explicit constructor declaration. What prints?",
+          "answer": "A: the generated default constructor implicitly calls A(), but no B print remains."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Хотя abstract class нельзя создать напрямую, его конструкторы участвуют в создании конкретного подкласса.",
+        "rule": "Конструктор abstract superclass выполняется",
+        "reasoning": "new B() неявно вызывает A(), вывод A; после возврата B() выводит B.",
+        "distractors": {
+          "A": "Пропускает создание суперкласса.",
+          "B": "Меняет обычный порядок конструкторов.",
+          "C": "Создание части abstract superclass допустимо.",
+          "D": "Верно: AB."
+        },
+        "example": "```java\nabstract class A{A(int n){System.out.print(n);}}class B extends A{B(){super(7);}}\nnew B(); // 7\n```",
+        "transfer": {
+          "question": "Удалите явное объявление конструктора B. Что выводится?",
+          "answer": "A: сгенерированный default constructor неявно вызывает A(), но вывода B больше нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    }
+  }
+}

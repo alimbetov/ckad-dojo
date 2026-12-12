@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-039": {
+      "en": {
+        "theory": "Nested records are implicitly static; a component can nonetheless store a reference to an instance. Final component references do not freeze their referents.",
+        "rule": "Explicit outer reference in a nested record",
+        "reasoning": "t.n changes from 5 to 8. sum reads current t.n and adds k=2. k remains 2, giving 10:2.",
+        "distractors": {
+          "A": "Treats t.n as a snapshot.",
+          "B": "Confuses the component k with t.n.",
+          "C": "Correct: live reference plus unchanged k.",
+          "D": "Static nesting does not forbid an explicit reference."
+        },
+        "example": "```java\nrecord R(StringBuilder b){int size(){return b.length();}}\nvar b=new StringBuilder(\"a\");var r=new R(b);b.append(\"b\");System.out.print(r.size()); // 2\n```",
+        "transfer": {
+          "question": "Replace t.n=8 with t=new Test(). What prints?",
+          "answer": "7:2. Reassigning the local t leaves the record's reference to the original object unchanged."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      },
+      "ru": {
+        "theory": "Вложенный record неявно static, но компонент может хранить ссылку на экземпляр. Final-ссылка не замораживает объект.",
+        "rule": "Явная ссылка на внешний объект во вложенном record",
+        "reasoning": "t.n меняется с 5 до 8. sum читает актуальное t.n и добавляет k=2. k остаётся 2, итог 10:2.",
+        "distractors": {
+          "A": "Считает t.n снимком.",
+          "B": "Путает k с t.n.",
+          "C": "Верно: актуальная ссылка и неизменный k.",
+          "D": "Static nesting не запрещает явную ссылку."
+        },
+        "example": "```java\nrecord R(StringBuilder b){int size(){return b.length();}}\nvar b=new StringBuilder(\"a\");var r=new R(b);b.append(\"b\");System.out.print(r.size()); // 2\n```",
+        "transfer": {
+          "question": "Замените t.n=8 на t=new Test(). Что выводится?",
+          "answer": "7:2. Переприсваивание локальной t не меняет ссылку record на исходный объект."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10"
+      }
+    },
+    "OCP25-J03-040": {
+      "en": {
+        "theory": "Strict invocation permits widening primitive conversion. Among applicable int and long parameters, int is more specific because int widens to long.",
+        "rule": "Most specific primitive widening overload",
+        "reasoning": "The short argument widens to either parameter without boxing. A(int) wins and prints I.",
+        "distractors": {
+          "A": "Both conversions are legal and not ambiguous.",
+          "B": "The selected constructor prints.",
+          "C": "Correct: int is more specific.",
+          "D": "long is applicable but less specific."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(\"I\");}A(long n){System.out.print(\"L\");}}\nnew A('a'); // I\n```",
+        "transfer": {
+          "question": "Replace the argument with 1L. What prints?",
+          "answer": "L: long cannot implicitly narrow to int for invocation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Strict invocation допускает widening primitive conversion. Среди применимых int и long более специфичен int, поскольку int расширяется до long.",
+        "rule": "Наиболее специфичная перегрузка с primitive widening",
+        "reasoning": "Аргумент short расширяется до обоих типов без boxing. Побеждает A(int), вывод I.",
+        "distractors": {
+          "A": "Оба преобразования допустимы, неоднозначности нет.",
+          "B": "Выбранный конструктор печатает.",
+          "C": "Верно: int более специфичен.",
+          "D": "long применим, но менее специфичен."
+        },
+        "example": "```java\nclass A{A(int n){System.out.print(\"I\");}A(long n){System.out.print(\"L\");}}\nnew A('a'); // I\n```",
+        "transfer": {
+          "question": "Замените аргумент на 1L. Что выводится?",
+          "answer": "L: long не может неявно сужаться до int при вызове."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J03-041": {
+      "en": {
+        "theory": "Overload resolution considers strict invocation first, then loose invocation if necessary, then variable arity. Boxing belongs to loose invocation.",
+        "rule": "Strict invocation precedes boxing",
+        "reasoning": "The int literal widens to long in the first phase. Integer requires boxing in the second phase, which is not reached. A(long) prints L.",
+        "distractors": {
+          "A": "Boxing is considered too late here.",
+          "B": "The strict phase resolves the invocation.",
+          "C": "The selected constructor prints L.",
+          "D": "Correct: widening wins before boxing."
+        },
+        "example": "```java\nclass A{A(long n){System.out.print(\"L\");}A(Integer n){System.out.print(\"I\");}}\nnew A(Integer.valueOf(1)); // I\n```",
+        "transfer": {
+          "question": "Change the original argument to Integer.valueOf(1). What prints?",
+          "answer": "I: the identity conversion is strict, while unboxing followed by widening is loose."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Перегрузка разрешается сначала через strict invocation, затем при необходимости loose invocation, затем variable arity. Boxing относится к loose invocation.",
+        "rule": "Strict invocation предшествует boxing",
+        "reasoning": "Литерал int расширяется до long в первой фазе. Integer требует boxing во второй фазе, которая не достигается. A(long) печатает L.",
+        "distractors": {
+          "A": "Boxing рассматривается слишком поздно.",
+          "B": "Strict phase разрешает вызов.",
+          "C": "Выбранный конструктор печатает L.",
+          "D": "Верно: widening побеждает до boxing."
+        },
+        "example": "```java\nclass A{A(long n){System.out.print(\"L\");}A(Integer n){System.out.print(\"I\");}}\nnew A(Integer.valueOf(1)); // I\n```",
+        "transfer": {
+          "question": "Замените исходный аргумент на Integer.valueOf(1). Что выводится?",
+          "answer": "I: identity conversion относится к strict, а unboxing с widening — к loose."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J03-042": {
+      "en": {
+        "theory": "The null literal converts to any reference type. If applicable overloads have unrelated parameter types, neither is necessarily more specific.",
+        "rule": "Ambiguous unrelated reference overloads",
+        "reasoning": "String and Integer are both applicable, but neither is a subtype of the other. Resolution is ambiguous at compilation.",
+        "distractors": {
+          "A": "Correct: ambiguous constructor.",
+          "B": "The compiler cannot arbitrarily choose one.",
+          "C": "No dereference is reached.",
+          "D": "No runtime argument validation is reached."
+        },
+        "example": "```java\nclass A{A(String s){} A(Integer n){}}\nnew A((String)null); // legal\n```",
+        "transfer": {
+          "question": "Replace null with (Integer)null. What happens?",
+          "answer": "A(Integer) is selected; its empty body completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Литерал null преобразуется к любому ссылочному типу. Если применимые перегрузки имеют несвязанные типы параметров, ни одна не обязана быть более специфичной.",
+        "rule": "Неоднозначные перегрузки несвязанных ссылочных типов",
+        "reasoning": "String и Integer применимы, но ни один не является подтипом другого. Вызов неоднозначен при компиляции.",
+        "distractors": {
+          "A": "Верно: неоднозначный конструктор.",
+          "B": "Компилятор не выбирает произвольную перегрузку.",
+          "C": "Разыменование не достигается.",
+          "D": "Runtime-проверка аргумента не достигается."
+        },
+        "example": "```java\nclass A{A(String s){} A(Integer n){}}\nnew A((String)null); // legal\n```",
+        "transfer": {
+          "question": "Замените null на (Integer)null. Что произойдёт?",
+          "answer": "Выбирается A(Integer); пустое тело завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J03-043": {
+      "en": {
+        "theory": "When both Object and String parameters accept null, String is more specific because it is a subtype of Object.",
+        "rule": "Null and subtype specificity",
+        "reasoning": "Both constructors apply in strict mode. A(String) is more specific and its body prints S without dereferencing s.",
+        "distractors": {
+          "A": "There is a unique most specific overload.",
+          "B": "Correct: String wins.",
+          "C": "Object is less specific.",
+          "D": "Passing null alone does not throw."
+        },
+        "example": "```java\nclass A{A(Object x){System.out.print(\"O\");} A(String x){System.out.print(\"S\");}}\nnew A((Object)null); // O\n```",
+        "transfer": {
+          "question": "Add an A(Integer n) overload, leaving new A(null). Does it compile?",
+          "answer": "No: String and Integer are now incomparable most-specific candidates."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Когда Object и String принимают null, String более специфичен как подтип Object.",
+        "rule": "Null и специфичность подтипов",
+        "reasoning": "Оба конструктора применимы в strict mode. A(String) более специфичен, его тело печатает S без разыменования s.",
+        "distractors": {
+          "A": "Есть единственная наиболее специфичная перегрузка.",
+          "B": "Верно: побеждает String.",
+          "C": "Object менее специфичен.",
+          "D": "Передача null сама по себе не выбрасывает исключение."
+        },
+        "example": "```java\nclass A{A(Object x){System.out.print(\"O\");} A(String x){System.out.print(\"S\");}}\nnew A((Object)null); // O\n```",
+        "transfer": {
+          "question": "Добавьте A(Integer n), сохранив new A(null). Компилируется ли?",
+          "answer": "Нет: String и Integer теперь несравнимые наиболее специфичные кандидаты."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J03-044": {
+      "en": {
+        "theory": "A constant-specific class body can override enum instance methods. Enum.getDeclaringClass returns the declaring enum type even when getClass returns a constant-specific subclass.",
+        "rule": "Enum constant bodies and declaring class",
+        "reasoning": "A.f uses n*3=6; B.f uses n+1=5. Both constants belong to E, so their declaring classes are equal.",
+        "distractors": {
+          "A": "Ignores A's override.",
+          "B": "Confuses getDeclaringClass with getClass.",
+          "C": "The constant-specific override is legal.",
+          "D": "Correct: 6:5:true."
+        },
+        "example": "```java\nenum E{A{int f(){return 2;}},B;int f(){return 1;}}\nSystem.out.print(E.A.f()+\":\"+E.B.f()); // 2:1\n```",
+        "transfer": {
+          "question": "Replace both getDeclaringClass() calls with getClass(). What prints?",
+          "answer": "6:5:false: A has a constant-specific subclass and B does not."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1"
+      },
+      "ru": {
+        "theory": "Тело отдельной enum-константы может переопределять методы экземпляра. Enum.getDeclaringClass возвращает объявляющий enum даже если getClass возвращает подкласс константы.",
+        "rule": "Тела enum-констант и declaring class",
+        "reasoning": "A.f использует n*3=6; B.f использует n+1=5. Обе константы принадлежат E, поэтому declaring classes равны.",
+        "distractors": {
+          "A": "Игнорирует override A.",
+          "B": "Путает getDeclaringClass и getClass.",
+          "C": "Override отдельной константы допустим.",
+          "D": "Верно: 6:5:true."
+        },
+        "example": "```java\nenum E{A{int f(){return 2;}},B;int f(){return 1;}}\nSystem.out.print(E.A.f()+\":\"+E.B.f()); // 2:1\n```",
+        "transfer": {
+          "question": "Замените оба getDeclaringClass() на getClass(). Что выводится?",
+          "answer": "6:5:false: A имеет отдельный подкласс, B — нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9.1"
+      }
+    },
+    "OCP25-J03-045": {
+      "en": {
+        "theory": "A varargs parameter int... has array type int[]. An explicitly compatible array argument uses fixed arity; the compiler does not wrap it into a new array.",
+        "rule": "Varargs accepts an explicit null array",
+        "reasoning": "(int[])null supplies a null reference as n. Evaluating n.length throws NPE before print is invoked.",
+        "distractors": {
+          "A": "No one-element array is constructed.",
+          "B": "The array argument is type-compatible.",
+          "C": "Correct: dereferencing the null array throws.",
+          "D": "Null is not an empty array."
+        },
+        "example": "```java\nclass A{A(int... n){System.out.print(n.length);}}\nnew A();new A(7); // 01\n```",
+        "transfer": {
+          "question": "Replace (int[])null by new int[3]. What prints?",
+          "answer": "3: the non-null array is passed directly."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2"
+      },
+      "ru": {
+        "theory": "Параметр int... имеет тип int[]. Явный совместимый массив передаётся в fixed arity; компилятор не оборачивает его в новый массив.",
+        "rule": "Varargs принимает явный null-массив",
+        "reasoning": "(int[])null передаёт null-ссылку как n. Вычисление n.length вызывает NPE до вызова print.",
+        "distractors": {
+          "A": "Массив из одного элемента не создаётся.",
+          "B": "Аргумент-массив совместим по типу.",
+          "C": "Верно: разыменование null-массива вызывает исключение.",
+          "D": "Null не является пустым массивом."
+        },
+        "example": "```java\nclass A{A(int... n){System.out.print(n.length);}}\nnew A();new A(7); // 01\n```",
+        "transfer": {
+          "question": "Замените (int[])null на new int[3]. Что выводится?",
+          "answer": "3: ненулевой массив передаётся напрямую."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.2"
+      }
+    },
+    "OCP25-J03-046": {
+      "en": {
+        "theory": "A constructor parameter shadows a same-named field. A simple-name assignment x=x assigns the parameter to itself; this.x explicitly selects the field.",
+        "rule": "Parameter shadowing and self-assignment",
+        "reasoning": "The instance field starts at 0. Both names in x=x resolve to the parameter 5, so the field is never changed.",
+        "distractors": {
+          "A": "Would require this.x=x.",
+          "B": "Self-assignment is legal.",
+          "C": "No reference is dereferenced through null.",
+          "D": "Correct: field default 0."
+        },
+        "example": "```java\nclass A{int x;A(int x){this.x=x;}}\nSystem.out.print(new A(5).x); // 5\n```",
+        "transfer": {
+          "question": "Declare the original field final int x; without changing the constructor. Does it compile?",
+          "answer": "No: the blank final field is not definitely assigned on normal constructor exit."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1"
+      },
+      "ru": {
+        "theory": "Параметр конструктора затеняет одноимённое поле. Простое присваивание x=x записывает параметр в себя; this.x явно выбирает поле.",
+        "rule": "Shadowing параметра и самоприсваивание",
+        "reasoning": "Поле экземпляра начинается с 0. Оба имени x в x=x обозначают параметр 5, поэтому поле не меняется.",
+        "distractors": {
+          "A": "Требовалось бы this.x=x.",
+          "B": "Самоприсваивание допустимо.",
+          "C": "Null-ссылка не разыменовывается.",
+          "D": "Верно: default поля 0."
+        },
+        "example": "```java\nclass A{int x;A(int x){this.x=x;}}\nSystem.out.print(new A(5).x); // 5\n```",
+        "transfer": {
+          "question": "Объявите исходное поле final int x; без изменения конструктора. Компилируется ли?",
+          "answer": "Нет: blank final поле не definitely assigned при нормальном выходе конструктора."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.4.1"
+      }
+    },
+    "OCP25-J03-047": {
+      "en": {
+        "theory": "Constructor delegation can establish definite assignment of a blank final field. The delegating constructor does not need another assignment.",
+        "rule": "Blank final assignment through delegation",
+        "reasoning": "A() invokes A(3). The latter stores 3 in the final field, then returns. A() completes with x assigned.",
+        "distractors": {
+          "A": "Correct: x=3.",
+          "B": "Ignores the delegated assignment.",
+          "C": "Assignment through delegation is valid.",
+          "D": "There is no runtime final-field validation exception."
+        },
+        "example": "```java\nclass A{final int x;A(){this(9);}A(int n){x=n;}}\nSystem.out.print(new A().x); // 9\n```",
+        "transfer": {
+          "question": "Replace this(3) with this(-2). What prints?",
+          "answer": "-2: the delegated constructor assigns the supplied argument."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      },
+      "ru": {
+        "theory": "Делегирование конструктора может установить definite assignment blank final поля. Делегирующему конструктору не нужна дополнительная запись.",
+        "rule": "Присваивание blank final через делегирование",
+        "reasoning": "A() вызывает A(3). Тот сохраняет 3 в final-поле и возвращается. A() завершается с присвоенным x.",
+        "distractors": {
+          "A": "Верно: x=3.",
+          "B": "Игнорирует делегированное присваивание.",
+          "C": "Присваивание через делегирование допустимо.",
+          "D": "Runtime-исключения проверки final нет."
+        },
+        "example": "```java\nclass A{final int x;A(){this(9);}A(int n){x=n;}}\nSystem.out.print(new A().x); // 9\n```",
+        "transfer": {
+          "question": "Замените this(3) на this(-2). Что выводится?",
+          "answer": "-2: делегированный конструктор присваивает переданный аргумент."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      }
+    },
+    "OCP25-J03-048": {
+      "en": {
+        "theory": "A blank final field must be definitely unassigned before assignment. Returning from this(...) establishes the delegated assignment, so a second assignment on that path is forbidden.",
+        "rule": "Final assignment is path-sensitive across constructors",
+        "reasoning": "A(int) writes x=3. A() then attempts x=4 on the same object and same execution path. Compilation rejects the second write.",
+        "distractors": {
+          "A": "Correct: compilation fails.",
+          "B": "Correct: the int constructor assigns x.",
+          "C": "Different constructor bodies do not permit two writes on one path.",
+          "D": "Correct: two assignments are attempted.",
+          "E": "No runtime validation is reached."
+        },
+        "example": "```java\nclass A{final int x;A(){this(4);}A(int n){x=n;}}\nSystem.out.print(new A().x); // 4\n```",
+        "transfer": {
+          "question": "Remove final from x. What value does new A().x then have?",
+          "answer": "4: both writes are legal and the second overwrites the first."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      },
+      "ru": {
+        "theory": "Blank final поле должно быть definitely unassigned перед записью. Возврат из this(...) устанавливает делегированное присваивание, поэтому повторная запись на этом пути запрещена.",
+        "rule": "Final assignment учитывает пути между конструкторами",
+        "reasoning": "A(int) записывает x=3. A() затем пытается записать x=4 в тот же объект на том же пути. Компилятор отклоняет вторую запись.",
+        "distractors": {
+          "A": "Верно: ошибка компиляции.",
+          "B": "Верно: int-конструктор присваивает x.",
+          "C": "Разные тела конструкторов не разрешают две записи на одном пути.",
+          "D": "Верно: попытка двух присваиваний.",
+          "E": "Runtime-проверка не достигается."
+        },
+        "example": "```java\nclass A{final int x;A(){this(4);}A(int n){x=n;}}\nSystem.out.print(new A().x); // 4\n```",
+        "transfer": {
+          "question": "Удалите final у x. Какое значение тогда имеет new A().x?",
+          "answer": "4: обе записи допустимы, вторая перезаписывает первую."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.9"
+      }
+    },
+    "OCP25-J03-049": {
+      "en": {
+        "theory": "A constructor may return without a value in its epilogue, provided definite assignment requirements are met. Returning from a constructor does not return from its caller.",
+        "rule": "Bare return from constructor epilogue",
+        "reasoning": "The implicit super() completes, then return exits A(). main resumes and prints D.",
+        "distractors": {
+          "A": "No exception is raised.",
+          "B": "Correct: the caller continues.",
+          "C": "Bare return in this epilogue is legal.",
+          "D": "Returning from A() does not return from main."
+        },
+        "example": "```java\nclass A{A(){return;}}\nvar a=new A();System.out.print(a!=null); // true\n```",
+        "transfer": {
+          "question": "Add an uninitialized blank final field int x (declared final) to A. Does the original compile?",
+          "answer": "No: x must be definitely assigned before the constructor returns normally."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      },
+      "ru": {
+        "theory": "Конструктор может выполнить return без значения в эпилоге при соблюдении definite assignment. Возврат из конструктора не завершает вызывающий метод.",
+        "rule": "Return без значения в эпилоге конструктора",
+        "reasoning": "Неявный super() завершается, затем return выходит из A(). main продолжает работу и печатает D.",
+        "distractors": {
+          "A": "Исключение не возникает.",
+          "B": "Верно: вызывающий метод продолжает.",
+          "C": "Return без значения в этом эпилоге допустим.",
+          "D": "Возврат из A() не является возвратом из main."
+        },
+        "example": "```java\nclass A{A(){return;}}\nvar a=new A();System.out.print(a!=null); // true\n```",
+        "transfer": {
+          "question": "Добавьте в A неинициализированное поле final int x. Компилируется ли исходник?",
+          "answer": "Нет: x должно быть definitely assigned до нормального возврата конструктора."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      }
+    },
+    "OCP25-J03-050": {
+      "en": {
+        "theory": "A constructor is not a value-returning method. A return statement with an expression is forbidden in a constructor body.",
+        "rule": "Constructor cannot return an expression",
+        "reasoning": "return 1 attempts to return a value from A(). The compiler rejects it before main executes.",
+        "distractors": {
+          "A": "No execution occurs.",
+          "B": "There is no runtime validation.",
+          "C": "Correct: a constructor cannot return a value.",
+          "D": "The value is not printed or returned."
+        },
+        "example": "```java\nclass A{int f(){return 1;} A(){return;}}\nSystem.out.print(new A().f()); // 1\n```",
+        "transfer": {
+          "question": "Replace return 1; with return; in the original. What happens?",
+          "answer": "Compilation succeeds and construction completes with no output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      },
+      "ru": {
+        "theory": "Конструктор не является методом, возвращающим значение. Return с выражением в теле конструктора запрещён.",
+        "rule": "Конструктор не может возвращать выражение",
+        "reasoning": "return 1 пытается вернуть значение из A(). Компилятор отклоняет код до выполнения main.",
+        "distractors": {
+          "A": "Выполнения нет.",
+          "B": "Runtime-проверки нет.",
+          "C": "Верно: конструктор не возвращает значение.",
+          "D": "Значение не выводится и не возвращается."
+        },
+        "example": "```java\nclass A{int f(){return 1;} A(){return;}}\nSystem.out.print(new A().f()); // 1\n```",
+        "transfer": {
+          "question": "Замените return 1; на return; в исходнике. Что произойдёт?",
+          "answer": "Компиляция успешна, создание завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.17"
+      }
+    }
+  }
+}

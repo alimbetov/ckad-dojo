@@ -1,0 +1,4223 @@
+{
+  "schema": 1,
+  "classification": "PUBLISHED_EXACT_PRACTICE",
+  "status": "EDITORIAL_DRAFT",
+  "entries": [
+    {
+      "id": "TRANSFER-EXACT-J05-001",
+      "source_id": "OCP25-J05-001",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1,2};int[] b=a;b[0]=3;System.out.print(a[0]);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-001",
+        "edits": [
+          [
+            "b=a;",
+            "b=a.clone();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace b=a with b=a.clone(). What prints?",
+            "answer": "1: b now refers to a separate array."
+          },
+          "ru": {
+            "question": "Замените b=a на b=a.clone(). Что выводится?",
+            "answer": "1: b теперь ссылается на отдельный массив."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1,2};int[] b=a.clone();b[0]=3;System.out.print(a[0]);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"3\"",
+        "B": "Output: \"2\"",
+        "C": "Output: \"0\"",
+        "D": "Output: \"1\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-002",
+      "source_id": "OCP25-J05-002",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1,2};int[] b=a.clone();b[0]=3;System.out.print(a[0]+\":\"+b[0]);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-002",
+        "edits": [
+          [
+            "a.clone()",
+            "a"
+          ]
+        ],
+        "compile": true,
+        "stdout": "3:3",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.clone() with a. What prints?",
+            "answer": "3:3; the arrays are now aliased."
+          },
+          "ru": {
+            "question": "Замените a.clone() на a. Что выводится?",
+            "answer": "3:3; теперь ссылки обозначают один массив."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1,2};int[] b=a;b[0]=3;System.out.print(a[0]+\":\"+b[0]);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1:3\"",
+        "B": "Output: \"1:1\"",
+        "C": "Output: \"3:3\"",
+        "D": "Output: \"3:1\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-003",
+      "source_id": "OCP25-J05-003",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[][] a={{1},{2}};int[][] b=a.clone();b[0][0]=9;System.out.print(a[0][0]);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-003",
+        "edits": [
+          [
+            "b[0][0]=9",
+            "b[0]=b[0].clone();b[0][0]=9"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Insert b[0]=b[0].clone() before b[0][0]=9. What prints?",
+            "answer": "1: the modified row is now separate."
+          },
+          "ru": {
+            "question": "Вставьте b[0]=b[0].clone() перед b[0][0]=9. Что выводится?",
+            "answer": "1: изменяемая строка теперь отдельная."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[][] a={{1},{2}};int[][] b=a.clone();b[0]=b[0].clone();b[0][0]=9;System.out.print(a[0][0]);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"9\"",
+        "B": "Output: \"1\"",
+        "C": "Output: \"2\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-004",
+      "source_id": "OCP25-J05-004",
+      "source_prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new String[2];a[0]=42;\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-004",
+        "edits": [
+          [
+            "new String[2]",
+            "new Object[2]"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change new String[2] to new Object[2]. What happens?",
+            "answer": "The store succeeds; a[0] contains Integer 42."
+          },
+          "ru": {
+            "question": "Замените new String[2] на new Object[2]. Что произойдёт?",
+            "answer": "Запись успешна; a[0] содержит Integer 42."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new Object[2];a[0]=42;\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: ArrayStoreException; no stdout",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-005",
+      "source_id": "OCP25-J05-005",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object o=new int[]{1};System.out.print(o instanceof Object[]);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-005",
+        "edits": [
+          [
+            "new int[]{1}",
+            "new Integer[]{1}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace new int[]{1} with new Integer[]{1}. What prints?",
+            "answer": "true: Integer[] is a reference array compatible with Object[]."
+          },
+          "ru": {
+            "question": "Замените new int[]{1} на new Integer[]{1}. Что выводится?",
+            "answer": "true: Integer[] — ссылочный массив, совместимый с Object[]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object o=new Integer[]{1};System.out.print(o instanceof Object[]);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-006",
+      "source_id": "OCP25-J05-006",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new int[2];\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-006",
+        "edits": [
+          [
+            "Object[] a",
+            "Object a"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change Object[] a to Object a. Does it compile?",
+            "answer": "Yes: every array can widen to Object."
+          },
+          "ru": {
+            "question": "Замените Object[] a на Object a. Компилируется ли?",
+            "answer": "Да: любой массив расширяется до Object."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object a=new int[2];\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Uncaught main exception: ArrayStoreException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-007",
+      "source_id": "OCP25-J05-007",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new int[2][];System.out.print(a.length);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-007",
+        "edits": [
+          [
+            "new int[2][]",
+            "new int[2][0]"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace new int[2][] with new int[2][0]. What prints?",
+            "answer": "2: the outer length is unchanged; inner rows are now allocated."
+          },
+          "ru": {
+            "question": "Замените new int[2][] на new int[2][0]. Что выводится?",
+            "answer": "2: внешняя длина не меняется; внутренние строки теперь выделены."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object[] a=new int[2][0];System.out.print(a.length);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"4\"",
+        "C": "Output: \"2\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-008",
+      "source_id": "OCP25-J05-008",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[][] a=new int[2][];System.out.print(a[0].length);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-008",
+        "edits": [
+          [
+            "new int[2][]",
+            "new int[2][3]"
+          ]
+        ],
+        "compile": true,
+        "stdout": "3",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Allocate new int[2][3] instead. What prints?",
+            "answer": "3: the row now exists and has three slots."
+          },
+          "ru": {
+            "question": "Выделите new int[2][3]. Что выводится?",
+            "answer": "3: строка существует и имеет три слота."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[][] a=new int[2][3];System.out.print(a[0].length);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"2\"",
+        "C": "Output: \"3\"",
+        "D": "Uncaught main exception: NullPointerException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-009",
+      "source_id": "OCP25-J05-009",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[][] a={{1},{2,3}};System.out.print(a[0].length+\":\"+a[1].length);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-009",
+        "edits": [
+          [
+            "{2,3}",
+            "{}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1:0",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace row 1 with an empty initializer {}. What prints?",
+            "answer": "1:0: the rows may have independent lengths."
+          },
+          "ru": {
+            "question": "Замените строку 1 на пустой initializer {}. Что выводится?",
+            "answer": "1:0: строки могут иметь независимые длины."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[][] a={{1},{}};System.out.print(a[0].length+\":\"+a[1].length);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0:1\"",
+        "B": "Output: \"1:0\"",
+        "C": "Output: \"1:1\"",
+        "D": "Output: \"0:0\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-010",
+      "source_id": "OCP25-J05-010",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a=new int[-1];\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-010",
+        "edits": [
+          [
+            "new int[-1];",
+            "new int[0];System.out.print(a.length);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "0",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace -1 with 0 and print a.length. What prints?",
+            "answer": "0: a zero-length array is legal."
+          },
+          "ru": {
+            "question": "Замените -1 на 0 и выведите a.length. Что выводится?",
+            "answer": "0: массив нулевой длины допустим."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a=new int[0];System.out.print(a.length);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"1\"",
+        "C": "Uncaught main exception: NegativeArraySizeException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-011",
+      "source_id": "OCP25-J05-011",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1};System.out.print(a[1]);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-011",
+        "edits": [
+          [
+            "a[1]",
+            "a[0]"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a[1] with a[0]. What prints?",
+            "answer": "1: index zero is valid."
+          },
+          "ru": {
+            "question": "Замените a[1] на a[0]. Что выводится?",
+            "answer": "1: индекс ноль допустим."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1};System.out.print(a[0]);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Uncaught main exception: ArrayIndexOutOfBoundsException; no stdout",
+        "C": "Compilation fails",
+        "D": "Output: \"1\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-012",
+      "source_id": "OCP25-J05-012",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={3,1,2};Arrays.sort(a);System.out.print(Arrays.binarySearch(a,2));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-012",
+        "edits": [
+          [
+            "binarySearch(a,2)",
+            "binarySearch(a,4)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "-4",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Search for 4 instead of 2 after sorting. What prints?",
+            "answer": "-4: insertion point 3, encoded as -3-1."
+          },
+          "ru": {
+            "question": "Ищите 4 вместо 2 после сортировки. Что выводится?",
+            "answer": "-4: точка вставки 3, кодируется как -3-1."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={3,1,2};Arrays.sort(a);System.out.print(Arrays.binarySearch(a,4));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"3\"",
+        "B": "Output: \"-3\"",
+        "C": "Output: \"-1\"",
+        "D": "Output: \"-4\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-013",
+      "source_id": "OCP25-J05-013",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1,3,5};System.out.print(Arrays.binarySearch(a,4));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-013",
+        "edits": [
+          [
+            "binarySearch(a,4)",
+            "binarySearch(a,0)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "-1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Search for 0 in the original. What prints?",
+            "answer": "-1: insertion point is 0."
+          },
+          "ru": {
+            "question": "Ищите 0 в исходнике. Что выводится?",
+            "answer": "-1: точка вставки 0."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        int[] a={1,3,5};System.out.print(Arrays.binarySearch(a,0));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"1\"",
+        "C": "Output: \"-1\"",
+        "D": "Output: \"-2\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-014",
+      "source_id": "OCP25-J05-014",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        String[] a={\"x\",\"y\"};var l=Arrays.asList(a);l.set(0,\"z\");System.out.print(a[0]);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-014",
+        "edits": [
+          [
+            "l.set(0,\"z\")",
+            "l.add(\"z\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "UnsupportedOperationException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace l.set(0,\"z\") with l.add(\"z\"). What happens?",
+            "answer": "UnsupportedOperationException before print: the size cannot grow."
+          },
+          "ru": {
+            "question": "Замените l.set(0,\"z\") на l.add(\"z\"). Что произойдёт?",
+            "answer": "UnsupportedOperationException до print: размер нельзя увеличить."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        String[] a={\"x\",\"y\"};var l=Arrays.asList(a);l.add(\"z\");System.out.print(a[0]);\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "C": "Uncaught main exception: ArrayStoreException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-015",
+      "source_id": "OCP25-J05-015",
+      "source_prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var l=Arrays.asList(new int[]{1,2,3});System.out.print(l.size()+\":\"+l.get(0).length);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-015",
+        "edits": [
+          [
+            "new int[]{1,2,3}",
+            "new Integer[]{1,2,3}"
+          ]
+        ],
+        "compile": false,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": "compiler.err.cant.resolve.location",
+        "transfer": {
+          "en": {
+            "question": "Replace new int[]{1,2,3} with new Integer[]{1,2,3}, keeping the print unchanged. Does it compile?",
+            "answer": "No: T is Integer in fixed-arity invocation, and Integer has no length field."
+          },
+          "ru": {
+            "question": "Замените new int[]{1,2,3} на new Integer[]{1,2,3}, сохранив print. Компилируется ли?",
+            "answer": "Нет: T — Integer при fixed-arity invocation, у Integer нет поля length."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var l=Arrays.asList(new Integer[]{1,2,3});System.out.print(l.size()+\":\"+l.get(0).length);\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Output: \"1\"",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-016",
+      "source_id": "OCP25-J05-016",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<Number> n=new ArrayList<Integer>();\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-016",
+        "edits": [
+          [
+            "List<Number> n=new ArrayList<Integer>();",
+            "List<? extends Number> n=new ArrayList<Integer>();n.add(2.5);"
+          ]
+        ],
+        "compile": false,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": "compiler.err",
+        "transfer": {
+          "en": {
+            "question": "Change the declaration to List<? extends Number> n, keeping the initializer. Can n.add(2.5) compile?",
+            "answer": "The declaration compiles, but the add does not: the captured element type could be Integer."
+          },
+          "ru": {
+            "question": "Замените объявление на List<? extends Number> n, сохранив initializer. Компилируется ли n.add(2.5)?",
+            "answer": "Объявление компилируется, но add — нет: захваченный тип элемента может быть Integer."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> n=new ArrayList<Integer>();n.add(2.5);\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-017",
+      "source_id": "OCP25-J05-017",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic void f(List<String> x){} static void f(List<Integer> x){}\npublic static void main(String[] args) throws Exception {\n\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-017",
+        "edits": [
+          [
+            "static void f(List<Integer> x)",
+            "static void f(Set<Integer> x)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the second parameter to Set<Integer>. Does it compile?",
+            "answer": "Yes: erased parameter types List and Set differ."
+          },
+          "ru": {
+            "question": "Замените второй параметр на Set<Integer>. Компилируется ли?",
+            "answer": "Да: erased parameter types List и Set различаются."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic void f(List<String> x){} static void f(Set<Integer> x){}\npublic static void main(String[] args) throws Exception {\n\n}\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Uncaught main exception: IllegalArgumentException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-018",
+      "source_id": "OCP25-J05-018",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var n=new ArrayList<>();n.add(1);n.add(\"x\");System.out.print(n.size());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-018",
+        "edits": [
+          [
+            "new ArrayList<>()",
+            "new ArrayList<Integer>()"
+          ]
+        ],
+        "compile": false,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": "compiler.err",
+        "transfer": {
+          "en": {
+            "question": "Change new ArrayList<>() to new ArrayList<Integer>(), keeping both adds. Does it compile?",
+            "answer": "No: the inferred variable type is ArrayList<Integer>, which rejects String."
+          },
+          "ru": {
+            "question": "Замените new ArrayList<>() на new ArrayList<Integer>(), сохранив оба add. Компилируется ли?",
+            "answer": "Нет: выводится ArrayList<Integer>, который отклоняет String."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var n=new ArrayList<Integer>();n.add(1);n.add(\"x\");System.out.print(n.size());\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: ArrayStoreException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-019",
+      "source_id": "OCP25-J05-019",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<int> a=new ArrayList<>();\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-019",
+        "edits": [
+          [
+            "List<int> a=new ArrayList<>();",
+            "List<int[]> a=new ArrayList<>();a.add(new int[]{1});"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace List<int> with List<int[]> and add new int[]{1}. Does it compile?",
+            "answer": "Yes: int[] is a reference type, even though its components are primitive."
+          },
+          "ru": {
+            "question": "Замените List<int> на List<int[]> и добавьте new int[]{1}. Компилируется ли?",
+            "answer": "Да: int[] — ссылочный тип, хотя его компоненты примитивны."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<int[]> a=new ArrayList<>();a.add(new int[]{1});\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Output: \"0\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-020",
+      "source_id": "OCP25-J05-020",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<String> a=new ArrayList<>();List<Integer> b=new ArrayList<>();System.out.print(a.getClass()==b.getClass());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-020",
+        "edits": [
+          [
+            "List<Integer> b=new ArrayList<>();",
+            "List<Integer> b=new LinkedList<>();"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace b's initializer with new LinkedList<>(). What prints?",
+            "answer": "false: ArrayList and LinkedList are different runtime classes."
+          },
+          "ru": {
+            "question": "Замените initializer b на new LinkedList<>(). Что выводится?",
+            "answer": "false: ArrayList и LinkedList — разные runtime-классы."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<String> a=new ArrayList<>();List<Integer> b=new LinkedList<>();System.out.print(a.getClass()==b.getClass());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-021",
+      "source_id": "OCP25-J05-021",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<String>[] a=new List<String>[2];\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-021",
+        "edits": [
+          [
+            "List<String>[] a=new List<String>[2]",
+            "List<?>[] a=new List<?>[2]"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace both occurrences of List<String> with List<?>. Does it compile?",
+            "answer": "Yes: the unbounded wildcard parameterization is reifiable."
+          },
+          "ru": {
+            "question": "Замените оба List<String> на List<?>. Компилируется ли?",
+            "answer": "Да: параметризация unbounded wildcard является reifiable."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?>[] a=new List<?>[2];\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Uncaught main exception: ArrayStoreException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-022",
+      "source_id": "OCP25-J05-022",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?>[] a=new List<?>[2];a[0]=List.of(1);System.out.print(a[0].size());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-022",
+        "edits": [
+          [
+            "a[0].size()",
+            "a[1].size()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "NullPointerException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a[0].size() with a[1].size(). What happens?",
+            "answer": "NullPointerException: the second slot remains null."
+          },
+          "ru": {
+            "question": "Замените a[0].size() на a[1].size(). Что произойдёт?",
+            "answer": "NullPointerException: второй слот остаётся null."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?>[] a=new List<?>[2];a[0]=List.of(1);System.out.print(a[1].size());\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ArrayIndexOutOfBoundsException; no stdout",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: NullPointerException; no stdout"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-023",
+      "source_id": "OCP25-J05-023",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic <T extends Number & Comparable<T>> T f(T x){return x;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Test.class.getDeclaredMethod(\"f\",Number.class).getReturnType().getSimpleName());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-023",
+        "edits": [
+          [
+            "getDeclaredMethod(\"f\",Number.class)",
+            "getDeclaredMethod(\"f\",Integer.class)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "NoSuchMethodException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the reflective lookup to getDeclaredMethod(\"f\",Integer.class). What happens?",
+            "answer": "NoSuchMethodException: lookup requires the exact erased formal parameter class Number."
+          },
+          "ru": {
+            "question": "Замените reflective lookup на getDeclaredMethod(\"f\",Integer.class). Что произойдёт?",
+            "answer": "NoSuchMethodException: lookup требует точный erased класс формального параметра Number."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic <T extends Number & Comparable<T>> T f(T x){return x;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Test.class.getDeclaredMethod(\"f\",Integer.class).getReturnType().getSimpleName());\n}\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: IllegalAccessException; no stdout",
+        "C": "Uncaught main exception: NoSuchMethodException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-024",
+      "source_id": "OCP25-J05-024",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object o=List.of(1);System.out.print(o instanceof List<String>);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-024",
+        "edits": [
+          [
+            "instanceof List<String>",
+            "instanceof List<?>"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace List<String> in the test with List<?>. What prints?",
+            "answer": "true: List<?> is reifiable and the object implements List."
+          },
+          "ru": {
+            "question": "Замените List<String> в тесте на List<?>. Что выводится?",
+            "answer": "true: List<?> reifiable, объект реализует List."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        Object o=List.of(1);System.out.print(o instanceof List<?>);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Compilation fails",
+        "C": "Output: \"true\"",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-025",
+      "source_id": "OCP25-J05-025",
+      "source_prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<String> a=new ArrayList<>();List raw=a;raw.add(1);System.out.print(a.get(0).length());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-025",
+        "edits": [
+          [
+            "raw.add(1)",
+            "raw.add(\"ok\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace raw.add(1) with raw.add(\"ok\"), leaving length(). What prints?",
+            "answer": "2: the inserted value is actually String, although raw use remains unchecked."
+          },
+          "ru": {
+            "question": "Замените raw.add(1) на raw.add(\"ok\"), сохранив length(). Что выводится?",
+            "answer": "2: сохранённое значение действительно String, хотя raw-вызов остаётся unchecked."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<String> a=new ArrayList<>();List raw=a;raw.add(\"ok\");System.out.print(a.get(0).length());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"2\"",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-026",
+      "source_id": "OCP25-J05-026",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nList<String> a=new ArrayList<>();List raw=a;raw.add(7);Object x=a.get(0);System.out.print(x+\":\");System.out.print(a.get(0).length());\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-026",
+        "edits": [
+          [
+            "Object x=a.get(0)",
+            "String x=a.get(0)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "ClassCastException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change Object x=a.get(0) to String x=a.get(0). What happens?",
+            "answer": "ClassCastException before any output: the first read now requires a String cast."
+          },
+          "ru": {
+            "question": "Замените Object x=a.get(0) на String x=a.get(0). Что произойдёт?",
+            "answer": "ClassCastException до вывода: первое чтение теперь требует String cast."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nList<String> a=new ArrayList<>();List raw=a;raw.add(7);String x=a.get(0);System.out.print(x+\":\");System.out.print(a.get(0).length());\n}\n}\n",
+      "options": {
+        "A": "Uncaught main exception: ClassCastException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: ArrayStoreException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-027",
+      "source_id": "OCP25-J05-027",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic <T> List<T> one(T x){return List.of(x);}\npublic static void main(String[] args) throws Exception {\nList<Number> n=one(1);var i=one(1);System.out.print(n.get(0).intValue()+i.get(0));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-027",
+        "edits": [
+          [
+            "List<Number> n=one(1)",
+            "var n=one(1)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace List<Number> n=one(1) with var n=one(1), leaving the print unchanged. What prints?",
+            "answer": "2: both variables now have inferred type List<Integer>; intValue remains valid."
+          },
+          "ru": {
+            "question": "Замените List<Number> n=one(1) на var n=one(1), сохранив print. Что выводится?",
+            "answer": "2: обе переменные теперь имеют выведенный List<Integer>; intValue остаётся допустимым."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic <T> List<T> one(T x){return List.of(x);}\npublic static void main(String[] args) throws Exception {\nvar n=one(1);var i=one(1);System.out.print(n.get(0).intValue()+i.get(0));\n}\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Output: \"2\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-028",
+      "source_id": "OCP25-J05-028",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic void bad(List<String>... a){Object[] b=a;b[0]=List.of(1);System.out.print(a[0].get(0).length());}\npublic static void main(String[] args) throws Exception {\nbad(List.of(\"x\"));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-028",
+        "edits": [
+          [
+            "b[0]=List.of(1)",
+            "b[0]=42"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "ArrayStoreException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace b[0]=List.of(1) with b[0]=42. What happens?",
+            "answer": "ArrayStoreException at assignment: Integer is not a List."
+          },
+          "ru": {
+            "question": "Замените b[0]=List.of(1) на b[0]=42. Что произойдёт?",
+            "answer": "ArrayStoreException при записи: Integer не является List."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic void bad(List<String>... a){Object[] b=a;b[0]=42;System.out.print(a[0].get(0).length());}\npublic static void main(String[] args) throws Exception {\nbad(List.of(\"x\"));\n}\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: ArrayStoreException; no stdout"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-029",
+      "source_id": "OCP25-J05-029",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static class Box<T>{static T x;}\n    public static void main(String[] args) {\n        System.out.print(\"D\");\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-029",
+        "edits": [
+          [
+            "static T x",
+            "T x"
+          ]
+        ],
+        "compile": true,
+        "stdout": "D",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Remove static from T x. What prints?",
+            "answer": "D: the instance field declaration is legal and main runs."
+          },
+          "ru": {
+            "question": "Удалите static из T x. Что выводится?",
+            "answer": "D: объявление поля экземпляра допустимо, main выполняется."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static class Box<T>{T x;}\n    public static void main(String[] args) {\n        System.out.print(\"D\");\n    }\n}\n",
+      "options": {
+        "A": "Output: \"S\"",
+        "B": "Normal completion; no output",
+        "C": "Output: \"D\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-030",
+      "source_id": "OCP25-J05-030",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic void f(List<?> x){x.set(0,x.get(0));}\npublic static void main(String[] args) throws Exception {\nf(new ArrayList<>(List.of(1)));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-030",
+        "edits": [
+          [
+            "x.set(0,x.get(0))",
+            "x.set(0,null)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace x.set(0,x.get(0)) with x.set(0,null). Does it compile and run for the original input?",
+            "answer": "Yes: null is assignable to any captured reference type, and the ArrayList accepts it. No output."
+          },
+          "ru": {
+            "question": "Замените x.set(0,x.get(0)) на x.set(0,null). Компилируется и выполняется ли с исходным входом?",
+            "answer": "Да: null присваиваем любому captured reference type, ArrayList его принимает. Вывода нет."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic void f(List<?> x){x.set(0,null);}\npublic static void main(String[] args) throws Exception {\nf(new ArrayList<>(List.of(1)));\n}\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-031",
+      "source_id": "OCP25-J05-031",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic void f(List<?> x){g(x);} static <T> void g(List<T> x){x.set(0,x.get(1));}\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));f(a);System.out.print(a);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-031",
+        "edits": [
+          [
+            "x.set(0,x.get(1))",
+            "x.set(1,x.get(0))"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 1]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace x.set(0,x.get(1)) with x.set(1,x.get(0)). What prints?",
+            "answer": "[1, 1]: the first element replaces the second."
+          },
+          "ru": {
+            "question": "Замените x.set(0,x.get(1)) на x.set(1,x.get(0)). Что выводится?",
+            "answer": "[1, 1]: первый элемент заменяет второй."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic void f(List<?> x){g(x);} static <T> void g(List<T> x){x.set(1,x.get(0));}\npublic static void main(String[] args) throws Exception {\nvar a=new ArrayList<>(List.of(1,2));f(a);System.out.print(a);\n}\n}\n",
+      "options": {
+        "A": "Output: \"[1, 1]\"",
+        "B": "Output: \"[1, 2]\"",
+        "C": "Output: \"[2, 1]\"",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-032",
+      "source_id": "OCP25-J05-032",
+      "source_prompt": "Which two statements are correct about the code and the Java SE 25 contract? (Choose two.)\n\n```java\nimport java.util.*;\nclass Test {\n    static class Box<T>{T x;Box(T x){this.x=x;}}\n    public static void main(String[] args) {\n        var b=new Box<>(1);b.x=2.5;\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-032",
+        "edits": [
+          [
+            "var b=new Box<>(1)",
+            "Box<Number> b=new Box<>(1)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace var b with Box<Number> b. Does it compile?",
+            "answer": "Yes: target typing infers Number, and both Integer and Double are Number subtypes."
+          },
+          "ru": {
+            "question": "Замените var b на Box<Number> b. Компилируется ли?",
+            "answer": "Да: target typing выводит Number, а Integer и Double — подтипы Number."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static class Box<T>{T x;Box(T x){this.x=x;}}\n    public static void main(String[] args) {\n        Box<Number> b=new Box<>(1);b.x=2.5;\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Uncaught main exception: ArrayStoreException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-033",
+      "source_id": "OCP25-J05-033",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static <T> void f(){T x=new T();}\n    public static void main(String[] args) {\n        f();\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-033",
+        "edits": [
+          [
+            "static <T> void f(){T x=new T();}",
+            "static <T> void f(java.util.function.Supplier<T> s){T x=s.get();}"
+          ],
+          [
+            "f();",
+            "f(StringBuilder::new);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace f() with <T> void f(java.util.function.Supplier<T> s){T x=s.get();} and call f(StringBuilder::new). Does it compile?",
+            "answer": "Yes; the supplier constructs the actual type. No output."
+          },
+          "ru": {
+            "question": "Замените f() на <T> void f(java.util.function.Supplier<T> s){T x=s.get();} и вызовите f(StringBuilder::new). Компилируется ли?",
+            "answer": "Да; supplier создаёт фактический тип. Вывода нет."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T> void f(java.util.function.Supplier<T> s){T x=s.get();}\n    public static void main(String[] args) {\n        f(StringBuilder::new);\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Uncaught main exception: InstantiationException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-034",
+      "source_id": "OCP25-J05-034",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static <T> void f(){T[] a=new T[2];}\n    public static void main(String[] args) {\n        f();\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-034",
+        "edits": [
+          [
+            "T[] a=new T[2];",
+            "T[] a=null;"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the body with T[] a=null;. Does the original call f() compile?",
+            "answer": "Yes: declaration and null assignment do not create an array."
+          },
+          "ru": {
+            "question": "Замените тело на T[] a=null;. Компилируется ли исходный вызов f()?",
+            "answer": "Да: объявление и присваивание null не создают массив."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T> void f(){T[] a=null;}\n    public static void main(String[] args) {\n        f();\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Uncaught main exception: NullPointerException; no stdout",
+        "C": "Normal completion; no output",
+        "D": "Uncaught main exception: ArrayStoreException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-035",
+      "source_id": "OCP25-J05-035",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static void f(List<String> a){}static void f(List<Integer> a){}\n    public static void main(String[] args) {\n        f(List.of(1));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-035",
+        "edits": [
+          [
+            "static void f(List<String> a)",
+            "static void g(List<String> a)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Rename f(List<String>) to g(List<String>), keeping the original call. What happens?",
+            "answer": "Compiles and completes without output; the name clash is removed."
+          },
+          "ru": {
+            "question": "Переименуйте f(List<String>) в g(List<String>), сохранив исходный вызов. Что произойдёт?",
+            "answer": "Компилируется и завершается без вывода; конфликт имён устранён."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static void g(List<String> a){}static void f(List<Integer> a){}\n    public static void main(String[] args) {\n        f(List.of(1));\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Uncaught main exception: NoSuchMethodException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-036",
+      "source_id": "OCP25-J05-036",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static class A<T>{T f(T x){return x;}}static class B extends A<String>{String f(String x){return x+x;}}\n    public static void main(String[] args) {\n        A<String>a=new B();System.out.print(a.f(\"a\"));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-036",
+        "edits": [
+          [
+            "A<String>a=new B();System.out.print(a.f(\"a\"));",
+            "A a=new B();System.out.print(a.f(1));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "ClassCastException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change A<String> a=new B() to raw A a=new B(), and call a.f(1). What happens?",
+            "answer": "Unchecked invocation can compile; the bridge's cast to String fails with ClassCastException."
+          },
+          "ru": {
+            "question": "Замените A<String> a=new B() на raw A a=new B() и вызовите a.f(1). Что произойдёт?",
+            "answer": "Unchecked invocation может компилироваться; cast к String в bridge вызывает ClassCastException."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static class A<T>{T f(T x){return x;}}static class B extends A<String>{String f(String x){return x+x;}}\n    public static void main(String[] args) {\n        A a=new B();System.out.print(a.f(1));\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Uncaught main exception: ArrayStoreException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-037",
+      "source_id": "OCP25-J05-037",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static <T extends Number & Comparable<T>> int f(T a,T b){return Integer.signum(a.compareTo(b));}\n    public static void main(String[] args) {\n        System.out.print(f(1,2));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-037",
+        "edits": [
+          [
+            "f(1,2)",
+            "f(1,2.0)"
+          ]
+        ],
+        "compile": false,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": "compiler.err",
+        "transfer": {
+          "en": {
+            "question": "Change f(1,2) to f(1,2.0). Does it compile?",
+            "answer": "No: Integer and Double cannot satisfy one common T with Comparable<T> in this invocation."
+          },
+          "ru": {
+            "question": "Замените f(1,2) на f(1,2.0). Компилируется ли?",
+            "answer": "Нет: Integer и Double не удовлетворяют одному общему T с Comparable<T> в этом вызове."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T extends Number & Comparable<T>> int f(T a,T b){return Integer.signum(a.compareTo(b));}\n    public static void main(String[] args) {\n        System.out.print(f(1,2.0));\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Output: \"1\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-038",
+      "source_id": "OCP25-J05-038",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static <T extends Comparable<T> & Number> void f(T x){}\n    public static void main(String[] args) {\n        f(1);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-038",
+        "edits": [
+          [
+            "Comparable<T> & Number",
+            "Number & Comparable<T>"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Reverse the bounds to Number & Comparable<T>. What happens?",
+            "answer": "Compilation succeeds; f(1) completes without output."
+          },
+          "ru": {
+            "question": "Поменяйте границы на Number & Comparable<T>. Что произойдёт?",
+            "answer": "Компиляция успешна; f(1) завершается без вывода."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T extends Number & Comparable<T>> void f(T x){}\n    public static void main(String[] args) {\n        f(1);\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Output: \"1\"",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-039",
+      "source_id": "OCP25-J05-039",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static <T> void f(T a,T b){System.out.print(a+\":\"+b);}\n    public static void main(String[] args) {\n        Test.<Number>f(1,2.5);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-039",
+        "edits": [
+          [
+            "Test.<Number>f",
+            "Test.<Integer>f"
+          ]
+        ],
+        "compile": false,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": "compiler.err",
+        "transfer": {
+          "en": {
+            "question": "Change the explicit witness to <Integer>. Does it compile?",
+            "answer": "No: 2.5 cannot be converted to Integer by invocation conversion."
+          },
+          "ru": {
+            "question": "Замените явный type witness на <Integer>. Компилируется ли?",
+            "answer": "Нет: 2.5 нельзя преобразовать в Integer через invocation conversion."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T> void f(T a,T b){System.out.print(a+\":\"+b);}\n    public static void main(String[] args) {\n        Test.<Integer>f(1,2.5);\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Compilation fails",
+        "D": "Output: \"2\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-040",
+      "source_id": "OCP25-J05-040",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static <T extends Number> T f(T a){return a;}\n    public static void main(String[] args) {\n        Integer x=f(2.5);System.out.print(x);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-040",
+        "edits": [
+          [
+            "Integer x=f(2.5)",
+            "Number x=f(2.5)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2.5",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change Integer x to Number x. What prints?",
+            "answer": "2.5: the result can be Double and still fit Number."
+          },
+          "ru": {
+            "question": "Замените Integer x на Number x. Что выводится?",
+            "answer": "2.5: результат может быть Double и подходить Number."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T extends Number> T f(T a){return a;}\n    public static void main(String[] args) {\n        Number x=f(2.5);System.out.print(x);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"2\"",
+        "B": "Output: \"2.0\"",
+        "C": "Output: \"2.5\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-041",
+      "source_id": "OCP25-J05-041",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}\npublic static void main(String[] args) throws Exception {\nList<Integer> a=List.of(3);List<Number> b=new ArrayList<>();copy(a,b);System.out.print(b.get(0));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-041",
+        "edits": [
+          [
+            "List<Number> b=new ArrayList<>()",
+            "List<Number> b=List.<Number>of()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "UnsupportedOperationException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the destination initializer with List.<Number>of(). What happens?",
+            "answer": "Compilation succeeds, but add throws UnsupportedOperationException because List.of is unmodifiable."
+          },
+          "ru": {
+            "question": "Замените initializer назначения на List.<Number>of(). Что произойдёт?",
+            "answer": "Компиляция успешна, но add вызывает UnsupportedOperationException: List.of неизменяем по структуре."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}\npublic static void main(String[] args) throws Exception {\nList<Integer> a=List.of(3);List<Number> b=List.<Number>of();copy(a,b);System.out.print(b.get(0));\n}\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-042",
+      "source_id": "OCP25-J05-042",
+      "source_prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(1);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-042",
+        "edits": [
+          [
+            "a.add(1);",
+            "a.add(null);System.out.print(a.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace add(1) with add(null); System.out.print(a.size());. What prints?",
+            "answer": "1: the captured type permits null and this ArrayList accepts it."
+          },
+          "ru": {
+            "question": "Замените add(1) на add(null); System.out.print(a.size());. Что выводится?",
+            "answer": "1: captured type допускает null, данный ArrayList его принимает."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(null);System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"0\"",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-043",
+      "source_id": "OCP25-J05-043",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(null);System.out.print(a.size());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-043",
+        "edits": [
+          [
+            "System.out.print(a.size());",
+            "System.out.print(a.get(0).intValue());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "NullPointerException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the print to a.get(0).intValue(). What happens?",
+            "answer": "NullPointerException: the read succeeds but the retrieved null cannot receive intValue()."
+          },
+          "ru": {
+            "question": "Замените print на a.get(0).intValue(). Что произойдёт?",
+            "answer": "NullPointerException: чтение успешно, но полученный null не может быть receiver intValue()."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();a.add(null);System.out.print(a.get(0).intValue());\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: NullPointerException; no stdout"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-044",
+      "source_id": "OCP25-J05-044",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Integer> a=new ArrayList<Number>();a.add(1);System.out.print(a.get(0));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-044",
+        "edits": [
+          [
+            "a.add(1)",
+            "a.add(1L)"
+          ]
+        ],
+        "compile": false,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": "compiler.err",
+        "transfer": {
+          "en": {
+            "question": "Replace a.add(1) with a.add(1L). Does it compile?",
+            "answer": "No: Long is not guaranteed compatible with the captured type."
+          },
+          "ru": {
+            "question": "Замените a.add(1) на a.add(1L). Компилируется ли?",
+            "answer": "Нет: Long не гарантированно совместим с captured type."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Integer> a=new ArrayList<Number>();a.add(1L);System.out.print(a.get(0));\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-045",
+      "source_id": "OCP25-J05-045",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Integer> a=new ArrayList<Number>();a.add(2.5);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-045",
+        "edits": [
+          [
+            "a.add(2.5);",
+            "a.add(2);System.out.print(a.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.add(2.5) with a.add(2);System.out.print(a.size());. What prints?",
+            "answer": "1: 2 boxes to Integer and fits every allowed element type."
+          },
+          "ru": {
+            "question": "Замените a.add(2.5) на a.add(2);System.out.print(a.size());. Что выводится?",
+            "answer": "1: 2 упаковывается в Integer и подходит каждому разрешённому типу элемента."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Integer> a=new ArrayList<Number>();a.add(2);System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Compilation fails",
+        "C": "Output: \"1\"",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-046",
+      "source_id": "OCP25-J05-046",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Integer> a=new ArrayList<Number>();a.add(1);Integer n=a.get(0);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-046",
+        "edits": [
+          [
+            "Integer n=a.get(0);",
+            "Object n=a.get(0);System.out.print(n);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace Integer n=a.get(0) with Object n=a.get(0);System.out.print(n);. What prints?",
+            "answer": "1: the static type is Object, but the actual object is the inserted Integer."
+          },
+          "ru": {
+            "question": "Замените Integer n=a.get(0) на Object n=a.get(0);System.out.print(n);. Что выводится?",
+            "answer": "1: статический тип Object, фактический объект — вставленный Integer."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? super Integer> a=new ArrayList<Number>();a.add(1);Object n=a.get(0);System.out.print(n);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"2\"",
+        "B": "Output: \"1\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-047",
+      "source_id": "OCP25-J05-047",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}\npublic static void main(String[] args) throws Exception {\nList<Number> a=List.of(2.5);List<Integer> b=new ArrayList<>();copy(a,b);\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-047",
+        "edits": [
+          [
+            "List<Integer> b=new ArrayList<>()",
+            "List<Object> b=new ArrayList<>()"
+          ],
+          [
+            "copy(a,b);",
+            "copy(a,b);System.out.print(b.get(0));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2.5",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change List<Integer> b to List<Object> b and print b.get(0) after copy. What prints?",
+            "answer": "2.5: Object accepts all Number values."
+          },
+          "ru": {
+            "question": "Замените List<Integer> b на List<Object> b и выведите b.get(0) после copy. Что выводится?",
+            "answer": "2.5: Object принимает все значения Number."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic <T> void copy(List<? extends T> src,List<? super T> dst){dst.add(src.get(0));}\npublic static void main(String[] args) throws Exception {\nList<Number> a=List.of(2.5);List<Object> b=new ArrayList<>();copy(a,b);System.out.print(b.get(0));\n}\n}\n",
+      "options": {
+        "A": "Output: \"2.5\"",
+        "B": "Output: \"2\"",
+        "C": "Output: \"2.0\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-048",
+      "source_id": "OCP25-J05-048",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<String>();a.add(\"x\");\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-048",
+        "edits": [
+          [
+            "List<?> a=new ArrayList<String>()",
+            "List a=new ArrayList<String>()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change List<?> a to raw List a. Does add(\"x\") compile?",
+            "answer": "Yes, with an unchecked warning for raw add; generic write safety is lost."
+          },
+          "ru": {
+            "question": "Замените List<?> a на raw List a. Компилируется ли add(\"x\")?",
+            "answer": "Да, с unchecked warning для raw add; безопасность generic-записи теряется."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List a=new ArrayList<String>();a.add(\"x\");\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Compilation fails",
+        "C": "Uncaught main exception: ClassCastException; no stdout",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-049",
+      "source_id": "OCP25-J05-049",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<String>();a.add(null);System.out.print(a.get(0)==null);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-049",
+        "edits": [
+          [
+            "a.get(0)==null",
+            "a.get(0).toString()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "NullPointerException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.get(0)==null with a.get(0).toString(). What happens?",
+            "answer": "NullPointerException because toString is an instance call on null."
+          },
+          "ru": {
+            "question": "Замените a.get(0)==null на a.get(0).toString(). Что произойдёт?",
+            "answer": "NullPointerException: toString — instance call на null."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<String>();a.add(null);System.out.print(a.get(0).toString());\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Output: \"null\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: NullPointerException; no stdout"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-050",
+      "source_id": "OCP25-J05-050",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1,2));a.clear();System.out.print(a.size());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-050",
+        "edits": [
+          [
+            "new ArrayList<>(List.of(1,2))",
+            "List.of(1,2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "UnsupportedOperationException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace new ArrayList<>(List.of(1,2)) with List.of(1,2). What happens?",
+            "answer": "UnsupportedOperationException at clear: the source type is legal, but the implementation is unmodifiable."
+          },
+          "ru": {
+            "question": "Замените new ArrayList<>(List.of(1,2)) на List.of(1,2). Что произойдёт?",
+            "answer": "UnsupportedOperationException при clear: тип допустим, но реализация неизменяема по структуре."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=List.of(1,2);a.clear();System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-051",
+      "source_id": "OCP25-J05-051",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1,2));System.out.print(a.remove(0));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-051",
+        "edits": [
+          [
+            "a.remove(0)",
+            "a.remove(Integer.valueOf(0))"
+          ]
+        ],
+        "compile": true,
+        "stdout": "false",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.remove(0) with a.remove(Integer.valueOf(0)). What prints?",
+            "answer": "false: strict reference widening selects remove(Object), and value 0 is absent."
+          },
+          "ru": {
+            "question": "Замените a.remove(0) на a.remove(Integer.valueOf(0)). Что выводится?",
+            "answer": "false: strict reference widening выбирает remove(Object), значения 0 нет."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1,2));System.out.print(a.remove(Integer.valueOf(0)));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"true\"",
+        "B": "Output: \"false\"",
+        "C": "Compilation fails",
+        "D": "Uncaught main exception: IndexOutOfBoundsException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-052",
+      "source_id": "OCP25-J05-052",
+      "source_prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));a.set(0,a.get(0));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-052",
+        "edits": [
+          [
+            "a.set(0,a.get(0))",
+            "a.set(0,null);System.out.print(a.get(0))"
+          ]
+        ],
+        "compile": true,
+        "stdout": "null",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.set(0,a.get(0)) with a.set(0,null);System.out.print(a.get(0));. What prints?",
+            "answer": "null: the captured type accepts null and this list supports set."
+          },
+          "ru": {
+            "question": "Замените a.set(0,a.get(0)) на a.set(0,null);System.out.print(a.get(0));. Что выводится?",
+            "answer": "null: captured type принимает null, данный список поддерживает set."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));a.set(0,null);System.out.print(a.get(0));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"null\"",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-053",
+      "source_id": "OCP25-J05-053",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static <T> void fix(List<T> a){a.set(0,a.get(0));}\n    public static void main(String[] args) {\n        List<?> a=new ArrayList<>(List.of(1));fix(a);System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-053",
+        "edits": [
+          [
+            "new ArrayList<>(List.of(1))",
+            "List.of(1)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "UnsupportedOperationException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the ArrayList copy with List.of(1). What happens?",
+            "answer": "Compilation succeeds; set throws UnsupportedOperationException."
+          },
+          "ru": {
+            "question": "Замените копию ArrayList на List.of(1). Что произойдёт?",
+            "answer": "Компиляция успешна; set вызывает UnsupportedOperationException."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T> void fix(List<T> a){a.set(0,a.get(0));}\n    public static void main(String[] args) {\n        List<?> a=List.of(1);fix(a);System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: IndexOutOfBoundsException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-054",
+      "source_id": "OCP25-J05-054",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<Integer>();List<? super Integer> b=a;\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-054",
+        "edits": [
+          [
+            "List<? extends Number> a",
+            "List<Integer> a"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the declaration of a to List<Integer>. Does b=a compile?",
+            "answer": "Yes: Integer itself satisfies the lower bound."
+          },
+          "ru": {
+            "question": "Измените объявление a на List<Integer>. Компилируется ли b=a?",
+            "answer": "Да: Integer удовлетворяет lower bound."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<Integer> a=new ArrayList<Integer>();List<? super Integer> b=a;\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Uncaught main exception: IllegalArgumentException; no stdout",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-055",
+      "source_id": "OCP25-J05-055",
+      "source_prompt": "What is the result of compiling and running with standard JDK 25? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\nstatic <T extends Number & Comparable<T>> int cmp(T a,T b){return a.compareTo(b);}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(cmp(2,3));\n}\n}\n```",
+      "case": {
+        "id": "OCP25-J05-055",
+        "edits": [
+          [
+            "cmp(2,3)",
+            "cmp(2,3.0)"
+          ]
+        ],
+        "compile": false,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": "compiler.err.cant.apply.symbol",
+        "transfer": {
+          "en": {
+            "question": "Change cmp(2,3) to cmp(2,3.0). Does it compile?",
+            "answer": "No: Integer and Double cannot satisfy a common T implementing Comparable<T> here."
+          },
+          "ru": {
+            "question": "Замените cmp(2,3) на cmp(2,3.0). Компилируется ли?",
+            "answer": "Нет: Integer и Double здесь не удовлетворяют общему T, реализующему Comparable<T>."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\nstatic <T extends Number & Comparable<T>> int cmp(T a,T b){return a.compareTo(b);}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(cmp(2,3.0));\n}\n}\n",
+      "options": {
+        "A": "Normal completion; no output",
+        "B": "Uncaught main exception: ClassCastException; no stdout",
+        "C": "Compilation fails",
+        "D": "Output: \"2\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-056",
+      "source_id": "OCP25-J05-056",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static void copy(List<? extends Number> src,List<? super Number> dst){dst.add(src.get(0));}\n    public static void main(String[] args) {\n        var dst=new ArrayList<Object>();copy(List.of(3),dst);System.out.print(dst);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-056",
+        "edits": [
+          [
+            "copy(List.of(3),dst)",
+            "copy(List.of(2.5),dst)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[2.5]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the source to List.of(2.5). What prints?",
+            "answer": "[2.5]; Double also satisfies Number."
+          },
+          "ru": {
+            "question": "Замените источник на List.of(2.5). Что выводится?",
+            "answer": "[2.5]; Double также удовлетворяет Number."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static void copy(List<? extends Number> src,List<? super Number> dst){dst.add(src.get(0));}\n    public static void main(String[] args) {\n        var dst=new ArrayList<Object>();copy(List.of(2.5),dst);System.out.print(dst);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[2]\"",
+        "B": "Output: \"[2.0]\"",
+        "C": "Output: \"[2.5]\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-057",
+      "source_id": "OCP25-J05-057",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    static void copy(List<? extends Number> src,List<? super Number> dst){dst.add(src.get(0));}\n    public static void main(String[] args) {\n        copy(List.of(3),new ArrayList<Integer>());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-057",
+        "edits": [
+          [
+            "static void copy(List<? extends Number> src,List<? super Number> dst){dst.add(src.get(0));}",
+            "static <T> void copy(List<? extends T> s,List<? super T> d){d.add(s.get(0));}"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the fixed-bound method by the generic helper in the example. Does the original call compile?",
+            "answer": "Yes: T can be Integer, and the mutable destination accepts it."
+          },
+          "ru": {
+            "question": "Замените метод с фиксированными границами generic helper из примера. Компилируется ли исходный вызов?",
+            "answer": "Да: T может быть Integer, изменяемая цель его принимает."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    static <T> void copy(List<? extends T> s,List<? super T> d){d.add(s.get(0));}\n    public static void main(String[] args) {\n        copy(List.of(3),new ArrayList<Integer>());\n    }\n}\n",
+      "options": {
+        "A": "Compilation fails",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Uncaught main exception: ClassCastException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-058",
+      "source_id": "OCP25-J05-058",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var dst=new ArrayList<Number>(List.of(0,0));Collections.copy(dst,List.of(1,2));System.out.print(dst);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-058",
+        "edits": [
+          [
+            "List.of(0,0)",
+            "List.of(0,0,9)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 2, 9]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Add a third initial destination element 9. What prints?",
+            "answer": "[1, 2, 9]; only the first two slots are replaced."
+          },
+          "ru": {
+            "question": "Добавьте третий исходный элемент назначения 9. Что выводится?",
+            "answer": "[1, 2, 9]; заменяются только первые два слота."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var dst=new ArrayList<Number>(List.of(0,0,9));Collections.copy(dst,List.of(1,2));System.out.print(dst);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2, 9]\"",
+        "B": "Output: \"[1, 2]\"",
+        "C": "Output: \"[1, 2, 0]\"",
+        "D": "Uncaught main exception: IndexOutOfBoundsException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-059",
+      "source_id": "OCP25-J05-059",
+      "source_prompt": "Which two statements are correct about the code and the Java SE 25 contract? (Choose two.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var dst=new ArrayList<Number>();Collections.copy(dst,List.of(1));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-059",
+        "edits": [
+          [
+            "new ArrayList<Number>()",
+            "new ArrayList<Number>(List.of(0))"
+          ],
+          [
+            "Collections.copy(dst,List.of(1));",
+            "Collections.copy(dst,List.of(1));System.out.print(dst);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the initializer to new ArrayList<Number>(List.of(0)) and print dst after copy.",
+            "answer": "[1]; one existing slot is enough."
+          },
+          "ru": {
+            "question": "Замените initializer на new ArrayList<Number>(List.of(0)) и выведите dst после copy.",
+            "answer": "[1]; одного существующего слота достаточно."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var dst=new ArrayList<Number>(List.of(0));Collections.copy(dst,List.of(1));System.out.print(dst);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[]\"",
+        "B": "Output: \"[0]\"",
+        "C": "Uncaught main exception: IndexOutOfBoundsException; no stdout",
+        "D": "Output: \"[1]\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-060",
+      "source_id": "OCP25-J05-060",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=List.of(1);a.add(null);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-060",
+        "edits": [
+          [
+            "a=List.of(1)",
+            "a=new ArrayList<>(List.of(1))"
+          ],
+          [
+            "a.add(null);",
+            "a.add(null);System.out.print(a.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace List.of(1) with new ArrayList<>(List.of(1)) and print a.size() after add.",
+            "answer": "2; the mutable copy permits null and growth."
+          },
+          "ru": {
+            "question": "Замените List.of(1) на new ArrayList<>(List.of(1)) и выведите a.size() после add.",
+            "answer": "2; изменяемая копия допускает null и рост."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        List<? extends Number> a=new ArrayList<>(List.of(1));a.add(null);System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Uncaught main exception: NullPointerException; no stdout",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Output: \"2\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-061",
+      "source_id": "OCP25-J05-061",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,1));a.remove(1);System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-061",
+        "edits": [
+          [
+            "a.remove(1)",
+            "a.remove(2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 2]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace remove(1) with remove(2). What prints?",
+            "answer": "[1, 2]; index 2 contains the final 1."
+          },
+          "ru": {
+            "question": "Замените remove(1) на remove(2). Что выводится?",
+            "answer": "[1, 2]; индекс 2 содержит последнюю 1."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,1));a.remove(2);System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[2, 1]\"",
+        "B": "Output: \"[1, 2, 1]\"",
+        "C": "Output: \"[1, 2]\"",
+        "D": "Uncaught main exception: IndexOutOfBoundsException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-062",
+      "source_id": "OCP25-J05-062",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,1));a.remove(Integer.valueOf(1));System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-062",
+        "edits": [
+          [
+            "Integer.valueOf(1)",
+            "Integer.valueOf(9)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 2, 1]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace Integer.valueOf(1) with Integer.valueOf(9). What prints?",
+            "answer": "[1, 2, 1]; no equal element exists."
+          },
+          "ru": {
+            "question": "Замените Integer.valueOf(1) на Integer.valueOf(9). Что выводится?",
+            "answer": "[1, 2, 1]; равного элемента нет."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,1));a.remove(Integer.valueOf(9));System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2]\"",
+        "B": "Output: \"[1, 2, 1]\"",
+        "C": "Output: \"[2, 1]\"",
+        "D": "Output: \"[1, 1]\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-063",
+      "source_id": "OCP25-J05-063",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=List.of(\"a\",\"b\");a.set(0,\"c\");\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-063",
+        "edits": [
+          [
+            "List.of(\"a\",\"b\");a.set(0,\"c\");",
+            "Arrays.asList(\"a\",\"b\");a.set(0,\"c\");System.out.print(a);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[c, b]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace List.of with Arrays.asList and print a after set.",
+            "answer": "[c, b]; this fixed-size view supports replacement."
+          },
+          "ru": {
+            "question": "Замените List.of на Arrays.asList и выведите a после set.",
+            "answer": "[c, b]; этот fixed-size view поддерживает замену."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=Arrays.asList(\"a\",\"b\");a.set(0,\"c\");System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[c, b]\"",
+        "B": "Output: \"[a, b]\"",
+        "C": "Output: \"[a, c]\"",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-064",
+      "source_id": "OCP25-J05-064",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=Arrays.asList(\"a\",\"b\");a.add(\"c\");\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-064",
+        "edits": [
+          [
+            "a.add(\"c\");",
+            "a.set(1,\"c\");System.out.print(a);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[a, c]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace add(\"c\") with set(1,\"c\") and print a.",
+            "answer": "[a, c]; replacement keeps the same size."
+          },
+          "ru": {
+            "question": "Замените add(\"c\") на set(1,\"c\") и выведите a.",
+            "answer": "[a, c]; замена сохраняет размер."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=Arrays.asList(\"a\",\"b\");a.set(1,\"c\");System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[a, c]\"",
+        "B": "Output: \"[a, b, c]\"",
+        "C": "Output: \"[a, b]\"",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-065",
+      "source_id": "OCP25-J05-065",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,3));var b=a.subList(1,3);b.clear();System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-065",
+        "edits": [
+          [
+            "subList(1,3)",
+            "subList(0,2)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[3]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change subList(1,3) to subList(0,2). What prints?",
+            "answer": "[3]; indices 0 and 1 are removed."
+          },
+          "ru": {
+            "question": "Замените subList(1,3) на subList(0,2). Что выводится?",
+            "answer": "[3]; удаляются индексы 0 и 1."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,3));var b=a.subList(0,2);b.clear();System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1]\"",
+        "B": "Output: \"[1, 2]\"",
+        "C": "Output: \"[]\"",
+        "D": "Output: \"[3]\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-066",
+      "source_id": "OCP25-J05-066",
+      "source_prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1));var b=Collections.unmodifiableList(a);a.add(2);System.out.print(b);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-066",
+        "edits": [
+          [
+            "Collections.unmodifiableList(a)",
+            "List.copyOf(a)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace unmodifiableList(a) with List.copyOf(a). What prints?",
+            "answer": "[1]; the copy does not reflect subsequent additions to a."
+          },
+          "ru": {
+            "question": "Замените unmodifiableList(a) на List.copyOf(a). Что выводится?",
+            "answer": "[1]; копия не отражает последующие добавления в a."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1));var b=List.copyOf(a);a.add(2);System.out.print(b);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2]\"",
+        "B": "Output: \"[2]\"",
+        "C": "Output: \"[1]\"",
+        "D": "Output: \"[]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-067",
+      "source_id": "OCP25-J05-067",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1));var b=List.copyOf(a);a.add(2);System.out.print(b);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-067",
+        "edits": [
+          [
+            "a.add(2)",
+            "a.set(0,9)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.add(2) with a.set(0,9). What prints?",
+            "answer": "[1]; replacement in the source does not replace the copied reference."
+          },
+          "ru": {
+            "question": "Замените a.add(2) на a.set(0,9). Что выводится?",
+            "answer": "[1]; замена в источнике не заменяет скопированную ссылку."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1));var b=List.copyOf(a);a.set(0,9);System.out.print(b);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[2]\"",
+        "B": "Output: \"[1]\"",
+        "C": "Output: \"[1, 2]\"",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-068",
+      "source_id": "OCP25-J05-068",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=List.of(\"a\",null);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-068",
+        "edits": [
+          [
+            "List.of(\"a\",null);",
+            "Arrays.asList(\"a\",null);System.out.print(a.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Use Arrays.asList(\"a\",null) instead and print a.size().",
+            "answer": "2; this factory permits null elements."
+          },
+          "ru": {
+            "question": "Используйте Arrays.asList(\"a\",null) и выведите a.size().",
+            "answer": "2; эта фабрика допускает null-элементы."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=Arrays.asList(\"a\",null);System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"2\"",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-069",
+      "source_id": "OCP25-J05-069",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=Set.of(1,1);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-069",
+        "edits": [
+          [
+            "Set.of(1,1);",
+            "Set.of(1,2);System.out.print(a.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change Set.of(1,1) to Set.of(1,2) and print size.",
+            "answer": "2; both values are distinct."
+          },
+          "ru": {
+            "question": "Замените Set.of(1,1) на Set.of(1,2) и выведите size.",
+            "answer": "2; значения различны."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=Set.of(1,2);System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"2\"",
+        "B": "Output: \"1\"",
+        "C": "Output: \"3\"",
+        "D": "Uncaught main exception: IllegalArgumentException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-070",
+      "source_id": "OCP25-J05-070",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new HashSet<>(List.of(1,1,2));System.out.print(a.size());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-070",
+        "edits": [
+          [
+            "List.of(1,1,2)",
+            "List.of(1,1,1)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace List.of(1,1,2) with List.of(1,1,1). What prints?",
+            "answer": "1; all values are equal."
+          },
+          "ru": {
+            "question": "Замените List.of(1,1,2) на List.of(1,1,1). Что выводится?",
+            "answer": "1; все значения равны."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new HashSet<>(List.of(1,1,1));System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"2\"",
+        "B": "Output: \"3\"",
+        "C": "Uncaught main exception: IllegalArgumentException; no stdout",
+        "D": "Output: \"1\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-071",
+      "source_id": "OCP25-J05-071",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new LinkedHashSet<>(List.of(3,1,3,2));System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-071",
+        "edits": [
+          [
+            "System.out.print(a);",
+            "a.remove(3);a.add(3);System.out.print(a);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 2, 3]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "After construction call a.remove(3);a.add(3);. What prints?",
+            "answer": "[1, 2, 3]; a removed element inserted again appears last."
+          },
+          "ru": {
+            "question": "После создания вызовите a.remove(3);a.add(3);. Что выводится?",
+            "answer": "[1, 2, 3]; удалённый и вновь вставленный элемент становится последним."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new LinkedHashSet<>(List.of(3,1,3,2));a.remove(3);a.add(3);System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[3, 1, 2]\"",
+        "B": "Output: \"[2, 3, 1]\"",
+        "C": "Output: \"[1, 2, 3]\"",
+        "D": "Output: \"[1, 3, 2]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-072",
+      "source_id": "OCP25-J05-072",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeSet<>(List.of(3,1,2));System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-072",
+        "edits": [
+          [
+            "new TreeSet<>(List.of(3,1,2));",
+            "new TreeSet<Integer>(Comparator.reverseOrder());a.addAll(List.of(3,1,2));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[3, 2, 1]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Construct with Comparator.reverseOrder() and then addAll the original elements. What prints?",
+            "answer": "[3, 2, 1]; the explicit comparator reverses natural order."
+          },
+          "ru": {
+            "question": "Создайте с Comparator.reverseOrder(), затем addAll исходные элементы. Что выводится?",
+            "answer": "[3, 2, 1]; явный comparator обращает natural order."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeSet<Integer>(Comparator.reverseOrder());a.addAll(List.of(3,1,2));System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2, 3]\"",
+        "B": "Output: \"[2, 3, 1]\"",
+        "C": "Output: \"[3, 2, 1]\"",
+        "D": "Output: \"[3, 1, 2]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-073",
+      "source_id": "OCP25-J05-073",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.put(\"x\",2)+\":\"+m.get(\"x\"));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-073",
+        "edits": [
+          [
+            "m.put(\"x\",1);",
+            ""
+          ]
+        ],
+        "compile": true,
+        "stdout": "null:2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Remove the initial m.put(\"x\",1). What prints?",
+            "answer": "null:2; the second put now inserts a previously absent key."
+          },
+          "ru": {
+            "question": "Удалите начальный m.put(\"x\",1). Что выводится?",
+            "answer": "null:2; второй put теперь вставляет отсутствовавший ключ."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();System.out.print(m.put(\"x\",2)+\":\"+m.get(\"x\"));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1:2\"",
+        "B": "Output: \"null:2\"",
+        "C": "Output: \"null:1\"",
+        "D": "Output: \"2:2\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-074",
+      "source_id": "OCP25-J05-074",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.put(\"x\",null);System.out.print(m.getOrDefault(\"x\",9));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-074",
+        "edits": [
+          [
+            "System.out.print(m.getOrDefault(\"x\",9));",
+            "int n=m.getOrDefault(\"x\",9);System.out.print(n);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "NullPointerException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Assign m.getOrDefault(\"x\",9) to int n before printing. What happens?",
+            "answer": "NullPointerException; assignment to int requires unboxing null."
+          },
+          "ru": {
+            "question": "Присвойте m.getOrDefault(\"x\",9) переменной int n перед выводом. Что произойдёт?",
+            "answer": "NullPointerException; присваивание int требует unboxing null."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.put(\"x\",null);int n=m.getOrDefault(\"x\",9);System.out.print(n);\n    }\n}\n",
+      "options": {
+        "A": "Uncaught main exception: NullPointerException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Output: \"0\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-075",
+      "source_id": "OCP25-J05-075",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.put(\"x\",null);m.putIfAbsent(\"x\",3);System.out.print(m.get(\"x\"));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-075",
+        "edits": [
+          [
+            "m.put(\"x\",null)",
+            "m.put(\"x\",7)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "7",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the first put to m.put(\"x\",7). What prints?",
+            "answer": "7; a non-null existing mapping is preserved."
+          },
+          "ru": {
+            "question": "Замените первый put на m.put(\"x\",7). Что выводится?",
+            "answer": "7; существующее ненулевое отображение сохраняется."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.put(\"x\",7);m.putIfAbsent(\"x\",3);System.out.print(m.get(\"x\"));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"2\"",
+        "B": "Output: \"null\"",
+        "C": "Output: \"0\"",
+        "D": "Output: \"7\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-076",
+      "source_id": "OCP25-J05-076",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.put(\"x\",1);m.computeIfPresent(\"x\",(k,v)->null);System.out.print(m.containsKey(\"x\"));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-076",
+        "edits": [
+          [
+            "m.put(\"x\",1)",
+            "m.put(\"x\",null)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "true",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the first put to m.put(\"x\",null), retaining the original computeIfPresent. What prints?",
+            "answer": "true; the function is not called for a null value, and the null mapping remains."
+          },
+          "ru": {
+            "question": "Замените первый put на m.put(\"x\",null), сохранив исходный computeIfPresent. Что выводится?",
+            "answer": "true; функция не вызывается для null, отображение с null сохраняется."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.put(\"x\",null);m.computeIfPresent(\"x\",(k,v)->null);System.out.print(m.containsKey(\"x\"));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"false\"",
+        "B": "Uncaught main exception: NullPointerException; no stdout",
+        "C": "Compilation fails",
+        "D": "Output: \"true\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-077",
+      "source_id": "OCP25-J05-077",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.merge(\"x\",2,Integer::sum);m.merge(\"x\",3,Integer::sum);System.out.print(m.get(\"x\"));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-077",
+        "edits": [
+          [
+            "m.merge(\"x\",3,Integer::sum)",
+            "m.merge(\"x\",3,(a,b)->null)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "null",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace the second Integer::sum with (a,b)->null. What prints?",
+            "answer": "null; the null remapping result removes x."
+          },
+          "ru": {
+            "question": "Замените второй Integer::sum на (a,b)->null. Что выводится?",
+            "answer": "null; null-результат remapping удаляет x."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<String,Integer>();m.merge(\"x\",2,Integer::sum);m.merge(\"x\",3,(a,b)->null);System.out.print(m.get(\"x\"));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"0\"",
+        "B": "Output: \"7\"",
+        "C": "Output: \"null\"",
+        "D": "Uncaught main exception: NullPointerException; no stdout"
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-078",
+      "source_id": "OCP25-J05-078",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=Map.of(\"a\",1,\"a\",2);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-078",
+        "edits": [
+          [
+            "Map.of(\"a\",1,\"a\",2);",
+            "Map.of(\"a\",1,\"b\",2);System.out.print(m.size());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change the second key to \"b\" and print m.size().",
+            "answer": "2; distinct keys are permitted."
+          },
+          "ru": {
+            "question": "Замените второй ключ на \"b\" и выведите m.size().",
+            "answer": "2; различные ключи допустимы."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=Map.of(\"a\",1,\"b\",2);System.out.print(m.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"2\"",
+        "C": "Uncaught main exception: IllegalArgumentException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-079",
+      "source_id": "OCP25-J05-079",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<>(Map.of(\"a\",1,\"b\",2));m.keySet().remove(\"a\");System.out.print(m.size());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-079",
+        "edits": [
+          [
+            "remove(\"a\")",
+            "add(\"c\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "UnsupportedOperationException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace remove(\"a\") with add(\"c\"). What happens?",
+            "answer": "UnsupportedOperationException; keySet does not support adding mappings without values."
+          },
+          "ru": {
+            "question": "Замените remove(\"a\") на add(\"c\"). Что произойдёт?",
+            "answer": "UnsupportedOperationException; keySet не поддерживает добавление отображений без значений."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new HashMap<>(Map.of(\"a\",1,\"b\",2));m.keySet().add(\"c\");System.out.print(m.size());\n    }\n}\n",
+      "options": {
+        "A": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: IllegalArgumentException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-080",
+      "source_id": "OCP25-J05-080",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<Integer>();System.out.print(q.poll());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-080",
+        "edits": [
+          [
+            "System.out.print(q.poll());",
+            "int n=q.poll();System.out.print(n);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "NullPointerException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Assign q.poll() to int n before printing. What happens?",
+            "answer": "NullPointerException from unboxing the null result."
+          },
+          "ru": {
+            "question": "Присвойте q.poll() переменной int n перед выводом. Что произойдёт?",
+            "answer": "NullPointerException при unboxing результата null."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<Integer>();int n=q.poll();System.out.print(n);\n    }\n}\n",
+      "options": {
+        "A": "Uncaught main exception: NullPointerException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Output: \"0\"",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-081",
+      "source_id": "OCP25-J05-081",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<Integer>();q.remove();\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-081",
+        "edits": [
+          [
+            "q.remove()",
+            "q.poll()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace remove() with poll(). Does execution complete?",
+            "answer": "Yes, without output; poll returns null and the result is ignored."
+          },
+          "ru": {
+            "question": "Замените remove() на poll(). Завершится ли выполнение?",
+            "answer": "Да, без вывода; poll возвращает null, результат игнорируется."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<Integer>();q.poll();\n    }\n}\n",
+      "options": {
+        "A": "Uncaught main exception: NoSuchElementException; no stdout",
+        "B": "Uncaught main exception: NullPointerException; no stdout",
+        "C": "Compilation fails",
+        "D": "Normal completion; no output"
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-082",
+      "source_id": "OCP25-J05-082",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<String>();q.addLast(\"A\");q.push(\"B\");System.out.print(q.pop()+q.removeLast());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-082",
+        "edits": [
+          [
+            "q.push(\"B\")",
+            "q.addLast(\"B\")"
+          ]
+        ],
+        "compile": true,
+        "stdout": "AB",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace q.push(\"B\") with q.addLast(\"B\"). What prints?",
+            "answer": "AB; order is now [A,B] before removal."
+          },
+          "ru": {
+            "question": "Замените q.push(\"B\") на q.addLast(\"B\"). Что выводится?",
+            "answer": "AB; перед удалением порядок [A,B]."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<String>();q.addLast(\"A\");q.addLast(\"B\");System.out.print(q.pop()+q.removeLast());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"BA\"",
+        "B": "Output: \"A\"",
+        "C": "Output: \"AB\"",
+        "D": "Output: \"B\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-083",
+      "source_id": "OCP25-J05-083",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<String>();q.offer(null);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-083",
+        "edits": [
+          [
+            "q.offer(null);",
+            "q.offer(\"x\");System.out.print(q.peek());"
+          ]
+        ],
+        "compile": true,
+        "stdout": "x",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace offer(null) with offer(\"x\") and print q.peek().",
+            "answer": "x; the inserted string is the head."
+          },
+          "ru": {
+            "question": "Замените offer(null) на offer(\"x\") и выведите q.peek().",
+            "answer": "x; вставленная строка является головой."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new ArrayDeque<String>();q.offer(\"x\");System.out.print(q.peek());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"null\"",
+        "B": "Output: \"x\"",
+        "C": "Uncaught main exception: NoSuchElementException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-084",
+      "source_id": "OCP25-J05-084",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new PriorityQueue<>(List.of(3,1,2));System.out.print(q.poll()+\":\"+q.poll());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-084",
+        "edits": [
+          [
+            "new PriorityQueue<>(List.of(3,1,2));",
+            "new PriorityQueue<Integer>(Comparator.reverseOrder());q.addAll(List.of(3,1,2));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "3:2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Use a PriorityQueue<Integer>(Comparator.reverseOrder()) and addAll the original values. What prints?",
+            "answer": "3:2; the comparator places larger values first."
+          },
+          "ru": {
+            "question": "Используйте PriorityQueue<Integer>(Comparator.reverseOrder()) и addAll исходные значения. Что выводится?",
+            "answer": "3:2; comparator ставит большие значения первыми."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var q=new PriorityQueue<Integer>(Comparator.reverseOrder());q.addAll(List.of(3,1,2));System.out.print(q.poll()+\":\"+q.poll());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1:2\"",
+        "B": "Output: \"3:2\"",
+        "C": "Output: \"2:3\"",
+        "D": "Output: \"3:1\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-085",
+      "source_id": "OCP25-J05-085",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2));var it=a.iterator();it.next();it.remove();System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-085",
+        "edits": [
+          [
+            "it.next();",
+            ""
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "IllegalStateException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Delete it.next() but retain it.remove(). What happens?",
+            "answer": "IllegalStateException; no element has been returned by next."
+          },
+          "ru": {
+            "question": "Удалите it.next(), сохранив it.remove(). Что произойдёт?",
+            "answer": "IllegalStateException; next ещё не вернул элемент."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2));var it=a.iterator();it.remove();System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Uncaught main exception: IllegalStateException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: NoSuchElementException; no stdout",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-086",
+      "source_id": "OCP25-J05-086",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(\"b\",\"aa\",\"c\"));a.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-086",
+        "edits": [
+          [
+            "thenComparing(Comparator.naturalOrder())",
+            "thenComparing(Comparator.reverseOrder())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[c, b, aa]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Change thenComparing(Comparator.naturalOrder()) to thenComparing(Comparator.reverseOrder()). What prints?",
+            "answer": "[c, b, aa]; only equal-length elements use reversed lexical order."
+          },
+          "ru": {
+            "question": "Замените thenComparing(Comparator.naturalOrder()) на thenComparing(Comparator.reverseOrder()). Что выводится?",
+            "answer": "[c, b, aa]; обратный lexical order применяется лишь при равной длине."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(\"b\",\"aa\",\"c\"));a.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.reverseOrder()));System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[b, c, aa]\"",
+        "B": "Output: \"[aa, c, b]\"",
+        "C": "Output: \"[aa, b, c]\"",
+        "D": "Output: \"[c, b, aa]\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-087",
+      "source_id": "OCP25-J05-087",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(\"b\",\"aa\",\"c\"));a.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()));System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-087",
+        "edits": [
+          [
+            "thenComparing(Comparator.naturalOrder())",
+            "thenComparing(Comparator.naturalOrder()).reversed()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[c, b, aa]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Append reversed() to the entire original comparator. What prints?",
+            "answer": "[c, b, aa]; length becomes ascending and lexical tie-break descending."
+          },
+          "ru": {
+            "question": "Добавьте reversed() ко всему исходному comparator. Что выводится?",
+            "answer": "[c, b, aa]; длина по возрастанию, lexical tie-break по убыванию."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(\"b\",\"aa\",\"c\"));a.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()).reversed());System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[aa, c, b]\"",
+        "B": "Output: \"[b, c, aa]\"",
+        "C": "Output: \"[c, b, aa]\"",
+        "D": "Output: \"[aa, b, c]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-088",
+      "source_id": "OCP25-J05-088",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(\"b\",\"aa\",\"c\"));a.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).reversed());System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-088",
+        "edits": [
+          [
+            "thenComparing(Comparator.naturalOrder()).reversed()",
+            "reversed().thenComparing(Comparator.naturalOrder())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[aa, b, c]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Move reversed() immediately before thenComparing. What prints?",
+            "answer": "[aa, b, c]; the tie-break is now ascending."
+          },
+          "ru": {
+            "question": "Перенесите reversed() непосредственно перед thenComparing. Что выводится?",
+            "answer": "[aa, b, c]; tie-break теперь по возрастанию."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(\"b\",\"aa\",\"c\"));a.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()));System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[aa, c, b]\"",
+        "B": "Output: \"[b, c, aa]\"",
+        "C": "Output: \"[aa, b, c]\"",
+        "D": "Output: \"[c, b, aa]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-089",
+      "source_id": "OCP25-J05-089",
+      "source_prompt": "Which three statements are correct about the code and the Java SE 25 contract? (Choose three.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeSet<String>(Comparator.comparingInt(String::length));a.add(\"a\");a.add(\"b\");System.out.print(a.size());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-089",
+        "edits": [
+          [
+            "Comparator.comparingInt(String::length)",
+            "Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Add thenComparing(Comparator.naturalOrder()) to the comparator. What prints?",
+            "answer": "2; different strings of equal length are now distinguished."
+          },
+          "ru": {
+            "question": "Добавьте thenComparing(Comparator.naturalOrder()) к comparator. Что выводится?",
+            "answer": "2; разные строки равной длины теперь различаются."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeSet<String>(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));a.add(\"a\");a.add(\"b\");System.out.print(a.size());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"2\"",
+        "C": "Output: \"3\"",
+        "D": "Uncaught main exception: IllegalArgumentException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-090",
+      "source_id": "OCP25-J05-090",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeMap<String,Integer>(String.CASE_INSENSITIVE_ORDER);a.put(\"a\",1);a.put(\"A\",2);System.out.print(a.size()+\":\"+a.get(\"a\"));\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-090",
+        "edits": [
+          [
+            "(String.CASE_INSENSITIVE_ORDER)",
+            "()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2:1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Remove the comparator from the TreeMap constructor. What prints?",
+            "answer": "2:1; natural String ordering distinguishes a from A."
+          },
+          "ru": {
+            "question": "Удалите comparator из конструктора TreeMap. Что выводится?",
+            "answer": "2:1; natural String ordering различает a и A."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new TreeMap<String,Integer>();a.put(\"a\",1);a.put(\"A\",2);System.out.print(a.size()+\":\"+a.get(\"a\"));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"2:1\"",
+        "B": "Output: \"1:1\"",
+        "C": "Output: \"2:2\"",
+        "D": "Output: \"1:2\""
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-091",
+      "source_id": "OCP25-J05-091",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(Arrays.asList(\"b\",null,\"a\"));a.sort(Comparator.nullsFirst(Comparator.naturalOrder()));System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-091",
+        "edits": [
+          [
+            "nullsFirst",
+            "nullsLast"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[a, b, null]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace nullsFirst with nullsLast. What prints?",
+            "answer": "[a, b, null]; only null placement changes."
+          },
+          "ru": {
+            "question": "Замените nullsFirst на nullsLast. Что выводится?",
+            "answer": "[a, b, null]; меняется только позиция null."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(Arrays.asList(\"b\",null,\"a\"));a.sort(Comparator.nullsLast(Comparator.naturalOrder()));System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[null, a, b]\"",
+        "B": "Output: \"[b, a, null]\"",
+        "C": "Uncaught main exception: NullPointerException; no stdout",
+        "D": "Output: \"[a, b, null]\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-092",
+      "source_id": "OCP25-J05-092",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,3));var b=a.reversed();b.set(0,9);System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-092",
+        "edits": [
+          [
+            "b.set(0,9)",
+            "b.set(2,9)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[9, 2, 3]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace b.set(0,9) with b.set(2,9). What prints?",
+            "answer": "[9, 2, 3]; reversed index 2 maps to original index 0."
+          },
+          "ru": {
+            "question": "Замените b.set(0,9) на b.set(2,9). Что выводится?",
+            "answer": "[9, 2, 3]; reversed index 2 соответствует исходному индексу 0."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,3));var b=a.reversed();b.set(2,9);System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2, 9]\"",
+        "B": "Output: \"[3, 2, 9]\"",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Output: \"[9, 2, 3]\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-093",
+      "source_id": "OCP25-J05-093",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2));a.reversed().addFirst(3);System.out.print(a);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-093",
+        "edits": [
+          [
+            "addFirst(3)",
+            "addLast(3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[3, 1, 2]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace addFirst(3) with addLast(3). What prints?",
+            "answer": "[3, 1, 2]; reversed last corresponds to original first."
+          },
+          "ru": {
+            "question": "Замените addFirst(3) на addLast(3). Что выводится?",
+            "answer": "[3, 1, 2]; reversed last соответствует original first."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2));a.reversed().addLast(3);System.out.print(a);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2, 3]\"",
+        "B": "Output: \"[1, 3, 2]\"",
+        "C": "Output: \"[3, 1, 2]\"",
+        "D": "Output: \"[2, 3, 1]\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-094",
+      "source_id": "OCP25-J05-094",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,3));System.out.print(a.getFirst()+\":\"+a.getLast());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-094",
+        "edits": [
+          [
+            "a.getFirst()+\":\"+a.getLast()",
+            "a.reversed().getFirst()+\":\"+a.reversed().getLast()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "3:1",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Read both endpoints through a.reversed() instead. What prints?",
+            "answer": "3:1; the reversed view exchanges endpoints."
+          },
+          "ru": {
+            "question": "Прочитайте оба конца через a.reversed(). Что выводится?",
+            "answer": "3:1; reversed view меняет концы местами."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<>(List.of(1,2,3));System.out.print(a.reversed().getFirst()+\":\"+a.reversed().getLast());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1:3\"",
+        "B": "Output: \"3:1\"",
+        "C": "Output: \"1:1\"",
+        "D": "Output: \"3:3\""
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-095",
+      "source_id": "OCP25-J05-095",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<Integer>();a.getFirst();\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-095",
+        "edits": [
+          [
+            "a.getFirst()",
+            "a.get(0)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "",
+        "exception": "IndexOutOfBoundsException",
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace a.getFirst() with a.get(0). What happens?",
+            "answer": "IndexOutOfBoundsException; indexed access has a different exception contract."
+          },
+          "ru": {
+            "question": "Замените a.getFirst() на a.get(0). Что произойдёт?",
+            "answer": "IndexOutOfBoundsException; индексный доступ имеет другой контракт исключений."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var a=new ArrayList<Integer>();a.get(0);\n    }\n}\n",
+      "options": {
+        "A": "Uncaught main exception: IndexOutOfBoundsException; no stdout",
+        "B": "Normal completion; no output",
+        "C": "Uncaught main exception: NoSuchElementException; no stdout",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-096",
+      "source_id": "OCP25-J05-096",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var s=new LinkedHashSet<>(List.of(1,2,3));s.addFirst(3);System.out.print(s);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-096",
+        "edits": [
+          [
+            "s.addFirst(3)",
+            "s.add(3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 2, 3]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace addFirst(3) with add(3). What prints?",
+            "answer": "[1, 2, 3]; ordinary add does not reposition a present element."
+          },
+          "ru": {
+            "question": "Замените addFirst(3) на add(3). Что выводится?",
+            "answer": "[1, 2, 3]; обычный add не перемещает существующий элемент."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var s=new LinkedHashSet<>(List.of(1,2,3));s.add(3);System.out.print(s);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[1, 2, 3]\"",
+        "B": "Output: \"[2, 3, 1]\"",
+        "C": "Output: \"[1, 3, 2]\"",
+        "D": "Uncaught main exception: UnsupportedOperationException; no stdout"
+      },
+      "correct": [
+        "A"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-097",
+      "source_id": "OCP25-J05-097",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var s=new TreeSet<>(List.of(1,2));s.addFirst(3);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-097",
+        "edits": [
+          [
+            "s.addFirst(3);",
+            "s.add(3);System.out.print(s);"
+          ]
+        ],
+        "compile": true,
+        "stdout": "[1, 2, 3]",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace addFirst(3) with add(3) and print s.",
+            "answer": "[1, 2, 3]; ordinary insertion respects sorted order."
+          },
+          "ru": {
+            "question": "Замените addFirst(3) на add(3) и выведите s.",
+            "answer": "[1, 2, 3]; обычная вставка соблюдает sorted order."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var s=new TreeSet<>(List.of(1,2));s.add(3);System.out.print(s);\n    }\n}\n",
+      "options": {
+        "A": "Output: \"[3, 2, 1]\"",
+        "B": "Output: \"[2, 3, 1]\"",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Output: \"[1, 2, 3]\""
+      },
+      "correct": [
+        "D"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-098",
+      "source_id": "OCP25-J05-098",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);m.putFirst(\"b\",3);System.out.print(m.firstEntry().getKey()+\":\"+m.lastEntry().getKey());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-098",
+        "edits": [
+          [
+            "m.putFirst(\"b\",3)",
+            "m.put(\"b\",3)"
+          ]
+        ],
+        "compile": true,
+        "stdout": "a:b",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace putFirst(\"b\",3) with put(\"b\",3). What prints?",
+            "answer": "a:b; the default insertion-order map does not move b on ordinary replacement."
+          },
+          "ru": {
+            "question": "Замените putFirst(\"b\",3) на put(\"b\",3). Что выводится?",
+            "answer": "a:b; обычная замена в insertion-order map не перемещает b."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);m.put(\"b\",3);System.out.print(m.firstEntry().getKey()+\":\"+m.lastEntry().getKey());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"b:a\"",
+        "B": "Output: \"a:a\"",
+        "C": "Output: \"a:b\"",
+        "D": "Output: \"b:b\""
+      },
+      "correct": [
+        "C"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-099",
+      "source_id": "OCP25-J05-099",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);System.out.print(m.reversed().firstEntry().getKey());\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-099",
+        "edits": [
+          [
+            "firstEntry()",
+            "lastEntry()"
+          ]
+        ],
+        "compile": true,
+        "stdout": "a",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace firstEntry() with lastEntry(). What prints?",
+            "answer": "a; reversed last is original first."
+          },
+          "ru": {
+            "question": "Замените firstEntry() на lastEntry(). Что выводится?",
+            "answer": "a; reversed last соответствует original first."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);System.out.print(m.reversed().lastEntry().getKey());\n    }\n}\n",
+      "options": {
+        "A": "Output: \"b\"",
+        "B": "Output: \"a\"",
+        "C": "Output: \"null\"",
+        "D": "Uncaught main exception: NoSuchElementException; no stdout"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    },
+    {
+      "id": "TRANSFER-EXACT-J05-100",
+      "source_id": "OCP25-J05-100",
+      "source_prompt": "Which two statements are correct about the code and the Java SE 25 contract? (Choose two.)\n\n```java\nimport java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.firstEntry().setValue(2);\n    }\n}\n```",
+      "case": {
+        "id": "OCP25-J05-100",
+        "edits": [
+          [
+            "m.firstEntry().setValue(2);",
+            "m.entrySet().iterator().next().setValue(2);System.out.print(m.get(\"a\"));"
+          ]
+        ],
+        "compile": true,
+        "stdout": "2",
+        "exception": null,
+        "diagnostic": null,
+        "transfer": {
+          "en": {
+            "question": "Replace m.firstEntry().setValue(2) with m.entrySet().iterator().next().setValue(2) and print m.get(\"a\").",
+            "answer": "2; the entry returned by this LinkedHashMap entrySet iterator supports write-through replacement."
+          },
+          "ru": {
+            "question": "Замените m.firstEntry().setValue(2) на m.entrySet().iterator().next().setValue(2) и выведите m.get(\"a\").",
+            "answer": "2; entry, возвращённый этим LinkedHashMap entrySet iterator, поддерживает write-through замену."
+          }
+        }
+      },
+      "variant_code": "import java.util.*;\nclass Test {\n    public static void main(String[] args) {\n        var m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.entrySet().iterator().next().setValue(2);System.out.print(m.get(\"a\"));\n    }\n}\n",
+      "options": {
+        "A": "Output: \"1\"",
+        "B": "Output: \"2\"",
+        "C": "Uncaught main exception: UnsupportedOperationException; no stdout",
+        "D": "Compilation fails"
+      },
+      "correct": [
+        "B"
+      ],
+      "runtime_evidence": {
+        "sha": "16071b1d970de8091363938d73b90a46264c2872",
+        "run": 48713293878
+      }
+    }
+  ]
+}

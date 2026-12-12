@@ -1,0 +1,1274 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J08-001": {
+      "en": {
+        "theory": "Year addition clamps invalid day",
+        "rule": "Year addition clamps invalid day",
+        "reasoning": "2024 is a leap year; plusYears targets 2025-02-29, which is invalid, and adjusts to the final valid day of February. A assumes rejection rather than adjustment; C assumes overflow into March; D retains an impossible date.",
+        "distractors": {
+          "A": "Year arithmetic adjusts instead of rejecting.",
+          "B": "Correct: February ends on 28 in 2025.",
+          "C": "No overflow into March.",
+          "D": "February 29 is invalid in 2025."
+        },
+        "example": "```java\nLocalDate.of(2020,2,29).plusYears(4); // 2024-02-29\n```",
+        "transfer": {
+          "question": "Change plusYears(1) to plusYears(4).",
+          "answer": "2028-02-29; the target year is leap."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "При добавлении года недопустимый день корректируется",
+        "rule": "При добавлении года недопустимый день корректируется",
+        "reasoning": "2024 — високосный год; plusYears получает недопустимое 29 февраля 2025 и корректирует его до последнего дня февраля. A предполагает исключение вместо коррекции; C — перенос в март; D сохраняет невозможную дату.",
+        "distractors": {
+          "A": "Арифметика корректирует день, а не отклоняет дату.",
+          "B": "Верно: февраль 2025 заканчивается 28-го.",
+          "C": "Переноса в март нет.",
+          "D": "29 февраля 2025 не существует."
+        },
+        "example": "```java\nLocalDate.of(2020,2,29).plusYears(4); // 2024-02-29\n```",
+        "transfer": {
+          "question": "Замените plusYears(1) на plusYears(4).",
+          "answer": "2028-02-29: целевой год високосный."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-002": {
+      "en": {
+        "theory": "Month addition clamps end-of-month",
+        "rule": "Month addition clamps end-of-month",
+        "reasoning": "Adding a month changes January to February. February 2023 has 28 days, so day 31 is adjusted to 28. A retains the invalid day; B confuses arithmetic with strict factory validation; D uses overflow arithmetic.",
+        "distractors": {
+          "A": "February has no day 31.",
+          "B": "The operation adjusts to a valid date.",
+          "C": "Correct: February 2023 ends on day 28.",
+          "D": "Month addition is not day overflow."
+        },
+        "example": "```java\nLocalDate.of(2024,3,31).plusMonths(1); // 2024-04-30\n```",
+        "transfer": {
+          "question": "Replace 2023 with 2024.",
+          "answer": "2024-02-29; February has 29 days."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "Добавление месяца корректирует конец месяца",
+        "rule": "Добавление месяца корректирует конец месяца",
+        "reasoning": "От 31 января отсчитай один календарный месяц. Целевой месяц — февраль 2023 года, где последний день — 28-е. Метод plusMonths выбирает этот день. Ответ C. 31 февраля (A) не существует. Исключение (B) вызвала бы попытка создать такую дату напрямую через LocalDate.of. Лишние дни в март (D) при этой операции не переносятся.",
+        "distractors": {
+          "A": "В феврале нет 31-го дня.",
+          "B": "Операция корректирует дату.",
+          "C": "Верно: в феврале 2023 28 дней.",
+          "D": "Добавление месяца не переносит лишние дни."
+        },
+        "example": "```java\nLocalDate.of(2024,3,31).plusMonths(1); // 2024-04-30\n```",
+        "transfer": {
+          "question": "Замените 2023 на 2024.",
+          "answer": "2024-02-29: в феврале 29 дней."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-003": {
+      "en": {
+        "theory": "Intermediate clamping is irreversible",
+        "rule": "Intermediate clamping is irreversible",
+        "reasoning": "First addition returns February 29; the second starts from that new date, yielding March 29. C and E follow. A ignores immutability; B overlooks intermediate adjustment; D is the result of one plusMonths(2) call instead.",
+        "distractors": {
+          "A": "LocalDate is immutable.",
+          "B": "The intermediate February clamp makes them differ.",
+          "C": "Correct: second step starts on day 29.",
+          "D": "This requires a direct two-month addition.",
+          "E": "Correct: February 2024 ends on day 29."
+        },
+        "example": "```java\nLocalDate.of(2023,1,31).plusMonths(1).plusMonths(1); // 2023-03-28\n```",
+        "transfer": {
+          "question": "Replace the chain with one plusMonths(2).",
+          "answer": "2024-03-31; March supports day 31."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "Промежуточная коррекция меняет следующий шаг",
+        "rule": "Промежуточная коррекция меняет следующий шаг",
+        "reasoning": "Выпиши обе промежуточные даты. Первый вызов даёт 29 февраля 2024 года. Второй начинает с этого 29-го числа и даёт 29 марта. Верны C и E. Каждый вызов возвращает новое значение даты (ошибка A). Один вызов plusMonths(2) сразу пришёл бы к 31 марта, поэтому B и D неверны для исходной цепочки.",
+        "distractors": {
+          "A": "LocalDate неизменяем.",
+          "B": "Промежуточная коррекция создаёт различие.",
+          "C": "Верно: второй шаг начинается с 29-го.",
+          "D": "Таков результат прямого добавления двух месяцев.",
+          "E": "Верно: февраль 2024 заканчивается 29-го."
+        },
+        "example": "```java\nLocalDate.of(2023,1,31).plusMonths(1).plusMonths(1); // 2023-03-28\n```",
+        "transfer": {
+          "question": "Замените цепочку одним plusMonths(2).",
+          "answer": "2024-03-31: в марте есть 31-й день."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-004": {
+      "en": {
+        "theory": "Order matters; receiver stays immutable",
+        "rule": "Order matters; receiver stays immutable",
+        "reasoning": "Both chains reach March 1: the first via February 29, the second via February 1. d is immutable.",
+        "distractors": {
+          "A": "Neither chain mutates d.",
+          "B": "Correct: both chains reach March 1; d stays January 31.",
+          "C": "The first chain still adds a day.",
+          "D": "February 29 plus one day is March 1."
+        },
+        "example": "```java\nvar d=LocalDate.of(2024,1,30);\nSystem.out.print(d.plusDays(1).plusMonths(1)); // 2024-02-29\n```",
+        "transfer": {
+          "question": "Change the initial day from 31 to 30.",
+          "answer": "2024-03-01:2024-02-29:2024-01-30; the two paths now differ."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "Порядок важен, исходный объект неизменяем",
+        "rule": "Порядок важен, исходный объект неизменяем",
+        "reasoning": "Обе цепочки дают 1 марта: первая через 29 февраля, вторая через 1 февраля. d неизменяем.\n\nПравильный ответ — B. Неверные варианты по порядку (A = `2024-03-01:2024-03-01:2024-03-01`; C = `2024-02-29:2024-03-01:2024-01-31`; D = `2024-03-02:2024-03-01:2024-01-31`): Предполагает изменение d; пропускает прибавление дня; добавляет лишний день.",
+        "distractors": {
+          "A": "Ни одна цепочка не меняет d.",
+          "B": "Верно: обе дают 1 марта, d остаётся 31 января.",
+          "C": "Первая цепочка ещё добавляет день.",
+          "D": "29 февраля плюс день — 1 марта."
+        },
+        "example": "```java\nvar d=LocalDate.of(2024,1,30);\nSystem.out.print(d.plusDays(1).plusMonths(1)); // 2024-02-29\n```",
+        "transfer": {
+          "question": "Замените исходный день 31 на 30.",
+          "answer": "2024-03-01:2024-02-29:2024-01-30: пути теперь различаются."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-005": {
+      "en": {
+        "theory": "Period uses calendar; Duration uses elapsed seconds",
+        "rule": "Period uses calendar; Duration uses elapsed seconds",
+        "reasoning": "Period preserves noon after a 23-hour calendar day; Duration adds 24 elapsed hours. d is one hour later.",
+        "distractors": {
+          "A": "The spring transition shortens the calendar day.",
+          "B": "The difference is positive and p stays at noon.",
+          "C": "Correct: 24 elapsed hours reach 13:00.",
+          "D": "The calendar result, not the duration result, is noon."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,3,9,12,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(Duration.between(z,z.plusDays(1)).toHours()); // 23\n```",
+        "transfer": {
+          "question": "Change the start to March 8, 2024 at noon.",
+          "answer": "0:12:12; neither path crosses the spring transition."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Period — календарь, Duration — прошедшие секунды",
+        "rule": "Period — календарь, Duration — прошедшие секунды",
+        "reasoning": "Period сохраняет 12:00 следующего дня, хотя проходит 23 часа. Duration добавляет ровно 24 часа, получаем 13:00. Разница p→d один час.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `0:12:12`; B = `-1:13:12`; D = `1:13:12`): Приравнивает обе шкалы времени; меняет направление и часы; путает локальные часы.",
+        "distractors": {
+          "A": "Весенний переход сокращает календарный день.",
+          "B": "Разность положительна, p остаётся в полдень.",
+          "C": "Верно: 24 часа приводят к 13:00.",
+          "D": "В полдень остаётся календарный результат."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,3,9,12,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(Duration.between(z,z.plusDays(1)).toHours()); // 23\n```",
+        "transfer": {
+          "question": "Замените начало на 8 марта 2024 в полдень.",
+          "answer": "0:12:12: ни один путь не пересекает весенний переход."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-006": {
+      "en": {
+        "theory": "Factories validate rather than clamp",
+        "rule": "Factories validate rather than clamp",
+        "reasoning": "The factory of validates the specified date itself. 2023 is not a leap year, so February 29 is rejected at runtime. A confuses runtime argument validation with compilation; C describes a SMART-style correction; D assumes lenient overflow.",
+        "distractors": {
+          "A": "The signature accepts the integer arguments.",
+          "B": "Correct: February 29 is invalid in 2023.",
+          "C": "Factory validation is not month arithmetic.",
+          "D": "There is no lenient overflow."
+        },
+        "example": "```java\nLocalDate.of(2024,2,29); // valid\n```",
+        "transfer": {
+          "question": "Replace 2023 with 2024.",
+          "answer": "2024-02-29; the factory now accepts the date."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "Фабрики проверяют, а не корректируют",
+        "rule": "Фабрики проверяют, а не корректируют",
+        "reasoning": "Фабрика of проверяет указанную дату. 2023 невисокосный, поэтому 29 февраля отклоняется при выполнении. A путает проверку аргументов с компиляцией; C описывает SMART-коррекцию; D предполагает lenient-перенос.",
+        "distractors": {
+          "A": "Сигнатура принимает целые аргументы.",
+          "B": "Верно: 29 февраля 2023 недопустимо.",
+          "C": "Проверка фабрики не равна арифметике месяцев.",
+          "D": "Lenient-переноса нет."
+        },
+        "example": "```java\nLocalDate.of(2024,2,29); // valid\n```",
+        "transfer": {
+          "question": "Замените 2023 на 2024.",
+          "answer": "2024-02-29: фабрика принимает дату."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-007": {
+      "en": {
+        "theory": "STRICT needs era or proleptic year",
+        "rule": "STRICT needs era or proleptic year",
+        "reasoning": "yyyy supplies year-of-era without an era; STRICT cannot resolve it. uuuu supplies the proleptic year and the leap day exists.",
+        "distractors": {
+          "A": "The yyyy formatter has no era under STRICT.",
+          "B": "The uuuu formatter resolves a valid leap day.",
+          "C": "The patterns have the opposite behavior.",
+          "D": "Correct: first parse fails; second succeeds."
+        },
+        "example": "```java\nLocalDate.parse(\"2024-02-29\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\").withResolverStyle(ResolverStyle.STRICT));\n```",
+        "transfer": {
+          "question": "Change only formatter a to pattern uuuu-MM-dd.",
+          "answer": "2024-02-29:2024-02-29; both now resolve the proleptic year."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      },
+      "ru": {
+        "theory": "STRICT требует эру или пролептический год",
+        "rule": "STRICT требует эру или пролептический год",
+        "reasoning": "yyyy задаёт год эры без самой эры. STRICT не может разрешить LocalDate, печатается X. uuuu задаёт пролептический год; 29 февраля 2024 существует.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `2024-02-29:2024-02-29`; B = `X:X`; C = `2024-02-29:X`): Предполагает эру по умолчанию; отвергает существующую дату; меняет шаблоны местами.",
+        "distractors": {
+          "A": "В yyyy отсутствует эра при STRICT.",
+          "B": "uuuu разрешает корректный високосный день.",
+          "C": "Поведение шаблонов обратное.",
+          "D": "Верно: первый parse падает, второй успешен."
+        },
+        "example": "```java\nLocalDate.parse(\"2024-02-29\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\").withResolverStyle(ResolverStyle.STRICT));\n```",
+        "transfer": {
+          "question": "Замените только шаблон a на uuuu-MM-dd.",
+          "answer": "2024-02-29:2024-02-29: оба разрешают пролептический год."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/DateTimeFormatter.html"
+      }
+    },
+    "OCP25-J08-008": {
+      "en": {
+        "theory": "Day of year is one-based",
+        "rule": "Day of year is one-based",
+        "reasoning": "January contributes 31 days and February contributes 29 through the selected date: 60. A is one too high; D is February 28 in this leap year; B is impossible because the date is valid.",
+        "distractors": {
+          "A": "61 is March 1.",
+          "B": "The leap date is valid.",
+          "C": "Correct: 31 + 29.",
+          "D": "59 is February 28."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).getDayOfYear(); // 1\n```",
+        "transfer": {
+          "question": "Replace February 29 with March 1 in 2024.",
+          "answer": "61; 31 + 29 + 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "День года нумеруется с единицы",
+        "rule": "День года нумеруется с единицы",
+        "reasoning": "Январь даёт 31 день, февраль до выбранной даты — 29: итого 60. A на единицу больше; D соответствует 28 февраля этого високосного года; B неверно, поскольку дата допустима.",
+        "distractors": {
+          "A": "61 — это 1 марта.",
+          "B": "Високосная дата допустима.",
+          "C": "Верно: 31 + 29.",
+          "D": "59 — это 28 февраля."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).getDayOfYear(); // 1\n```",
+        "transfer": {
+          "question": "Замените 29 февраля на 1 марта 2024.",
+          "answer": "61: 31 + 29 + 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-009": {
+      "en": {
+        "theory": "DayOfWeek is an ISO enum",
+        "rule": "DayOfWeek is an ISO enum",
+        "reasoning": "The ISO date 2024-01-01 is Monday; the method returns DayOfWeek.MONDAY and print renders its enum name. A and B name adjacent days, not the selected date; C ignores the existing method. This is a low-value calendar recall item, not an expert trap.",
+        "distractors": {
+          "A": "Sunday precedes the selected date.",
+          "B": "Tuesday follows it.",
+          "C": "The method is present in LocalDate.",
+          "D": "Correct: the enum prints MONDAY."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).getDayOfWeek().getValue(); // 1\n```",
+        "transfer": {
+          "question": "Append .getValue() to getDayOfWeek().",
+          "answer": "1; ISO Monday is numbered 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "DayOfWeek — перечисление ISO",
+        "rule": "DayOfWeek — перечисление ISO",
+        "reasoning": "ISO-дата 2024-01-01 — понедельник; метод возвращает DayOfWeek.MONDAY, print выводит имя enum. A и B называют соседние дни; C игнорирует существующий метод. Это простая задача на календарный факт, не экспертная ловушка.",
+        "distractors": {
+          "A": "Воскресенье предшествует этой дате.",
+          "B": "Вторник следует за ней.",
+          "C": "Метод существует в LocalDate.",
+          "D": "Верно: enum выводит MONDAY."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).getDayOfWeek().getValue(); // 1\n```",
+        "transfer": {
+          "question": "Добавьте .getValue() после getDayOfWeek().",
+          "answer": "1: понедельник ISO имеет номер 1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-010": {
+      "en": {
+        "theory": "Wall-clock equality is not instant equality",
+        "rule": "Wall-clock equality is not instant equality",
+        "reasoning": "The wall clock is identical but offsets are -04:00 and -05:00. The second instant is one hour later.",
+        "distractors": {
+          "A": "Correct: same local time, different instants, +1 hour.",
+          "B": "Different offsets imply different instants.",
+          "C": "Both local date-times are identical.",
+          "D": "b is later than a, not earlier."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,3,1,30,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.withLaterOffsetAtOverlap().toInstant().isAfter(z.toInstant())); // true\n```",
+        "transfer": {
+          "question": "Replace withLaterOffsetAtOverlap() with withEarlierOffsetAtOverlap().",
+          "answer": "true:true:0; ordinary construction already chose the earlier offset."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Равенство местного времени не равно равенству instant",
+        "rule": "Равенство местного времени не равно равенству instant",
+        "reasoning": "При осеннем переводе часов 01:30 существует дважды: сначала -04:00, потом -05:00. Локальное время одинаково, моменты разные, разница один час.\n\nПравильный ответ — A. Неверные варианты по порядку (B = `true:true:0`; C = `false:false:1`; D = `true:false:-1`): Смешивает локальное время и момент; меняет показания часов; меняет знак длительности.",
+        "distractors": {
+          "A": "Верно: одинаковое местное время, разные instant, +1 час.",
+          "B": "Разные смещения дают разные instant.",
+          "C": "Оба local date-time одинаковы.",
+          "D": "b позже a, а не раньше."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,3,1,30,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.withLaterOffsetAtOverlap().toInstant().isAfter(z.toInstant())); // true\n```",
+        "transfer": {
+          "question": "Замените withLaterOffsetAtOverlap() на withEarlierOffsetAtOverlap().",
+          "answer": "true:true:0: обычная фабрика уже выбрала раннее смещение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-011": {
+      "en": {
+        "theory": "Same instant versus same local",
+        "rule": "Same instant versus same local",
+        "reasoning": "SameInstant gives 01:00 January 2; SameLocal preserves 23:00 January 1 but shifts the instant to 21:00 UTC.",
+        "distractors": {
+          "A": "The date change belongs to SameInstant.",
+          "B": "Correct: 2:1 and c is two hours earlier.",
+          "C": "Duration.between(c,a) is positive.",
+          "D": "The two conversions preserve different quantities."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,1,1,12,0,0,0,ZoneOffset.UTC);\nSystem.out.print(z.withZoneSameInstant(ZoneOffset.ofHours(3)).getHour()); // 15\n```",
+        "transfer": {
+          "question": "Change both target offsets to -02:00.",
+          "answer": "1:1:-2; b is 21:00 Jan 1, c is 23:00 Jan 1 at -02:00 (01:00Z Jan 2)."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "SameInstant и SameLocal различаются",
+        "rule": "SameInstant и SameLocal различаются",
+        "reasoning": "SameInstant сохраняет момент: 01:00 второго января. SameLocal сохраняет 23:00 первого января, но это 21:00 UTC. От c до a два часа.\n\nПравильный ответ — B. Неверные варианты по порядку (A = `1:2:2`; C = `2:1:-2`; D = `2:2:0`): Путает методы; меняет знак; считает преобразования одинаковыми.",
+        "distractors": {
+          "A": "Дата меняется при SameInstant.",
+          "B": "Верно: 2:1, c на два часа раньше.",
+          "C": "Duration.between(c,a) положительна.",
+          "D": "Преобразования сохраняют разные величины."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,1,1,12,0,0,0,ZoneOffset.UTC);\nSystem.out.print(z.withZoneSameInstant(ZoneOffset.ofHours(3)).getHour()); // 15\n```",
+        "transfer": {
+          "question": "Замените оба целевых смещения на -02:00.",
+          "answer": "1:1:-2: b — 21:00 1 января, c — 23:00 1 января при -02:00 (01:00Z 2 января)."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-012": {
+      "en": {
+        "theory": "LocalTime factory requires hour 0–23",
+        "rule": "LocalTime factory requires hour 0–23",
+        "reasoning": "of(24,0) is a factory call, not an arithmetic operation. The hour must be 0–23, so runtime validation throws DateTimeException. A confuses valid int arguments with invalid values; C applies wrapping; D retains invalid time.",
+        "distractors": {
+          "A": "The int argument types are legal.",
+          "B": "Correct: hour 24 is out of range.",
+          "C": "Wrapping occurs in arithmetic, not of.",
+          "D": "24:00 is not a valid LocalTime value."
+        },
+        "example": "```java\nLocalTime.of(23,0).plusHours(1); // 00:00\n```",
+        "transfer": {
+          "question": "Replace of(24,0) with of(23,0).plusHours(1).",
+          "answer": "00:00; arithmetic wraps within a day."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalTime.html"
+      },
+      "ru": {
+        "theory": "LocalTime требует час 0–23",
+        "rule": "LocalTime требует час 0–23",
+        "reasoning": "of(24,0) — фабричный вызов, не арифметика. Час должен быть 0–23, поэтому проверка при выполнении выбрасывает DateTimeException. A путает допустимые int с недопустимым значением; C применяет циклическую арифметику; D сохраняет недопустимое время.",
+        "distractors": {
+          "A": "Типы int допустимы.",
+          "B": "Верно: час 24 вне диапазона.",
+          "C": "Циклический перенос относится к арифметике, не of.",
+          "D": "24:00 — недопустимый LocalTime."
+        },
+        "example": "```java\nLocalTime.of(23,0).plusHours(1); // 00:00\n```",
+        "transfer": {
+          "question": "Замените of(24,0) на of(23,0).plusHours(1).",
+          "answer": "00:00: арифметика циклическая внутри суток."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalTime.html"
+      }
+    },
+    "OCP25-J08-013": {
+      "en": {
+        "theory": "SMART clamps; LENIENT carries overflow",
+        "rule": "SMART clamps; LENIENT carries overflow",
+        "reasoning": "SMART clamps to February 28. LENIENT counts 29 days from February 1, yielding March 2.",
+        "distractors": {
+          "A": "The styles are reversed.",
+          "B": "LENIENT does not clamp the extra days.",
+          "C": "Correct: SMART clamps and LENIENT carries.",
+          "D": "Neither original parse uses STRICT."
+        },
+        "example": "```java\nLocalDate.parse(\"2023-02-30\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\").withResolverStyle(ResolverStyle.LENIENT)); // 2023-03-02\n```",
+        "transfer": {
+          "question": "Replace SMART with STRICT, keeping the same input.",
+          "answer": "DateTimeParseException during the first parse; no pair is printed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html"
+      },
+      "ru": {
+        "theory": "SMART корректирует, LENIENT переносит лишние дни",
+        "rule": "SMART корректирует, LENIENT переносит лишние дни",
+        "reasoning": "SMART ограничивает день последним днём февраля. LENIENT отсчитывает 29 дней от 1 февраля: 2 марта. STRICT отверг бы дату.\n\nПравильный ответ — C. Неверные варианты по порядку (A = `2023-03-02:2023-02-28`; B = `2023-02-28:2023-02-28`; D = `DateTimeParseException`): Путает режимы; ограничивает оба; применяет STRICT.",
+        "distractors": {
+          "A": "Стили перепутаны.",
+          "B": "LENIENT не обрезает лишние дни.",
+          "C": "Верно: SMART корректирует, LENIENT переносит.",
+          "D": "Ни один исходный parse не использует STRICT."
+        },
+        "example": "```java\nLocalDate.parse(\"2023-02-30\",DateTimeFormatter.ofPattern(\"uuuu-MM-dd\").withResolverStyle(ResolverStyle.LENIENT)); // 2023-03-02\n```",
+        "transfer": {
+          "question": "Замените SMART на STRICT, сохранив вход.",
+          "answer": "DateTimeParseException при первом parse: пара не выводится."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/format/ResolverStyle.html"
+      }
+    },
+    "OCP25-J08-014": {
+      "en": {
+        "theory": "atTime combines date and time without zone",
+        "rule": "atTime combines date and time without zone",
+        "reasoning": "atTime combines the existing date and supplied time into LocalDateTime, whose ISO text contains T. A discards the supplied time; B discards the date; C ignores the overload atTime(int,int). No time zone is introduced.",
+        "distractors": {
+          "A": "The supplied time is retained.",
+          "B": "The date is retained too.",
+          "C": "The overload exists.",
+          "D": "Correct: ISO LocalDateTime combines both."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).atTime(LocalTime.NOON); // 2024-01-01T12:00\n```",
+        "transfer": {
+          "question": "Replace atTime(12,30) with atStartOfDay().",
+          "answer": "2024-01-01T00:00; no zone is attached."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "atTime объединяет дату и время без зоны",
+        "rule": "atTime объединяет дату и время без зоны",
+        "reasoning": "atTime объединяет дату и указанное время в LocalDateTime, ISO-текст содержит T. A игнорирует время; B игнорирует дату; C не учитывает перегрузку atTime(int,int). Часовой пояс не добавляется.",
+        "distractors": {
+          "A": "Переданное время сохраняется.",
+          "B": "Дата тоже сохраняется.",
+          "C": "Перегрузка существует.",
+          "D": "Верно: ISO LocalDateTime объединяет оба значения."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).atTime(LocalTime.NOON); // 2024-01-01T12:00\n```",
+        "transfer": {
+          "question": "Замените atTime(12,30) на atStartOfDay().",
+          "answer": "2024-01-01T00:00: зона не добавлена."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-015": {
+      "en": {
+        "theory": "Method lookup precedes temporal unit validation",
+        "rule": "Method lookup precedes temporal unit validation",
+        "reasoning": "Method lookup uses LocalDate, which has no plusHours(long). javac rejects the expression before any temporal-unit check. B assumes conversion to LocalDateTime; C assumes silent ignoring; D would be relevant to a supported method signature with an unsupported unit, e.g. plus(1,HOURS).",
+        "distractors": {
+          "A": "Correct: LocalDate has no plusHours method.",
+          "B": "No implicit conversion to LocalDateTime.",
+          "C": "Missing methods are not ignored.",
+          "D": "This would require a valid call with unsupported unit."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).atStartOfDay().plusHours(1); // 2024-01-01T01:00\n```",
+        "transfer": {
+          "question": "Replace plusHours(1) with plus(1,ChronoUnit.HOURS).",
+          "answer": "Compilation succeeds; UnsupportedTemporalTypeException at runtime."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "Поиск метода предшествует проверке единицы времени",
+        "rule": "Поиск метода предшествует проверке единицы времени",
+        "reasoning": "Поиск метода выполняется в LocalDate, где нет plusHours(long). javac отклоняет выражение до проверки временной единицы. B предполагает преобразование в LocalDateTime; C — молчаливое игнорирование; D было бы уместно при допустимой сигнатуре с неподдерживаемой единицей, например plus(1,HOURS).",
+        "distractors": {
+          "A": "Верно: у LocalDate нет plusHours.",
+          "B": "Неявного преобразования в LocalDateTime нет.",
+          "C": "Отсутствующий метод не игнорируется.",
+          "D": "Для этого нужен допустимый вызов с неподдерживаемой единицей."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).atStartOfDay().plusHours(1); // 2024-01-01T01:00\n```",
+        "transfer": {
+          "question": "Замените plusHours(1) на plus(1,ChronoUnit.HOURS).",
+          "answer": "Компиляция успешна; UnsupportedTemporalTypeException при выполнении."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J08-016": {
+      "en": {
+        "theory": "Period.normalized folds months into years only",
+        "rule": "Period.normalized folds months into years only",
+        "reasoning": "The period has 1 year, 14 months and 3 days. Total months=26; normalized splits that into 2 years and 2 months, preserving days. B omits normalization; C loses days; D assumes 14 months is invalid in a Period.",
+        "distractors": {
+          "A": "Correct: 26 months = 2 years and 2 months, days stay.",
+          "B": "This is the unnormalized form.",
+          "C": "Days cannot disappear.",
+          "D": "14 months is legal for Period."
+        },
+        "example": "```java\nPeriod.of(0,25,40).normalized(); // P2Y1M40D\n```",
+        "transfer": {
+          "question": "Change day component from 3 to 40.",
+          "answer": "P2Y2M40D; days are not converted into months."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      },
+      "ru": {
+        "theory": "Period.normalized нормализует только годы и месяцы",
+        "rule": "Period.normalized нормализует только годы и месяцы",
+        "reasoning": "Period содержит 1 год, 14 месяцев и 3 дня. Всего 26 месяцев; normalized делит на 2 года и 2 месяца, сохраняя дни. B игнорирует нормализацию; C теряет дни; D предполагает недопустимость 14 месяцев в Period.",
+        "distractors": {
+          "A": "Верно: 26 месяцев = 2 года и 2 месяца, дни сохранены.",
+          "B": "Это ненормализованная форма.",
+          "C": "Дни не исчезают.",
+          "D": "14 месяцев допустимо для Period."
+        },
+        "example": "```java\nPeriod.of(0,25,40).normalized(); // P2Y1M40D\n```",
+        "transfer": {
+          "question": "Замените компонент дней 3 на 40.",
+          "answer": "P2Y2M40D: дни не преобразуются в месяцы."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      }
+    },
+    "OCP25-J08-017": {
+      "en": {
+        "theory": "Combined months may avoid intermediate clamp",
+        "rule": "Combined months may avoid intermediate clamp",
+        "reasoning": "26 months normalize to 2 years and 2 months. Both additions reach March 2026; no intermediate invalid day occurs.",
+        "distractors": {
+          "A": "normalized returns P2Y2M.",
+          "B": "The combined path has no intermediate February.",
+          "C": "The sequential path starts from January 31 and does not clamp.",
+          "D": "Correct: both dates reach March 31."
+        },
+        "example": "```java\nLocalDate.of(2024,2,29).plus(Period.of(1,1,0)); // 2025-03-29\n```",
+        "transfer": {
+          "question": "Change initial date to 2024-02-29.",
+          "answer": "P2Y2M:2026-04-29:2026-04-28; sequential plusYears clamps first."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      },
+      "ru": {
+        "theory": "Объединённые месяцы могут избежать промежуточной коррекции",
+        "rule": "Объединённые месяцы могут избежать промежуточной коррекции",
+        "reasoning": "26 месяцев нормализуются до двух лет и двух месяцев. Оба пути ведут к 31 марта 2026; промежуточное 31 января допустимо.\n\nПравильный ответ — D. Неверные варианты по порядку (A = `P1Y14M:2026-03-31:2026-03-31`; B = `P2Y2M:2026-03-28:2026-03-31`; C = `P2Y2M:2026-03-31:2026-03-28`): Игнорирует нормализацию; выдумывает коррекцию дня в первом пути; выдумывает коррекцию во втором.",
+        "distractors": {
+          "A": "normalized возвращает P2Y2M.",
+          "B": "В объединённом пути нет промежуточного февраля.",
+          "C": "Последовательный путь из 31 января не корректирует день.",
+          "D": "Верно: обе даты — 31 марта."
+        },
+        "example": "```java\nLocalDate.of(2024,2,29).plus(Period.of(1,1,0)); // 2025-03-29\n```",
+        "transfer": {
+          "question": "Замените исходную дату на 2024-02-29.",
+          "answer": "P2Y2M:2026-04-29:2026-04-28: последовательный plusYears сначала корректирует день."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      }
+    },
+    "OCP25-J08-018": {
+      "en": {
+        "theory": "Total months converts years at 12 months each",
+        "rule": "Total months converts years at 12 months each",
+        "reasoning": "The period contains 2 years and 3 months; toTotalMonths computes 2*12+3=27. A adds components without converting years; D drops the 3 months; B incorrectly rejects a valid method.",
+        "distractors": {
+          "A": "Years cannot be added as raw months.",
+          "B": "The method exists.",
+          "C": "Correct: 2*12+3.",
+          "D": "Drops the additional three months."
+        },
+        "example": "```java\nPeriod.of(1,2,99).toTotalMonths(); // 14\n```",
+        "transfer": {
+          "question": "Append plusDays(10) before toTotalMonths().",
+          "answer": "27; the days component is excluded."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      },
+      "ru": {
+        "theory": "TotalMonths переводит годы по 12 месяцев",
+        "rule": "TotalMonths переводит годы по 12 месяцев",
+        "reasoning": "Period содержит 2 года и 3 месяца; toTotalMonths вычисляет 2*12+3=27. A складывает компоненты без перевода лет; D теряет 3 месяца; B ошибочно отклоняет допустимый метод.",
+        "distractors": {
+          "A": "Годы нельзя складывать как месяцы без преобразования.",
+          "B": "Метод существует.",
+          "C": "Верно: 2*12+3.",
+          "D": "Пропущены дополнительные три месяца."
+        },
+        "example": "```java\nPeriod.of(1,2,99).toTotalMonths(); // 14\n```",
+        "transfer": {
+          "question": "Добавьте plusDays(10) перед toTotalMonths().",
+          "answer": "27: компонент дней не учитывается."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      }
+    },
+    "OCP25-J08-019": {
+      "en": {
+        "theory": "Period.between uses calendar components",
+        "rule": "Period.between uses calendar components",
+        "reasoning": "January 1 to February 1 is one calendar month, then two days to February 3. A uses elapsed-day counting rather than calendar decomposition; B counts the end date inclusively; C wrongly assumes incompatible dates.",
+        "distractors": {
+          "A": "This is elapsed-day counting, not the Period form.",
+          "B": "End date is exclusive.",
+          "C": "Both LocalDate arguments are valid.",
+          "D": "Correct: one calendar month and two days."
+        },
+        "example": "```java\nPeriod.between(LocalDate.of(2024,1,1),LocalDate.of(2024,2,1)); // P1M\n```",
+        "transfer": {
+          "question": "Replace Period.between with ChronoUnit.DAYS.between.",
+          "answer": "33; January has 31 days plus 2 days in February."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      },
+      "ru": {
+        "theory": "Period.between использует календарные компоненты",
+        "rule": "Period.between использует календарные компоненты",
+        "reasoning": "С 1 января до 1 февраля — календарный месяц, затем два дня до 3 февраля. A считает прошедшие дни вместо календарных компонентов; B включает конечную дату в подсчёт; C ошибочно предполагает несовместимость дат.",
+        "distractors": {
+          "A": "Это подсчёт прошедших дней, не форма Period.",
+          "B": "Конечная дата исключается.",
+          "C": "Оба аргумента LocalDate допустимы.",
+          "D": "Верно: один календарный месяц и два дня."
+        },
+        "example": "```java\nPeriod.between(LocalDate.of(2024,1,1),LocalDate.of(2024,2,1)); // P1M\n```",
+        "transfer": {
+          "question": "Замените Period.between на ChronoUnit.DAYS.between.",
+          "answer": "33: 31 день января и 2 дня февраля."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      }
+    },
+    "OCP25-J08-020": {
+      "en": {
+        "theory": "Negative Duration uses nonnegative nanos",
+        "rule": "Negative Duration uses nonnegative nanos",
+        "reasoning": "Duration represents -1.5 seconds as -2 seconds plus 500 million nonnegative nanos. Adding 0.5 yields -1 second.",
+        "distractors": {
+          "A": "Correct: -2 seconds plus 0.5s represents -1.5s.",
+          "B": "Nano component cannot be negative.",
+          "C": "-1 + 0.5 represents -0.5s.",
+          "D": "Adding 0.5s reaches -1 second."
+        },
+        "example": "```java\nDuration.ofMillis(-1).getNano(); // 999000000\n```",
+        "transfer": {
+          "question": "Replace -1500 with -500, keeping plusMillis(500).",
+          "answer": "-1:500000000:-500:0; adding 500ms reaches zero."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      },
+      "ru": {
+        "theory": "Отрицательный Duration хранит неотрицательные nanos",
+        "rule": "Отрицательный Duration хранит неотрицательные nanos",
+        "reasoning": "Duration хранит -1,5 секунды как -2 секунды плюс 500 млн неотрицательных наносекунд. toMillis = -1500; после добавления 500 мс остаётся -1 секунда.\n\nПравильный ответ — A. Неверные варианты по порядку (B = `-1:-500000000:-1500:-1`; C = `-1:500000000:-500:-1`; D = `-2:500000000:-1500:-2`): Использует отрицательные наносекунды; неверно усекает секунды; игнорирует прибавление.",
+        "distractors": {
+          "A": "Верно: -2 секунды плюс 0,5 с дают -1,5 с.",
+          "B": "Компонент nanos не может быть отрицательным.",
+          "C": "-1 + 0,5 даёт -0,5 с.",
+          "D": "Добавление 0,5 с приводит к -1 секунде."
+        },
+        "example": "```java\nDuration.ofMillis(-1).getNano(); // 999000000\n```",
+        "transfer": {
+          "question": "Замените -1500 на -500, сохранив plusMillis(500).",
+          "answer": "-1:500000000:-500:0: добавление 500 мс даёт ноль."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      }
+    },
+    "OCP25-J08-021": {
+      "en": {
+        "theory": "Part methods return component, not total",
+        "rule": "Part methods return component, not total",
+        "reasoning": "toHoursPart returns the hour remainder after whole days, 25 mod 24=1. B is the result of toHours; C wrongly discards the residual hour; D overlooks the API.",
+        "distractors": {
+          "A": "Correct: 25 modulo 24 = 1.",
+          "B": "This is total hours.",
+          "C": "A residual hour remains.",
+          "D": "Both methods exist."
+        },
+        "example": "```java\nDuration.ofHours(49).toHoursPart(); // 1\n```",
+        "transfer": {
+          "question": "Replace toHoursPart() with toHours().",
+          "answer": "25; the total-hour method includes full days."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      },
+      "ru": {
+        "theory": "Part-методы возвращают компонент, а не сумму",
+        "rule": "Part-методы возвращают компонент, а не сумму",
+        "reasoning": "toHoursPart возвращает остаток часов после целых дней, 25 mod 24=1. B — результат toHours; C ошибочно теряет остаток; D игнорирует API.",
+        "distractors": {
+          "A": "Верно: 25 modulo 24 = 1.",
+          "B": "Это общее количество часов.",
+          "C": "Остаётся один час.",
+          "D": "Оба метода существуют."
+        },
+        "example": "```java\nDuration.ofHours(49).toHoursPart(); // 1\n```",
+        "transfer": {
+          "question": "Замените toHoursPart() на toHours().",
+          "answer": "25: метод общего количества часов включает полные дни."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      }
+    },
+    "OCP25-J08-022": {
+      "en": {
+        "theory": "Total minutes and seconds part differ",
+        "rule": "Total minutes and seconds part differ",
+        "reasoning": "90 seconds has one whole minute and a remaining 30 seconds. toMinutes gives 1 and toSecondsPart gives 30; string concatenation yields 1:30. A rejects valid methods; C uses total seconds for the part; D uses total seconds for the minutes too.",
+        "distractors": {
+          "A": "Both methods are valid.",
+          "B": "Correct: one minute and 30 remaining seconds.",
+          "C": "90 is total seconds, not seconds part.",
+          "D": "toMinutes returns minutes, not seconds."
+        },
+        "example": "```java\nDuration.ofSeconds(125).toSecondsPart(); // 5\n```",
+        "transfer": {
+          "question": "Change the second call to toSeconds().",
+          "answer": "1:90; total seconds replaces the residual seconds."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      },
+      "ru": {
+        "theory": "Общие минуты и компонент секунд различаются",
+        "rule": "Общие минуты и компонент секунд различаются",
+        "reasoning": "90 секунд — одна полная минута и остаток 30 секунд. toMinutes даёт 1, toSecondsPart — 30; конкатенация даёт 1:30. A отклоняет допустимые методы; C использует все секунды вместо остатка; D использует секунды и вместо минут.",
+        "distractors": {
+          "A": "Оба метода допустимы.",
+          "B": "Верно: одна минута и остаток 30 секунд.",
+          "C": "90 — общие секунды, не компонент.",
+          "D": "toMinutes возвращает минуты, а не секунды."
+        },
+        "example": "```java\nDuration.ofSeconds(125).toSecondsPart(); // 5\n```",
+        "transfer": {
+          "question": "Замените второй вызов на toSeconds().",
+          "answer": "1:90: вместо остатка — общее количество секунд."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      }
+    },
+    "OCP25-J08-023": {
+      "en": {
+        "theory": "LocalTime has no day rollover context",
+        "rule": "LocalTime has no day rollover context",
+        "reasoning": "between calculates end minus start. LocalTime has no date and the code does not specify crossing midnight: 01:00 minus 23:00 is -22 hours. A reverses direction; D assumes next-day rollover; B rejects a valid signed duration.",
+        "distractors": {
+          "A": "This reverses start and end.",
+          "B": "Negative durations are valid.",
+          "C": "Correct: end minus start = -22h.",
+          "D": "A next-day rollover is not inferred."
+        },
+        "example": "```java\nDuration.between(LocalTime.of(22,0),LocalTime.of(2,0)).toHours(); // -20\n```",
+        "transfer": {
+          "question": "Swap the start and end times.",
+          "answer": "22; 23:00 minus 01:00."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      },
+      "ru": {
+        "theory": "LocalTime не знает даты перехода суток",
+        "rule": "LocalTime не знает даты перехода суток",
+        "reasoning": "between вычисляет конец минус начало. У LocalTime нет даты, переход на следующие сутки не задан: 01:00 минус 23:00 равно -22 часа. A меняет направление; D предполагает переход на следующий день; B отклоняет допустимую отрицательную длительность.",
+        "distractors": {
+          "A": "Это обратный порядок начала и конца.",
+          "B": "Отрицательные длительности допустимы.",
+          "C": "Верно: конец минус начало = -22 ч.",
+          "D": "Переход на следующие сутки не предполагается."
+        },
+        "example": "```java\nDuration.between(LocalTime.of(22,0),LocalTime.of(2,0)).toHours(); // -20\n```",
+        "transfer": {
+          "question": "Поменяйте начальное и конечное время местами.",
+          "answer": "22: 23:00 минус 01:00."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      }
+    },
+    "OCP25-J08-024": {
+      "en": {
+        "theory": "Instant represents a UTC timeline point",
+        "rule": "Instant represents a UTC timeline point",
+        "reasoning": "EPOCH is 1970-01-01T00:00:00Z; adding 3600 seconds reaches 01:00:00Z. A drops seconds and UTC designator as if a local time; B assumes overflow; D ignores the returned result used by print.",
+        "distractors": {
+          "A": "Instant string includes seconds and Z.",
+          "B": "The addition is within range.",
+          "C": "Correct: epoch plus one hour.",
+          "D": "The returned instant is used by print."
+        },
+        "example": "```java\nInstant.EPOCH.plusSeconds(60); // 1970-01-01T00:01:00Z\n```",
+        "transfer": {
+          "question": "Replace plusSeconds(3600) with minusSeconds(1).",
+          "answer": "1969-12-31T23:59:59Z; one second before epoch."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      },
+      "ru": {
+        "theory": "Instant представляет точку шкалы UTC",
+        "rule": "Instant представляет точку шкалы UTC",
+        "reasoning": "EPOCH — 1970-01-01T00:00:00Z; добавление 3600 секунд даёт 01:00:00Z. A теряет секунды и обозначение UTC, словно это local time; B предполагает переполнение; D игнорирует возвращённый результат, переданный в print.",
+        "distractors": {
+          "A": "Строка Instant включает секунды и Z.",
+          "B": "Сложение в допустимом диапазоне.",
+          "C": "Верно: epoch плюс один час.",
+          "D": "print использует возвращённый Instant."
+        },
+        "example": "```java\nInstant.EPOCH.plusSeconds(60); // 1970-01-01T00:01:00Z\n```",
+        "transfer": {
+          "question": "Замените plusSeconds(3600) на minusSeconds(1).",
+          "answer": "1969-12-31T23:59:59Z: за секунду до epoch."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      }
+    },
+    "OCP25-J08-025": {
+      "en": {
+        "theory": "Epoch second is the floor-based second component",
+        "rule": "Epoch second is the floor-based second component",
+        "reasoning": "1500 milliseconds decomposes into epoch second 1 and 500,000,000 nanoseconds. getEpochSecond returns the seconds component. A uses milliseconds; B rounds to nearest second; C rejects a valid API.",
+        "distractors": {
+          "A": "This is the epoch millisecond input.",
+          "B": "The seconds component is not rounded to nearest.",
+          "C": "The API exists.",
+          "D": "Correct: 1 whole second plus 0.5s."
+        },
+        "example": "```java\nInstant.ofEpochMilli(1999).getEpochSecond(); // 1\n```",
+        "transfer": {
+          "question": "Replace getEpochSecond() with getNano().",
+          "answer": "500000000; remaining half-second as nanos."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      },
+      "ru": {
+        "theory": "EpochSecond — секундный компонент с округлением вниз",
+        "rule": "EpochSecond — секундный компонент с округлением вниз",
+        "reasoning": "1500 мс разлагаются на epoch second 1 и 500 000 000 наносекунд. getEpochSecond возвращает секунды. A использует миллисекунды; B округляет до ближайшей секунды; C отклоняет допустимый API.",
+        "distractors": {
+          "A": "Это входное значение epoch в миллисекундах.",
+          "B": "Секундный компонент не округляется к ближайшему.",
+          "C": "API существует.",
+          "D": "Верно: 1 секунда плюс 0,5 с."
+        },
+        "example": "```java\nInstant.ofEpochMilli(1999).getEpochSecond(); // 1\n```",
+        "transfer": {
+          "question": "Замените getEpochSecond() на getNano().",
+          "answer": "500000000: оставшаяся половина секунды в наносекундах."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      }
+    },
+    "OCP25-J08-026": {
+      "en": {
+        "theory": "Negative epoch seconds floor, nanos stay positive",
+        "rule": "Negative epoch seconds floor, nanos stay positive",
+        "reasoning": "For an instant before the epoch, nanos must be nonnegative: -1ms equals second -1 plus 999,000,000ns. B truncates toward zero and ignores this representation; C misreads the input unit; D rejects a valid negative timestamp.",
+        "distractors": {
+          "A": "Correct: -1ms lies in second -1.",
+          "B": "Truncation toward zero is not the representation.",
+          "C": "The unit is milliseconds, not seconds times 1000.",
+          "D": "Negative instants are valid."
+        },
+        "example": "```java\nInstant.ofEpochMilli(-1001).getEpochSecond(); // -2\n```",
+        "transfer": {
+          "question": "Replace getEpochSecond() with getNano().",
+          "answer": "999000000; -1s + 0.999s = -1ms."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      },
+      "ru": {
+        "theory": "Отрицательные epoch seconds округляются вниз, nanos неотрицательны",
+        "rule": "Отрицательные epoch seconds округляются вниз, nanos неотрицательны",
+        "reasoning": "Для instant до epoch наносекунды неотрицательны: -1 мс = секунда -1 плюс 999 000 000 нс. B усекает к нулю и игнорирует представление; C путает единицы; D отклоняет допустимое отрицательное время.",
+        "distractors": {
+          "A": "Верно: -1 мс лежит внутри секунды -1.",
+          "B": "Представление не использует округление к нулю.",
+          "C": "Единица входа — миллисекунды.",
+          "D": "Отрицательные instant допустимы."
+        },
+        "example": "```java\nInstant.ofEpochMilli(-1001).getEpochSecond(); // -2\n```",
+        "transfer": {
+          "question": "Замените getEpochSecond() на getNano().",
+          "answer": "999000000: -1 с + 0,999 с = -1 мс."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      }
+    },
+    "OCP25-J08-027": {
+      "en": {
+        "theory": "TemporalAmount overload does not guarantee unit support",
+        "rule": "TemporalAmount overload does not guarantee unit support",
+        "reasoning": "The TemporalAmount overload accepts Duration at compile time. Duration.ofDays(1) stores 86400 seconds and tries to add seconds to LocalDate, which supports date units but not seconds. A,D true; B denies the missing unit; C,E assume automatic conversion to a calendar Period. Period.ofDays(1) would work.",
+        "distractors": {
+          "A": "Correct: Duration adds seconds unsupported by LocalDate.",
+          "B": "LocalDate has date units, not seconds.",
+          "C": "No automatic conversion to calendar days.",
+          "D": "Correct: plus(TemporalAmount) is applicable.",
+          "E": "Duration is not implicitly converted."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).plus(Period.ofDays(1)); // 2024-01-02\n```",
+        "transfer": {
+          "question": "Replace Duration.ofDays(1) with Period.ofDays(1).",
+          "answer": "2024-01-02; LocalDate supports DAYS."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      },
+      "ru": {
+        "theory": "Перегрузка TemporalAmount не гарантирует поддержку единиц",
+        "rule": "Перегрузка TemporalAmount не гарантирует поддержку единиц",
+        "reasoning": "Перегрузка TemporalAmount принимает Duration при компиляции. Duration.ofDays(1) хранит 86400 секунд и пытается добавить секунды к LocalDate, поддерживающему календарные единицы, но не секунды. A,D верны; B игнорирует неподдерживаемую единицу; C,E предполагают автоматическое превращение в Period. Period.ofDays(1) сработал бы.",
+        "distractors": {
+          "A": "Верно: Duration добавляет секунды, недоступные LocalDate.",
+          "B": "LocalDate поддерживает календарные единицы, не секунды.",
+          "C": "Автоматического преобразования в дни нет.",
+          "D": "Верно: plus(TemporalAmount) применим.",
+          "E": "Duration не преобразуется неявно."
+        },
+        "example": "```java\nLocalDate.of(2024,1,1).plus(Period.ofDays(1)); // 2024-01-02\n```",
+        "transfer": {
+          "question": "Замените Duration.ofDays(1) на Period.ofDays(1).",
+          "answer": "2024-01-02: LocalDate поддерживает DAYS."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html"
+      }
+    },
+    "OCP25-J08-028": {
+      "en": {
+        "theory": "Period days cannot be added to LocalTime",
+        "rule": "Period days cannot be added to LocalTime",
+        "reasoning": "The call compiles via TemporalAmount. Period adds one calendar day through the DAYS unit; LocalTime does not support that unit, so the exact exception is UnsupportedTemporalTypeException. A (ArithmeticException) confuses unsupported units with overflow; C assumes an ignored day; D confuses the API signature with runtime unit support.",
+        "distractors": {
+          "A": "No numerical overflow occurs.",
+          "B": "Correct: DAYS is unsupported by LocalTime.",
+          "C": "Period days are not silently ignored.",
+          "D": "The TemporalAmount signature exists."
+        },
+        "example": "```java\nLocalTime.NOON.plus(Duration.ofDays(1)); // 12:00\n```",
+        "transfer": {
+          "question": "Replace Period.ofDays(1) with Duration.ofDays(1).",
+          "answer": "12:00; 24 elapsed hours wrap around LocalTime."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      },
+      "ru": {
+        "theory": "Дни Period нельзя прибавить к LocalTime",
+        "rule": "Дни Period нельзя прибавить к LocalTime",
+        "reasoning": "Вызов компилируется через TemporalAmount. Period прибавляет календарный день единицей DAYS; LocalTime её не поддерживает, поэтому точное исключение UnsupportedTemporalTypeException. A (ArithmeticException) путает неподдерживаемую единицу с переполнением; C предполагает игнорирование дня; D путает сигнатуру с поддержкой единицы при выполнении.",
+        "distractors": {
+          "A": "Числового переполнения нет.",
+          "B": "Верно: DAYS не поддерживается LocalTime.",
+          "C": "Дни Period не игнорируются.",
+          "D": "Сигнатура TemporalAmount существует."
+        },
+        "example": "```java\nLocalTime.NOON.plus(Duration.ofDays(1)); // 12:00\n```",
+        "transfer": {
+          "question": "Замените Period.ofDays(1) на Duration.ofDays(1).",
+          "answer": "12:00: 24 часа циклически возвращают LocalTime."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html"
+      }
+    },
+    "OCP25-J08-029": {
+      "en": {
+        "theory": "Instant supports fixed 86400-second DAYS",
+        "rule": "Instant supports fixed 86400-second DAYS",
+        "reasoning": "Period.ofDays(1) has zero years and months, so its addition uses DAYS only. Instant supports DAYS as exactly 86400 seconds: next midnight UTC. A treats a day as a second; B rejects the valid overload; D incorrectly assumes every Period is incompatible with Instant.",
+        "distractors": {
+          "A": "One day contains 86400 seconds.",
+          "B": "The overload accepts Period.",
+          "C": "Correct: next UTC midnight.",
+          "D": "A day-only Period can add supported DAYS."
+        },
+        "example": "```java\nInstant.EPOCH.plus(Period.ofDays(2)); // 1970-01-03T00:00:00Z\n```",
+        "transfer": {
+          "question": "Replace Period.ofDays(1) with Period.ofYears(1).",
+          "answer": "UnsupportedTemporalTypeException; Instant has no YEARS unit."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      },
+      "ru": {
+        "theory": "Instant поддерживает DAYS как 86400 секунд",
+        "rule": "Instant поддерживает DAYS как 86400 секунд",
+        "reasoning": "Period.ofDays(1) имеет ноль лет и месяцев, поэтому добавление использует только DAYS. Instant поддерживает DAYS как ровно 86400 секунд: следующая полночь UTC. A считает день секундой; B отклоняет допустимую перегрузку; D ошибочно считает любой Period несовместимым с Instant.",
+        "distractors": {
+          "A": "В сутках 86400 секунд.",
+          "B": "Перегрузка принимает Period.",
+          "C": "Верно: следующая полночь UTC.",
+          "D": "Period только с днями использует поддерживаемый DAYS."
+        },
+        "example": "```java\nInstant.EPOCH.plus(Period.ofDays(2)); // 1970-01-03T00:00:00Z\n```",
+        "transfer": {
+          "question": "Замените Period.ofDays(1) на Period.ofYears(1).",
+          "answer": "UnsupportedTemporalTypeException: Instant не поддерживает YEARS."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      }
+    },
+    "OCP25-J08-030": {
+      "en": {
+        "theory": "Instant cannot add calendar months",
+        "rule": "Instant cannot add calendar months",
+        "reasoning": "A month has no fixed timeline length. Period.ofMonths(1) attempts to add MONTHS, which Instant does not support. A assumes a calendar-aware value; C assumes 30 elapsed days; B wrongly treats the TemporalAmount overload as missing.",
+        "distractors": {
+          "A": "Instant has no calendar month arithmetic.",
+          "B": "The overload is valid.",
+          "C": "A month is not implicitly 30 days.",
+          "D": "Correct: MONTHS is unsupported."
+        },
+        "example": "```java\nInstant.EPOCH.plus(Duration.ofDays(30)); // 1970-01-31T00:00:00Z\n```",
+        "transfer": {
+          "question": "Replace Period.ofMonths(1) with Duration.ofDays(30).",
+          "answer": "1970-01-31T00:00:00Z; 30 fixed days."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      },
+      "ru": {
+        "theory": "Instant не прибавляет календарные месяцы",
+        "rule": "Instant не прибавляет календарные месяцы",
+        "reasoning": "Месяц не имеет фиксированной длительности на временной шкале. Period.ofMonths(1) пытается добавить MONTHS, которые Instant не поддерживает. A предполагает календарный тип; C — фиксированные 30 дней; B считает перегрузку TemporalAmount отсутствующей.",
+        "distractors": {
+          "A": "Instant не имеет календарной арифметики месяцев.",
+          "B": "Перегрузка допустима.",
+          "C": "Месяц не преобразуется неявно в 30 дней.",
+          "D": "Верно: MONTHS не поддерживается."
+        },
+        "example": "```java\nInstant.EPOCH.plus(Duration.ofDays(30)); // 1970-01-31T00:00:00Z\n```",
+        "transfer": {
+          "question": "Замените Period.ofMonths(1) на Duration.ofDays(30).",
+          "answer": "1970-01-31T00:00:00Z: 30 фиксированных суток."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html"
+      }
+    },
+    "OCP25-J08-031": {
+      "en": {
+        "theory": "Ordinary ZonedDateTime.of moves a gap forward",
+        "rule": "Ordinary ZonedDateTime.of moves a gap forward",
+        "reasoning": "At New York's historical spring transition, 02:30 is inside the one-hour gap. Ordinary of adjusts it forward to 03:30 at offset -04:00. A,B true; C describes an overlap, not a gap; D confuses ordinary construction with strict validation; E ignores the adjustment.",
+        "distractors": {
+          "A": "Correct: 02:30 shifts forward by one hour.",
+          "B": "Correct: no valid offset exists at the supplied local time.",
+          "C": "Two offsets describe an overlap.",
+          "D": "Ordinary of adjusts rather than always rejecting.",
+          "E": "The gap input cannot remain unchanged."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,3,10,2,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.toLocalTime()); // 03:00\n```",
+        "transfer": {
+          "question": "Replace the local-time print with z.getOffset().",
+          "answer": "-04:00; adjusted local time is after the transition."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Обычный ZonedDateTime.of сдвигает время из DST gap вперёд",
+        "rule": "Обычный ZonedDateTime.of сдвигает время из DST gap вперёд",
+        "reasoning": "При историческом весеннем переходе Нью-Йорка 02:30 находится внутри часового пропуска. Обычный of сдвигает его на 03:30 с offset -04:00. A,B верны; C описывает overlap, не gap; D путает обычное создание со строгой проверкой; E игнорирует коррекцию.",
+        "distractors": {
+          "A": "Верно: 02:30 сдвигается на час.",
+          "B": "Верно: для исходного местного времени нет допустимого смещения.",
+          "C": "Два смещения описывают overlap.",
+          "D": "Обычный of корректирует, а не всегда отклоняет.",
+          "E": "Время внутри gap не остаётся неизменным."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,3,10,2,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.toLocalTime()); // 03:00\n```",
+        "transfer": {
+          "question": "Замените вывод local time на z.getOffset().",
+          "answer": "-04:00: скорректированное время после перехода."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-032": {
+      "en": {
+        "theory": "Default overlap selects earlier offset",
+        "rule": "Default overlap selects earlier offset",
+        "reasoning": "01:30 occurs twice during the autumn overlap. With no preferred offset, ordinary of selects the earlier offset, -04:00 (the first occurrence). B names the later occurrence; C assumes UTC; D assumes ambiguity is rejected.",
+        "distractors": {
+          "A": "Correct: earlier occurrence uses -04:00.",
+          "B": "Later occurrence uses -05:00.",
+          "C": "The specified region is not UTC.",
+          "D": "Ordinary construction resolves the overlap."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,3,1,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.getOffset()); // -04:00\n```",
+        "transfer": {
+          "question": "Change the local hour from 1 to 2.",
+          "answer": "-05:00; 02:30 occurs after the fall transition."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "При overlap по умолчанию выбирается раннее смещение",
+        "rule": "При overlap по умолчанию выбирается раннее смещение",
+        "reasoning": "01:30 встречается дважды при осеннем overlap. Без предпочтительного offset обычный of выбирает более ранний offset -04:00 (первое наступление времени). B называет более позднее; C предполагает UTC; D считает неоднозначность ошибкой.",
+        "distractors": {
+          "A": "Верно: раннее вхождение имеет -04:00.",
+          "B": "Позднее вхождение имеет -05:00.",
+          "C": "Указанная зона не UTC.",
+          "D": "Обычная фабрика разрешает overlap."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,3,1,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.getOffset()); // -04:00\n```",
+        "transfer": {
+          "question": "Замените местный час 1 на 2.",
+          "answer": "-05:00: 02:30 наступает после осеннего перехода."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-033": {
+      "en": {
+        "theory": "Later overlap offset shifts instant, not local fields",
+        "rule": "Later overlap offset shifts instant, not local fields",
+        "reasoning": "withLaterOffsetAtOverlap selects the second occurrence of the same local 01:30, offset -05:00. A assumes overlap is invalid; C retains the earlier offset; D discards the zone. The instant moves one hour later.",
+        "distractors": {
+          "A": "Overlap resolution is legal.",
+          "B": "Correct: later occurrence is at -05:00.",
+          "C": "This is the earlier offset.",
+          "D": "Region offset is not UTC."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,3,1,30,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.withLaterOffsetAtOverlap().toLocalTime()); // 01:30\n```",
+        "transfer": {
+          "question": "Replace withLaterOffsetAtOverlap() with withEarlierOffsetAtOverlap().",
+          "answer": "-04:00; selects the first occurrence."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Позднее смещение overlap меняет instant, но не местные поля",
+        "rule": "Позднее смещение overlap меняет instant, но не местные поля",
+        "reasoning": "withLaterOffsetAtOverlap выбирает второе наступление того же локального 01:30, offset -05:00. A считает overlap недопустимым; C сохраняет ранний offset; D отбрасывает зону. Instant сдвигается на час вперёд.",
+        "distractors": {
+          "A": "Разрешение overlap допустимо.",
+          "B": "Верно: позднее вхождение имеет -05:00.",
+          "C": "Это раннее смещение.",
+          "D": "Смещение региона не UTC."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,3,1,30,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.withLaterOffsetAtOverlap().toLocalTime()); // 01:30\n```",
+        "transfer": {
+          "question": "Замените withLaterOffsetAtOverlap() на withEarlierOffsetAtOverlap().",
+          "answer": "-04:00: выбирается первое вхождение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-034": {
+      "en": {
+        "theory": "Date-based and time-based arithmetic use different timelines",
+        "rule": "Date-based and time-based arithmetic use different timelines",
+        "reasoning": "Start: March 9 noon at -05:00 = 17:00Z. plusDays reaches March 10 noon at -04:00 = 16:00Z, 23 hours later. plusHours(24) reaches 17:00Z = 13:00 local. A,B,E true; C ignores the DST jump; D ignores the one-hour instant difference.",
+        "distractors": {
+          "A": "Correct: calendar day here is 23 elapsed hours.",
+          "B": "Correct: plusDays preserves local noon.",
+          "C": "24 hours reaches 13:00.",
+          "D": "The original results differ by one hour.",
+          "E": "Correct: the elapsed operation reaches 13:00."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,3,9,12,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.plusHours(23).getHour()); // 12\n```",
+        "transfer": {
+          "question": "Replace plusHours(24) with plusHours(23). What pair prints?",
+          "answer": "12:00:12:00; both paths now reach the same instant."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Календарная и часовая арифметика используют разные шкалы",
+        "rule": "Календарная и часовая арифметика используют разные шкалы",
+        "reasoning": "Старт: 9 марта полдень -05:00 = 17:00Z. plusDays достигает 10 марта полудня -04:00 = 16:00Z, через 23 часа. plusHours(24) достигает 17:00Z = 13:00 локально. A,B,E верны; C игнорирует DST-переход; D игнорирует разницу instant в час.",
+        "distractors": {
+          "A": "Верно: календарный день здесь длится 23 часа.",
+          "B": "Верно: plusDays сохраняет местный полдень.",
+          "C": "24 часа приводят к 13:00.",
+          "D": "Исходные результаты различаются на час.",
+          "E": "Верно: часовая операция приводит к 13:00."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,3,9,12,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(z.plusHours(23).getHour()); // 12\n```",
+        "transfer": {
+          "question": "Замените plusHours(24) на plusHours(23). Какая пара выводится?",
+          "answer": "12:00:12:00: оба пути теперь ведут к одному instant."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    },
+    "OCP25-J08-035": {
+      "en": {
+        "theory": "Fall-back calendar day lasts 25 elapsed hours",
+        "rule": "Fall-back calendar day lasts 25 elapsed hours",
+        "reasoning": "Start November 2 noon at -04:00 = 16:00Z. Period adds a local day to noon at -05:00, 25 elapsed hours. Duration adds 24 elapsed hours, reaching 11:00 local. D is correct; A ignores the offset change; B swaps calendar and elapsed operations; C applies spring-forward reasoning to fall-back.",
+        "distractors": {
+          "A": "24 elapsed hours does not reach noon after fall-back.",
+          "B": "Period and Duration are reversed.",
+          "C": "Fall-back is not spring-forward.",
+          "D": "Correct: calendar noon and elapsed 11:00."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,2,12,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(Duration.between(z,z.plusDays(1)).toHours()); // 25\n```",
+        "transfer": {
+          "question": "Replace Duration.ofDays(1) with Duration.ofHours(25).",
+          "answer": "12:00:12:00; elapsed and calendar results now agree."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      },
+      "ru": {
+        "theory": "Осенний календарный день длится 25 часов",
+        "rule": "Осенний календарный день длится 25 часов",
+        "reasoning": "Старт 2 ноября полдень -04:00 = 16:00Z. Period прибавляет календарный день до полудня -05:00, через 25 часов. Duration прибавляет 24 прошедших часа, достигая 11:00. D верно; A игнорирует смену offset; B меняет операции местами; C применяет весеннюю логику к осеннему переходу.",
+        "distractors": {
+          "A": "24 часа после осеннего перехода не приводят к полудню.",
+          "B": "Period и Duration перепутаны.",
+          "C": "Осенний переход не равен весеннему.",
+          "D": "Верно: календарный полдень, elapsed — 11:00."
+        },
+        "example": "```java\nvar z=ZonedDateTime.of(2024,11,2,12,0,0,0,ZoneId.of(\"America/New_York\"));\nSystem.out.print(Duration.between(z,z.plusDays(1)).toHours()); // 25\n```",
+        "transfer": {
+          "question": "Замените Duration.ofDays(1) на Duration.ofHours(25).",
+          "answer": "12:00:12:00: результаты теперь совпадают."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/ZonedDateTime.html"
+      }
+    }
+  }
+}

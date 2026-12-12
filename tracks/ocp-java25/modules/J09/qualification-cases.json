@@ -1,0 +1,797 @@
+[
+  {
+    "id": "OCP25-J09-001",
+    "questionId": "OCP25-J09-001",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});System.out.print(t.getState());\n}\n}",
+    "stdout": "NEW",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-002",
+    "questionId": "OCP25-J09-002",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x,y;\npublic static void main(String[] args) throws Exception {\nx=7;Thread t=new Thread(()->y=x+1);t.start();t.join();System.out.print(y);\n}\n}",
+    "stdout": "8",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-003",
+    "questionId": "OCP25-J09-003",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.start();t.join();t.start();\n}\n}",
+    "stdout": "",
+    "exception": "IllegalThreadStateException"
+  },
+  {
+    "id": "OCP25-J09-004",
+    "questionId": "OCP25-J09-004",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->System.out.print(Thread.currentThread().getName().equals(\"worker\")),\"worker\");t.run();\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-004-V1",
+    "questionId": "OCP25-J09-004",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->System.out.print(Thread.currentThread().getName().equals(\"worker\")),\"worker\");t.start();t.join();\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-005",
+    "questionId": "OCP25-J09-005",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x,y;\npublic static void main(String[] args) throws Exception {\nx=5;try(var pool=Executors.newSingleThreadExecutor()){Future<?> f=pool.submit(()->{y=x*2;});f.get();System.out.print(y);}\n}\n}",
+    "stdout": "10",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-006",
+    "questionId": "OCP25-J09-006",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->System.out.print(\"R\");r.run();r.run();\n}\n}",
+    "stdout": "RR",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-007",
+    "questionId": "OCP25-J09-007",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{return 1;};r.run();\n}\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-008",
+    "questionId": "OCP25-J09-008",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nCallable<Integer> c=()->7;System.out.print(c.call());\n}\n}",
+    "stdout": "7",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-009",
+    "questionId": "OCP25-J09-009",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{throw new IOException();};r.run();\n}\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-010",
+    "questionId": "OCP25-J09-010",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nCallable<Integer> c=()->{throw new IOException(\"I\");};c.call();\n}\n}",
+    "stdout": "",
+    "exception": "IOException"
+  },
+  {
+    "id": "OCP25-J09-011",
+    "questionId": "OCP25-J09-011",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.setDaemon(true);System.out.print(t.isDaemon());\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-012",
+    "questionId": "OCP25-J09-012",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->{});t.start();t.join();System.out.print(t.isAlive());\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-013",
+    "questionId": "OCP25-J09-013",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.interrupted()+\":\"+Thread.interrupted());\n}\n}",
+    "stdout": "true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-014",
+    "questionId": "OCP25-J09-014",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted());\n}\n}",
+    "stdout": "true:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-015",
+    "questionId": "OCP25-J09-015",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();try{Thread.sleep(1);}catch(InterruptedException e){System.out.print(Thread.currentThread().isInterrupted());}\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-016",
+    "questionId": "OCP25-J09-016",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<Integer> f=e.submit(()->42);System.out.print(f.get());}\n}\n}",
+    "stdout": "42",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-017",
+    "questionId": "OCP25-J09-017",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<?> f=e.submit((Runnable)()->{});System.out.print(f.get());}\n}\n}",
+    "stdout": "null",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-018",
+    "questionId": "OCP25-J09-018",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<String> f=e.submit(()->{},\"OK\");System.out.print(f.get());}\n}\n}",
+    "stdout": "OK",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-019",
+    "questionId": "OCP25-J09-019",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{throw new IOException(\"I\");});try{f.get();}catch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}}\n}\n}",
+    "stdout": "IOException",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-020",
+    "questionId": "OCP25-J09-020",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);System.out.print(f.isDone());\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-021",
+    "questionId": "OCP25-J09-021",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();f.run();System.out.print(f.get());\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-022",
+    "questionId": "OCP25-J09-022",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.cancel(false);System.out.print(f.isDone()+\":\"+f.isCancelled());\n}\n}",
+    "stdout": "true:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-023",
+    "questionId": "OCP25-J09-023",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.cancel(false);f.get();\n}\n}",
+    "stdout": "",
+    "exception": "CancellationException"
+  },
+  {
+    "id": "OCP25-J09-024",
+    "questionId": "OCP25-J09-024",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.get(0,TimeUnit.MILLISECONDS);\n}\n}",
+    "stdout": "",
+    "exception": "TimeoutException"
+  },
+  {
+    "id": "OCP25-J09-024-V1",
+    "questionId": "OCP25-J09-024",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);try{f.get(0,TimeUnit.MILLISECONDS);}catch(TimeoutException e){System.out.print(f.isCancelled());}\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-025",
+    "questionId": "OCP25-J09-025",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);f.run();System.out.print(f.resultNow());\n}\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-026",
+    "questionId": "OCP25-J09-026",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);f.resultNow();\n}\n}",
+    "stdout": "",
+    "exception": "IllegalStateException"
+  },
+  {
+    "id": "OCP25-J09-027",
+    "questionId": "OCP25-J09-027",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();System.out.print(e.isShutdown());}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-028",
+    "questionId": "OCP25-J09-028",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){e.shutdown();e.submit(()->1);}\n}\n}",
+    "stdout": "",
+    "exception": "RejectedExecutionException"
+  },
+  {
+    "id": "OCP25-J09-029",
+    "questionId": "OCP25-J09-029",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();try(var e=Executors.newSingleThreadExecutor()){e.submit(a::incrementAndGet);}System.out.print(a.get());\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-030",
+    "questionId": "OCP25-J09-030",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newFixedThreadPool(2)){var fs=e.invokeAll(List.<Callable<Integer>>of(()->2,()->1));System.out.print(fs.get(0).get()+\":\"+fs.get(1).get());}\n}\n}",
+    "stdout": "2:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-031",
+    "questionId": "OCP25-J09-031",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic volatile int n; static final CountDownLatch read=new CountDownLatch(2); static void update(){int old=n;read.countDown();try{read.await();}catch(InterruptedException e){throw new AssertionError(e);}n=old+1;}\npublic static void main(String[] args) throws Exception {\nThread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n);\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-032",
+    "questionId": "OCP25-J09-032",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final AtomicInteger n=new AtomicInteger(); static final CountDownLatch ready=new CountDownLatch(2);static void update(){ready.countDown();try{ready.await();}catch(InterruptedException e){throw new AssertionError(e);}n.incrementAndGet();}\npublic static void main(String[] args) throws Exception {\nThread a=new Thread(Test::update),b=new Thread(Test::update);a.start();b.start();a.join();b.join();System.out.print(n.get());\n}\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-033",
+    "questionId": "OCP25-J09-033",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();try{synchronized(l){throw new RuntimeException();}}catch(RuntimeException e){System.out.print(Thread.holdsLock(l));}\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-034",
+    "questionId": "OCP25-J09-034",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();try{System.out.print(l.tryLock()+\":\"+l.getHoldCount()+\":\");l.unlock();System.out.print(l.isHeldByCurrentThread());}finally{l.unlock();}\n}\n}",
+    "stdout": "true:2:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-035",
+    "questionId": "OCP25-J09-035",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){synchronized(l){System.out.print(Thread.holdsLock(l));}}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-036",
+    "questionId": "OCP25-J09-036",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();var result=new AtomicBoolean(true);l.lock();try{Thread t=new Thread(()->{boolean got=l.tryLock();try{result.set(got);}finally{if(got)l.unlock();}});t.start();t.join();System.out.print(result.get()+\":\"+l.isHeldByCurrentThread());}finally{l.unlock();}\n}\n}",
+    "stdout": "false:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-037",
+    "questionId": "OCP25-J09-037",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();l.wait(1);\n}\n}",
+    "stdout": "",
+    "exception": "IllegalMonitorStateException"
+  },
+  {
+    "id": "OCP25-J09-038",
+    "questionId": "OCP25-J09-038",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){Thread.sleep(1);System.out.print(Thread.holdsLock(l));}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-039",
+    "questionId": "OCP25-J09-039",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nObject l=new Object();synchronized(l){l.wait(1);System.out.print(Thread.holdsLock(l));}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-040",
+    "questionId": "OCP25-J09-040",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();}\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-041",
+    "questionId": "OCP25-J09-041",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();l.lock();l.lock();try{System.out.print(l.getHoldCount());}finally{l.unlock();l.unlock();}\n}\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-042",
+    "questionId": "OCP25-J09-042",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nString a=new String(\"x\"),b=new String(\"x\");var r=new AtomicReference<>(a);System.out.print(a.equals(b)+\":\"+r.compareAndSet(b,\"y\")+\":\"+r.compareAndSet(a,\"z\")+\":\"+r.get());\n}\n}",
+    "stdout": "true:false:true:z",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-043",
+    "questionId": "OCP25-J09-043",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new ReentrantLock();boolean ok=l.tryLock();try{System.out.print(ok);}finally{if(ok)l.unlock();}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-044",
+    "questionId": "OCP25-J09-044",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.getAndIncrement()+\":\"+a.get());\n}\n}",
+    "stdout": "2:3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-045",
+    "questionId": "OCP25-J09-045",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.incrementAndGet()+\":\"+a.get());\n}\n}",
+    "stdout": "3:3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-046",
+    "questionId": "OCP25-J09-046",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.compareAndSet(2,5)+\":\"+a.get());\n}\n}",
+    "stdout": "true:5",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-047",
+    "questionId": "OCP25-J09-047",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger(2);System.out.print(a.compareAndSet(3,5)+\":\"+a.get());\n}\n}",
+    "stdout": "false:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-048",
+    "questionId": "OCP25-J09-048",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new AtomicInteger();Runnable r=()->{for(int i=0;i<100;i++)a.incrementAndGet();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(a.get());\n}\n}",
+    "stdout": "200",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-049",
+    "questionId": "OCP25-J09-049",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int n;static synchronized void inc(){n++;}\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{for(int i=0;i<100;i++)inc();};Thread x=new Thread(r),y=new Thread(r);x.start();y.start();x.join();y.join();System.out.print(n);\n}\n}",
+    "stdout": "200",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-050",
+    "questionId": "OCP25-J09-050",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new LongAdder();a.add(2);a.increment();System.out.print(a.sum());\n}\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-051",
+    "questionId": "OCP25-J09-051",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",null);\n}\n}",
+    "stdout": "",
+    "exception": "NullPointerException"
+  },
+  {
+    "id": "OCP25-J09-052",
+    "questionId": "OCP25-J09-052",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(null,1);\n}\n}",
+    "stdout": "",
+    "exception": "NullPointerException"
+  },
+  {
+    "id": "OCP25-J09-053",
+    "questionId": "OCP25-J09-053",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();System.out.print(m.putIfAbsent(\"x\",1)+\":\"+m.putIfAbsent(\"x\",2)+\":\"+m.get(\"x\"));\n}\n}",
+    "stdout": "null:1:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-054",
+    "questionId": "OCP25-J09-054",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.computeIfAbsent(\"x\",k->null);System.out.print(m.containsKey(\"x\"));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-055",
+    "questionId": "OCP25-J09-055",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);m.compute(\"x\",(k,v)->null);System.out.print(m.containsKey(\"x\"));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-056",
+    "questionId": "OCP25-J09-056",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar m=new ConcurrentHashMap<String,Integer>();m.put(\"x\",1);System.out.print(m.replace(\"x\",2,3)+\":\"+m.get(\"x\"));\n}\n}",
+    "stdout": "false:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-057",
+    "questionId": "OCP25-J09-057",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1,2));var it=a.iterator();a.add(3);var b=new ArrayList<Integer>();it.forEachRemaining(b::add);System.out.print(b);\n}\n}",
+    "stdout": "[1, 2]",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-058",
+    "questionId": "OCP25-J09-058",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1));var it=a.iterator();it.next();it.remove();\n}\n}",
+    "stdout": "",
+    "exception": "UnsupportedOperationException"
+  },
+  {
+    "id": "OCP25-J09-059",
+    "questionId": "OCP25-J09-059",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=new CopyOnWriteArrayList<>(List.of(1));System.out.print(a.addIfAbsent(1)+\":\"+a.size());\n}\n}",
+    "stdout": "false:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-060",
+    "questionId": "OCP25-J09-060",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.offer(1)+\":\"+q.offer(2));\n}\n}",
+    "stdout": "true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-061",
+    "questionId": "OCP25-J09-061",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);q.add(1);q.add(2);\n}\n}",
+    "stdout": "",
+    "exception": "IllegalStateException"
+  },
+  {
+    "id": "OCP25-J09-062",
+    "questionId": "OCP25-J09-062",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ArrayBlockingQueue<Integer>(1);System.out.print(q.poll(0,TimeUnit.MILLISECONDS));\n}\n}",
+    "stdout": "null",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-063",
+    "questionId": "OCP25-J09-063",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new LinkedBlockingQueue<Integer>();q.put(1);System.out.print(q.take());\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-064",
+    "questionId": "OCP25-J09-064",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new ConcurrentLinkedQueue<Integer>();q.offer(2);q.offer(1);System.out.print(q.poll()+\":\"+q.poll());\n}\n}",
+    "stdout": "2:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-065",
+    "questionId": "OCP25-J09-065",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar q=new PriorityBlockingQueue<Integer>();q.put(2);q.put(1);System.out.print(q.take()+\":\"+q.take());\n}\n}",
+    "stdout": "1:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-066",
+    "questionId": "OCP25-J09-066",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+\":\"+t.getState());\n}\n}",
+    "stdout": "true:NEW",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-066-R21",
+    "questionId": "OCP25-J09-066",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+\":\"+t.getState());\n}\n}",
+    "stdout": "true:NEW",
+    "exception": null,
+    "release": 21
+  },
+  {
+    "id": "OCP25-J09-067",
+    "questionId": "OCP25-J09-067",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofPlatform().unstarted(()->{});System.out.print(t.isVirtual());\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-068",
+    "questionId": "OCP25-J09-068",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nThread t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isVirtual()+\":\"+t.isDaemon()+\":\");t.setDaemon(false);\n}\n}",
+    "stdout": "true:true:",
+    "exception": "IllegalArgumentException"
+  },
+  {
+    "id": "OCP25-J09-069",
+    "questionId": "OCP25-J09-069",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});System.out.print(t.isDaemon());\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-070",
+    "questionId": "OCP25-J09-070",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});t.setDaemon(false);\n}\n}",
+    "stdout": "",
+    "exception": "IllegalArgumentException"
+  },
+  {
+    "id": "OCP25-J09-071",
+    "questionId": "OCP25-J09-071",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final InheritableThreadLocal<String> K=new InheritableThreadLocal<>();\npublic static void main(String[] args) throws Exception {\nK.set(\"A\");Thread t=Thread.ofVirtual().inheritInheritableThreadLocals(false).unstarted(()->System.out.print(K.get()));K.set(\"B\");t.start();t.join();System.out.print(\":\"+K.get());K.remove();\n}\n}",
+    "stdout": "null:B",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-072",
+    "questionId": "OCP25-J09-072",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){var f=e.submit(()->Thread.currentThread().isVirtual());System.out.print(f.get());}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-072-R21",
+    "questionId": "OCP25-J09-072",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){var f=e.submit(()->Thread.currentThread().isVirtual());System.out.print(f.get());}\n}\n}",
+    "stdout": "true",
+    "exception": null,
+    "release": 21
+  },
+  {
+    "id": "OCP25-J09-073",
+    "questionId": "OCP25-J09-073",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newVirtualThreadPerTaskExecutor()){var a=e.submit(()->Thread.currentThread());var b=e.submit(()->Thread.currentThread());System.out.print(a.get()==b.get());}\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-074",
+    "questionId": "OCP25-J09-074",
+    "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> K=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(K,\"A\").run(()->{System.out.print(K.get()+\":\");Thread t=Thread.startVirtualThread(()->System.out.print(K.isBound()+\":\"));try{t.join();}catch(InterruptedException e){throw new AssertionError(e);}ScopedValue.where(K,\"B\").run(()->System.out.print(K.get()+\":\"));System.out.print(K.get()+\":\");});System.out.print(K.isBound());\n}\n}",
+    "stdout": "A:false:B:A:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-075",
+    "questionId": "OCP25-J09-075",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new ThreadLocal<Integer>();local.set(7);var t=Thread.startVirtualThread(()->System.out.print(local.get()));t.join();\n}\n}",
+    "stdout": "null",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-076",
+    "questionId": "OCP25-J09-076",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(true).start(()->System.out.print(local.get()));t.join();\n}\n}",
+    "stdout": "7",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-077",
+    "questionId": "OCP25-J09-077",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar local=new InheritableThreadLocal<Integer>();local.set(7);var t=Thread.ofVirtual().inheritInheritableThreadLocals(false).start(()->System.out.print(local.get()));t.join();\n}\n}",
+    "stdout": "null",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-078",
+    "questionId": "OCP25-J09-078",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar t=Thread.ofVirtual().unstarted(()->{});t.start();t.join();t.start();\n}\n}",
+    "stdout": "",
+    "exception": "IllegalThreadStateException"
+  },
+  {
+    "id": "OCP25-J09-079",
+    "questionId": "OCP25-J09-079",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->System.out.print(KEY.get()));\n}\n}",
+    "stdout": "A",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-079-R21",
+    "questionId": "OCP25-J09-079",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->System.out.print(KEY.get()));\n}\n}",
+    "stdout": null,
+    "exception": null,
+    "release": 21
+  },
+  {
+    "id": "OCP25-J09-080",
+    "questionId": "OCP25-J09-080",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->{});System.out.print(KEY.isBound());\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-080-R21",
+    "questionId": "OCP25-J09-080",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final ScopedValue<String> KEY=ScopedValue.newInstance();\npublic static void main(String[] args) throws Exception {\nScopedValue.where(KEY,\"A\").run(()->{});System.out.print(KEY.isBound());\n}\n}",
+    "stdout": null,
+    "exception": null,
+    "release": 21
+  },
+  {
+    "id": "OCP25-J09-081",
+    "questionId": "OCP25-J09-081",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nThread t=new Thread(()->x=7);t.start();t.join();System.out.print(x);\n}\n}",
+    "stdout": "7",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-082",
+    "questionId": "OCP25-J09-082",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nx=9;Thread t=new Thread(()->System.out.print(x));t.start();t.join();\n}\n}",
+    "stdout": "9",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-083",
+    "questionId": "OCP25-J09-083",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){var f=e.submit(()->{x=4;});f.get();System.out.print(x);}\n}\n}",
+    "stdout": "4",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-084",
+    "questionId": "OCP25-J09-084",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nvar l=new CountDownLatch(1);Thread t=new Thread(()->{x=6;l.countDown();});t.start();l.await();t.join();System.out.print(x);\n}\n}",
+    "stdout": "6",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-084-V1",
+    "questionId": "OCP25-J09-084",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic int x;\npublic static void main(String[] args) throws Exception {\nvar l=new CountDownLatch(1);Thread t=new Thread(()->{x=6;l.countDown();});t.start();l.await();System.out.print(x);t.join();\n}\n}",
+    "stdout": "6",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-085",
+    "questionId": "OCP25-J09-085",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar l=new CountDownLatch(1);l.countDown();l.countDown();System.out.print(l.getCount());\n}\n}",
+    "stdout": "0",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-086",
+    "questionId": "OCP25-J09-086",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new Semaphore(1);System.out.print(s.tryAcquire()+\":\"+s.tryAcquire());s.release();\n}\n}",
+    "stdout": "true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-087",
+    "questionId": "OCP25-J09-087",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new Semaphore(0);s.release();System.out.print(s.availablePermits());\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-088",
+    "questionId": "OCP25-J09-088",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.completedFuture(2).thenApply(x->x*3);System.out.print(f.join());\n}\n}",
+    "stdout": "6",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-089",
+    "questionId": "OCP25-J09-089",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.<Integer>failedFuture(new IOException(\"I\"));try{f.join();}catch(CompletionException e){System.out.print(e.getCause().getClass().getSimpleName());}\n}\n}",
+    "stdout": "IOException",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-090",
+    "questionId": "OCP25-J09-090",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic volatile int n;\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{for(int i=0;i<100;i++)n++;};Thread a=new Thread(r),b=new Thread(r);a.start();b.start();a.join();b.join();System.out.print(n<=200&&n>0);\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-013-PAIR-R43",
+    "questionId": "OCP25-J09-013",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted()+\":\"+Thread.currentThread().isInterrupted());\n}\n}",
+    "stdout": "true:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-014-PAIR-R43",
+    "questionId": "OCP25-J09-014",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();System.out.print(Thread.interrupted()+\":\"+Thread.interrupted());\n}\n}",
+    "stdout": "true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-015-PAIR-R43",
+    "questionId": "OCP25-J09-015",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nThread.currentThread().interrupt();try{Thread.sleep(1);}catch(InterruptedException e){Thread.currentThread().interrupt();System.out.print(Thread.currentThread().isInterrupted());}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-016-PAIR-R43",
+    "questionId": "OCP25-J09-016",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<?> f=e.submit((Runnable)()->{});System.out.print(f.get());}\n}\n}",
+    "stdout": "null",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-017-PAIR-R43",
+    "questionId": "OCP25-J09-017",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<?> f=e.submit(()->{},\"OK\");System.out.print(f.get());}\n}\n}",
+    "stdout": "OK",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-018-PAIR-R43",
+    "questionId": "OCP25-J09-018",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){Future<String> f=e.submit(()->\"VALUE\");System.out.print(f.get());}\n}\n}",
+    "stdout": "VALUE",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-020-PAIR-R43",
+    "questionId": "OCP25-J09-020",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();System.out.print(f.isDone());\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-022-PAIR-R43",
+    "questionId": "OCP25-J09-022",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();f.cancel(false);System.out.print(f.isDone()+\":\"+f.isCancelled());\n}\n}",
+    "stdout": "true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-023-PAIR-R43",
+    "questionId": "OCP25-J09-023",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->1);f.run();System.out.print(f.get());\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-025-PAIR-R43",
+    "questionId": "OCP25-J09-025",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);System.out.print(f.resultNow());\n}\n}",
+    "stdout": "",
+    "exception": "IllegalStateException"
+  },
+  {
+    "id": "OCP25-J09-026-PAIR-R43",
+    "questionId": "OCP25-J09-026",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFutureTask<Integer> f=new FutureTask<>(()->3);f.run();System.out.print(f.resultNow());\n}\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-028-PAIR-R43",
+    "questionId": "OCP25-J09-028",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var e=Executors.newSingleThreadExecutor()){System.out.print(e.submit(()->1).get());}\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-086-PAIR-R43",
+    "questionId": "OCP25-J09-086",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new Semaphore(2);System.out.print(s.tryAcquire()+\":\"+s.tryAcquire());s.release();\n}\n}",
+    "stdout": "true:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-088-PAIR-R43",
+    "questionId": "OCP25-J09-088",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.completedFuture(2).thenCompose(x->CompletableFuture.completedFuture(x*4));System.out.print(f.join());\n}\n}",
+    "stdout": "8",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-089-PAIR-R43",
+    "questionId": "OCP25-J09-089",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar f=CompletableFuture.<Integer>failedFuture(new IOException(\"I\"));try{f.get();}catch(ExecutionException e){System.out.print(e.getCause().getClass().getSimpleName());}\n}\n}",
+    "stdout": "IOException",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J09-090-PAIR-R43",
+    "questionId": "OCP25-J09-090",
+    "code": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.concurrent.locks.*;\nclass Test {\nstatic final AtomicInteger n=new AtomicInteger();\npublic static void main(String[] args) throws Exception {\nRunnable r=()->{for(int i=0;i<100;i++)n.incrementAndGet();};Thread a=new Thread(r),b=new Thread(r);a.start();b.start();a.join();b.join();System.out.print(n.get());\n}\n}",
+    "stdout": "200",
+    "exception": null
+  }
+]

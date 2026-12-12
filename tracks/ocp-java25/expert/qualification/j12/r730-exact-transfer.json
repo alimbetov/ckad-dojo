@@ -1,0 +1,2263 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "All 80 published J12 exact transfers; standard release targets on JDK25, no preview",
+  "source_blob_sha": "0751e208f2a2cbec4454d6226bc149d76b41aaf0",
+  "cases": [
+    {
+      "id": "OCP25-J12-001",
+      "edits": [
+        [
+          "int _=1",
+          "int ignored=1"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "D",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "D",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace int _=1 with int ignored=1.",
+          "answer": "Both standard targets compile; running either class prints D."
+        },
+        "ru": {
+          "question": "Замените int _=1 на int ignored=1.",
+          "answer": "Оба стандартных target компилируются, запуск печатает D."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-002",
+      "edits": [
+        [
+          "catch(RuntimeException _)",
+          "catch(RuntimeException ex)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "C",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "C",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Rename the catch parameter from _ to ex.",
+          "answer": "Both targets compile; execution prints C."
+        },
+        "ru": {
+          "question": "Переименуйте параметр catch из _ в ex.",
+          "answer": "Оба target компилируются, выполнение печатает C."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-003",
+      "edits": [
+        [
+          "(_,b)->b*2",
+          "(a,b)->b*2"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "12",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "12",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace (_,b)->b*2 with (a,b)->b*2.",
+          "answer": "Both releases compile; the release 25 launch prints 12."
+        },
+        "ru": {
+          "question": "Замените (_,b)->b*2 на (a,b)->b*2.",
+          "answer": "Оба release компилируются, запуск 25 печатает 12."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-004",
+      "edits": [
+        [
+          "P(int x,_)",
+          "P(int x,int y)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "1",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "1",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace P(int x,_) with P(int x,int y).",
+          "answer": "Both targets compile; if launched, output 1."
+        },
+        "ru": {
+          "question": "Замените P(int x,_) на P(int x,int y).",
+          "answer": "Оба target компилируются, при запуске вывод 1."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-005",
+      "edits": [
+        [
+          "System.out.print(_)",
+          "System.out.print(\"OK\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+        },
+        "25": {
+          "compile": true,
+          "stdout": "OK",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace System.out.print(_) with System.out.print(\"OK\").",
+          "answer": "Only release 25 compiles; execution prints OK."
+        },
+        "ru": {
+          "question": "Замените System.out.print(_) на System.out.print(\"OK\").",
+          "answer": "Компилируется только 25, выполнение печатает OK."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-006",
+      "edits": [
+        [
+          "P(int a,int b))System.out.print(a+b)",
+          "P(int a,_))System.out.print(a)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+        },
+        "25": {
+          "compile": true,
+          "stdout": "1",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace P(int a,int b) with P(int a,_) and print a.",
+          "answer": "Only release 25 compiles; execution prints 1."
+        },
+        "ru": {
+          "question": "Замените P(int a,int b) на P(int a,_) и печатайте a.",
+          "answer": "Компилируется только 25, вывод 1."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-007",
+      "edits": [
+        [
+          "s.length()==1",
+          "s.length()==2"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "0",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "0",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the guard to s.length()==2.",
+          "answer": "Both compile; the default branch prints 0."
+        },
+        "ru": {
+          "question": "Замените guard на s.length()==2.",
+          "answer": "Оба компилируются, default печатает 0."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-008",
+      "edits": [
+        [
+          "a.addFirst(0)",
+          "a.addLast(0)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "[1, 2, 0]",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "[1, 2, 0]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace a.addFirst(0) with a.addLast(0).",
+          "answer": "Both compile; output [1, 2, 0]."
+        },
+        "ru": {
+          "question": "Замените a.addFirst(0) на a.addLast(0).",
+          "answer": "Оба компилируются, вывод [1, 2, 0]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-009",
+      "edits": [
+        [
+          "Thread.ofVirtual()",
+          "Thread.ofPlatform()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "false",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "false",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace Thread.ofVirtual() with Thread.ofPlatform().",
+          "answer": "Both compile; isVirtual prints false."
+        },
+        "ru": {
+          "question": "Замените Thread.ofVirtual() на Thread.ofPlatform().",
+          "answer": "Оба компилируются, isVirtual печатает false."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-010",
+      "edits": [
+        [
+          "()->1",
+          "()->2"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "compiler.err.cant.resolve"
+        },
+        "25": {
+          "compile": true,
+          "stdout": "[4, 12]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the initializer from ()->1 to ()->2.",
+          "answer": "Only 25 compiles; execution prints [4, 12]."
+        },
+        "ru": {
+          "question": "Замените initializer ()->1 на ()->2.",
+          "answer": "Компилируется только 25, вывод [4, 12]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-011",
+      "edits": [
+        [
+          "windowFixed(2)",
+          "windowFixed(3)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "compiler.err.cant.resolve"
+        },
+        "25": {
+          "compile": true,
+          "stdout": "[[1, 2, 3], [4, 5]]:5",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change windowFixed(2) to windowFixed(3).",
+          "answer": "Only 25 compiles; output [[1, 2, 3], [4, 5]]:5."
+        },
+        "ru": {
+          "question": "Замените windowFixed(2) на windowFixed(3).",
+          "answer": "Компилируется только 25, вывод [[1, 2, 3], [4, 5]]:5."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-012",
+      "edits": [
+        [
+          "ScopedValue.where(K,3).run(()->System.out.print(K.get()*2));",
+          "ScopedValue.where(K,3).run(()->System.out.print(K.get()*2));System.out.print(\":\"+K.isBound());"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "(?:compiler\\.err\\.cant\\.resolve[^\\n]*ScopedValue|compiler\\.err\\.is\\.preview:\\s+java\\.lang\\.ScopedValue)"
+        },
+        "25": {
+          "compile": true,
+          "stdout": "6:false",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "After run returns, append System.out.print(\":\"+K.isBound()).",
+          "answer": "Only 25 compiles; output 6:false."
+        },
+        "ru": {
+          "question": "После завершения run добавьте System.out.print(\":\"+K.isBound()).",
+          "answer": "Компилируется только 25, вывод 6:false."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-013",
+      "edits": [
+        [
+          "int n=2;super(n+1);",
+          "super(3);"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "3",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace int n=2;super(n+1); with super(3);.",
+          "answer": "Both standard targets compile; execution prints 3."
+        },
+        "ru": {
+          "question": "Замените int n=2;super(n+1); на super(3);.",
+          "answer": "Оба стандартных target компилируются, вывод 3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-014",
+      "edits": [
+        [
+          "this.n=3;",
+          "this.n+=3;"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+        },
+        "25": {
+          "compile": false,
+          "diagnostic": "compiler.err.(cant.ref.before.ctor.called|early.ref|cant.assign.val.to.final.var)"
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace this.n=3; with this.n+=3; before super().",
+          "answer": "Neither compiles; compound assignment reads the receiver field in early construction."
+        },
+        "ru": {
+          "question": "Замените this.n=3; на this.n+=3; перед super().",
+          "answer": "Ни один не компилируется: compound assignment читает поле receiver в early construction."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-015",
+      "edits": [
+        [
+          "int n=1;",
+          "int n;"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+        },
+        "25": {
+          "compile": true,
+          "stdout": "",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove =1 from the field declaration; leave the constructor unchanged.",
+          "answer": "Only 25 compiles; execution has no output."
+        },
+        "ru": {
+          "question": "Удалите =1 из объявления поля, не меняя конструктор.",
+          "answer": "Компилируется только 25, вывод отсутствует."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-016",
+      "edits": [
+        [
+          "long x=2",
+          "int x=2"
+        ],
+        [
+          "case 2L",
+          "case 2"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "1",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "1",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change long x=2 to int x=2 and case 2L to case 2.",
+          "answer": "Both standard targets compile; execution prints 1."
+        },
+        "ru": {
+          "question": "Замените long x=2 на int x=2 и case 2L на case 2.",
+          "answer": "Оба стандартных target компилируются, вывод 1."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-017",
+      "edits": [
+        [
+          "if(x instanceof int n)System.out.print(n);",
+          "if(x==3)System.out.print(x);"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "3",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace the if expression with if(x==3)System.out.print(x);.",
+          "answer": "Both standard targets compile; execution prints 3."
+        },
+        "ru": {
+          "question": "Замените if на if(x==3)System.out.print(x);.",
+          "answer": "Оба стандартных target компилируются, вывод 3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-018",
+      "edits": [
+        [
+          "STR.\"Value: \\{s}\"",
+          "\"Value: \"+s"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "Value: A",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "Value: A",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace the template expression with \"Value: \"+s.",
+          "answer": "Both standard targets compile; execution prints Value: A."
+        },
+        "ru": {
+          "question": "Замените выражение шаблона на \"Value: \"+s.",
+          "answer": "Оба стандартных target компилируются, вывод Value: A."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-019",
+      "edits": [
+        [
+          "r.addFirst(4)",
+          "r.addLast(4)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": false,
+          "diagnostic": "compiler.err.(feature.not.supported.in.source|preview.feature.disabled|underscore.as.identifier|call.must.be.first.stmt.in.ctor|cant.ref.before.ctor.called)"
+        },
+        "25": {
+          "compile": true,
+          "stdout": "[4, 1, 2, 3]:4",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace r.addFirst(4) with r.addLast(4).",
+          "answer": "Only 25 compiles; output [4, 1, 2, 3]:4."
+        },
+        "ru": {
+          "question": "Замените r.addFirst(4) на r.addLast(4).",
+          "answer": "Компилируется только 25, вывод [4, 1, 2, 3]:4."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-020",
+      "edits": [
+        [
+          "void main(){System.out.print(\"OK\");}",
+          "class Test {public static void main(String[] args){System.out.print(\"OK\");}}"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "21": {
+          "compile": true,
+          "stdout": "OK",
+          "exception": null
+        },
+        "25": {
+          "compile": true,
+          "stdout": "OK",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace the whole source with class Test {public static void main(String[] args){System.out.print(\"OK\");}}.",
+          "answer": "Both standard targets compile; execution prints OK."
+        },
+        "ru": {
+          "question": "Замените весь исходник на class Test {public static void main(String[] args){System.out.print(\"OK\");}}.",
+          "answer": "Оба стандартных target компилируются, вывод OK."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-021",
+      "edits": [
+        [
+          "void main(){System.out.print(List.of(1,2).size());}",
+          "class Test {void main(){System.out.print(List.of(1,2).size());}}"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": false,
+          "diagnostic": "compiler.err.cant.resolve"
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Wrap the same method in an ordinary class Test without adding imports.",
+          "answer": "Compilation fails because List is not in scope."
+        },
+        "ru": {
+          "question": "Поместите тот же метод в обычный класс Test, не добавляя imports.",
+          "answer": "Компиляция не проходит: List не в области видимости."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-022",
+      "edits": [
+        [
+          "System.out.print(f(1)+",
+          "System.out.print(f(1L)+"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "4:5:3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace f(1) with f(1L), leaving all other code unchanged.",
+          "answer": "Still prints 4:5:3; the long overload is now an exact match."
+        },
+        "ru": {
+          "question": "Замените f(1) на f(1L), остальное не меняйте.",
+          "answer": "Вывод остаётся 4:5:3, long-перегрузка теперь точно совпадает."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-023",
+      "edits": [
+        [
+          "n->n%2==0",
+          "n->n>2"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "[3, 4]:[1, 2]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the predicate to n>2.",
+          "answer": "Output [3, 4]:[1, 2]."
+        },
+        "ru": {
+          "question": "Замените предикат на n>2.",
+          "answer": "Вывод [3, 4]:[1, 2]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-024",
+      "edits": [
+        [
+          "b.append(\"B\")",
+          "b.append(\"CD\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "ACD:3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace b.append(\"B\") with b.append(\"CD\").",
+          "answer": "Output ACD:3."
+        },
+        "ru": {
+          "question": "Замените b.append(\"B\") на b.append(\"CD\").",
+          "answer": "Вывод ACD:3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-025",
+      "edits": [
+        [
+          "private void main()",
+          "void main()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "A",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove private from the method declaration.",
+          "answer": "Compilation and launch succeed; output A."
+        },
+        "ru": {
+          "question": "Удалите private из объявления метода.",
+          "answer": "Компиляция и запуск успешны, вывод A."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-026",
+      "edits": [
+        [
+          "void main()",
+          "static void main()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "SM",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Make void main() static, leaving the initializers and constructor unchanged.",
+          "answer": "Output SM; no instance is created for the static main."
+        },
+        "ru": {
+          "question": "Сделайте void main() static, не меняя initializer и конструктор.",
+          "answer": "Вывод SM, экземпляр для static main не создаётся."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-027",
+      "edits": [
+        [
+          "private void main()",
+          "void main()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "A",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove private, keeping the explicit class declaration.",
+          "answer": "Compilation and launch succeed; output A."
+        },
+        "ru": {
+          "question": "Удалите private, сохранив явное объявление класса.",
+          "answer": "Компиляция и запуск успешны, вывод A."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-028",
+      "edits": [],
+      "args": [
+        "X",
+        "Y"
+      ],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "A2",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change launch command to java -cp out Test X Y.",
+          "answer": "Output A2."
+        },
+        "ru": {
+          "question": "Замените команду запуска на java -cp out Test X Y.",
+          "answer": "Вывод A2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-029",
+      "edits": [
+        [
+          "class Base{void main(String[] args)",
+          "class Base{private void main(String[] args)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "TN",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change Base.main(String[] args) to private void main(String[] args).",
+          "answer": "Output TN; the private method is not inherited as a candidate, so Test's no-arg main runs."
+        },
+        "ru": {
+          "question": "Сделайте Base.main(String[] args) private void main(String[] args).",
+          "answer": "Вывод TN: private-метод не наследуется как candidate, запускается no-arg main класса Test."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-030",
+      "edits": [
+        [
+          "static void main(String... args)",
+          "private static void main(String... args)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "N",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change static void main(String... args) to private static void main(String... args).",
+          "answer": "Output N; the private method is excluded and the instance no-arg main is selected."
+        },
+        "ru": {
+          "question": "Замените static void main(String... args) на private static void main(String... args).",
+          "answer": "Вывод N: private-метод исключён, выбран instance no-arg main."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-031",
+      "edits": [
+        [
+          "Test(int x){}",
+          "Test(){} Test(int x){}"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "A",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Add Test(){} alongside Test(int x).",
+          "answer": "Launch prints A."
+        },
+        "ru": {
+          "question": "Добавьте Test(){} наряду с Test(int x).",
+          "answer": "Запуск печатает A."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-032",
+      "edits": [
+        [
+          "new B(-3)",
+          "new B(-5)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "PA5B",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change new B(-3) to new B(-5).",
+          "answer": "PA5B."
+        },
+        "ru": {
+          "question": "Замените new B(-3) на new B(-5).",
+          "answer": "PA5B."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-033",
+      "edits": [
+        [
+          "void main()",
+          "static void main()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "I",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Make void main() static, keeping the private constructor.",
+          "answer": "Output I; no receiver is needed."
+        },
+        "ru": {
+          "question": "Сделайте void main() статическим, сохранив private-конструктор.",
+          "answer": "Вывод I: receiver не нужен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-034",
+      "edits": [
+        [
+          "int n=3;",
+          "int n=5;"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "PIC6",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change int n=3 in A() to int n=5.",
+          "answer": "PIC6."
+        },
+        "ru": {
+          "question": "Замените int n=3 в A() на int n=5.",
+          "answer": "PIC6."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-035",
+      "edits": [
+        [
+          "Stream.of(\"a\",\"bb\",\"c\")",
+          "Stream.of(\"a\",\"bb\",\"ccc\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "[a]:[bb]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace \"c\" in Stream.of with \"ccc\".",
+          "answer": "Output [a]:[bb]; ccc belongs to key 3."
+        },
+        "ru": {
+          "question": "Замените \"c\" в Stream.of на \"ccc\".",
+          "answer": "Вывод [a]:[bb], ccc относится к ключу 3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-036",
+      "edits": [
+        [
+          "Logger.class",
+          "java.sql.Connection.class"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "java.sql",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace Logger.class with java.sql.Connection.class.",
+          "answer": "Output java.sql."
+        },
+        "ru": {
+          "question": "Замените Logger.class на java.sql.Connection.class.",
+          "answer": "Вывод java.sql."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-037",
+      "edits": [
+        [
+          "Date d=null",
+          "java.util.Date d=null"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace Date d=null with java.util.Date d=null.",
+          "answer": "Compilation and launch succeed; no output."
+        },
+        "ru": {
+          "question": "Замените Date d=null на java.util.Date d=null.",
+          "answer": "Компиляция и запуск успешны, вывода нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-038",
+      "edits": [
+        [
+          "import java.sql.Date;",
+          "import java.util.Date;"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "java.base",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change import java.sql.Date to import java.util.Date.",
+          "answer": "Output java.base."
+        },
+        "ru": {
+          "question": "Замените import java.sql.Date на import java.util.Date.",
+          "answer": "Вывод java.base."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-039",
+      "edits": [
+        [
+          "new Date(0)",
+          "new Date(1000)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "java.base:1000",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change new Date(0) to new Date(1000).",
+          "answer": "Output java.base:1000."
+        },
+        "ru": {
+          "question": "Замените new Date(0) на new Date(1000).",
+          "answer": "Вывод java.base:1000."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-040",
+      "edits": [
+        [
+          "ScopedValue.where(V,\"B\")",
+          "ScopedValue.where(V,\"C\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "ACA:false",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the inner binding from B to C.",
+          "answer": "ACA:false."
+        },
+        "ru": {
+          "question": "Замените внутренний binding B на C.",
+          "answer": "ACA:false."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-041",
+      "edits": [
+        [
+          "List.of(i++,++i)",
+          "List.of(++i,i++)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "[2, 2]:3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace List.of(i++,++i) with List.of(++i,i++).",
+          "answer": "[2, 2]:3."
+        },
+        "ru": {
+          "question": "Замените List.of(i++,++i) на List.of(++i,i++).",
+          "answer": "[2, 2]:3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-042",
+      "edits": [
+        [
+          "new A(-2)",
+          "new A(2)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "7",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change new A(-2) to new A(2).",
+          "answer": "Output 7."
+        },
+        "ru": {
+          "question": "Замените new A(-2) на new A(2).",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-043",
+      "edits": [
+        [
+          "false&a>0",
+          "false&&a>0"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "false",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace & with &&.",
+          "answer": "Output false; right operand is skipped."
+        },
+        "ru": {
+          "question": "Замените & на &&.",
+          "answer": "Вывод false: правый операнд пропущен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-044",
+      "edits": [
+        [
+          "new R(b)",
+          "new R(new StringBuilder(b))"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "A",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Construct r with new R(new StringBuilder(b)) before appending to b.",
+          "answer": "Output A; the record now refers to a separate builder."
+        },
+        "ru": {
+          "question": "Создайте r через new R(new StringBuilder(b)) до append к b.",
+          "answer": "Вывод A: record теперь ссылается на отдельный builder."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-045",
+      "edits": [
+        [
+          "new R(-4)",
+          "new R(-2)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "0",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Construct new R(-2) instead.",
+          "answer": "Output 0; normalized 2 does not satisfy n>2."
+        },
+        "ru": {
+          "question": "Создайте new R(-2).",
+          "answer": "Вывод 0: нормализованное 2 не удовлетворяет n>2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-046",
+      "edits": [
+        [
+          "new R(null)",
+          "new R(\"x\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "2",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change new R(null) to new R(\"x\").",
+          "answer": "Output 2; first guard is false, second pattern matches."
+        },
+        "ru": {
+          "question": "Замените new R(null) на new R(\"x\").",
+          "answer": "Вывод 2: первый guard ложен, второй паттерн подходит."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-047",
+      "edits": [
+        [
+          "case R r->r.n();",
+          "case null->0;case R r->r.n();"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "0",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Add case null->0 before case R r.",
+          "answer": "Output 0."
+        },
+        "ru": {
+          "question": "Добавьте case null->0 перед case R r.",
+          "answer": "Вывод 0."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-048",
+      "edits": [
+        [
+          "A a=new B()",
+          "B a=new B()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Declare B a=new B() instead of A a=new B().",
+          "answer": "Output 3; f(String) is now a visible more-specific overload."
+        },
+        "ru": {
+          "question": "Объявите B a=new B() вместо A a=new B().",
+          "answer": "Вывод 3: f(String) теперь видимая более специфичная перегрузка."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-049",
+      "edits": [
+        [
+          "A a=new B()",
+          "B a=new B()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "2:2",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Declare B a=new B() instead.",
+          "answer": "Output 2:2."
+        },
+        "ru": {
+          "question": "Объявите B a=new B().",
+          "answer": "Вывод 2:2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-050",
+      "edits": [
+        [
+          "n=4;super();n++;",
+          "super();n=4;n++;"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "0:5",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Move n=4 after super(), before n++.",
+          "answer": "Output 0:5; the superclass call sees the default field value."
+        },
+        "ru": {
+          "question": "Переместите n=4 после super(), перед n++.",
+          "answer": "Вывод 0:5: вызов из суперкласса видит значение поля по умолчанию."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-051",
+      "edits": [
+        [
+          "var x=id(1)",
+          "Number x=id(1)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace var x=id(1) with Number x=id(1).",
+          "answer": "Compilation and execution succeed; x becomes a Double, with no output."
+        },
+        "ru": {
+          "question": "Замените var x=id(1) на Number x=id(1).",
+          "answer": "Компиляция и выполнение успешны: x становится Double, вывода нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-052",
+      "edits": [
+        [
+          "a.add(null)",
+          "a.add(2)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": false,
+          "diagnostic": "compiler.err.(cant.apply.symbol|prob.found.req|incompatible.types)"
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace a.add(null) with a.add(2).",
+          "answer": "Compilation fails because the exact captured subtype of Number is unknown."
+        },
+        "ru": {
+          "question": "Замените a.add(null) на a.add(2).",
+          "answer": "Компиляция не проходит: точный captured subtype Number неизвестен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-053",
+      "edits": [
+        [
+          "List<? super Integer> a",
+          "List<Number> a"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "1",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Declare List<Number> a=new ArrayList<Number>() instead.",
+          "answer": "Output 1; Number exposes intValue()."
+        },
+        "ru": {
+          "question": "Объявите List<Number> a=new ArrayList<Number>().",
+          "answer": "Вывод 1: Number предоставляет intValue()."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-054",
+      "edits": [
+        [
+          "raw.add(1)",
+          "raw.add(\"abc\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "[3]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace raw.add(1) with raw.add(\"abc\").",
+          "answer": "Output [3], though the raw call still carries an unchecked warning."
+        },
+        "ru": {
+          "question": "Замените raw.add(1) на raw.add(\"abc\").",
+          "answer": "Вывод [3], хотя raw call всё ещё даёт unchecked warning."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-055",
+      "edits": [
+        [
+          "b.removeFirst()",
+          "b.removeLast()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "[2, 3]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace b.removeFirst() with b.removeLast().",
+          "answer": "Output [2, 3]."
+        },
+        "ru": {
+          "question": "Замените b.removeFirst() на b.removeLast().",
+          "answer": "Вывод [2, 3]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-056",
+      "edits": [
+        [
+          "Comparator.comparingInt(String::length)",
+          "Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "4",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Use Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).",
+          "answer": "Output 4; the tie-breaker distinguishes a and b."
+        },
+        "ru": {
+          "question": "Используйте Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).",
+          "answer": "Вывод 4: tie-breaker различает a и b."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-057",
+      "edits": [
+        [
+          "List.copyOf(a)",
+          "Collections.unmodifiableList(a)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "6",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace List.copyOf(a) with Collections.unmodifiableList(a).",
+          "answer": "Output 6; the unmodifiable wrapper is a live view of a."
+        },
+        "ru": {
+          "question": "Замените List.copyOf(a) на Collections.unmodifiableList(a).",
+          "answer": "Вывод 6: unmodifiable wrapper — живое представление a."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-058",
+      "edits": [
+        [
+          "m.put(\"a\",null);",
+          ""
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "9",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove m.put(\"a\",null).",
+          "answer": "Output 9; the key is now absent."
+        },
+        "ru": {
+          "question": "Удалите m.put(\"a\",null).",
+          "answer": "Вывод 9: ключ теперь отсутствует."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-059",
+      "edits": [
+        [
+          "a.remove(Integer.valueOf(1))",
+          "a.remove(Integer.valueOf(2))"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "2",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace a.remove(Integer.valueOf(1)) with a.remove(Integer.valueOf(2)).",
+          "answer": "Output 2; remaining values are [1,1]."
+        },
+        "ru": {
+          "question": "Замените a.remove(Integer.valueOf(1)) на a.remove(Integer.valueOf(2)).",
+          "answer": "Вывод 2: остаются [1,1]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-060",
+      "edits": [
+        [
+          "a.remove(1)",
+          "a.remove(0)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace a.remove(1) with a.remove(0).",
+          "answer": "Output 3; remaining values are [2,1]."
+        },
+        "ru": {
+          "question": "Замените a.remove(1) на a.remove(0).",
+          "answer": "Вывод 3: остаются [2,1]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-061",
+      "edits": [
+        [
+          "Optional.of(4)",
+          "Optional.<Integer>empty()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "",
+          "exception": "NullPointerException"
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace Optional.of(4) with Optional.<Integer>empty().",
+          "answer": "Throws NullPointerException when f.get() executes."
+        },
+        "ru": {
+          "question": "Замените Optional.of(4) на Optional.<Integer>empty().",
+          "answer": "При f.get() возникает NullPointerException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-062",
+      "edits": [
+        [
+          "s::length",
+          "()->s.length()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "4",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace s::length with ()->s.length().",
+          "answer": "Output 4; supplier body is never invoked."
+        },
+        "ru": {
+          "question": "Замените s::length на ()->s.length().",
+          "answer": "Вывод 4: тело supplier не вызывается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-063",
+      "edits": [
+        [
+          "startsWith(\"z\")",
+          "startsWith(\"a\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "1:0",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change startsWith(\"z\") to startsWith(\"a\").",
+          "answer": "Output 1:0."
+        },
+        "ru": {
+          "question": "Замените startsWith(\"z\") на startsWith(\"a\").",
+          "answer": "Вывод 1:0."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-064",
+      "edits": [
+        [
+          "startsWith(\"z\")",
+          "startsWith(\"b\")"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "1",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change startsWith(\"z\") to startsWith(\"b\").",
+          "answer": "Output 1; only key 2 is present."
+        },
+        "ru": {
+          "question": "Замените startsWith(\"z\") на startsWith(\"b\").",
+          "answer": "Вывод 1: присутствует только ключ 2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-065",
+      "edits": [
+        [
+          "a.get(1)",
+          "a.get(0)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "x",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace a.get(1) with a.get(0).",
+          "answer": "Output x."
+        },
+        "ru": {
+          "question": "Замените a.get(1) на a.get(0).",
+          "answer": "Вывод x."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-066",
+      "edits": [
+        [
+          "Stream.of(\"x\",null).collect(Collectors.toUnmodifiableList());",
+          "System.out.print(Stream.of(\"x\",null).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList()));"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "[x]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Add filter(Objects::nonNull) before collect and print the resulting list.",
+          "answer": "Output [x]."
+        },
+        "ru": {
+          "question": "Добавьте filter(Objects::nonNull) перед collect и напечатайте список.",
+          "answer": "Вывод [x]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-067",
+      "edits": [
+        [
+          ".sum()",
+          ".reduce(0,Math::addExact)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "",
+          "exception": "ArithmeticException"
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace sum() with reduce(0,Math::addExact).",
+          "answer": "Throws ArithmeticException before Optional construction."
+        },
+        "ru": {
+          "question": "Замените sum() на reduce(0,Math::addExact).",
+          "answer": "Возникает ArithmeticException до создания Optional."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-068",
+      "edits": [
+        [
+          "IntStream.of(Integer.MAX_VALUE,1).asLongStream().sum()",
+          "(long) IntStream.of(Integer.MAX_VALUE,1).sum()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "7",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace the asLongStream().sum() chain with (long) IntStream.of(Integer.MAX_VALUE,1).sum() as the initializer.",
+          "answer": "Output 7; widening after overflow preserves the negative result."
+        },
+        "ru": {
+          "question": "Замените инициализатор на (long) IntStream.of(Integer.MAX_VALUE,1).sum().",
+          "answer": "Вывод 7: widening после переполнения сохраняет отрицательный результат."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-069",
+      "edits": [
+        [
+          "Optional.empty().orElseThrow()",
+          "Optional.of(1).orElseThrow()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "",
+          "exception": "ArrayIndexOutOfBoundsException"
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace Optional.empty().orElseThrow() with Optional.of(1).orElseThrow(), keeping catch unchanged.",
+          "answer": "Close failure is primary, but getSuppressed()[0] throws ArrayIndexOutOfBoundsException before print executes."
+        },
+        "ru": {
+          "question": "Замените Optional.empty().orElseThrow() на Optional.of(1).orElseThrow(), сохранив catch.",
+          "answer": "Ошибка close становится primary, но getSuppressed()[0] вызывает ArrayIndexOutOfBoundsException до print."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-070",
+      "edits": [
+        [
+          "finally{return 0;}",
+          "finally{System.out.print(\"F\");}"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "F3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace finally{return 0;} with finally{System.out.print(\"F\");}.",
+          "answer": "Output F3; normal finally completion preserves the pending return."
+        },
+        "ru": {
+          "question": "Замените finally{return 0;} на finally{System.out.print(\"F\");}.",
+          "answer": "Вывод F3: нормальное завершение finally сохраняет ожидающий return."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-071",
+      "edits": [
+        [
+          "\"1\\n2\"",
+          "\"1\\n2\\n4\""
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "7",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Write \"1\\n2\\n4\" instead.",
+          "answer": "Output 7 under the same filesystem assumptions."
+        },
+        "ru": {
+          "question": "Запишите \"1\\n2\\n4\" вместо исходного текста.",
+          "answer": "Вывод 7 при тех же условиях ФС."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-072",
+      "edits": [
+        [
+          ".distinct()",
+          ""
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "aab",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove distinct() but keep sorted().",
+          "answer": "Output aab."
+        },
+        "ru": {
+          "question": "Удалите distinct(), сохранив sorted().",
+          "answer": "Вывод aab."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-073",
+      "edits": [
+        [
+          "LocalDate.of(2024,1,31)",
+          "LocalDate.of(2023,1,31)"
+        ],
+        [
+          "LocalDate.of(2024,2,29)",
+          "LocalDate.of(2023,2,28)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "[2023-02-28, 2023-03-28]",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace both years 2024 with 2023 and the February day 29 with 28.",
+          "answer": "Output [2023-02-28, 2023-03-28]."
+        },
+        "ru": {
+          "question": "Замените оба года 2024 на 2023 и день февраля 29 на 28.",
+          "answer": "Вывод [2023-02-28, 2023-03-28]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-074",
+      "edits": [
+        [
+          "plusDays(1)",
+          "plusDays(2)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "2024-01-03:2024-01-01",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change plusDays(1) to plusDays(2).",
+          "answer": "Output 2024-01-03:2024-01-01."
+        },
+        "ru": {
+          "question": "Замените plusDays(1) на plusDays(2).",
+          "answer": "Вывод 2024-01-03:2024-01-01."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-075",
+      "edits": [
+        [
+          "range(0,10)",
+          "rangeClosed(0,10)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "11",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace range(0,10) with rangeClosed(0,10).",
+          "answer": "Output 11."
+        },
+        "ru": {
+          "question": "Замените range(0,10) на rangeClosed(0,10).",
+          "answer": "Вывод 11."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-076",
+      "edits": [
+        [
+          "range(0,100)",
+          "range(0,50)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "50",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Change range(0,100) to range(0,50).",
+          "answer": "Output 50."
+        },
+        "ru": {
+          "question": "Замените range(0,100) на range(0,50).",
+          "answer": "Вывод 50."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-077",
+      "edits": [
+        [
+          "m.merge(\"x\",1,Integer::sum)",
+          "m.merge(\"x\",2,Integer::sum)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "200",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace merge value 1 with 2.",
+          "answer": "Output 200."
+        },
+        "ru": {
+          "question": "Замените значение merge 1 на 2.",
+          "answer": "Вывод 200."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-078",
+      "edits": [
+        [
+          "Optional.<Integer>empty()",
+          "Optional.of(4)"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace Optional.<Integer>empty() with Optional.of(4), keeping the rest unchanged.",
+          "answer": "No output; get succeeds and catch is skipped."
+        },
+        "ru": {
+          "question": "Замените Optional.<Integer>empty() на Optional.of(4), остальное не меняйте.",
+          "answer": "Вывода нет: get успешен, catch пропущен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-079",
+      "edits": [
+        [
+          ".sum()",
+          ".count()"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "3",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace sum() inside thenApply with count().",
+          "answer": "Output 3, as the resulting future contains a Long."
+        },
+        "ru": {
+          "question": "Замените sum() внутри thenApply на count().",
+          "answer": "Вывод 3: resulting future содержит Long."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J12-080",
+      "edits": [
+        [
+          "Supplier<String> s=K::get;",
+          "String v=K.get();Supplier<String> s=()->v;"
+        ]
+      ],
+      "args": [],
+      "expected": {
+        "25": {
+          "compile": true,
+          "stdout": "AA",
+          "exception": null
+        }
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace Supplier<String> s=K::get with String v=K.get() and Supplier<String> s=()->v.",
+          "answer": "Output AA; the lambda now captures the previously read value."
+        },
+        "ru": {
+          "question": "Замените Supplier<String> s=K::get на String v=K.get() и Supplier<String> s=()->v.",
+          "answer": "Вывод AA: lambda теперь захватывает ранее прочитанное значение."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,728 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J12-061": {
+      "en": {
+        "theory": "OrElseGet evaluates a supplier only for an empty Optional",
+        "rule": "OrElseGet evaluates a supplier only for an empty Optional",
+        "reasoning": "The lambda captures s but does not dereference it until invocation. Optional.of(4) is present, so f is not invoked.",
+        "distractors": {
+          "A": "Lambda is well typed",
+          "B": "Correct: 4",
+          "C": "Null dereference is deferred",
+          "D": "No fallback runs"
+        },
+        "example": "```java\nSupplier<Integer> f=()->s.length();\n```",
+        "transfer": {
+          "question": "Replace Optional.of(4) with Optional.<Integer>empty().",
+          "answer": "Throws NullPointerException when f.get() executes."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      },
+      "ru": {
+        "theory": "OrElseGet вычисляет supplier только для пустого Optional",
+        "rule": "OrElseGet вычисляет supplier только для пустого Optional",
+        "reasoning": "Lambda захватывает s, но не разыменовывает до вызова. Optional.of(4) содержит значение, f не вызывается.",
+        "distractors": {
+          "A": "Lambda типизирована корректно",
+          "B": "Верно: 4",
+          "C": "Разыменование null отложено",
+          "D": "Fallback не выполняется"
+        },
+        "example": "```java\nSupplier<Integer> f=()->s.length();\n```",
+        "transfer": {
+          "question": "Замените Optional.of(4) на Optional.<Integer>empty().",
+          "answer": "При f.get() возникает NullPointerException."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      }
+    },
+    "OCP25-J12-062": {
+      "en": {
+        "theory": "A bound method reference checks its receiver eagerly",
+        "rule": "A bound method reference checks its receiver eagerly",
+        "reasoning": "s::length evaluates and checks s when the reference is created. s is null, so failure precedes the Optional call.",
+        "distractors": {
+          "A": "Source compiles",
+          "B": "Receiver check is eager",
+          "C": "Correct: NullPointerException",
+          "D": "Optional is not reached"
+        },
+        "example": "```java\nSupplier<Integer> f=s::length;\n```",
+        "transfer": {
+          "question": "Replace s::length with ()->s.length().",
+          "answer": "Output 4; supplier body is never invoked."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.3"
+      },
+      "ru": {
+        "theory": "Bound method reference проверяет receiver немедленно",
+        "rule": "Bound method reference проверяет receiver немедленно",
+        "reasoning": "s::length вычисляет и проверяет s при создании ссылки. s равен null, ошибка предшествует вызову Optional.",
+        "distractors": {
+          "A": "Исходник компилируется",
+          "B": "Проверка receiver немедленная",
+          "C": "Верно: NullPointerException",
+          "D": "До Optional не доходит"
+        },
+        "example": "```java\nSupplier<Integer> f=s::length;\n```",
+        "transfer": {
+          "question": "Замените s::length на ()->s.length().",
+          "answer": "Вывод 4: тело supplier не вызывается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.13.3"
+      }
+    },
+    "OCP25-J12-063": {
+      "en": {
+        "theory": "Downstream filtering preserves groups with zero matching elements",
+        "rule": "Downstream filtering preserves groups with zero matching elements",
+        "reasoning": "groupingBy classifies all original values first. Downstream filtering rejects every value, but groups 1 and 2 still exist with count zero.",
+        "distractors": {
+          "A": "Keys exist",
+          "B": "Filter rejects all",
+          "C": "Collector types are valid",
+          "D": "Correct: 0:0"
+        },
+        "example": "```java\nCollectors.filtering(s->s.startsWith(\"z\"),Collectors.counting())\n```",
+        "transfer": {
+          "question": "Change startsWith(\"z\") to startsWith(\"a\").",
+          "answer": "Output 1:0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Downstream filtering сохраняет группы с нулём подходящих элементов",
+        "rule": "Downstream filtering сохраняет группы с нулём подходящих элементов",
+        "reasoning": "groupingBy сначала классифицирует все исходные значения. Downstream filtering отклоняет каждое, но группы 1 и 2 остаются с нулевым count.",
+        "distractors": {
+          "A": "Ключи существуют",
+          "B": "Фильтр отклоняет все",
+          "C": "Типы collector допустимы",
+          "D": "Верно: 0:0"
+        },
+        "example": "```java\nCollectors.filtering(s->s.startsWith(\"z\"),Collectors.counting())\n```",
+        "transfer": {
+          "question": "Замените startsWith(\"z\") на startsWith(\"a\").",
+          "answer": "Вывод 1:0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J12-064": {
+      "en": {
+        "theory": "Upstream filtering prevents group creation",
+        "rule": "Upstream filtering prevents group creation",
+        "reasoning": "No source value passes the predicate before collect. groupingBy sees an empty stream and produces an empty map.",
+        "distractors": {
+          "A": "Correct: 0",
+          "B": "No groups are classified",
+          "C": "Input elements are filtered out",
+          "D": "Pipeline is valid"
+        },
+        "example": "```java\nStream.of(\"a\",\"bb\",\"c\").filter(s->s.startsWith(\"z\"))\n```",
+        "transfer": {
+          "question": "Change startsWith(\"z\") to startsWith(\"b\").",
+          "answer": "Output 1; only key 2 is present."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Upstream filtering предотвращает создание групп",
+        "rule": "Upstream filtering предотвращает создание групп",
+        "reasoning": "Ни одно исходное значение не проходит предикат до collect. groupingBy получает пустой stream и создаёт пустую map.",
+        "distractors": {
+          "A": "Верно: 0",
+          "B": "Группы не классифицируются",
+          "C": "Входные элементы отфильтрованы",
+          "D": "Pipeline допустим"
+        },
+        "example": "```java\nStream.of(\"a\",\"bb\",\"c\").filter(s->s.startsWith(\"z\"))\n```",
+        "transfer": {
+          "question": "Замените startsWith(\"z\") на startsWith(\"b\").",
+          "answer": "Вывод 1: присутствует только ключ 2."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J12-065": {
+      "en": {
+        "theory": "Stream.toList permits reading null elements",
+        "rule": "Stream.toList permits reading null elements",
+        "reasoning": "The Java 25 stream list retains null and is unmodifiable, not unreadable. Optional.ofNullable(null) becomes empty and orElse returns z.",
+        "distractors": {
+          "A": "Correct: z",
+          "B": "ofNullable accepts null",
+          "C": "Fallback replaces null",
+          "D": "Unmodifiable does not forbid get"
+        },
+        "example": "```java\nvar a=Stream.of(\"x\",null).toList();\n```",
+        "transfer": {
+          "question": "Replace a.get(1) with a.get(0).",
+          "answer": "Output x."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Stream.toList допускает чтение null-элементов",
+        "rule": "Stream.toList допускает чтение null-элементов",
+        "reasoning": "Список stream Java 25 сохраняет null и является unmodifiable, но доступен для чтения. Optional.ofNullable(null) пуст, orElse возвращает z.",
+        "distractors": {
+          "A": "Верно: z",
+          "B": "ofNullable принимает null",
+          "C": "Fallback заменяет null",
+          "D": "Unmodifiable не запрещает get"
+        },
+        "example": "```java\nvar a=Stream.of(\"x\",null).toList();\n```",
+        "transfer": {
+          "question": "Замените a.get(1) на a.get(0).",
+          "answer": "Вывод x."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J12-066": {
+      "en": {
+        "theory": "ToUnmodifiableList rejects null input",
+        "rule": "ToUnmodifiableList rejects null input",
+        "reasoning": "Collectors.toUnmodifiableList explicitly disallows null elements. Collection fails with NullPointerException, not a mutation error.",
+        "distractors": {
+          "A": "Null is not silently dropped",
+          "B": "Correct: NullPointerException",
+          "C": "Source compiles",
+          "D": "No attempted mutation"
+        },
+        "example": "```java\nCollectors.toUnmodifiableList()\n```",
+        "transfer": {
+          "question": "Add filter(Objects::nonNull) before collect and print the resulting list.",
+          "answer": "Output [x]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "ToUnmodifiableList отклоняет null во входе",
+        "rule": "ToUnmodifiableList отклоняет null во входе",
+        "reasoning": "Collectors.toUnmodifiableList явно запрещает null-элементы. Сборка завершается NullPointerException, не ошибкой мутации.",
+        "distractors": {
+          "A": "Null не отбрасывается молча",
+          "B": "Верно: NullPointerException",
+          "C": "Исходник компилируется",
+          "D": "Мутации нет"
+        },
+        "example": "```java\nCollectors.toUnmodifiableList()\n```",
+        "transfer": {
+          "question": "Добавьте filter(Objects::nonNull) перед collect и напечатайте список.",
+          "answer": "Вывод [x]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J12-067": {
+      "en": {
+        "theory": "IntStream sum wraps on integer overflow",
+        "rule": "IntStream sum wraps on integer overflow",
+        "reasoning": "MAX_VALUE+1 wraps to MIN_VALUE. The Optional filter rejects the negative int and orElse returns 7.",
+        "distractors": {
+          "A": "Overflow occurs but filter rejects result",
+          "B": "No checked arithmetic",
+          "C": "Correct: 7",
+          "D": "No automatic widening"
+        },
+        "example": "```java\nIntStream.of(Integer.MAX_VALUE,1).sum()\n```",
+        "transfer": {
+          "question": "Replace sum() with reduce(0,Math::addExact).",
+          "answer": "Throws ArithmeticException before Optional construction."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2"
+      },
+      "ru": {
+        "theory": "IntStream sum переполняется по правилам int",
+        "rule": "IntStream sum переполняется по правилам int",
+        "reasoning": "MAX_VALUE+1 переполняется до MIN_VALUE. Optional filter отклоняет отрицательное int, orElse возвращает 7.",
+        "distractors": {
+          "A": "Переполнение есть, но filter отклоняет результат",
+          "B": "Нет checked arithmetic",
+          "C": "Верно: 7",
+          "D": "Автоматического widening нет"
+        },
+        "example": "```java\nIntStream.of(Integer.MAX_VALUE,1).sum()\n```",
+        "transfer": {
+          "question": "Замените sum() на reduce(0,Math::addExact).",
+          "answer": "Возникает ArithmeticException до создания Optional."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2.2"
+      }
+    },
+    "OCP25-J12-068": {
+      "en": {
+        "theory": "Widening before summation avoids int overflow here",
+        "rule": "Widening before summation avoids int overflow here",
+        "reasoning": "asLongStream converts each int to long before sum. 2147483647+1 fits in long, so the positive value passes the filter.",
+        "distractors": {
+          "A": "Fallback not needed",
+          "B": "No int summation overflow",
+          "C": "Types are valid",
+          "D": "Correct: 2147483648"
+        },
+        "example": "```java\nIntStream.of(Integer.MAX_VALUE,1).asLongStream().sum()\n```",
+        "transfer": {
+          "question": "Replace the asLongStream().sum() chain with (long) IntStream.of(Integer.MAX_VALUE,1).sum() as the initializer.",
+          "answer": "Output 7; widening after overflow preserves the negative result."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      },
+      "ru": {
+        "theory": "Widening до суммирования здесь избегает int overflow",
+        "rule": "Widening до суммирования здесь избегает int overflow",
+        "reasoning": "asLongStream преобразует каждый int в long до sum. 2147483647+1 помещается в long, положительное значение проходит filter.",
+        "distractors": {
+          "A": "Fallback не нужен",
+          "B": "Нет переполнения суммы int",
+          "C": "Типы допустимы",
+          "D": "Верно: 2147483648"
+        },
+        "example": "```java\nIntStream.of(Integer.MAX_VALUE,1).asLongStream().sum()\n```",
+        "transfer": {
+          "question": "Замените инициализатор на (long) IntStream.of(Integer.MAX_VALUE,1).sum().",
+          "answer": "Вывод 7: widening после переполнения сохраняет отрицательный результат."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/IntStream.html"
+      }
+    },
+    "OCP25-J12-069": {
+      "en": {
+        "theory": "Try-with-resources preserves the primary body exception",
+        "rule": "Try-with-resources preserves the primary body exception",
+        "reasoning": "orElseThrow raises NoSuchElementException. close raises IllegalStateException C while unwinding, so C is suppressed on the primary exception and the catch prints both.",
+        "distractors": {
+          "A": "Close failure is suppressed",
+          "B": "Catch handles the primary failure",
+          "C": "Resource and catch are valid",
+          "D": "Correct: NoSuchElementException:C"
+        },
+        "example": "```java\ntry(R r=new R()){Optional.empty().orElseThrow();}\n```",
+        "transfer": {
+          "question": "Replace Optional.empty().orElseThrow() with Optional.of(1).orElseThrow(), keeping catch unchanged.",
+          "answer": "Close failure is primary, but getSuppressed()[0] throws ArrayIndexOutOfBoundsException before print executes."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      },
+      "ru": {
+        "theory": "Try-with-resources сохраняет primary exception тела",
+        "rule": "Try-with-resources сохраняет primary exception тела",
+        "reasoning": "orElseThrow выбрасывает NoSuchElementException. close при unwinding выбрасывает IllegalStateException C, которое подавляется на primary exception, catch печатает оба.",
+        "distractors": {
+          "A": "Ошибка close подавлена",
+          "B": "Catch обрабатывает primary failure",
+          "C": "Ресурс и catch допустимы",
+          "D": "Верно: NoSuchElementException:C"
+        },
+        "example": "```java\ntry(R r=new R()){Optional.empty().orElseThrow();}\n```",
+        "transfer": {
+          "question": "Замените Optional.empty().orElseThrow() на Optional.of(1).orElseThrow(), сохранив catch.",
+          "answer": "Ошибка close становится primary, но getSuppressed()[0] вызывает ArrayIndexOutOfBoundsException до print."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+      }
+    },
+    "OCP25-J12-070": {
+      "en": {
+        "theory": "A finally return replaces a pending return",
+        "rule": "A finally return replaces a pending return",
+        "reasoning": "The try computes sum 3 and begins returning it. finally completes abruptly with return 0, replacing the original result.",
+        "distractors": {
+          "A": "Correct: 0",
+          "B": "Pending 3 is discarded",
+          "C": "Return in finally is legal",
+          "D": "No exception is required"
+        },
+        "example": "```java\nfinally{return 0;}\n```",
+        "transfer": {
+          "question": "Replace finally{return 0;} with finally{System.out.print(\"F\");}.",
+          "answer": "Output F3; normal finally completion preserves the pending return."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      },
+      "ru": {
+        "theory": "Return в finally заменяет ожидающий return",
+        "rule": "Return в finally заменяет ожидающий return",
+        "reasoning": "Try вычисляет сумму 3 и начинает возврат. Finally завершается через return 0, заменяя исходный результат.",
+        "distractors": {
+          "A": "Верно: 0",
+          "B": "Ожидающий 3 отброшен",
+          "C": "Return в finally допустим",
+          "D": "Исключение не требуется"
+        },
+        "example": "```java\nfinally{return 0;}\n```",
+        "transfer": {
+          "question": "Замените finally{return 0;} на finally{System.out.print(\"F\");}.",
+          "answer": "Вывод F3: нормальное завершение finally сохраняет ожидающий return."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.2"
+      }
+    },
+    "OCP25-J12-071": {
+      "en": {
+        "theory": "Files.lines yields individual lines and needs closure",
+        "rule": "Files.lines yields individual lines and needs closure",
+        "reasoning": "In a writable clean workspace the file contains two lines 1 and 2. mapToInt parses each line and sum returns 3. Try-with-resources closes the stream.",
+        "distractors": {
+          "A": "No I/O failure assumed in fixture",
+          "B": "Correct: 3",
+          "C": "Integers are summed, not concatenated",
+          "D": "Both lines are included"
+        },
+        "example": "```java\ntry(var s=Files.lines(p)){System.out.print(s.mapToInt(Integer::parseInt).sum());}\n```",
+        "transfer": {
+          "question": "Write \"1\\n2\\n4\" instead.",
+          "answer": "Output 7 under the same filesystem assumptions."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      },
+      "ru": {
+        "theory": "Files.lines выдаёт отдельные строки и требует закрытия",
+        "rule": "Files.lines выдаёт отдельные строки и требует закрытия",
+        "reasoning": "В чистом доступном для записи workspace файл содержит строки 1 и 2. mapToInt разбирает каждую, sum возвращает 3. Try-with-resources закрывает stream.",
+        "distractors": {
+          "A": "В fixture не предполагается ошибка I/O",
+          "B": "Верно: 3",
+          "C": "Числа суммируются, не склеиваются",
+          "D": "Обе строки учтены"
+        },
+        "example": "```java\ntry(var s=Files.lines(p)){System.out.print(s.mapToInt(Integer::parseInt).sum());}\n```",
+        "transfer": {
+          "question": "Запишите \"1\\n2\\n4\" вместо исходного текста.",
+          "answer": "Вывод 7 при тех же условиях ФС."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Files.html"
+      }
+    },
+    "OCP25-J12-072": {
+      "en": {
+        "theory": "Distinct and sorted precede joining",
+        "rule": "Distinct and sorted precede joining",
+        "reasoning": "The file lines are a,b,a. distinct retains a,b; sorted orders them; joining without delimiter yields ab.",
+        "distractors": {
+          "A": "Duplicate is removed",
+          "B": "Pipeline compiles",
+          "C": "Correct: ab",
+          "D": "Original encounter sequence is transformed"
+        },
+        "example": "```java\ns.distinct().sorted().collect(Collectors.joining())\n```",
+        "transfer": {
+          "question": "Remove distinct() but keep sorted().",
+          "answer": "Output aab."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Distinct и sorted выполняются до joining",
+        "rule": "Distinct и sorted выполняются до joining",
+        "reasoning": "Строки файла a,b,a. distinct сохраняет a,b; sorted упорядочивает; joining без разделителя даёт ab.",
+        "distractors": {
+          "A": "Дубликат удалён",
+          "B": "Pipeline компилируется",
+          "C": "Верно: ab",
+          "D": "Исходная последовательность преобразована"
+        },
+        "example": "```java\ns.distinct().sorted().collect(Collectors.joining())\n```",
+        "transfer": {
+          "question": "Удалите distinct(), сохранив sorted().",
+          "answer": "Вывод aab."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J12-073": {
+      "en": {
+        "theory": "PlusMonths adjusts invalid day within target month",
+        "rule": "PlusMonths adjusts invalid day within target month",
+        "reasoning": "January 31 plus one month becomes February 29 in leap year 2024. February 29 plus one month becomes March 29, not March's last day.",
+        "distractors": {
+          "A": "Both dates change",
+          "B": "Adjustment prevents invalid date",
+          "C": "Correct: Feb 29 and Mar 29",
+          "D": "End-of-month is not sticky"
+        },
+        "example": "```java\nLocalDate.of(2024,1,31).plusMonths(1)\n```",
+        "transfer": {
+          "question": "Replace both years 2024 with 2023 and the February day 29 with 28.",
+          "answer": "Output [2023-02-28, 2023-03-28]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "PlusMonths корректирует недопустимый день целевого месяца",
+        "rule": "PlusMonths корректирует недопустимый день целевого месяца",
+        "reasoning": "31 января плюс месяц становится 29 февраля в високосном 2024. 29 февраля плюс месяц становится 29 марта, не последним днём марта.",
+        "distractors": {
+          "A": "Обе даты меняются",
+          "B": "Коррекция предотвращает недопустимую дату",
+          "C": "Верно: 29 февраля и 29 марта",
+          "D": "Конец месяца не сохраняется автоматически"
+        },
+        "example": "```java\nLocalDate.of(2024,1,31).plusMonths(1)\n```",
+        "transfer": {
+          "question": "Замените оба года 2024 на 2023 и день февраля 29 на 28.",
+          "answer": "Вывод [2023-02-28, 2023-03-28]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J12-074": {
+      "en": {
+        "theory": "LocalDate arithmetic returns a new value",
+        "rule": "LocalDate arithmetic returns a new value",
+        "reasoning": "d is effectively final and captured by the lambda. plusDays returns the next date without modifying d.",
+        "distractors": {
+          "A": "Original is unchanged",
+          "B": "Capture is legal",
+          "C": "Supplier computes next date",
+          "D": "Correct: Jan 2 then Jan 1"
+        },
+        "example": "```java\nSupplier<LocalDate> s=()->d.plusDays(1);\n```",
+        "transfer": {
+          "question": "Change plusDays(1) to plusDays(2).",
+          "answer": "Output 2024-01-03:2024-01-01."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      },
+      "ru": {
+        "theory": "Арифметика LocalDate возвращает новое значение",
+        "rule": "Арифметика LocalDate возвращает новое значение",
+        "reasoning": "d effectively final и захвачена lambda. plusDays возвращает следующую дату без изменения d.",
+        "distractors": {
+          "A": "Исходная дата не изменяется",
+          "B": "Capture допустим",
+          "C": "Supplier вычисляет следующую дату",
+          "D": "Верно: 2 января затем 1 января"
+        },
+        "example": "```java\nSupplier<LocalDate> s=()->d.plusDays(1);\n```",
+        "transfer": {
+          "question": "Замените plusDays(1) на plusDays(2).",
+          "answer": "Вывод 2024-01-03:2024-01-01."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/LocalDate.html"
+      }
+    },
+    "OCP25-J12-075": {
+      "en": {
+        "theory": "Future.get waits for completion and publishes task effects",
+        "rule": "Future.get waits for completion and publishes task effects",
+        "reasoning": "The submitted task processes ten integers in range(0,10). Each increments a; successful get waits for task completion and the executor closes.",
+        "distractors": {
+          "A": "Correct: 10",
+          "B": "Range has ten values",
+          "C": "Task is awaited",
+          "D": "Executor and lambda are valid"
+        },
+        "example": "```java\nf.get();\n```",
+        "transfer": {
+          "question": "Replace range(0,10) with rangeClosed(0,10).",
+          "answer": "Output 11."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "Future.get ждёт завершения и публикует эффекты задачи",
+        "rule": "Future.get ждёт завершения и публикует эффекты задачи",
+        "reasoning": "Отправленная задача обрабатывает десять чисел range(0,10). Каждое увеличивает a; успешный get ждёт завершения, executor закрывается.",
+        "distractors": {
+          "A": "Верно: 10",
+          "B": "Range содержит десять значений",
+          "C": "Задача ожидается",
+          "D": "Executor и lambda допустимы"
+        },
+        "example": "```java\nf.get();\n```",
+        "transfer": {
+          "question": "Замените range(0,10) на rangeClosed(0,10).",
+          "answer": "Вывод 11."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J12-076": {
+      "en": {
+        "theory": "Atomic increments preserve all parallel updates",
+        "rule": "Atomic increments preserve all parallel updates",
+        "reasoning": "The parallel terminal forEach completes after 100 increments. AtomicInteger.incrementAndGet is atomic, so no update is lost.",
+        "distractors": {
+          "A": "Captured reference is effectively final",
+          "B": "Correct: 100",
+          "C": "No lost update",
+          "D": "Terminal operation completes before print"
+        },
+        "example": "```java\nIntStream.range(0,100).parallel().forEach(i->a.incrementAndGet());\n```",
+        "transfer": {
+          "question": "Change range(0,100) to range(0,50).",
+          "answer": "Output 50."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      },
+      "ru": {
+        "theory": "Atomic increment сохраняет все parallel updates",
+        "rule": "Atomic increment сохраняет все parallel updates",
+        "reasoning": "Parallel terminal forEach завершается после 100 инкрементов. AtomicInteger.incrementAndGet атомарен, обновления не теряются.",
+        "distractors": {
+          "A": "Захваченная ссылка effectively final",
+          "B": "Верно: 100",
+          "C": "Нет lost update",
+          "D": "Terminal operation завершён до print"
+        },
+        "example": "```java\nIntStream.range(0,100).parallel().forEach(i->a.incrementAndGet());\n```",
+        "transfer": {
+          "question": "Замените range(0,100) на range(0,50).",
+          "answer": "Вывод 50."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html"
+      }
+    },
+    "OCP25-J12-077": {
+      "en": {
+        "theory": "ConcurrentHashMap.merge is atomic per invocation",
+        "rule": "ConcurrentHashMap.merge is atomic per invocation",
+        "reasoning": "The first merge inserts 1 for x, later merges atomically add 1. All 100 operations finish before the get.",
+        "distractors": {
+          "A": "Lambda is valid",
+          "B": "Correct: 100",
+          "C": "Atomic merge avoids lost updates",
+          "D": "Key is present"
+        },
+        "example": "```java\nm.merge(\"x\",1,Integer::sum);\n```",
+        "transfer": {
+          "question": "Replace merge value 1 with 2.",
+          "answer": "Output 200."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      },
+      "ru": {
+        "theory": "ConcurrentHashMap.merge атомарен для отдельного вызова",
+        "rule": "ConcurrentHashMap.merge атомарен для отдельного вызова",
+        "reasoning": "Первый merge вставляет 1 для x, последующие атомарно добавляют 1. Все 100 операций завершаются до get.",
+        "distractors": {
+          "A": "Lambda допустима",
+          "B": "Верно: 100",
+          "C": "Atomic merge избегает lost updates",
+          "D": "Ключ присутствует"
+        },
+        "example": "```java\nm.merge(\"x\",1,Integer::sum);\n```",
+        "transfer": {
+          "question": "Замените значение merge 1 на 2.",
+          "answer": "Вывод 200."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"
+      }
+    },
+    "OCP25-J12-078": {
+      "en": {
+        "theory": "Future.get wraps task failure in ExecutionException",
+        "rule": "Future.get wraps task failure in ExecutionException",
+        "reasoning": "The task throws NoSuchElementException from empty Optional. get throws ExecutionException with that cause; catch prints the cause's class name.",
+        "distractors": {
+          "A": "Task failure is wrapped and caught",
+          "B": "No ExecutionException inside task is required",
+          "C": "Correct: NoSuchElementException",
+          "D": "Code prints cause, not wrapper"
+        },
+        "example": "```java\ncatch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}\n```",
+        "transfer": {
+          "question": "Replace Optional.<Integer>empty() with Optional.of(4), keeping the rest unchanged.",
+          "answer": "No output; get succeeds and catch is skipped."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      },
+      "ru": {
+        "theory": "Future.get оборачивает ошибку задачи в ExecutionException",
+        "rule": "Future.get оборачивает ошибку задачи в ExecutionException",
+        "reasoning": "Задача выбрасывает NoSuchElementException из пустого Optional. get выбрасывает ExecutionException с этой причиной, catch печатает имя класса причины.",
+        "distractors": {
+          "A": "Ошибка задачи обёрнута и перехвачена",
+          "B": "Внутри задачи не требуется ExecutionException",
+          "C": "Верно: NoSuchElementException",
+          "D": "Печатается причина, не wrapper"
+        },
+        "example": "```java\ncatch(ExecutionException x){System.out.print(x.getCause().getClass().getSimpleName());}\n```",
+        "transfer": {
+          "question": "Замените Optional.<Integer>empty() на Optional.of(4), остальное не меняйте.",
+          "answer": "Вывода нет: get успешен, catch пропущен."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Future.html"
+      }
+    },
+    "OCP25-J12-079": {
+      "en": {
+        "theory": "ThenApply transforms a completed future's result",
+        "rule": "ThenApply transforms a completed future's result",
+        "reasoning": "The input future holds a list of three integers. thenApply maps it to sum 6 and join returns that integer.",
+        "distractors": {
+          "A": "Sum is not count",
+          "B": "Result type changes",
+          "C": "Pipeline is valid",
+          "D": "Correct: 6"
+        },
+        "example": "```java\nCompletableFuture.completedFuture(List.of(1,2,3)).thenApply(l->l.stream().mapToInt(i->i).sum())\n```",
+        "transfer": {
+          "question": "Replace sum() inside thenApply with count().",
+          "answer": "Output 3, as the resulting future contains a Long."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      },
+      "ru": {
+        "theory": "ThenApply преобразует результат завершённого future",
+        "rule": "ThenApply преобразует результат завершённого future",
+        "reasoning": "Входной future содержит список из трёх целых. thenApply преобразует его в сумму 6, join возвращает это число.",
+        "distractors": {
+          "A": "Сумма не равна count",
+          "B": "Тип результата меняется",
+          "C": "Pipeline допустим",
+          "D": "Верно: 6"
+        },
+        "example": "```java\nCompletableFuture.completedFuture(List.of(1,2,3)).thenApply(l->l.stream().mapToInt(i->i).sum())\n```",
+        "transfer": {
+          "question": "Замените sum() внутри thenApply на count().",
+          "answer": "Вывод 3: resulting future содержит Long."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      }
+    },
+    "OCP25-J12-080": {
+      "en": {
+        "theory": "ScopedValue method reference reads the current binding at invocation",
+        "rule": "ScopedValue method reference reads the current binding at invocation",
+        "reasoning": "K::get captures the key object, not its bound value. Inner invocation reads B; after inner run exits outer A is restored. A,C,D are true.",
+        "distractors": {
+          "A": "Correct: BA",
+          "B": "No value snapshot",
+          "C": "Correct: key receiver is captured",
+          "D": "Correct: outer binding restored",
+          "E": "Inner binding does not leak"
+        },
+        "example": "```java\nSupplier<String> s=K::get;\n```",
+        "transfer": {
+          "question": "Replace Supplier<String> s=K::get with String v=K.get() and Supplier<String> s=()->v.",
+          "answer": "Output AA; the lambda now captures the previously read value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      },
+      "ru": {
+        "theory": "Method reference ScopedValue читает текущий binding при вызове",
+        "rule": "Method reference ScopedValue читает текущий binding при вызове",
+        "reasoning": "K::get захватывает объект ключа, не связанное значение. Внутренний вызов читает B, после выхода восстанавливается A. Верны A,C,D.",
+        "distractors": {
+          "A": "Верно: BA",
+          "B": "Снимка значения нет",
+          "C": "Верно: захвачен receiver-ключ",
+          "D": "Верно: внешний binding восстановлен",
+          "E": "Внутренний binding не утекает"
+        },
+        "example": "```java\nSupplier<String> s=K::get;\n```",
+        "transfer": {
+          "question": "Замените Supplier<String> s=K::get на String v=K.get() и Supplier<String> s=()->v.",
+          "answer": "Вывод AA: lambda теперь захватывает ранее прочитанное значение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"
+      }
+    }
+  }
+}

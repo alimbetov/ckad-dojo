@@ -1,0 +1,438 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J04-043": {
+      "en": {
+        "theory": "A nonabstract class cannot retain an unimplemented abstract instance method.",
+        "rule": "Concrete classes must implement inherited abstract methods",
+        "reasoning": "B inherits abstract f() and supplies no body. Its declaration is rejected before main.",
+        "distractors": {
+          "A": "Correct: B is concrete but incomplete.",
+          "B": "The compiler checks the declaration even without calls.",
+          "C": "No invalid class is executed.",
+          "D": "No null receiver exists."
+        },
+        "example": "```java\nabstract class A{abstract void f();} class B extends A{void f(){System.out.print(\"B\");}}\nnew B().f(); // B\n```",
+        "transfer": {
+          "question": "Add void f(){} to B. What happens?",
+          "answer": "Compilation succeeds; construction completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1"
+      },
+      "ru": {
+        "theory": "Неабстрактный класс не может оставлять abstract instance method без реализации.",
+        "rule": "Конкретный класс реализует унаследованные abstract methods",
+        "reasoning": "B наследует abstract f() без реализации. Объявление отклоняется до main.",
+        "distractors": {
+          "A": "Верно: B конкретный, но неполный.",
+          "B": "Компилятор проверяет объявление даже без вызовов.",
+          "C": "Недопустимый класс не выполняется.",
+          "D": "Null receiver отсутствует."
+        },
+        "example": "```java\nabstract class A{abstract void f();} class B extends A{void f(){System.out.print(\"B\");}}\nnew B().f(); // B\n```",
+        "transfer": {
+          "question": "Добавьте void f(){} в B. Что произойдёт?",
+          "answer": "Компиляция успешна; создание завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1"
+      }
+    },
+    "OCP25-J04-044": {
+      "en": {
+        "theory": "Abstract subclasses may inherit abstract methods without implementing them. A concrete descendant must fulfill the remaining contracts.",
+        "rule": "Abstract intermediate class may defer implementation",
+        "reasoning": "B is abstract and may defer f. C implements f and returns 4; print emits 4.",
+        "distractors": {
+          "A": "Correct: C.f returns 4.",
+          "B": "There is no default return value.",
+          "C": "B need not implement f while abstract.",
+          "D": "C supplies the implementation."
+        },
+        "example": "```java\nabstract class A{abstract int f();} abstract class B extends A{} class C extends B{int f(){return 8;}}\nA a=new C();System.out.print(a.f()); // 8\n```",
+        "transfer": {
+          "question": "Remove abstract from B while keeping its body empty. Does it compile?",
+          "answer": "No: concrete B itself lacks f, regardless of C."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1"
+      },
+      "ru": {
+        "theory": "Abstract subclass может наследовать abstract methods без реализации. Конкретный потомок обязан выполнить оставшиеся контракты.",
+        "rule": "Промежуточный abstract class может отложить реализацию",
+        "reasoning": "B abstract и может отложить f. C реализует f и возвращает 4; print выводит 4.",
+        "distractors": {
+          "A": "Верно: C.f возвращает 4.",
+          "B": "Default return value отсутствует.",
+          "C": "B не обязан реализовать f, пока abstract.",
+          "D": "C предоставляет реализацию."
+        },
+        "example": "```java\nabstract class A{abstract int f();} abstract class B extends A{} class C extends B{int f(){return 8;}}\nA a=new C();System.out.print(a.f()); // 8\n```",
+        "transfer": {
+          "question": "Удалите abstract у B, оставив пустое тело. Компилируется ли?",
+          "answer": "Нет: сам конкретный B не реализует f независимо от C."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.1"
+      }
+    },
+    "OCP25-J04-045": {
+      "en": {
+        "theory": "An abstract method requires implementation by overriding; final prevents overriding. Both modifiers together are prohibited.",
+        "rule": "Abstract and final are incompatible",
+        "reasoning": "The modifier combination on f is invalid. The compiler rejects A even though main never invokes f.",
+        "distractors": {
+          "A": "No runtime linkage failure is reached.",
+          "B": "Correct: illegal modifier combination.",
+          "C": "Main cannot execute invalid source.",
+          "D": "Unused declarations are still checked."
+        },
+        "example": "```java\nabstract class A{abstract void f();}class B extends A{final void f(){}}\nnew B(); // legal\n```",
+        "transfer": {
+          "question": "Remove final from A.f. What prints?",
+          "answer": "D: A may declare an abstract method and main does not instantiate A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1"
+      },
+      "ru": {
+        "theory": "Abstract method требует реализации через override; final запрещает override. Совместное применение запрещено.",
+        "rule": "Abstract и final несовместимы",
+        "reasoning": "Комбинация модификаторов f недопустима. Компилятор отклоняет A, хотя main не вызывает f.",
+        "distractors": {
+          "A": "Runtime linkage failure не достигается.",
+          "B": "Верно: недопустимая комбинация.",
+          "C": "Main не выполняет недопустимый исходник.",
+          "D": "Неиспользуемые объявления также проверяются."
+        },
+        "example": "```java\nabstract class A{abstract void f();}class B extends A{final void f(){}}\nnew B(); // legal\n```",
+        "transfer": {
+          "question": "Удалите final у A.f. Что выводится?",
+          "answer": "D: A может объявить abstract method, main не создаёт A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1"
+      }
+    },
+    "OCP25-J04-046": {
+      "en": {
+        "theory": "Private methods are not inherited and overridden. Java forbids private abstract methods.",
+        "rule": "Private abstract is invalid",
+        "reasoning": "A.f uses incompatible modifiers. Compilation fails even without an invocation.",
+        "distractors": {
+          "A": "Invalid source cannot run.",
+          "B": "This is a compile-time error, not linkage.",
+          "C": "Correct: private abstract is prohibited.",
+          "D": "The print is never reached."
+        },
+        "example": "```java\nabstract class A{protected abstract void f();}class B extends A{protected void f(){}}\nnew B();\n```",
+        "transfer": {
+          "question": "Replace private by protected. What prints?",
+          "answer": "D: the abstract declaration is now legal."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1"
+      },
+      "ru": {
+        "theory": "Private methods не наследуются и не переопределяются. Java запрещает private abstract methods.",
+        "rule": "Private abstract недопустим",
+        "reasoning": "A.f использует несовместимые модификаторы. Компиляция отклоняется даже без вызова.",
+        "distractors": {
+          "A": "Недопустимый исходник не выполняется.",
+          "B": "Это ошибка компиляции, не linkage.",
+          "C": "Верно: private abstract запрещён.",
+          "D": "Print не достигается."
+        },
+        "example": "```java\nabstract class A{protected abstract void f();}class B extends A{protected void f(){}}\nnew B();\n```",
+        "transfer": {
+          "question": "Замените private на protected. Что выводится?",
+          "answer": "D: abstract-объявление теперь допустимо."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.3.1"
+      }
+    },
+    "OCP25-J04-047": {
+      "en": {
+        "theory": "Every interface field is implicitly public static final. A primitive field initialized with a constant expression is a constant variable.",
+        "rule": "Implicit interface field modifiers",
+        "reasoning": "I.N is initialized to 3. Static access through I requires no instance and prints 3.",
+        "distractors": {
+          "A": "Ignores the initializer.",
+          "B": "Explicit modifiers are unnecessary.",
+          "C": "No instance is dereferenced.",
+          "D": "Correct: N is 3."
+        },
+        "example": "```java\ninterface I{int N=2+3;}\nSystem.out.print(I.N); // 5\n```",
+        "transfer": {
+          "question": "Replace int N=3 by Integer N=3. What prints and is N a constant variable?",
+          "answer": "3; N is still public static final, but wrapper types are not constant-variable types."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3"
+      },
+      "ru": {
+        "theory": "Каждое поле интерфейса неявно public static final. Примитивное поле с constant expression является constant variable.",
+        "rule": "Неявные модификаторы поля интерфейса",
+        "reasoning": "I.N инициализировано 3. Static access через I не требует экземпляра и выводит 3.",
+        "distractors": {
+          "A": "Игнорирует initializer.",
+          "B": "Явные модификаторы не нужны.",
+          "C": "Экземпляр не разыменовывается.",
+          "D": "Верно: N равно 3."
+        },
+        "example": "```java\ninterface I{int N=2+3;}\nSystem.out.print(I.N); // 5\n```",
+        "transfer": {
+          "question": "Замените int N=3 на Integer N=3. Что выводится и является ли N constant variable?",
+          "answer": "3; N по-прежнему public static final, но wrapper не относится к типам constant variable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3"
+      }
+    },
+    "OCP25-J04-048": {
+      "en": {
+        "theory": "Increment reads and then assigns a variable. The implicit final modifier prohibits reassigning an interface field.",
+        "rule": "Final interface field cannot be incremented",
+        "reasoning": "I.N++ attempts to store 4 in the final field. The source is rejected.",
+        "distractors": {
+          "A": "No output is not a successful outcome here.",
+          "B": "The increment cannot execute.",
+          "C": "This is not a linkage error.",
+          "D": "Correct: reassignment of final is forbidden."
+        },
+        "example": "```java\ninterface I{int N=3;}\nint n=I.N;n++;System.out.print(n); // 4\n```",
+        "transfer": {
+          "question": "Replace I.N++ with int n=I.N; n++; System.out.print(I.N+\":\"+n);. What prints?",
+          "answer": "3:4; only the local copy is modified."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3"
+      },
+      "ru": {
+        "theory": "Increment читает и затем присваивает переменную. Неявный final запрещает переприсваивание поля интерфейса.",
+        "rule": "Final поле интерфейса нельзя инкрементировать",
+        "reasoning": "I.N++ пытается записать 4 в final field. Исходник отклоняется.",
+        "distractors": {
+          "A": "Отсутствие вывода здесь не означает успешного выполнения.",
+          "B": "Increment не выполняется.",
+          "C": "Это не linkage error.",
+          "D": "Верно: переприсваивание final запрещено."
+        },
+        "example": "```java\ninterface I{int N=3;}\nint n=I.N;n++;System.out.print(n); // 4\n```",
+        "transfer": {
+          "question": "Замените I.N++ на int n=I.N; n++; System.out.print(I.N+\":\"+n);. Что выводится?",
+          "answer": "3:4; изменяется только локальная копия."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3"
+      }
+    },
+    "OCP25-J04-049": {
+      "en": {
+        "theory": "Every interface field declaration must include an initializer; implicit static final does not allow a blank final interface field.",
+        "rule": "Interface field requires initializer",
+        "reasoning": "N lacks an initializer. The compiler rejects the interface, not just the later access.",
+        "distractors": {
+          "A": "Correct: missing initializer.",
+          "B": "Interface fields are not ordinary instance fields.",
+          "C": "No successful execution is possible.",
+          "D": "There is no runtime dereference."
+        },
+        "example": "```java\ninterface I{int N=Integer.parseInt(\"7\");}\nSystem.out.print(I.N); // 7\n```",
+        "transfer": {
+          "question": "Initialize N with 0. What prints?",
+          "answer": "0: the required initializer is now present."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3.1"
+      },
+      "ru": {
+        "theory": "Каждое объявление поля интерфейса требует initializer; implicit static final не допускает blank final field интерфейса.",
+        "rule": "Поле интерфейса требует initializer",
+        "reasoning": "У N отсутствует initializer. Компилятор отклоняет интерфейс, а не только последующее чтение.",
+        "distractors": {
+          "A": "Верно: отсутствует initializer.",
+          "B": "Поля интерфейса не являются обычными instance fields.",
+          "C": "Успешное выполнение невозможно.",
+          "D": "Runtime-разыменование отсутствует."
+        },
+        "example": "```java\ninterface I{int N=Integer.parseInt(\"7\");}\nSystem.out.print(I.N); // 7\n```",
+        "transfer": {
+          "question": "Инициализируйте N значением 0. Что выводится?",
+          "answer": "0: обязательный initializer теперь присутствует."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.3.1"
+      }
+    },
+    "OCP25-J04-050": {
+      "en": {
+        "theory": "An ordinary abstract interface method is implicitly public. An implementing method cannot narrow that accessibility.",
+        "rule": "Public interface implementation contract",
+        "reasoning": "A.f has package access, weaker than I.f. The class declaration fails even without calling f.",
+        "distractors": {
+          "A": "No runtime missing implementation is reached.",
+          "B": "Correct: weaker accessibility.",
+          "C": "Same-package access does not satisfy a public contract.",
+          "D": "Compilation fails before linkage."
+        },
+        "example": "```java\ninterface I{void f();}class A implements I{public void f(){System.out.print(\"A\");}}\nI i=new A();i.f(); // A\n```",
+        "transfer": {
+          "question": "Add public to A.f. What happens?",
+          "answer": "Compilation succeeds; new A() produces no output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      },
+      "ru": {
+        "theory": "Обычный abstract method интерфейса неявно public. Реализация не может сузить его доступность.",
+        "rule": "Public-контракт реализации интерфейса",
+        "reasoning": "A.f имеет package access, более слабый, чем I.f. Объявление класса отклоняется даже без вызова f.",
+        "distractors": {
+          "A": "Runtime missing implementation не достигается.",
+          "B": "Верно: более слабая доступность.",
+          "C": "Доступ в одном пакете не удовлетворяет public-контракту.",
+          "D": "Компиляция отклоняется до linkage."
+        },
+        "example": "```java\ninterface I{void f();}class A implements I{public void f(){System.out.print(\"A\");}}\nI i=new A();i.f(); // A\n```",
+        "transfer": {
+          "question": "Добавьте public к A.f. Что произойдёт?",
+          "answer": "Компиляция успешна; new A() ничего не выводит."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.3"
+      }
+    },
+    "OCP25-J04-051": {
+      "en": {
+        "theory": "A default interface method has a body and can be inherited by an implementing class if no conflicting declaration prevents inheritance.",
+        "rule": "Default method supplies implementation",
+        "reasoning": "A inherits I.f; new A().f() runs its body and prints I.",
+        "distractors": {
+          "A": "Explicit implementation is not required here.",
+          "B": "The default has a concrete body.",
+          "C": "Correct: I.",
+          "D": "The body contains print."
+        },
+        "example": "```java\ninterface I{default int f(){return 5;}}class A implements I{}\nSystem.out.print(new A().f()); // 5\n```",
+        "transfer": {
+          "question": "Add public void f(){System.out.print(\"A\");} to A. What prints?",
+          "answer": "A: the class override replaces the inherited default."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1"
+      },
+      "ru": {
+        "theory": "Default interface method имеет тело и может наследоваться реализующим классом при отсутствии конфликта.",
+        "rule": "Default method предоставляет реализацию",
+        "reasoning": "A наследует I.f; new A().f() выполняет его тело и выводит I.",
+        "distractors": {
+          "A": "Явная реализация здесь не нужна.",
+          "B": "Default имеет конкретное тело.",
+          "C": "Верно: I.",
+          "D": "Тело содержит print."
+        },
+        "example": "```java\ninterface I{default int f(){return 5;}}class A implements I{}\nSystem.out.print(new A().f()); // 5\n```",
+        "transfer": {
+          "question": "Добавьте public void f(){System.out.print(\"A\");} в A. Что выводится?",
+          "answer": "A: override класса заменяет унаследованный default."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1"
+      }
+    },
+    "OCP25-J04-052": {
+      "en": {
+        "theory": "An inherited compatible public concrete class method takes precedence over a matching interface default.",
+        "rule": "Concrete superclass takes precedence",
+        "reasoning": "A inherits P.f, which implements the I contract. The call executes P.f and prints P.",
+        "distractors": {
+          "A": "There is no unresolved default conflict.",
+          "B": "A concrete method prints.",
+          "C": "Correct: P.",
+          "D": "An interface default does not supersede the inherited class method."
+        },
+        "example": "```java\ninterface I{default int f(){return 1;}}class P{public int f(){return 2;}}class A extends P implements I{}\nI i=new A();System.out.print(i.f()); // 2\n```",
+        "transfer": {
+          "question": "Remove f from P. What prints?",
+          "answer": "I: the class no longer supplies a matching method, so A inherits I.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      },
+      "ru": {
+        "theory": "Унаследованный совместимый public concrete class method имеет приоритет над совпадающим interface default.",
+        "rule": "Конкретный метод суперкласса имеет приоритет",
+        "reasoning": "A наследует P.f, реализующий контракт I. Вызов выполняет P.f и выводит P.",
+        "distractors": {
+          "A": "Неразрешённого default conflict нет.",
+          "B": "Конкретный метод печатает.",
+          "C": "Верно: P.",
+          "D": "Interface default не вытесняет унаследованный class method."
+        },
+        "example": "```java\ninterface I{default int f(){return 1;}}class P{public int f(){return 2;}}class A extends P implements I{}\nI i=new A();System.out.print(i.f()); // 2\n```",
+        "transfer": {
+          "question": "Удалите f из P. Что выводится?",
+          "answer": "I: класс больше не предоставляет совпадающий метод, A наследует I.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      }
+    },
+    "OCP25-J04-053": {
+      "en": {
+        "theory": "A subinterface can override an inherited default. A class implementing the subinterface inherits the more-specific method if no class method or other conflict intervenes.",
+        "rule": "More specific interface default",
+        "reasoning": "J extends I and overrides f. A implements J, so J.f executes and prints J.",
+        "distractors": {
+          "A": "I.f is overridden by J.f.",
+          "B": "Overriding does not implicitly invoke both bodies.",
+          "C": "The hierarchy resolves the default choice.",
+          "D": "Correct: J."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}interface J extends I{default String f(){return I.super.f()+\"J\";}}class A implements J{}\nSystem.out.print(new A().f()); // IJ\n```",
+        "transfer": {
+          "question": "Remove the override f from J. What prints?",
+          "answer": "I: J now inherits I's default, which A can use."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1.1"
+      },
+      "ru": {
+        "theory": "Подынтерфейс может переопределить inherited default. Реализующий его класс наследует более специфичный метод при отсутствии class method или другого конфликта.",
+        "rule": "Более специфичный interface default",
+        "reasoning": "J наследует I и переопределяет f. A реализует J, поэтому выполняется J.f и выводится J.",
+        "distractors": {
+          "A": "I.f переопределён J.f.",
+          "B": "Override не вызывает оба тела неявно.",
+          "C": "Иерархия разрешает выбор default.",
+          "D": "Верно: J."
+        },
+        "example": "```java\ninterface I{default String f(){return \"I\";}}interface J extends I{default String f(){return I.super.f()+\"J\";}}class A implements J{}\nSystem.out.print(new A().f()); // IJ\n```",
+        "transfer": {
+          "question": "Удалите override f из J. Что выводится?",
+          "answer": "I: J теперь наследует default I, доступный A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-9.html#jls-9.4.1.1"
+      }
+    },
+    "OCP25-J04-054": {
+      "en": {
+        "theory": "A class cannot inherit unrelated override-equivalent defaults without resolving the conflict. The order of implemented interfaces does not establish precedence.",
+        "rule": "Unrelated defaults require conflict resolution",
+        "reasoning": "I and J both declare default f; neither extends the other. A must supply a resolving override; the original fails compilation.",
+        "distractors": {
+          "A": "Correct: unresolved default conflict.",
+          "B": "There is no first-interface-wins rule.",
+          "C": "The invalid declaration prevents execution.",
+          "D": "No runtime exception is reached."
+        },
+        "example": "```java\ninterface I{default int f(){return 1;}}interface J{default int f(){return 2;}}class A implements I,J{public int f(){return I.super.f()+J.super.f();}}\nSystem.out.print(new A().f()); // 3\n```",
+        "transfer": {
+          "question": "Add public void f(){I.super.f();} to A. Does it compile?",
+          "answer": "Yes: the explicit override resolves the conflict and may invoke I's direct default."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4"
+      },
+      "ru": {
+        "theory": "Класс не может наследовать несвязанные override-equivalent defaults без разрешения конфликта. Порядок interfaces в implements не устанавливает приоритет.",
+        "rule": "Несвязанные defaults требуют разрешения конфликта",
+        "reasoning": "I и J объявляют default f; ни один не наследует другой. A обязан предоставить разрешающий override; исходник не компилируется.",
+        "distractors": {
+          "A": "Верно: неразрешённый default conflict.",
+          "B": "Правила first-interface-wins нет.",
+          "C": "Недопустимое объявление препятствует выполнению.",
+          "D": "Runtime exception не достигается."
+        },
+        "example": "```java\ninterface I{default int f(){return 1;}}interface J{default int f(){return 2;}}class A implements I,J{public int f(){return I.super.f()+J.super.f();}}\nSystem.out.print(new A().f()); // 3\n```",
+        "transfer": {
+          "question": "Добавьте public void f(){I.super.f();} в A. Компилируется ли?",
+          "answer": "Да: явный override разрешает конфликт и может вызвать default непосредственного I."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.4"
+      }
+    }
+  }
+}

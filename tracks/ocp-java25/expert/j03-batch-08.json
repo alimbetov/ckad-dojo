@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-051": {
+      "en": {
+        "theory": "Each record component has a corresponding private final field and public accessor with the component name. The implicit canonical constructor initializes those fields from its arguments.",
+        "rule": "Record canonical constructor and accessors",
+        "reasoning": "new R(2,\"A\") initializes x=2 and s=\"A\". The accessors read these values, yielding 2:A.",
+        "distractors": {
+          "A": "The supplied String is not null.",
+          "B": "The generated accessors are legal.",
+          "C": "The int field is initialized to 2.",
+          "D": "Correct: both arguments are preserved."
+        },
+        "example": "```java\nrecord Point(int x,int y){}\nvar p=new Point(1,4);System.out.print(p.x()+p.y()); // 5\n```",
+        "transfer": {
+          "question": "Change new R(2,\"A\") to new R(0,null). What prints?",
+          "answer": "0:null; the implicit constructor does not reject null reference components."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      },
+      "ru": {
+        "theory": "Каждому компоненту record соответствует private final поле и public accessor с именем компонента. Неявный canonical constructor присваивает поля из аргументов.",
+        "rule": "Canonical constructor и accessors record",
+        "reasoning": "new R(2,\"A\") присваивает x=2 и s=\"A\". Accessors читают эти значения, вывод 2:A.",
+        "distractors": {
+          "A": "Переданная String не null.",
+          "B": "Сгенерированные accessors допустимы.",
+          "C": "Поле int инициализировано значением 2.",
+          "D": "Верно: оба аргумента сохранены."
+        },
+        "example": "```java\nrecord Point(int x,int y){}\nvar p=new Point(1,4);System.out.print(p.x()+p.y()); // 5\n```",
+        "transfer": {
+          "question": "Замените new R(2,\"A\") на new R(0,null). Что выводится?",
+          "answer": "0:null; неявный конструктор не запрещает null-компоненты."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      }
+    },
+    "OCP25-J03-052": {
+      "en": {
+        "theory": "The implicitly declared equals compares record type and corresponding component values. Distinct allocations can be equal.",
+        "rule": "Record equality versus identity",
+        "reasoning": "Both instances have type R and int component 2. The generated equals returns true.",
+        "distractors": {
+          "A": "Confuses equals with reference identity.",
+          "B": "Generated equals is available.",
+          "C": "Neither receiver is null.",
+          "D": "Correct: identical component values."
+        },
+        "example": "```java\nrecord R(int x){}\nvar a=new R(2);var b=new R(2);System.out.print(a.equals(b)+\":\"+(a==b)); // true:false\n```",
+        "transfer": {
+          "question": "Change the second constructor argument to 3. What prints?",
+          "answer": "false: the corresponding int components differ."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      },
+      "ru": {
+        "theory": "Неявно объявленный equals сравнивает тип record и значения соответствующих компонентов. Раздельно созданные объекты могут быть равны.",
+        "rule": "Равенство record и идентичность",
+        "reasoning": "Оба экземпляра имеют тип R и int-компонент 2. Сгенерированный equals возвращает true.",
+        "distractors": {
+          "A": "Путает equals с идентичностью ссылок.",
+          "B": "Сгенерированный equals доступен.",
+          "C": "Receiver не null.",
+          "D": "Верно: значения компонентов совпадают."
+        },
+        "example": "```java\nrecord R(int x){}\nvar a=new R(2);var b=new R(2);System.out.print(a.equals(b)+\":\"+(a==b)); // true:false\n```",
+        "transfer": {
+          "question": "Замените аргумент второго конструктора на 3. Что выводится?",
+          "answer": "false: соответствующие int-компоненты различаются."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      }
+    },
+    "OCP25-J03-053": {
+      "en": {
+        "theory": "Generated record equality uses the reference component's equality semantics, not automatic deep comparison. Java arrays inherit identity-based Object.equals.",
+        "rule": "Array components are compared by identity",
+        "reasoning": "The two new int[]{1} expressions create separate arrays. Their contents match but their references are unequal, so record equality is false.",
+        "distractors": {
+          "A": "Correct: distinct array identities.",
+          "B": "Assumes implicit Arrays.equals.",
+          "C": "Arrays are legal record components.",
+          "D": "No null receiver exists."
+        },
+        "example": "```java\nrecord R(int[] x){}\nint[] a={1};System.out.print(new R(a).equals(new R(a))); // true\n```",
+        "transfer": {
+          "question": "Use a single array variable for both constructor arguments. What prints?",
+          "answer": "true: the reference component is the same array in both records."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      },
+      "ru": {
+        "theory": "Сгенерированное равенство record использует семантику equals ссылочного компонента, а не автоматическое глубокое сравнение. Массивы наследуют identity-based Object.equals.",
+        "rule": "Компоненты-массивы сравниваются по идентичности",
+        "reasoning": "Два new int[]{1} создают отдельные массивы. Содержимое совпадает, ссылки различаются, поэтому record equality false.",
+        "distractors": {
+          "A": "Верно: разные идентичности массивов.",
+          "B": "Предполагает неявный Arrays.equals.",
+          "C": "Массивы допустимы как компоненты record.",
+          "D": "Null receiver отсутствует."
+        },
+        "example": "```java\nrecord R(int[] x){}\nint[] a={1};System.out.print(new R(a).equals(new R(a))); // true\n```",
+        "transfer": {
+          "question": "Используйте одну переменную-массив для обоих аргументов конструктора. Что выводится?",
+          "answer": "true: ссылочный компонент обозначает один массив в обоих record."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      }
+    },
+    "OCP25-J03-054": {
+      "en": {
+        "theory": "A final component field prevents reassignment of the reference, not mutation of its object. An implicit accessor returns the stored reference without a defensive copy.",
+        "rule": "Mutable referent through an accessor",
+        "reasoning": "r.b() returns the builder containing A. append(\"B\") mutates it; the next accessor observes AB.",
+        "distractors": {
+          "A": "No runtime immutability guard is implied.",
+          "B": "Correct: the referenced builder mutates.",
+          "C": "No defensive copying is generated.",
+          "D": "Calling a mutating method is not field reassignment."
+        },
+        "example": "```java\nrecord R(StringBuilder b){}\nvar r=new R(new StringBuilder(\"X\"));r.b().setLength(0);System.out.print(r.b().length()); // 0\n```",
+        "transfer": {
+          "question": "Change the component type to String and the argument to \"A\", keeping append. Does it compile?",
+          "answer": "No: String has no append method."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      },
+      "ru": {
+        "theory": "Final поле компонента запрещает переприсваивание ссылки, но не мутацию объекта. Неявный accessor возвращает сохранённую ссылку без defensive copy.",
+        "rule": "Изменяемый объект через accessor",
+        "reasoning": "r.b() возвращает builder с A. append(\"B\") меняет его; следующий accessor видит AB.",
+        "distractors": {
+          "A": "Не подразумевается runtime-проверка неизменяемости.",
+          "B": "Верно: объект builder изменяется.",
+          "C": "Defensive copy не генерируется.",
+          "D": "Вызов изменяющего метода не является переприсваиванием поля."
+        },
+        "example": "```java\nrecord R(StringBuilder b){}\nvar r=new R(new StringBuilder(\"X\"));r.b().setLength(0);System.out.print(r.b().length()); // 0\n```",
+        "transfer": {
+          "question": "Замените тип компонента на String и аргумент на \"A\", сохранив append. Компилируется ли?",
+          "answer": "Нет: у String нет метода append."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.3"
+      }
+    },
+    "OCP25-J03-055": {
+      "en": {
+        "theory": "In a compact canonical constructor, component parameters are implicitly declared. On normal completion fields are initialized from the resulting parameter values.",
+        "rule": "Compact constructor normalizes parameters",
+        "reasoning": "Math.abs(-3) is 3. Assignment x=3 changes the parameter; the implicit field assignment stores 3.",
+        "distractors": {
+          "A": "Correct: accessor returns 3.",
+          "B": "Correct: normalization precedes implicit field assignment.",
+          "C": "Explicit assignment of a component field is forbidden in a compact constructor.",
+          "D": "The field is final.",
+          "E": "Ignores Math.abs."
+        },
+        "example": "```java\nrecord R(int x){R{x=Math.max(0,x);}}\nSystem.out.print(new R(-5).x()); // 0\n```",
+        "transfer": {
+          "question": "Pass Integer.MIN_VALUE instead of -3. What prints?",
+          "answer": "-2147483648: Math.abs(int) cannot represent the positive magnitude of Integer.MIN_VALUE and returns that same negative value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      },
+      "ru": {
+        "theory": "В compact canonical constructor параметры компонентов объявлены неявно. При нормальном завершении поля получают итоговые значения параметров.",
+        "rule": "Compact constructor нормализует параметры",
+        "reasoning": "Math.abs(-3) равно 3. Присваивание x=3 меняет параметр; неявная запись поля сохраняет 3.",
+        "distractors": {
+          "A": "Верно: accessor возвращает 3.",
+          "B": "Верно: нормализация предшествует неявной записи поля.",
+          "C": "Явная запись поля компонента запрещена в compact constructor.",
+          "D": "Поле final.",
+          "E": "Игнорирует Math.abs."
+        },
+        "example": "```java\nrecord R(int x){R{x=Math.max(0,x);}}\nSystem.out.print(new R(-5).x()); // 0\n```",
+        "transfer": {
+          "question": "Передайте Integer.MIN_VALUE вместо -3. Что выводится?",
+          "answer": "-2147483648: Math.abs(int) не может представить положительный модуль Integer.MIN_VALUE и возвращает то же отрицательное значение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      }
+    },
+    "OCP25-J03-056": {
+      "en": {
+        "theory": "A compact constructor cannot assign a component field explicitly. It can reassign its implicit parameter, which is used by the implicit field initialization.",
+        "rule": "Compact constructor prohibits component-field assignment",
+        "reasoning": "this.x=x addresses the component field, not the parameter. This assignment is illegal in a compact constructor.",
+        "distractors": {
+          "A": "Implicit assignment is not replaced this way.",
+          "B": "The source is rejected before runtime.",
+          "C": "Correct: illegal component field assignment.",
+          "D": "The original has no valid execution or print."
+        },
+        "example": "```java\nrecord R(int x){R{x++;}}\nSystem.out.print(new R(2).x()); // 3\n```",
+        "transfer": {
+          "question": "Replace R{this.x=x;} with R(int x){this.x=x;}. Does it compile?",
+          "answer": "Yes: the explicit normal canonical constructor assigns the blank final component field directly."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      },
+      "ru": {
+        "theory": "Compact constructor не может явно записывать поле компонента. Можно переприсвоить неявный параметр, используемый при неявной инициализации поля.",
+        "rule": "Compact constructor запрещает запись поля компонента",
+        "reasoning": "this.x=x обращается к полю компонента, не параметру. Эта запись недопустима в compact constructor.",
+        "distractors": {
+          "A": "Неявная запись не заменяется таким способом.",
+          "B": "Исходник отклоняется до runtime.",
+          "C": "Верно: недопустимая запись поля компонента.",
+          "D": "У исходника нет допустимого выполнения или вывода."
+        },
+        "example": "```java\nrecord R(int x){R{x++;}}\nSystem.out.print(new R(2).x()); // 3\n```",
+        "transfer": {
+          "question": "Замените R{this.x=x;} на R(int x){this.x=x;}. Компилируется ли?",
+          "answer": "Да: явный обычный canonical constructor непосредственно присваивает blank final поле компонента."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.2"
+      }
+    },
+    "OCP25-J03-057": {
+      "en": {
+        "theory": "A normal explicit canonical constructor declares the component parameters and must definitely assign component fields. The compact-constructor prohibition on explicit field assignments does not apply.",
+        "rule": "Normal canonical constructor assigns component fields",
+        "reasoning": "The explicit constructor computes x+1=3 and stores it in this.x. The accessor reads 3.",
+        "distractors": {
+          "A": "Ignores the addition.",
+          "B": "The field is explicitly initialized.",
+          "C": "The normal canonical constructor permits this assignment.",
+          "D": "Correct: 3."
+        },
+        "example": "```java\nrecord R(int x){R(int x){this.x=x*2;}}\nSystem.out.print(new R(4).x()); // 8\n```",
+        "transfer": {
+          "question": "Change the body to x=x+1; with no this.x assignment. Does it compile?",
+          "answer": "No: the normal canonical constructor leaves its blank final component field unassigned."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.1"
+      },
+      "ru": {
+        "theory": "Обычный explicit canonical constructor объявляет параметры компонентов и должен definitely assign поля. Запрет явной записи compact constructor здесь не действует.",
+        "rule": "Обычный canonical constructor присваивает поля компонентов",
+        "reasoning": "Явный конструктор вычисляет x+1=3 и сохраняет в this.x. Accessor читает 3.",
+        "distractors": {
+          "A": "Игнорирует сложение.",
+          "B": "Поле явно инициализировано.",
+          "C": "Обычный canonical constructor допускает эту запись.",
+          "D": "Верно: 3."
+        },
+        "example": "```java\nrecord R(int x){R(int x){this.x=x*2;}}\nSystem.out.print(new R(4).x()); // 8\n```",
+        "transfer": {
+          "question": "Замените тело на x=x+1; без this.x. Компилируется ли?",
+          "answer": "Нет: обычный canonical constructor оставляет blank final поле компонента без присваивания."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4.1"
+      }
+    },
+    "OCP25-J03-058": {
+      "en": {
+        "theory": "A noncanonical record constructor must explicitly invoke another constructor of the record. The chain ultimately reaches the canonical constructor.",
+        "rule": "Auxiliary record constructor delegates",
+        "reasoning": "R() invokes R(3); the implicit canonical constructor assigns x=3. The accessor prints 3.",
+        "distractors": {
+          "A": "Correct: delegated value 3.",
+          "B": "No default zero remains after initialization.",
+          "C": "The delegation is legal.",
+          "D": "No null dereference occurs."
+        },
+        "example": "```java\nrecord R(int x){R(){this(7);}}\nSystem.out.print(new R().x()); // 7\n```",
+        "transfer": {
+          "question": "Add compact constructor R{x*=2;} to the original. What prints?",
+          "answer": "6: the delegated argument 3 is normalized by the canonical constructor."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      },
+      "ru": {
+        "theory": "Неканонический конструктор record должен явно вызвать другой конструктор этого record. Цепочка в итоге достигает canonical constructor.",
+        "rule": "Дополнительный конструктор record делегирует",
+        "reasoning": "R() вызывает R(3); неявный canonical constructor присваивает x=3. Accessor выводит 3.",
+        "distractors": {
+          "A": "Верно: делегированное значение 3.",
+          "B": "Default 0 не сохраняется после инициализации.",
+          "C": "Делегирование допустимо.",
+          "D": "Null не разыменовывается."
+        },
+        "example": "```java\nrecord R(int x){R(){this(7);}}\nSystem.out.print(new R().x()); // 7\n```",
+        "transfer": {
+          "question": "Добавьте compact constructor R{x*=2;} в исходник. Что выводится?",
+          "answer": "6: делегированный аргумент 3 нормализуется canonical constructor."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      }
+    },
+    "OCP25-J03-059": {
+      "en": {
+        "theory": "A noncanonical record constructor must contain an alternate constructor invocation. Java 25's flexible constructor bodies do not eliminate this obligation.",
+        "rule": "No implicit canonical delegation",
+        "reasoning": "R() has an empty body and does not invoke another record constructor. The compiler rejects it.",
+        "distractors": {
+          "A": "No runtime exception is reached.",
+          "B": "Correct: required delegation is missing.",
+          "C": "Default component values do not repair the declaration.",
+          "D": "No implicit this(0) is synthesized."
+        },
+        "example": "```java\nrecord R(int x){R(){this(0);}}\nSystem.out.print(new R().x()); // 0\n```",
+        "transfer": {
+          "question": "Replace the empty R() body with this(8); and print the accessor. What prints?",
+          "answer": "8: the required delegation now initializes x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      },
+      "ru": {
+        "theory": "Неканонический конструктор record должен содержать alternate constructor invocation. Flexible constructor bodies Java 25 не отменяют это требование.",
+        "rule": "Нет неявного canonical delegation",
+        "reasoning": "R() имеет пустое тело и не вызывает другой конструктор record. Компилятор отклоняет его.",
+        "distractors": {
+          "A": "Runtime-исключение не достигается.",
+          "B": "Верно: обязательное делегирование отсутствует.",
+          "C": "Default компонентов не исправляет объявление.",
+          "D": "Неявный this(0) не генерируется."
+        },
+        "example": "```java\nrecord R(int x){R(){this(0);}}\nSystem.out.print(new R().x()); // 0\n```",
+        "transfer": {
+          "question": "Замените пустое тело R() на this(8); и выведите accessor. Что выводится?",
+          "answer": "8: обязательное делегирование теперь инициализирует x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.4"
+      }
+    },
+    "OCP25-J03-060": {
+      "en": {
+        "theory": "A record body may declare static fields, but it cannot declare additional instance fields. The record's instance fields are derived from its component list.",
+        "rule": "Record instance state is limited to components",
+        "reasoning": "int y=1 is an additional instance field. Inline initialization does not legalize the declaration.",
+        "distractors": {
+          "A": "No inline-initializer exception exists.",
+          "B": "Correct: additional instance field is forbidden.",
+          "C": "No output is reached.",
+          "D": "No valid construction occurs."
+        },
+        "example": "```java\nrecord R(int x){static int y=1;int sum(){return x+y;}}\nSystem.out.print(new R(2).sum()); // 3\n```",
+        "transfer": {
+          "question": "Change int y=1 to static int y=1. Does the original compile?",
+          "answer": "Yes: static fields are allowed, and the canonical constructor initializes only x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.2"
+      },
+      "ru": {
+        "theory": "Тело record может объявлять static поля, но не дополнительные instance fields. Поля экземпляра record выводятся из списка компонентов.",
+        "rule": "Состояние экземпляра record ограничено компонентами",
+        "reasoning": "int y=1 — дополнительное поле экземпляра. Inline initialization не делает объявление допустимым.",
+        "distractors": {
+          "A": "Исключения для inline initializer нет.",
+          "B": "Верно: дополнительное поле экземпляра запрещено.",
+          "C": "Вывод не достигается.",
+          "D": "Допустимое создание не происходит."
+        },
+        "example": "```java\nrecord R(int x){static int y=1;int sum(){return x+y;}}\nSystem.out.print(new R(2).sum()); // 3\n```",
+        "transfer": {
+          "question": "Замените int y=1 на static int y=1. Компилируется ли исходник?",
+          "answer": "Да: static поля допустимы, canonical constructor инициализирует только x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10.2"
+      }
+    }
+  }
+}

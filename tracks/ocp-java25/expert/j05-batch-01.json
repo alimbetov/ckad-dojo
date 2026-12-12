@@ -1,0 +1,730 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J05-001": {
+      "en": {
+        "theory": "Assignment copies an array reference, not its contents.",
+        "rule": "Reference aliasing",
+        "reasoning": "a and b designate the same array; b[0]=3 changes a[0] too.",
+        "distractors": {
+          "A": "Assignment is legal.",
+          "B": "Correct: shared element is 3.",
+          "C": "Assumes a copy.",
+          "D": "Reads index 1 instead."
+        },
+        "example": "```java\nint[] a={4};int[] b=a;b[0]=7;System.out.print(a==b); // true\n```",
+        "transfer": {
+          "question": "Replace b=a with b=a.clone(). What prints?",
+          "answer": "1: b now refers to a separate array."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10"
+      },
+      "ru": {
+        "theory": "Присваивание копирует ссылку на массив, не его содержимое.",
+        "rule": "Aliasing ссылок",
+        "reasoning": "a и b обозначают один массив; b[0]=3 меняет и a[0].",
+        "distractors": {
+          "A": "Присваивание допустимо.",
+          "B": "Верно: общий элемент равен 3.",
+          "C": "Предполагает копию.",
+          "D": "Читает индекс 1."
+        },
+        "example": "```java\nint[] a={4};int[] b=a;b[0]=7;System.out.print(a==b); // true\n```",
+        "transfer": {
+          "question": "Замените b=a на b=a.clone(). Что выводится?",
+          "answer": "1: b теперь ссылается на отдельный массив."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10"
+      }
+    },
+    "OCP25-J05-002": {
+      "en": {
+        "theory": "Array clone creates a new array with copied component values; primitive components are copied as values.",
+        "rule": "Primitive array clone",
+        "reasoning": "a[0] stays 1; b[0] becomes 3.",
+        "distractors": {
+          "A": "Ignores b's write.",
+          "B": "Array clone is legal.",
+          "C": "Correct: 1:3.",
+          "D": "Confuses copying with aliasing."
+        },
+        "example": "```java\nint[] a={1};int[] b=a.clone();System.out.print(a==b); // false\n```",
+        "transfer": {
+          "question": "Replace a.clone() with a. What prints?",
+          "answer": "3:3; the arrays are now aliased."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7"
+      },
+      "ru": {
+        "theory": "Array clone создаёт новый массив с копиями значений компонентов; примитивы копируются по значению.",
+        "rule": "Клонирование primitive array",
+        "reasoning": "a[0] остаётся 1; b[0] становится 3.",
+        "distractors": {
+          "A": "Игнорирует запись b.",
+          "B": "Clone массива допустим.",
+          "C": "Верно: 1:3.",
+          "D": "Путает копирование с aliasing."
+        },
+        "example": "```java\nint[] a={1};int[] b=a.clone();System.out.print(a==b); // false\n```",
+        "transfer": {
+          "question": "Замените a.clone() на a. Что выводится?",
+          "answer": "3:3; теперь ссылки обозначают один массив."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7"
+      }
+    },
+    "OCP25-J05-003": {
+      "en": {
+        "theory": "A multidimensional array contains references to row arrays. Cloning the outer array copies these references.",
+        "rule": "Shallow clone of multidimensional arrays",
+        "reasoning": "The outer arrays differ, but a[0] and b[0] denote one row. Mutating its first element changes the value read through a.",
+        "distractors": {
+          "A": "Assumes deep cloning.",
+          "B": "Reads the wrong row.",
+          "C": "The clone is legal.",
+          "D": "Correct: 9."
+        },
+        "example": "```java\nint[][] a={{1}};int[][] b=a.clone();System.out.print(a==b);System.out.print(a[0]==b[0]); // falsetrue\n```",
+        "transfer": {
+          "question": "Insert b[0]=b[0].clone() before b[0][0]=9. What prints?",
+          "answer": "1: the modified row is now separate."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7"
+      },
+      "ru": {
+        "theory": "Многомерный массив содержит ссылки на строки-массивы. Clone внешнего массива копирует эти ссылки.",
+        "rule": "Поверхностный clone многомерного массива",
+        "reasoning": "Внешние массивы различны, но a[0] и b[0] обозначают одну строку. Изменение её первого элемента видно через a.",
+        "distractors": {
+          "A": "Предполагает deep clone.",
+          "B": "Читает другую строку.",
+          "C": "Clone допустим.",
+          "D": "Верно: 9."
+        },
+        "example": "```java\nint[][] a={{1}};int[][] b=a.clone();System.out.print(a==b);System.out.print(a[0]==b[0]); // falsetrue\n```",
+        "transfer": {
+          "question": "Вставьте b[0]=b[0].clone() перед b[0][0]=9. Что выводится?",
+          "answer": "1: изменяемая строка теперь отдельная."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.7"
+      }
+    },
+    "OCP25-J05-004": {
+      "en": {
+        "theory": "Reference arrays are covariant and retain runtime component type. A store is checked against that actual component type.",
+        "rule": "Reified array store check",
+        "reasoning": "String[] widens to Object[]. Integer boxing makes the assignment statically acceptable, but the runtime array rejects Integer.",
+        "distractors": {
+          "A": "Correct: widening is legal.",
+          "B": "Store fails at runtime.",
+          "C": "Correct: allocation determines String[].",
+          "D": "Correct: ArrayStoreException.",
+          "E": "This is a store check, not a cast."
+        },
+        "example": "```java\nNumber[] a=new Integer[1];try{a[0]=2.5;}catch(ArrayStoreException e){System.out.print(a[0]);} // null\n```",
+        "transfer": {
+          "question": "Change new String[2] to new Object[2]. What happens?",
+          "answer": "The store succeeds; a[0] contains Integer 42."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5"
+      },
+      "ru": {
+        "theory": "Ссылочные массивы ковариантны и сохраняют runtime component type. Запись проверяется по фактическому типу компонента.",
+        "rule": "Runtime-проверка записи в массив",
+        "reasoning": "String[] расширяется до Object[]. Boxing Integer делает запись статически допустимой, но фактический массив отклоняет Integer.",
+        "distractors": {
+          "A": "Верно: widening допустим.",
+          "B": "Запись отклоняется в runtime.",
+          "C": "Верно: allocation определяет String[].",
+          "D": "Верно: ArrayStoreException.",
+          "E": "Это проверка записи, не cast."
+        },
+        "example": "```java\nNumber[] a=new Integer[1];try{a[0]=2.5;}catch(ArrayStoreException e){System.out.print(a[0]);} // null\n```",
+        "transfer": {
+          "question": "Замените new String[2] на new Object[2]. Что произойдёт?",
+          "answer": "Запись успешна; a[0] содержит Integer 42."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5"
+      }
+    },
+    "OCP25-J05-005": {
+      "en": {
+        "theory": "All arrays are objects, but primitive component types are not reference subtypes of Object.",
+        "rule": "Primitive array is not Object[]",
+        "reasoning": "o has static type Object and actual type int[]. The Object[] test is legal and false.",
+        "distractors": {
+          "A": "Correct: false.",
+          "B": "Confuses Object with Object[].",
+          "C": "instanceof does not throw for mismatch.",
+          "D": "Object permits this type test."
+        },
+        "example": "```java\nObject o=new int[1];System.out.print(o instanceof int[]); // true\n```",
+        "transfer": {
+          "question": "Replace new int[]{1} with new Integer[]{1}. What prints?",
+          "answer": "true: Integer[] is a reference array compatible with Object[]."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3"
+      },
+      "ru": {
+        "theory": "Все массивы являются объектами, но primitive component types не являются ссылочными подтипами Object.",
+        "rule": "Primitive array не Object[]",
+        "reasoning": "o имеет статический тип Object и фактический int[]. Проверка Object[] допустима и ложна.",
+        "distractors": {
+          "A": "Верно: false.",
+          "B": "Путает Object с Object[].",
+          "C": "instanceof не выбрасывает исключение при несовпадении.",
+          "D": "Object допускает эту проверку типа."
+        },
+        "example": "```java\nObject o=new int[1];System.out.print(o instanceof int[]); // true\n```",
+        "transfer": {
+          "question": "Замените new int[]{1} на new Integer[]{1}. Что выводится?",
+          "answer": "true: Integer[] — ссылочный массив, совместимый с Object[]."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3"
+      }
+    },
+    "OCP25-J05-006": {
+      "en": {
+        "theory": "Array covariance applies to reference components. int[] is assignable to Object, Cloneable, and Serializable, but not Object[].",
+        "rule": "Primitive arrays do not widen to Object[]",
+        "reasoning": "The assignment requires a nonexistent widening conversion from int[] to Object[].",
+        "distractors": {
+          "A": "No store is reached.",
+          "B": "Correct: incompatible assignment.",
+          "C": "Being an Object does not imply being Object[].",
+          "D": "No runtime cast is reached."
+        },
+        "example": "```java\nObject a=new int[2];System.out.print(a.getClass().isArray()); // true\n```",
+        "transfer": {
+          "question": "Change Object[] a to Object a. Does it compile?",
+          "answer": "Yes: every array can widen to Object."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3"
+      },
+      "ru": {
+        "theory": "Ковариантность массивов применяется к ссылочным компонентам. int[] совместим с Object, Cloneable и Serializable, но не Object[].",
+        "rule": "Primitive arrays не расширяются до Object[]",
+        "reasoning": "Присваивание требует несуществующего widening conversion из int[] в Object[].",
+        "distractors": {
+          "A": "Запись не достигается.",
+          "B": "Верно: несовместимое присваивание.",
+          "C": "Быть Object не означает быть Object[].",
+          "D": "Runtime cast не достигается."
+        },
+        "example": "```java\nObject a=new int[2];System.out.print(a.getClass().isArray()); // true\n```",
+        "transfer": {
+          "question": "Замените Object[] a на Object a. Компилируется ли?",
+          "answer": "Да: любой массив расширяется до Object."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3"
+      }
+    },
+    "OCP25-J05-007": {
+      "en": {
+        "theory": "The immediate component type of int[][] is int[], which is a reference type compatible with Object.",
+        "rule": "Array of primitive arrays has reference components",
+        "reasoning": "The outer array is an Object[] of length 2. Its rows are null but their allocation is not required for length.",
+        "distractors": {
+          "A": "The conversion is legal.",
+          "B": "No cast occurs.",
+          "C": "Correct: 2.",
+          "D": "Counts allocated rows rather than slots."
+        },
+        "example": "```java\nObject[] a=new int[3][];System.out.print(a[0]==null); // true\n```",
+        "transfer": {
+          "question": "Replace new int[2][] with new int[2][0]. What prints?",
+          "answer": "2: the outer length is unchanged; inner rows are now allocated."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3"
+      },
+      "ru": {
+        "theory": "Непосредственный компонент int[][] — int[], ссылочный тип, совместимый с Object.",
+        "rule": "Массив primitive arrays имеет ссылочные компоненты",
+        "reasoning": "Внешний массив — Object[] длины 2. Строки null, но их выделение не требуется для length.",
+        "distractors": {
+          "A": "Преобразование допустимо.",
+          "B": "Cast отсутствует.",
+          "C": "Верно: 2.",
+          "D": "Считает выделенные строки вместо слотов."
+        },
+        "example": "```java\nObject[] a=new int[3][];System.out.print(a[0]==null); // true\n```",
+        "transfer": {
+          "question": "Замените new int[2][] на new int[2][0]. Что выводится?",
+          "answer": "2: внешняя длина не меняется; внутренние строки теперь выделены."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.3"
+      }
+    },
+    "OCP25-J05-008": {
+      "en": {
+        "theory": "Allocating only the first dimension initializes the reference slots to null, not zero-length arrays.",
+        "rule": "Unallocated inner array",
+        "reasoning": "a[0] is null. Reading its length dereferences null before print.",
+        "distractors": {
+          "A": "Uses the outer length.",
+          "B": "The syntax is legal.",
+          "C": "Correct: NullPointerException.",
+          "D": "A null row has no length."
+        },
+        "example": "```java\nint[][] a=new int[2][];a[0]=new int[0];System.out.print(a[0].length); // 0\n```",
+        "transfer": {
+          "question": "Allocate new int[2][3] instead. What prints?",
+          "answer": "3: the row now exists and has three slots."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.2"
+      },
+      "ru": {
+        "theory": "Выделение только первой размерности инициализирует ссылочные слоты null, а не пустыми массивами.",
+        "rule": "Невыделенный внутренний массив",
+        "reasoning": "a[0] равно null. Чтение length разыменовывает null до print.",
+        "distractors": {
+          "A": "Использует внешнюю длину.",
+          "B": "Синтаксис допустим.",
+          "C": "Верно: NullPointerException.",
+          "D": "У null-строки нет length."
+        },
+        "example": "```java\nint[][] a=new int[2][];a[0]=new int[0];System.out.print(a[0].length); // 0\n```",
+        "transfer": {
+          "question": "Выделите new int[2][3]. Что выводится?",
+          "answer": "3: строка существует и имеет три слота."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.2"
+      }
+    },
+    "OCP25-J05-009": {
+      "en": {
+        "theory": "Every row is a separate array and can have its own length.",
+        "rule": "Jagged array lengths",
+        "reasoning": "Row 0 has one element, row 1 has two. The colon triggers string concatenation.",
+        "distractors": {
+          "A": "Assumes rectangular width 2.",
+          "B": "Assumes both rows have width 1.",
+          "C": "Jagged initializers are legal.",
+          "D": "Correct: 1:2."
+        },
+        "example": "```java\nint[][] a={{},{1,2,3}};System.out.print(a[0].length+\":\"+a[1].length); // 0:3\n```",
+        "transfer": {
+          "question": "Replace row 1 with an empty initializer {}. What prints?",
+          "answer": "1:0: the rows may have independent lengths."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10"
+      },
+      "ru": {
+        "theory": "Каждая строка — отдельный массив со своей длиной.",
+        "rule": "Длины ragged array",
+        "reasoning": "Строка 0 имеет один элемент, строка 1 — два. Двоеточие вызывает string concatenation.",
+        "distractors": {
+          "A": "Предполагает прямоугольник ширины 2.",
+          "B": "Предполагает обе строки ширины 1.",
+          "C": "Jagged initializers допустимы.",
+          "D": "Верно: 1:2."
+        },
+        "example": "```java\nint[][] a={{},{1,2,3}};System.out.print(a[0].length+\":\"+a[1].length); // 0:3\n```",
+        "transfer": {
+          "question": "Замените строку 1 на пустой initializer {}. Что выводится?",
+          "answer": "1:0: строки могут иметь независимые длины."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10"
+      }
+    },
+    "OCP25-J05-010": {
+      "en": {
+        "theory": "Array dimensions are evaluated at runtime. A negative dimension raises NegativeArraySizeException before allocation.",
+        "rule": "Negative array dimension",
+        "reasoning": "The dimension is a valid int expression with value -1; evaluation fails before an array is created.",
+        "distractors": {
+          "A": "Correct: negative allocation size.",
+          "B": "No normal completion.",
+          "C": "Bounds checking concerns indexing.",
+          "D": "The expression is correctly typed."
+        },
+        "example": "```java\nint[] a=new int[0];System.out.print(a.length); // 0\n```",
+        "transfer": {
+          "question": "Replace -1 with 0 and print a.length. What prints?",
+          "answer": "0: a zero-length array is legal."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.2"
+      },
+      "ru": {
+        "theory": "Размерности массива вычисляются в runtime. Отрицательная размерность вызывает NegativeArraySizeException до выделения.",
+        "rule": "Отрицательная размерность массива",
+        "reasoning": "Размерность — допустимое int-выражение со значением -1; выполнение прерывается до создания массива.",
+        "distractors": {
+          "A": "Верно: отрицательный размер allocation.",
+          "B": "Нормального завершения нет.",
+          "C": "Bounds checking относится к индексированию.",
+          "D": "Выражение корректно типизировано."
+        },
+        "example": "```java\nint[] a=new int[0];System.out.print(a.length); // 0\n```",
+        "transfer": {
+          "question": "Замените -1 на 0 и выведите a.length. Что выводится?",
+          "answer": "0: массив нулевой длины допустим."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.2"
+      }
+    },
+    "OCP25-J05-011": {
+      "en": {
+        "theory": "An array of length n accepts indices from 0 through n-1; the runtime checks the index before reading.",
+        "rule": "Zero-based bounds check",
+        "reasoning": "Length is 1 and a[1] is out of range. No argument reaches print.",
+        "distractors": {
+          "A": "The source compiles.",
+          "B": "Correct: ArrayIndexOutOfBoundsException.",
+          "C": "No default value outside bounds.",
+          "D": "Indexing is zero-based."
+        },
+        "example": "```java\nint[] a={9};System.out.print(a[a.length-1]); // 9\n```",
+        "transfer": {
+          "question": "Replace a[1] with a[0]. What prints?",
+          "answer": "1: index zero is valid."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.4"
+      },
+      "ru": {
+        "theory": "Массив длины n принимает индексы от 0 до n-1; runtime проверяет индекс до чтения.",
+        "rule": "Проверка границ с нуля",
+        "reasoning": "Длина 1, a[1] вне диапазона. Аргумент не достигает print.",
+        "distractors": {
+          "A": "Исходник компилируется.",
+          "B": "Верно: ArrayIndexOutOfBoundsException.",
+          "C": "Вне границ нет default-значения.",
+          "D": "Индексация с нуля."
+        },
+        "example": "```java\nint[] a={9};System.out.print(a[a.length-1]); // 9\n```",
+        "transfer": {
+          "question": "Замените a[1] на a[0]. Что выводится?",
+          "answer": "1: индекс ноль допустим."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.4"
+      }
+    },
+    "OCP25-J05-012": {
+      "en": {
+        "theory": "Arrays.sort changes the array in place. binarySearch expects sorted input and returns a matching zero-based index.",
+        "rule": "Binary search after sorting",
+        "reasoning": "Sorting gives [1,2,3]; 2 is at index 1.",
+        "distractors": {
+          "A": "The key is present.",
+          "B": "Correct: index 1.",
+          "C": "Confuses value and index.",
+          "D": "Index 0 contains 1."
+        },
+        "example": "```java\nint[] a={5,2,1};java.util.Arrays.sort(a);System.out.print(java.util.Arrays.binarySearch(a,5)); // 2\n```",
+        "transfer": {
+          "question": "Search for 4 instead of 2 after sorting. What prints?",
+          "answer": "-4: insertion point 3, encoded as -3-1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      },
+      "ru": {
+        "theory": "Arrays.sort меняет массив на месте. binarySearch требует отсортированный вход и возвращает индекс совпадения с нуля.",
+        "rule": "Binary search после сортировки",
+        "reasoning": "Сортировка даёт [1,2,3]; 2 находится по индексу 1.",
+        "distractors": {
+          "A": "Ключ присутствует.",
+          "B": "Верно: индекс 1.",
+          "C": "Путает значение и индекс.",
+          "D": "Индекс 0 содержит 1."
+        },
+        "example": "```java\nint[] a={5,2,1};java.util.Arrays.sort(a);System.out.print(java.util.Arrays.binarySearch(a,5)); // 2\n```",
+        "transfer": {
+          "question": "Ищите 4 вместо 2 после сортировки. Что выводится?",
+          "answer": "-4: точка вставки 3, кодируется как -3-1."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      }
+    },
+    "OCP25-J05-013": {
+      "en": {
+        "theory": "For an absent key in a sorted array, binarySearch returns -(insertion point)-1.",
+        "rule": "Negative binarySearch result",
+        "reasoning": "4 belongs before 5 at index 2; absence encodes as -3.",
+        "distractors": {
+          "A": "Returns raw insertion point.",
+          "B": "Assumes insertion before first element.",
+          "C": "Correct: -2-1.",
+          "D": "Omits the extra -1."
+        },
+        "example": "```java\nint r=java.util.Arrays.binarySearch(new int[]{1,3,5},2);System.out.print(-r-1); // 1\n```",
+        "transfer": {
+          "question": "Search for 0 in the original. What prints?",
+          "answer": "-1: insertion point is 0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      },
+      "ru": {
+        "theory": "Для отсутствующего ключа в отсортированном массиве binarySearch возвращает -(insertion point)-1.",
+        "rule": "Отрицательный результат binarySearch",
+        "reasoning": "4 должна находиться перед 5 по индексу 2; отсутствие кодируется -3.",
+        "distractors": {
+          "A": "Возвращает саму точку вставки.",
+          "B": "Предполагает вставку перед первым элементом.",
+          "C": "Верно: -2-1.",
+          "D": "Пропускает дополнительное -1."
+        },
+        "example": "```java\nint r=java.util.Arrays.binarySearch(new int[]{1,3,5},2);System.out.print(-r-1); // 1\n```",
+        "transfer": {
+          "question": "Ищите 0 в исходнике. Что выводится?",
+          "answer": "-1: точка вставки 0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      }
+    },
+    "OCP25-J05-014": {
+      "en": {
+        "theory": "Arrays.asList returns a fixed-size list backed by its array. Replacement is supported; size-changing operations are not.",
+        "rule": "Fixed-size array-backed list",
+        "reasoning": "l.set changes the backing array at index zero, so a[0] is z.",
+        "distractors": {
+          "A": "Assumes a detached copy.",
+          "B": "set is supported.",
+          "C": "The generic call compiles.",
+          "D": "Correct: z."
+        },
+        "example": "```java\nString[] a={\"x\"};var l=java.util.Arrays.asList(a);a[0]=\"y\";System.out.print(l.get(0)); // y\n```",
+        "transfer": {
+          "question": "Replace l.set(0,\"z\") with l.add(\"z\"). What happens?",
+          "answer": "UnsupportedOperationException before print: the size cannot grow."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      },
+      "ru": {
+        "theory": "Arrays.asList возвращает список фиксированного размера поверх массива. Замена поддерживается; операции изменения размера — нет.",
+        "rule": "Fixed-size list поверх массива",
+        "reasoning": "l.set меняет backing array по индексу ноль, поэтому a[0] равно z.",
+        "distractors": {
+          "A": "Предполагает отдельную копию.",
+          "B": "set поддерживается.",
+          "C": "Generic-вызов компилируется.",
+          "D": "Верно: z."
+        },
+        "example": "```java\nString[] a={\"x\"};var l=java.util.Arrays.asList(a);a[0]=\"y\";System.out.print(l.get(0)); // y\n```",
+        "transfer": {
+          "question": "Замените l.set(0,\"z\") на l.add(\"z\"). Что произойдёт?",
+          "answer": "UnsupportedOperationException до print: размер нельзя увеличить."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      }
+    },
+    "OCP25-J05-015": {
+      "en": {
+        "theory": "T must be a reference type. int[] can itself be T; generic varargs does not box its elements separately.",
+        "rule": "Primitive array as one generic varargs element",
+        "reasoning": "The call creates a List<int[]> containing the single input array; size is 1 and the array length is 3.",
+        "distractors": {
+          "A": "Correct: one element.",
+          "B": "Correct: int[] element.",
+          "C": "No element-wise boxing.",
+          "D": "No automatic conversion to Integer[].",
+          "E": "Correct: 1:3."
+        },
+        "example": "```java\nvar l=java.util.Arrays.asList(new int[]{1,2});System.out.print(l.get(0)[1]); // 2\n```",
+        "transfer": {
+          "question": "Replace new int[]{1,2,3} with new Integer[]{1,2,3}, keeping the print unchanged. Does it compile?",
+          "answer": "No: T is Integer in fixed-arity invocation, and Integer has no length field."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      },
+      "ru": {
+        "theory": "T должен быть ссылочным типом. int[] сам может быть T; generic varargs не упаковывает элементы отдельно.",
+        "rule": "Primitive array как один generic varargs элемент",
+        "reasoning": "Вызов создаёт List<int[]> с одним исходным массивом; размер списка 1, длина массива 3.",
+        "distractors": {
+          "A": "Верно: один элемент.",
+          "B": "Верно: элемент int[].",
+          "C": "Нет поэлементного boxing.",
+          "D": "Нет автоматического преобразования в Integer[].",
+          "E": "Верно: 1:3."
+        },
+        "example": "```java\nvar l=java.util.Arrays.asList(new int[]{1,2});System.out.print(l.get(0)[1]); // 2\n```",
+        "transfer": {
+          "question": "Замените new int[]{1,2,3} на new Integer[]{1,2,3}, сохранив print. Компилируется ли?",
+          "answer": "Нет: T — Integer при fixed-arity invocation, у Integer нет поля length."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Arrays.html"
+      }
+    },
+    "OCP25-J05-016": {
+      "en": {
+        "theory": "Subtyping of type arguments does not imply subtyping of parameterized types. List<Integer> is not List<Number>.",
+        "rule": "Generic invariance",
+        "reasoning": "If the assignment were allowed, the Number view could add a Double to a list intended for Integer. The compiler prevents this.",
+        "distractors": {
+          "A": "Correct: compile-time incompatibility.",
+          "B": "Confuses generics with array covariance.",
+          "C": "No runtime cast occurs.",
+          "D": "Array store checks do not apply to List."
+        },
+        "example": "```java\njava.util.List<? extends Number> n=new java.util.ArrayList<Integer>(); // legal producer view\n```",
+        "transfer": {
+          "question": "Change the declaration to List<? extends Number> n, keeping the initializer. Can n.add(2.5) compile?",
+          "answer": "The declaration compiles, but the add does not: the captured element type could be Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.2"
+      },
+      "ru": {
+        "theory": "Подтипизация аргументов не означает подтипизацию parameterized types. List<Integer> не является List<Number>.",
+        "rule": "Инвариантность generics",
+        "reasoning": "Если бы присваивание было допустимо, Number-view позволил бы добавить Double в список Integer. Компилятор предотвращает это.",
+        "distractors": {
+          "A": "Верно: несовместимость при компиляции.",
+          "B": "Путает generics с ковариантностью массивов.",
+          "C": "Runtime cast отсутствует.",
+          "D": "Array store checks не относятся к List."
+        },
+        "example": "```java\njava.util.List<? extends Number> n=new java.util.ArrayList<Integer>(); // legal producer view\n```",
+        "transfer": {
+          "question": "Замените объявление на List<? extends Number> n, сохранив initializer. Компилируется ли n.add(2.5)?",
+          "answer": "Объявление компилируется, но add — нет: захваченный тип элемента может быть Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.10.2"
+      }
+    },
+    "OCP25-J05-017": {
+      "en": {
+        "theory": "Type erasure maps both List<String> and List<Integer> to List. A class cannot declare these conflicting overloads.",
+        "rule": "Erasure collision",
+        "reasoning": "Both declarations have erased parameter signature f(List); rejection occurs even without any call.",
+        "distractors": {
+          "A": "Overloads clash after erasure.",
+          "B": "Correct: compilation fails.",
+          "C": "There is no runtime execution.",
+          "D": "No invocation can resolve an invalid declaration."
+        },
+        "example": "```java\nclass F{static void f(java.util.List<String> x){}static void f(java.util.Set<Integer> x){}} // distinct erased parameters\n```",
+        "transfer": {
+          "question": "Change the second parameter to Set<Integer>. Does it compile?",
+          "answer": "Yes: erased parameter types List and Set differ."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6"
+      },
+      "ru": {
+        "theory": "Type erasure отображает List<String> и List<Integer> в List. Класс не может объявить конфликтующие перегрузки.",
+        "rule": "Конфликт после type erasure",
+        "reasoning": "Оба объявления имеют erased parameter signature f(List); отклонение происходит даже без вызова.",
+        "distractors": {
+          "A": "Перегрузки конфликтуют после erasure.",
+          "B": "Верно: ошибка компиляции.",
+          "C": "Runtime-выполнения нет.",
+          "D": "Вызов не разрешает недопустимое объявление."
+        },
+        "example": "```java\nclass F{static void f(java.util.List<String> x){}static void f(java.util.Set<Integer> x){}} // distinct erased parameters\n```",
+        "transfer": {
+          "question": "Замените второй параметр на Set<Integer>. Компилируется ли?",
+          "answer": "Да: erased parameter types List и Set различаются."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6"
+      }
+    },
+    "OCP25-J05-018": {
+      "en": {
+        "theory": "A var initializer receives no target type from its declaration. Empty diamond construction of ArrayList with no constraints infers Object.",
+        "rule": "Diamond without target type",
+        "reasoning": "n has type ArrayList<Object>. Both boxed 1 and String x fit. Both adds succeed and size is 2.",
+        "distractors": {
+          "A": "Inference succeeds.",
+          "B": "No incompatible cast occurs.",
+          "C": "Correct: 2.",
+          "D": "Both additions count."
+        },
+        "example": "```java\nvar n=new java.util.ArrayList<>();n.add(1);n.add(true);System.out.print(n.size()); // 2\n```",
+        "transfer": {
+          "question": "Change new ArrayList<>() to new ArrayList<Integer>(), keeping both adds. Does it compile?",
+          "answer": "No: the inferred variable type is ArrayList<Integer>, which rejects String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      },
+      "ru": {
+        "theory": "Инициализатор var не получает target type от объявления. Пустой diamond ArrayList без ограничений выводит Object.",
+        "rule": "Diamond без target type",
+        "reasoning": "n имеет тип ArrayList<Object>. Boxed 1 и String x подходят. Оба add успешны, size равно 2.",
+        "distractors": {
+          "A": "Inference успешен.",
+          "B": "Несовместимого cast нет.",
+          "C": "Верно: 2.",
+          "D": "Оба добавления учитываются."
+        },
+        "example": "```java\nvar n=new java.util.ArrayList<>();n.add(1);n.add(true);System.out.print(n.size()); // 2\n```",
+        "transfer": {
+          "question": "Замените new ArrayList<>() на new ArrayList<Integer>(), сохранив оба add. Компилируется ли?",
+          "answer": "Нет: выводится ArrayList<Integer>, который отклоняет String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      }
+    },
+    "OCP25-J05-019": {
+      "en": {
+        "theory": "Type arguments in standard Java 25 are reference types or wildcards. Boxing converts values, not primitive type arguments.",
+        "rule": "Reference-only generic arguments",
+        "reasoning": "List<int> is invalid because int is primitive. The compiler does not rewrite it to List<Integer>.",
+        "distractors": {
+          "A": "No automatic rewrite of type arguments.",
+          "B": "No execution.",
+          "C": "No runtime cast.",
+          "D": "Correct: compilation fails."
+        },
+        "example": "```java\njava.util.List<Integer> n=new java.util.ArrayList<>();n.add(1);System.out.print(n.get(0)); // 1\n```",
+        "transfer": {
+          "question": "Replace List<int> with List<int[]> and add new int[]{1}. Does it compile?",
+          "answer": "Yes: int[] is a reference type, even though its components are primitive."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1"
+      },
+      "ru": {
+        "theory": "Аргументы типов стандартной Java 25 — ссылочные типы или wildcards. Boxing преобразует значения, не примитивные type arguments.",
+        "rule": "Только ссылочные generic arguments",
+        "reasoning": "List<int> недопустим: int примитивен. Компилятор не переписывает его в List<Integer>.",
+        "distractors": {
+          "A": "Автоматической замены type arguments нет.",
+          "B": "Выполнения нет.",
+          "C": "Runtime cast отсутствует.",
+          "D": "Верно: ошибка компиляции."
+        },
+        "example": "```java\njava.util.List<Integer> n=new java.util.ArrayList<>();n.add(1);System.out.print(n.get(0)); // 1\n```",
+        "transfer": {
+          "question": "Замените List<int> на List<int[]> и добавьте new int[]{1}. Компилируется ли?",
+          "answer": "Да: int[] — ссылочный тип, хотя его компоненты примитивны."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5.1"
+      }
+    },
+    "OCP25-J05-020": {
+      "en": {
+        "theory": "Instances of different parameterizations of the same generic class generally share its runtime Class object. getClass uses an erased receiver-based type.",
+        "rule": "Erased runtime class identity",
+        "reasoning": "Both objects are ArrayList instances. Type arguments do not create distinct runtime classes, so equality is true.",
+        "distractors": {
+          "A": "Assumes specialized runtime classes.",
+          "B": "The getClass comparison is legal.",
+          "C": "No cast occurs.",
+          "D": "Correct: same Class object."
+        },
+        "example": "```java\njava.util.List<String> a=new java.util.ArrayList<>();java.util.List<Integer> b=new java.util.LinkedList<>();System.out.print(a.getClass()==b.getClass()); // false\n```",
+        "transfer": {
+          "question": "Replace b's initializer with new LinkedList<>(). What prints?",
+          "answer": "false: ArrayList and LinkedList are different runtime classes."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6"
+      },
+      "ru": {
+        "theory": "Экземпляры разных параметризаций одного generic class обычно имеют общий runtime Class object. getClass использует erased receiver-based type.",
+        "rule": "Идентичность runtime-класса после erasure",
+        "reasoning": "Оба объекта — экземпляры ArrayList. Type arguments не создают разные runtime-классы, поэтому равенство true.",
+        "distractors": {
+          "A": "Предполагает специализированные runtime-классы.",
+          "B": "Сравнение getClass допустимо.",
+          "C": "Cast отсутствует.",
+          "D": "Верно: один Class object."
+        },
+        "example": "```java\njava.util.List<String> a=new java.util.ArrayList<>();java.util.List<Integer> b=new java.util.LinkedList<>();System.out.print(a.getClass()==b.getClass()); // false\n```",
+        "transfer": {
+          "question": "Замените initializer b на new LinkedList<>(). Что выводится?",
+          "answer": "false: ArrayList и LinkedList — разные runtime-классы."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6"
+      }
+    }
+  }
+}

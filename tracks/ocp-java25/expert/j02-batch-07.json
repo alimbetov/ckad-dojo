@@ -1,0 +1,548 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-051": {
+      "en": {
+        "theory": "The language permits the then statement of if(false); reachability rules for if differ from those for loops.",
+        "rule": "Reachability exception for if",
+        "reasoning": "The false condition selects else. x becomes 2 and is printed.",
+        "distractors": {
+          "A": "Correct: else assigns 2.",
+          "B": "Ignores the else assignment.",
+          "C": "The then branch is not executed.",
+          "D": "if(false) is legal."
+        },
+        "example": "```java\nif(false) System.out.print(\"X\"); else System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Remove the else clause. What does the original print?",
+          "answer": "0: x retains its initial value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      },
+      "ru": {
+        "theory": "Язык допускает then в if(false); правила reachability для if отличаются от правил циклов.",
+        "rule": "Особое правило reachability для if",
+        "reasoning": "Ложное условие выбирает else. x становится 2 и выводится.",
+        "distractors": {
+          "A": "Верно: else присваивает 2.",
+          "B": "Игнорирует присваивание else.",
+          "C": "Then не выполняется.",
+          "D": "if(false) допустим."
+        },
+        "example": "```java\nif(false) System.out.print(\"X\"); else System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Удалите else. Что выводится?",
+          "answer": "0: x сохраняет начальное значение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      }
+    },
+    "OCP25-J02-052": {
+      "en": {
+        "theory": "A while body is reachable only if the while is reachable and its condition is not a constant expression equal to false.",
+        "rule": "Constant-false loop body",
+        "reasoning": "The condition is the literal false. The body is unreachable, making the source illegal before either print.",
+        "distractors": {
+          "A": "Correct: compilation fails.",
+          "B": "Would follow from a nonconstant false condition.",
+          "C": "Optimization does not waive source reachability rules.",
+          "D": "Invalid source cannot execute."
+        },
+        "example": "```java\nboolean b=false;while(b) System.out.print(\"X\");System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Use while(Boolean.FALSE). What happens?",
+          "answer": "Compiles and prints Y: Boolean.FALSE is not a boolean constant variable; unboxing supplies false."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      },
+      "ru": {
+        "theory": "Тело while достижимо, только если достижим сам while, а условие не является константным false.",
+        "rule": "Тело цикла с константным false",
+        "reasoning": "Условие — литерал false. Тело недостижимо, исходник недопустим до обоих print.",
+        "distractors": {
+          "A": "Верно: ошибка компиляции.",
+          "B": "Получилось бы при неконстантном false.",
+          "C": "Оптимизация не отменяет проверку исходника.",
+          "D": "Недопустимый исходник не выполняется."
+        },
+        "example": "```java\nboolean b=false;while(b) System.out.print(\"X\");System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Используйте while(Boolean.FALSE). Что произойдёт?",
+          "answer": "Компилируется и печатает Y: Boolean.FALSE не boolean constant variable; unboxing даёт false."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      }
+    },
+    "OCP25-J02-053": {
+      "en": {
+        "theory": "A final primitive variable initialized by a constant expression is a constant variable. A constant-false basic for condition makes the body unreachable.",
+        "rule": "Constant variables in for conditions",
+        "reasoning": "b is final boolean initialized to false; the for body is rejected statically.",
+        "distractors": {
+          "A": "Correct: unreachable loop body.",
+          "B": "No execution occurs.",
+          "C": "No execution occurs.",
+          "D": "Would be the output if final were removed."
+        },
+        "example": "```java\nboolean b=false;for(;b;)System.out.print(\"X\");System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Replace final boolean b=false with final Boolean b=false. Does the source compile?",
+          "answer": "Yes; wrapper variables are not constant variables. The loop is skipped and Y prints."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      },
+      "ru": {
+        "theory": "Final примитив с константным инициализатором является constant variable. Константное false в basic for делает тело недостижимым.",
+        "rule": "Constant variables в условии for",
+        "reasoning": "b — final boolean с false; тело for отклоняется при компиляции.",
+        "distractors": {
+          "A": "Верно: недостижимое тело.",
+          "B": "Выполнения нет.",
+          "C": "Выполнения нет.",
+          "D": "Такой вывод был бы после удаления final."
+        },
+        "example": "```java\nboolean b=false;for(;b;)System.out.print(\"X\");System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Замените final boolean b=false на final Boolean b=false. Компилируется ли?",
+          "answer": "Да; wrapper не constant variable. Цикл пропускается, вывод Y."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      }
+    },
+    "OCP25-J02-054": {
+      "en": {
+        "theory": "Reachability distinguishes constant expressions from variables merely initialized to a known value. A non-final boolean is not a constant variable.",
+        "rule": "Effectively final is not a constant variable",
+        "reasoning": "The body is statically reachable. At runtime b is false, so the loop is skipped and Y prints.",
+        "distractors": {
+          "A": "Confuses effectively final with constant.",
+          "B": "Correct: zero loop iterations.",
+          "C": "The condition prevents X.",
+          "D": "The condition prevents X."
+        },
+        "example": "```java\nboolean b=false; if(b)System.out.print(\"X\");System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Add final to b's declaration. What changes?",
+          "answer": "Compilation fails: the while body becomes unreachable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      },
+      "ru": {
+        "theory": "Reachability различает константные выражения и переменные с известным начальным значением. Non-final boolean не constant variable.",
+        "rule": "Effectively final не означает constant variable",
+        "reasoning": "Тело статически достижимо. При выполнении b=false, цикл пропускается, вывод Y.",
+        "distractors": {
+          "A": "Путает effectively final с constant.",
+          "B": "Верно: ноль итераций.",
+          "C": "Условие не допускает X.",
+          "D": "Условие не допускает X."
+        },
+        "example": "```java\nboolean b=false; if(b)System.out.print(\"X\");System.out.print(\"Y\"); // Y\n```",
+        "transfer": {
+          "question": "Добавьте final к объявлению b. Что меняется?",
+          "answer": "Ошибка компиляции: тело while становится недостижимым."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.22"
+      }
+    },
+    "OCP25-J02-055": {
+      "en": {
+        "theory": "A do statement executes its body before evaluating the condition. Postfix increment yields the old value and updates the variable.",
+        "rule": "Post-test loop and postfix increment",
+        "reasoning": "i++ prints 0 and sets i=1. Then 1<0 is false. The following print adds :1.",
+        "distractors": {
+          "A": "Ignores increment.",
+          "B": "Skips the mandatory first iteration.",
+          "C": "The do syntax is legal.",
+          "D": "Correct: old value printed, new value retained."
+        },
+        "example": "```java\nint i=0;do{System.out.print(++i);}while(false); // 1\n```",
+        "transfer": {
+          "question": "Replace the condition by i<2. What prints?",
+          "answer": "01:2: two body executions increment i to 2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13"
+      },
+      "ru": {
+        "theory": "Do выполняет тело до проверки условия. Postfix increment возвращает старое значение и обновляет переменную.",
+        "rule": "Цикл с постусловием и postfix increment",
+        "reasoning": "i++ выводит 0 и устанавливает i=1. Затем 1<0 ложно. Следующий print добавляет :1.",
+        "distractors": {
+          "A": "Игнорирует инкремент.",
+          "B": "Пропускает обязательную первую итерацию.",
+          "C": "Синтаксис do допустим.",
+          "D": "Верно: выводится старое значение, сохраняется новое."
+        },
+        "example": "```java\nint i=0;do{System.out.print(++i);}while(false); // 1\n```",
+        "transfer": {
+          "question": "Замените условие на i<2. Что выводится?",
+          "answer": "01:2: два выполнения тела увеличивают i до 2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.13"
+      }
+    },
+    "OCP25-J02-056": {
+      "en": {
+        "theory": "An unlabeled continue in a basic for transfers control to the update expressions before the next condition check.",
+        "rule": "Continue executes basic for updates",
+        "reasoning": "i=0 prints B0,U0; i=1 skips B1 but prints U1; i=2 prints B2,U2. Updates advance i to 3.",
+        "distractors": {
+          "A": "continue does not skip the update.",
+          "B": "Correct: U1 is printed.",
+          "C": "Correct: i reaches 3.",
+          "D": "B1 is skipped.",
+          "E": "continue does not exit the loop."
+        },
+        "example": "```java\nfor(int i=0;i<2;System.out.print(i),i++){continue;} // 01\n```",
+        "transfer": {
+          "question": "Replace continue with break. What is the output and final i?",
+          "answer": "B0U0; i=1, because break skips the update at i=1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.3"
+      },
+      "ru": {
+        "theory": "Continue без метки в basic for передаёт управление update expressions перед следующей проверкой условия.",
+        "rule": "Continue выполняет update basic for",
+        "reasoning": "i=0 выводит B0,U0; i=1 пропускает B1, но выводит U1; i=2 выводит B2,U2. Update увеличивает i до 3.",
+        "distractors": {
+          "A": "continue не пропускает update.",
+          "B": "Верно: U1 выводится.",
+          "C": "Верно: i достигает 3.",
+          "D": "B1 пропускается.",
+          "E": "continue не выходит из цикла."
+        },
+        "example": "```java\nfor(int i=0;i<2;System.out.print(i),i++){continue;} // 01\n```",
+        "transfer": {
+          "question": "Замените continue на break. Каковы вывод и итоговое i?",
+          "answer": "B0U0; i=1, поскольку break пропускает update при i=1."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.3"
+      }
+    },
+    "OCP25-J02-057": {
+      "en": {
+        "theory": "An unlabeled break exits the innermost enclosing loop or switch. In a basic for, exiting via break does not execute the update.",
+        "rule": "Break bypasses update",
+        "reasoning": "At i=0 the update increments to 1. At i=1 break exits immediately; i remains 1.",
+        "distractors": {
+          "A": "Incorrectly executes the skipped update.",
+          "B": "Assumes normal termination.",
+          "C": "Ignores the first update.",
+          "D": "Correct: break occurs at i=1."
+        },
+        "example": "```java\nint i=0;for(;i<3;i++){break;}System.out.print(i); // 0\n```",
+        "transfer": {
+          "question": "Replace break by continue in the original. What prints?",
+          "answer": "3: all update expressions run until the condition is false."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.3"
+      },
+      "ru": {
+        "theory": "Break без метки выходит из ближайшего охватывающего цикла или switch. В basic for выход через break не выполняет update.",
+        "rule": "Break пропускает update",
+        "reasoning": "При i=0 update увеличивает до 1. При i=1 break немедленно выходит; i остаётся 1.",
+        "distractors": {
+          "A": "Ошибочно выполняет пропущенный update.",
+          "B": "Предполагает нормальное завершение.",
+          "C": "Игнорирует первый update.",
+          "D": "Верно: break при i=1."
+        },
+        "example": "```java\nint i=0;for(;i<3;i++){break;}System.out.print(i); // 0\n```",
+        "transfer": {
+          "question": "Замените break на continue. Что выводится?",
+          "answer": "3: все update выполняются до ложного условия."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.1.3"
+      }
+    },
+    "OCP25-J02-058": {
+      "en": {
+        "theory": "A continue targeting a do loop transfers to its condition. Side effects already performed in the body remain.",
+        "rule": "Continue in do evaluates condition",
+        "reasoning": "First postfix yields 0, sets i=1 and continues to true condition. Second yields 1, sets i=2, prints 2; false condition exits, then :2.",
+        "distractors": {
+          "A": "Treats continue as break.",
+          "B": "Correct: 2:2.",
+          "C": "Prints the old postfix value instead of current i.",
+          "D": "Adds an extra iteration."
+        },
+        "example": "```java\nint i=0;do{i++;continue;}while(i<2);System.out.print(i); // 2\n```",
+        "transfer": {
+          "question": "Replace continue by break in the original. What prints?",
+          "answer": ":1; break exits after the first increment."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-:1; break выходит после первого инкремента.html#jls-:1; break выходит после первого инкремента."
+      },
+      "ru": {
+        "theory": "Continue, нацеленный на do, переходит к условию. Уже выполненные побочные эффекты сохраняются.",
+        "rule": "Continue в do проверяет условие",
+        "reasoning": "Первый postfix даёт 0, устанавливает i=1 и переходит к истинному условию. Второй даёт 1, устанавливает i=2, выводит 2; ложное условие завершает, затем :2.",
+        "distractors": {
+          "A": "Путает continue с break.",
+          "B": "Верно: 2:2.",
+          "C": "Выводит старое значение postfix вместо текущего i.",
+          "D": "Добавляет лишнюю итерацию."
+        },
+        "example": "```java\nint i=0;do{i++;continue;}while(i<2);System.out.print(i); // 2\n```",
+        "transfer": {
+          "question": "Замените continue на break. Что выводится?",
+          "answer": ":1; break выходит после первого инкремента."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-:1; break выходит после первого инкремента.html#jls-:1; break выходит после первого инкремента."
+      }
+    },
+    "OCP25-J02-059": {
+      "en": {
+        "theory": "A labeled continue targets an enclosing iteration statement. For a basic for target it proceeds to that loop's update, abandoning intervening loop bodies.",
+        "rule": "Labeled continue selects outer update",
+        "reasoning": "For each i, j=0 adds one to n. At j=1 continue outer skips j=2 and proceeds to i++. Three outer iterations yield 3.",
+        "distractors": {
+          "A": "Counts only one outer iteration.",
+          "B": "Assumes two increments per outer iteration.",
+          "C": "Ignores continue.",
+          "D": "Correct: one increment per outer iteration."
+        },
+        "example": "```java\nouter:for(int i=0;i<2;i++){for(int j=0;j<2;j++){continue outer;}}\n```",
+        "transfer": {
+          "question": "Remove the label from continue in the original. What prints?",
+          "answer": "6: each inner loop increments at j=0 and j=2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      },
+      "ru": {
+        "theory": "Labeled continue нацеливается на охватывающий цикл. Для basic for он переходит к update этого цикла, покидая промежуточные тела.",
+        "rule": "Labeled continue выбирает outer update",
+        "reasoning": "Для каждого i при j=0 n увеличивается на 1. При j=1 continue outer пропускает j=2 и переходит к i++. Три внешних итерации дают 3.",
+        "distractors": {
+          "A": "Считает одну внешнюю итерацию.",
+          "B": "Предполагает два инкремента на внешнюю итерацию.",
+          "C": "Игнорирует continue.",
+          "D": "Верно: один инкремент на внешнюю итерацию."
+        },
+        "example": "```java\nouter:for(int i=0;i<2;i++){for(int j=0;j<2;j++){continue outer;}}\n```",
+        "transfer": {
+          "question": "Удалите метку из continue. Что выводится?",
+          "answer": "6: каждый внутренний цикл увеличивает при j=0 и j=2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      }
+    },
+    "OCP25-J02-060": {
+      "en": {
+        "theory": "A labeled break transfers control after its enclosing target statement; it does not merely exit the innermost loop.",
+        "rule": "Labeled break exits both loops",
+        "reasoning": "i=0,j=0 and j=1 increment n. j=2 matches the break condition, exits outer, leaving n=2.",
+        "distractors": {
+          "A": "Correct: only two increments.",
+          "B": "Counts the breaking iteration.",
+          "C": "Ignores break.",
+          "D": "Assumes a different exit path."
+        },
+        "example": "```java\nouter:for(int i=0;i<3;i++){for(int j=0;j<3;j++){break outer;}}\n```",
+        "transfer": {
+          "question": "Remove outer from break in the original. What is n?",
+          "answer": "3: inner loops contribute 2, 1 and 0 increments for i=0,1,2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      },
+      "ru": {
+        "theory": "Labeled break передаёт управление за охватывающий target statement; он не ограничивается внутренним циклом.",
+        "rule": "Labeled break выходит из обоих циклов",
+        "reasoning": "i=0,j=0 и j=1 увеличивают n. j=2 удовлетворяет break, выходит из outer, n=2.",
+        "distractors": {
+          "A": "Верно: только два инкремента.",
+          "B": "Считает прерывающую итерацию.",
+          "C": "Игнорирует break.",
+          "D": "Предполагает другой путь выхода."
+        },
+        "example": "```java\nouter:for(int i=0;i<3;i++){for(int j=0;j<3;j++){break outer;}}\n```",
+        "transfer": {
+          "question": "Удалите outer из break. Чему равно n?",
+          "answer": "3: внутренние циклы дают 2, 1 и 0 инкрементов при i=0,1,2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      }
+    },
+    "OCP25-J02-061": {
+      "en": {
+        "theory": "A labeled break may target an enclosing labeled statement, including a plain block. It transfers control after that statement.",
+        "rule": "Break can target a labeled block",
+        "reasoning": "n starts 1, increments to 2, satisfies the condition and exits block. n+=10 is skipped.",
+        "distractors": {
+          "A": "Ignores labeled break.",
+          "B": "Ignores n++.",
+          "C": "Incorrectly restricts labeled break to loops.",
+          "D": "Correct: n=2."
+        },
+        "example": "```java\nexit:{System.out.print(\"A\");break exit;}System.out.print(\"B\"); // AB\n```",
+        "transfer": {
+          "question": "Change the condition to n==3. What prints?",
+          "answer": "12: the break is not executed and n+=10 runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      },
+      "ru": {
+        "theory": "Labeled break может нацеливаться на охватывающий statement с меткой, включая обычный блок. Управление переходит за него.",
+        "rule": "Break может нацеливаться на блок с меткой",
+        "reasoning": "n начинается с 1, увеличивается до 2, условие истинно и блок покидается. n+=10 пропускается.",
+        "distractors": {
+          "A": "Игнорирует labeled break.",
+          "B": "Игнорирует n++.",
+          "C": "Ошибочно ограничивает labeled break циклами.",
+          "D": "Верно: n=2."
+        },
+        "example": "```java\nexit:{System.out.print(\"A\");break exit;}System.out.print(\"B\"); // AB\n```",
+        "transfer": {
+          "question": "Замените условие на n==3. Что выводится?",
+          "answer": "12: break не выполняется, выполняется n+=10."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      }
+    },
+    "OCP25-J02-062": {
+      "en": {
+        "theory": "A labeled continue must target an enclosing while, do, or for statement. A label on a plain block is not a valid continuation target.",
+        "rule": "Continue requires an iteration target",
+        "reasoning": "block labels a block, not a loop. The compiler rejects continue block.",
+        "distractors": {
+          "A": "There is no runtime execution.",
+          "B": "Correct: invalid continue target.",
+          "C": "The source does not compile.",
+          "D": "Confuses break targets and continue targets."
+        },
+        "example": "```java\nblock:{break block;} // legal\n```",
+        "transfer": {
+          "question": "Replace continue block by break block. Does it compile?",
+          "answer": "Yes: a labeled break can exit a plain block."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      },
+      "ru": {
+        "theory": "Labeled continue должен нацеливаться на охватывающий while, do или for. Метка обычного блока не является допустимой целью continue.",
+        "rule": "Continue требует target-цикл",
+        "reasoning": "block обозначает блок, не цикл. Компилятор отклоняет continue block.",
+        "distractors": {
+          "A": "Runtime-выполнения нет.",
+          "B": "Верно: неверный target continue.",
+          "C": "Исходник не компилируется.",
+          "D": "Путает цели break и continue."
+        },
+        "example": "```java\nblock:{break block;} // legal\n```",
+        "transfer": {
+          "question": "Замените continue block на break block. Компилируется ли?",
+          "answer": "Да: labeled break может выйти из обычного блока."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      }
+    },
+    "OCP25-J02-063": {
+      "en": {
+        "theory": "An unlabeled break exits the nearest enclosing switch statement or iteration statement. Statements after that switch in the loop body still execute.",
+        "rule": "Switch break inside a loop",
+        "reasoning": "i=0 and i=2 each add 1 in default and 10 afterward. i=1 breaks the switch, then adds 10. Total 11+10+11=32.",
+        "distractors": {
+          "A": "Would follow from continue instead of break.",
+          "B": "Omits later contributions.",
+          "C": "Ignores both default increments.",
+          "D": "Correct: switch break preserves the following addition."
+        },
+        "example": "```java\nfor(int i=0;i<2;i++){switch(i){default:break;}System.out.print(i);} // 01\n```",
+        "transfer": {
+          "question": "Label the for outer and change case 1 to break outer. What prints?",
+          "answer": "11: only i=0 contributes before the entire loop exits."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      },
+      "ru": {
+        "theory": "Break без метки выходит из ближайшего охватывающего switch statement или цикла. Операторы после switch в теле цикла продолжают выполняться.",
+        "rule": "Switch break внутри цикла",
+        "reasoning": "i=0 и i=2 добавляют по 1 в default и 10 после. i=1 выходит из switch, затем добавляет 10. Всего 11+10+11=32.",
+        "distractors": {
+          "A": "Получилось бы при continue вместо break.",
+          "B": "Пропускает последующие вклады.",
+          "C": "Игнорирует оба инкремента default.",
+          "D": "Верно: switch break сохраняет следующее сложение."
+        },
+        "example": "```java\nfor(int i=0;i<2;i++){switch(i){default:break;}System.out.print(i);} // 01\n```",
+        "transfer": {
+          "question": "Пометьте for меткой outer и замените case 1 на break outer. Что выводится?",
+          "answer": "11: только i=0 даёт вклад до выхода из всего цикла."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.15"
+      }
+    },
+    "OCP25-J02-064": {
+      "en": {
+        "theory": "A switch statement is not a continue target. An unlabeled continue within a switch inside a loop targets the nearest enclosing iteration statement.",
+        "rule": "Continue inside a switch targets the loop",
+        "reasoning": "At i=1 continue skips n+=10 and advances for. i=0 and i=2 each add 11, giving 22.",
+        "distractors": {
+          "A": "continue is legal with an enclosing loop.",
+          "B": "Correct: two contributions of 11.",
+          "C": "Would follow from switch break.",
+          "D": "Incorrectly omits part of an iteration."
+        },
+        "example": "```java\nfor(int i=0;i<2;i++){switch(i){case 0:continue;}System.out.print(i);} // 1\n```",
+        "transfer": {
+          "question": "Replace continue in case 1 with break. What prints?",
+          "answer": "32: the switch exits but n+=10 runs on every iteration."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      },
+      "ru": {
+        "theory": "Switch statement не является целью continue. Continue внутри switch в цикле нацеливается на ближайший охватывающий цикл.",
+        "rule": "Continue внутри switch нацелен на цикл",
+        "reasoning": "При i=1 continue пропускает n+=10 и переходит к update for. i=0 и i=2 дают по 11, итого 22.",
+        "distractors": {
+          "A": "continue допустим при наличии охватывающего цикла.",
+          "B": "Верно: два вклада по 11.",
+          "C": "Получилось бы при switch break.",
+          "D": "Ошибочно пропускает часть итерации."
+        },
+        "example": "```java\nfor(int i=0;i<2;i++){switch(i){case 0:continue;}System.out.print(i);} // 1\n```",
+        "transfer": {
+          "question": "Замените continue в case 1 на break. Что выводится?",
+          "answer": "32: switch завершается, но n+=10 выполняется на каждой итерации."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+      }
+    },
+    "OCP25-J02-065": {
+      "en": {
+        "theory": "For an array, an enhanced for initializes a local iteration variable with each element value. Assigning the local variable does not assign the array slot.",
+        "rule": "Enhanced for copies reference values",
+        "reasoning": "b initially refers to the array's builder. append mutates it to ab. Reassigning b to a different builder c leaves a[0] unchanged.",
+        "distractors": {
+          "A": "Ignores mutation.",
+          "B": "The loop variable is not implicitly final.",
+          "C": "Reassignment affects b, not the array slot.",
+          "D": "Correct: original shared builder contains ab."
+        },
+        "example": "```java\nint[] a={1};for(int n:a){n=9;}System.out.print(a[0]); // 1\n```",
+        "transfer": {
+          "question": "Move b=new StringBuilder(\"c\") before b.append(\"b\"). What prints?",
+          "answer": "a: only the newly created local builder is mutated."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2"
+      },
+      "ru": {
+        "theory": "Для массива enhanced for инициализирует локальную переменную итерации значением элемента. Присваивание локальной переменной не записывает в элемент массива.",
+        "rule": "Enhanced for копирует значения ссылок",
+        "reasoning": "b сначала ссылается на builder массива. append изменяет его до ab. Переприсваивание b другому builder c не меняет a[0].",
+        "distractors": {
+          "A": "Игнорирует мутацию.",
+          "B": "Переменная цикла не является неявно final.",
+          "C": "Переприсваивание меняет b, не элемент массива.",
+          "D": "Верно: исходный общий builder содержит ab."
+        },
+        "example": "```java\nint[] a={1};for(int n:a){n=9;}System.out.print(a[0]); // 1\n```",
+        "transfer": {
+          "question": "Перенесите b=new StringBuilder(\"c\") перед b.append(\"b\"). Что выводится?",
+          "answer": "a: изменяется только новый локальный builder."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.14.2"
+      }
+    }
+  }
+}

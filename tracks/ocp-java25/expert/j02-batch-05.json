@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-039": {
+      "en": {
+        "theory": "A record pattern matches a non-null record and extracts its components using their accessor methods. The component patterns bind the extracted values.",
+        "rule": "Record deconstruction",
+        "reasoning": "P(2,3) matches P(int a,int b). The two int bindings are 2 and 3. Their sum is numeric addition, not concatenation: 5.",
+        "distractors": {
+          "A": "Correct: 2+3=5.",
+          "B": "The record and its components match.",
+          "C": "Record patterns with int components are valid in standard Java 25.",
+          "D": "23 would require string concatenation."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(2,3);\nif(o instanceof P(int a,int b)) System.out.print(a*b); // 6\n```",
+        "transfer": {
+          "question": "Replace o with null. What is printed?",
+          "answer": "Nothing: the outer record pattern does not match null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Record pattern сопоставляет ненулевой record и извлекает компоненты через accessor-методы. Component patterns связывают извлечённые значения.",
+        "rule": "Деконструкция record",
+        "reasoning": "P(2,3) совпадает с P(int a,int b). Два int получают 2 и 3. Их сумма — числовое сложение, не конкатенация: 5.",
+        "distractors": {
+          "A": "Верно: 2+3=5.",
+          "B": "Record и компоненты совпадают.",
+          "C": "Record pattern с int-компонентами допустим в Java 25.",
+          "D": "23 потребовало бы конкатенации строк."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(2,3);\nif(o instanceof P(int a,int b)) System.out.print(a*b); // 6\n```",
+        "transfer": {
+          "question": "Замените o на null. Что выводится?",
+          "answer": "Ничего: внешний record pattern не совпадает с null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J02-040": {
+      "en": {
+        "theory": "A record pattern can contain another record pattern. var in a component pattern infers the corresponding component type, not an arbitrary runtime type.",
+        "rule": "Recursive record pattern matching",
+        "reasoning": "The outer R exposes its P component. P exposes int values 2 and 4; the var bindings both have type int. Multiplication yields 8.",
+        "distractors": {
+          "A": "Nested record patterns are legal.",
+          "B": "Correct: 2*4=8.",
+          "C": "6 would be the sum, not product.",
+          "D": "24 would require concatenating text."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nrecord R(P p){}\nObject o=new R(new P(3,4));\nif(o instanceof R(P(var a,var b))) System.out.print(a*b); // 12\n```",
+        "transfer": {
+          "question": "Replace the inner P with null: o=new R(null). What prints?",
+          "answer": "Nothing: the nested record pattern fails, so the if body does not run."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Record pattern может содержать другой record pattern. var в component pattern выводит соответствующий тип компонента, а не произвольный runtime-тип.",
+        "rule": "Рекурсивное сопоставление record pattern",
+        "reasoning": "Внешний R раскрывает компонент P. P раскрывает int 2 и 4; обе var-переменные имеют тип int. Умножение даёт 8.",
+        "distractors": {
+          "A": "Вложенные record patterns допустимы.",
+          "B": "Верно: 2*4=8.",
+          "C": "6 — сумма, а не произведение.",
+          "D": "24 требует конкатенации текста."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nrecord R(P p){}\nObject o=new R(new P(3,4));\nif(o instanceof R(P(var a,var b))) System.out.print(a*b); // 12\n```",
+        "transfer": {
+          "question": "Замените внутренний P на null: o=new R(null). Что выведется?",
+          "answer": "Ничего: вложенный record pattern не совпадает, тело if не выполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J02-041": {
+      "en": {
+        "theory": "A directly nested type pattern that is unconditional for the declared record component type can bind a null component. A record pattern itself still requires a non-null record.",
+        "rule": "Null matching in unconditional nested type patterns",
+        "reasoning": "P is non-null. Its declared component type is String; the nested String s is unconditional for that type. It binds null without dereferencing it. s==null is true.",
+        "distractors": {
+          "A": "Correct: the outer record cannot be null.",
+          "B": "Binding a reference does not dereference it.",
+          "C": "Correct: the nested binding is null.",
+          "D": "Top-level type pattern null rules do not universally apply to nested component patterns.",
+          "E": "Records may contain null reference components unless construction enforces a constraint."
+        },
+        "example": "```java\nrecord P(String s){}\nObject o=new P(null);\nif(o instanceof P(var s)) System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Replace the equality test with s.length(). What happens?",
+          "answer": "NullPointerException in the if body: matching succeeds, but the method call dereferences null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Непосредственно вложенный type pattern, безусловный для объявленного типа компонента record, может связать null. Сам record pattern по-прежнему требует ненулевой record.",
+        "rule": "Null в безусловном вложенном type pattern",
+        "reasoning": "P не null. Объявленный тип компонента String; вложенный String s безусловен для этого типа. Он связывает null без разыменования. s==null истинно.",
+        "distractors": {
+          "A": "Верно: внешний record не может быть null.",
+          "B": "Связывание ссылки не разыменовывает её.",
+          "C": "Верно: вложенная переменная равна null.",
+          "D": "Правила top-level type pattern для null не универсальны для вложенных component patterns.",
+          "E": "Record может содержать null-ссылки, если конструктор не запрещает их."
+        },
+        "example": "```java\nrecord P(String s){}\nObject o=new P(null);\nif(o instanceof P(var s)) System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Замените проверку равенства на s.length(). Что произойдёт?",
+          "answer": "NullPointerException в теле if: сопоставление успешно, но вызов метода разыменовывает null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J02-042": {
+      "en": {
+        "theory": "A nested type pattern is null-matching only when unconditional for the declared component type. String is not unconditional for Object.",
+        "rule": "Conditional nested type pattern rejects null",
+        "reasoning": "The record itself matches P. The Object component contains null; String s is a narrower type test and does not match. The entire pattern fails normally, printing N.",
+        "distractors": {
+          "A": "The nested String pattern cannot bind this null Object component.",
+          "B": "The narrower reference type pattern is legal.",
+          "C": "Correct: failed match selects else.",
+          "D": "A normal nonmatch is not an exception."
+        },
+        "example": "```java\nrecord P(Object s){}\nObject o=new P(\"ok\");\nif(o instanceof P(String s)) System.out.print(s); // ok\n```",
+        "transfer": {
+          "question": "Replace String s with Object s in the original. What prints?",
+          "answer": "Y: the directly nested Object pattern is unconditional for the Object component and can bind null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Вложенный type pattern допускает null только когда безусловен для объявленного типа компонента. String не безусловен для Object.",
+        "rule": "Условный вложенный type pattern отклоняет null",
+        "reasoning": "Сам record совпадает с P. Компонент Object содержит null; String s — более узкая проверка типа и не совпадает. Весь pattern нормально завершается неуспехом, выводится N.",
+        "distractors": {
+          "A": "Вложенный String pattern не может связать этот null-компонент Object.",
+          "B": "Более узкий ссылочный pattern допустим.",
+          "C": "Верно: неуспешный match выбирает else.",
+          "D": "Обычный nonmatch не является исключением."
+        },
+        "example": "```java\nrecord P(Object s){}\nObject o=new P(\"ok\");\nif(o instanceof P(String s)) System.out.print(s); // ok\n```",
+        "transfer": {
+          "question": "Замените String s на Object s в исходнике. Что выведется?",
+          "answer": "Y: непосредственно вложенный Object pattern безусловен для компонента Object и может связать null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J02-043": {
+      "en": {
+        "theory": "No record pattern matches null, even when the nested record's declared type matches the component type. This differs from unconditional nested type patterns.",
+        "rule": "Nested record pattern requires a non-null record",
+        "reasoning": "R is non-null but its p component is null. P(var s) cannot deconstruct null, so the nested match fails before binding s. The else prints N.",
+        "distractors": {
+          "A": "Correct: nested record nonmatch.",
+          "B": "The nested record pattern cannot match null.",
+          "C": "The matching mechanism handles the nonmatch without dereferencing null.",
+          "D": "Nested record patterns are legal."
+        },
+        "example": "```java\nrecord P(String s){}\nrecord R(P p){}\nObject o=new R(new P(null));\nif(o instanceof R(P(var s))) System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Replace R(P(var s)) with R(P p) in the original. What prints?",
+          "answer": "Y: the nested P p is now an unconditional type pattern for the declared P component and binds null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      },
+      "ru": {
+        "theory": "Ни один record pattern не совпадает с null, даже если объявленный тип вложенного record совпадает с типом компонента. Это отличается от безусловного вложенного type pattern.",
+        "rule": "Вложенный record pattern требует ненулевой record",
+        "reasoning": "R не null, но компонент p равен null. P(var s) не может деконструировать null, вложенный match неуспешен до связывания s. Else печатает N.",
+        "distractors": {
+          "A": "Верно: вложенный record не совпадает.",
+          "B": "Вложенный record pattern не совпадает с null.",
+          "C": "Механизм сопоставления обрабатывает nonmatch без разыменования null.",
+          "D": "Вложенные record patterns допустимы."
+        },
+        "example": "```java\nrecord P(String s){}\nrecord R(P p){}\nObject o=new R(new P(null));\nif(o instanceof R(P(var s))) System.out.print(s==null); // true\n```",
+        "transfer": {
+          "question": "Замените R(P(var s)) на R(P p) в исходнике. Что выводится?",
+          "answer": "Y: вложенный P p теперь безусловный type pattern для компонента P и связывает null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+      }
+    },
+    "OCP25-J02-044": {
+      "en": {
+        "theory": "A record pattern must have exactly the number of component patterns specified by the record declaration. Use an unnamed pattern to ignore a component explicitly.",
+        "rule": "Record pattern arity must match",
+        "reasoning": "P declares two int components, but P(int a) has only one component pattern. The arity mismatch causes a compilation error.",
+        "distractors": {
+          "A": "Missing component patterns are not inferred.",
+          "B": "Would be printed by a repaired pattern binding the first component.",
+          "C": "Correct: arity mismatch is a source error.",
+          "D": "Would require explicitly binding the second component."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(1,2);\nif(o instanceof P(int a,_)) System.out.print(a); // 1\n```",
+        "transfer": {
+          "question": "Use P(_,int b) and print b. What happens?",
+          "answer": "2: the first component is ignored and the second is bound."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1"
+      },
+      "ru": {
+        "theory": "Record pattern должен иметь ровно столько component patterns, сколько компонентов объявлено в record. Для явного игнорирования используется unnamed pattern.",
+        "rule": "Арность record pattern должна совпадать",
+        "reasoning": "P объявляет два int-компонента, но P(int a) содержит только один component pattern. Несовпадение арности вызывает ошибку компиляции.",
+        "distractors": {
+          "A": "Недостающие component patterns не выводятся автоматически.",
+          "B": "Это вывел бы исправленный pattern, связывающий первый компонент.",
+          "C": "Верно: несовпадение арности — ошибка исходника.",
+          "D": "Потребовалось бы явно связать второй компонент."
+        },
+        "example": "```java\nrecord P(int x,int y){}\nObject o=new P(1,2);\nif(o instanceof P(int a,_)) System.out.print(a); // 1\n```",
+        "transfer": {
+          "question": "Используйте P(_,int b) и выведите b. Что произойдёт?",
+          "answer": "2: первый компонент игнорируется, второй связывается."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.1"
+      }
+    }
+  }
+}

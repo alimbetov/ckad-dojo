@@ -1,0 +1,1626 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J07-001–070",
+  "cases": [
+    {
+      "id": "OCP25-J07-001",
+      "edits": [
+        [
+          "main(String[] args)",
+          "main(String[] args) throws IOException"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IOException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add throws IOException to main. What happens?",
+          "answer": "Compilation succeeds; the uncaught IOException terminates main."
+        },
+        "ru": {
+          "question": "Добавьте throws IOException к main. Что произойдёт?",
+          "answer": "Компиляция успешна; необработанное IOException завершает main."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-002",
+      "edits": [
+        [
+          "new IllegalArgumentException()",
+          "new IOException()"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.unreported.exception.need.to.catch.or.throw",
+      "transfer": {
+        "en": {
+          "question": "Replace IllegalArgumentException with IOException without changing main's declaration.",
+          "answer": "Compilation fails because IOException is checked."
+        },
+        "ru": {
+          "question": "Замените IllegalArgumentException на IOException, не меняя объявление main.",
+          "answer": "Ошибка компиляции: IOException является checked."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-003",
+      "edits": [
+        [
+          "throw new AssertionError();",
+          "assert false;"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace throw new AssertionError() with assert false; run without -ea.",
+          "answer": "Normal completion; assertions are disabled by default."
+        },
+        "ru": {
+          "question": "Замените throw new AssertionError() на assert false; запустите без -ea.",
+          "answer": "Нормальное завершение: assertions по умолчанию отключены."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-004",
+      "edits": [
+        [
+          "System.out.print(new IOException() instanceof Exception);",
+          "throw new IOException();"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.unreported.exception.need.to.catch.or.throw",
+      "transfer": {
+        "en": {
+          "question": "Replace the print expression with throw new IOException();. Does main compile?",
+          "answer": "No, main neither catches nor declares the checked exception."
+        },
+        "ru": {
+          "question": "Замените вывод на throw new IOException();. Компилируется ли main?",
+          "answer": "Нет: main не перехватывает и не объявляет checked-исключение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-005",
+      "edits": [
+        [
+          "System.out.print(new ArithmeticException() instanceof RuntimeException);",
+          "Throwable t=new ArithmeticException();System.out.print(t instanceof Error);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Store the ArithmeticException in Throwable t and print t instanceof Error.",
+          "answer": "false; the object is not in the Error branch."
+        },
+        "ru": {
+          "question": "Сохраните ArithmeticException в Throwable t и выведите t instanceof Error.",
+          "answer": "false: объект не принадлежит ветви Error."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-006",
+      "edits": [
+        [
+          "new Error()",
+          "new IOException()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change the initializer to new IOException(). What prints?",
+          "answer": "true; IOException is an Exception."
+        },
+        "ru": {
+          "question": "Замените инициализатор на new IOException(). Что выводится?",
+          "answer": "true: IOException наследует Exception."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-007",
+      "edits": [
+        [
+          "main(String[] args)",
+          "main(String[] args) throws IOException"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.unreported.exception.need.to.catch.or.throw",
+      "transfer": {
+        "en": {
+          "question": "Add throws IOException to main but retain Exception e. Does it compile?",
+          "answer": "No; the declared type Exception is broader than IOException."
+        },
+        "ru": {
+          "question": "Добавьте throws IOException к main, сохранив Exception e. Компилируется?",
+          "answer": "Нет: объявленный тип Exception шире IOException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-008",
+      "edits": [
+        [
+          "RuntimeException e",
+          "Exception e"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.unreported.exception.need.to.catch.or.throw",
+      "transfer": {
+        "en": {
+          "question": "Change RuntimeException e to Exception e, keeping the initializer. Does it compile?",
+          "answer": "No; throw e now has a checked static type."
+        },
+        "ru": {
+          "question": "Замените RuntimeException e на Exception e, сохранив инициализатор. Компилируется?",
+          "answer": "Нет: throw e теперь имеет checked статический тип."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-009",
+      "edits": [
+        [
+          "throw null;",
+          "try{throw null;}catch(RuntimeException e){System.out.print(e.getClass().getSimpleName());}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "NullPointerException",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Wrap throw null in try/catch(RuntimeException e) and print e.getClass().getSimpleName().",
+          "answer": "NullPointerException; the catch matches the generated unchecked exception."
+        },
+        "ru": {
+          "question": "Оберните throw null в try/catch(RuntimeException e) и выведите e.getClass().getSimpleName().",
+          "answer": "NullPointerException: catch перехватывает созданное unchecked-исключение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-010",
+      "edits": [
+        [
+          "1/n",
+          "1.0/n"
+        ]
+      ],
+      "compile": true,
+      "stdout": "Infinity",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change 1/n to 1.0/n while n stays zero.",
+          "answer": "Infinity; numeric promotion selects double division."
+        },
+        "ru": {
+          "question": "Замените 1/n на 1.0/n, оставив n равным нулю.",
+          "answer": "Infinity: числовое продвижение выбирает деление double."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-011",
+      "edits": [
+        [
+          "1.0/0.0",
+          "0.0/0.0"
+        ]
+      ],
+      "compile": true,
+      "stdout": "NaN",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change 1.0 to 0.0. What prints?",
+          "answer": "NaN; neither operand supplies a nonzero numerator."
+        },
+        "ru": {
+          "question": "Замените 1.0 на 0.0. Что выводится?",
+          "answer": "NaN: числитель тоже равен нулю."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-012",
+      "edits": [
+        [
+          "s.length()",
+          "String.valueOf(s)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace s.length() with String.valueOf(s). What prints?",
+          "answer": "null (text); the Object overload converts the null reference."
+        },
+        "ru": {
+          "question": "Замените s.length() на String.valueOf(s). Что выводится?",
+          "answer": "null (текст): перегрузка Object преобразует нулевую ссылку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-013",
+      "edits": [
+        [
+          "main(String[] args)",
+          "main(String[] args) throws Exception"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add throws Exception to main. What happens?",
+          "answer": "Normal completion without output; the broader declaration covers IOException."
+        },
+        "ru": {
+          "question": "Добавьте throws Exception к main. Что произойдёт?",
+          "answer": "Нормальное завершение без вывода: более широкое объявление покрывает IOException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-014",
+      "edits": [
+        [
+          "throws RuntimeException",
+          "throws IOException"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.unreported.exception.need.to.catch.or.throw",
+      "transfer": {
+        "en": {
+          "question": "Change throws RuntimeException to throws IOException while leaving the body empty.",
+          "answer": "Compilation fails at f() because the caller must handle or declare IOException."
+        },
+        "ru": {
+          "question": "Замените throws RuntimeException на throws IOException, оставив тело пустым.",
+          "answer": "Ошибка компиляции при f(): вызывающий должен обработать или объявить IOException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-015",
+      "edits": [
+        [
+          "throws String",
+          "throws IllegalArgumentException"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace throws String with throws IllegalArgumentException. What happens?",
+          "answer": "Compilation succeeds; the empty f returns normally with no output."
+        },
+        "ru": {
+          "question": "Замените throws String на throws IllegalArgumentException. Что произойдёт?",
+          "answer": "Компиляция успешна: пустой f нормально завершается без вывода."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-016",
+      "edits": [
+        [
+          "catch(RuntimeException e)",
+          "catch(IllegalStateException e)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalArgumentException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace catch(RuntimeException e) with catch(IllegalStateException e).",
+          "answer": "Uncaught IllegalArgumentException; sibling subclasses do not match."
+        },
+        "ru": {
+          "question": "Замените catch(RuntimeException e) на catch(IllegalStateException e).",
+          "answer": "Необработанное IllegalArgumentException: соседний подтип не совпадает."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-017",
+      "edits": [
+        [
+          "catch(Exception e){System.out.print(\"E\");}catch(RuntimeException e){System.out.print(\"R\");}",
+          "catch(RuntimeException e){System.out.print(\"R\");}catch(Exception e){System.out.print(\"E\");}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "R",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Reverse the two catch clauses, keeping their bodies. What prints?",
+          "answer": "R; RuntimeException is now the first applicable handler."
+        },
+        "ru": {
+          "question": "Поменяйте два catch местами, сохранив их тела. Что выводится?",
+          "answer": "R: RuntimeException теперь первый подходящий обработчик."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-018",
+      "edits": [
+        [
+          "catch(IOException e){System.out.print(\"I\");}catch(Exception e){System.out.print(\"E\");}",
+          "catch(Exception e){System.out.print(\"E\");}catch(IOException e){System.out.print(\"I\");}"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.except.already.caught",
+      "transfer": {
+        "en": {
+          "question": "Swap the two catch clauses. Does it compile?",
+          "answer": "No; Exception already covers IOException."
+        },
+        "ru": {
+          "question": "Поменяйте два catch местами. Компилируется?",
+          "answer": "Нет: Exception уже покрывает IOException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-019",
+      "edits": [
+        [
+          "catch(IOException e)",
+          "catch(RuntimeException e)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "T",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace catch(IOException e) with catch(RuntimeException e).",
+          "answer": "T; the unchecked handler is legal but not entered."
+        },
+        "ru": {
+          "question": "Замените catch(IOException e) на catch(RuntimeException e).",
+          "answer": "T: unchecked-обработчик допустим, но не выполняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-020",
+      "edits": [
+        [
+          "try{System.out.print(\"T\");}",
+          "try{System.out.print(\"T\");throw new IllegalStateException();}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TR",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert throw new IllegalStateException() after print(\"T\") in try.",
+          "answer": "TR; the throw now selects the handler after T."
+        },
+        "ru": {
+          "question": "Добавьте throw new IllegalStateException() после print(\"T\") внутри try.",
+          "answer": "TR: после T исключение выбирает обработчик."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-021",
+      "edits": [
+        [
+          "catch(Exception e)",
+          "catch(IOException e)"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.except.never.thrown.in.try",
+      "transfer": {
+        "en": {
+          "question": "Replace catch(Exception e) with catch(IOException e). Does it compile?",
+          "answer": "No; this specific checked exception is not thrown by the try."
+        },
+        "ru": {
+          "question": "Замените catch(Exception e) на catch(IOException e). Компилируется?",
+          "answer": "Нет: это конкретное checked-исключение не выбрасывается try."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-022",
+      "edits": [
+        [
+          "throw new IOException();",
+          "throw new IllegalArgumentException();"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.except.never.thrown.in.try",
+      "transfer": {
+        "en": {
+          "question": "Change the throw to new IllegalArgumentException() while keeping the union catch.",
+          "answer": "Compilation fails: although RuntimeException covers IllegalArgumentException, the checked IOException alternative is not thrown by the modified try."
+        },
+        "ru": {
+          "question": "Замените throw на new IllegalArgumentException(), сохранив union catch.",
+          "answer": "Ошибка компиляции: хотя RuntimeException покрывает IllegalArgumentException, изменённый try не выбрасывает checked IOException из другой альтернативы."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-023",
+      "edits": [
+        [
+          "IOException|Exception",
+          "IOException|IllegalArgumentException"
+        ]
+      ],
+      "compile": true,
+      "stdout": "M",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Exception in the union with IllegalArgumentException. What prints?",
+          "answer": "M; the alternatives are unrelated and IOException matches."
+        },
+        "ru": {
+          "question": "Замените Exception в union на IllegalArgumentException. Что выводится?",
+          "answer": "M: альтернативы не связаны наследованием, IOException подходит."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-024",
+      "edits": [
+        [
+          "e=new IOException();",
+          "System.out.print(e.getClass().getSimpleName());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "IOException",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace e=new IOException() with System.out.print(e.getClass().getSimpleName()).",
+          "answer": "IOException; reading the implicitly final reference is legal."
+        },
+        "ru": {
+          "question": "Замените e=new IOException() на System.out.print(e.getClass().getSimpleName()).",
+          "answer": "IOException: чтение неявно final-ссылки допустимо."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-025",
+      "edits": [
+        [
+          "catch(IOException e)",
+          "catch(final IOException e)"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.final.parameter.may.not.be.assigned",
+      "transfer": {
+        "en": {
+          "question": "Add final before IOException in the catch parameter.",
+          "answer": "Compilation fails because the reassignment is no longer allowed."
+        },
+        "ru": {
+          "question": "Добавьте final перед IOException в параметре catch.",
+          "answer": "Ошибка компиляции: переназначение теперь запрещено."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-026",
+      "edits": [
+        [
+          "finally{System.out.print(\"F\");}",
+          "finally{System.out.print(\"F\");}System.out.print(\"D\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TFD",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add System.out.print(\"D\") after the finally block.",
+          "answer": "TFD; both blocks complete normally and the next statement runs."
+        },
+        "ru": {
+          "question": "Добавьте System.out.print(\"D\") после блока finally.",
+          "answer": "TFD: оба блока завершаются нормально, затем выполняется следующий оператор."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-027",
+      "edits": [
+        [
+          "finally{System.out.print(\"F\");}",
+          "finally{throw new IllegalArgumentException();}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalArgumentException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the finally print with throw new IllegalArgumentException().",
+          "answer": "Uncaught IllegalArgumentException without F; the abrupt finally replaces the pending exception."
+        },
+        "ru": {
+          "question": "Замените вывод в finally на throw new IllegalArgumentException().",
+          "answer": "Необработанное IllegalArgumentException без F: аварийный finally заменяет исходное исключение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-028",
+      "edits": [
+        [
+          "catch(RuntimeException e){System.out.print(\"C\");}",
+          "catch(RuntimeException e){System.out.print(\"C\");throw new IllegalArgumentException();}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "CF",
+      "exception": "IllegalArgumentException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert throw new IllegalArgumentException() after printing C inside catch.",
+          "answer": "CF followed by uncaught IllegalArgumentException; finally still runs."
+        },
+        "ru": {
+          "question": "Добавьте throw new IllegalArgumentException() после вывода C внутри catch.",
+          "answer": "CF, затем необработанное IllegalArgumentException: finally всё равно выполняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-029",
+      "edits": [
+        [
+          "return 2;",
+          "System.out.print(\"F\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "F1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace return 2 in finally with System.out.print(\"F\");.",
+          "answer": "F1; finally completes normally, so the original return survives."
+        },
+        "ru": {
+          "question": "Замените return 2 в finally на System.out.print(\"F\");.",
+          "answer": "F1: finally завершается нормально, исходный return сохраняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-030",
+      "edits": [
+        [
+          "finally{n=2;}",
+          "finally{return 2;}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace n=2 in finally with return 2.",
+          "answer": "2; an explicit return overrides the previously saved value."
+        },
+        "ru": {
+          "question": "Замените n=2 в finally на return 2.",
+          "answer": "2: явный return заменяет сохранённое значение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-031",
+      "edits": [
+        [
+          "b.append(\"B\")",
+          "b=new StringBuilder(\"C\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace b.append(\"B\") with b=new StringBuilder(\"C\").",
+          "answer": "A; reassignment changes only the local variable, not the saved reference."
+        },
+        "ru": {
+          "question": "Замените b.append(\"B\") на b=new StringBuilder(\"C\").",
+          "answer": "A: переназначение изменяет локальную переменную, но не сохранённую ссылку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-032",
+      "edits": [
+        [
+          "finally{throw new IllegalArgumentException(\"F\");}",
+          "finally{System.out.print(\"F\");}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "F",
+      "exception": "IllegalStateException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the finally throw with System.out.print(\"F\").",
+          "answer": "F followed by uncaught IllegalStateException with message T."
+        },
+        "ru": {
+          "question": "Замените throw в finally на System.out.print(\"F\").",
+          "answer": "F, затем необработанное IllegalStateException с сообщением T."
+        }
+      },
+      "exception_message": "T"
+    },
+    {
+      "id": "OCP25-J07-033",
+      "edits": [
+        [
+          "return 3;",
+          "System.out.print(\"F\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "F",
+      "exception": "RuntimeException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace return 3 with System.out.print(\"F\").",
+          "answer": "F followed by uncaught RuntimeException; the original throw is restored."
+        },
+        "ru": {
+          "question": "Замените return 3 на System.out.print(\"F\").",
+          "answer": "F, затем необработанное RuntimeException: исходный throw сохраняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-034",
+      "edits": [
+        [
+          "continue;",
+          "break;"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace continue with break. What prints?",
+          "answer": "0; finally runs once and the loop exits before its update."
+        },
+        "ru": {
+          "question": "Замените continue на break. Что выводится?",
+          "answer": "0: finally выполняется один раз, цикл завершается до обновления."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-035",
+      "edits": [
+        [
+          "try{int x=1;}",
+          "int x=1;try{}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Move int x=1 before try and leave its body empty. What happens?",
+          "answer": "Compilation succeeds; normal completion with no output because no exception is thrown."
+        },
+        "ru": {
+          "question": "Перенесите int x=1 перед try, оставив его тело пустым. Что произойдёт?",
+          "answer": "Компиляция успешна; нормальное завершение без вывода, так как исключение не выброшено."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-036",
+      "edits": [
+        [
+          "{System.out.print(\"T\");}",
+          "{}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Empty the try body.",
+          "answer": "A; close still runs."
+        },
+        "ru": {
+          "question": "Оставьте тело try пустым.",
+          "answer": "A: close всё равно выполняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-037",
+      "edits": [
+        [
+          "R b=new R(\"B\",false)",
+          "R b=new R(\"B\",false);R c=new R(\"C\",false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TCBA",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add c=new R(\"C\",false) after b.",
+          "answer": "TCBA; reverse declaration order."
+        },
+        "ru": {
+          "question": "Добавьте c=new R(\"C\",false) после b.",
+          "answer": "TCBA: порядок объявления разворачивается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-038",
+      "edits": [
+        [
+          "new R(\"A\",true)",
+          "new R(\"A\",false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TA",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Set a's fail flag to false.",
+          "answer": "TA; catch is skipped."
+        },
+        "ru": {
+          "question": "Установите fail ресурса a в false.",
+          "answer": "TA: catch пропускается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-039",
+      "edits": [
+        [
+          "new R(\"A\",true)",
+          "new R(\"A\",false)"
+        ],
+        [
+          "e.getSuppressed()[0].getMessage()",
+          "e.getSuppressed().length"
+        ]
+      ],
+      "compile": true,
+      "stdout": "AT:0",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Set fail=false and replace getSuppressed()[0].getMessage() with getSuppressed().length.",
+          "answer": "AT:0; T remains primary."
+        },
+        "ru": {
+          "question": "Установите fail=false и замените getSuppressed()[0].getMessage() на getSuppressed().length.",
+          "answer": "AT:0: T остаётся основным."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-040",
+      "edits": [
+        [
+          "R a=new R(\"A\",true);R b=new R(\"B\",true)",
+          "R b=new R(\"B\",true);R a=new R(\"A\",true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "ABT:AB",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Swap the two declarations, keeping the catch unchanged.",
+          "answer": "ABT:AB; A closes first."
+        },
+        "ru": {
+          "question": "Поменяйте два объявления местами, не меняя catch.",
+          "answer": "ABT:AB: A закрывается первым."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-041",
+      "edits": [
+        [
+          "R a=new R(\"A\",true);R b=new R(\"B\",true)",
+          "R b=new R(\"B\",true);R a=new R(\"A\",true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "ABA:B",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Reverse the resource declaration order.",
+          "answer": "ABA:B; A is primary."
+        },
+        "ru": {
+          "question": "Разверните порядок объявления ресурсов.",
+          "answer": "ABA:B: A — основное."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-042",
+      "edits": [
+        [
+          "new R(\"A\",false)",
+          "new R(\"A\",true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "BAB:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Set A's fail flag to true.",
+          "answer": "BAB:1; A is suppressed."
+        },
+        "ru": {
+          "question": "Установите fail ресурса A в true.",
+          "answer": "BAB:1: A подавлено."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-043",
+      "edits": [
+        [
+          "R a=null",
+          "R a=new R(\"Z\",false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TZ",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace null with new R(\"Z\",false).",
+          "answer": "TZ; non-null Z closes."
+        },
+        "ru": {
+          "question": "Замените null на new R(\"Z\",false).",
+          "answer": "TZ: ненулевой Z закрывается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-044",
+      "edits": [
+        [
+          "R a=new R(\"A\",false)",
+          "final R a=new R(\"A\",false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TA",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add final before R a.",
+          "answer": "TA; explicit final changes nothing here."
+        },
+        "ru": {
+          "question": "Добавьте final перед R a.",
+          "answer": "TA: явный final здесь ничего не меняет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-045",
+      "edits": [
+        [
+          "a=new R(\"B\",false);",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove a=new R(\"B\",false).",
+          "answer": "A; a is now effectively final."
+        },
+        "ru": {
+          "question": "Удалите a=new R(\"B\",false).",
+          "answer": "A: a теперь effectively final."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-046",
+      "edits": [
+        [
+          "a=new R(\"B\",false);",
+          "System.out.print(a.name);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "AA",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace reassignment with System.out.print(a.name).",
+          "answer": "AA; the read and close both print A."
+        },
+        "ru": {
+          "question": "Замените переназначение на System.out.print(a.name).",
+          "answer": "AA: чтение и close выводят A."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-047",
+      "edits": [
+        [
+          "System.out.print(a);",
+          "System.out.print(\"D\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "AD",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the final print(a) with print(\"D\").",
+          "answer": "AD; no invalid reference remains."
+        },
+        "ru": {
+          "question": "Замените последний print(a) на print(\"D\").",
+          "answer": "AD: недопустимой ссылки больше нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-048",
+      "edits": [
+        [
+          "System.out.print(a);",
+          "System.out.print(\"C\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace print(a) in catch with print(\"C\").",
+          "answer": "A; close succeeds, catch is skipped."
+        },
+        "ru": {
+          "question": "Замените print(a) в catch на print(\"C\").",
+          "answer": "A: close успешен, catch пропущен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-049",
+      "edits": [
+        [
+          "try(R a=new R(\"A\",false)){}",
+          "try(R a=new R(\"A\",false)){System.out.print(\"T\");}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TAF",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Print T inside the body.",
+          "answer": "TAF; body, close, finally."
+        },
+        "ru": {
+          "question": "Выведите T внутри тела.",
+          "answer": "TAF: тело, close, finally."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-050",
+      "edits": [
+        [
+          "new R(\"A\",true)",
+          "new R(\"A\",false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "AF",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Set A's fail flag to false.",
+          "answer": "AF; no close failure."
+        },
+        "ru": {
+          "question": "Установите fail ресурса A в false.",
+          "answer": "AF: сбоя close нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-051",
+      "edits": [
+        [
+          "R b=fail()",
+          "R b=new R(\"B\",false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "BA",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace fail() with new R(\"B\",false).",
+          "answer": "BA; both resources close normally."
+        },
+        "ru": {
+          "question": "Замените fail() на new R(\"B\",false).",
+          "answer": "BA: оба ресурса закрываются нормально."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-052",
+      "edits": [
+        [
+          "new R(\"A\",true)",
+          "new R(\"A\",false)"
+        ],
+        [
+          "e.getSuppressed()[0].getMessage()",
+          "e.getSuppressed().length"
+        ]
+      ],
+      "compile": true,
+      "stdout": "AX:0",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Set A's fail flag to false and print suppressed length instead of first suppressed message.",
+          "answer": "AX:0; X remains primary."
+        },
+        "ru": {
+          "question": "Установите fail ресурса A в false и выведите длину suppressed вместо первого сообщения.",
+          "answer": "AX:0: X остаётся основным."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-053",
+      "edits": [
+        [
+          "R a=fail()",
+          "R a=null"
+        ]
+      ],
+      "compile": true,
+      "stdout": "B",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the first fail() with null.",
+          "answer": "B; the second initializer now runs."
+        },
+        "ru": {
+          "question": "Замените первый fail() на null.",
+          "answer": "B: второй инициализатор теперь выполняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-054",
+      "edits": [
+        [
+          "main(String[] args)",
+          "main(String[] args) throws IOException"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add throws IOException to main.",
+          "answer": "Normal completion, no output."
+        },
+        "ru": {
+          "question": "Добавьте throws IOException к main.",
+          "answer": "Нормальное завершение, без вывода."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-055",
+      "edits": [
+        [
+          "try(S s=new S()){}",
+          "try(S s=new S()){System.out.print(\"T\");}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "TI",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Print T inside the try body.",
+          "answer": "TI; close throws and catch prints I."
+        },
+        "ru": {
+          "question": "Выведите T внутри тела try.",
+          "answer": "TI: close выбрасывает исключение, catch выводит I."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-056",
+      "edits": [
+        [
+          "AutoCloseable s=new S()",
+          "var s=new S()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace AutoCloseable s with var s.",
+          "answer": "Normal completion; var infers S."
+        },
+        "ru": {
+          "question": "Замените AutoCloseable s на var s.",
+          "answer": "Нормальное завершение: var выводит S."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-057",
+      "edits": [
+        [
+          "String s=\"a\"",
+          "java.io.StringReader s=new java.io.StringReader(\"a\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace String s=\"a\" with java.io.StringReader s=new java.io.StringReader(\"a\").",
+          "answer": "Normal completion; StringReader.close declares no checked exception."
+        },
+        "ru": {
+          "question": "Замените String s=\"a\" на java.io.StringReader s=new java.io.StringReader(\"a\").",
+          "answer": "Нормальное завершение: StringReader.close не объявляет checked-исключение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-058",
+      "edits": [
+        [
+          "try(a;a)",
+          "try(a)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace try(a;a) with try(a).",
+          "answer": "A; one resource slot."
+        },
+        "ru": {
+          "question": "Замените try(a;a) на try(a).",
+          "answer": "A: одна позиция ресурса."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-059",
+      "edits": [
+        [
+          "R b=null",
+          "R b=new R(\"B\",true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "BA1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace R b=null with R b=new R(\"B\",true).",
+          "answer": "BA1; B is primary and A suppressed."
+        },
+        "ru": {
+          "question": "Замените R b=null на R b=new R(\"B\",true).",
+          "answer": "BA1: B — основное, A — подавленное."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-060",
+      "edits": [
+        [
+          "new R(\"A\",false)",
+          "new R(\"A\",true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": "IllegalStateException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change fail to true in f.",
+          "answer": "A then uncaught IllegalStateException; return is cancelled."
+        },
+        "ru": {
+          "question": "Установите fail в true в f.",
+          "answer": "A, затем необработанное IllegalStateException: return отменён."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-061",
+      "edits": [
+        [
+          "new R(\"A\",true)",
+          "new R(\"A\",false)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change fail to false in f.",
+          "answer": "A1; successful close preserves return."
+        },
+        "ru": {
+          "question": "Установите fail в false в f.",
+          "answer": "A1: успешный close сохраняет return."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-062",
+      "edits": [
+        [
+          "e.getCause()==null",
+          "e.getSuppressed().length"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace getCause()==null with getSuppressed().length.",
+          "answer": "1; the IOException is recorded separately."
+        },
+        "ru": {
+          "question": "Замените getCause()==null на getSuppressed().length.",
+          "answer": "1: IOException записано отдельно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-063",
+      "edits": [
+        [
+          "e.addSuppressed(e)",
+          "e.addSuppressed(new Exception())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace e.addSuppressed(e) with e.addSuppressed(new Exception()).",
+          "answer": "Normal completion; a distinct object is valid."
+        },
+        "ru": {
+          "question": "Замените e.addSuppressed(e) на e.addSuppressed(new Exception()).",
+          "answer": "Нормальное завершение: отдельный объект допустим."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-064",
+      "edits": [
+        [
+          "e.addSuppressed(null)",
+          "e.addSuppressed(e)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalArgumentException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace null with e in addSuppressed.",
+          "answer": "IllegalArgumentException; self-suppression."
+        },
+        "ru": {
+          "question": "Замените null на e в addSuppressed.",
+          "answer": "IllegalArgumentException: самоподавление."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-065",
+      "edits": [
+        [
+          "System.out.print(e.getSuppressed()",
+          "e.addSuppressed(new IOException(\"S\"));System.out.print(e.getSuppressed()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1:I",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert e.addSuppressed(new IOException(\"S\")) before print.",
+          "answer": "1:I; cause remains unchanged."
+        },
+        "ru": {
+          "question": "Добавьте e.addSuppressed(new IOException(\"S\")) перед выводом.",
+          "answer": "1:I: причина не меняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-066",
+      "edits": [
+        [
+          "super(\"X\",null,false,true)",
+          "super(\"X\",null,true,true)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change enableSuppression from false to true.",
+          "answer": "1; IOException is recorded."
+        },
+        "ru": {
+          "question": "Замените enableSuppression с false на true.",
+          "answer": "1: IOException записывается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-067",
+      "edits": [
+        [
+          "catch(Exception e)",
+          "catch(final Exception e)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "I",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add final to catch(Exception e) inside f.",
+          "answer": "I; explicit final preserves precise rethrow."
+        },
+        "ru": {
+          "question": "Добавьте final к catch(Exception e) внутри f.",
+          "answer": "I: явный final сохраняет precise rethrow."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-068",
+      "edits": [
+        [
+          "e=new Exception();",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove e=new Exception() from f.",
+          "answer": "Normal completion without output; main catches IOException."
+        },
+        "ru": {
+          "question": "Удалите e=new Exception() из f.",
+          "answer": "Нормальное завершение без вывода: main перехватывает IOException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-069",
+      "edits": [
+        [
+          "new AssertionError()",
+          "new IllegalArgumentException()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "E",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace AssertionError with IllegalArgumentException.",
+          "answer": "E; first handler matches."
+        },
+        "ru": {
+          "question": "Замените AssertionError на IllegalArgumentException.",
+          "answer": "E: первый обработчик подходит."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J07-070",
+      "edits": [
+        [
+          "finally{throw new IllegalArgumentException(\"F\");}",
+          "finally{System.out.print(\"F\");}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "AFT:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the explicit finally throw with System.out.print(\"F\").",
+          "answer": "AFT:1; T survives with one suppressed failure."
+        },
+        "ru": {
+          "question": "Замените throw в явном finally на System.out.print(\"F\").",
+          "answer": "AFT:1: T сохраняется с одним подавленным сбоем."
+        }
+      }
+    }
+  ]
+}

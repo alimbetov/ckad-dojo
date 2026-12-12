@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-006": {
+      "en": {
+        "theory": "Static method lookup uses the declared qualifier type. An expression qualifier is evaluated but its result is discarded for a static call; there is no receiver dereference.",
+        "rule": "Static invocation through an expression",
+        "reasoning": "a has declared type A and value null. A.f is static, so no receiver is needed; it returns 7.",
+        "distractors": {
+          "A": "Correct: the static body returns 7.",
+          "B": "No instance dereference occurs.",
+          "C": "Correct: resolution uses A.",
+          "D": "A static method does not require a non-null receiver.",
+          "E": "Expression-qualified static calls are legal, though class qualification is clearer."
+        },
+        "example": "```java\nclass A { static int f(){return 7;} }\nSystem.out.print(A.f());\n```",
+        "transfer": {
+          "question": "If f becomes an ordinary instance method, what happens in the original?",
+          "answer": "NullPointerException: an instance invocation requires a non-null receiver."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.1"
+      },
+      "ru": {
+        "theory": "Static-метод разрешается по объявленному типу квалификатора. Квалификатор-выражение вычисляется, но его результат отбрасывается; разыменования receiver нет.",
+        "rule": "Static-вызов через выражение",
+        "reasoning": "a имеет объявленный тип A и значение null. A.f — static, receiver не нужен; возвращается 7.",
+        "distractors": {
+          "A": "Верно: static-метод возвращает 7.",
+          "B": "Разыменования экземпляра нет.",
+          "C": "Верно: разрешение использует A.",
+          "D": "Static-метод не требует ненулевой receiver.",
+          "E": "Квалификация выражением допустима, хотя имя класса яснее."
+        },
+        "example": "```java\nclass A { static int f(){return 7;} }\nSystem.out.print(A.f());\n```",
+        "transfer": {
+          "question": "Если f станет обычным instance-методом, что произойдёт в исходнике?",
+          "answer": "NullPointerException: instance-вызов требует ненулевую receiver."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.1"
+      }
+    },
+    "OCP25-J03-007": {
+      "en": {
+        "theory": "A static field belongs to the class. For an expression-qualified static access, the expression is evaluated and its value discarded.",
+        "rule": "Static field access does not dereference an instance",
+        "reasoning": "a is null, but x is declared static in A and contains 7 after initialization. Access does not use an instance field address.",
+        "distractors": {
+          "A": "Applies instance field rules to a static field.",
+          "B": "The syntax is legal.",
+          "C": "Correct: the shared field contains 7.",
+          "D": "Null qualifier does not reset static state."
+        },
+        "example": "```java\nclass A { static int x=7; }\nSystem.out.print(A.x); // 7\n```",
+        "transfer": {
+          "question": "Remove static from x in the original. What happens?",
+          "answer": "NullPointerException on a.x: the access now requires the instance."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      },
+      "ru": {
+        "theory": "Static-поле принадлежит классу. При обращении через выражение оно вычисляется, его значение отбрасывается.",
+        "rule": "Доступ к static-полю не разыменовывает экземпляр",
+        "reasoning": "a равна null, но x объявлено static в A и содержит 7 после инициализации. Доступ не использует адрес поля экземпляра.",
+        "distractors": {
+          "A": "Применяет правила поля экземпляра к static-полю.",
+          "B": "Синтаксис допустим.",
+          "C": "Верно: общее поле содержит 7.",
+          "D": "Null-квалификатор не сбрасывает static-состояние."
+        },
+        "example": "```java\nclass A { static int x=7; }\nSystem.out.print(A.x); // 7\n```",
+        "transfer": {
+          "question": "Удалите static у x в исходнике. Что произойдёт?",
+          "answer": "NullPointerException на a.x: теперь доступ требует экземпляр."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      }
+    },
+    "OCP25-J03-008": {
+      "en": {
+        "theory": "A local class may capture a local variable that is final or effectively final. Mutating the referenced object is not reassignment of the variable.",
+        "rule": "Effectively final reference versus mutable referent",
+        "reasoning": "b is assigned once. L.read accesses the captured reference. append changes the shared builder to AB; read returns AB and length is 2.",
+        "distractors": {
+          "A": "Capture is not an immutable content snapshot.",
+          "B": "Correct: same mutable builder, length 2.",
+          "C": "Mutation is not reassignment of b.",
+          "D": "Append increases length by one."
+        },
+        "example": "```java\nvar b=new StringBuilder(\"A\");\nclass L { String read(){return b.toString();} }\nb.append(\"B\"); System.out.print(new L().read()); // AB\n```",
+        "transfer": {
+          "question": "Replace b.append(\"B\") with b=new StringBuilder(\"AB\"). Does the original compile?",
+          "answer": "No: b is no longer effectively final, so the local class cannot capture it."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+      },
+      "ru": {
+        "theory": "Local class может захватывать локальную переменную final или effectively final. Мутация объекта по ссылке не является переприсваиванием переменной.",
+        "rule": "Effectively final ссылка и изменяемый объект",
+        "reasoning": "b присвоена один раз. L.read обращается к захваченной ссылке. Append меняет общий builder на AB; read возвращает AB, длина 2.",
+        "distractors": {
+          "A": "Захват не является неизменяемым снимком содержимого.",
+          "B": "Верно: общий изменяемый builder, длина 2.",
+          "C": "Мутация не является переприсваиванием b.",
+          "D": "Append увеличивает длину на один."
+        },
+        "example": "```java\nvar b=new StringBuilder(\"A\");\nclass L { String read(){return b.toString();} }\nb.append(\"B\"); System.out.print(new L().read()); // AB\n```",
+        "transfer": {
+          "question": "Замените b.append(\"B\") на b=new StringBuilder(\"AB\"). Компилируется ли исходник?",
+          "answer": "Нет: b больше не effectively final, local class не может захватить её."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+      }
+    },
+    "OCP25-J03-009": {
+      "en": {
+        "theory": "A method signature includes its name, type parameters as applicable, and formal parameter types. A different return type alone cannot create a distinct overload.",
+        "rule": "Return type cannot distinguish overloads",
+        "reasoning": "Both declarations are f() with no parameters. They have the same signature and cannot coexist in A; invocation is never reached.",
+        "distractors": {
+          "A": "No valid source chooses the int-returning declaration.",
+          "B": "No valid source chooses the long-returning declaration.",
+          "C": "Overload resolution is compile-time, and return type alone cannot distinguish these declarations.",
+          "D": "Correct: duplicate signature."
+        },
+        "example": "```java\nclass A { int f(){return 1;} long f(int x){return 2L;} }\nSystem.out.print(new A().f()); // 1\n```",
+        "transfer": {
+          "question": "If the second declaration becomes long f(int x), what prints in the original main?",
+          "answer": "1: only f() matches the zero-argument invocation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2"
+      },
+      "ru": {
+        "theory": "Сигнатура метода включает имя, параметры типа при наличии и типы формальных параметров. Один лишь различный тип результата не создаёт отдельную перегрузку.",
+        "rule": "Тип результата не различает перегрузки",
+        "reasoning": "Оба объявления — f() без параметров. Их сигнатуры одинаковы, они не могут сосуществовать в A; вызов не достигается.",
+        "distractors": {
+          "A": "Допустимый исходник не выбирает объявление с int.",
+          "B": "Допустимый исходник не выбирает объявление с long.",
+          "C": "Перегрузка разрешается при компиляции; только return type не различает эти объявления.",
+          "D": "Верно: повтор сигнатуры."
+        },
+        "example": "```java\nclass A { int f(){return 1;} long f(int x){return 2L;} }\nSystem.out.print(new A().f()); // 1\n```",
+        "transfer": {
+          "question": "Если второе объявление станет long f(int x), что выведет исходный main?",
+          "answer": "1: только f() соответствует вызову без аргументов."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2"
+      }
+    }
+  }
+}

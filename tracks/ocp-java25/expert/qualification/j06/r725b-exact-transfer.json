@@ -1,0 +1,2537 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J06-001–110",
+  "cases": [
+    {
+      "id": "OCP25-J06-001",
+      "edits": [
+        [
+          "test(3)",
+          "test(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change test(3) to test(2).",
+          "answer": "false; the comparison is strict."
+        },
+        "ru": {
+          "question": "Замените test(3) на test(2).",
+          "answer": "false; сравнение строгое."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-002",
+      "edits": [
+        [
+          "apply(2)",
+          "apply(null)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "Nnull",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change apply(2) to apply(null).",
+          "answer": "Nnull; string conversion handles a null reference without unboxing."
+        },
+        "ru": {
+          "question": "Замените apply(2) на apply(null).",
+          "answer": "Nnull; преобразование в строку обрабатывает null-ссылку без unboxing."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-003",
+      "edits": [
+        [
+          "Consumer<String> c=s->s.length();c.accept(\"abc\");System.out.print(\"D\");",
+          "Function<String,Integer> f=s->s.length();System.out.print(f.apply(\"abc\"));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Use Function<String,Integer> f and print f.apply(\"abc\") instead.",
+          "answer": "3; the target now requires and retains the returned value."
+        },
+        "ru": {
+          "question": "Используйте Function<String,Integer> f и выведите f.apply(\"abc\").",
+          "answer": "3; target теперь требует и сохраняет возвращаемое значение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-004",
+      "edits": [
+        [
+          "x->x+1",
+          "x->{int y=x+1;}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace x->x+1 with x->{int y=x+1;}.",
+          "answer": "Compiles and completes silently; a void-compatible block can declare a local."
+        },
+        "ru": {
+          "question": "Замените x->x+1 на x->{int y=x+1;}.",
+          "answer": "Компилируется и завершается без вывода; void-compatible block может объявлять локальную переменную."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-005",
+      "edits": [
+        [
+          "()->{return 3;}",
+          "()->3"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the block with ()->3.",
+          "answer": "3; an expression lambda may supply the required result directly."
+        },
+        "ru": {
+          "question": "Замените блок на ()->3.",
+          "answer": "3; expression lambda может сразу предоставить требуемый результат."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-006",
+      "edits": [
+        [
+          "x->{x++;}",
+          "x->{x++;return x;}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert return x; after x++.",
+          "answer": "2; increment changes the lambda's local parameter before return."
+        },
+        "ru": {
+          "question": "Добавьте return x; после x++.",
+          "answer": "2; increment изменяет локальный параметр лямбды до return."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-007",
+      "edits": [
+        [
+          "(var a,var b)",
+          "(a,b)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "5",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove both var keywords.",
+          "answer": "5; implicit parameter typing uses the same target."
+        },
+        "ru": {
+          "question": "Уберите оба ключевых слова var.",
+          "answer": "5; implicit parameter typing использует тот же target."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-008",
+      "edits": [
+        [
+          "(var a,b)->a+b;",
+          "(var a,var b)->a+b;System.out.print(f.apply(2,3));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "5",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add var before b and print f.apply(2,3).",
+          "answer": "5; both declarations use var consistently."
+        },
+        "ru": {
+          "question": "Добавьте var перед b и выведите f.apply(2,3).",
+          "answer": "5; оба объявления единообразно используют var."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-009",
+      "edits": [
+        [
+          "(Integer a,var b)->a+b;",
+          "(Integer a,Integer b)->a+b;System.out.print(f.apply(2,3));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "5",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace var b with Integer b and print f.apply(2,3).",
+          "answer": "5; both parameter types are explicitly declared."
+        },
+        "ru": {
+          "question": "Замените var b на Integer b и выведите f.apply(2,3).",
+          "answer": "5; оба типа параметров указаны явно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-010",
+      "edits": [
+        [
+          "var f=x->x+1;",
+          "IntUnaryOperator f=x->x+1;System.out.print(f.applyAsInt(2));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace var with IntUnaryOperator and invoke applyAsInt(2).",
+          "answer": "3; the target descriptor is int -> int."
+        },
+        "ru": {
+          "question": "Замените var на IntUnaryOperator и вызовите applyAsInt(2).",
+          "answer": "3; target descriptor — int -> int."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-011",
+      "edits": [
+        [
+          "int n=2;",
+          "final int n=2;"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add final to the declaration of n.",
+          "answer": "3; explicit final does not change this valid capture."
+        },
+        "ru": {
+          "question": "Добавьте final к объявлению n.",
+          "answer": "3; явный final не меняет допустимый захват."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-012",
+      "edits": [
+        [
+          "n++;",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove n++.",
+          "answer": "3; n becomes effectively final."
+        },
+        "ru": {
+          "question": "Удалите n++.",
+          "answer": "3; n становится effectively final."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-013",
+      "edits": [
+        [
+          "++n[0]",
+          "n[0]++"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Use postfix n[0]++ instead of ++n[0].",
+          "answer": "2:3; each invocation returns the old value before incrementing."
+        },
+        "ru": {
+          "question": "Используйте postfix n[0]++ вместо ++n[0].",
+          "answer": "2:3; каждый вызов возвращает старое значение перед increment."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-014",
+      "edits": [
+        [
+          "++n",
+          "n++"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change ++n to n++.",
+          "answer": "2:3; get returns the prior field value."
+        },
+        "ru": {
+          "question": "Замените ++n на n++.",
+          "answer": "2:3; get возвращает прежнее значение поля."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-015",
+      "edits": [
+        [
+          "f=x->x+1;",
+          "f=y->y+1;System.out.print(f.apply(x));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Rename the lambda parameter to y and print f.apply(x).",
+          "answer": "2; the conflicting declaration is removed."
+        },
+        "ru": {
+          "question": "Переименуйте параметр lambda в y и выведите f.apply(x).",
+          "answer": "2; конфликтующее объявление устранено."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-016",
+      "edits": [
+        [
+          "test(null)",
+          "test(\"x\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change input from null to \"x\".",
+          "answer": "true; both operands are true."
+        },
+        "ru": {
+          "question": "Замените вход null на \"x\".",
+          "answer": "true; оба операнда истинны."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-017",
+      "edits": [
+        [
+          "p.and(q)",
+          "p.or(q)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace and with or.",
+          "answer": "true; the first predicate fails, but the evenness predicate succeeds."
+        },
+        "ru": {
+          "question": "Замените and на or.",
+          "answer": "true; первый predicate ложен, но predicate чётности истинен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-018",
+      "edits": [
+        [
+          "f.andThen(g).apply(3)+\":\"+f.compose(g).apply(3)",
+          "f.andThen(g).apply(0)+\":\"+f.compose(g).apply(0)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change both inputs from 3 to 0.",
+          "answer": "2:1; composition order still matters."
+        },
+        "ru": {
+          "question": "Замените оба входа 3 на 0.",
+          "answer": "2:1; порядок композиции всё ещё важен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-019",
+      "edits": [
+        [
+          "interface F{int f();",
+          "interface F{int f();int other();"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.bad.functional.intf",
+      "transfer": {
+        "en": {
+          "question": "Add abstract int other() to F.",
+          "answer": "Compilation fails: there are now two independent abstract methods."
+        },
+        "ru": {
+          "question": "Добавьте abstract int other() в F.",
+          "answer": "Ошибка компиляции: теперь два независимых abstract methods."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-020",
+      "edits": [
+        [
+          "equals(Object o)",
+          "matches(Object o)"
+        ]
+      ],
+      "compile": false,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": "compiler.err.bad.functional.intf",
+      "transfer": {
+        "en": {
+          "question": "Rename equals(Object) to matches(Object).",
+          "answer": "Compilation fails; matches is not an Object method and adds an independent abstract obligation."
+        },
+        "ru": {
+          "question": "Переименуйте equals(Object) в matches(Object).",
+          "answer": "Ошибка компиляции; matches не метод Object и добавляет независимую abstract obligation."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-021",
+      "edits": [
+        [
+          "f(s->s.length());",
+          "f((ToIntFunction<String>)(s->s.length()));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Cast the lambda to ToIntFunction<String>.",
+          "answer": "Compilation succeeds; only the ToIntFunction overload is applicable to the cast expression."
+        },
+        "ru": {
+          "question": "Выполните cast lambda к ToIntFunction<String>.",
+          "answer": "Компиляция успешна; к cast expression применима только перегрузка ToIntFunction."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-022",
+      "edits": [
+        [
+          "\"abc\"::length",
+          "\"\"::length"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Bind the empty string instead of \"abc\".",
+          "answer": "0; the bound receiver has zero length."
+        },
+        "ru": {
+          "question": "Привяжите пустую строку вместо \"abc\".",
+          "answer": "0; длина привязанного receiver равна нулю."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-023",
+      "edits": [
+        [
+          "s::length",
+          "()->s.length()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "D",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace s::length with ()->s.length().",
+          "answer": "D; no get invocation occurs, so the body is not executed."
+        },
+        "ru": {
+          "question": "Замените s::length на ()->s.length().",
+          "answer": "D; get не вызывается, тело не исполняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-024",
+      "edits": [
+        [
+          "System.out.print(\"D\");",
+          "f.get();System.out.print(\"D\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NullPointerException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Call f.get() before printing D.",
+          "answer": "NullPointerException; the body now dereferences null."
+        },
+        "ru": {
+          "question": "Вызовите f.get() до печати D.",
+          "answer": "NullPointerException; тело теперь разыменовывает null."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-025",
+      "edits": [
+        [
+          "(String s)->s.length()",
+          "(String s)->Integer.valueOf(s.length())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "F",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the body with Integer.valueOf(s.length()).",
+          "answer": "F; the reference-typed result expression prefers Function<String,Integer> in this explicitly typed lambda."
+        },
+        "ru": {
+          "question": "Замените тело на Integer.valueOf(s.length()).",
+          "answer": "F; reference-typed result expression предпочитает Function<String,Integer> в этой explicitly typed lambda."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-026",
+      "edits": [
+        [
+          "apply(\"a\",\"b\")",
+          "apply(\"b\",\"a\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "ba",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Swap the two apply arguments.",
+          "answer": "ba; the first argument becomes the receiver."
+        },
+        "ru": {
+          "question": "Поменяйте два аргумента apply местами.",
+          "answer": "ba; первый аргумент становится receiver."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-027",
+      "edits": [
+        [
+          "a==b",
+          "a.equals(b)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace reference comparison a==b with a.equals(b).",
+          "answer": "true; two empty lists are equal by contents despite different identities."
+        },
+        "ru": {
+          "question": "Замените сравнение ссылок a==b на a.equals(b).",
+          "answer": "true; два пустых списка равны по содержимому, хотя identity различна."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-028",
+      "edits": [
+        [
+          "f.apply(4).length",
+          "f.apply(4)[0]"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Print f.apply(4)[0] instead of length.",
+          "answer": "0; primitive int elements default to zero."
+        },
+        "ru": {
+          "question": "Выведите f.apply(4)[0] вместо length.",
+          "answer": "0; элементы primitive int по умолчанию равны нулю."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-029",
+      "edits": [
+        [
+          "apply(5)",
+          "apply(null)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change apply(5) to apply(null).",
+          "answer": "The text null; the selected Object overload handles null, rather than unboxing."
+        },
+        "ru": {
+          "question": "Замените apply(5) на apply(null).",
+          "answer": "Текст null; выбранная перегрузка Object обрабатывает null вместо unboxing."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-030",
+      "edits": [
+        [
+          "c.accept(\"A\");",
+          "c.accept(\"A\");c.accept(\"B\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "AB",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add c.accept(\"B\") after the first call.",
+          "answer": "AB; each accept invokes print once."
+        },
+        "ru": {
+          "question": "Добавьте c.accept(\"B\") после первого вызова.",
+          "answer": "AB; каждый accept вызывает print один раз."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-031",
+      "edits": [
+        [
+          "var f=String::length;",
+          "ToIntFunction<String> f=String::length;System.out.print(f.applyAsInt(\"abc\"));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace var with ToIntFunction<String> and invoke applyAsInt(\"abc\").",
+          "answer": "3; the target supplies the receiver type and primitive result."
+        },
+        "ru": {
+          "question": "Замените var на ToIntFunction<String> и вызовите applyAsInt(\"abc\").",
+          "answer": "3; target задаёт тип receiver и primitive result."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-032",
+      "edits": [
+        [
+          "apply(null)",
+          "apply(\"\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace null with an empty string.",
+          "answer": "0; the receiver exists and its length is zero."
+        },
+        "ru": {
+          "question": "Замените null на пустую строку.",
+          "answer": "0; receiver существует, его длина нулевая."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-033",
+      "edits": [
+        [
+          "p.test(\"x\")",
+          "p.test(\"\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "In f, replace p.test(\"x\") with p.test(\"\").",
+          "answer": "true; an empty string satisfies isEmpty."
+        },
+        "ru": {
+          "question": "В f замените p.test(\"x\") на p.test(\"\").",
+          "answer": "true; пустая строка удовлетворяет isEmpty."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-034",
+      "edits": [
+        [
+          "Math::max",
+          "Math::min"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Math::max with Math::min.",
+          "answer": "2; the same numeric adaptation now selects the minimum."
+        },
+        "ru": {
+          "question": "Замените Math::max на Math::min.",
+          "answer": "2; та же числовая адаптация теперь выбирает минимум."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-035",
+      "edits": [
+        [
+          "new B()",
+          "new A()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace new B() with new A().",
+          "answer": "A; runtime receiver type is now A."
+        },
+        "ru": {
+          "question": "Замените new B() на new A().",
+          "answer": "A; runtime receiver type теперь A."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-036",
+      "edits": [
+        [
+          "System.out.print(x);return x*2;});System.out.print(\"D\");",
+          "return x*2;});System.out.print(s.toList());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[2, 4, 6]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove the mapper's print, and replace the final print with System.out.print(s.toList()). What prints?",
+          "answer": "[2, 4, 6]; the terminal operation requests the mapped values. The variant avoids depending on intermediate side effects."
+        },
+        "ru": {
+          "question": "Уберите print из mapper, а последний print замените на System.out.print(s.toList()). Что выведется?",
+          "answer": "[2, 4, 6]; терминальная операция запрашивает преобразованные значения. Вариант не зависит от промежуточных побочных эффектов."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-037",
+      "edits": [
+        [
+          "filter(x->x>1).map(x->x*2)",
+          "map(x->x*2).filter(x->x>1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[2, 4, 6]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Move map before filter.",
+          "answer": "[2, 4, 6] — All doubled values exceed 1."
+        },
+        "ru": {
+          "question": "Перенесите map перед filter.",
+          "answer": "[2, 4, 6] — Все удвоенные значения больше 1."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-038",
+      "edits": [
+        [
+          "map(String::length).distinct()",
+          "distinct().map(String::length)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 2, 1]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Move distinct before map.",
+          "answer": "[1, 2, 1] — The original strings are distinct."
+        },
+        "ru": {
+          "question": "Перенесите distinct перед map.",
+          "answer": "[1, 2, 1] — Исходные строки различны."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-039",
+      "edits": [
+        [
+          "sorted()",
+          "sorted(Comparator.reverseOrder())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[3, 2]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Sort in reverse natural order.",
+          "answer": "[3, 2] — The prefix now contains the two largest values."
+        },
+        "ru": {
+          "question": "Сортируйте в обратном естественном порядке.",
+          "answer": "[3, 2] — Префикс содержит два наибольших значения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-040",
+      "edits": [
+        [
+          "limit(2)",
+          "limit(1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[3]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change limit to 1.",
+          "answer": "[3] — Only the first input survives."
+        },
+        "ru": {
+          "question": "Измените limit на 1.",
+          "answer": "[3] — Остаётся только первый вход."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-041",
+      "edits": [
+        [
+          "skip(2).limit(1)",
+          "limit(1).skip(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Reverse skip and limit.",
+          "answer": "[] — Only one input survives limit, then skip removes it."
+        },
+        "ru": {
+          "question": "Поменяйте skip и limit местами.",
+          "answer": "[] — После limit остаётся один элемент, затем skip удаляет его."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-042",
+      "edits": [
+        [
+          "Stream.of(x,-x)",
+          "Stream.of(-x,x)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[-1, 1, -2, 2]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Reverse the inner Stream.of arguments.",
+          "answer": "[-1, 1, -2, 2] — Order within each pair reverses."
+        },
+        "ru": {
+          "question": "Поменяйте аргументы внутреннего Stream.of.",
+          "answer": "[-1, 1, -2, 2] — Порядок внутри каждой пары меняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-043",
+      "edits": [
+        [
+          "?null:",
+          "?Stream.of((Integer)null):"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, null, 3]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace null with Stream.of((Integer)null).",
+          "answer": "[1, null, 3] — A real stream containing null contributes one element."
+        },
+        "ru": {
+          "question": "Замените null на Stream.of((Integer)null).",
+          "answer": "[1, null, 3] — Реальный поток с null добавляет один элемент."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-044",
+      "edits": [
+        [
+          "out.accept(x);if(x%2==0)out.accept(-x);",
+          "if(x%2==0)out.accept(x);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[2]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Emit only positive even inputs, once.",
+          "answer": "[2] — Odd inputs contribute nothing."
+        },
+        "ru": {
+          "question": "Выдавайте только положительные чётные входы, по одному.",
+          "answer": "[2] — Нечётные ничего не добавляют."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-045",
+      "edits": [
+        [
+          "n<5",
+          "n<=5"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 3, 5]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change n<5 to n<=5.",
+          "answer": "[1, 3, 5] — 5 now passes the boundary test."
+        },
+        "ru": {
+          "question": "Замените n<5 на n<=5.",
+          "answer": "[1, 3, 5] — 5 теперь проходит граничную проверку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-046",
+      "edits": [
+        [
+          "limit(3)",
+          "limit(0)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change limit to 0.",
+          "answer": "[] — No result elements are requested."
+        },
+        "ru": {
+          "question": "Измените limit на 0.",
+          "answer": "[] — Не запрашивается ни одного элемента результата."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-047",
+      "edits": [
+        [
+          "takeWhile",
+          "filter"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 2, 1]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace takeWhile with filter.",
+          "answer": "[1, 2, 1] — The final 1 now qualifies independently."
+        },
+        "ru": {
+          "question": "Замените takeWhile на filter.",
+          "answer": "[1, 2, 1] — Последняя 1 теперь проходит независимую проверку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-048",
+      "edits": [
+        [
+          "dropWhile(x->x<3)",
+          "filter(x->x>=3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[3]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace dropWhile with filter(x->x>=3).",
+          "answer": "[3] — The last 1 is rejected too."
+        },
+        "ru": {
+          "question": "Замените dropWhile на filter(x->x>=3).",
+          "answer": "[3] — Последняя 1 также отклоняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-049",
+      "edits": [
+        [
+          "Stream.<Integer>empty()",
+          "Stream.of(1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Use Stream.of(1) instead of empty.",
+          "answer": "false — One counterexample exists."
+        },
+        "ru": {
+          "question": "Используйте Stream.of(1) вместо empty.",
+          "answer": "false — Появляется один контрпример."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-050",
+      "edits": [
+        [
+          "Stream.<Integer>empty()",
+          "Stream.of(1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Use Stream.of(1).",
+          "answer": "true — The sole element satisfies the predicate."
+        },
+        "ru": {
+          "question": "Используйте Stream.of(1).",
+          "answer": "true — Единственный элемент удовлетворяет предикату."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-051",
+      "edits": [
+        [
+          "Stream.<Integer>empty()",
+          "Stream.of(1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Use Stream.of(1).",
+          "answer": "false — A matching element disproves noneMatch."
+        },
+        "ru": {
+          "question": "Используйте Stream.of(1).",
+          "answer": "false — Совпадающий элемент опровергает noneMatch."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-052",
+      "edits": [
+        [
+          "anyMatch(x->{System.out.print(x);return x==2;})",
+          "noneMatch(x->x==2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove the print side effect and use noneMatch.",
+          "answer": "false — 2 is still a witness, hence false."
+        },
+        "ru": {
+          "question": "Уберите побочную печать и используйте noneMatch.",
+          "answer": "false — 2 остаётся свидетелем, поэтому false."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-053",
+      "edits": [
+        [
+          "var s=Stream.of(1,2);System.out.print(s.count());s.count();",
+          "System.out.print(Stream.of(1,2).count()+\":\"+Stream.of(1,2).count());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Create a fresh stream for each count.",
+          "answer": "2:2 — Each pipeline is consumed only once."
+        },
+        "ru": {
+          "question": "Создайте новый stream для каждого count.",
+          "answer": "2:2 — Каждый pipeline потребляется однократно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-054",
+      "edits": [
+        [
+          "parallel().findFirst()",
+          "parallel().sorted().findFirst()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert sorted before findFirst.",
+          "answer": "1 — Sorted encounter order starts at 1."
+        },
+        "ru": {
+          "question": "Добавьте sorted перед findFirst.",
+          "answer": "1 — Отсортированный encounter order начинается с 1."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-055",
+      "edits": [
+        [
+          "parallel().forEachOrdered",
+          "parallel().sorted().forEachOrdered"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 2, 3]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert sorted before forEachOrdered.",
+          "answer": "[1, 2, 3] — Actions follow the sorted order."
+        },
+        "ru": {
+          "question": "Добавьте sorted перед forEachOrdered.",
+          "answer": "[1, 2, 3] — Действия следуют отсортированному порядку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-056",
+      "edits": [
+        [
+          "var a=Stream.of(1,2).toList();a.add(3);",
+          "var a=new ArrayList<>(Stream.of(1,2).toList());a.add(3);if(a.size()!=3)throw new AssertionError(\"size\");"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Wrap the toList result in new ArrayList<> and then call add(3).",
+          "answer": "Normal completion; size becomes 3."
+        },
+        "ru": {
+          "question": "Оберните результат toList в new ArrayList<> и затем вызовите add(3).",
+          "answer": "Нормальное завершение; размер становится 3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-057",
+      "edits": [
+        [
+          "Stream.of(\"a\",null).toList().get(1)==null",
+          "Stream.of(\"a\",null).filter(Objects::nonNull).toList()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[a]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert filter(Objects::nonNull) and print the list instead.",
+          "answer": "[a] — Only a remains."
+        },
+        "ru": {
+          "question": "Добавьте filter(Objects::nonNull) и выведите список.",
+          "answer": "[a] — Остаётся только a."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-058",
+      "edits": [
+        [
+          "Stream.of((String)null).findFirst();",
+          "System.out.print(Stream.ofNullable((String)null).findFirst().isEmpty());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Use Stream.ofNullable instead of Stream.of and print isEmpty().",
+          "answer": "true — Null becomes zero elements before findFirst."
+        },
+        "ru": {
+          "question": "Используйте Stream.ofNullable вместо Stream.of и выведите isEmpty().",
+          "answer": "true — null преобразуется в ноль элементов до findFirst."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-059",
+      "edits": [
+        [
+          "Stream.concat(Stream.of(1,2),Stream.of(3))",
+          "Stream.concat(Stream.of(3),Stream.of(1,2))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[3, 1, 2]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Swap concat arguments.",
+          "answer": "[3, 1, 2] — The whole second source now follows the first."
+        },
+        "ru": {
+          "question": "Поменяйте аргументы concat местами.",
+          "answer": "[3, 1, 2] — Весь второй источник теперь следует за первым."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-060",
+      "edits": [
+        [
+          "peek(x->System.out.print(x))",
+          "filter(x->x>1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace peek with filter(x->x>1); keep count()==3. What boolean prints?",
+          "answer": "false; only two elements survive."
+        },
+        "ru": {
+          "question": "Замените peek на filter(x->x>1), сохранив count()==3. Какое boolean выведется?",
+          "answer": "false; проходят только два элемента."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-061",
+      "edits": [
+        [
+          "List::copyOf",
+          "ArrayList::new"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false:",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace List::copyOf with ArrayList::new. What happens?",
+          "answer": "Prints false: and completes normally; the new ArrayList accepts 3."
+        },
+        "ru": {
+          "question": "Замените List::copyOf на ArrayList::new. Что произойдёт?",
+          "answer": "Выводит false: и завершается нормально; новый ArrayList принимает 3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-062",
+      "edits": [
+        [
+          "Stream.<String>empty()",
+          "Stream.of(\"a\",\"b\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[a,b]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace empty input with Stream.of(\"a\",\"b\").",
+          "answer": "[a,b] — One delimiter separates two values."
+        },
+        "ru": {
+          "question": "Замените пустой вход на Stream.of(\"a\",\"b\").",
+          "answer": "[a,b] — Один разделитель между двумя значениями."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-063",
+      "edits": [
+        [
+          "reduce(10,Integer::sum)",
+          "parallel().reduce(0,Integer::sum)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "6",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace 10 with 0 and add parallel(). What result is guaranteed?",
+          "answer": "6; zero is neutral and integer addition is associative."
+        },
+        "ru": {
+          "question": "Замените 10 на 0 и добавьте parallel(). Какой результат гарантирован?",
+          "answer": "6; ноль нейтрален, сложение int ассоциативно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-064",
+      "edits": [
+        [
+          "groupingByConcurrent(String::length)",
+          "groupingBy(String::length)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false:false:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace a with Collectors.groupingBy(String::length). What are the first and last booleans?",
+          "answer": "Both false; neither collector is concurrent."
+        },
+        "ru": {
+          "question": "Замените a на Collectors.groupingBy(String::length). Каковы первое и последнее boolean?",
+          "answer": "Оба false; ни один коллектор не конкурентный."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-065",
+      "edits": [
+        [
+          "(x,y)->x-y",
+          "(x,y)->x+y"
+        ]
+      ],
+      "compile": true,
+      "stdout": "13:13:3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace subtraction with addition in op. What prints?",
+          "answer": "13:13:3; both tested groupings agree and zero is neutral."
+        },
+        "ru": {
+          "question": "Замените вычитание на сложение в op. Что выведется?",
+          "answer": "13:13:3; обе группировки совпадают, ноль нейтрален."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-066",
+      "edits": [
+        [
+          ".reduce(",
+          ".parallel().reduce("
+        ]
+      ],
+      "compile": true,
+      "stdout": "6",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert parallel before reduce.",
+          "answer": "6 — The reduction laws preserve the sum."
+        },
+        "ru": {
+          "question": "Добавьте parallel перед reduce.",
+          "answer": "6 — Законы reduction сохраняют сумму."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-067",
+      "edits": [
+        [
+          "Stream.of(\"a\",\"bb\").reduce",
+          "Stream.of(\"a\",\"bb\",\"\").parallel().reduce"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add an empty string and enable parallel execution.",
+          "answer": "3 — Its length is zero; compatible addition preserves 3."
+        },
+        "ru": {
+          "question": "Добавьте пустую строку и включите parallel.",
+          "answer": "3 — Её длина ноль; совместимое сложение сохраняет 3."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-068",
+      "edits": [
+        [
+          "(x,y)->x*y",
+          "(x,y)->x+y"
+        ]
+      ],
+      "compile": true,
+      "stdout": "6:6",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace multiplication in comb with addition. What prints?",
+          "answer": "6:6; the witness now agrees and zero is neutral for addition."
+        },
+        "ru": {
+          "question": "Замените умножение в comb на сложение. Что выведется?",
+          "answer": "6:6; проверяемое равенство выполняется, ноль нейтрален для сложения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-069",
+      "edits": [
+        [
+          "rangeClosed(1,100)",
+          "range(1,100)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "99:1:99",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace rangeClosed(1,100) with range(1,100). What prints?",
+          "answer": "99:1:99; range excludes its upper bound."
+        },
+        "ru": {
+          "question": "Замените rangeClosed(1,100) на range(1,100). Что выведется?",
+          "answer": "99:1:99; range исключает верхнюю границу."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-070",
+      "edits": [
+        [
+          "Stream.of(\"a\",null).collect(Collectors.toUnmodifiableList());",
+          "System.out.print(Stream.of(\"a\",null).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList()));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[a]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert filter(Objects::nonNull) and print the result.",
+          "answer": "[a] — No null reaches the collector."
+        },
+        "ru": {
+          "question": "Добавьте filter(Objects::nonNull) и выведите результат.",
+          "answer": "[a] — Ни один null не доходит до коллектора."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-071",
+      "edits": [
+        [
+          "Stream.of(\"a\",\"bb\").collect(Collectors.groupingBy(String::length,Collectors.filtering(s->s.length()>1,Collectors.counting())))",
+          "Stream.of(\"a\",\"bb\").filter(s->s.length()>1).collect(Collectors.groupingBy(String::length,Collectors.counting()))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "null:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Move the predicate to Stream.filter and replace the downstream filtering collector with counting(). What prints?",
+          "answer": "null:1; key 1 is absent."
+        },
+        "ru": {
+          "question": "Перенесите предикат в Stream.filter, а downstream filtering замените на counting(). Что выведется?",
+          "answer": "null:1; ключ 1 отсутствует."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-072",
+      "edits": [
+        [
+          "Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity()));",
+          "System.out.print(Stream.of(\"a\",\"b\").collect(Collectors.toMap(String::length,Function.identity(),(a,b)->a)).get(1));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "a",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add merge function (a,b)->a; print get(1).",
+          "answer": "a — The supplied policy retains the existing value in this ordered sequential case."
+        },
+        "ru": {
+          "question": "Добавьте merge function (a,b)->a; выведите get(1).",
+          "answer": "a — Политика сохраняет существующее значение в этом ordered sequential случае."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-073",
+      "edits": [
+        [
+          "(a,b)->a+b",
+          "(a,b)->b"
+        ]
+      ],
+      "compile": true,
+      "stdout": "b",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change merge to (a,b)->b.",
+          "answer": "b — The later value replaces the old one here."
+        },
+        "ru": {
+          "question": "Замените merge на (a,b)->b.",
+          "answer": "b — Позднее значение здесь заменяет старое."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-074",
+      "edits": [
+        [
+          "LinkedHashMap::new",
+          "TreeMap::new"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[a, b]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace LinkedHashMap::new with TreeMap::new.",
+          "answer": "[a, b] — Natural key order replaces insertion order."
+        },
+        "ru": {
+          "question": "Замените LinkedHashMap::new на TreeMap::new.",
+          "answer": "[a, b] — Естественный порядок ключей заменяет порядок вставки."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-075",
+      "edits": [
+        [
+          "m.get(1)",
+          "m.get(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[bb]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Print get(2) rather than get(1).",
+          "answer": "[bb] — Only bb belongs to length 2."
+        },
+        "ru": {
+          "question": "Выведите get(2) вместо get(1).",
+          "answer": "[bb] — Только bb имеет длину 2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-076",
+      "edits": [
+        [
+          "m.get(1)",
+          "m.get(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Print get(2).",
+          "answer": "1 — There is one element in the length-2 group."
+        },
+        "ru": {
+          "question": "Выведите get(2).",
+          "answer": "1 — В группе длины 2 один элемент."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-077",
+      "edits": [
+        [
+          "Collectors.joining()",
+          "Collectors.joining(\",\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A,C",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Use joining(\",\").",
+          "answer": "A,C — The separator is now explicit."
+        },
+        "ru": {
+          "question": "Используйте joining(\",\").",
+          "answer": "A,C — Разделитель теперь задан явно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-078",
+      "edits": [
+        [
+          "Stream.of(1,3)",
+          "Stream.of(1,3,2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add 2 to the input.",
+          "answer": "true:1; one even value."
+        },
+        "ru": {
+          "question": "Добавьте 2 во вход.",
+          "answer": "true:1; одно чётное значение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-079",
+      "edits": [
+        [
+          "Collectors.groupingBy",
+          "Collectors.partitioningBy"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace groupingBy with partitioningBy.",
+          "answer": "true — Both keys exist even when one list is empty."
+        },
+        "ru": {
+          "question": "Замените groupingBy на partitioningBy.",
+          "answer": "true — Оба ключа существуют даже при пустом списке."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-080",
+      "edits": [
+        [
+          "x->x>9",
+          "x->x>1"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[2]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change downstream predicate to x>1.",
+          "answer": "[2] — 2 contributes to the existing group."
+        },
+        "ru": {
+          "question": "Замените downstream-предикат на x>1.",
+          "answer": "[2] — 2 добавляется в существующую группу."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-081",
+      "edits": [
+        [
+          "x->x>9",
+          "x->x>1"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change upstream predicate to x>1.",
+          "answer": "true — 2 reaches classification and creates key 0."
+        },
+        "ru": {
+          "question": "Замените upstream-предикат на x>1.",
+          "answer": "true — 2 доходит до классификации и создаёт ключ 0."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-082",
+      "edits": [
+        [
+          "System.out.print(Stream.of(1,2,3).collect(Collectors.teeing(Collectors.summingInt(x->x),Collectors.counting(),(sum,n)->sum+\":\"+n)));",
+          "String r=Stream.of(1,2,3).collect(Collectors.teeing(Collectors.summingInt(x->x),Collectors.counting(),(sum,n)->sum+\":\"+n));System.out.print(r);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "6:3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Assign the collect result to String r before printing.",
+          "answer": "6:3; target typing fixes the result type."
+        },
+        "ru": {
+          "question": "Присвойте результат collect переменной String r перед печатью.",
+          "answer": "6:3; target typing фиксирует тип результата."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-083",
+      "edits": [
+        [
+          "System.out.print(Stream.of(1,2,3).collect(Collectors.collectingAndThen(Collectors.toList(),List::size)));",
+          "int size=Stream.of(1,2,3).collect(Collectors.collectingAndThen(Collectors.toList(),List::size));System.out.print(size);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Assign the result to int size, then print size.",
+          "answer": "3; inference has a concrete target and unboxing is valid."
+        },
+        "ru": {
+          "question": "Присвойте результат int size, затем выведите size.",
+          "answer": "3; inference получает конкретный target, unboxing допустим."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-084",
+      "edits": [
+        [
+          "var c=Collectors.toList();System.out.print(Stream.of(1,2).parallel().collect(c).size());",
+          "var c=Collectors.toCollection(ArrayList<Integer>::new);var r=Stream.of(1,2).parallel().collect(c);if(!(r instanceof ArrayList<?>))throw new AssertionError(\"container\");System.out.print(r.size());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace c with Collectors.toCollection(ArrayList<Integer>::new); is ArrayList now guaranteed?",
+          "answer": "Yes; the supplier selects the concrete container."
+        },
+        "ru": {
+          "question": "Замените c на Collectors.toCollection(ArrayList<Integer>::new); гарантирован ли теперь ArrayList?",
+          "answer": "Да; supplier выбирает конкретный контейнер."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-085",
+      "edits": [
+        [
+          ".collect(StringBuilder::new",
+          ".parallel().collect(StringBuilder::new"
+        ]
+      ],
+      "compile": true,
+      "stdout": "ab",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add parallel() before collect.",
+          "answer": "ab; fresh builders can be combined in encounter order."
+        },
+        "ru": {
+          "question": "Добавьте parallel() перед collect.",
+          "answer": "ab; новые builder можно объединить в encounter order."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-086",
+      "edits": [
+        [
+          "ofNullable(null)",
+          "ofNullable(\"\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace null with an empty string.",
+          "answer": "false; empty string is a present reference."
+        },
+        "ru": {
+          "question": "Замените null на пустую строку.",
+          "answer": "false; пустая строка — присутствующая ссылка."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-087",
+      "edits": [
+        [
+          "Optional.of(null);",
+          "System.out.print(Optional.ofNullable(null).isEmpty());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace of with ofNullable and print isEmpty().",
+          "answer": "true; null becomes empty."
+        },
+        "ru": {
+          "question": "Замените of на ofNullable и выведите isEmpty().",
+          "answer": "true; null становится empty."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-088",
+      "edits": [
+        [
+          "Optional.empty().get();",
+          "System.out.print(Optional.empty().orElse(\"fallback\"));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "fallback",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace get() with orElse(\"fallback\") and print.",
+          "answer": "fallback; no extraction failure occurs."
+        },
+        "ru": {
+          "question": "Замените get() на orElse(\"fallback\") и выведите результат.",
+          "answer": "fallback; исключения извлечения нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-089",
+      "edits": [
+        [
+          "orElse(fallback())",
+          "orElseGet(Test::fallback)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace orElse(fallback()) with orElseGet(Test::fallback).",
+          "answer": "A; the supplier is never invoked."
+        },
+        "ru": {
+          "question": "Замените orElse(fallback()) на orElseGet(Test::fallback).",
+          "answer": "A; supplier не вызывается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-090",
+      "edits": [
+        [
+          "Optional.of(\"A\")",
+          "Optional.<String>empty()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "FB",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Optional.of(\"A\") with Optional.<String>empty().",
+          "answer": "FB; supplier prints F and returns B."
+        },
+        "ru": {
+          "question": "Замените Optional.of(\"A\") на Optional.<String>empty().",
+          "answer": "FB; supplier печатает F и возвращает B."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-091",
+      "edits": [
+        [
+          "map(s->(String)null).isEmpty()",
+          "map(String::length).orElse(0)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the mapper with String::length and print orElse(0).",
+          "answer": "1; the mapped Integer is present."
+        },
+        "ru": {
+          "question": "Замените mapper на String::length и выведите orElse(0).",
+          "answer": "1; преобразованный Integer присутствует."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-092",
+      "edits": [
+        [
+          "Optional.of(\"a\").flatMap(s->null);",
+          "System.out.print(Optional.of(\"a\").flatMap(s->Optional.empty()).isEmpty());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Return Optional.empty() instead of null and print isEmpty().",
+          "answer": "true; the returned Optional itself is nonnull."
+        },
+        "ru": {
+          "question": "Возвращайте Optional.empty() вместо null и выведите isEmpty().",
+          "answer": "true; возвращённый Optional сам не null."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-093",
+      "edits": [
+        [
+          "x->x>4",
+          "x->x>=3"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change predicate to x>=3.",
+          "answer": "3; the original value is retained."
+        },
+        "ru": {
+          "question": "Замените предикат на x>=3.",
+          "answer": "3; исходное значение сохраняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-094",
+      "edits": [
+        [
+          "flatMap(Optional::stream)",
+          "map(o->o.orElse(0))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 0, 2]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace flatMap(Optional::stream) with map(o->o.orElse(0)).",
+          "answer": "[1, 0, 2]; map contributes exactly one value per Optional."
+        },
+        "ru": {
+          "question": "Замените flatMap(Optional::stream) на map(o->o.orElse(0)).",
+          "answer": "[1, 0, 2]; map выдаёт ровно одно значение на Optional."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-095",
+      "edits": [
+        [
+          "IntStream.range(1,4).sum()+\":\"+IntStream.rangeClosed(1,4).sum()",
+          "IntStream.range(4,4).sum()+\":\"+IntStream.rangeClosed(4,4).sum()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0:4",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change both ranges to start 4 and end 4.",
+          "answer": "0:4; half-open equal bounds are empty, closed equal bounds contain 4."
+        },
+        "ru": {
+          "question": "Измените обе границы каждого диапазона на 4.",
+          "answer": "0:4; полуоткрытые равные границы дают пустоту, закрытые содержат 4."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-096",
+      "edits": [
+        [
+          "isPresent()",
+          "orElse(-1)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "-1.0",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace isPresent() with orElse(-1).",
+          "answer": "-1.0; the fallback is converted to double."
+        },
+        "ru": {
+          "question": "Замените isPresent() на orElse(-1).",
+          "answer": "-1.0; fallback преобразуется в double."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-097",
+      "edits": [
+        [
+          ".boxed()",
+          ".asDoubleStream().boxed()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1.0, 2.0, 3.0]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert asDoubleStream() before boxed().",
+          "answer": "[1.0, 2.0, 3.0]; the boxed element type is now Double."
+        },
+        "ru": {
+          "question": "Добавьте asDoubleStream() перед boxed().",
+          "answer": "[1.0, 2.0, 3.0]; boxed element type теперь Double."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-098",
+      "edits": [
+        [
+          ".sum()",
+          ".max().orElse(0)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace sum() with max().orElse(0).",
+          "answer": "2; max selects the greater length."
+        },
+        "ru": {
+          "question": "Замените sum() на max().orElse(0).",
+          "answer": "2; max выбирает большую длину."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-099",
+      "edits": [
+        [
+          ".sum()",
+          ".asLongStream().sum()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2147483648",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert asLongStream() before sum().",
+          "answer": "2147483648; widening happens before addition."
+        },
+        "ru": {
+          "question": "Добавьте asLongStream() перед sum().",
+          "answer": "2147483648; расширение выполняется до сложения."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-100",
+      "edits": [
+        [
+          "IntStream.of(Integer.MAX_VALUE,1).asLongStream().sum()",
+          "(long)IntStream.of(Integer.MAX_VALUE,1).sum()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "-2147483648",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove asLongStream(), cast the sum result to long.",
+          "answer": "-2147483648; overflow has already occurred."
+        },
+        "ru": {
+          "question": "Уберите asLongStream(), преобразуйте результат sum к long.",
+          "answer": "-2147483648; переполнение уже произошло."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-101",
+      "edits": [
+        [
+          "windowFixed(2)",
+          "windowFixed(3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[[1, 2, 3], [4, 5]]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change window size from 2 to 3.",
+          "answer": "[[1, 2, 3], [4, 5]] — One full window and one partial window remain."
+        },
+        "ru": {
+          "question": "Измените размер окна с 2 на 3.",
+          "answer": "[[1, 2, 3], [4, 5]] — Одно полное и одно неполное окно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-102",
+      "edits": [
+        [
+          "Gatherers.scan(",
+          "Gatherers.fold("
+        ]
+      ],
+      "compile": true,
+      "stdout": "[24]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace scan with fold, keeping limit(2). What is the result?",
+          "answer": "[24]; fold produces one final value."
+        },
+        "ru": {
+          "question": "Замените scan на fold, сохранив limit(2). Каков результат?",
+          "answer": "[24]; fold выдаёт одно итоговое значение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-103",
+      "edits": [
+        [
+          "Stream.of(1,2)",
+          "Stream.of(1,2,3,4)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[[1, 2, 3], [2, 3, 4]]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Extend input to 1,2,3,4.",
+          "answer": "[[1, 2, 3], [2, 3, 4]]; full windows slide by one."
+        },
+        "ru": {
+          "question": "Расширьте вход до 1,2,3,4.",
+          "answer": "[[1, 2, 3], [2, 3, 4]]; полные окна сдвигаются на один."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-104",
+      "edits": [
+        [
+          "windowFixed(2)",
+          "windowSliding(2)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[2, 4, 6, 8]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace windowFixed(2) with windowSliding(2). What does the original pipeline now print?",
+          "answer": "[2, 4, 6, 8]; four overlapping windows of size two."
+        },
+        "ru": {
+          "question": "Замените windowFixed(2) на windowSliding(2). Что теперь выведет исходный pipeline?",
+          "answer": "[2, 4, 6, 8]; четыре перекрывающихся окна размера два."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-105",
+      "edits": [
+        [
+          "Gatherers.windowFixed(0);",
+          "System.out.print(Stream.of(1,2).gather(Gatherers.windowFixed(1)).toList());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[[1], [2]]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change size to 1 and apply to Stream.of(1,2).",
+          "answer": "[[1], [2]]; one input per window."
+        },
+        "ru": {
+          "question": "Измените размер на 1 и примените к Stream.of(1,2).",
+          "answer": "[[1], [2]]; один вход на окно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-106",
+      "edits": [
+        [
+          "w.add(3);",
+          "var copy=new ArrayList<>(w);copy.add(3);System.out.print(copy);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[1, 2, 3]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Make a new ArrayList<>(w) before adding 3.",
+          "answer": "The mutable copy becomes [1, 2, 3]."
+        },
+        "ru": {
+          "question": "Создайте new ArrayList<>(w) перед добавлением 3.",
+          "answer": "Изменяемая копия становится [1, 2, 3]."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-107",
+      "edits": [
+        [
+          "()->0",
+          "()->10"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[11, 13, 16]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change initializer from 0 to 10.",
+          "answer": "[11, 13, 16]; the seed influences outputs but is not emitted alone."
+        },
+        "ru": {
+          "question": "Измените initializer с 0 на 10.",
+          "answer": "[11, 13, 16]; seed влияет на выходы, но отдельно не выдаётся."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-108",
+      "edits": [
+        [
+          "()->0",
+          "()->10"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[16]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change initializer to 10.",
+          "answer": "[16]; only the final accumulation is emitted."
+        },
+        "ru": {
+          "question": "Измените initializer на 10.",
+          "answer": "[16]; выдаётся только итоговое накопление."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-109",
+      "edits": [
+        [
+          "mapConcurrent(2,",
+          "mapConcurrent(1,"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[6, 2, 4]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change maxConcurrency from 2 to 1. What is the result?",
+          "answer": "[6, 2, 4]; the concurrency bound changes, not the encounter order."
+        },
+        "ru": {
+          "question": "Измените maxConcurrency с 2 на 1. Каков результат?",
+          "answer": "[6, 2, 4]; меняется предел конкурентности, а не порядок элементов."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J06-110",
+      "edits": [
+        [
+          "windowFixed",
+          "windowSliding"
+        ]
+      ],
+      "compile": true,
+      "stdout": "6",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace windowFixed with windowSliding.",
+          "answer": "6; three overlapping windows of size two count shared elements again."
+        },
+        "ru": {
+          "question": "Замените windowFixed на windowSliding.",
+          "answer": "6; три перекрывающихся окна размера два повторно считают общие элементы."
+        }
+      }
+    }
+  ]
+}

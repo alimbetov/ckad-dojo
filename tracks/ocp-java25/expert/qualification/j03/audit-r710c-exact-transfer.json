@@ -1,0 +1,2460 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J03-001–090",
+  "cases": [
+    {
+      "id": "OCP25-J03-001",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int x; boolean b; String s;}\n    public static void main(String[] args) {\n        A a=new A();System.out.print(a.x+\":\"+a.b+\":\"+a.s);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace a.s with a.s.length() in the original print. What happens?",
+          "answer": "NullPointerException before print executes: method invocation dereferences the default null field."
+        },
+        "ru": {
+          "question": "Замените a.s на a.s.length() в исходном print. Что произойдёт?",
+          "answer": "NullPointerException до выполнения print: вызов метода разыменовывает поле со значением null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "a.s);",
+          "a.s.length());"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int x; boolean b; String s;}\n    public static void main(String[] args) {\n        A a=new A();System.out.print(a.x+\":\"+a.b+\":\"+a.s.length());\n    }\n}\n",
+      "source": "class Test {\n    static class A{int x; boolean b; String s;}\n    public static void main(String[] args) {\n        A a=new A();System.out.print(a.x+\":\"+a.b+\":\"+a.s.length());\n    }\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-002",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nstatic class A{static int n=mark(\"A\");} static class B extends A{static int x=mark(\"B\");} static int mark(String s){System.out.print(s);return 7;}\npublic static void main(String[] args){\nSystem.out.print(B.n);System.out.print(B.x);\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Swap the two print calls in the original. What prints?",
+          "answer": "AB77: B.x triggers A and then B initialization before its value is printed; B.n then reads the initialized field."
+        },
+        "ru": {
+          "question": "Поменяйте два вызова print в исходнике местами. Что выведется?",
+          "answer": "AB77: B.x запускает инициализацию A и затем B до вывода значения; B.n затем читает уже инициализированное поле."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(B.n);System.out.print(B.x);",
+          "System.out.print(B.x);System.out.print(B.n);"
+        ]
+      ],
+      "fragment": "class Test {\nstatic class A{static int n=mark(\"A\");} static class B extends A{static int x=mark(\"B\");} static int mark(String s){System.out.print(s);return 7;}\npublic static void main(String[] args){\nSystem.out.print(B.x);System.out.print(B.n);\n}\n}\n",
+      "source": "class Test {\nstatic class A{static int n=mark(\"A\");} static class B extends A{static int x=mark(\"B\");} static int mark(String s){System.out.print(s);return 7;}\npublic static void main(String[] args){\nSystem.out.print(B.x);System.out.print(B.n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "AB77"
+      }
+    },
+    {
+      "id": "OCP25-J03-003",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nstatic class A{A(){show();}void show(){}} static class B extends A{int n=8;{n++;}void show(){System.out.print(n+\":\");} B(){show();}}\npublic static void main(String[] args){\nnew B();\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove show() from A's constructor. What prints?",
+          "answer": "`9:` — only B's constructor invokes show(), after the instance initializers."
+        },
+        "ru": {
+          "question": "Удалите show() из конструктора A. Что выведется?",
+          "answer": "`9:` — show() вызывает только конструктор B после инициализаторов экземпляра."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "A(){show();}",
+          "A(){}"
+        ]
+      ],
+      "fragment": "class Test {\nstatic class A{A(){}void show(){}} static class B extends A{int n=8;{n++;}void show(){System.out.print(n+\":\");} B(){show();}}\npublic static void main(String[] args){\nnew B();\n}\n}\n",
+      "source": "class Test {\nstatic class A{A(){}void show(){}} static class B extends A{int n=8;{n++;}void show(){System.out.print(n+\":\");} B(){show();}}\npublic static void main(String[] args){\nnew B();\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "9:"
+      }
+    },
+    {
+      "id": "OCP25-J03-004",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nstatic class A{int n=2;{n*=3;} A(){this(5);n++;}A(int n){this.n+=n;}}\npublic static void main(String[] args){\nSystem.out.print(new A().n+\":\"+new A(1).n);\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change this.n+=n to n+=n in A(int n). What prints in the original?",
+          "answer": "7:6. Only the parameter changes in A(int n); the field remains 6, with one extra increment only for A()."
+        },
+        "ru": {
+          "question": "Замените this.n+=n на n+=n в A(int n). Что выведет исходник?",
+          "answer": "7:6. В A(int n) меняется только параметр; поле остаётся 6, дополнительный инкремент выполняется только для A()."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "this.n+=n",
+          "n+=n"
+        ]
+      ],
+      "fragment": "class Test {\nstatic class A{int n=2;{n*=3;} A(){this(5);n++;}A(int n){n+=n;}}\npublic static void main(String[] args){\nSystem.out.print(new A().n+\":\"+new A(1).n);\n}\n}\n",
+      "source": "class Test {\nstatic class A{int n=2;{n*=3;} A(){this(5);n++;}A(int n){n+=n;}}\npublic static void main(String[] args){\nSystem.out.print(new A().n+\":\"+new A(1).n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "7:6"
+      }
+    },
+    {
+      "id": "OCP25-J03-005",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nint n; Test(int n){this.n=n;} class Inner{int n=2;int get(){return n+Test.this.n;}}\npublic static void main(String[] args){\nvar a=new Test(3);var b=new Test(7);var i=a.new Inner();var j=b.new Inner();a.n=5;System.out.print(i.get()+\":\"+j.get());\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "After a.n=5, add i.n=10 before the original print. What prints?",
+          "answer": "15:9. Only the inner field of i changes, so i reads 10+5 while j still reads 2+7."
+        },
+        "ru": {
+          "question": "После a.n=5 добавьте i.n=10 до исходного print. Что выведется?",
+          "answer": "15:9. Меняется только внутреннее поле i, поэтому i читает 10+5, j по-прежнему 2+7."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "a.n=5;",
+          "a.n=5;i.n=10;"
+        ]
+      ],
+      "fragment": "class Test {\nint n; Test(int n){this.n=n;} class Inner{int n=2;int get(){return n+Test.this.n;}}\npublic static void main(String[] args){\nvar a=new Test(3);var b=new Test(7);var i=a.new Inner();var j=b.new Inner();a.n=5;i.n=10;System.out.print(i.get()+\":\"+j.get());\n}\n}\n",
+      "source": "class Test {\nint n; Test(int n){this.n=n;} class Inner{int n=2;int get(){return n+Test.this.n;}}\npublic static void main(String[] args){\nvar a=new Test(3);var b=new Test(7);var i=a.new Inner();var j=b.new Inner();a.n=5;i.n=10;System.out.print(i.get()+\":\"+j.get());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "15:9"
+      }
+    },
+    {
+      "id": "OCP25-J03-006",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.)\n\n```java\nclass Test {\n    static class A{static int f(){return 7;}}\n    public static void main(String[] args) {\n        A a=null;System.out.print(a.f());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "If f becomes an ordinary instance method, what happens in the original?",
+          "answer": "NullPointerException: an instance invocation requires a non-null receiver."
+        },
+        "ru": {
+          "question": "Если f станет обычным instance-методом, что произойдёт в исходнике?",
+          "answer": "NullPointerException: instance-вызов требует ненулевую receiver."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static int f()",
+          "int f()"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int f(){return 7;}}\n    public static void main(String[] args) {\n        A a=null;System.out.print(a.f());\n    }\n}\n",
+      "source": "class Test {\n    static class A{int f(){return 7;}}\n    public static void main(String[] args) {\n        A a=null;System.out.print(a.f());\n    }\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-007",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static int x=7;}\n    public static void main(String[] args) {\n        A a=null;System.out.print(a.x);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove static from x in the original. What happens?",
+          "answer": "NullPointerException on a.x: the access now requires the instance."
+        },
+        "ru": {
+          "question": "Удалите static у x в исходнике. Что произойдёт?",
+          "answer": "NullPointerException на a.x: теперь доступ требует экземпляр."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static int x=7",
+          "int x=7"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int x=7;}\n    public static void main(String[] args) {\n        A a=null;System.out.print(a.x);\n    }\n}\n",
+      "source": "class Test {\n    static class A{int x=7;}\n    public static void main(String[] args) {\n        A a=null;System.out.print(a.x);\n    }\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-008",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\n\npublic static void main(String[] args){\nvar b=new StringBuilder(\"A\");class L{String read(){return b.toString();}}var l=new L();b.append(\"B\");System.out.print(l.read()+\":\"+b.length());\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace b.append(\"B\") with b=new StringBuilder(\"AB\"). Does the original compile?",
+          "answer": "No: b is no longer effectively final, so the local class cannot capture it."
+        },
+        "ru": {
+          "question": "Замените b.append(\"B\") на b=new StringBuilder(\"AB\"). Компилируется ли исходник?",
+          "answer": "Нет: b больше не effectively final, local class не может захватить её."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b.append(\"B\")",
+          "b=new StringBuilder(\"AB\")"
+        ]
+      ],
+      "fragment": "class Test {\n\npublic static void main(String[] args){\nvar b=new StringBuilder(\"A\");class L{String read(){return b.toString();}}var l=new L();b=new StringBuilder(\"AB\");System.out.print(l.read()+\":\"+b.length());\n}\n}\n",
+      "source": "class Test {\n\npublic static void main(String[] args){\nvar b=new StringBuilder(\"A\");class L{String read(){return b.toString();}}var l=new L();b=new StringBuilder(\"AB\");System.out.print(l.read()+\":\"+b.length());\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.cant.ref.non.effectively.final.var"
+      }
+    },
+    {
+      "id": "OCP25-J03-009",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int f(){return 1;} long f(){return 2L;}}\n    public static void main(String[] args) {\n        System.out.print(new A().f());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "If the second declaration becomes long f(int x), what prints in the original main?",
+          "answer": "1: only f() matches the zero-argument invocation."
+        },
+        "ru": {
+          "question": "Если второе объявление станет long f(int x), что выведет исходный main?",
+          "answer": "1: только f() соответствует вызову без аргументов."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "long f(){",
+          "long f(int x){"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int f(){return 1;} long f(int x){return 2L;}}\n    public static void main(String[] args) {\n        System.out.print(new A().f());\n    }\n}\n",
+      "source": "class Test {\n    static class A{int f(){return 1;} long f(int x){return 2L;}}\n    public static void main(String[] args) {\n        System.out.print(new A().f());\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J03-010",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{void f(int... x){} void f(int[] x){}}\n    public static void main(String[] args) {\n        new A().f(1);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Delete only the varargs declaration. Does new A().f(1) compile?",
+          "answer": "No: the remaining fixed-arity method expects int[], not int."
+        },
+        "ru": {
+          "question": "Удалите только varargs-объявление. Компилируется ли new A().f(1)?",
+          "answer": "Нет: оставшийся метод фиксированной арности ожидает int[], не int."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "void f(int... x){} ",
+          ""
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{void f(int[] x){}}\n    public static void main(String[] args) {\n        new A().f(1);\n    }\n}\n",
+      "source": "class Test {\n    static class A{void f(int[] x){}}\n    public static void main(String[] args) {\n        new A().f(1);\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.(cant.apply.symbol|prob.found.req)"
+      }
+    },
+    {
+      "id": "OCP25-J03-011",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\ninterface F{int get();}int n=4; F make(int n){return new F(){int x=2;public int get(){return x+n+Test.this.n;}};}\npublic static void main(String[] args){\nvar t=new Test();var f=t.make(3);t.n=7;System.out.print(f.get());\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "In the original, remove t.n=7. What prints?",
+          "answer": "9: 2+3+4."
+        },
+        "ru": {
+          "question": "В исходнике удалите t.n=7. Что выводится?",
+          "answer": "9: 2+3+4."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "t.n=7;",
+          ""
+        ]
+      ],
+      "fragment": "class Test {\ninterface F{int get();}int n=4; F make(int n){return new F(){int x=2;public int get(){return x+n+Test.this.n;}};}\npublic static void main(String[] args){\nvar t=new Test();var f=t.make(3);System.out.print(f.get());\n}\n}\n",
+      "source": "class Test {\ninterface F{int get();}int n=4; F make(int n){return new F(){int x=2;public int get(){return x+n+Test.this.n;}};}\npublic static void main(String[] args){\nvar t=new Test();var f=t.make(3);System.out.print(f.get());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "9"
+      }
+    },
+    {
+      "id": "OCP25-J03-012",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.)\n\n```java\nclass Test {\n    static class A{void f(StringBuilder b){b.append(\"B\");b=new StringBuilder(\"C\");}}\n    public static void main(String[] args) {\n        var b=new StringBuilder(\"A\");new A().f(b);System.out.print(b);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move b=new StringBuilder(\"C\") before append(\"B\") in the original. What prints?",
+          "answer": "A: append now mutates the new local builder CB, leaving the caller's object unchanged."
+        },
+        "ru": {
+          "question": "Перенесите b=new StringBuilder(\"C\") перед append(\"B\") в исходнике. Что выводится?",
+          "answer": "A: append изменяет новый локальный builder CB, оставляя объект caller неизменным."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b.append(\"B\");b=new StringBuilder(\"C\");",
+          "b=new StringBuilder(\"C\");b.append(\"B\");"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{void f(StringBuilder b){b=new StringBuilder(\"C\");b.append(\"B\");}}\n    public static void main(String[] args) {\n        var b=new StringBuilder(\"A\");new A().f(b);System.out.print(b);\n    }\n}\n",
+      "source": "class Test {\n    static class A{void f(StringBuilder b){b=new StringBuilder(\"C\");b.append(\"B\");}}\n    public static void main(String[] args) {\n        var b=new StringBuilder(\"A\");new A().f(b);System.out.print(b);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "A"
+      }
+    },
+    {
+      "id": "OCP25-J03-013",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nrecord R(StringBuilder b){R{b.append(\"B\");}}\npublic static void main(String[] args){\nfinal var b=new StringBuilder(\"A\");var r=new R(b);b.append(\"C\");System.out.print(r.b()+\":\"+(r.b()==b));\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the compact constructor to R{b=new StringBuilder(b);b.append(\"B\");}. What does the original print produce?",
+          "answer": "AB:false. The copied builder receives B, while C changes only the caller's builder."
+        },
+        "ru": {
+          "question": "Замените compact constructor на R{b=new StringBuilder(b);b.append(\"B\");}. Что выведет исходный print?",
+          "answer": "AB:false. Копия получает B, а C меняет только builder вызывающего кода."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "R{b.append(\"B\");}",
+          "R{b=new StringBuilder(b);b.append(\"B\");}"
+        ]
+      ],
+      "fragment": "class Test {\nrecord R(StringBuilder b){R{b=new StringBuilder(b);b.append(\"B\");}}\npublic static void main(String[] args){\nfinal var b=new StringBuilder(\"A\");var r=new R(b);b.append(\"C\");System.out.print(r.b()+\":\"+(r.b()==b));\n}\n}\n",
+      "source": "class Test {\nrecord R(StringBuilder b){R{b=new StringBuilder(b);b.append(\"B\");}}\npublic static void main(String[] args){\nfinal var b=new StringBuilder(\"A\");var r=new R(b);b.append(\"C\");System.out.print(r.b()+\":\"+(r.b()==b));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "AB:false"
+      }
+    },
+    {
+      "id": "OCP25-J03-014",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{final int n; A(boolean b){if(b)n=1;}}\n    public static void main(String[] args) {\n        new A(true);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the missing else branch by else throw new IllegalArgumentException();. Does the constructor compile?",
+          "answer": "Yes. The false path completes abruptly; every normal exit assigns n."
+        },
+        "ru": {
+          "question": "Добавьте отсутствующую ветвь else throw new IllegalArgumentException();. Компилируется ли конструктор?",
+          "answer": "Да. Путь false завершается исключением; каждый нормальный выход присваивает n."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "if(b)n=1;",
+          "if(b)n=1;else throw new IllegalArgumentException();"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{final int n; A(boolean b){if(b)n=1;else throw new IllegalArgumentException();}}\n    public static void main(String[] args) {\n        new A(true);\n    }\n}\n",
+      "source": "class Test {\n    static class A{final int n; A(boolean b){if(b)n=1;else throw new IllegalArgumentException();}}\n    public static void main(String[] args) {\n        new A(true);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-015",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nstatic class A{static{System.out.print(\"I\");}static final int C=3;static final Integer B=4;}\npublic static void main(String[] args){\nSystem.out.print(A.C);System.out.print(A.B);\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change B's declaration to static final int B=4. What prints?",
+          "answer": "34: both reads are constant-variable accesses and neither triggers A's initialization."
+        },
+        "ru": {
+          "question": "Замените объявление B на static final int B=4. Что выводится?",
+          "answer": "34: оба чтения обращаются к constant variable и не запускают инициализацию A."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static final Integer B",
+          "static final int B"
+        ]
+      ],
+      "fragment": "class Test {\nstatic class A{static{System.out.print(\"I\");}static final int C=3;static final int B=4;}\npublic static void main(String[] args){\nSystem.out.print(A.C);System.out.print(A.B);\n}\n}\n",
+      "source": "class Test {\nstatic class A{static{System.out.print(\"I\");}static final int C=3;static final int B=4;}\npublic static void main(String[] args){\nSystem.out.print(A.C);System.out.print(A.B);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "34"
+      }
+    },
+    {
+      "id": "OCP25-J03-016",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static{System.out.print(\"S\");}{System.out.print(\"I\");}A(){System.out.print(\"C\");}}\n    public static void main(String[] args) {\n        new A();new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add a third new A() after the two original allocations. What is the total output?",
+          "answer": "SICICIC: class initialization remains once, instance initialization and constructor repeat."
+        },
+        "ru": {
+          "question": "Добавьте третий new A() после двух исходных созданий. Каков общий вывод?",
+          "answer": "SICICIC: инициализация класса по-прежнему одна, инициализация экземпляра и конструктор повторяются."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new A();new A();",
+          "new A();new A();new A();"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static{System.out.print(\"S\");}{System.out.print(\"I\");}A(){System.out.print(\"C\");}}\n    public static void main(String[] args) {\n        new A();new A();new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{static{System.out.print(\"S\");}{System.out.print(\"I\");}A(){System.out.print(\"C\");}}\n    public static void main(String[] args) {\n        new A();new A();new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "SICICIC"
+      }
+    },
+    {
+      "id": "OCP25-J03-017",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static int a=mark(\"A\");static{mark(\"B\");}\n    static int c=mark(\"C\");static int mark(String s){System.out.print(s);return 1;}}\n    public static void main(String[] args) {\n        System.out.print(A.c);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move the static block after c's declaration. What prints?",
+          "answer": "ACB1: the field initializers now precede the block."
+        },
+        "ru": {
+          "question": "Перенесите static block после объявления c. Что выводится?",
+          "answer": "ACB1: инициализаторы полей теперь предшествуют блоку."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static{mark(\"B\");}\n    static int c=mark(\"C\");",
+          "static int c=mark(\"C\");static{mark(\"B\");}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static int a=mark(\"A\");static int c=mark(\"C\");static{mark(\"B\");}static int mark(String s){System.out.print(s);return 1;}}\n    public static void main(String[] args) {\n        System.out.print(A.c);\n    }\n}\n",
+      "source": "class Test {\n    static class A{static int a=mark(\"A\");static int c=mark(\"C\");static{mark(\"B\");}static int mark(String s){System.out.print(s);return 1;}}\n    public static void main(String[] args) {\n        System.out.print(A.c);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "ACB1"
+      }
+    },
+    {
+      "id": "OCP25-J03-018",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int a=mark(\"A\");{mark(\"B\");}int c=mark(\"C\");int mark(String s){System.out.print(s);return 1;}A(){mark(\"D\");}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Create a second A immediately after the original new A(). What is the entire output?",
+          "answer": "ABCDABCD: instance initialization repeats for each object."
+        },
+        "ru": {
+          "question": "Создайте второй A сразу после исходного new A(). Каков весь вывод?",
+          "answer": "ABCDABCD: инициализация экземпляра повторяется для каждого объекта."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new A();",
+          "new A();new A();"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int a=mark(\"A\");{mark(\"B\");}int c=mark(\"C\");int mark(String s){System.out.print(s);return 1;}A(){mark(\"D\");}}\n    public static void main(String[] args) {\n        new A();new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{int a=mark(\"A\");{mark(\"B\");}int c=mark(\"C\");int mark(String s){System.out.print(s);return 1;}A(){mark(\"D\");}}\n    public static void main(String[] args) {\n        new A();new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "ABCDABCD"
+      }
+    },
+    {
+      "id": "OCP25-J03-019",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static{System.out.print(\"A\");}A(){System.out.print(\"a\");}}\n    static class B extends A{static{System.out.print(\"B\");}B(){System.out.print(\"b\");}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add new A() before the original new B(). What prints?",
+          "answer": "AaBab: A initializes and constructs first; B then initializes and constructs its A and B parts."
+        },
+        "ru": {
+          "question": "Добавьте new A() перед исходным new B(). Что выводится?",
+          "answer": "AaBab: A сначала инициализируется и создаётся; затем B инициализируется и создаёт части A и B."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new B();",
+          "new A();new B();"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static{System.out.print(\"A\");}A(){System.out.print(\"a\");}}\n    static class B extends A{static{System.out.print(\"B\");}B(){System.out.print(\"b\");}}\n    public static void main(String[] args) {\n        new A();new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{static{System.out.print(\"A\");}A(){System.out.print(\"a\");}}\n    static class B extends A{static{System.out.print(\"B\");}B(){System.out.print(\"b\");}}\n    public static void main(String[] args) {\n        new A();new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "AaBab"
+      }
+    },
+    {
+      "id": "OCP25-J03-020",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static{System.out.print(\"A\");}\n    static int x=5;}\n    static class B extends A{static{System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        System.out.print(B.x);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Append new B() after the original print. What prints in total?",
+          "answer": "A5B: A is already initialized; creation of B triggers its static block."
+        },
+        "ru": {
+          "question": "Добавьте new B() после исходного print. Каков общий вывод?",
+          "answer": "A5B: A уже инициализирован; создание B запускает его static block."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(B.x);",
+          "System.out.print(B.x);new B();"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static{System.out.print(\"A\");}\n    static int x=5;}\n    static class B extends A{static{System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        System.out.print(B.x);new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{static{System.out.print(\"A\");}\n    static int x=5;}\n    static class B extends A{static{System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        System.out.print(B.x);new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "A5B"
+      }
+    },
+    {
+      "id": "OCP25-J03-021",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.)\n\n```java\nclass Test {\n    static class A{static{System.out.print(\"A\");}\n    static final int N=4;}\n    public static void main(String[] args) {\n        System.out.print(A.N);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the initializer by Integer.parseInt(\"4\") while keeping final int. What prints?",
+          "answer": "A4: a method invocation is not a constant expression, so reading N triggers A initialization."
+        },
+        "ru": {
+          "question": "Замените инициализатор на Integer.parseInt(\"4\"), сохранив final int. Что выводится?",
+          "answer": "A4: вызов метода не constant expression, поэтому чтение N запускает инициализацию A."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static final int N=4",
+          "static final int N=Integer.parseInt(\"4\")"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static{System.out.print(\"A\");}\n    static final int N=Integer.parseInt(\"4\");}\n    public static void main(String[] args) {\n        System.out.print(A.N);\n    }\n}\n",
+      "source": "class Test {\n    static class A{static{System.out.print(\"A\");}\n    static final int N=Integer.parseInt(\"4\");}\n    public static void main(String[] args) {\n        System.out.print(A.N);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "A4"
+      }
+    },
+    {
+      "id": "OCP25-J03-022",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static{System.out.print(\"A\");}\n    static final Integer N=4;}\n    public static void main(String[] args) {\n        System.out.print(A.N);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change N to static final String N=\"4\". What prints?",
+          "answer": "4: String is an allowed constant-variable type and the initializer is constant."
+        },
+        "ru": {
+          "question": "Замените N на static final String N=\"4\". Что выводится?",
+          "answer": "4: String допустим для constant variable, инициализатор константный."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static final Integer N=4",
+          "static final String N=\"4\""
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static{System.out.print(\"A\");}\n    static final String N=\"4\";}\n    public static void main(String[] args) {\n        System.out.print(A.N);\n    }\n}\n",
+      "source": "class Test {\n    static class A{static{System.out.print(\"A\");}\n    static final String N=\"4\";}\n    public static void main(String[] args) {\n        System.out.print(A.N);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "4"
+      }
+    },
+    {
+      "id": "OCP25-J03-023",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nstatic class A{static{System.out.print(\"S\");} {System.out.print(\"I\");} A(){System.out.print(\"C\");}}\npublic static void main(String[] args){\nvar a=new A[2];System.out.print(a.length);a[0]=new A();a[1]=new A();\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove both assignments a[0]=new A() and a[1]=new A(). What prints?",
+          "answer": "2 only: no active use of A is performed by the array allocation."
+        },
+        "ru": {
+          "question": "Удалите оба присваивания a[0]=new A() и a[1]=new A(). Что выводится?",
+          "answer": "Только 2: создание массива не выполняет active use класса A."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "a[0]=new A();a[1]=new A();",
+          ""
+        ]
+      ],
+      "fragment": "class Test {\nstatic class A{static{System.out.print(\"S\");} {System.out.print(\"I\");} A(){System.out.print(\"C\");}}\npublic static void main(String[] args){\nvar a=new A[2];System.out.print(a.length);\n}\n}\n",
+      "source": "class Test {\nstatic class A{static{System.out.print(\"S\");} {System.out.print(\"I\");} A(){System.out.print(\"C\");}}\npublic static void main(String[] args){\nvar a=new A[2];System.out.print(a.length);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J03-024",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static{System.out.print(\"A\");}}\n    public static void main(String[] args) {\n        System.out.print(A.class.getSimpleName());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add new A() after the original print. What prints?",
+          "answer": "AA: the first A is the name, the second is from class initialization."
+        },
+        "ru": {
+          "question": "Добавьте new A() после исходного print. Что выводится?",
+          "answer": "AA: первая A — имя класса, вторая — из class initialization."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(A.class.getSimpleName());",
+          "System.out.print(A.class.getSimpleName());new A();"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static{System.out.print(\"A\");}}\n    public static void main(String[] args) {\n        System.out.print(A.class.getSimpleName());new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{static{System.out.print(\"A\");}}\n    public static void main(String[] args) {\n        System.out.print(A.class.getSimpleName());new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "AA"
+      }
+    },
+    {
+      "id": "OCP25-J03-025",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int x=y;int y=5;}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace y in x's initializer by this.y, without moving fields. What prints?",
+          "answer": "0: the qualified read is legal and observes y before its explicit initialization."
+        },
+        "ru": {
+          "question": "Замените y в инициализаторе x на this.y, не перемещая поля. Что выводится?",
+          "answer": "0: квалифицированное чтение допустимо и видит y до явной инициализации."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x=y",
+          "int x=this.y"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int x=this.y;int y=5;}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n",
+      "source": "class Test {\n    static class A{int x=this.y;int y=5;}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0"
+      }
+    },
+    {
+      "id": "OCP25-J03-026",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int x=this.y;int y=5;}\n    public static void main(String[] args) {\n        A a=new A();System.out.print(a.x+\":\"+a.y);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move int y=5 before int x=this.y. What prints?",
+          "answer": "5:5: y is explicitly initialized before x reads it."
+        },
+        "ru": {
+          "question": "Перенесите int y=5 перед int x=this.y. Что выводится?",
+          "answer": "5:5: y явно инициализирована до чтения в x."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x=this.y;int y=5;",
+          "int y=5;int x=this.y;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int y=5;int x=this.y;}\n    public static void main(String[] args) {\n        A a=new A();System.out.print(a.x+\":\"+a.y);\n    }\n}\n",
+      "source": "class Test {\n    static class A{int y=5;int x=this.y;}\n    public static void main(String[] args) {\n        A a=new A();System.out.print(a.x+\":\"+a.y);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "5:5"
+      }
+    },
+    {
+      "id": "OCP25-J03-027",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{static int x=A.y;static int y=5;}\n    public static void main(String[] args) {\n        System.out.print(A.x+\":\"+A.y);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change x=A.y to x=y without moving the declarations. Does it compile?",
+          "answer": "No: the simple-name read is an illegal forward reference."
+        },
+        "ru": {
+          "question": "Замените x=A.y на x=y, не меняя порядок объявлений. Компилируется ли?",
+          "answer": "Нет: чтение по простому имени — illegal forward reference."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x=A.y",
+          "int x=y"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static int x=y;static int y=5;}\n    public static void main(String[] args) {\n        System.out.print(A.x+\":\"+A.y);\n    }\n}\n",
+      "source": "class Test {\n    static class A{static int x=y;static int y=5;}\n    public static void main(String[] args) {\n        System.out.print(A.x+\":\"+A.y);\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.illegal.forward.ref"
+      }
+    },
+    {
+      "id": "OCP25-J03-028",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int x=3;A(){f();}void f(){System.out.print(x);}}\n    static class B extends A{int y=7;void f(){System.out.print(y);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Make A.f private and leave B.f unchanged, without @Override. What prints?",
+          "answer": "3: the private A.f is not overridden, and A.x has already been initialized."
+        },
+        "ru": {
+          "question": "Сделайте A.f private, оставив B.f без изменений и без @Override. Что выводится?",
+          "answer": "3: private A.f не переопределяется, а A.x уже инициализировано."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "void f(){System.out.print(x);",
+          "private void f(){System.out.print(x);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int x=3;A(){f();}private void f(){System.out.print(x);}}\n    static class B extends A{int y=7;void f(){System.out.print(y);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{int x=3;A(){f();}private void f(){System.out.print(x);}}\n    static class B extends A{int y=7;void f(){System.out.print(y);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3"
+      }
+    },
+    {
+      "id": "OCP25-J03-029",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nstatic int mark(String s){System.out.print(s);return 1;}static class A{static int a=mark(\"S\");int x=mark(\"A\");A(){System.out.print(\"a\");}}static class B extends A{static int b=mark(\"T\");int y=mark(\"B\");B(){System.out.print(\"b\");}}\npublic static void main(String[] args){\nnew B();new B();\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the second new B() with new A(). What prints?",
+          "answer": "STAaBbAa: the second allocation needs only A's instance initialization."
+        },
+        "ru": {
+          "question": "Замените второй new B() на new A(). Что выводится?",
+          "answer": "STAaBbAa: второе создание требует только инициализации экземпляра A."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new B();new B();",
+          "new B();new A();"
+        ]
+      ],
+      "fragment": "class Test {\nstatic int mark(String s){System.out.print(s);return 1;}static class A{static int a=mark(\"S\");int x=mark(\"A\");A(){System.out.print(\"a\");}}static class B extends A{static int b=mark(\"T\");int y=mark(\"B\");B(){System.out.print(\"b\");}}\npublic static void main(String[] args){\nnew B();new A();\n}\n}\n",
+      "source": "class Test {\nstatic int mark(String s){System.out.print(s);return 1;}static class A{static int a=mark(\"S\");int x=mark(\"A\");A(){System.out.print(\"a\");}}static class B extends A{static int b=mark(\"T\");int y=mark(\"B\");B(){System.out.print(\"b\");}}\npublic static void main(String[] args){\nnew B();new A();\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "STAaBbAa"
+      }
+    },
+    {
+      "id": "OCP25-J03-030",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.)\n\n```java\nclass Test {\n    static class A{static int n=0;{n++;}A(){this(1);n++;}A(int x){n+=x;}}\n    public static void main(String[] args) {\n        new A();System.out.print(A.n);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "In the original, create two A() objects before printing A.n. What prints?",
+          "answer": "6: each new object adds 3 to the shared static field."
+        },
+        "ru": {
+          "question": "В исходнике создайте два A() перед выводом A.n. Что выводится?",
+          "answer": "6: каждый новый объект добавляет 3 к общему static-полю."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new A();System.out.print(A.n);",
+          "new A();new A();System.out.print(A.n);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{static int n=0;{n++;}A(){this(1);n++;}A(int x){n+=x;}}\n    public static void main(String[] args) {\n        new A();new A();System.out.print(A.n);\n    }\n}\n",
+      "source": "class Test {\n    static class A{static int n=0;{n++;}A(){this(1);n++;}A(int x){n+=x;}}\n    public static void main(String[] args) {\n        new A();new A();System.out.print(A.n);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "6"
+      }
+    },
+    {
+      "id": "OCP25-J03-031",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(int x){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add A(){this(7);} to the original. What happens?",
+          "answer": "It compiles and completes normally; the new overload delegates to A(int)."
+        },
+        "ru": {
+          "question": "Добавьте A(){this(7);} в исходник. Что произойдёт?",
+          "answer": "Компилируется и нормально завершается; новая перегрузка делегирует A(int)."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static class A{A(int x){}",
+          "static class A{A(){this(7);}A(int x){}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){this(7);}A(int x){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){this(7);}A(int x){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-032",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{void A(){System.out.print(\"M\");}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove void from the original declaration. What prints?",
+          "answer": "M: the declaration is now a no-argument constructor."
+        },
+        "ru": {
+          "question": "Удалите void из исходного объявления. Что выводится?",
+          "answer": "M: объявление теперь является конструктором без аргументов."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "void A()",
+          "A()"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){System.out.print(\"M\");}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){System.out.print(\"M\");}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "M"
+      }
+    },
+    {
+      "id": "OCP25-J03-033",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nstatic class A{A(int n){System.out.print(n);}} static class B extends A{B(int n){int k=n*2;System.out.print(\"P\");super(k);System.out.print(\"E\");}}\npublic static void main(String[] args){\nnew B(3);\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace int k=n*2 with int k=n+2. What prints?",
+          "answer": "P5E: local computation precedes super and the epilogue follows."
+        },
+        "ru": {
+          "question": "Замените int k=n*2 на int k=n+2. Что выводится?",
+          "answer": "P5E: локальное вычисление предшествует super, затем эпилог."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int k=n*2",
+          "int k=n+2"
+        ]
+      ],
+      "fragment": "class Test {\nstatic class A{A(int n){System.out.print(n);}} static class B extends A{B(int n){int k=n+2;System.out.print(\"P\");super(k);System.out.print(\"E\");}}\npublic static void main(String[] args){\nnew B(3);\n}\n}\n",
+      "source": "class Test {\nstatic class A{A(int n){System.out.print(n);}} static class B extends A{B(int n){int k=n+2;System.out.print(\"P\");super(k);System.out.print(\"E\");}}\npublic static void main(String[] args){\nnew B(3);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "P5E"
+      }
+    },
+    {
+      "id": "OCP25-J03-034",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(int x){}}\n    static class B extends A{B(){}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Insert super(5); into B's original constructor. What happens?",
+          "answer": "Compilation succeeds and construction completes without output."
+        },
+        "ru": {
+          "question": "Вставьте super(5); в исходный конструктор B. Что произойдёт?",
+          "answer": "Компиляция успешна, создание завершается без вывода."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "B(){}",
+          "B(){super(5);}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(int x){}}\n    static class B extends A{B(){super(5);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(int x){}}\n    static class B extends A{B(){super(5);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-035",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nrecord R(int a,int b){R{if(a>b){int t=a;a=b;b=t;}b+=a;}}\npublic static void main(String[] args){\nvar r=new R(5,2);System.out.print(r.a()+\":\"+r.b()+\":\"+r.equals(new R(2,5)));\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove b+=a from the original constructor. What prints?",
+          "answer": "2:5:true: both inputs are still normalized by the swap."
+        },
+        "ru": {
+          "question": "Удалите b+=a из исходного конструктора. Что выводится?",
+          "answer": "2:5:true: оба входа по-прежнему нормализуются обменом."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b+=a;",
+          ""
+        ]
+      ],
+      "fragment": "class Test {\nrecord R(int a,int b){R{if(a>b){int t=a;a=b;b=t;}}}\npublic static void main(String[] args){\nvar r=new R(5,2);System.out.print(r.a()+\":\"+r.b()+\":\"+r.equals(new R(2,5)));\n}\n}\n",
+      "source": "class Test {\nrecord R(int a,int b){R{if(a>b){int t=a;a=b;b=t;}}}\npublic static void main(String[] args){\nvar r=new R(5,2);System.out.print(r.a()+\":\"+r.b()+\":\"+r.equals(new R(2,5)));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2:5:true"
+      }
+    },
+    {
+      "id": "OCP25-J03-036",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nrecord R(int n){R{n=Math.abs(n);}R(){this(-4);}}\npublic static void main(String[] args){\nvar a=new R();var b=new R(-4);System.out.print(a.n()+\":\"+a.equals(b)+\":\"+(a==b));\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the second construction to new R(5). What prints?",
+          "answer": "4:false:false: normalized components differ."
+        },
+        "ru": {
+          "question": "Замените второе создание на new R(5). Что выводится?",
+          "answer": "4:false:false: нормализованные компоненты различаются."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "var b=new R(-4)",
+          "var b=new R(5)"
+        ]
+      ],
+      "fragment": "class Test {\nrecord R(int n){R{n=Math.abs(n);}R(){this(-4);}}\npublic static void main(String[] args){\nvar a=new R();var b=new R(5);System.out.print(a.n()+\":\"+a.equals(b)+\":\"+(a==b));\n}\n}\n",
+      "source": "class Test {\nrecord R(int n){R{n=Math.abs(n);}R(){this(-4);}}\npublic static void main(String[] args){\nvar a=new R();var b=new R(5);System.out.print(a.n()+\":\"+a.equals(b)+\":\"+(a==b));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "4:false:false"
+      }
+    },
+    {
+      "id": "OCP25-J03-037",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){this(1);}A(int x){this();}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove this() from A(int x) in the original. What happens?",
+          "answer": "It compiles and completes normally with no output; the delegation chain now terminates."
+        },
+        "ru": {
+          "question": "Удалите this() из A(int x) в исходнике. Что произойдёт?",
+          "answer": "Компилируется и нормально завершается без вывода; цепочка делегирования теперь конечна."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "A(int x){this();}",
+          "A(int x){}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){this(1);}A(int x){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){this(1);}A(int x){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-038",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){this(1);super();}A(int n){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove super() from A() but leave A(int n) unchanged. Does it compile?",
+          "answer": "Yes: A() delegates once, and A(int) implicitly calls Object()."
+        },
+        "ru": {
+          "question": "Удалите super() из A(), оставив A(int n) без изменений. Компилируется ли?",
+          "answer": "Да: A() делегирует один раз, A(int) неявно вызывает Object()."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "this(1);super();",
+          "this(1);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){this(1);}A(int n){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){this(1);}A(int n){}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-039",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nint n=5;record R(Test t,int k){int sum(){return t.n+k;}}\npublic static void main(String[] args){\nvar t=new Test();var r=new R(t,2);t.n=8;System.out.print(r.sum()+\":\"+r.k());\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace t.n=8 with t=new Test(). What prints?",
+          "answer": "7:2. Reassigning the local t leaves the record's reference to the original object unchanged."
+        },
+        "ru": {
+          "question": "Замените t.n=8 на t=new Test(). Что выводится?",
+          "answer": "7:2. Переприсваивание локальной t не меняет ссылку record на исходный объект."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "t.n=8;",
+          "t=new Test();"
+        ]
+      ],
+      "fragment": "class Test {\nint n=5;record R(Test t,int k){int sum(){return t.n+k;}}\npublic static void main(String[] args){\nvar t=new Test();var r=new R(t,2);t=new Test();System.out.print(r.sum()+\":\"+r.k());\n}\n}\n",
+      "source": "class Test {\nint n=5;record R(Test t,int k){int sum(){return t.n+k;}}\npublic static void main(String[] args){\nvar t=new Test();var r=new R(t,2);t=new Test();System.out.print(r.sum()+\":\"+r.k());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "7:2"
+      }
+    },
+    {
+      "id": "OCP25-J03-040",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(int n){System.out.print(\"I\");}A(long n){System.out.print(\"L\");}}\n    public static void main(String[] args) {\n        new A((short)1);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the argument with 1L. What prints?",
+          "answer": "L: long cannot implicitly narrow to int for invocation."
+        },
+        "ru": {
+          "question": "Замените аргумент на 1L. Что выводится?",
+          "answer": "L: long не может неявно сужаться до int при вызове."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new A((short)1)",
+          "new A(1L)"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(int n){System.out.print(\"I\");}A(long n){System.out.print(\"L\");}}\n    public static void main(String[] args) {\n        new A(1L);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(int n){System.out.print(\"I\");}A(long n){System.out.print(\"L\");}}\n    public static void main(String[] args) {\n        new A(1L);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "L"
+      }
+    },
+    {
+      "id": "OCP25-J03-041",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(long n){System.out.print(\"L\");}A(Integer n){System.out.print(\"I\");}}\n    public static void main(String[] args) {\n        new A(1);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the original argument to Integer.valueOf(1). What prints?",
+          "answer": "I: the identity conversion is strict, while unboxing followed by widening is loose."
+        },
+        "ru": {
+          "question": "Замените исходный аргумент на Integer.valueOf(1). Что выводится?",
+          "answer": "I: identity conversion относится к strict, а unboxing с widening — к loose."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new A(1)",
+          "new A(Integer.valueOf(1))"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(long n){System.out.print(\"L\");}A(Integer n){System.out.print(\"I\");}}\n    public static void main(String[] args) {\n        new A(Integer.valueOf(1));\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(long n){System.out.print(\"L\");}A(Integer n){System.out.print(\"I\");}}\n    public static void main(String[] args) {\n        new A(Integer.valueOf(1));\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "I"
+      }
+    },
+    {
+      "id": "OCP25-J03-042",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(String s){}A(Integer n){}}\n    public static void main(String[] args) {\n        new A(null);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace null with (Integer)null. What happens?",
+          "answer": "A(Integer) is selected; its empty body completes without output."
+        },
+        "ru": {
+          "question": "Замените null на (Integer)null. Что произойдёт?",
+          "answer": "Выбирается A(Integer); пустое тело завершается без вывода."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new A(null)",
+          "new A((Integer)null)"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(String s){}A(Integer n){}}\n    public static void main(String[] args) {\n        new A((Integer)null);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(String s){}A(Integer n){}}\n    public static void main(String[] args) {\n        new A((Integer)null);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-043",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(Object s){System.out.print(\"O\");}A(String s){System.out.print(\"S\");}}\n    public static void main(String[] args) {\n        new A(null);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add an A(Integer n) overload, leaving new A(null). Does it compile?",
+          "answer": "No: String and Integer are now incomparable most-specific candidates."
+        },
+        "ru": {
+          "question": "Добавьте A(Integer n), сохранив new A(null). Компилируется ли?",
+          "answer": "Нет: String и Integer теперь несравнимые наиболее специфичные кандидаты."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "A(String s){System.out.print(\"S\");}",
+          "A(String s){System.out.print(\"S\");}A(Integer n){}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(Object s){System.out.print(\"O\");}A(String s){System.out.print(\"S\");}A(Integer n){}}\n    public static void main(String[] args) {\n        new A(null);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(Object s){System.out.print(\"O\");}A(String s){System.out.print(\"S\");}A(Integer n){}}\n    public static void main(String[] args) {\n        new A(null);\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.ref.ambiguous"
+      }
+    },
+    {
+      "id": "OCP25-J03-044",
+      "source_prompt": "What is the result of compiling and running on standard JDK 25? (Select one.)\n\n```java\nclass Test {\nenum E{A(2){int f(){return n*3;}},B(4);final int n;E(int n){this.n=n;}int f(){return n+1;}}\npublic static void main(String[] args){\nSystem.out.print(E.A.f()+\":\"+E.B.f()+\":\"+(E.A.getDeclaringClass()==E.B.getDeclaringClass()));\n}\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace both getDeclaringClass() calls with getClass(). What prints?",
+          "answer": "6:5:false: A has a constant-specific subclass and B does not."
+        },
+        "ru": {
+          "question": "Замените оба getDeclaringClass() на getClass(). Что выводится?",
+          "answer": "6:5:false: A имеет отдельный подкласс, B — нет."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "E.A.getDeclaringClass()==E.B.getDeclaringClass()",
+          "E.A.getClass()==E.B.getClass()"
+        ]
+      ],
+      "fragment": "class Test {\nenum E{A(2){int f(){return n*3;}},B(4);final int n;E(int n){this.n=n;}int f(){return n+1;}}\npublic static void main(String[] args){\nSystem.out.print(E.A.f()+\":\"+E.B.f()+\":\"+(E.A.getClass()==E.B.getClass()));\n}\n}\n",
+      "source": "class Test {\nenum E{A(2){int f(){return n*3;}},B(4);final int n;E(int n){this.n=n;}int f(){return n+1;}}\npublic static void main(String[] args){\nSystem.out.print(E.A.f()+\":\"+E.B.f()+\":\"+(E.A.getClass()==E.B.getClass()));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "6:5:false"
+      }
+    },
+    {
+      "id": "OCP25-J03-045",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(int... n){System.out.print(n.length);}}\n    public static void main(String[] args) {\n        new A((int[])null);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace (int[])null by new int[3]. What prints?",
+          "answer": "3: the non-null array is passed directly."
+        },
+        "ru": {
+          "question": "Замените (int[])null на new int[3]. Что выводится?",
+          "answer": "3: ненулевой массив передаётся напрямую."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new A((int[])null)",
+          "new A(new int[3])"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(int... n){System.out.print(n.length);}}\n    public static void main(String[] args) {\n        new A(new int[3]);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(int... n){System.out.print(n.length);}}\n    public static void main(String[] args) {\n        new A(new int[3]);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3"
+      }
+    },
+    {
+      "id": "OCP25-J03-046",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int x;A(int x){x=x;}}\n    public static void main(String[] args) {\n        System.out.print(new A(5).x);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Declare the original field final int x; without changing the constructor. Does it compile?",
+          "answer": "No: the blank final field is not definitely assigned on normal constructor exit."
+        },
+        "ru": {
+          "question": "Объявите исходное поле final int x; без изменения конструктора. Компилируется ли?",
+          "answer": "Нет: blank final поле не definitely assigned при нормальном выходе конструктора."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x;A(int x)",
+          "final int x;A(int x)"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{final int x;A(int x){x=x;}}\n    public static void main(String[] args) {\n        System.out.print(new A(5).x);\n    }\n}\n",
+      "source": "class Test {\n    static class A{final int x;A(int x){x=x;}}\n    public static void main(String[] args) {\n        System.out.print(new A(5).x);\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.var.might.not.have.been.initialized"
+      }
+    },
+    {
+      "id": "OCP25-J03-047",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{final int x;A(int x){this.x=x;}A(){this(3);}}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace this(3) with this(-2). What prints?",
+          "answer": "-2: the delegated constructor assigns the supplied argument."
+        },
+        "ru": {
+          "question": "Замените this(3) на this(-2). Что выводится?",
+          "answer": "-2: делегированный конструктор присваивает переданный аргумент."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "this(3)",
+          "this(-2)"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{final int x;A(int x){this.x=x;}A(){this(-2);}}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n",
+      "source": "class Test {\n    static class A{final int x;A(int x){this.x=x;}A(){this(-2);}}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-2"
+      }
+    },
+    {
+      "id": "OCP25-J03-048",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.)\n\n```java\nclass Test {\n    static class A{final int x;A(int x){this.x=x;}A(){this(3);x=4;}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove final from x. What value does new A().x then have?",
+          "answer": "4: both writes are legal and the second overwrites the first."
+        },
+        "ru": {
+          "question": "Удалите final у x. Какое значение тогда имеет new A().x?",
+          "answer": "4: обе записи допустимы, вторая перезаписывает первую."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "final int x;",
+          "int x;"
+        ],
+        [
+          "new A();",
+          "System.out.print(new A().x);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int x;A(int x){this.x=x;}A(){this(3);x=4;}}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n",
+      "source": "class Test {\n    static class A{int x;A(int x){this.x=x;}A(){this(3);x=4;}}\n    public static void main(String[] args) {\n        System.out.print(new A().x);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "4"
+      }
+    },
+    {
+      "id": "OCP25-J03-049",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){return;}}\n    public static void main(String[] args) {\n        new A();System.out.print(\"D\");\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add an uninitialized blank final field int x (declared final) to A. Does the original compile?",
+          "answer": "No: x must be definitely assigned before the constructor returns normally."
+        },
+        "ru": {
+          "question": "Добавьте в A неинициализированное поле final int x. Компилируется ли исходник?",
+          "answer": "Нет: x должно быть definitely assigned до нормального возврата конструктора."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static class A{A(){return;}",
+          "static class A{final int x;A(){return;}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{final int x;A(){return;}}\n    public static void main(String[] args) {\n        new A();System.out.print(\"D\");\n    }\n}\n",
+      "source": "class Test {\n    static class A{final int x;A(){return;}}\n    public static void main(String[] args) {\n        new A();System.out.print(\"D\");\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.var.might.not.have.been.initialized"
+      }
+    },
+    {
+      "id": "OCP25-J03-050",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){return 1;}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace return 1; with return; in the original. What happens?",
+          "answer": "Compilation succeeds and construction completes with no output."
+        },
+        "ru": {
+          "question": "Замените return 1; на return; в исходнике. Что произойдёт?",
+          "answer": "Компиляция успешна, создание завершается без вывода."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "return 1;",
+          "return;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){return;}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){return;}}\n    public static void main(String[] args) {\n        new A();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-051",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x,String s){}\n    public static void main(String[] args) {\n        var r=new R(2,\"A\");System.out.print(r.x()+\":\"+r.s());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change new R(2,\"A\") to new R(0,null). What prints?",
+          "answer": "0:null; the implicit constructor does not reject null reference components."
+        },
+        "ru": {
+          "question": "Замените new R(2,\"A\") на new R(0,null). Что выводится?",
+          "answer": "0:null; неявный конструктор не запрещает null-компоненты."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new R(2,\"A\")",
+          "new R(0,null)"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x,String s){}\n    public static void main(String[] args) {\n        var r=new R(0,null);System.out.print(r.x()+\":\"+r.s());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x,String s){}\n    public static void main(String[] args) {\n        var r=new R(0,null);System.out.print(r.x()+\":\"+r.s());\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0:null"
+      }
+    },
+    {
+      "id": "OCP25-J03-052",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){}\n    public static void main(String[] args) {\n        System.out.print(new R(2).equals(new R(2)));\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the second constructor argument to 3. What prints?",
+          "answer": "false: the corresponding int components differ."
+        },
+        "ru": {
+          "question": "Замените аргумент второго конструктора на 3. Что выводится?",
+          "answer": "false: соответствующие int-компоненты различаются."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "equals(new R(2))",
+          "equals(new R(3))"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){}\n    public static void main(String[] args) {\n        System.out.print(new R(2).equals(new R(3)));\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){}\n    public static void main(String[] args) {\n        System.out.print(new R(2).equals(new R(3)));\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false"
+      }
+    },
+    {
+      "id": "OCP25-J03-053",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int[] x){}\n    public static void main(String[] args) {\n        System.out.print(new R(new int[]{1}).equals(new R(new int[]{1})));\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Use a single array variable for both constructor arguments. What prints?",
+          "answer": "true: the reference component is the same array in both records."
+        },
+        "ru": {
+          "question": "Используйте одну переменную-массив для обоих аргументов конструктора. Что выводится?",
+          "answer": "true: ссылочный компонент обозначает один массив в обоих record."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(new R(new int[]{1}).equals(new R(new int[]{1})));",
+          "int[] a={1};System.out.print(new R(a).equals(new R(a)));"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int[] x){}\n    public static void main(String[] args) {\n        int[] a={1};System.out.print(new R(a).equals(new R(a)));\n    }\n}\n",
+      "source": "class Test {\n    record R(int[] x){}\n    public static void main(String[] args) {\n        int[] a={1};System.out.print(new R(a).equals(new R(a)));\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "true"
+      }
+    },
+    {
+      "id": "OCP25-J03-054",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(StringBuilder b){}\n    public static void main(String[] args) {\n        var r=new R(new StringBuilder(\"A\"));r.b().append(\"B\");System.out.print(r.b());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the component type to String and the argument to \"A\", keeping append. Does it compile?",
+          "answer": "No: String has no append method."
+        },
+        "ru": {
+          "question": "Замените тип компонента на String и аргумент на \"A\", сохранив append. Компилируется ли?",
+          "answer": "Нет: у String нет метода append."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "record R(StringBuilder b)",
+          "record R(String b)"
+        ],
+        [
+          "new R(new StringBuilder(\"A\"))",
+          "new R(\"A\")"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(String b){}\n    public static void main(String[] args) {\n        var r=new R(\"A\");r.b().append(\"B\");System.out.print(r.b());\n    }\n}\n",
+      "source": "class Test {\n    record R(String b){}\n    public static void main(String[] args) {\n        var r=new R(\"A\");r.b().append(\"B\");System.out.print(r.b());\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.cant.resolve"
+      }
+    },
+    {
+      "id": "OCP25-J03-055",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.)\n\n```java\nclass Test {\n    record R(int x){R{x=Math.abs(x);}}\n    public static void main(String[] args) {\n        System.out.print(new R(-3).x());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Pass Integer.MIN_VALUE instead of -3. What prints?",
+          "answer": "-2147483648: Math.abs(int) cannot represent the positive magnitude of Integer.MIN_VALUE and returns that same negative value."
+        },
+        "ru": {
+          "question": "Передайте Integer.MIN_VALUE вместо -3. Что выводится?",
+          "answer": "-2147483648: Math.abs(int) не может представить положительный модуль Integer.MIN_VALUE и возвращает то же отрицательное значение."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new R(-3)",
+          "new R(Integer.MIN_VALUE)"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){R{x=Math.abs(x);}}\n    public static void main(String[] args) {\n        System.out.print(new R(Integer.MIN_VALUE).x());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){R{x=Math.abs(x);}}\n    public static void main(String[] args) {\n        System.out.print(new R(Integer.MIN_VALUE).x());\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-2147483648"
+      }
+    },
+    {
+      "id": "OCP25-J03-056",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){R{this.x=x;}}\n    public static void main(String[] args) {\n        new R(2);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace R{this.x=x;} with R(int x){this.x=x;}. Does it compile?",
+          "answer": "Yes: the explicit normal canonical constructor assigns the blank final component field directly."
+        },
+        "ru": {
+          "question": "Замените R{this.x=x;} на R(int x){this.x=x;}. Компилируется ли?",
+          "answer": "Да: явный обычный canonical constructor непосредственно присваивает blank final поле компонента."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "R{this.x=x;}",
+          "R(int x){this.x=x;}"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){R(int x){this.x=x;}}\n    public static void main(String[] args) {\n        new R(2);\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){R(int x){this.x=x;}}\n    public static void main(String[] args) {\n        new R(2);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-057",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){R(int x){this.x=x+1;}}\n    public static void main(String[] args) {\n        System.out.print(new R(2).x());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the body to x=x+1; with no this.x assignment. Does it compile?",
+          "answer": "No: the normal canonical constructor leaves its blank final component field unassigned."
+        },
+        "ru": {
+          "question": "Замените тело на x=x+1; без this.x. Компилируется ли?",
+          "answer": "Нет: обычный canonical constructor оставляет blank final поле компонента без присваивания."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "this.x=x+1;",
+          "x=x+1;"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){R(int x){x=x+1;}}\n    public static void main(String[] args) {\n        System.out.print(new R(2).x());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){R(int x){x=x+1;}}\n    public static void main(String[] args) {\n        System.out.print(new R(2).x());\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.var.might.not.have.been.initialized"
+      }
+    },
+    {
+      "id": "OCP25-J03-058",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){R(){this(3);}}\n    public static void main(String[] args) {\n        System.out.print(new R().x());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add compact constructor R{x*=2;} to the original. What prints?",
+          "answer": "6: the delegated argument 3 is normalized by the canonical constructor."
+        },
+        "ru": {
+          "question": "Добавьте compact constructor R{x*=2;} в исходник. Что выводится?",
+          "answer": "6: делегированный аргумент 3 нормализуется canonical constructor."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "record R(int x){R(){this(3);}",
+          "record R(int x){R{x*=2;}R(){this(3);}"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){R{x*=2;}R(){this(3);}}\n    public static void main(String[] args) {\n        System.out.print(new R().x());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){R{x*=2;}R(){this(3);}}\n    public static void main(String[] args) {\n        System.out.print(new R().x());\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "6"
+      }
+    },
+    {
+      "id": "OCP25-J03-059",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){R(){}}\n    public static void main(String[] args) {\n        new R();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the empty R() body with this(8); and print the accessor. What prints?",
+          "answer": "8: the required delegation now initializes x."
+        },
+        "ru": {
+          "question": "Замените пустое тело R() на this(8); и выведите accessor. Что выводится?",
+          "answer": "8: обязательное делегирование теперь инициализирует x."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "R(){}",
+          "R(){this(8);}"
+        ],
+        [
+          "new R();",
+          "System.out.print(new R().x());"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){R(){this(8);}}\n    public static void main(String[] args) {\n        System.out.print(new R().x());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){R(){this(8);}}\n    public static void main(String[] args) {\n        System.out.print(new R().x());\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "8"
+      }
+    },
+    {
+      "id": "OCP25-J03-060",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){int y=1;}\n    public static void main(String[] args) {\n        new R(2);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change int y=1 to static int y=1. Does the original compile?",
+          "answer": "Yes: static fields are allowed, and the canonical constructor initializes only x."
+        },
+        "ru": {
+          "question": "Замените int y=1 на static int y=1. Компилируется ли исходник?",
+          "answer": "Да: static поля допустимы, canonical constructor инициализирует только x."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int y=1",
+          "static int y=1"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){static int y=1;}\n    public static void main(String[] args) {\n        new R(2);\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){static int y=1;}\n    public static void main(String[] args) {\n        new R(2);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-061",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){static int y=1;}\n    public static void main(String[] args) {\n        System.out.print(R.y+new R(2).x());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change static int y=1 to int y=1. Does it compile?",
+          "answer": "No: an extra instance field is prohibited."
+        },
+        "ru": {
+          "question": "Замените static int y=1 на int y=1. Компилируется ли?",
+          "answer": "Нет: дополнительное поле экземпляра запрещено."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static int y=1",
+          "int y=1"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){int y=1;}\n    public static void main(String[] args) {\n        System.out.print(R.y+new R(2).x());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){int y=1;}\n    public static void main(String[] args) {\n        System.out.print(R.y+new R(2).x());\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.record.cannot.declare.instance.fields"
+      }
+    },
+    {
+      "id": "OCP25-J03-062",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){public int x(){return x*2;}}\n    public static void main(String[] args) {\n        System.out.print(new R(3).x());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace return x*2 with return x()*2. What happens?",
+          "answer": "Recursive invocation eventually throws StackOverflowError."
+        },
+        "ru": {
+          "question": "Замените return x*2 на return x()*2. Что произойдёт?",
+          "answer": "Рекурсивный вызов в итоге вызывает StackOverflowError."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "return x*2;",
+          "return x()*2;"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){public int x(){return x()*2;}}\n    public static void main(String[] args) {\n        System.out.print(new R(3).x());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){public int x(){return x()*2;}}\n    public static void main(String[] args) {\n        System.out.print(new R(3).x());\n    }\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "StackOverflowError",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-063",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){int x(){return x;}}\n    public static void main(String[] args) {\n        new R(1);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add public to the original accessor. What happens?",
+          "answer": "Compilation succeeds; main completes without output."
+        },
+        "ru": {
+          "question": "Добавьте public к исходному accessor. Что произойдёт?",
+          "answer": "Компиляция успешна; main завершается без вывода."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x(){return x;}",
+          "public int x(){return x;}"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){public int x(){return x;}}\n    public static void main(String[] args) {\n        new R(1);\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){public int x(){return x;}}\n    public static void main(String[] args) {\n        new R(1);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-064",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){}\n    public static void main(String[] args) {\n        System.out.print(new R(1) instanceof java.lang.Record);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace new R(1) with (R)null. What prints?",
+          "answer": "false: instanceof does not match null."
+        },
+        "ru": {
+          "question": "Замените new R(1) на (R)null. Что выводится?",
+          "answer": "false: instanceof не совпадает с null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new R(1) instanceof",
+          "(R)null instanceof"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){}\n    public static void main(String[] args) {\n        System.out.print((R)null instanceof java.lang.Record);\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){}\n    public static void main(String[] args) {\n        System.out.print((R)null instanceof java.lang.Record);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false"
+      }
+    },
+    {
+      "id": "OCP25-J03-065",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    enum E{A,B,C}\n    public static void main(String[] args) {\n        System.out.print(E.B.ordinal()+\":\"+E.values().length);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Insert Z before A in the original enum. What prints?",
+          "answer": "2:4; ordinal is not a stable persistent identifier."
+        },
+        "ru": {
+          "question": "Вставьте Z перед A в исходном enum. Что выводится?",
+          "answer": "2:4; ordinal не является стабильным идентификатором хранения."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "enum E{A,B,C}",
+          "enum E{Z,A,B,C}"
+        ]
+      ],
+      "fragment": "class Test {\n    enum E{Z,A,B,C}\n    public static void main(String[] args) {\n        System.out.print(E.B.ordinal()+\":\"+E.values().length);\n    }\n}\n",
+      "source": "class Test {\n    enum E{Z,A,B,C}\n    public static void main(String[] args) {\n        System.out.print(E.B.ordinal()+\":\"+E.values().length);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2:4"
+      }
+    },
+    {
+      "id": "OCP25-J03-066",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    enum E{A,B}\n    public static void main(String[] args) {\n        System.out.print(E.valueOf(\"a\"));\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace \"a\" with null. Which exception occurs?",
+          "answer": "NullPointerException: the name argument is null."
+        },
+        "ru": {
+          "question": "Замените \"a\" на null. Какое исключение возникает?",
+          "answer": "NullPointerException: аргумент имени равен null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "E.valueOf(\"a\")",
+          "E.valueOf(null)"
+        ]
+      ],
+      "fragment": "class Test {\n    enum E{A,B}\n    public static void main(String[] args) {\n        System.out.print(E.valueOf(null));\n    }\n}\n",
+      "source": "class Test {\n    enum E{A,B}\n    public static void main(String[] args) {\n        System.out.print(E.valueOf(null));\n    }\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-067",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    enum E{A(1),B(2);final int n;E(int n){this.n=n;}}\n    public static void main(String[] args) {\n        System.out.print(E.B.n);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change B(2) to B(9). What prints?",
+          "answer": "9: the constant B uses its own constructor argument."
+        },
+        "ru": {
+          "question": "Замените B(2) на B(9). Что выводится?",
+          "answer": "9: константа B использует собственный аргумент конструктора."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "B(2)",
+          "B(9)"
+        ]
+      ],
+      "fragment": "class Test {\n    enum E{A(1),B(9);final int n;E(int n){this.n=n;}}\n    public static void main(String[] args) {\n        System.out.print(E.B.n);\n    }\n}\n",
+      "source": "class Test {\n    enum E{A(1),B(9);final int n;E(int n){this.n=n;}}\n    public static void main(String[] args) {\n        System.out.print(E.B.n);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "9"
+      }
+    },
+    {
+      "id": "OCP25-J03-068",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    enum E{A;public E(){}}\n    public static void main(String[] args) {\n        System.out.print(E.A);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove public from the original constructor. What prints?",
+          "answer": "A: the constructor is implicitly private."
+        },
+        "ru": {
+          "question": "Удалите public из исходного конструктора. Что выводится?",
+          "answer": "A: конструктор неявно private."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "public E()",
+          "E()"
+        ]
+      ],
+      "fragment": "class Test {\n    enum E{A;E(){}}\n    public static void main(String[] args) {\n        System.out.print(E.A);\n    }\n}\n",
+      "source": "class Test {\n    enum E{A;E(){}}\n    public static void main(String[] args) {\n        System.out.print(E.A);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "A"
+      }
+    },
+    {
+      "id": "OCP25-J03-069",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    enum E{A,B}\n    public static void main(String[] args) {\n        E[] v=E.values();v[0]=E.B;System.out.print(E.values()[0]);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the final expression E.values()[0] with v[0]. What prints?",
+          "answer": "B: the local array has been modified."
+        },
+        "ru": {
+          "question": "Замените итоговое выражение E.values()[0] на v[0]. Что выводится?",
+          "answer": "B: локальный массив был изменён."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(E.values()[0])",
+          "System.out.print(v[0])"
+        ]
+      ],
+      "fragment": "class Test {\n    enum E{A,B}\n    public static void main(String[] args) {\n        E[] v=E.values();v[0]=E.B;System.out.print(v[0]);\n    }\n}\n",
+      "source": "class Test {\n    enum E{A,B}\n    public static void main(String[] args) {\n        E[] v=E.values();v[0]=E.B;System.out.print(v[0]);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "B"
+      }
+    },
+    {
+      "id": "OCP25-J03-070",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    enum E{A{int f(){return 2;}},B;int f(){return 1;}}\n    public static void main(String[] args) {\n        System.out.print(E.A.f()+\":\"+E.B.f());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove A's constant-specific body. What prints?",
+          "answer": "1:1; both constants use E.f."
+        },
+        "ru": {
+          "question": "Удалите тело отдельной константы A. Что выводится?",
+          "answer": "1:1; обе константы используют E.f."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "A{int f(){return 2;}}",
+          "A"
+        ]
+      ],
+      "fragment": "class Test {\n    enum E{A,B;int f(){return 1;}}\n    public static void main(String[] args) {\n        System.out.print(E.A.f()+\":\"+E.B.f());\n    }\n}\n",
+      "source": "class Test {\n    enum E{A,B;int f(){return 1;}}\n    public static void main(String[] args) {\n        System.out.print(E.A.f()+\":\"+E.B.f());\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1:1"
+      }
+    },
+    {
+      "id": "OCP25-J03-071",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{B(int n){int k=n*2;super(k);}}\n    public static void main(String[] args) {\n        new B(3);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change super(k) to super(n). What prints?",
+          "answer": "3: the actual argument is n, not k."
+        },
+        "ru": {
+          "question": "Замените super(k) на super(n). Что выводится?",
+          "answer": "3: фактический аргумент n, не k."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "super(k)",
+          "super(n)"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{B(int n){int k=n*2;super(n);}}\n    public static void main(String[] args) {\n        new B(3);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{B(int n){int k=n*2;super(n);}}\n    public static void main(String[] args) {\n        new B(3);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3"
+      }
+    },
+    {
+      "id": "OCP25-J03-072",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(int n){if(n<0)throw new IllegalArgumentException();super();}}\n    public static void main(String[] args) {\n        new B(-1);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Use new B(0) in the original. What prints?",
+          "answer": "A: the negative-value guard is false and superclass construction proceeds."
+        },
+        "ru": {
+          "question": "Используйте new B(0) в исходнике. Что выводится?",
+          "answer": "A: проверка отрицательного значения ложна, создание суперкласса продолжается."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new B(-1)",
+          "new B(0)"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(int n){if(n<0)throw new IllegalArgumentException();super();}}\n    public static void main(String[] args) {\n        new B(0);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(int n){if(n<0)throw new IllegalArgumentException();super();}}\n    public static void main(String[] args) {\n        new B(0);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "A"
+      }
+    },
+    {
+      "id": "OCP25-J03-073",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(){System.out.print(\"B\");super();System.out.print(\"C\");}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Delete explicit super() from the original. What prints?",
+          "answer": "ABC: implicit super precedes the entire epilogue."
+        },
+        "ru": {
+          "question": "Удалите явный super() из исходника. Что выводится?",
+          "answer": "ABC: неявный super предшествует всему epilogue."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(\"B\");super();",
+          "System.out.print(\"B\");"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(){System.out.print(\"B\");System.out.print(\"C\");}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(){System.out.print(\"B\");System.out.print(\"C\");}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "ABC"
+      }
+    },
+    {
+      "id": "OCP25-J03-074",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(){System.out.print(\"B\");}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Insert explicit super() after print(\"B\") in B. What prints on Java 25?",
+          "answer": "BA: the print is now in a permitted prologue."
+        },
+        "ru": {
+          "question": "Вставьте явный super() после print(\"B\") в B. Что выводится на Java 25?",
+          "answer": "BA: print теперь находится в допустимом prologue."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "B(){System.out.print(\"B\");}",
+          "B(){System.out.print(\"B\");super();}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(){System.out.print(\"B\");super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){System.out.print(\"A\");}}\n    static class B extends A{B(){System.out.print(\"B\");super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "BA"
+      }
+    },
+    {
+      "id": "OCP25-J03-075",
+      "source_prompt": "Which two statements are correct about the code? (Choose two.)\n\n```java\nclass Test {\n    static class A{A(){f();}void f(){}}\n    static class B extends A{int x;B(){x=7;super();}void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move x=7 after super(). What prints?",
+          "answer": "0: A's virtual call occurs before the later write."
+        },
+        "ru": {
+          "question": "Перенесите x=7 после super(). Что выводится?",
+          "answer": "0: виртуальный вызов A происходит до поздней записи."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "x=7;super();",
+          "super();x=7;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){f();}void f(){}}\n    static class B extends A{int x;B(){super();x=7;}void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){f();}void f(){}}\n    static class B extends A{int x;B(){super();x=7;}void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0"
+      }
+    },
+    {
+      "id": "OCP25-J03-076",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){f();}void f(){}}\n    static class B extends A{final int x;B(int n){this.x=n;super();}void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        new B(9);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move this.x=n after super(). What prints?",
+          "answer": "0: the virtual call happens before the final field receives its explicit assignment."
+        },
+        "ru": {
+          "question": "Перенесите this.x=n после super(). Что выводится?",
+          "answer": "0: виртуальный вызов происходит до явного присваивания final-полю."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "this.x=n;super();",
+          "super();this.x=n;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){f();}void f(){}}\n    static class B extends A{final int x;B(int n){super();this.x=n;}void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        new B(9);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){f();}void f(){}}\n    static class B extends A{final int x;B(int n){super();this.x=n;}void f(){System.out.print(x);}}\n    public static void main(String[] args) {\n        new B(9);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0"
+      }
+    },
+    {
+      "id": "OCP25-J03-077",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{int x=1;B(){x=2;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove =1 from the original field declaration. Does it compile?",
+          "answer": "Yes in standard Java 25: the simple early write becomes eligible; original main prints nothing."
+        },
+        "ru": {
+          "question": "Удалите =1 из исходного объявления поля. Компилируется ли?",
+          "answer": "Да в standard Java 25: простая ранняя запись становится допустимой; исходный main ничего не выводит."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x=1;",
+          "int x;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x=2;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x=2;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-078",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){System.out.print(x);super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move print(x) after super(). What prints?",
+          "answer": "0: the epilogue may read the initialized instance."
+        },
+        "ru": {
+          "question": "Перенесите print(x) после super(). Что выводится?",
+          "answer": "0: epilogue может читать инициализированный экземпляр."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(x);super();",
+          "super();System.out.print(x);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){super();System.out.print(x);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){super();System.out.print(x);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0"
+      }
+    },
+    {
+      "id": "OCP25-J03-079",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x=2;x++;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace x++ with x=3 before super. Does it compile?",
+          "answer": "Yes: both writes are simple assignments to an eligible non-final field."
+        },
+        "ru": {
+          "question": "Замените x++ на x=3 до super. Компилируется ли?",
+          "answer": "Да: обе записи — простые присваивания допустимому non-final полю."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "x++;",
+          "x=3;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x=2;x=3;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x=2;x=3;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-080",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x+=2;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change x+=2 to x=2. Does it compile?",
+          "answer": "Yes on Java 25: no instance-field read is needed."
+        },
+        "ru": {
+          "question": "Замените x+=2 на x=2. Компилируется ли?",
+          "answer": "Да на Java 25: чтение instance field не требуется."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "x+=2;",
+          "x=2;"
+        ],
+        [
+          "new B();",
+          "System.out.print(new B().x);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x=2;super();}}\n    public static void main(String[] args) {\n        System.out.print(new B().x);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{int x;B(){x=2;super();}}\n    public static void main(String[] args) {\n        System.out.print(new B().x);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J03-081",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{int x;A(){}}\n    static class B extends A{B(){x=2;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move x=2 after super(). Does it compile?",
+          "answer": "Yes: ordinary inherited-field access is allowed in the epilogue."
+        },
+        "ru": {
+          "question": "Перенесите x=2 после super(). Компилируется ли?",
+          "answer": "Да: обычный доступ к унаследованному полю допустим в epilogue."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "x=2;super();",
+          "super();x=2;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{int x;A(){}}\n    static class B extends A{B(){super();x=2;}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{int x;A(){}}\n    static class B extends A{B(){super();x=2;}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-082",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{B(){f();super();}void f(){}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Make f static in the original. Does it compile?",
+          "answer": "Yes in Java 25; it no longer requires the constructing instance."
+        },
+        "ru": {
+          "question": "Сделайте f static в исходнике. Компилируется ли?",
+          "answer": "Да в Java 25; создаваемый экземпляр больше не требуется."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "void f(){}",
+          "static void f(){}"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){f();super();}static void f(){}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){f();super();}static void f(){}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-083",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{static int f(){return 4;}B(){super(f());}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove static from f. Does it compile?",
+          "answer": "No: invoking an instance method on the current object in the super argument is forbidden."
+        },
+        "ru": {
+          "question": "Удалите static у f. Компилируется ли?",
+          "answer": "Нет: вызов instance method текущего объекта в аргументе super запрещён."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "static int f()",
+          "int f()"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{int f(){return 4;}B(){super(f());}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{int f(){return 4;}B(){super(f());}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.(cant.ref.before.ctor.called|cant.ref.before.ctor.called.1|early.ref.before.ctor.called)"
+      }
+    },
+    {
+      "id": "OCP25-J03-084",
+      "source_prompt": "Which three statements are correct about the code? (Choose three.)\n\n```java\nclass Test {\n    static class A{A(int n){}}\n    static class B extends A{int x;B(){x=3;super(x);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace super(x) with super(3). Does it compile?",
+          "answer": "Yes: the early field write remains legal and no field is read."
+        },
+        "ru": {
+          "question": "Замените super(x) на super(3). Компилируется ли?",
+          "answer": "Да: ранняя запись остаётся допустимой, чтения поля нет."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "super(x)",
+          "super(3)"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(int n){}}\n    static class B extends A{int x;B(){x=3;super(3);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(int n){}}\n    static class B extends A{int x;B(){x=3;super(3);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-085",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{static int x=1;B(){x++;super();}}\n    public static void main(String[] args) {\n        new B();System.out.print(B.x);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Create two B objects in original main before printing. What prints?",
+          "answer": "3: the class field begins at 1 and each constructor increments it once."
+        },
+        "ru": {
+          "question": "Создайте два B в исходном main до вывода. Что выводится?",
+          "answer": "3: поле класса начинается с 1, каждый конструктор увеличивает его один раз."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new B();System.out.print(B.x);",
+          "new B();new B();System.out.print(B.x);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{static int x=1;B(){x++;super();}}\n    public static void main(String[] args) {\n        new B();new B();System.out.print(B.x);\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{static int x=1;B(){x++;super();}}\n    public static void main(String[] args) {\n        new B();new B();System.out.print(B.x);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3"
+      }
+    },
+    {
+      "id": "OCP25-J03-086",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{B(){System.out.print(this);super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move print(this) after super(). Does it compile?",
+          "answer": "Yes: the epilogue can pass this to a method; the exact default toString identity suffix is not predictable."
+        },
+        "ru": {
+          "question": "Перенесите print(this) после super(). Компилируется ли?",
+          "answer": "Да: epilogue может передать this методу; точный identity suffix стандартного toString заранее неизвестен."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(this);super();",
+          "super();System.out.print(this);"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){super();System.out.print(this);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){super();System.out.print(this);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout_pattern",
+        "pattern": "Test\\$B@[0-9a-f]+",
+        "contract": "Default Object.toString has class name, @ and unsigned hexadecimal hash code; exact suffix is not guaranteed."
+      }
+    },
+    {
+      "id": "OCP25-J03-087",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{B(){if(true)super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace if(true)super(); with super();. What happens?",
+          "answer": "Compilation succeeds and construction completes without output."
+        },
+        "ru": {
+          "question": "Замените if(true)super(); на super();. Что происходит?",
+          "answer": "Компиляция успешна, создание завершается без вывода."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "if(true)super();",
+          "super();"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-088",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(){}}\n    static class B extends A{B(){return;super();}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move return; after super(). Does it compile?",
+          "answer": "Yes: it now returns from the epilogue; there are no unassigned blank finals."
+        },
+        "ru": {
+          "question": "Перенесите return; после super(). Компилируется ли?",
+          "answer": "Да: теперь return находится в epilogue; неназначенных blank final нет."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "return;super();",
+          "super();return;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){super();return;}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(){}}\n    static class B extends A{B(){super();return;}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-089",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    record R(int x){R(String s){int n=Integer.parseInt(s);this(n);}}\n    public static void main(String[] args) {\n        System.out.print(new R(\"5\").x());\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change input \"5\" to \"bad\". What happens?",
+          "answer": "NumberFormatException before delegation to the canonical constructor or output."
+        },
+        "ru": {
+          "question": "Замените input \"5\" на \"bad\". Что происходит?",
+          "answer": "NumberFormatException до делегирования canonical constructor или вывода."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new R(\"5\")",
+          "new R(\"bad\")"
+        ]
+      ],
+      "fragment": "class Test {\n    record R(int x){R(String s){int n=Integer.parseInt(s);this(n);}}\n    public static void main(String[] args) {\n        System.out.print(new R(\"bad\").x());\n    }\n}\n",
+      "source": "class Test {\n    record R(int x){R(String s){int n=Integer.parseInt(s);this(n);}}\n    public static void main(String[] args) {\n        System.out.print(new R(\"bad\").x());\n    }\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NumberFormatException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J03-090",
+      "source_prompt": "What is the result of compiling and executing the following complete class? (Select one.)\n\n```java\nclass Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{B(){int n=3;super(n);System.out.print(n+1);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change int n=3 to int n=5 in the original. What prints?",
+          "answer": "56: super receives 5 and the epilogue prints 6."
+        },
+        "ru": {
+          "question": "Замените int n=3 на int n=5 в исходнике. Что выводится?",
+          "answer": "56: super получает 5, epilogue выводит 6."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int n=3;",
+          "int n=5;"
+        ]
+      ],
+      "fragment": "class Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{B(){int n=5;super(n);System.out.print(n+1);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "source": "class Test {\n    static class A{A(int n){System.out.print(n);}}\n    static class B extends A{B(){int n=5;super(n);System.out.print(n+1);}}\n    public static void main(String[] args) {\n        new B();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "56"
+      }
+    }
+  ]
+}

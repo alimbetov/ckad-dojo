@@ -1,0 +1,14 @@
+# MOT-R2 candidate — Daily Missions & Weekly Goals
+Base: a2d130f696288da13cd6a532c6fb1ecd7ebda561. Base push 19 workflows (18 queued, 1 in progress), PR 18 queued at initial inspection. R1-RQ not accepted.
+## Implementation
+- R2A: additive SQLite calendar/day/week snapshot tables. One personal Java store. Stable daily targets with canonical ID+revision, frozen at first nonempty plan. No historical days invented.
+- R2B: reuses study_plan (10 canonical tasks, optional <=2 published transfer), no replacement scheduler. New=P4, review=P0–P3; transfer optional and source-bound. Complete selection required. Wrong answers count practice, correctness and confidence separate. Existing active attempts excluded by queue; empty day temporary, no freeze. Attempts started before snapshot or finalized outside day cannot count. Same frozen target once per day. No XP bonus.
+- R2C: weekly goal snapshot on first applicable core day: min(5, remaining calendar days) completed core days; new and review goals equal initial eligible daily counts, not extrapolated future inventory. Weekly unique stable IDs counted per lane. Optional transfer descriptive. Calendar pinned at first mission use; timezone changes do not rewrite past days. Timezone reconfiguration/rest scheduling and customizable budget deferred to R3/R4.
+- R2D: bilingual dashboard at /motivation; progress bars, counts and /study link; existing flag CERT_DOJO_MOTIVATION=1. Existing Java practice scoring and readiness unchanged. Spring unsupported.
+## Tests
+Eight mission test methods (including week boundary and stale target display), plus two R1 regression vectors (timezone preservation and two independent SQLite connections) and one real HTTP journey added. Exact-SHA execution pending; browser/Docker, process-kill injection, independent review not claimed. 
+## Known gaps
+Lazy snapshot at first dashboard visit; no retrospective mission credit, no forced historical plan generation, stale targets explicitly displayed; no automatic plan refresh after question revisions, no separate recovery/reading mission, no planned rest yet. Weekly target is deliberately conservative and provisional; independent pedagogical evaluation needed. Full R2 acceptance requires execution of added unit/HTTP tests, browser tests, additional transfer mission coverage and pilot. No runtime bank changes. R3 not implemented.
+
+## R3 integration / R2 remediation
+Planned future rest suppresses new daily mission snapshot for the rest date. Weekly initial target excludes already scheduled rest, without rewriting historical targets. Complete selections additionally checked for distinct valid options. Current stale target visibility retained; configurable budget and full stale plan replanning remain open. R2 exact-SHA status pending at implementation.\n

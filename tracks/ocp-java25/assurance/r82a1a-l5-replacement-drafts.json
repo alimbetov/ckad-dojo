@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "status": "STAGED_NOT_ADMITTED",
+  "baseline": "f89b7a929e3bf3bdfeb24dea9f986c24b9ecf289",
+  "canonical_l5_unchanged": 29,
+  "proposed_l5_after_admission": 36,
+  "notes": "Seven original complete replacement drafts. Do not load into study bank or count toward L5 until JDK25 runtime, independent review and atomic replacement with dependent bindings.",
+  "items": [
+    {
+      "id": "OCP25-J01-034",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "1.1",
+      "baseline_answer_blob": "876ee9c8a23c2cbefb3f65c39d02430f6fbfaccd",
+      "topic": "Primitive equality, floating-point ordering and wrapper equality",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "class Test {\n public static void main(String[] args) {\n  double x=0.0, y=-0.0, z=x/x;\n  var a=Double.valueOf(x); var b=Double.valueOf(y); var c=Double.valueOf(z);\n  System.out.print((x==y)+\":\"+a.equals(b)+\":\"+(Double.compare(y,x)<0)+\":\"+(z==z)+\":\"+c.equals(Double.NaN));\n }\n}",
+      "options": {
+        "A": "true:false:true:false:true",
+        "B": "true:true:false:false:true",
+        "C": "false:false:true:true:false",
+        "D": "true:false:false:true:true"
+      },
+      "correct": [
+        "A"
+      ],
+      "expert": {
+        "en": {
+          "theory": "Primitive equality equates signed zeros; Double.equals distinguishes them. Double.compare orders negative zero before positive zero. Primitive NaN is unequal to itself, whereas boxed NaN equals boxed NaN.",
+          "rule": "Primitive equality equates signed zeros; Double.equals distinguishes them. Double.compare orders negative zero before positive zero. Primitive NaN is unequal to itself, whereas boxed NaN equals boxed NaN.",
+          "reasoning": "Primitive equality equates signed zeros; Double.equals distinguishes them. Double.compare orders negative zero before positive zero. Primitive NaN is unequal to itself, whereas boxed NaN equals boxed NaN.",
+          "distractors": {
+            "A": "Correct trace of all five comparisons.",
+            "B": "Incorrectly applies primitive equality to wrappers and ignores the ordering of signed zero.",
+            "C": "Incorrectly treats signed zeros as unequal primitives and NaN as self-equal.",
+            "D": "Misses the ordering of signed zero and incorrectly treats NaN as self-equal."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  double x=0.0, y=-0.0, z=x/x;\n  var a=Double.valueOf(x); var b=Double.valueOf(y); var c=Double.valueOf(z);\n  System.out.print((x==y)+\":\"+a.equals(b)+\":\"+(Double.compare(y,x)<0)+\":\"+(z==z)+\":\"+c.equals(Double.NaN));\n }\n}\n```",
+          "transfer": {
+            "question": "Change y to positive zero. What is printed?",
+            "answer": "Exact stdout: true:true:false:false:true"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html"
+        },
+        "ru": {
+          "theory": "Примитивное сравнение считает знаковые нули равными, Double.equals различает их. Double.compare ставит отрицательный ноль перед положительным. Примитивный NaN не равен себе, boxed NaN равен boxed NaN.",
+          "rule": "Примитивное сравнение считает знаковые нули равными, Double.equals различает их. Double.compare ставит отрицательный ноль перед положительным. Примитивный NaN не равен себе, boxed NaN равен boxed NaN.",
+          "reasoning": "Примитивное сравнение считает знаковые нули равными, Double.equals различает их. Double.compare ставит отрицательный ноль перед положительным. Примитивный NaN не равен себе, boxed NaN равен boxed NaN.",
+          "distractors": {
+            "A": "Верная трассировка всех пяти сравнений.",
+            "B": "Ошибочно переносит примитивное сравнение на обёртки и игнорирует порядок знаковых нулей.",
+            "C": "Ошибочно считает примитивные нули различными, а NaN равным себе.",
+            "D": "Игнорирует порядок знаковых нулей и считает NaN равным себе."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  double x=0.0, y=-0.0, z=x/x;\n  var a=Double.valueOf(x); var b=Double.valueOf(y); var c=Double.valueOf(z);\n  System.out.print((x==y)+\":\"+a.equals(b)+\":\"+(Double.compare(y,x)<0)+\":\"+(z==z)+\":\"+c.equals(Double.NaN));\n }\n}\n```",
+          "transfer": {
+            "question": "Замените y на положительный ноль. Что будет напечатано?",
+            "answer": "Точный stdout: true:true:false:false:true"
+          },
+          "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "class Test {\n public static void main(String[] args) {\n  double x=0.0, y=-0.0, z=x/x;\n  var a=Double.valueOf(x); var b=Double.valueOf(y); var c=Double.valueOf(z);\n  System.out.print((x==y)+\":\"+a.equals(b)+\":\"+(Double.compare(y,x)<0)+\":\"+(z==z)+\":\"+c.equals(Double.NaN));\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "true:false:true:false:true"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "class Test {\n public static void main(String[] args) {\n  double x=0.0, y=0.0, z=x/x;\n  var a=Double.valueOf(x); var b=Double.valueOf(y); var c=Double.valueOf(z);\n  System.out.print((x==y)+\":\"+a.equals(b)+\":\"+(Double.compare(y,x)<0)+\":\"+(z==z)+\":\"+c.equals(Double.NaN));\n }\n}",
+          "edit": [
+            "y=-0.0",
+            "y=0.0"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "true:true:false:false:true"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J01-035",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "1.2",
+      "baseline_answer_blob": "876ee9c8a23c2cbefb3f65c39d02430f6fbfaccd",
+      "topic": "Constant expressions, interned strings and mutable builder snapshots",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "class Test {\n public static void main(String[] args) {\n  final String a=\"a\"; String b=\"a\";\n  String c=\"ab\", d=a+\"b\", e=b+\"b\";\n  var builder=new StringBuilder(e);\n  String snapshot=builder.toString();\n  builder.append(\"c\");\n  System.out.print((c==d)+\":\"+(c==e)+\":\"+(c==e.intern())+\":\"+c.equals(snapshot)+\":\"+snapshot+\":\"+builder);\n }\n}",
+      "options": {
+        "A": "true:true:true:true:abc:abc",
+        "B": "true:false:true:true:ab:abc",
+        "C": "false:false:true:false:ab:abc",
+        "D": "true:false:false:true:ab:ab"
+      },
+      "correct": [
+        "B"
+      ],
+      "expert": {
+        "en": {
+          "theory": "The final constant a produces interned d. Nonconstant concatenation creates a new String e; intern returns the canonical literal. The builder snapshot has equal content and does not change on append.",
+          "rule": "The final constant a produces interned d. Nonconstant concatenation creates a new String e; intern returns the canonical literal. The builder snapshot has equal content and does not change on append.",
+          "reasoning": "The final constant a produces interned d. Nonconstant concatenation creates a new String e; intern returns the canonical literal. The builder snapshot has equal content and does not change on append.",
+          "distractors": {
+            "A": "Treats the nonconstant concatenation as interned and the snapshot as mutable.",
+            "B": "Correct: constant identity, runtime identity, intern, content, and snapshot are distinct.",
+            "C": "Rejects constant folding and confuses content equality with identity.",
+            "D": "Ignores intern and the builder append."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  final String a=\"a\"; String b=\"a\";\n  String c=\"ab\", d=a+\"b\", e=b+\"b\";\n  var builder=new StringBuilder(e);\n  String snapshot=builder.toString();\n  builder.append(\"c\");\n  System.out.print((c==d)+\":\"+(c==e)+\":\"+(c==e.intern())+\":\"+c.equals(snapshot)+\":\"+snapshot+\":\"+builder);\n }\n}\n```",
+          "transfer": {
+            "question": "Make b a final constant variable. What is printed?",
+            "answer": "Exact stdout: true:true:true:true:ab:abc"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+        },
+        "ru": {
+          "theory": "Константа a даёт интернированную d. Неконстантная конкатенация создаёт новую String e; intern возвращает канонический литерал. Снимок builder имеет равное содержимое и не меняется при append.",
+          "rule": "Константа a даёт интернированную d. Неконстантная конкатенация создаёт новую String e; intern возвращает канонический литерал. Снимок builder имеет равное содержимое и не меняется при append.",
+          "reasoning": "Константа a даёт интернированную d. Неконстантная конкатенация создаёт новую String e; intern возвращает канонический литерал. Снимок builder имеет равное содержимое и не меняется при append.",
+          "distractors": {
+            "A": "Считает runtime-конкатенацию интернированной, а снимок изменяемым.",
+            "B": "Верно: identity константы, runtime identity, intern, содержимое и снимок различны.",
+            "C": "Отрицает свёртку констант и смешивает равенство содержимого с identity.",
+            "D": "Игнорирует intern и append."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  final String a=\"a\"; String b=\"a\";\n  String c=\"ab\", d=a+\"b\", e=b+\"b\";\n  var builder=new StringBuilder(e);\n  String snapshot=builder.toString();\n  builder.append(\"c\");\n  System.out.print((c==d)+\":\"+(c==e)+\":\"+(c==e.intern())+\":\"+c.equals(snapshot)+\":\"+snapshot+\":\"+builder);\n }\n}\n```",
+          "transfer": {
+            "question": "Сделайте b final-константой. Что будет напечатано?",
+            "answer": "Точный stdout: true:true:true:true:ab:abc"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "class Test {\n public static void main(String[] args) {\n  final String a=\"a\"; String b=\"a\";\n  String c=\"ab\", d=a+\"b\", e=b+\"b\";\n  var builder=new StringBuilder(e);\n  String snapshot=builder.toString();\n  builder.append(\"c\");\n  System.out.print((c==d)+\":\"+(c==e)+\":\"+(c==e.intern())+\":\"+c.equals(snapshot)+\":\"+snapshot+\":\"+builder);\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "true:false:true:true:ab:abc"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "class Test {\n public static void main(String[] args) {\n  final String a=\"a\"; final String b=\"a\";\n  String c=\"ab\", d=a+\"b\", e=b+\"b\";\n  var builder=new StringBuilder(e);\n  String snapshot=builder.toString();\n  builder.append(\"c\");\n  System.out.print((c==d)+\":\"+(c==e)+\":\"+(c==e.intern())+\":\"+c.equals(snapshot)+\":\"+snapshot+\":\"+builder);\n }\n}",
+          "edit": [
+            "String b=\"a\"",
+            "final String b=\"a\""
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "true:true:true:true:ab:abc"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J02-041",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "2.1",
+      "baseline_answer_blob": "3b06b1089e86ae849107a6d6aaa5033de7e5374f",
+      "topic": "Nested record pattern, guard and null selector",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "class Test {\n record P(String s) {}\n static String f(Object o) {\n  return switch(o) {\n   case null -> \"N\";\n   case P(String s) when s==null -> \"Z\";\n   case P(String s) when s.length()>1 -> \"L\";\n   case P(var s) -> \"S\";\n   default -> \"D\";\n  };\n }\n public static void main(String[] args) {\n  System.out.print(f(new P(null))+\":\"+f(new P(\"xy\"))+\":\"+f(new P(\"x\"))+\":\"+f(null));\n }\n}",
+      "options": {
+        "A": "S:L:S:N",
+        "B": "Z:L:S:N",
+        "C": "Z:L:S:D",
+        "D": "NullPointerException"
+      },
+      "correct": [
+        "B"
+      ],
+      "expert": {
+        "en": {
+          "theory": "A nested unconditional String pattern can bind a null component. Its first guard handles that null before length is evaluated. The second guard handles xy, fallback handles x, and case null handles a null selector.",
+          "rule": "A nested unconditional String pattern can bind a null component. Its first guard handles that null before length is evaluated. The second guard handles xy, fallback handles x, and case null handles a null selector.",
+          "reasoning": "A nested unconditional String pattern can bind a null component. Its first guard handles that null before length is evaluated. The second guard handles xy, fallback handles x, and case null handles a null selector.",
+          "distractors": {
+            "A": "Misses the null-matching nested pattern.",
+            "B": "Correct: each of the four inputs selects its distinct branch.",
+            "C": "Confuses null selector with default.",
+            "D": "The first guard handles the null component; length is not evaluated for it."
+          },
+          "example": "```java\nclass Test {\n record P(String s) {}\n static String f(Object o) {\n  return switch(o) {\n   case null -> \"N\";\n   case P(String s) when s==null -> \"Z\";\n   case P(String s) when s.length()>1 -> \"L\";\n   case P(var s) -> \"S\";\n   default -> \"D\";\n  };\n }\n public static void main(String[] args) {\n  System.out.print(f(new P(null))+\":\"+f(new P(\"xy\"))+\":\"+f(new P(\"x\"))+\":\"+f(null));\n }\n}\n```",
+          "transfer": {
+            "question": "Change the second guard to length()>2. What is printed?",
+            "answer": "Exact stdout: Z:S:S:N"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+        },
+        "ru": {
+          "theory": "Вложенный unconditional String pattern может связать null-компонент. Первый guard обрабатывает null до вычисления length. Второй guard выбирает xy, fallback — x, case null — null-селектор.",
+          "rule": "Вложенный unconditional String pattern может связать null-компонент. Первый guard обрабатывает null до вычисления length. Второй guard выбирает xy, fallback — x, case null — null-селектор.",
+          "reasoning": "Вложенный unconditional String pattern может связать null-компонент. Первый guard обрабатывает null до вычисления length. Второй guard выбирает xy, fallback — x, case null — null-селектор.",
+          "distractors": {
+            "A": "Не учитывает сопоставление null вложенным паттерном.",
+            "B": "Верно: все четыре входа выбирают свои ветви.",
+            "C": "Смешивает null-селектор с default.",
+            "D": "Первый guard обрабатывает null, length для него не вычисляется."
+          },
+          "example": "```java\nclass Test {\n record P(String s) {}\n static String f(Object o) {\n  return switch(o) {\n   case null -> \"N\";\n   case P(String s) when s==null -> \"Z\";\n   case P(String s) when s.length()>1 -> \"L\";\n   case P(var s) -> \"S\";\n   default -> \"D\";\n  };\n }\n public static void main(String[] args) {\n  System.out.print(f(new P(null))+\":\"+f(new P(\"xy\"))+\":\"+f(new P(\"x\"))+\":\"+f(null));\n }\n}\n```",
+          "transfer": {
+            "question": "Замените второй guard на length()>2. Что будет напечатано?",
+            "answer": "Точный stdout: Z:S:S:N"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30.2"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "class Test {\n record P(String s) {}\n static String f(Object o) {\n  return switch(o) {\n   case null -> \"N\";\n   case P(String s) when s==null -> \"Z\";\n   case P(String s) when s.length()>1 -> \"L\";\n   case P(var s) -> \"S\";\n   default -> \"D\";\n  };\n }\n public static void main(String[] args) {\n  System.out.print(f(new P(null))+\":\"+f(new P(\"xy\"))+\":\"+f(new P(\"x\"))+\":\"+f(null));\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "Z:L:S:N"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "class Test {\n record P(String s) {}\n static String f(Object o) {\n  return switch(o) {\n   case null -> \"N\";\n   case P(String s) when s==null -> \"Z\";\n   case P(String s) when s.length()>2 -> \"L\";\n   case P(var s) -> \"S\";\n   default -> \"D\";\n  };\n }\n public static void main(String[] args) {\n  System.out.print(f(new P(null))+\":\"+f(new P(\"xy\"))+\":\"+f(new P(\"x\"))+\":\"+f(null));\n }\n}",
+          "edit": [
+            "s.length()>1",
+            "s.length()>2"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "Z:S:S:N"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J02-056",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "2.1",
+      "baseline_answer_blob": "3b06b1089e86ae849107a6d6aaa5033de7e5374f",
+      "topic": "Labeled continue, for-update and switch-expression side effects",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "class Test {\n public static void main(String[] args) {\n  int sum=0;\n  outer: for(int i=0;i<3;System.out.print(\"U\"+i),i++) {\n   for(int j=0;j<2;j++) {\n    int v=switch(i+j) {case 1 -> -1; default -> i+j;};\n    if(v<0) continue outer;\n    sum+=v;\n    System.out.print(\"B\"+i+j);\n   }\n  }\n  System.out.print(\":\"+sum);\n }\n}",
+      "options": {
+        "A": "B00U0U1B20B21U2:5",
+        "B": "B00U0B11U1B20B21U2:7",
+        "C": "B00B20B21:5",
+        "D": "B00U0U1B20B21U2:6"
+      },
+      "correct": [
+        "A"
+      ],
+      "expert": {
+        "en": {
+          "theory": "At i=0,j=0 append B00 and add 0; j=1 continues outer, executing U0. i=1,j=0 continues outer and executes U1. At i=2 both inner iterations run, adding 2 and 3; update U2 executes, sum=5.",
+          "rule": "At i=0,j=0 append B00 and add 0; j=1 continues outer, executing U0. i=1,j=0 continues outer and executes U1. At i=2 both inner iterations run, adding 2 and 3; update U2 executes, sum=5.",
+          "reasoning": "At i=0,j=0 append B00 and add 0; j=1 continues outer, executing U0. i=1,j=0 continues outer and executes U1. At i=2 both inner iterations run, adding 2 and 3; update U2 executes, sum=5.",
+          "distractors": {
+            "A": "Correct full trace.",
+            "B": "Treats continue outer as continue of the inner loop.",
+            "C": "Omits outer update expressions.",
+            "D": "Miscomputes sum; the skipped negative results never contribute."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  int sum=0;\n  outer: for(int i=0;i<3;System.out.print(\"U\"+i),i++) {\n   for(int j=0;j<2;j++) {\n    int v=switch(i+j) {case 1 -> -1; default -> i+j;};\n    if(v<0) continue outer;\n    sum+=v;\n    System.out.print(\"B\"+i+j);\n   }\n  }\n  System.out.print(\":\"+sum);\n }\n}\n```",
+          "transfer": {
+            "question": "Replace continue outer with unlabeled continue. What is printed?",
+            "answer": "Exact stdout: B00U0B11U1B20B21U2:7"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+        },
+        "ru": {
+          "theory": "При i=0,j=0 печатается B00 и прибавляется 0; j=1 вызывает continue outer и U0. При i=1,j=0 выполняется continue outer и U1. При i=2 обе итерации прибавляют 2 и 3; затем U2, сумма 5.",
+          "rule": "При i=0,j=0 печатается B00 и прибавляется 0; j=1 вызывает continue outer и U0. При i=1,j=0 выполняется continue outer и U1. При i=2 обе итерации прибавляют 2 и 3; затем U2, сумма 5.",
+          "reasoning": "При i=0,j=0 печатается B00 и прибавляется 0; j=1 вызывает continue outer и U0. При i=1,j=0 выполняется continue outer и U1. При i=2 обе итерации прибавляют 2 и 3; затем U2, сумма 5.",
+          "distractors": {
+            "A": "Верная полная трассировка.",
+            "B": "Считает continue outer переходом внутреннего цикла.",
+            "C": "Пропускает update внешнего цикла.",
+            "D": "Неверная сумма: пропущенные отрицательные результаты не прибавляются."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  int sum=0;\n  outer: for(int i=0;i<3;System.out.print(\"U\"+i),i++) {\n   for(int j=0;j<2;j++) {\n    int v=switch(i+j) {case 1 -> -1; default -> i+j;};\n    if(v<0) continue outer;\n    sum+=v;\n    System.out.print(\"B\"+i+j);\n   }\n  }\n  System.out.print(\":\"+sum);\n }\n}\n```",
+          "transfer": {
+            "question": "Замените continue outer на continue без метки. Что будет напечатано?",
+            "answer": "Точный stdout: B00U0B11U1B20B21U2:7"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.16"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "class Test {\n public static void main(String[] args) {\n  int sum=0;\n  outer: for(int i=0;i<3;System.out.print(\"U\"+i),i++) {\n   for(int j=0;j<2;j++) {\n    int v=switch(i+j) {case 1 -> -1; default -> i+j;};\n    if(v<0) continue outer;\n    sum+=v;\n    System.out.print(\"B\"+i+j);\n   }\n  }\n  System.out.print(\":\"+sum);\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "B00U0U1B20B21U2:5"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "class Test {\n public static void main(String[] args) {\n  int sum=0;\n  outer: for(int i=0;i<3;System.out.print(\"U\"+i),i++) {\n   for(int j=0;j<2;j++) {\n    int v=switch(i+j) {case 1 -> -1; default -> i+j;};\n    if(v<0) continue;\n    sum+=v;\n    System.out.print(\"B\"+i+j);\n   }\n  }\n  System.out.print(\":\"+sum);\n }\n}",
+          "edit": [
+            "continue outer;",
+            "continue;"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "B00U0B11U1B20B21U2:7"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J03-005",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "3.1",
+      "baseline_answer_blob": "44a2094557678fadc5fbbe44af4e2c27153df084",
+      "topic": "Enclosing instance, alias reassignment and reachability",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "class Test {\n int n; Test(int n){this.n=n;}\n class Inner {int n=2; int get(){return n+Test.this.n;}}\n public static void main(String[] args){\n  Test a=new Test(3), b=new Test(7);\n  var i=a.new Inner(); var j=b.new Inner();\n  Test alias=a; a=b; alias.n=5; a.n=9;\n  System.out.print(i.get()+\":\"+j.get()+\":\"+(a==b)+\":\"+(alias==a));\n }\n}",
+      "options": {
+        "A": "7:11:true:false",
+        "B": "11:11:true:false",
+        "C": "5:9:true:false",
+        "D": "7:11:false:true"
+      },
+      "correct": [
+        "A"
+      ],
+      "expert": {
+        "en": {
+          "theory": "Each inner object retains its own enclosing instance. Reassigning a does not rebind i. alias modifies the first object to 5, a modifies the second to 9, and each inner field adds 2. a and b alias the second object; alias still refers to the first. No GC schedule follows from reassignment.",
+          "rule": "Each inner object retains its own enclosing instance. Reassigning a does not rebind i. alias modifies the first object to 5, a modifies the second to 9, and each inner field adds 2. a and b alias the second object; alias still refers to the first. No GC schedule follows from reassignment.",
+          "reasoning": "Each inner object retains its own enclosing instance. Reassigning a does not rebind i. alias modifies the first object to 5, a modifies the second to 9, and each inner field adds 2. a and b alias the second object; alias still refers to the first. No GC schedule follows from reassignment.",
+          "distractors": {
+            "A": "Correct enclosing-instance and reference trace.",
+            "B": "Incorrectly rebinds i when a is reassigned.",
+            "C": "Ignores each inner object's field n=2.",
+            "D": "Incorrect alias comparisons."
+          },
+          "example": "```java\nclass Test {\n int n; Test(int n){this.n=n;}\n class Inner {int n=2; int get(){return n+Test.this.n;}}\n public static void main(String[] args){\n  Test a=new Test(3), b=new Test(7);\n  var i=a.new Inner(); var j=b.new Inner();\n  Test alias=a; a=b; alias.n=5; a.n=9;\n  System.out.print(i.get()+\":\"+j.get()+\":\"+(a==b)+\":\"+(alias==a));\n }\n}\n```",
+          "transfer": {
+            "question": "Change alias.n=5 to alias.n=1. What is printed?",
+            "answer": "Exact stdout: 3:11:true:false"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+        },
+        "ru": {
+          "theory": "Каждый Inner сохраняет свой enclosing instance. Переназначение a не перепривязывает i. alias изменяет первый объект до 5, a — второй до 9, собственное поле Inner добавляет 2. a и b указывают на второй объект, alias — на первый. Из переназначения не следует время GC.",
+          "rule": "Каждый Inner сохраняет свой enclosing instance. Переназначение a не перепривязывает i. alias изменяет первый объект до 5, a — второй до 9, собственное поле Inner добавляет 2. a и b указывают на второй объект, alias — на первый. Из переназначения не следует время GC.",
+          "reasoning": "Каждый Inner сохраняет свой enclosing instance. Переназначение a не перепривязывает i. alias изменяет первый объект до 5, a — второй до 9, собственное поле Inner добавляет 2. a и b указывают на второй объект, alias — на первый. Из переназначения не следует время GC.",
+          "distractors": {
+            "A": "Верная трассировка enclosing instance и ссылок.",
+            "B": "Ошибочно перепривязывает i после переназначения a.",
+            "C": "Игнорирует собственное поле Inner n=2.",
+            "D": "Неверное сравнение ссылок."
+          },
+          "example": "```java\nclass Test {\n int n; Test(int n){this.n=n;}\n class Inner {int n=2; int get(){return n+Test.this.n;}}\n public static void main(String[] args){\n  Test a=new Test(3), b=new Test(7);\n  var i=a.new Inner(); var j=b.new Inner();\n  Test alias=a; a=b; alias.n=5; a.n=9;\n  System.out.print(i.get()+\":\"+j.get()+\":\"+(a==b)+\":\"+(alias==a));\n }\n}\n```",
+          "transfer": {
+            "question": "Замените alias.n=5 на alias.n=1. Что будет напечатано?",
+            "answer": "Точный stdout: 3:11:true:false"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "class Test {\n int n; Test(int n){this.n=n;}\n class Inner {int n=2; int get(){return n+Test.this.n;}}\n public static void main(String[] args){\n  Test a=new Test(3), b=new Test(7);\n  var i=a.new Inner(); var j=b.new Inner();\n  Test alias=a; a=b; alias.n=5; a.n=9;\n  System.out.print(i.get()+\":\"+j.get()+\":\"+(a==b)+\":\"+(alias==a));\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "7:11:true:false"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "class Test {\n int n; Test(int n){this.n=n;}\n class Inner {int n=2; int get(){return n+Test.this.n;}}\n public static void main(String[] args){\n  Test a=new Test(3), b=new Test(7);\n  var i=a.new Inner(); var j=b.new Inner();\n  Test alias=a; a=b; alias.n=1; a.n=9;\n  System.out.print(i.get()+\":\"+j.get()+\":\"+(a==b)+\":\"+(alias==a));\n }\n}",
+          "edit": [
+            "alias.n=5",
+            "alias.n=1"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "3:11:true:false"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J03-008",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "3.1",
+      "baseline_answer_blob": "44a2094557678fadc5fbbe44af4e2c27153df084",
+      "topic": "Effectively-final capture, mutable alias and snapshot",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "class Test {\n public static void main(String[] args) {\n  StringBuilder original=new StringBuilder(\"A\");\n  var captured=original;\n  class Local {String read(){return captured.toString();}}\n  var l=new Local();\n  String before=l.read();\n  original.append(\"B\");\n  original=new StringBuilder(\"X\");\n  captured.append(\"C\");\n  System.out.print(before+\":\"+l.read()+\":\"+original+\":\"+(original==captured));\n }\n}",
+      "options": {
+        "A": "A:ABC:X:false",
+        "B": "A:X:X:true",
+        "C": "Compilation fails",
+        "D": "ABC:ABC:X:false"
+      },
+      "correct": [
+        "A"
+      ],
+      "expert": {
+        "en": {
+          "theory": "captured is effectively final even though its object mutates. original can be reassigned because the local class does not capture it. before is an immutable snapshot; l reads the old builder after both appends.",
+          "rule": "captured is effectively final even though its object mutates. original can be reassigned because the local class does not capture it. before is an immutable snapshot; l reads the old builder after both appends.",
+          "reasoning": "captured is effectively final even though its object mutates. original can be reassigned because the local class does not capture it. before is an immutable snapshot; l reads the old builder after both appends.",
+          "distractors": {
+            "A": "Correct: snapshot A, captured ABC, new original X, distinct references.",
+            "B": "Assumes the captured reference tracks a different variable.",
+            "C": "Confuses mutation or reassignment of original with reassignment of captured.",
+            "D": "Treats a String snapshot as a live builder view."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  StringBuilder original=new StringBuilder(\"A\");\n  var captured=original;\n  class Local {String read(){return captured.toString();}}\n  var l=new Local();\n  String before=l.read();\n  original.append(\"B\");\n  original=new StringBuilder(\"X\");\n  captured.append(\"C\");\n  System.out.print(before+\":\"+l.read()+\":\"+original+\":\"+(original==captured));\n }\n}\n```",
+          "transfer": {
+            "question": "Replace captured.append(\"C\") with captured=new StringBuilder(\"C\"). Does it compile?",
+            "answer": "Compilation fails: captured is no longer effectively final."
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+        },
+        "ru": {
+          "theory": "captured effectively final, хотя объект изменяется. original можно переназначить: Local его не захватывает. before — неизменяемый снимок; l читает старый builder после двух append.",
+          "rule": "captured effectively final, хотя объект изменяется. original можно переназначить: Local его не захватывает. before — неизменяемый снимок; l читает старый builder после двух append.",
+          "reasoning": "captured effectively final, хотя объект изменяется. original можно переназначить: Local его не захватывает. before — неизменяемый снимок; l читает старый builder после двух append.",
+          "distractors": {
+            "A": "Верно: снимок A, captured ABC, новый original X, ссылки различны.",
+            "B": "Считает, что захваченная ссылка отслеживает другую переменную.",
+            "C": "Смешивает мутацию или переназначение original с переназначением captured.",
+            "D": "Считает String-снимок живым представлением builder."
+          },
+          "example": "```java\nclass Test {\n public static void main(String[] args) {\n  StringBuilder original=new StringBuilder(\"A\");\n  var captured=original;\n  class Local {String read(){return captured.toString();}}\n  var l=new Local();\n  String before=l.read();\n  original.append(\"B\");\n  original=new StringBuilder(\"X\");\n  captured.append(\"C\");\n  System.out.print(before+\":\"+l.read()+\":\"+original+\":\"+(original==captured));\n }\n}\n```",
+          "transfer": {
+            "question": "Замените captured.append(\"C\") на captured=new StringBuilder(\"C\"). Компилируется ли код?",
+            "answer": "Ошибка компиляции: captured больше не effectively final."
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "class Test {\n public static void main(String[] args) {\n  StringBuilder original=new StringBuilder(\"A\");\n  var captured=original;\n  class Local {String read(){return captured.toString();}}\n  var l=new Local();\n  String before=l.read();\n  original.append(\"B\");\n  original=new StringBuilder(\"X\");\n  captured.append(\"C\");\n  System.out.print(before+\":\"+l.read()+\":\"+original+\":\"+(original==captured));\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "A:ABC:X:false"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "class Test {\n public static void main(String[] args) {\n  StringBuilder original=new StringBuilder(\"A\");\n  var captured=original;\n  class Local {String read(){return captured.toString();}}\n  var l=new Local();\n  String before=l.read();\n  original.append(\"B\");\n  original=new StringBuilder(\"X\");\n  captured=new StringBuilder(\"C\");\n  System.out.print(before+\":\"+l.read()+\":\"+original+\":\"+(original==captured));\n }\n}",
+          "edit": [
+            "captured.append(\"C\");",
+            "captured=new StringBuilder(\"C\");"
+          ],
+          "expected": {
+            "compile": false,
+            "diagnostic": "compiler.err.cant.ref.non.effectively.final.var"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    },
+    {
+      "id": "OCP25-J03-044",
+      "baseline_level": "L4",
+      "candidate_level": "L5",
+      "objective_candidate": "3.7",
+      "baseline_answer_blob": "44a2094557678fadc5fbbe44af4e2c27153df084",
+      "topic": "Enum construction, constant-specific override and declaring class",
+      "prompt": "What is the result of compiling and running the following complete class on standard JDK 25? Select one.",
+      "code": "class Test {\n enum E {\n  A(2){int f(){return n*3;}}, B(4);\n  final int n;\n  E(int n){this.n=n;System.out.print(n);}\n  int f(){return n+1;}\n }\n public static void main(String[] args){\n  System.out.print(\":\"+E.B.f()+\":\"+E.A.f()+\":\"+(E.A.getClass()==E.B.getClass())+\":\"+(E.A.getDeclaringClass()==E.B.getDeclaringClass()));\n }\n}",
+      "options": {
+        "A": "42:5:6:false:true",
+        "B": ":5:6:false:true",
+        "C": "24:5:6:false:true",
+        "D": "24:5:6:true:false"
+      },
+      "correct": [
+        "C"
+      ],
+      "expert": {
+        "en": {
+          "theory": "The first active use initializes all enum constants in declaration order, printing 24 before the outer print call. B uses the base f, A overrides f. Their runtime classes differ, but getDeclaringClass returns E for both.",
+          "rule": "The first active use initializes all enum constants in declaration order, printing 24 before the outer print call. B uses the base f, A overrides f. Their runtime classes differ, but getDeclaringClass returns E for both.",
+          "reasoning": "The first active use initializes all enum constants in declaration order, printing 24 before the outer print call. B uses the base f, A overrides f. Their runtime classes differ, but getDeclaringClass returns E for both.",
+          "distractors": {
+            "A": "Assumes accessing B initializes it before A.",
+            "B": "Omits constructor side effects.",
+            "C": "Correct initialization and polymorphic trace.",
+            "D": "Reverses runtime class versus declaring enum identity."
+          },
+          "example": "```java\nclass Test {\n enum E {\n  A(2){int f(){return n*3;}}, B(4);\n  final int n;\n  E(int n){this.n=n;System.out.print(n);}\n  int f(){return n+1;}\n }\n public static void main(String[] args){\n  System.out.print(\":\"+E.B.f()+\":\"+E.A.f()+\":\"+(E.A.getClass()==E.B.getClass())+\":\"+(E.A.getDeclaringClass()==E.B.getDeclaringClass()));\n }\n}\n```",
+          "transfer": {
+            "question": "Give B its own body overriding f to return n*2. What is printed?",
+            "answer": "Exact stdout: 24:8:6:false:true"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9"
+        },
+        "ru": {
+          "theory": "Первое активное использование инициализирует все enum-константы в порядке объявления, печатая 24 до внешнего print. B использует базовый f, A переопределяет f. Runtime-классы различаются, getDeclaringClass возвращает E для обеих.",
+          "rule": "Первое активное использование инициализирует все enum-константы в порядке объявления, печатая 24 до внешнего print. B использует базовый f, A переопределяет f. Runtime-классы различаются, getDeclaringClass возвращает E для обеих.",
+          "reasoning": "Первое активное использование инициализирует все enum-константы в порядке объявления, печатая 24 до внешнего print. B использует базовый f, A переопределяет f. Runtime-классы различаются, getDeclaringClass возвращает E для обеих.",
+          "distractors": {
+            "A": "Предполагает, что обращение к B инициализирует её раньше A.",
+            "B": "Пропускает побочные эффекты конструкторов.",
+            "C": "Верная трассировка инициализации и полиморфизма.",
+            "D": "Меняет местами identity runtime-класса и объявляющего enum."
+          },
+          "example": "```java\nclass Test {\n enum E {\n  A(2){int f(){return n*3;}}, B(4);\n  final int n;\n  E(int n){this.n=n;System.out.print(n);}\n  int f(){return n+1;}\n }\n public static void main(String[] args){\n  System.out.print(\":\"+E.B.f()+\":\"+E.A.f()+\":\"+(E.A.getClass()==E.B.getClass())+\":\"+(E.A.getDeclaringClass()==E.B.getDeclaringClass()));\n }\n}\n```",
+          "transfer": {
+            "question": "Добавьте B собственное тело с override f, возвращающим n*2. Что будет напечатано?",
+            "answer": "Точный stdout: 24:8:6:false:true"
+          },
+          "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.9"
+        }
+      },
+      "cases": [
+        {
+          "kind": "canonical",
+          "code": "class Test {\n enum E {\n  A(2){int f(){return n*3;}}, B(4);\n  final int n;\n  E(int n){this.n=n;System.out.print(n);}\n  int f(){return n+1;}\n }\n public static void main(String[] args){\n  System.out.print(\":\"+E.B.f()+\":\"+E.A.f()+\":\"+(E.A.getClass()==E.B.getClass())+\":\"+(E.A.getDeclaringClass()==E.B.getDeclaringClass()));\n }\n}",
+          "expected": {
+            "compile": true,
+            "stdout": "24:5:6:false:true"
+          }
+        },
+        {
+          "kind": "transfer",
+          "code": "class Test {\n enum E {\n  A(2){int f(){return n*3;}}, B(4){int f(){return n*2;}};\n  final int n;\n  E(int n){this.n=n;System.out.print(n);}\n  int f(){return n+1;}\n }\n public static void main(String[] args){\n  System.out.print(\":\"+E.B.f()+\":\"+E.A.f()+\":\"+(E.A.getClass()==E.B.getClass())+\":\"+(E.A.getDeclaringClass()==E.B.getDeclaringClass()));\n }\n}",
+          "edit": [
+            "B(4);",
+            "B(4){int f(){return n*2;}};"
+          ],
+          "expected": {
+            "compile": true,
+            "stdout": "24:8:6:false:true"
+          }
+        }
+      ],
+      "status": "AUTHOR_DRAFT_NOT_ADMITTED"
+    }
+  ]
+}

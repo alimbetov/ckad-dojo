@@ -1,0 +1,30 @@
+name: J10 Java 25 qualification
+on:
+  push:
+    branches: [main, feat/certification-dojo-r0]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  jdk25:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify J10 executable cases
+        run: python3 tools/qualify_j10.py
+      - name: Verify exact J10 textual transfer variants (001–070)
+        run: python3 tools/qualify_j10_exact_transfer.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: j10-qualification-report
+          path: |
+            j10-qualification-report.json
+            j10-exact-transfer-report.json
+          if-no-files-found: warn

@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J01-021": {
+      "en": {
+        "theory": "Each binary + is resolved using its own operand types. Two numeric operands add; a String operand triggers concatenation.",
+        "rule": "Left-associative +",
+        "reasoning": "1+2=3; 3+\"3\"=\"33\"; \"33\"+4=\"334\"; then +5 gives \"3345\".",
+        "distractors": {
+          "A": "Starts concatenation before the first String.",
+          "B": "Correct: evaluate each left-associated operation.",
+          "C": "Would require grouping 4+5 separately.",
+          "D": "Ignores the String operand."
+        },
+        "example": "```java\nSystem.out.println(\"\" + 1 + 2); // 12\n```",
+        "transfer": {
+          "question": "What is 1+2+\"3\"+(4+5)?",
+          "answer": "339: parentheses force numeric addition of 4 and 5."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1"
+      },
+      "ru": {
+        "theory": "Каждый бинарный + определяется типами собственных операндов. Два числа складываются, операнд String включает конкатенацию.",
+        "rule": "Левая ассоциативность +",
+        "reasoning": "1+2=3; 3+\"3\"=\"33\"; \"33\"+4=\"334\"; затем +5 даёт \"3345\".",
+        "distractors": {
+          "A": "Начинает конкатенацию до первого String.",
+          "B": "Верно: вычисляем каждую операцию слева направо.",
+          "C": "Требует отдельной группировки 4+5.",
+          "D": "Игнорирует String."
+        },
+        "example": "```java\nSystem.out.println(\"\" + 1 + 2); // 12\n```",
+        "transfer": {
+          "question": "Чему равно 1+2+\"3\"+(4+5)?",
+          "answer": "339: скобки заставляют выполнить числовое сложение 4 и 5."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1"
+      }
+    },
+    "OCP25-J01-022": {
+      "en": {
+        "theory": "String literals and String-valued constant expressions are interned. new String creates a distinct object; equals tests text equality.",
+        "rule": "Interned constants versus object identity",
+        "reasoning": "a and b refer to the canonical \"ab\" because concatenation is constant. c is newly allocated but contains the same characters.",
+        "distractors": {
+          "A": "Correct: both references denote the interned string.",
+          "B": "new String produces a distinct object.",
+          "C": "Correct: content equality.",
+          "D": "b is interned, c is a distinct object."
+        },
+        "example": "```java\nString x=\"ab\";\nString y=new String(x);\nSystem.out.println(x==y.intern()); // true\n```",
+        "transfer": {
+          "question": "If String p=\"a\"; String q=p+\"b\"; is q==a guaranteed true?",
+          "answer": "No: p is not a constant variable; concatenation is not a constant expression and creates a new String here."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+      },
+      "ru": {
+        "theory": "Строковые литералы и строковые константные выражения интернируются. new String создаёт отдельный объект; equals проверяет содержимое.",
+        "rule": "Интернирование констант и идентичность",
+        "reasoning": "a и b ссылаются на каноническую \"ab\", поскольку конкатенация константная. c создан отдельно, но содержит те же символы.",
+        "distractors": {
+          "A": "Верно: обе ссылки на интернированную строку.",
+          "B": "new String создаёт отдельный объект.",
+          "C": "Верно: равенство содержимого.",
+          "D": "b интернирована, c отдельный объект."
+        },
+        "example": "```java\nString x=\"ab\";\nString y=new String(x);\nSystem.out.println(x==y.intern()); // true\n```",
+        "transfer": {
+          "question": "Если String p=\"a\"; String q=p+\"b\"; гарантировано ли q==a?",
+          "answer": "Нет: p не константная переменная; конкатенация не константное выражение и здесь создаёт новую String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+      }
+    },
+    "OCP25-J01-023": {
+      "en": {
+        "theory": "substring(begin,end) uses UTF-16 indices, inclusive start and exclusive end. Length of a valid substring is end-begin.",
+        "rule": "Half-open substring interval",
+        "reasoning": "Map Java to indices 0:J,1:a,2:v,3:a. Include 1 and 2 only. The result has length 2.",
+        "distractors": {
+          "A": "Correct: indices 1 and 2.",
+          "B": "Includes excluded end index 3.",
+          "C": "Uses indices 0 and 1.",
+          "D": "Wrong start and changes case."
+        },
+        "example": "```java\nSystem.out.println(\"Java\".substring(1,1).length()); // 0\n```",
+        "transfer": {
+          "question": "What is \"Java\".substring(2,4)?",
+          "answer": "va; end equal to length is permitted."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "substring(begin,end) использует индексы UTF-16: начало включено, конец исключён. Длина допустимой подстроки равна end-begin.",
+        "rule": "Полуоткрытый интервал substring",
+        "reasoning": "Сопоставляем Java индексам 0:J,1:a,2:v,3:a. Включаем только 1 и 2. Длина результата 2.",
+        "distractors": {
+          "A": "Верно: индексы 1 и 2.",
+          "B": "Включает исключённый индекс 3.",
+          "C": "Использует 0 и 1.",
+          "D": "Неверное начало и изменён регистр."
+        },
+        "example": "```java\nSystem.out.println(\"Java\".substring(1,1).length()); // 0\n```",
+        "transfer": {
+          "question": "Чему равно \"Java\".substring(2,4)?",
+          "answer": "va; конец, равный длине строки, допустим."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-024": {
+      "en": {
+        "theory": "strip returns a String with leading and trailing whitespace removed according to Character.isWhitespace. It does not mutate the receiver.",
+        "rule": "Immutable whitespace normalization",
+        "reasoning": "The original contains two spaces plus Java: 6 units. strip returns Java: 4 units. No assignment changes s.",
+        "distractors": {
+          "A": "Assumes the original was reassigned.",
+          "B": "Ignores the returned stripped value.",
+          "C": "Correct: returned length 4, original 6.",
+          "D": "Reverses the two lengths."
+        },
+        "example": "```java\nString s=\" Java \";\nString t=s.strip();\nSystem.out.println(s.length()+\":\"+t.length()); // 6:4\n```",
+        "transfer": {
+          "question": "If s=s.strip() executes first, what does the original print produce?",
+          "answer": "4:4; both expressions now use the stripped string."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "strip возвращает String без начальных и конечных пробельных символов по Character.isWhitespace. Получатель не изменяется.",
+        "rule": "Неизменяемая нормализация пробелов",
+        "reasoning": "Исходная строка содержит два пробела и Java: 6 единиц. strip возвращает Java: 4. Присваивания, изменяющего s, нет.",
+        "distractors": {
+          "A": "Предполагает переназначение исходной ссылки.",
+          "B": "Игнорирует результат strip.",
+          "C": "Верно: результат 4, исходная 6.",
+          "D": "Меняет длины местами."
+        },
+        "example": "```java\nString s=\" Java \";\nString t=s.strip();\nSystem.out.println(s.length()+\":\"+t.length()); // 6:4\n```",
+        "transfer": {
+          "question": "Если сначала выполнить s=s.strip(), что выведет исходный println?",
+          "answer": "4:4; оба выражения используют очищенную строку."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-025": {
+      "en": {
+        "theory": "String.length measures UTF-16 code units. Supplementary code points use a high and low surrogate; codePointCount counts a valid pair once.",
+        "rule": "UTF-16 code units and Unicode code points",
+        "reasoning": "U+D83D and U+DE00 form U+1F600. Two char units, one code point. The printed result is 2:1.",
+        "distractors": {
+          "A": "Treats length as a code-point count.",
+          "B": "Correct: two units and one point.",
+          "C": "Counts a valid surrogate pair as two points.",
+          "D": "Reverses the two metrics."
+        },
+        "example": "```java\nString s=new String(Character.toChars(0x1F600));\nSystem.out.println(s.codePointAt(0)); // 128512\n```",
+        "transfer": {
+          "question": "What are length and codePointCount for \"A\" followed by U+1F600?",
+          "answer": "3 and 2: one BMP unit plus a two-unit supplementary point."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "String.length измеряет кодовые единицы UTF-16. Дополнительные кодовые точки используют старший и младший суррогат; codePointCount считает правильную пару один раз.",
+        "rule": "Кодовые единицы UTF-16 и точки Unicode",
+        "reasoning": "U+D83D и U+DE00 образуют U+1F600. Две единицы char, одна кодовая точка. Вывод 2:1.",
+        "distractors": {
+          "A": "Считает length числом кодовых точек.",
+          "B": "Верно: две единицы, одна точка.",
+          "C": "Считает правильную пару двумя точками.",
+          "D": "Меняет метрики местами."
+        },
+        "example": "```java\nString s=new String(Character.toChars(0x1F600));\nSystem.out.println(s.codePointAt(0)); // 128512\n```",
+        "transfer": {
+          "question": "Каковы length и codePointCount для \"A\" с последующей U+1F600?",
+          "answer": "3 и 2: одна BMP-единица и дополнительная точка из двух единиц."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-026": {
+      "en": {
+        "theory": "StringBuilder operations mutate their receiver and return that builder for fluent chaining. This differs from String methods returning immutable values.",
+        "rule": "Mutable fluent operations",
+        "reasoning": "Start ab. append adds c to get abc. reverse acts on that same builder, yielding cba. println converts the builder to text.",
+        "distractors": {
+          "A": "Stops before reverse.",
+          "B": "Assumes String-like immutability.",
+          "C": "Correct: both mutations occur.",
+          "D": "append and reverse return StringBuilder, enabling chaining."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"a\");\nStringBuilder alias=b.append(\"b\");\nSystem.out.println(alias==b); // true\n```",
+        "transfer": {
+          "question": "If alias.reverse() executes, what does b contain?",
+          "answer": "ba: both references denote the same mutable object."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      "ru": {
+        "theory": "Операции StringBuilder изменяют получатель и возвращают тот же builder для цепочки. Это отличается от методов неизменяемой String.",
+        "rule": "Изменяемые цепочки операций",
+        "reasoning": "Начало ab. append добавляет c: abc. reverse работает с тем же builder и получает cba. println преобразует builder в текст.",
+        "distractors": {
+          "A": "Останавливается до reverse.",
+          "B": "Предполагает неизменяемость как у String.",
+          "C": "Верно: оба изменения выполнены.",
+          "D": "append и reverse возвращают StringBuilder, разрешая цепочку."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"a\");\nStringBuilder alias=b.append(\"b\");\nSystem.out.println(alias==b); // true\n```",
+        "transfer": {
+          "question": "Если выполнить alias.reverse(), что содержит b?",
+          "answer": "ba: обе ссылки обозначают один изменяемый объект."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      }
+    },
+    "OCP25-J01-027": {
+      "en": {
+        "theory": "StringBuilder.delete removes a half-open range. Every subsequent index is evaluated against current contents, not the initial string.",
+        "rule": "Sequential index recalculation",
+        "reasoning": "abcd: delete [1,3) removes b,c, leaving ad. Index 1 now precedes d. Insert X there: aXd.",
+        "distractors": {
+          "A": "Correct: insert into shortened builder.",
+          "B": "Deletes d despite exclusive end.",
+          "C": "Retains b despite deletion.",
+          "D": "Retains c despite deletion."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abcd\");\nb.delete(1,3);\nSystem.out.println(b.charAt(1)); // d\n```",
+        "transfer": {
+          "question": "If insert(2,\"X\") follows the same delete, what is the result?",
+          "answer": "adX: index equal to current length appends at the end."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      "ru": {
+        "theory": "StringBuilder.delete удаляет полуоткрытый диапазон. Каждый следующий индекс относится к текущему содержимому, а не исходной строке.",
+        "rule": "Пересчёт индексов после изменения",
+        "reasoning": "abcd: delete [1,3) удаляет b,c, остаётся ad. Индекс 1 теперь перед d. Вставляем X: aXd.",
+        "distractors": {
+          "A": "Верно: вставка в укороченный builder.",
+          "B": "Удаляет d вопреки исключённому концу.",
+          "C": "Сохраняет b вопреки удалению.",
+          "D": "Сохраняет c вопреки удалению."
+        },
+        "example": "```java\nStringBuilder b=new StringBuilder(\"abcd\");\nb.delete(1,3);\nSystem.out.println(b.charAt(1)); // d\n```",
+        "transfer": {
+          "question": "Если после того же delete вызвать insert(2,\"X\"), что получится?",
+          "answer": "adX: индекс, равный текущей длине, вставляет в конец."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      }
+    },
+    "OCP25-J01-028": {
+      "en": {
+        "theory": "StringBuilder inherits identity-based Object.equals; its compareTo compares character sequences. String.equals instead compares content.",
+        "rule": "Builder identity versus String equality",
+        "reasoning": "Two new builders have separate identities, so a.equals(b) is false. Each toString produces text x; those strings have equal content.",
+        "distractors": {
+          "A": "Assumes builder content equality.",
+          "B": "Assumes String.equals tests identity.",
+          "C": "Reverses both equality contracts.",
+          "D": "Correct: false:true."
+        },
+        "example": "```java\nStringBuilder a=new StringBuilder(\"x\"),b=new StringBuilder(\"x\");\nSystem.out.println(a.compareTo(b)); // 0\n```",
+        "transfer": {
+          "question": "Does compareTo returning zero imply a.equals(b)?",
+          "answer": "No: StringBuilder's natural ordering is inconsistent with equals."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      "ru": {
+        "theory": "StringBuilder наследует Object.equals на основе идентичности; compareTo сравнивает последовательности символов. String.equals сравнивает содержимое.",
+        "rule": "Идентичность builder и равенство String",
+        "reasoning": "Два new builder имеют разные идентичности: a.equals(b) false. toString каждого даёт x; содержимое строк равно.",
+        "distractors": {
+          "A": "Предполагает сравнение содержимого builder.",
+          "B": "Предполагает, что String.equals сравнивает ссылки.",
+          "C": "Меняет оба контракта местами.",
+          "D": "Верно: false:true."
+        },
+        "example": "```java\nStringBuilder a=new StringBuilder(\"x\"),b=new StringBuilder(\"x\");\nSystem.out.println(a.compareTo(b)); // 0\n```",
+        "transfer": {
+          "question": "Следует ли a.equals(b) из compareTo, равного нулю?",
+          "answer": "Нет: естественный порядок StringBuilder не согласован с equals."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      }
+    },
+    "OCP25-J01-029": {
+      "en": {
+        "theory": "Text blocks normalize line terminators and remove incidental indentation before escape processing. Closing delimiter placement determines whether a final newline is part of the content.",
+        "rule": "Text block indentation and trailing newline",
+        "reasoning": "The opening delimiter's required newline is not content. Four common spaces are stripped. The value contains A, LF, B, LF: length 4.",
+        "distractors": {
+          "A": "Counts only letters.",
+          "B": "Misses the trailing LF.",
+          "C": "Correct: two letters and two LFs.",
+          "D": "Retains incidental indentation."
+        },
+        "example": "```java\nString s=\"\"\"\n    A\n    B\n    \"\"\";\nSystem.out.println(s.equals(\"A\\nB\\n\")); // true\n```",
+        "transfer": {
+          "question": "Move the closing triple quotes immediately after B. What is length?",
+          "answer": "3: the resulting value is A, LF, B with no final LF."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6"
+      },
+      "ru": {
+        "theory": "Text block нормализует переводы строк и удаляет служебные отступы до обработки escape. Положение закрывающего delimiter определяет наличие конечного newline.",
+        "rule": "Отступы и завершающий перевод строки text block",
+        "reasoning": "Обязательный newline после открывающего delimiter не входит в содержимое. Четыре общих пробела удаляются. Значение содержит A, LF, B, LF: длина 4.",
+        "distractors": {
+          "A": "Считает только буквы.",
+          "B": "Пропускает конечный LF.",
+          "C": "Верно: две буквы и два LF.",
+          "D": "Сохраняет служебные отступы."
+        },
+        "example": "```java\nString s=\"\"\"\n    A\n    B\n    \"\"\";\nSystem.out.println(s.equals(\"A\\nB\\n\")); // true\n```",
+        "transfer": {
+          "question": "Перенесите закрывающие тройные кавычки сразу после B. Какова длина?",
+          "answer": "3: значение A, LF, B без конечного LF."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.6"
+      }
+    },
+    "OCP25-J01-030": {
+      "en": {
+        "theory": "Math.addExact(int,int) throws when the exact mathematical sum cannot be represented as int. Ordinary + wraps instead.",
+        "rule": "Checked arithmetic",
+        "reasoning": "Both arguments are int, selecting the int overload. Exact sum 2147483648 exceeds MAX_VALUE. The method throws before assignment or println.",
+        "distractors": {
+          "A": "This is unchecked addition wraparound.",
+          "B": "addExact does not saturate.",
+          "C": "The int overload exists and compiles.",
+          "D": "Correct: ArithmeticException."
+        },
+        "example": "```java\nlong x=Math.addExact((long)Integer.MAX_VALUE,1L);\nSystem.out.println(x); // 2147483648\n```",
+        "transfer": {
+          "question": "What if only the assignment target becomes long?",
+          "answer": "Still throws: the int overload is selected by arguments, before widening the result."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html"
+      },
+      "ru": {
+        "theory": "Math.addExact(int,int) выбрасывает исключение, если точная математическая сумма не представима int. Обычный + допускает переполнение.",
+        "rule": "Проверяемая арифметика",
+        "reasoning": "Оба аргумента int, выбирается int-перегрузка. Точная сумма 2147483648 превышает MAX_VALUE. Метод выбрасывает исключение до присваивания и println.",
+        "distractors": {
+          "A": "Это переполнение обычного сложения.",
+          "B": "addExact не выполняет насыщение.",
+          "C": "int-перегрузка существует и компилируется.",
+          "D": "Верно: ArithmeticException."
+        },
+        "example": "```java\nlong x=Math.addExact((long)Integer.MAX_VALUE,1L);\nSystem.out.println(x); // 2147483648\n```",
+        "transfer": {
+          "question": "Что если только целевой тип присваивания заменить на long?",
+          "answer": "Всё равно исключение: int-перегрузка выбирается по аргументам до расширения результата."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html"
+      }
+    }
+  }
+}

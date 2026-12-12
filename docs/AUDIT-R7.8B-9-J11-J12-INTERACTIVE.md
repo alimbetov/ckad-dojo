@@ -1,0 +1,3 @@
+# AUDIT-R7.8B–9 — JPMS and release matrix interactive admission
+
+IMPLEMENTED / CI PENDING. 70 J11 and 80 J12 published source-bound draft MCQs. 669 total interactive scenarios, 660 unique canonical source IDs. J11 named files and ordered commands preserved; J12 release targets and exact application arguments displayed, compile/run outcomes kept separate. Historical runtime pins: ac1a416 J11 run 48725204173 and J12 run 48725204153. All matrix builds run on JDK25, not native JDK21. No runtime execution in the web process. Independent review still required. Canonical bank unchanged. Remaining 340 unique sources J01–J04.

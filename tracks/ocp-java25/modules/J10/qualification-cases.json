@@ -1,0 +1,716 @@
+[
+  {
+    "id": "OCP25-J10-001",
+    "questionId": "OCP25-J10-001",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{-1,0,127});System.out.print(s.read()+\":\"+s.read()+\":\"+s.read()+\":\"+s.read());\n}\n}",
+    "stdout": "255:0:127:-1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-002",
+    "questionId": "OCP25-J10-002",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});System.out.print(s.read(new byte[5])+\":\"+s.read());\n}\n}",
+    "stdout": "2:-1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-003",
+    "questionId": "OCP25-J10-003",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=8;transient int t=4;static int s=3;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}D.s=9;try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.n+\":\"+r.t+\":\"+D.s);}\n}\n}",
+    "stdout": "8:0:9",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-004",
+    "questionId": "OCP25-J10-004",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.read();s.mark(1);s.read();s.reset();System.out.print(s.read());\n}\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-005",
+    "questionId": "OCP25-J10-005",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.read());\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-006",
+    "questionId": "OCP25-J10-006",
+    "code": "import java.io.*;\nclass Test {\nstatic class P {int p=2;} static class D extends P implements Serializable {private static final long serialVersionUID=1L;int n=6;}\npublic static void main(String[] args) throws Exception {\nD d=new D();d.p=10;d.n=11;var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.p+\":\"+r.n);}\n}\n}",
+    "stdout": "2:11",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-007",
+    "questionId": "OCP25-J10-007",
+    "code": "import java.io.*;\nclass Test {\nstatic class P {P(int n){}} static class D extends P implements Serializable {private static final long serialVersionUID=1L;D(){super(1);}}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){i.readObject();}\n}\n}",
+    "stdout": "",
+    "exception": "InvalidClassException"
+  },
+  {
+    "id": "OCP25-J10-008",
+    "questionId": "OCP25-J10-008",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;Object value=new Object();}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}\n}\n}",
+    "stdout": "",
+    "exception": "NotSerializableException"
+  },
+  {
+    "id": "OCP25-J10-009",
+    "questionId": "OCP25-J10-009",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}",
+    "stdout": "4:4:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-010",
+    "questionId": "OCP25-J10-010",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nbyte[] b=\"é😀\".getBytes(UTF_8);try(var r=new InputStreamReader(new ByteArrayInputStream(b),UTF_8)){int n=0;while(r.read()!=-1)n++;System.out.print(b.length+\":\"+n+\":\"+\"é😀\".codePointCount(0,\"é😀\".length()));}\n}\n}",
+    "stdout": "6:3:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-011",
+    "questionId": "OCP25-J10-011",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new StringReader(\"😀\");System.out.print(Character.isHighSurrogate((char)s.read())+\":\"+Character.isLowSurrogate((char)s.read()));\n}\n}",
+    "stdout": "true:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-012",
+    "questionId": "OCP25-J10-012",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new StringReader(\"A\");s.close();s.read();\n}\n}",
+    "stdout": "",
+    "exception": "IOException"
+  },
+  {
+    "id": "OCP25-J10-013",
+    "questionId": "OCP25-J10-013",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=4;}\npublic static void main(String[] args) throws Exception {\nD d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=9;o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D x=(D)i.readObject(),y=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+(x==y));}\n}\n}",
+    "stdout": "4:9:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-014",
+    "questionId": "OCP25-J10-014",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=71L;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(ObjectStreamClass.lookup(D.class).getSerialVersionUID());\n}\n}",
+    "stdout": "71",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-015",
+    "questionId": "OCP25-J10-015",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(\"é\".getBytes(UTF_8));try(var r=new InputStreamReader(s,UTF_8)){System.out.print(r.read()+\":\"+r.read());}\n}\n}",
+    "stdout": "233:-1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-016",
+    "questionId": "OCP25-J10-016",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\nb\\nc\\r\"))){System.out.print(r.readLine()+r.readLine()+r.readLine()+\":\"+r.readLine());}\n}\n}",
+    "stdout": "abc:null",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-017",
+    "questionId": "OCP25-J10-017",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\r\\n\\nb\\r\"))){System.out.print(r.readLine()+\":\"+r.readLine().length()+\":\"+r.readLine()+\":\"+r.readLine());}\n}\n}",
+    "stdout": "a:0:b:null",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-018",
+    "questionId": "OCP25-J10-018",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"a\\nb\\nc\"))){String first=r.readLine();var rest=r.lines().toList();System.out.print(first+\":\"+rest);}\n}\n}",
+    "stdout": "a:[b, c]",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-019",
+    "questionId": "OCP25-J10-019",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var r=new BufferedReader(new StringReader(\"abcdef\"),2)){r.read();r.mark(4);int a=r.read();int b=r.read();r.reset();System.out.print(\"\"+(char)a+(char)b+(char)r.read()+(char)r.read());}\n}\n}",
+    "stdout": "bcbc",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-020",
+    "questionId": "OCP25-J10-020",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+\":\");w.flush();System.out.print(b.size());}\n}\n}",
+    "stdout": "0:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-021",
+    "questionId": "OCP25-J10-021",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic byte[] encode(Object x) throws IOException {var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(x);}return b.toByteArray();}\nstatic Object decode(byte[] b) throws Exception {try(var i=new ObjectInputStream(new ByteArrayInputStream(b))){return i.readObject();}}\nstatic class P{int p=5;P(){p++;}}static class D extends P implements Serializable{private static final long serialVersionUID=1L;int n=7;transient int t=9;D(){n++;t++;}}\npublic static void main(String[] args) throws Exception {\nvar d=new D();d.p=20;d.n=30;d.t=40;var x=(D)decode(encode(d));System.out.print(x.p+\":\"+x.n+\":\"+x.t);\n}\n}",
+    "stdout": "6:30:0",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-022",
+    "questionId": "OCP25-J10-022",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_8)){w.write(\"é\");}System.out.print(b.size());\n}\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-023",
+    "questionId": "OCP25-J10-023",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(\"A\");}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){Integer n=(Integer)i.readObject();System.out.print(n);}\n}\n}",
+    "stdout": "",
+    "exception": "ClassCastException"
+  },
+  {
+    "id": "OCP25-J10-024",
+    "questionId": "OCP25-J10-024",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Console.class.getMethod(\"readPassword\").getReturnType().getSimpleName()+\":\"+Console.class.getMethod(\"readLine\").getReturnType().getSimpleName());\n}\n}",
+    "stdout": "char[]:String",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-025",
+    "questionId": "OCP25-J10-025",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nConsole c=null;System.out.print(c==null?\"NO\":c.readLine());\n}\n}",
+    "stdout": "NO",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-026",
+    "questionId": "OCP25-J10-026",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic class Bad extends Writer{public void write(char[] c,int o,int n)throws IOException{throw new IOException(\"fail\");}public void flush(){}public void close(){}}\npublic static void main(String[] args) throws Exception {\nWriter w=new Bad();try{w.write(\"x\");}catch(IOException e){System.out.print(\"caught:\");}var p=new PrintWriter(w);p.write(\"x\");System.out.print(p.checkError());\n}\n}",
+    "stdout": "caught:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-027",
+    "questionId": "OCP25-J10-027",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic class Bad extends Writer{public void write(char[] c,int o,int n)throws IOException{throw new IOException();}public void flush(){}public void close(){}}\npublic static void main(String[] args) throws Exception {\nvar p=new PrintWriter(new Bad());p.print(\"x\");System.out.print(p.checkError());\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-028",
+    "questionId": "OCP25-J10-028",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeInt(42);d.writeBoolean(true);}System.out.print(b.size());\n}\n}",
+    "stdout": "5",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-029",
+    "questionId": "OCP25-J10-029",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var d=new DataOutputStream(b)){d.writeInt(258);}try(var d=new DataInputStream(new ByteArrayInputStream(b.toByteArray()))){System.out.print(d.readUnsignedByte()+\":\"+d.readUnsignedByte()+\":\"+d.readUnsignedByte()+\":\"+d.readUnsignedByte());}\n}\n}",
+    "stdout": "0:0:1:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-030",
+    "questionId": "OCP25-J10-030",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var d=new DataInputStream(new ByteArrayInputStream(new byte[]{1,2}))){d.readInt();}\n}\n}",
+    "stdout": "",
+    "exception": "EOFException"
+  },
+  {
+    "id": "OCP25-J10-031",
+    "questionId": "OCP25-J10-031",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\",\"b\",\"c.txt\");System.out.print(p.getNameCount()+\":\"+p.getFileName());\n}\n}",
+    "stdout": "3:c.txt",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-032",
+    "questionId": "OCP25-J10-032",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\",\"b\",\"c\");System.out.print(p.getName(1));\n}\n}",
+    "stdout": "b",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-033",
+    "questionId": "OCP25-J10-033",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"root\",\"x\",\"..\",\"a\").normalize();var b=Path.of(\"root\",\"b\",\"c\");var r=a.relativize(b);System.out.print(r+\":\"+a.resolve(r).normalize().equals(b));\n}\n}",
+    "stdout": "../b/c:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-034",
+    "questionId": "OCP25-J10-034",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Path.of(\"a\",\"..\",\"b\").normalize());\n}\n}",
+    "stdout": "b",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-035",
+    "questionId": "OCP25-J10-035",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"/x/a\");var b=a.resolve(\"/y/b\");var c=b.resolveSibling(\"c\");System.out.print(b+\":\"+c+\":\"+a.resolve(\"b\"));\n}\n}",
+    "stdout": "/y/b:/y/c:/x/a/b",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-036",
+    "questionId": "OCP25-J10-036",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\").toAbsolutePath();var q=Path.of(\"b\").toAbsolutePath();System.out.print(p.resolve(q).equals(q));\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-037",
+    "questionId": "OCP25-J10-037",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.writeString(Path.of(\"f\"),\"X\");var p=Path.of(\"missing\",\"..\",\"f\");var q=p.normalize();System.out.print(Files.exists(p)+\":\"+Files.exists(q)+\":\"+p.equals(q));\n}\n}",
+    "stdout": "false:true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-038",
+    "questionId": "OCP25-J10-038",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Path.of(\"a\",\"b\").relativize(Path.of(\"a\",\"c\")).equals(Path.of(\"..\",\"c\")));\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-039",
+    "questionId": "OCP25-J10-039",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nPath.of(\"a\").relativize(Path.of(\"b\").toAbsolutePath());\n}\n}",
+    "stdout": "",
+    "exception": "IllegalArgumentException"
+  },
+  {
+    "id": "OCP25-J10-040",
+    "questionId": "OCP25-J10-040",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"/a\",\"abc\",\"file\");System.out.print(p.startsWith(\"/a/a\")+\":\"+p.startsWith(\"/a\")+\":\"+p.endsWith(\"abc/file\")+\":\"+p.endsWith(\"/abc/file\"));\n}\n}",
+    "stdout": "false:true:true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-041",
+    "questionId": "OCP25-J10-041",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic class D implements Serializable{private static final long serialVersionUID=1L;int n=1;}\npublic static void main(String[] args) throws Exception {\nvar d=new D();var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);d.n=2;o.writeObject(d);o.reset();o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){var x=(D)i.readObject();var y=(D)i.readObject();var z=(D)i.readObject();System.out.print(x.n+\":\"+y.n+\":\"+z.n+\":\"+(x==y)+\":\"+(y==z));}\n}\n}",
+    "stdout": "1:1:2:true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-042",
+    "questionId": "OCP25-J10-042",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\",\".\",\"b\");System.out.print(p.equals(p.normalize()));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-043",
+    "questionId": "OCP25-J10-043",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"missing\");System.out.print(Files.exists(p));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-044",
+    "questionId": "OCP25-J10-044",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");Files.writeString(p,\"B\");System.out.print(Files.readString(p));\n}\n}",
+    "stdout": "B",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-045",
+    "questionId": "OCP25-J10-045",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");Files.writeString(p,\"B\",StandardOpenOption.APPEND);System.out.print(Files.readString(p));\n}\n}",
+    "stdout": "AB",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-046",
+    "questionId": "OCP25-J10-046",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"é\",UTF_8);System.out.print(Files.size(p)+\":\"+Files.readString(p,UTF_8).length());\n}\n}",
+    "stdout": "2:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-047",
+    "questionId": "OCP25-J10-047",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"a\");var b=Path.of(\"b\");Files.writeString(a,\"A\");Files.writeString(b,\"B\");try{Files.copy(a,b);}catch(FileAlreadyExistsException e){System.out.print(Files.readString(b)+\":\");}Files.copy(a,b,StandardCopyOption.REPLACE_EXISTING);Files.writeString(b,\"C\",StandardOpenOption.APPEND);System.out.print(Files.readString(a)+\":\"+Files.readString(b));\n}\n}",
+    "stdout": "B:A:AC",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-048",
+    "questionId": "OCP25-J10-048",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"sub\"));Files.writeString(Path.of(\"a\",\"sub\",\"f\"),\"X\");Files.copy(Path.of(\"a\"),Path.of(\"b\"));try(var x=Files.walk(Path.of(\"a\"));var y=Files.walk(Path.of(\"b\"))){System.out.print(x.count()+\":\"+y.count()+\":\"+Files.isDirectory(Path.of(\"b\")));}\n}\n}",
+    "stdout": "3:1:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-049",
+    "questionId": "OCP25-J10-049",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"sub\"));Files.writeString(Path.of(\"a\",\"f\"),\"X\");Files.writeString(Path.of(\"a\",\"sub\",\"g\"),\"Y\");try(var x=Files.walk(Path.of(\"a\"),1);var y=Files.find(Path.of(\"a\"),2,(p,attr)->attr.isRegularFile())){System.out.print(x.count()+\":\"+y.count());}\n}\n}",
+    "stdout": "3:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-050",
+    "questionId": "OCP25-J10-050",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\nstatic byte[] encode(Object x) throws IOException {var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(x);}return b.toByteArray();}\nstatic Object decode(byte[] b) throws Exception {try(var i=new ObjectInputStream(new ByteArrayInputStream(b))){return i.readObject();}}\nstatic class D implements Serializable{private static final long serialVersionUID=1L;transient Object ignored=new Object();Object kept=\"ok\";}\npublic static void main(String[] args) throws Exception {\nvar x=(D)decode(encode(new D()));System.out.print((x.ignored==null)+\":\"+x.kept+\":\"+(x.kept instanceof Serializable));\n}\n}",
+    "stdout": "true:ok:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-051",
+    "questionId": "OCP25-J10-051",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"a\");var b=Path.of(\"b\");Files.writeString(a,\"A\");Files.writeString(b,\"B\");Files.copy(a,b,StandardCopyOption.REPLACE_EXISTING);System.out.print(Files.readString(b));\n}\n}",
+    "stdout": "A",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-052",
+    "questionId": "OCP25-J10-052",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"a\");var b=Path.of(\"b\");Files.writeString(a,\"A\");Files.move(a,b);System.out.print(Files.exists(a)+\":\"+Files.readString(b));\n}\n}",
+    "stdout": "false:A",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-053",
+    "questionId": "OCP25-J10-053",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Files.createDirectory(Path.of(\"a\"));var f=Files.createFile(a.resolve(\"f\"));try{Files.deleteIfExists(a);}catch(DirectoryNotEmptyException e){System.out.print(\"N:\");}System.out.print(Files.deleteIfExists(f)+\":\"+Files.deleteIfExists(a)+\":\"+Files.deleteIfExists(a));\n}\n}",
+    "stdout": "N:true:true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-054",
+    "questionId": "OCP25-J10-054",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.delete(Path.of(\"missing\"));\n}\n}",
+    "stdout": "",
+    "exception": "NoSuchFileException"
+  },
+  {
+    "id": "OCP25-J10-055",
+    "questionId": "OCP25-J10-055",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectory(Path.of(\"a\"));Files.createFile(Path.of(\"a\",\"f\"));Files.delete(Path.of(\"a\"));\n}\n}",
+    "stdout": "",
+    "exception": "DirectoryNotEmptyException"
+  },
+  {
+    "id": "OCP25-J10-056",
+    "questionId": "OCP25-J10-056",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"f\"));try(var s=Files.list(Path.of(\"a\"))){System.out.print(s.count());}\n}\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-057",
+    "questionId": "OCP25-J10-057",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.walk(Path.of(\"a\"))){System.out.print(s.count());}\n}\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-058",
+    "questionId": "OCP25-J10-058",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.walk(Path.of(\"a\"),1)){System.out.print(s.count());}\n}\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-059",
+    "questionId": "OCP25-J10-059",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.find(Path.of(\"a\"),3,(p,attr)->attr.isRegularFile())){System.out.print(s.count());}\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-060",
+    "questionId": "OCP25-J10-060",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\n\\n\");var list=Files.readAllLines(p);try(var s=Files.lines(p)){System.out.print(list.size()+\":\"+s.filter(String::isEmpty).count()+\":\");try{s.count();}catch(IllegalStateException e){System.out.print(\"used\");}}\n}\n}",
+    "stdout": "2:1:used",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-061",
+    "questionId": "OCP25-J10-061",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"a\\nb\");try(var s=Files.lines(p)){System.out.print(s.map(String::toUpperCase).toList());}\n}\n}",
+    "stdout": "[A, B]",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-062",
+    "questionId": "OCP25-J10-062",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"é\",UTF_8);long old=Files.readAttributes(p,BasicFileAttributes.class).size();Files.writeString(p,\"A\",UTF_8,StandardOpenOption.APPEND);var now=Files.readAttributes(p,BasicFileAttributes.class);System.out.print(old+\":\"+now.size()+\":\"+Files.readString(p,UTF_8).length());\n}\n}",
+    "stdout": "2:3:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-063",
+    "questionId": "OCP25-J10-063",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.createFile(p);System.out.print(Files.isDirectory(p)+\":\"+Files.isRegularFile(p));\n}\n}",
+    "stdout": "false:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-064",
+    "questionId": "OCP25-J10-064",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.copy(Path.of(\"a\"),Path.of(\"c\"));System.out.print(Files.isDirectory(Path.of(\"c\"))+\":\"+Files.exists(Path.of(\"c\",\"b\")));\n}\n}",
+    "stdout": "true:false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-065",
+    "questionId": "OCP25-J10-065",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"x\");System.out.print(Files.isSameFile(p,Path.of(\".\",\"f\")));\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-066",
+    "questionId": "OCP25-J10-066",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"x\");try(var s=Files.newInputStream(p)){System.out.print((char)s.read());}\n}\n}",
+    "stdout": "x",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-067",
+    "questionId": "OCP25-J10-067",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");try(var w=Files.newBufferedWriter(p,UTF_8)){w.write(\"A\");}System.out.print(Files.readString(p));\n}\n}",
+    "stdout": "A",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-068",
+    "questionId": "OCP25-J10-068",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");try(var w=Files.newBufferedWriter(p,UTF_8,StandardOpenOption.APPEND)){w.write(\"B\");}System.out.print(Files.readString(p));\n}\n}",
+    "stdout": "AB",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-069",
+    "questionId": "OCP25-J10-069",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");try(var s=Files.lines(p)){s.count();s.count();}\n}\n}",
+    "stdout": "",
+    "exception": "IllegalStateException"
+  },
+  {
+    "id": "OCP25-J10-070",
+    "questionId": "OCP25-J10-070",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));var n=new int[1];Files.walkFileTree(Path.of(\"a\"),new SimpleFileVisitor<Path>(){public FileVisitResult visitFile(Path p,BasicFileAttributes a){n[0]++;return FileVisitResult.CONTINUE;}});System.out.print(n[0]);\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-005-PAIR-R44",
+    "questionId": "OCP25-J10-005",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(new byte[]{1,2});s.close();System.out.print(s.read()+\":\"+s.read());\n}\n}",
+    "stdout": "1:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-012-PAIR-R44",
+    "questionId": "OCP25-J10-012",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new StringReader(\"A\");System.out.print(s.read());\n}\n}",
+    "stdout": "65",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-015-PAIR-R44",
+    "questionId": "OCP25-J10-015",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar s=new ByteArrayInputStream(\"é\".getBytes(UTF_8));try(var r=new InputStreamReader(s,UTF_8)){System.out.print((int)'é'+\":\"+\"é\".getBytes(UTF_8).length);}\n}\n}",
+    "stdout": "233:2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-020-PAIR-R44",
+    "questionId": "OCP25-J10-020",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new BufferedOutputStream(b,8)){w.write(65);System.out.print(b.size()+\":\");w.close();System.out.print(b.size());}\n}\n}",
+    "stdout": "0:1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-022-PAIR-R44",
+    "questionId": "OCP25-J10-022",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var w=new OutputStreamWriter(b,UTF_8)){w.write(\"😀\");}System.out.print(b.size());\n}\n}",
+    "stdout": "4",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-030-PAIR-R44",
+    "questionId": "OCP25-J10-030",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\ntry(var d=new DataInputStream(new ByteArrayInputStream(new byte[]{1,2,3,4}))){d.readInt();}\n}\n}",
+    "stdout": "",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-034-PAIR-R44",
+    "questionId": "OCP25-J10-034",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Path.of(\"a\",\"..\",\"b\").normalize().isAbsolute());\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-036-PAIR-R44",
+    "questionId": "OCP25-J10-036",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"a\").toAbsolutePath();var q=Path.of(\"b\").toAbsolutePath();System.out.print(p.resolve(Path.of(\"b\")).equals(q));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-038-PAIR-R44",
+    "questionId": "OCP25-J10-038",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Path.of(\"a\",\"b\").relativize(Path.of(\"a\",\"c\")).equals(Path.of(\"c\")));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-039-PAIR-R44",
+    "questionId": "OCP25-J10-039",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Path.of(\"a\").relativize(Path.of(\"b\")).equals(Path.of(\"..\",\"b\")));\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-043-PAIR-R44",
+    "questionId": "OCP25-J10-043",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"missing\");p.toRealPath();\n}\n}",
+    "stdout": "",
+    "exception": "NoSuchFileException"
+  },
+  {
+    "id": "OCP25-J10-045-PAIR-R44",
+    "questionId": "OCP25-J10-045",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");Files.writeString(p,\"B\");System.out.print(Files.readString(p));\n}\n}",
+    "stdout": "B",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-051-PAIR-R44",
+    "questionId": "OCP25-J10-051",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"a\");var b=Path.of(\"b\");Files.writeString(a,\"A\");Files.writeString(b,\"B\");Files.copy(a,b);System.out.print(Files.readString(b));\n}\n}",
+    "stdout": "",
+    "exception": "FileAlreadyExistsException"
+  },
+  {
+    "id": "OCP25-J10-052-PAIR-R44",
+    "questionId": "OCP25-J10-052",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar a=Path.of(\"a\");var b=Path.of(\"b\");Files.writeString(a,\"A\");Files.copy(a,b);System.out.print(Files.exists(a)+\":\"+Files.readString(b));\n}\n}",
+    "stdout": "true:A",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-054-PAIR-R44",
+    "questionId": "OCP25-J10-054",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print(Files.deleteIfExists(Path.of(\"missing\")));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-055-PAIR-R44",
+    "questionId": "OCP25-J10-055",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectory(Path.of(\"a\"));Files.createFile(Path.of(\"a\",\"f\"));Files.delete(Path.of(\"a\",\"f\"));Files.delete(Path.of(\"a\"));System.out.print(Files.exists(Path.of(\"a\")));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-056-PAIR-R44",
+    "questionId": "OCP25-J10-056",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"f\"));try(var s=Files.walk(Path.of(\"a\"))){System.out.print(s.count());}\n}\n}",
+    "stdout": "3",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-057-PAIR-R44",
+    "questionId": "OCP25-J10-057",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.list(Path.of(\"a\"))){System.out.print(s.count());}\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-058-PAIR-R44",
+    "questionId": "OCP25-J10-058",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.walk(Path.of(\"a\"),0)){System.out.print(s.count());}\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-059-PAIR-R44",
+    "questionId": "OCP25-J10-059",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.createFile(Path.of(\"a\",\"b\",\"f\"));try(var s=Files.find(Path.of(\"a\"),3,(p,attr)->attr.isDirectory())){System.out.print(s.count());}\n}\n}",
+    "stdout": "2",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-064-PAIR-R44",
+    "questionId": "OCP25-J10-064",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nFiles.createDirectories(Path.of(\"a\",\"b\"));Files.copy(Path.of(\"a\"),Path.of(\"c\"));Files.createDirectory(Path.of(\"c\",\"b\"));System.out.print(Files.isDirectory(Path.of(\"c\"))+\":\"+Files.exists(Path.of(\"c\",\"b\")));\n}\n}",
+    "stdout": "true:true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-065-PAIR-R44",
+    "questionId": "OCP25-J10-065",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"x\");System.out.print(p.equals(Path.of(\".\",\"f\")));\n}\n}",
+    "stdout": "false",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-069-PAIR-R44",
+    "questionId": "OCP25-J10-069",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");Files.writeString(p,\"A\");try(var s=Files.lines(p)){System.out.print(s.count());}\n}\n}",
+    "stdout": "1",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-067-PAIR-R44",
+    "questionId": "OCP25-J10-067",
+    "code": "import java.io.*;\nimport java.nio.file.*;\nimport java.nio.file.attribute.*;\nimport java.util.*;\nimport static java.nio.charset.StandardCharsets.*;\nclass Test {\npublic static void main(String[] args) throws Exception {\nvar p=Path.of(\"f\");try(var w=Files.newBufferedWriter(p,UTF_8,StandardOpenOption.WRITE)){w.write(\"A\");}System.out.print(Files.readString(p));\n}\n}",
+    "stdout": "",
+    "exception": "NoSuchFileException"
+  },
+  {
+    "id": "OCP25-J10-028-R44A-SER",
+    "questionId": "OCP25-J10-028",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=7;transient int t=9;}\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(new D());}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D d=(D)i.readObject();System.out.print(d.n+\":\"+d.t);}\n}\n}",
+    "stdout": "7:0",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-028-R44A-UID",
+    "questionId": "OCP25-J10-028",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=42L;}\npublic static void main(String[] args) throws Exception {\nSystem.out.print(ObjectStreamClass.lookup(D.class).getSerialVersionUID());\n}\n}",
+    "stdout": "42",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-028-R44A-STATIC",
+    "questionId": "OCP25-J10-028",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;int n=7;static int s=8;}\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(new D());}D.s=99;try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D d=(D)i.readObject();System.out.print(d.n+\":\"+D.s);}\n}\n}",
+    "stdout": "7:99",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-029-R44A-PARENT",
+    "questionId": "OCP25-J10-029",
+    "code": "import java.io.*;\nclass Test {\nstatic class P {int p=5;} static class D extends P implements Serializable {private static final long serialVersionUID=1L;int n=7;}\npublic static void main(String[] args) throws Exception {\nD d=new D();d.p=19;var b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(d);}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){D r=(D)i.readObject();System.out.print(r.p+\":\"+r.n);}\n}\n}",
+    "stdout": "5:7",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-029-R44A-GRAPH",
+    "questionId": "OCP25-J10-029",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;Object x=new Object();}\npublic static void main(String[] args) throws Exception {\ntry(var o=new ObjectOutputStream(new ByteArrayOutputStream())){o.writeObject(new D());}\n}\n}",
+    "stdout": "",
+    "exception": "NotSerializableException"
+  },
+  {
+    "id": "OCP25-J10-029-R44A-TRANSIENT",
+    "questionId": "OCP25-J10-029",
+    "code": "import java.io.*;\nclass Test {\nstatic class D implements Serializable {private static final long serialVersionUID=1L;transient Object x=new Object();}\npublic static void main(String[] args) throws Exception {\nvar b=new ByteArrayOutputStream();try(var o=new ObjectOutputStream(b)){o.writeObject(new D());}try(var i=new ObjectInputStream(new ByteArrayInputStream(b.toByteArray()))){System.out.print(((D)i.readObject()).x==null);}\n}\n}",
+    "stdout": "true",
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-030-R44A-CHECKED",
+    "questionId": "OCP25-J10-030",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args)  {\nnew ObjectInputStream(new ByteArrayInputStream(new byte[0])).readObject();\n}\n}",
+    "stdout": null,
+    "exception": null
+  },
+  {
+    "id": "OCP25-J10-030-R44A-HEADER",
+    "questionId": "OCP25-J10-030",
+    "code": "import java.io.*;\nclass Test {\n\npublic static void main(String[] args) throws Exception {\nnew ObjectInputStream(new ByteArrayInputStream(new byte[0]));\n}\n}",
+    "stdout": "",
+    "exception": "EOFException"
+  }
+]

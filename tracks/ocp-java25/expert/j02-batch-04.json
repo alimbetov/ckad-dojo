@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J02-031": {
+      "en": {
+        "theory": "An earlier unguarded type pattern dominates a later pattern of a subtype. Dominance is checked at compilation.",
+        "rule": "Subtype dominance",
+        "reasoning": "Every String implements CharSequence. The first label accepts every value the second could match; the second is illegal. Removing the first allows String to yield 2.",
+        "distractors": {
+          "A": "Correct: String is a subtype of CharSequence.",
+          "B": "Correct: the remaining String case yields 2.",
+          "C": "Deleting default leaves the dominance error.",
+          "D": "Dominance is static, not dynamic.",
+          "E": "Invalid source does not run."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s->2;case CharSequence c->1;default->3;};\n```",
+        "transfer": {
+          "question": "In the repaired example, replace o with new StringBuilder(\"a\"). What is x?",
+          "answer": "1: StringBuilder implements CharSequence but is not String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Ранний type pattern без guard доминирует над последующим pattern подтипа. Проверка выполняется при компиляции.",
+        "rule": "Доминирование подтипов",
+        "reasoning": "Каждая String реализует CharSequence. Первая метка покрывает все значения второй; вторая недопустима. Удаление первой позволяет String вернуть 2.",
+        "distractors": {
+          "A": "Верно: String — подтип CharSequence.",
+          "B": "Верно: оставшаяся String-ветка даёт 2.",
+          "C": "Удаление default сохраняет ошибку dominance.",
+          "D": "Dominance статический, не динамический.",
+          "E": "Недопустимый исходник не выполняется."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s->2;case CharSequence c->1;default->3;};\n```",
+        "transfer": {
+          "question": "В исправленном примере замените o на new StringBuilder(\"a\"). Чему равно x?",
+          "answer": "1: StringBuilder реализует CharSequence, но не является String."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-032": {
+      "en": {
+        "theory": "An unguarded pattern covers the later guarded pattern of the same type. Place the conditional specialization first.",
+        "rule": "Specialization before general pattern",
+        "reasoning": "The first String matches without a guard. The second String is dominated and rejected before execution.",
+        "distractors": {
+          "A": "Correct: compile-time dominance error.",
+          "B": "Would be the output if the second rule were deleted.",
+          "C": "Default cannot fix dominance.",
+          "D": "The later specialization cannot override the first label."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s when s.length()>0->2;case String s->1;default->3;};\n```",
+        "transfer": {
+          "question": "Set o=\"\" in the repaired example. What is x?",
+          "answer": "1: the guard fails, then the unguarded String matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Pattern без guard покрывает последующий guarded pattern того же типа. Условную специализацию размещайте первой.",
+        "rule": "Специализация перед общим pattern",
+        "reasoning": "Первый String совпадает без guard. Второй String доминируется и отклоняется до выполнения.",
+        "distractors": {
+          "A": "Верно: ошибка dominance при компиляции.",
+          "B": "Получилось бы при удалении второй ветки.",
+          "C": "Default не исправляет dominance.",
+          "D": "Поздняя специализация не отменяет первую метку."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s when s.length()>0->2;case String s->1;default->3;};\n```",
+        "transfer": {
+          "question": "Задайте o=\"\" в исправленном примере. Чему равно x?",
+          "answer": "1: guard ложен, затем совпадает String без guard."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-033": {
+      "en": {
+        "theory": "For dominance, a guard that is a constant expression equal to true behaves as an unguarded pattern.",
+        "rule": "Constant true guard",
+        "reasoning": "when true makes the earlier String dominate the later String. No rule executes because compilation fails.",
+        "distractors": {
+          "A": "Correct: constant true does not avoid dominance.",
+          "B": "Default is irrelevant to the failure.",
+          "C": "The second label is dominated.",
+          "D": "Would be the result after removing the second label."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s when s.length()>0->1;case String s->2;default->3;};\n```",
+        "transfer": {
+          "question": "Replace when true with when 1==1 in the original. Does it compile?",
+          "answer": "No: the guard is still a constant true expression."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Для dominance guard с константным выражением true ведёт себя как pattern без guard.",
+        "rule": "Константный true guard",
+        "reasoning": "when true делает раннюю String доминирующей над поздней String. Ни одна ветка не выполняется из-за ошибки компиляции.",
+        "distractors": {
+          "A": "Верно: константный true не устраняет dominance.",
+          "B": "Default не относится к причине ошибки.",
+          "C": "Вторая метка доминируется.",
+          "D": "Получилось бы после удаления второй метки."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s when s.length()>0->1;case String s->2;default->3;};\n```",
+        "transfer": {
+          "question": "Замените when true на when 1==1 в исходнике. Компилируется ли?",
+          "answer": "Нет: guard по-прежнему константное true-выражение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-034": {
+      "en": {
+        "theory": "A switch guard may not be a constant expression equal to false. A nonconstant expression that evaluates false at runtime is different.",
+        "rule": "Constant false guard",
+        "reasoning": "when false violates the language rule. The following String case does not make it legal.",
+        "distractors": {
+          "A": "No valid execution reaches this result.",
+          "B": "Correct: constant-false guard is forbidden.",
+          "C": "Later coverage does not waive the rule.",
+          "D": "Would follow from a legal guard that evaluates false."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s when s.isEmpty()->1;case String s->2;default->3;};\n```",
+        "transfer": {
+          "question": "Replace when false with when s.length()>10. What prints?",
+          "answer": "2: the legal guard is false and the next case matches."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Switch guard не может быть константным выражением false. Неконстантное выражение, ложное при выполнении, отличается.",
+        "rule": "Константный false guard",
+        "reasoning": "when false нарушает правило языка. Последующая String-ветка не делает его допустимым.",
+        "distractors": {
+          "A": "Допустимое выполнение не достигает результата.",
+          "B": "Верно: константный false guard запрещён.",
+          "C": "Последующее покрытие не отменяет правило.",
+          "D": "Получилось бы при допустимом guard, ложном при выполнении."
+        },
+        "example": "```java\nObject o=\"a\";\nint x=switch(o){case String s when s.isEmpty()->1;case String s->2;default->3;};\n```",
+        "transfer": {
+          "question": "Замените when false на when s.length()>10. Что выведется?",
+          "answer": "2: допустимый guard ложен, следующая метка совпадает."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-035": {
+      "en": {
+        "theory": "An unconditional pattern for the selector type and default are match-all labels. Both cannot coexist in one switch block.",
+        "rule": "Only one match-all label",
+        "reasoning": "Object a is unconditional for selector type Object. default adds a second match-all label; compilation fails.",
+        "distractors": {
+          "A": "Correct: two match-all labels.",
+          "B": "Integer is not a String, but execution is impossible.",
+          "C": "Would be the output after deleting default.",
+          "D": "The redundant default is illegal."
+        },
+        "example": "```java\nObject o=1;\nint x=switch(o){case String s->1;case Object a->2;}; // 2\n```",
+        "transfer": {
+          "question": "Remove case Object a instead, retaining default. What prints?",
+          "answer": "3: default handles the non-null Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      },
+      "ru": {
+        "theory": "Безусловный pattern типа selector и default являются match-all метками. Они не могут сосуществовать в одном switch block.",
+        "rule": "Только одна match-all метка",
+        "reasoning": "Object a безусловен для selector типа Object. Default добавляет вторую match-all метку; компиляция завершается ошибкой.",
+        "distractors": {
+          "A": "Верно: две match-all метки.",
+          "B": "Integer не String, но выполнение невозможно.",
+          "C": "Получилось бы после удаления default.",
+          "D": "Лишний default недопустим."
+        },
+        "example": "```java\nObject o=1;\nint x=switch(o){case String s->1;case Object a->2;}; // 2\n```",
+        "transfer": {
+          "question": "Удалите вместо этого case Object a, сохранив default. Что выведется?",
+          "answer": "3: default обрабатывает ненулевой Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1"
+      }
+    },
+    "OCP25-J02-036": {
+      "en": {
+        "theory": "Exhaustive reference type coverage does not imply null coverage. A null selector without case null throws NullPointerException.",
+        "rule": "Exhaustiveness versus null matching",
+        "reasoning": "Object covers the selector type. The actual selector is null and no null label exists; evaluation fails before print.",
+        "distractors": {
+          "A": "Correct: type coverage is exhaustive.",
+          "B": "A top-level type pattern does not match null.",
+          "C": "The exception prevents print.",
+          "D": "Default neither handles null nor coexists with the existing match-all label.",
+          "E": "Correct: the null selector throws."
+        },
+        "example": "```java\nObject o=null;\nint x=switch(o){case null->0;case Object a->1;};\n```",
+        "transfer": {
+          "question": "Change only o to new Object() in the original. What prints?",
+          "answer": "1: a non-null Object matches the type pattern."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2"
+      },
+      "ru": {
+        "theory": "Исчерпывающее покрытие ссылочных типов не означает покрытие null. Null-selector без case null вызывает NullPointerException.",
+        "rule": "Исчерпывающее покрытие и null matching",
+        "reasoning": "Object покрывает тип selector. Фактическое значение null, null-метки нет; вычисление прерывается до print.",
+        "distractors": {
+          "A": "Верно: покрытие типа исчерпывающее.",
+          "B": "Top-level type pattern не совпадает с null.",
+          "C": "Исключение предотвращает print.",
+          "D": "Default не обрабатывает null и несовместим с существующей match-all меткой.",
+          "E": "Верно: null-selector вызывает исключение."
+        },
+        "example": "```java\nObject o=null;\nint x=switch(o){case null->0;case Object a->1;};\n```",
+        "transfer": {
+          "question": "Замените только o на new Object() в исходнике. Что выведется?",
+          "answer": "1: ненулевой Object совпадает с type pattern."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.28.2"
+      }
+    },
+    "OCP25-J02-037": {
+      "en": {
+        "theory": "case null handles a null selector; an unconditional Object pattern covers the remaining non-null values without a default.",
+        "rule": "Explicit null plus total type coverage",
+        "reasoning": "The null label is selected and yields 0. Object provides type coverage but is not selected for null.",
+        "distractors": {
+          "A": "Object is not selected for null.",
+          "B": "The combination is legal and exhaustive.",
+          "C": "Correct: explicit null case yields 0.",
+          "D": "The null label prevents NPE."
+        },
+        "example": "```java\nObject o=\"text\";\nint x=switch(o){case null->0;case Object a->1;}; // 1\n```",
+        "transfer": {
+          "question": "Remove the Object case and keep only case null. Is the expression exhaustive?",
+          "answer": "No: non-null Object values lack coverage."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      },
+      "ru": {
+        "theory": "case null обрабатывает null-selector; безусловный Object pattern покрывает остальные ненулевые значения без default.",
+        "rule": "Явный null и полное покрытие типа",
+        "reasoning": "Выбирается null-метка, возвращая 0. Object обеспечивает покрытие типа, но не выбирается для null.",
+        "distractors": {
+          "A": "Object не выбирается для null.",
+          "B": "Комбинация допустима и исчерпывающая.",
+          "C": "Верно: явный null case даёт 0.",
+          "D": "Null-метка предотвращает NPE."
+        },
+        "example": "```java\nObject o=\"text\";\nint x=switch(o){case null->0;case Object a->1;}; // 1\n```",
+        "transfer": {
+          "question": "Удалите Object case, оставив только case null. Является ли expression исчерпывающим?",
+          "answer": "Нет: ненулевые значения Object не покрыты."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1.2"
+      }
+    },
+    "OCP25-J02-038": {
+      "en": {
+        "theory": "A switch statement using patterns is enhanced and must be exhaustive. A traditional constant-only int switch need not cover all values.",
+        "rule": "Enhanced switch statement exhaustiveness",
+        "reasoning": "The Object selector type is not exhausted by String alone. The compiler rejects the statement; the current value 1 does not alter the type coverage.",
+        "distractors": {
+          "A": "Applies traditional switch rules to an enhanced switch.",
+          "B": "The source is rejected before runtime.",
+          "C": "Correct: incomplete type coverage.",
+          "D": "Integer cannot match String."
+        },
+        "example": "```java\nObject o=1;\nswitch(o){case String s->System.out.print(s);default->System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "Add default->{} to the original. What happens?",
+          "answer": "It compiles and completes without output for the non-null Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.2"
+      },
+      "ru": {
+        "theory": "Switch statement с patterns является enhanced и требует исчерпывающего покрытия. Традиционный int switch с константами не обязан покрывать все значения.",
+        "rule": "Исчерпывающее покрытие enhanced switch statement",
+        "reasoning": "Тип selector Object не покрывается одной String. Компилятор отклоняет statement; текущее значение 1 не меняет покрытия типа.",
+        "distractors": {
+          "A": "Применяет правила traditional switch к enhanced switch.",
+          "B": "Исходник отклоняется до runtime.",
+          "C": "Верно: неполное покрытие типа.",
+          "D": "Integer не совпадает со String."
+        },
+        "example": "```java\nObject o=1;\nswitch(o){case String s->System.out.print(s);default->System.out.print(\"D\");}\n```",
+        "transfer": {
+          "question": "Добавьте default->{} в исходник. Что произойдёт?",
+          "answer": "Компилируется и завершается без вывода для ненулевого Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.2"
+      }
+    }
+  }
+}

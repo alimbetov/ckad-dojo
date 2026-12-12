@@ -1,0 +1,2186 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J02-001–080",
+  "cases": [
+    {
+      "id": "OCP25-J02-001",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=0; switch(2){case 1:x++;case 2:x+=2;case 3:x+=3;break;default:x=9;}System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove only the break in case 3 in the original. What prints?",
+          "answer": "9: execution falls through into default, which overwrites x."
+        },
+        "ru": {
+          "question": "Удалите только break в case 3 исходника. Что выведется?",
+          "answer": "9: выполнение продолжается в default, который перезаписывает x."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 3:x+=3;break;",
+          "case 3:x+=3;"
+        ]
+      ],
+      "fragment": "int x=0; switch(2){case 1:x++;case 2:x+=2;case 3:x+=3;default:x=9;}System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=0; switch(2){case 1:x++;case 2:x+=2;case 3:x+=3;default:x=9;}System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "9"
+      }
+    },
+    {
+      "id": "OCP25-J02-002",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=0; switch(2){case 1->x=1;case 2->x=2;case 3->x=3;default->x=9;}System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Change switch(2) to switch(3), replace case 2->x=2 with case 2,3->x=2, and leave the original case 3->x=3. Does it compile?",
+          "answer": "No: duplicate case constant 3. Remove the separate case 3 rule and it compiles and prints 2."
+        },
+        "ru": {
+          "question": "Замените switch(2) на switch(3), case 2->x=2 на case 2,3->x=2 и сохраните исходный case 3->x=3. Компилируется ли?",
+          "answer": "Нет: константа case 3 повторяется. Удалите отдельное правило case 3 — код компилируется и выводит 2."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "switch(2)",
+          "switch(3)"
+        ],
+        [
+          "case 2->x=2",
+          "case 2,3->x=2"
+        ]
+      ],
+      "fragment": "int x=0; switch(3){case 1->x=1;case 2,3->x=2;case 3->x=3;default->x=9;}System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=0; switch(3){case 1->x=1;case 2,3->x=2;case 3->x=3;default->x=9;}System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.duplicate.case.label"
+      }
+    },
+    {
+      "id": "OCP25-J02-003",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=switch(1){case 1->{int a=2;yield a*3;}default->0;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace yield a*3 with throw new IllegalStateException(). Does the switch expression compile?",
+          "answer": "Yes, default supplies a value and the selected block completes abruptly; execution throws instead of assigning x."
+        },
+        "ru": {
+          "question": "Замените yield a*3 на throw new IllegalStateException(). Компилируется ли switch expression?",
+          "answer": "Да, default даёт значение, выбранный блок завершается исключением; вместо присваивания x возникает исключение."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "yield a*3;",
+          "throw new IllegalStateException();"
+        ]
+      ],
+      "fragment": "int x=switch(1){case 1->{int a=2;throw new IllegalStateException();}default->0;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=switch(1){case 1->{int a=2;throw new IllegalStateException();}default->0;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "IllegalStateException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-004",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=switch(1){case 1->{int a=2;}default->0;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "If case 1 is changed to {throw new IllegalArgumentException();}, does it compile?",
+          "answer": "Yes: that rule cannot complete normally, and default provides a result expression."
+        },
+        "ru": {
+          "question": "Если case 1 заменить на {throw new IllegalArgumentException();}, компилируется ли код?",
+          "answer": "Да: правило не может завершиться нормально, а default предоставляет выражение результата."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 1->{int a=2;}",
+          "case 1->{throw new IllegalArgumentException();}"
+        ]
+      ],
+      "fragment": "int x=switch(1){case 1->{throw new IllegalArgumentException();}default->0;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=switch(1){case 1->{throw new IllegalArgumentException();}default->0;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "IllegalArgumentException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-005",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n=1;int x=switch(n){case 1:yield 10;case 2:yield 20;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Would declaring final int n=1 alone fix the original?",
+          "answer": "No; the switch expression must still be exhaustive."
+        },
+        "ru": {
+          "question": "Исправит ли исходник только объявление final int n=1?",
+          "answer": "Нет; switch expression всё равно должен быть исчерпывающим."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int n=1;",
+          "final int n=1;"
+        ]
+      ],
+      "fragment": "final int n=1;int x=switch(n){case 1:yield 10;case 2:yield 20;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal int n=1;int x=switch(n){case 1:yield 10;case 2:yield 20;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.not.exhaustive"
+      }
+    },
+    {
+      "id": "OCP25-J02-006",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=0;switch(8){case 1:x=1;break;}System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if selector becomes 1 in the original?",
+          "answer": "1; case 1 executes and break exits the statement."
+        },
+        "ru": {
+          "question": "Что если selector в исходнике станет 1?",
+          "answer": "1; case 1 выполняется, break выходит из statement."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "switch(8)",
+          "switch(1)"
+        ]
+      ],
+      "fragment": "int x=0;switch(1){case 1:x=1;break;}System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=0;switch(1){case 1:x=1;break;}System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-007",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n=2;int x=switch(n){case 2:n++;case 3:yield n*2;default:yield 0;};System.out.print(x+\":\"+n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Change only n++ to n=8. What prints?",
+          "answer": "16:8: the selector is not evaluated again, so execution still falls into case 3."
+        },
+        "ru": {
+          "question": "Замените только n++ на n=8. Что выведется?",
+          "answer": "16:8: selector не вычисляется повторно, поэтому выполнение всё равно переходит в case 3."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 2:n++;",
+          "case 2:n=8;"
+        ]
+      ],
+      "fragment": "int n=2;int x=switch(n){case 2:n=8;case 3:yield n*2;default:yield 0;};System.out.print(x+\":\"+n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=2;int x=switch(n){case 2:n=8;case 3:yield n*2;default:yield 0;};System.out.print(x+\":\"+n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "16:8"
+      }
+    },
+    {
+      "id": "OCP25-J02-008",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=switch(1){case 1->2;default:yield 3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Repair the original using only colon groups. What is x?",
+          "answer": "case 1:yield 2;default:yield 3; gives x=2."
+        },
+        "ru": {
+          "question": "Исправьте исходник, используя только группы с двоеточием. Чему равно x?",
+          "answer": "case 1:yield 2;default:yield 3; даёт x=2."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 1->2;",
+          "case 1:yield 2;"
+        ]
+      ],
+      "fragment": "int x=switch(1){case 1:yield 2;default:yield 3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=switch(1){case 1:yield 2;default:yield 3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J02-009",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nString s=\"B\";int x=switch(s){case \"A\",\"B\"->1;default->2;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Change s to new String(\"B\"). What prints?",
+          "answer": "1: string switch matching uses content equality, not reference identity."
+        },
+        "ru": {
+          "question": "Замените s на new String(\"B\"). Что выведется?",
+          "answer": "1: String switch сравнивает содержимое, а не идентичность ссылок."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s=\"B\"",
+          "s=new String(\"B\")"
+        ]
+      ],
+      "fragment": "String s=new String(\"B\");int x=switch(s){case \"A\",\"B\"->1;default->2;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s=new String(\"B\");int x=switch(s){case \"A\",\"B\"->1;default->2;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-010",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nString s=null;System.out.print(\"A\");int x=switch(s){case \"B\"->1;default->2;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Add case null->3 to the original. What prints?",
+          "answer": "A3; the explicit null label supplies 3."
+        },
+        "ru": {
+          "question": "Добавьте case null->3 в исходник. Что выведется?",
+          "answer": "A3; явная null-метка возвращает 3."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case \"B\"->1;",
+          "case \"B\"->1;case null->3;"
+        ]
+      ],
+      "fragment": "String s=null;System.out.print(\"A\");int x=switch(s){case \"B\"->1;case null->3;default->2;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s=null;System.out.print(\"A\");int x=switch(s){case \"B\"->1;case null->3;default->2;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "A3"
+      }
+    },
+    {
+      "id": "OCP25-J02-011",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nString s=null;int x=switch(s){case \"A\"->1;case null,default->7;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if s becomes \"A\"?",
+          "answer": "1: the matching constant wins, rather than the default part."
+        },
+        "ru": {
+          "question": "Что если s станет \"A\"?",
+          "answer": "1: совпавшая константа выбирается вместо default."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s=null",
+          "s=\"A\""
+        ]
+      ],
+      "fragment": "String s=\"A\";int x=switch(s){case \"A\"->1;case null,default->7;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s=\"A\";int x=switch(s){case \"A\"->1;case null,default->7;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-012",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nInteger n=null;switch(n){case 1->System.out.print(\"A\");default->System.out.print(\"D\");}\n```",
+      "transfer": {
+        "en": {
+          "question": "What if n is Integer.valueOf(8) in the original?",
+          "answer": "D; a non-null unmatched selector selects default."
+        },
+        "ru": {
+          "question": "Что если n равна Integer.valueOf(8) в исходнике?",
+          "answer": "D; ненулевой selector без совпадения выбирает default."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "n=null",
+          "n=Integer.valueOf(8)"
+        ]
+      ],
+      "fragment": "Integer n=Integer.valueOf(8);switch(n){case 1->System.out.print(\"A\");default->System.out.print(\"D\");}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nInteger n=Integer.valueOf(8);switch(n){case 1->System.out.print(\"A\");default->System.out.print(\"D\");}\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "D"
+      }
+    },
+    {
+      "id": "OCP25-J02-013",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nfinal int a=1,b=1+0;switch(1){case a:break;case b:break;}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change b to 2-1. Does the original compile?",
+          "answer": "No; constant folding still produces duplicate value 1."
+        },
+        "ru": {
+          "question": "Замените b на 2-1. Компилируется ли исходник?",
+          "answer": "Нет; вычисление константы всё равно даёт повтор значения 1."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b=1+0",
+          "b=2-1"
+        ]
+      ],
+      "fragment": "final int a=1,b=2-1;switch(1){case a:break;case b:break;}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal int a=1,b=2-1;switch(1){case a:break;case b:break;}\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.duplicate.case.label"
+      }
+    },
+    {
+      "id": "OCP25-J02-014",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint a=1;switch(1){case a:System.out.print(\"A\");break;default:break;}\n```",
+      "transfer": {
+        "en": {
+          "question": "Would final int a=Integer.parseInt(\"1\") work as a case constant?",
+          "answer": "No; a method invocation is not a constant expression."
+        },
+        "ru": {
+          "question": "Подойдёт ли final int a=Integer.parseInt(\"1\") для case?",
+          "answer": "Нет; вызов метода не является константным выражением."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int a=1;",
+          "final int a=Integer.parseInt(\"1\");"
+        ]
+      ],
+      "fragment": "final int a=Integer.parseInt(\"1\");switch(1){case a:System.out.print(\"A\");break;default:break;}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal int a=Integer.parseInt(\"1\");switch(1){case a:System.out.print(\"A\");break;default:break;}\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.(const.expr.req|constant.expression.required)"
+      }
+    },
+    {
+      "id": "OCP25-J02-015",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nbyte b=1;switch(b){case 128:break;default:System.out.print(\"D\");}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace case 128 with case (byte)128. What happens?",
+          "answer": "It compiles and prints D; the explicit cast produces constant -128, which does not match 1."
+        },
+        "ru": {
+          "question": "Замените case 128 на case (byte)128. Что произойдёт?",
+          "answer": "Компилируется и печатает D; явный cast даёт константу -128, не совпадающую с 1."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 128",
+          "case (byte)128"
+        ]
+      ],
+      "fragment": "byte b=1;switch(b){case (byte)128:break;default:System.out.print(\"D\");}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nbyte b=1;switch(b){case (byte)128:break;default:System.out.print(\"D\");}\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "D"
+      }
+    },
+    {
+      "id": "OCP25-J02-016",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nswitch(1){case 1->2+3;default->System.out.print(\"D\");}\n```",
+      "transfer": {
+        "en": {
+          "question": "Rewrite as int x=switch(1){case 1->2+3;default->0;};. What is x?",
+          "answer": "5; arithmetic is valid as a switch expression result."
+        },
+        "ru": {
+          "question": "Перепишите как int x=switch(1){case 1->2+3;default->0;};. Чему равно x?",
+          "answer": "5; арифметика допустима как результат switch expression."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "int x=switch(1){case 1->2+3;default->0;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=switch(1){case 1->2+3;default->0;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "5"
+      }
+    },
+    {
+      "id": "OCP25-J02-017",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=switch(1){case 1->{break;}default->2;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Can a break inside a loop nested inside a rule block be legal?",
+          "answer": "Yes, if it exits that loop without crossing the switch expression; the rule must still yield or complete abruptly."
+        },
+        "ru": {
+          "question": "Может ли break внутри цикла, вложенного в блок rule, быть допустимым?",
+          "answer": "Да, если он выходит из этого цикла, не пересекая switch expression; rule всё равно должен yield или завершиться прерыванием."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 1->{break;}",
+          "case 1->{while(true){break;}yield 7;}"
+        ]
+      ],
+      "fragment": "int x=switch(1){case 1->{while(true){break;}yield 7;}default->2;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=switch(1){case 1->{while(true){break;}yield 7;}default->2;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "7"
+      }
+    },
+    {
+      "id": "OCP25-J02-018",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=switch(1){case 1->throw new IllegalArgumentException();default->0;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if the selector is 2 in the original?",
+          "answer": "0; the throwing rule is not selected."
+        },
+        "ru": {
+          "question": "Что если selector в исходнике равен 2?",
+          "answer": "0; выбрасывающее правило не выбирается."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "switch(1)",
+          "switch(2)"
+        ]
+      ],
+      "fragment": "int x=switch(2){case 1->throw new IllegalArgumentException();default->0;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=switch(2){case 1->throw new IllegalArgumentException();default->0;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0"
+      }
+    },
+    {
+      "id": "OCP25-J02-019",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nenum E{A,B} E e=E.B;int x=switch(e){case A->1;case B->2;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Add enum constant C and recompile without adding a label. Does it compile?",
+          "answer": "No; coverage is no longer exhaustive."
+        },
+        "ru": {
+          "question": "Добавьте enum constant C и перекомпилируйте без новой метки. Компилируется ли?",
+          "answer": "Нет; покрытие больше не исчерпывающее."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "enum E{A,B}",
+          "enum E{A,B,C}"
+        ]
+      ],
+      "fragment": "enum E{A,B,C} E e=E.B;int x=switch(e){case A->1;case B->2;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nenum E{A,B,C} E e=E.B;int x=switch(e){case A->1;case B->2;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.not.exhaustive"
+      }
+    },
+    {
+      "id": "OCP25-J02-020",
+      "source_prompt": "Which two statements are correct about the code and the independent modifications described? (Choose two.)\n\n```java\nenum E{A,B} E e=E.A;int x=switch(e){case A->1;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Would adding default->0 instead of case B make the original compile?",
+          "answer": "Yes, default covers unmatched non-null enum constants, including B."
+        },
+        "ru": {
+          "question": "Сделает ли добавление default->0 вместо case B исходник компилируемым?",
+          "answer": "Да, default покрывает несовпавшие ненулевые enum constants, включая B."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case A->1;};",
+          "case A->1;default->0;};"
+        ]
+      ],
+      "fragment": "enum E{A,B} E e=E.A;int x=switch(e){case A->1;default->0;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nenum E{A,B} E e=E.A;int x=switch(e){case A->1;default->0;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-021",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"abc\";if(o instanceof String s&&s.length()>2)System.out.print(s.length());\n```",
+      "transfer": {
+        "en": {
+          "question": "What if o is null?",
+          "answer": "No output: the type pattern fails and && skips the RHS."
+        },
+        "ru": {
+          "question": "Что если o равна null?",
+          "answer": "Нет вывода: type pattern не совпадает, && пропускает RHS."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=\"abc\"",
+          "o=null"
+        ]
+      ],
+      "fragment": "Object o=null;if(o instanceof String s&&s.length()>2)System.out.print(s.length());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=null;if(o instanceof String s&&s.length()>2)System.out.print(s.length());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-022",
+      "source_prompt": "Which two statements are correct about the code and the independent modifications described? (Choose two.)\n\n```java\nObject o=\"abc\";if(o instanceof String s||s.isEmpty())System.out.print(\"X\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Would !(o instanceof String s) || s.isEmpty() compile?",
+          "answer": "Yes: a false left operand means the original pattern succeeded."
+        },
+        "ru": {
+          "question": "Компилируется ли !(o instanceof String s) || s.isEmpty()?",
+          "answer": "Да: false слева означает успешность исходного pattern."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o instanceof String s||",
+          "!(o instanceof String s)||"
+        ]
+      ],
+      "fragment": "Object o=\"abc\";if(!(o instanceof String s)||s.isEmpty())System.out.print(\"X\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"abc\";if(!(o instanceof String s)||s.isEmpty())System.out.print(\"X\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-023",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"abc\";if(!(o instanceof String s))throw new IllegalArgumentException();System.out.print(s.toUpperCase());\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace o with 42. What happens?",
+          "answer": "IllegalArgumentException before the uppercase print."
+        },
+        "ru": {
+          "question": "Замените o на 42. Что произойдёт?",
+          "answer": "IllegalArgumentException до вывода uppercase."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=\"abc\"",
+          "o=42"
+        ]
+      ],
+      "fragment": "Object o=42;if(!(o instanceof String s))throw new IllegalArgumentException();System.out.print(s.toUpperCase());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=42;if(!(o instanceof String s))throw new IllegalArgumentException();System.out.print(s.toUpperCase());\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "IllegalArgumentException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-024",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"abc\";if(!(o instanceof String s))System.out.print(\"N\");System.out.print(s);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the first print with throw new IllegalArgumentException(). Does the following print compile?",
+          "answer": "Yes: the failed-match path cannot complete normally."
+        },
+        "ru": {
+          "question": "Замените первый print на throw new IllegalArgumentException(). Компилируется ли последующий print?",
+          "answer": "Да: путь неуспешного match не может нормально завершиться."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(\"N\");",
+          "throw new IllegalArgumentException();"
+        ]
+      ],
+      "fragment": "Object o=\"abc\";if(!(o instanceof String s))throw new IllegalArgumentException();System.out.print(s);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"abc\";if(!(o instanceof String s))throw new IllegalArgumentException();System.out.print(s);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "abc"
+      }
+    },
+    {
+      "id": "OCP25-J02-025",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"abc\";if(!(o instanceof String s)||s.isEmpty())System.out.print(\"N\");else System.out.print(s);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if o is an Integer?",
+          "answer": "N: the first operand is true and the RHS is skipped."
+        },
+        "ru": {
+          "question": "Что если o является Integer?",
+          "answer": "N: первый операнд true, RHS пропускается."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=\"abc\"",
+          "o=Integer.valueOf(42)"
+        ]
+      ],
+      "fragment": "Object o=Integer.valueOf(42);if(!(o instanceof String s)||s.isEmpty())System.out.print(\"N\");else System.out.print(s);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=Integer.valueOf(42);if(!(o instanceof String s)||s.isEmpty())System.out.print(\"N\");else System.out.print(s);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "N"
+      }
+    },
+    {
+      "id": "OCP25-J02-026",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=null;if(o instanceof String s)System.out.print(s);else System.out.print(\"N\");\n```",
+      "transfer": {
+        "en": {
+          "question": "What if o is an empty String?",
+          "answer": "The pattern succeeds and print(s) writes an empty string, not N."
+        },
+        "ru": {
+          "question": "Что если o — пустая String?",
+          "answer": "Pattern совпадает, print(s) выводит пустую строку, не N."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=null",
+          "o=\"\""
+        ]
+      ],
+      "fragment": "Object o=\"\";if(o instanceof String s)System.out.print(s);else System.out.print(\"N\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"\";if(o instanceof String s)System.out.print(s);else System.out.print(\"N\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-027",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nString s=\"x\";if(s instanceof String t)System.out.print(t);\n```",
+      "transfer": {
+        "en": {
+          "question": "If s=null, what does the same Java 25 program print?",
+          "answer": "Nothing: the null reference fails the type pattern."
+        },
+        "ru": {
+          "question": "Если s=null, что печатает та же программа Java 25?",
+          "answer": "Ничего: null-ссылка не совпадает с type pattern."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s=\"x\"",
+          "s=null"
+        ]
+      ],
+      "fragment": "String s=null;if(s instanceof String t)System.out.print(t);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s=null;if(s instanceof String t)System.out.print(t);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-028",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"a\";if(o instanceof String s){s+=\"b\";System.out.print(s+\":\"+o);}\n```",
+      "transfer": {
+        "en": {
+          "question": "Would declaring final String s in the pattern allow s+=\"b\"?",
+          "answer": "No: the assignment would modify a final local variable."
+        },
+        "ru": {
+          "question": "Позволит ли final String s в pattern выполнить s+=\"b\"?",
+          "answer": "Нет: присваивание изменило бы final local variable."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "instanceof String s",
+          "instanceof final String s"
+        ]
+      ],
+      "fragment": "Object o=\"a\";if(o instanceof final String s){s+=\"b\";System.out.print(s+\":\"+o);}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"a\";if(o instanceof final String s){s+=\"b\";System.out.print(s+\":\"+o);}\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler\\.err\\.cant\\.assign\\.val\\.to\\.var:\\s*final,\\s*s(?:\\s|$)"
+      }
+    },
+    {
+      "id": "OCP25-J02-029",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"abcd\";int x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Swap the two String rules. Does it compile?",
+          "answer": "No: the unguarded String label dominates the later guarded String label."
+        },
+        "ru": {
+          "question": "Поменяйте два String rule местами. Компилируется ли?",
+          "answer": "Нет: unguarded String доминирует над последующей guarded String."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case String s when s.length()>3->1;case String s->2;",
+          "case String s->2;case String s when s.length()>3->1;"
+        ]
+      ],
+      "fragment": "Object o=\"abcd\";int x=switch(o){case String s->2;case String s when s.length()>3->1;default->3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"abcd\";int x=switch(o){case String s->2;case String s when s.length()>3->1;default->3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.pattern.dominated"
+      }
+    },
+    {
+      "id": "OCP25-J02-030",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"ab\";int x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if o is null and no case null is added?",
+          "answer": "NullPointerException: ordinary default does not handle null."
+        },
+        "ru": {
+          "question": "Что если o=null и case null не добавлен?",
+          "answer": "NullPointerException: обычный default не обрабатывает null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=\"ab\"",
+          "o=null"
+        ]
+      ],
+      "fragment": "Object o=null;int x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=null;int x=switch(o){case String s when s.length()>3->1;case String s->2;default->3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-031",
+      "source_prompt": "Which two statements are correct about the code and the independent modifications described? (Choose two.)\n\n```java\nObject o=\"a\";int x=switch(o){case CharSequence c->1;case String s->2;default->3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "In the repaired example, replace o with new StringBuilder(\"a\"). What is x?",
+          "answer": "1: StringBuilder implements CharSequence but is not String."
+        },
+        "ru": {
+          "question": "В исправленном примере замените o на new StringBuilder(\"a\"). Чему равно x?",
+          "answer": "1: StringBuilder реализует CharSequence, но не является String."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=\"a\"",
+          "o=new StringBuilder(\"a\")"
+        ],
+        [
+          "case CharSequence c->1;case String s->2;",
+          "case String s->2;case CharSequence c->1;"
+        ]
+      ],
+      "fragment": "Object o=new StringBuilder(\"a\");int x=switch(o){case String s->2;case CharSequence c->1;default->3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=new StringBuilder(\"a\");int x=switch(o){case String s->2;case CharSequence c->1;default->3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-032",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"a\";int x=switch(o){case String s->1;case String s when s.length()>0->2;default->3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Set o=\"\" in the repaired example. What is x?",
+          "answer": "1: the guard fails, then the unguarded String matches."
+        },
+        "ru": {
+          "question": "Задайте o=\"\" в исправленном примере. Чему равно x?",
+          "answer": "1: guard ложен, затем совпадает String без guard."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=\"a\"",
+          "o=\"\""
+        ],
+        [
+          "case String s->1;case String s when s.length()>0->2;",
+          "case String s when s.length()>0->2;case String s->1;"
+        ]
+      ],
+      "fragment": "Object o=\"\";int x=switch(o){case String s when s.length()>0->2;case String s->1;default->3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"\";int x=switch(o){case String s when s.length()>0->2;case String s->1;default->3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-033",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"a\";int x=switch(o){case String s when true->1;case String s->2;default->3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace when true with when 1==1 in the original. Does it compile?",
+          "answer": "No: the guard is still a constant true expression."
+        },
+        "ru": {
+          "question": "Замените when true на when 1==1 в исходнике. Компилируется ли?",
+          "answer": "Нет: guard по-прежнему константное true-выражение."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "when true",
+          "when 1==1"
+        ]
+      ],
+      "fragment": "Object o=\"a\";int x=switch(o){case String s when 1==1->1;case String s->2;default->3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"a\";int x=switch(o){case String s when 1==1->1;case String s->2;default->3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.pattern.dominated"
+      }
+    },
+    {
+      "id": "OCP25-J02-034",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"a\";int x=switch(o){case String s when false->1;case String s->2;default->3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace when false with when s.length()>10. What prints?",
+          "answer": "2: the legal guard is false and the next case matches."
+        },
+        "ru": {
+          "question": "Замените when false на when s.length()>10. Что выведется?",
+          "answer": "2: допустимый guard ложен, следующая метка совпадает."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "when false",
+          "when s.length()>10"
+        ]
+      ],
+      "fragment": "Object o=\"a\";int x=switch(o){case String s when s.length()>10->1;case String s->2;default->3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"a\";int x=switch(o){case String s when s.length()>10->1;case String s->2;default->3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J02-035",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=1;int x=switch(o){case String s->1;case Object a->2;default->3;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove case Object a instead, retaining default. What prints?",
+          "answer": "3: default handles the non-null Integer."
+        },
+        "ru": {
+          "question": "Удалите вместо этого case Object a, сохранив default. Что выведется?",
+          "answer": "3: default обрабатывает ненулевой Integer."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case Object a->2;",
+          ""
+        ]
+      ],
+      "fragment": "Object o=1;int x=switch(o){case String s->1;default->3;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=1;int x=switch(o){case String s->1;default->3;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3"
+      }
+    },
+    {
+      "id": "OCP25-J02-036",
+      "source_prompt": "Which two statements are correct about the code and the independent modifications described? (Choose two.)\n\n```java\nObject o=null;int x=switch(o){case Object a->1;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Change only o to new Object() in the original. What prints?",
+          "answer": "1: a non-null Object matches the type pattern."
+        },
+        "ru": {
+          "question": "Замените только o на new Object() в исходнике. Что выведется?",
+          "answer": "1: ненулевой Object совпадает с type pattern."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=null",
+          "o=new Object()"
+        ]
+      ],
+      "fragment": "Object o=new Object();int x=switch(o){case Object a->1;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=new Object();int x=switch(o){case Object a->1;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-037",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=null;int x=switch(o){case null->0;case Object a->1;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove the Object case and keep only case null. Is the expression exhaustive?",
+          "answer": "No: non-null Object values lack coverage."
+        },
+        "ru": {
+          "question": "Удалите Object case, оставив только case null. Является ли expression исчерпывающим?",
+          "answer": "Нет: ненулевые значения Object не покрыты."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case Object a->1;",
+          ""
+        ]
+      ],
+      "fragment": "Object o=null;int x=switch(o){case null->0;};System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=null;int x=switch(o){case null->0;};System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.not.exhaustive"
+      }
+    },
+    {
+      "id": "OCP25-J02-038",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=1;switch(o){case String s->System.out.print(s);}\n```",
+      "transfer": {
+        "en": {
+          "question": "Add default->{} to the original. What happens?",
+          "answer": "It compiles and completes without output for the non-null Integer."
+        },
+        "ru": {
+          "question": "Добавьте default->{} в исходник. Что произойдёт?",
+          "answer": "Компилируется и завершается без вывода для ненулевого Integer."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case String s->System.out.print(s);",
+          "case String s->System.out.print(s);default->{}"
+        ]
+      ],
+      "fragment": "Object o=1;switch(o){case String s->System.out.print(s);default->{}}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=1;switch(o){case String s->System.out.print(s);default->{}}\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-039",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x,int y){} Object o=new P(2,3);if(o instanceof P(int a,int b))System.out.print(a+b);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace o with null. What is printed?",
+          "answer": "Nothing: the outer record pattern does not match null."
+        },
+        "ru": {
+          "question": "Замените o на null. Что выводится?",
+          "answer": "Ничего: внешний record pattern не совпадает с null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=new P(2,3)",
+          "o=null"
+        ]
+      ],
+      "fragment": "record P(int x,int y){} Object o=null;if(o instanceof P(int a,int b))System.out.print(a+b);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x,int y){} Object o=null;if(o instanceof P(int a,int b))System.out.print(a+b);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-040",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x,int y){}record R(P p){}Object o=new R(new P(2,4));if(o instanceof R(P(var a,var b)))System.out.print(a*b);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the inner P with null: o=new R(null). What prints?",
+          "answer": "Nothing: the nested record pattern fails, so the if body does not run."
+        },
+        "ru": {
+          "question": "Замените внутренний P на null: o=new R(null). Что выведется?",
+          "answer": "Ничего: вложенный record pattern не совпадает, тело if не выполняется."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new R(new P(2,4))",
+          "new R(null)"
+        ]
+      ],
+      "fragment": "record P(int x,int y){}record R(P p){}Object o=new R(null);if(o instanceof R(P(var a,var b)))System.out.print(a*b);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x,int y){}record R(P p){}Object o=new R(null);if(o instanceof R(P(var a,var b)))System.out.print(a*b);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-041",
+      "source_prompt": "Which two statements are correct about the code and the independent modifications described? (Choose two.)\n\n```java\nrecord P(String s){}Object o=new P(null);if(o instanceof P(String s))System.out.print(s==null);else System.out.print(\"N\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the equality test with s.length(). What happens?",
+          "answer": "NullPointerException in the if body: matching succeeds, but the method call dereferences null."
+        },
+        "ru": {
+          "question": "Замените проверку равенства на s.length(). Что произойдёт?",
+          "answer": "NullPointerException в теле if: сопоставление успешно, но вызов метода разыменовывает null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s==null",
+          "s.length()"
+        ]
+      ],
+      "fragment": "record P(String s){}Object o=new P(null);if(o instanceof P(String s))System.out.print(s.length());else System.out.print(\"N\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(String s){}Object o=new P(null);if(o instanceof P(String s))System.out.print(s.length());else System.out.print(\"N\");\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-042",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(Object s){}Object o=new P(null);if(o instanceof P(String s))System.out.print(\"Y\");else System.out.print(\"N\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace String s with Object s in the original. What prints?",
+          "answer": "Y: the directly nested Object pattern is unconditional for the Object component and can bind null."
+        },
+        "ru": {
+          "question": "Замените String s на Object s в исходнике. Что выведется?",
+          "answer": "Y: непосредственно вложенный Object pattern безусловен для компонента Object и может связать null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "instanceof P(String s)",
+          "instanceof P(Object s)"
+        ]
+      ],
+      "fragment": "record P(Object s){}Object o=new P(null);if(o instanceof P(Object s))System.out.print(\"Y\");else System.out.print(\"N\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(Object s){}Object o=new P(null);if(o instanceof P(Object s))System.out.print(\"Y\");else System.out.print(\"N\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Y"
+      }
+    },
+    {
+      "id": "OCP25-J02-043",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(String s){}record R(P p){}Object o=new R(null);if(o instanceof R(P(var s)))System.out.print(\"Y\");else System.out.print(\"N\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace R(P(var s)) with R(P p) in the original. What prints?",
+          "answer": "Y: the nested P p is now an unconditional type pattern for the declared P component and binds null."
+        },
+        "ru": {
+          "question": "Замените R(P(var s)) на R(P p) в исходнике. Что выводится?",
+          "answer": "Y: вложенный P p теперь безусловный type pattern для компонента P и связывает null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "instanceof R(P(var s))",
+          "instanceof R(P p)"
+        ]
+      ],
+      "fragment": "record P(String s){}record R(P p){}Object o=new R(null);if(o instanceof R(P p))System.out.print(\"Y\");else System.out.print(\"N\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(String s){}record R(P p){}Object o=new R(null);if(o instanceof R(P p))System.out.print(\"Y\");else System.out.print(\"N\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Y"
+      }
+    },
+    {
+      "id": "OCP25-J02-044",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x,int y){}Object o=new P(1,2);if(o instanceof P(int a))System.out.print(a);\n```",
+      "transfer": {
+        "en": {
+          "question": "Use P(_,int b) and print b. What happens?",
+          "answer": "2: the first component is ignored and the second is bound."
+        },
+        "ru": {
+          "question": "Используйте P(_,int b) и выведите b. Что произойдёт?",
+          "answer": "2: первый компонент игнорируется, второй связывается."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "P(int a))System.out.print(a)",
+          "P(_,int b))System.out.print(b)"
+        ]
+      ],
+      "fragment": "record P(int x,int y){}Object o=new P(1,2);if(o instanceof P(_,int b))System.out.print(b);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x,int y){}Object o=new P(1,2);if(o instanceof P(_,int b))System.out.print(b);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J02-045",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x,int y){}Object o=new P(1,2);if(o instanceof P(int a,int a))System.out.print(a);\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the original selector to new P(1,1), keeping both names a. Does it compile?",
+          "answer": "No; matching values do not legalize duplicate declarations."
+        },
+        "ru": {
+          "question": "Замените selector на new P(1,1), сохранив оба имени a. Компилируется ли?",
+          "answer": "Нет; равенство значений не делает повтор объявления допустимым."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new P(1,2)",
+          "new P(1,1)"
+        ]
+      ],
+      "fragment": "record P(int x,int y){}Object o=new P(1,1);if(o instanceof P(int a,int a))System.out.print(a);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x,int y){}Object o=new P(1,1);if(o instanceof P(int a,int a))System.out.print(a);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.(already.defined|match.binding.exists)"
+      }
+    },
+    {
+      "id": "OCP25-J02-046",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord Box<T>(T value){}Box<String>b=new Box<>(\"ab\");if(b instanceof Box(var s))System.out.print(s.length());\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the declaration to Box<Object> b=new Box<>(\"ab\"), keeping s.length(). Does it compile?",
+          "answer": "No: s has static type Object, even though the value happens to be a String."
+        },
+        "ru": {
+          "question": "Замените объявление на Box<Object> b=new Box<>(\"ab\"), сохранив s.length(). Компилируется ли?",
+          "answer": "Нет: s имеет статический тип Object, хотя значение фактически String."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Box<String>b",
+          "Box<Object>b"
+        ]
+      ],
+      "fragment": "record Box<T>(T value){}Box<Object>b=new Box<>(\"ab\");if(b instanceof Box(var s))System.out.print(s.length());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord Box<T>(T value){}Box<Object>b=new Box<>(\"ab\");if(b instanceof Box(var s))System.out.print(s.length());\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.cant.resolve"
+      }
+    },
+    {
+      "id": "OCP25-J02-047",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x,int y){}Object o=new P(1,2);int n=switch(o){case P(int x,int y) when x>y->1;case P(int x,int y)->2;default->3;};System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the original input to new P(2,2). What prints?",
+          "answer": "2: strict greater-than is false at equality, so the unguarded pattern matches."
+        },
+        "ru": {
+          "question": "Замените вход на new P(2,2). Что выводится?",
+          "answer": "2: строгое больше ложно при равенстве, поэтому совпадает pattern без guard."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new P(1,2)",
+          "new P(2,2)"
+        ]
+      ],
+      "fragment": "record P(int x,int y){}Object o=new P(2,2);int n=switch(o){case P(int x,int y) when x>y->1;case P(int x,int y)->2;default->3;};System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x,int y){}Object o=new P(2,2);int n=switch(o){case P(int x,int y) when x>y->1;case P(int x,int y)->2;default->3;};System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J02-048",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(String s){}Object o=new P(null);int n=switch(o){case P(String s) when s==null->1;case P(String s)->2;default->3;};System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the selector with new P(\"x\") in the original. What prints?",
+          "answer": "2: the component is non-null; the guard fails and the unguarded record pattern matches."
+        },
+        "ru": {
+          "question": "Замените selector на new P(\"x\") в исходнике. Что выводится?",
+          "answer": "2: компонент не null; guard ложен, совпадает record pattern без guard."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "new P(null)",
+          "new P(\"x\")"
+        ]
+      ],
+      "fragment": "record P(String s){}Object o=new P(\"x\");int n=switch(o){case P(String s) when s==null->1;case P(String s)->2;default->3;};System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(String s){}Object o=new P(\"x\");int n=switch(o){case P(String s) when s==null->1;case P(String s)->2;default->3;};System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J02-049",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x){public int x(){throw new IllegalStateException();}}Object o=new P(1);if(o instanceof P(int x))System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Call new P(1).x() directly in the original record instead of matching. Which exception escapes?",
+          "answer": "IllegalStateException: no record-pattern machinery wraps the direct accessor call."
+        },
+        "ru": {
+          "question": "Вызовите new P(1).x() напрямую для исходного record вместо matching. Какое исключение выходит?",
+          "answer": "IllegalStateException: прямой вызов accessor не оборачивается механизмом record pattern."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "record P(int x){public int x(){throw new IllegalStateException();}}System.out.print(new P(1).x());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x){public int x(){throw new IllegalStateException();}}System.out.print(new P(1).x());\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "IllegalStateException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-050",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x){}Object o=new P(1);if(o instanceof P(long x))System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace long x with var x in the original. What type is inferred and what prints?",
+          "answer": "int; the component is bound as int and prints 1."
+        },
+        "ru": {
+          "question": "Замените long x на var x в исходнике. Какой тип выводится и что печатается?",
+          "answer": "int; компонент связывается как int и выводится 1."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "P(long x)",
+          "P(var x)"
+        ]
+      ],
+      "fragment": "record P(int x){}Object o=new P(1);if(o instanceof P(var x))System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x){}Object o=new P(1);if(o instanceof P(var x))System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-051",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint x=0;if(false)x=1;else x=2;System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove the else clause. What does the original print?",
+          "answer": "0: x retains its initial value."
+        },
+        "ru": {
+          "question": "Удалите else. Что выводится?",
+          "answer": "0: x сохраняет начальное значение."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "else x=2;",
+          ""
+        ]
+      ],
+      "fragment": "int x=0;if(false)x=1;System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x=0;if(false)x=1;System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0"
+      }
+    },
+    {
+      "id": "OCP25-J02-052",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nwhile(false){System.out.print(\"X\");}System.out.print(\"Y\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Use while(Boolean.FALSE). What happens?",
+          "answer": "Compiles and prints Y: Boolean.FALSE is not a boolean constant variable; unboxing supplies false."
+        },
+        "ru": {
+          "question": "Используйте while(Boolean.FALSE). Что произойдёт?",
+          "answer": "Компилируется и печатает Y: Boolean.FALSE не boolean constant variable; unboxing даёт false."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "while(false)",
+          "while(Boolean.FALSE)"
+        ]
+      ],
+      "fragment": "while(Boolean.FALSE){System.out.print(\"X\");}System.out.print(\"Y\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nwhile(Boolean.FALSE){System.out.print(\"X\");}System.out.print(\"Y\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Y"
+      }
+    },
+    {
+      "id": "OCP25-J02-053",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nfinal boolean b=false;for(;b;){System.out.print(\"X\");}System.out.print(\"Y\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace final boolean b=false with final Boolean b=false. Does the source compile?",
+          "answer": "Yes; wrapper variables are not constant variables. The loop is skipped and Y prints."
+        },
+        "ru": {
+          "question": "Замените final boolean b=false на final Boolean b=false. Компилируется ли?",
+          "answer": "Да; wrapper не constant variable. Цикл пропускается, вывод Y."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "final boolean b=false",
+          "final Boolean b=false"
+        ]
+      ],
+      "fragment": "final Boolean b=false;for(;b;){System.out.print(\"X\");}System.out.print(\"Y\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal Boolean b=false;for(;b;){System.out.print(\"X\");}System.out.print(\"Y\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Y"
+      }
+    },
+    {
+      "id": "OCP25-J02-054",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nboolean b=false;while(b){System.out.print(\"X\");}System.out.print(\"Y\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Add final to b's declaration. What changes?",
+          "answer": "Compilation fails: the while body becomes unreachable."
+        },
+        "ru": {
+          "question": "Добавьте final к объявлению b. Что меняется?",
+          "answer": "Ошибка компиляции: тело while становится недостижимым."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "boolean b=false",
+          "final boolean b=false"
+        ]
+      ],
+      "fragment": "final boolean b=false;while(b){System.out.print(\"X\");}System.out.print(\"Y\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal boolean b=false;while(b){System.out.print(\"X\");}System.out.print(\"Y\");\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.unreachable.stmt"
+      }
+    },
+    {
+      "id": "OCP25-J02-055",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint i=0;do{System.out.print(i++);}while(i<0);System.out.print(\":\"+i);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the condition by i<2. What prints?",
+          "answer": "01:2: two body executions increment i to 2."
+        },
+        "ru": {
+          "question": "Замените условие на i<2. Что выводится?",
+          "answer": "01:2: два выполнения тела увеличивают i до 2."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "while(i<0)",
+          "while(i<2)"
+        ]
+      ],
+      "fragment": "int i=0;do{System.out.print(i++);}while(i<2);System.out.print(\":\"+i);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint i=0;do{System.out.print(i++);}while(i<2);System.out.print(\":\"+i);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "01:2"
+      }
+    },
+    {
+      "id": "OCP25-J02-056",
+      "source_prompt": "Which two statements are correct about the code and the independent modifications described? (Choose two.)\n\n```java\nint i=0;for(;i<3;System.out.print(\"U\"+i),i++){if(i==1)continue;System.out.print(\"B\"+i);}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace continue with break. What is the output and final i?",
+          "answer": "B0U0; i=1, because break skips the update at i=1."
+        },
+        "ru": {
+          "question": "Замените continue на break. Каковы вывод и итоговое i?",
+          "answer": "B0U0; i=1, поскольку break пропускает update при i=1."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "continue;",
+          "break;"
+        ],
+        [
+          "System.out.print(\"B\"+i);}",
+          "System.out.print(\"B\"+i);}System.out.print(\":\"+i);"
+        ]
+      ],
+      "fragment": "int i=0;for(;i<3;System.out.print(\"U\"+i),i++){if(i==1)break;System.out.print(\"B\"+i);}System.out.print(\":\"+i);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint i=0;for(;i<3;System.out.print(\"U\"+i),i++){if(i==1)break;System.out.print(\"B\"+i);}System.out.print(\":\"+i);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "B0U0:1"
+      }
+    },
+    {
+      "id": "OCP25-J02-057",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint i=0;for(;i<3;i++){if(i==1)break;}System.out.print(i);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace break by continue in the original. What prints?",
+          "answer": "3: all update expressions run until the condition is false."
+        },
+        "ru": {
+          "question": "Замените break на continue. Что выводится?",
+          "answer": "3: все update выполняются до ложного условия."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "break;",
+          "continue;"
+        ]
+      ],
+      "fragment": "int i=0;for(;i<3;i++){if(i==1)continue;}System.out.print(i);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint i=0;for(;i<3;i++){if(i==1)continue;}System.out.print(i);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3"
+      }
+    },
+    {
+      "id": "OCP25-J02-058",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint i=0;do{if(i++==0)continue;System.out.print(i);}while(i<2);System.out.print(\":\"+i);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace continue by break in the original. What prints?",
+          "answer": ":1; break exits after the first increment."
+        },
+        "ru": {
+          "question": "Замените continue на break. Что выводится?",
+          "answer": ":1; break выходит после первого инкремента."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "continue;",
+          "break;"
+        ]
+      ],
+      "fragment": "int i=0;do{if(i++==0)break;System.out.print(i);}while(i<2);System.out.print(\":\"+i);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint i=0;do{if(i++==0)break;System.out.print(i);}while(i<2);System.out.print(\":\"+i);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ":1"
+      }
+    },
+    {
+      "id": "OCP25-J02-059",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(j==1)continue outer;n++;}}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove the label from continue in the original. What prints?",
+          "answer": "6: each inner loop increments at j=0 and j=2."
+        },
+        "ru": {
+          "question": "Удалите метку из continue. Что выводится?",
+          "answer": "6: каждый внутренний цикл увеличивает при j=0 и j=2."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "continue outer;",
+          "continue;"
+        ]
+      ],
+      "fragment": "int n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(j==1)continue;n++;}}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(j==1)continue;n++;}}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "6"
+      }
+    },
+    {
+      "id": "OCP25-J02-060",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(i+j==2)break outer;n++;}}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove outer from break in the original. What is n?",
+          "answer": "3: inner loops contribute 2, 1 and 0 increments for i=0,1,2."
+        },
+        "ru": {
+          "question": "Удалите outer из break. Чему равно n?",
+          "answer": "3: внутренние циклы дают 2, 1 и 0 инкрементов при i=0,1,2."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "break outer;",
+          "break;"
+        ]
+      ],
+      "fragment": "int n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(i+j==2)break;n++;}}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=0;outer:for(int i=0;i<3;i++){for(int j=0;j<3;j++){if(i+j==2)break;n++;}}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3"
+      }
+    },
+    {
+      "id": "OCP25-J02-061",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n=1;block:{n++;if(n==2)break block;n+=10;}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Change the condition to n==3. What prints?",
+          "answer": "12: the break is not executed and n+=10 runs."
+        },
+        "ru": {
+          "question": "Замените условие на n==3. Что выводится?",
+          "answer": "12: break не выполняется, выполняется n+=10."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "if(n==2)",
+          "if(n==3)"
+        ]
+      ],
+      "fragment": "int n=1;block:{n++;if(n==3)break block;n+=10;}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=1;block:{n++;if(n==3)break block;n+=10;}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "12"
+      }
+    },
+    {
+      "id": "OCP25-J02-062",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nblock:{continue block;}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace continue block by break block. Does it compile?",
+          "answer": "Yes: a labeled break can exit a plain block."
+        },
+        "ru": {
+          "question": "Замените continue block на break block. Компилируется ли?",
+          "answer": "Да: labeled break может выйти из обычного блока."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "continue block;",
+          "break block;"
+        ]
+      ],
+      "fragment": "block:{break block;}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nblock:{break block;}\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-063",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n=0;for(int i=0;i<3;i++){switch(i){case 1:break;default:n++;}n+=10;}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Label the for outer and change case 1 to break outer. What prints?",
+          "answer": "11: only i=0 contributes before the entire loop exits."
+        },
+        "ru": {
+          "question": "Пометьте for меткой outer и замените case 1 на break outer. Что выводится?",
+          "answer": "11: только i=0 даёт вклад до выхода из всего цикла."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "for(int i",
+          "outer:for(int i"
+        ],
+        [
+          "case 1:break;",
+          "case 1:break outer;"
+        ]
+      ],
+      "fragment": "int n=0;outer:for(int i=0;i<3;i++){switch(i){case 1:break outer;default:n++;}n+=10;}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=0;outer:for(int i=0;i<3;i++){switch(i){case 1:break outer;default:n++;}n+=10;}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "11"
+      }
+    },
+    {
+      "id": "OCP25-J02-064",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n=0;for(int i=0;i<3;i++){switch(i){case 1:continue;default:n++;}n+=10;}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace continue in case 1 with break. What prints?",
+          "answer": "32: the switch exits but n+=10 runs on every iteration."
+        },
+        "ru": {
+          "question": "Замените continue в case 1 на break. Что выводится?",
+          "answer": "32: switch завершается, но n+=10 выполняется на каждой итерации."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 1:continue;",
+          "case 1:break;"
+        ]
+      ],
+      "fragment": "int n=0;for(int i=0;i<3;i++){switch(i){case 1:break;default:n++;}n+=10;}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=0;for(int i=0;i<3;i++){switch(i){case 1:break;default:n++;}n+=10;}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "32"
+      }
+    },
+    {
+      "id": "OCP25-J02-065",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nStringBuilder[] a={new StringBuilder(\"a\")};for(var b:a){b.append(\"b\");b=new StringBuilder(\"c\");}System.out.print(a[0]);\n```",
+      "transfer": {
+        "en": {
+          "question": "Move b=new StringBuilder(\"c\") before b.append(\"b\"). What prints?",
+          "answer": "a: only the newly created local builder is mutated."
+        },
+        "ru": {
+          "question": "Перенесите b=new StringBuilder(\"c\") перед b.append(\"b\"). Что выводится?",
+          "answer": "a: изменяется только новый локальный builder."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b.append(\"b\");b=new StringBuilder(\"c\");",
+          "b=new StringBuilder(\"c\");b.append(\"b\");"
+        ]
+      ],
+      "fragment": "StringBuilder[] a={new StringBuilder(\"a\")};for(var b:a){b=new StringBuilder(\"c\");b.append(\"b\");}System.out.print(a[0]);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder[] a={new StringBuilder(\"a\")};for(var b:a){b=new StringBuilder(\"c\");b.append(\"b\");}System.out.print(a[0]);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "a"
+      }
+    },
+    {
+      "id": "OCP25-J02-066",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint i=0;for(int j=0;j<2;j++)i+=j;System.out.print(j);\n```",
+      "transfer": {
+        "en": {
+          "question": "Move j's declaration before for and keep the rest. What prints?",
+          "answer": "2: j remains in scope and the update reaches 2."
+        },
+        "ru": {
+          "question": "Перенесите объявление j перед for, остальное сохраните. Что выводится?",
+          "answer": "2: j остаётся в scope, update доводит её до 2."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "for(int j=0;",
+          "int j=0;for(;"
+        ]
+      ],
+      "fragment": "int i=0;int j=0;for(;j<2;j++)i+=j;System.out.print(j);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint i=0;int j=0;for(;j<2;j++)i+=j;System.out.print(j);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2"
+      }
+    },
+    {
+      "id": "OCP25-J02-067",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n;if(true)n=5;System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace true with Boolean.TRUE. Does it compile?",
+          "answer": "No: Boolean.TRUE is a wrapper field, not a boolean constant expression; the false path is considered."
+        },
+        "ru": {
+          "question": "Замените true на Boolean.TRUE. Компилируется ли?",
+          "answer": "Нет: Boolean.TRUE — wrapper field, не boolean constant expression; ложный путь учитывается."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "if(true)",
+          "if(Boolean.TRUE)"
+        ]
+      ],
+      "fragment": "int n;if(Boolean.TRUE)n=5;System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n;if(Boolean.TRUE)n=5;System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.var.might.not.have.been.initialized"
+      }
+    },
+    {
+      "id": "OCP25-J02-068",
+      "source_prompt": "Which two statements are correct about the code and the independent modifications described? (Choose two.)\n\n```java\nint n;boolean b=true;if(b)n=5;System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Instead initialize n to -1 before the original if. What prints?",
+          "answer": "5; every path now has an assignment and actual b is true."
+        },
+        "ru": {
+          "question": "Вместо этого инициализируйте n значением -1 перед исходным if. Что выводится?",
+          "answer": "5; теперь каждый путь имеет присваивание, фактическое b=true."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int n;",
+          "int n=-1;"
+        ]
+      ],
+      "fragment": "int n=-1;boolean b=true;if(b)n=5;System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=-1;boolean b=true;if(b)n=5;System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "5"
+      }
+    },
+    {
+      "id": "OCP25-J02-069",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n;do{n=3;}while(false);System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Rewrite as boolean b=false; int n; while(b){n=3;} System.out.print(n);. Does it compile?",
+          "answer": "No: while may execute zero times, so n is not definitely assigned."
+        },
+        "ru": {
+          "question": "Перепишите как boolean b=false; int n; while(b){n=3;} System.out.print(n);. Компилируется ли?",
+          "answer": "Нет: while может выполниться ноль раз, поэтому n не definitely assigned."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "boolean b=false;int n;while(b){n=3;}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nboolean b=false;int n;while(b){n=3;}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.var.might.not.have.been.initialized"
+      }
+    },
+    {
+      "id": "OCP25-J02-070",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n;boolean b=true;while(true){if(b)break;n=5;break;}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace if(b)break; with if(b){n=1;break;}. What prints?",
+          "answer": "1: both break paths now assign n; actual b is true."
+        },
+        "ru": {
+          "question": "Замените if(b)break; на if(b){n=1;break;}. Что выводится?",
+          "answer": "1: оба пути break присваивают n; фактическое b=true."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "if(b)break;",
+          "if(b){n=1;break;}"
+        ]
+      ],
+      "fragment": "int n;boolean b=true;while(true){if(b){n=1;break;}n=5;break;}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n;boolean b=true;while(true){if(b){n=1;break;}n=5;break;}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1"
+      }
+    },
+    {
+      "id": "OCP25-J02-071",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nfinal int n;boolean b=false;if(b)n=1;else n=2;System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Add n=3 after the original if/else. Does it compile?",
+          "answer": "No: n is already assigned on every normal path and is final."
+        },
+        "ru": {
+          "question": "Добавьте n=3 после исходного if/else. Компилируется ли?",
+          "answer": "Нет: n уже присвоена на каждом нормальном пути и является final."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.print(n);",
+          "n=3;System.out.print(n);"
+        ]
+      ],
+      "fragment": "final int n;boolean b=false;if(b)n=1;else n=2;n=3;System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal int n;boolean b=false;if(b)n=1;else n=2;n=3;System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.(var.might.already.be.assigned|cant.assign.val.to.final.var)"
+      }
+    },
+    {
+      "id": "OCP25-J02-072",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nfinal int n;for(int i=0;i<2;i++){n=i;System.out.print(n);}\n```",
+      "transfer": {
+        "en": {
+          "question": "Move final int n into the loop and initialize it with i. What prints?",
+          "answer": "01: each iteration has its own local variable."
+        },
+        "ru": {
+          "question": "Перенесите final int n внутрь цикла и инициализируйте i. Что выводится?",
+          "answer": "01: каждая итерация имеет собственную локальную переменную."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "final int n;for(int i=0;i<2;i++){n=i;",
+          "for(int i=0;i<2;i++){final int n=i;"
+        ]
+      ],
+      "fragment": "for(int i=0;i<2;i++){final int n=i;System.out.print(n);}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfor(int i=0;i<2;i++){final int n=i;System.out.print(n);}\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "01"
+      }
+    },
+    {
+      "id": "OCP25-J02-073",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n;int k=1;switch(k){case 1:n=10;break;default:n=20;}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Delete the break after n=10. What prints in the original?",
+          "answer": "20: case 1 falls through into default and overwrites n."
+        },
+        "ru": {
+          "question": "Удалите break после n=10. Что выводится в исходнике?",
+          "answer": "20: case 1 переходит в default и перезаписывает n."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "n=10;break;",
+          "n=10;"
+        ]
+      ],
+      "fragment": "int n;int k=1;switch(k){case 1:n=10;default:n=20;}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n;int k=1;switch(k){case 1:n=10;default:n=20;}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "20"
+      }
+    },
+    {
+      "id": "OCP25-J02-074",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nint n;int k=1;switch(k){case 1:n=10;break;}System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Add default: n=20; to the original. What prints?",
+          "answer": "10: all exits assign n and k selects case 1."
+        },
+        "ru": {
+          "question": "Добавьте default: n=20; в исходник. Что выводится?",
+          "answer": "10: все выходы присваивают n, k выбирает case 1."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "case 1:n=10;break;}",
+          "case 1:n=10;break;default:n=20;}"
+        ]
+      ],
+      "fragment": "int n;int k=1;switch(k){case 1:n=10;break;default:n=20;}System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n;int k=1;switch(k){case 1:n=10;break;default:n=20;}System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "10"
+      }
+    },
+    {
+      "id": "OCP25-J02-075",
+      "source_prompt": "Which three statements are correct about the code and the independent modifications described? (Choose three.)\n\n```java\nlong n=1L;switch(n){case 1L->System.out.print(\"A\");default->System.out.print(\"D\");}\n```",
+      "transfer": {
+        "en": {
+          "question": "Use int n=1 but keep case 1L. Does standard Java 25 accept it?",
+          "answer": "No: a long constant is not assignment-compatible with int in this case label."
+        },
+        "ru": {
+          "question": "Используйте int n=1, сохранив case 1L. Принимает ли standard Java 25?",
+          "answer": "Нет: long-константа несовместима с int для данной case-метки."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "long n=1L",
+          "int n=1"
+        ]
+      ],
+      "fragment": "int n=1;switch(n){case 1L->System.out.print(\"A\");default->System.out.print(\"D\");}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n=1;switch(n){case 1L->System.out.print(\"A\");default->System.out.print(\"D\");}\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.(prob.found.req|incompatible.types|constant.label.not.compatible)"
+      }
+    },
+    {
+      "id": "OCP25-J02-076",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=1;if(o instanceof int n)System.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace int n with Integer n and set o=1L. What prints?",
+          "answer": "Nothing: o contains Long, which does not match Integer."
+        },
+        "ru": {
+          "question": "Замените int n на Integer n и задайте o=1L. Что выводится?",
+          "answer": "Ничего: o содержит Long, не совпадающий с Integer."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Object o=1;",
+          "Object o=1L;"
+        ],
+        [
+          "instanceof int n",
+          "instanceof Integer n"
+        ]
+      ],
+      "fragment": "Object o=1L;if(o instanceof Integer n)System.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=1L;if(o instanceof Integer n)System.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-077",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nboolean b=true;int x=switch(b){case true->1;case false->0;};System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the switch expression with b?1:0 and set b=false. What prints?",
+          "answer": "0: the conditional selects its false branch."
+        },
+        "ru": {
+          "question": "Замените switch expression на b?1:0 и задайте b=false. Что выводится?",
+          "answer": "0: conditional выбирает ложную ветвь."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "boolean b=true",
+          "boolean b=false"
+        ],
+        [
+          "switch(b){case true->1;case false->0;}",
+          "b?1:0"
+        ]
+      ],
+      "fragment": "boolean b=false;int x=b?1:0;System.out.print(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nboolean b=false;int x=b?1:0;System.out.print(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0"
+      }
+    },
+    {
+      "id": "OCP25-J02-078",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"a\";if(o instanceof String _)System.out.print(\"Y\");\n```",
+      "transfer": {
+        "en": {
+          "question": "Set o=null in the original. What prints?",
+          "answer": "Nothing: the top-level reference type pattern does not match null."
+        },
+        "ru": {
+          "question": "Задайте o=null в исходнике. Что выводится?",
+          "answer": "Ничего: top-level reference type pattern не совпадает с null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "o=\"a\"",
+          "o=null"
+        ]
+      ],
+      "fragment": "Object o=null;if(o instanceof String _)System.out.print(\"Y\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=null;if(o instanceof String _)System.out.print(\"Y\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J02-079",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nObject o=\"a\";if(o instanceof String _)System.out.print(_);\n```",
+      "transfer": {
+        "en": {
+          "question": "Keep String _ but replace print(_) with print(\"_\"). What prints?",
+          "answer": "_: this is now a literal string, not a variable reference."
+        },
+        "ru": {
+          "question": "Сохраните String _, заменив print(_) на print(\"_\"). Что выводится?",
+          "answer": "_: теперь это строковый литерал, а не ссылка на переменную."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "print(_)",
+          "print(\"_\")"
+        ]
+      ],
+      "fragment": "Object o=\"a\";if(o instanceof String _)System.out.print(\"_\");\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject o=\"a\";if(o instanceof String _)System.out.print(\"_\");\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "_"
+      }
+    },
+    {
+      "id": "OCP25-J02-080",
+      "source_prompt": "What is the result of compiling and executing the following code? (Select one.)\n\n```java\nrecord P(int x,int y){}Object o=new P(3,4);if(o instanceof P(int x,_))System.out.print(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace P(int x,_) by P(_,int y) and print y. What prints?",
+          "answer": "4: the second component is now bound and the first ignored."
+        },
+        "ru": {
+          "question": "Замените P(int x,_) на P(_,int y) и выведите y. Что выводится?",
+          "answer": "4: теперь связывается второй компонент, первый игнорируется."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "P(int x,_))System.out.print(x)",
+          "P(_,int y))System.out.print(y)"
+        ]
+      ],
+      "fragment": "record P(int x,int y){}Object o=new P(3,4);if(o instanceof P(_,int y))System.out.print(y);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nrecord P(int x,int y){}Object o=new P(3,4);if(o instanceof P(_,int y))System.out.print(y);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "4"
+      }
+    }
+  ]
+}

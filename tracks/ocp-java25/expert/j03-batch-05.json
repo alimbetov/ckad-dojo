@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-017": {
+      "en": {
+        "theory": "On class initialization, nonconstant static field initializers and static initializer blocks execute in textual order after required superclass initialization.",
+        "rule": "Textual order of static initialization",
+        "reasoning": "Reading A.c triggers initialization of A. mark(\"A\") prints A, the block prints B, mark(\"C\") prints C and returns 1. The outer print then emits 1.",
+        "distractors": {
+          "A": "All declarations and the static invocation are legal.",
+          "B": "Correct: A,B,C then the value 1.",
+          "C": "Fields and blocks are interleaved in source order, not grouped by kind.",
+          "D": "Active use initializes the class, not just the accessed field."
+        },
+        "example": "```java\nclass A {static int a=mark(\"A\"); static {mark(\"B\");} static int mark(String s){System.out.print(s);return 1;}}\nSystem.out.print(A.a); // AB1\n```",
+        "transfer": {
+          "question": "Move the static block after c's declaration. What prints?",
+          "answer": "ACB1: the field initializers now precede the block."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2"
+      },
+      "ru": {
+        "theory": "При инициализации класса неконстантные static field initializers и static blocks выполняются в текстовом порядке после необходимой инициализации суперкласса.",
+        "rule": "Текстовый порядок static initialization",
+        "reasoning": "Чтение A.c запускает инициализацию A. mark(\"A\") печатает A, блок — B, mark(\"C\") печатает C и возвращает 1. Внешний print затем выводит 1.",
+        "distractors": {
+          "A": "Все объявления и static-вызов допустимы.",
+          "B": "Верно: A,B,C, затем значение 1.",
+          "C": "Поля и блоки чередуются по исходнику, а не группируются по виду.",
+          "D": "Active use инициализирует класс, а не только читаемое поле."
+        },
+        "example": "```java\nclass A {static int a=mark(\"A\"); static {mark(\"B\");} static int mark(String s){System.out.print(s);return 1;}}\nSystem.out.print(A.a); // AB1\n```",
+        "transfer": {
+          "question": "Перенесите static block после объявления c. Что выводится?",
+          "answer": "ACB1: инициализаторы полей теперь предшествуют блоку."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2"
+      }
+    },
+    "OCP25-J03-018": {
+      "en": {
+        "theory": "In this ordinary constructor sequence, superclass construction is followed by instance field initializers and instance blocks in source order, then the constructor body.",
+        "rule": "Instance initialization in textual order",
+        "reasoning": "The initializer of a prints A; the intervening block prints B; c prints C; the constructor prints D.",
+        "distractors": {
+          "A": "Incorrectly groups both field initializers before the block.",
+          "B": "Omits constructor body D.",
+          "C": "Correct: ABCD.",
+          "D": "Runs the constructor body too early."
+        },
+        "example": "```java\nclass A {int n=2; {n*=3;} int m=n+1; A(){n++;}}\nA a=new A();System.out.print(a.n+\":\"+a.m); // 7:7\n```",
+        "transfer": {
+          "question": "Create a second A immediately after the original new A(). What is the entire output?",
+          "answer": "ABCDABCD: instance initialization repeats for each object."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "В данной обычной цепочке после конструктора суперкласса идут инициализаторы полей и блоки экземпляра в порядке исходника, затем тело конструктора.",
+        "rule": "Текстовый порядок instance initialization",
+        "reasoning": "Инициализатор a печатает A; промежуточный блок — B; c — C; конструктор — D.",
+        "distractors": {
+          "A": "Ошибочно группирует оба поля перед блоком.",
+          "B": "Пропускает тело конструктора D.",
+          "C": "Верно: ABCD.",
+          "D": "Выполняет тело конструктора слишком рано."
+        },
+        "example": "```java\nclass A {int n=2; {n*=3;} int m=n+1; A(){n++;}}\nA a=new A();System.out.print(a.n+\":\"+a.m); // 7:7\n```",
+        "transfer": {
+          "question": "Создайте второй A сразу после исходного new A(). Каков весь вывод?",
+          "answer": "ABCDABCD: инициализация экземпляра повторяется для каждого объекта."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J03-019": {
+      "en": {
+        "theory": "Before the first instance of B is created, B must be initialized, which requires initialization of superclass A first. The ordinary constructor chain then runs A before B.",
+        "rule": "Separate class initialization from construction",
+        "reasoning": "new B triggers A's static block (A), B's static block (B), superclass constructor (a), then subclass constructor (b).",
+        "distractors": {
+          "A": "Interleaves class initialization and construction incorrectly.",
+          "B": "Reverses superclass class initialization.",
+          "C": "Reverses constructor order.",
+          "D": "Correct: ABab."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"a\");}} class B extends A{B(){System.out.print(\"b\");}}\nnew B(); // ab\n```",
+        "transfer": {
+          "question": "Add new A() before the original new B(). What prints?",
+          "answer": "AaBab: A initializes and constructs first; B then initializes and constructs its A and B parts."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2"
+      },
+      "ru": {
+        "theory": "До создания первого B класс B должен быть инициализирован, для чего сначала инициализируется суперкласс A. Обычная цепочка конструкторов затем выполняет A перед B.",
+        "rule": "Разделяйте инициализацию класса и создание объекта",
+        "reasoning": "new B запускает static block A (A), static block B (B), конструктор суперкласса (a), затем подкласса (b).",
+        "distractors": {
+          "A": "Ошибочно перемешивает инициализацию классов и создание объекта.",
+          "B": "Меняет порядок инициализации классов.",
+          "C": "Меняет порядок конструкторов.",
+          "D": "Верно: ABab."
+        },
+        "example": "```java\nclass A{A(){System.out.print(\"a\");}} class B extends A{B(){System.out.print(\"b\");}}\nnew B(); // ab\n```",
+        "transfer": {
+          "question": "Добавьте new A() перед исходным new B(). Что выводится?",
+          "answer": "AaBab: A сначала инициализируется и создаётся; затем B инициализируется и создаёт части A и B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.2"
+      }
+    },
+    "OCP25-J03-020": {
+      "en": {
+        "theory": "A nonconstant static field read initializes the type that declares the field, not a subclass used as qualifier.",
+        "rule": "Inherited static field active use",
+        "reasoning": "B.x refers to A.x. A prints A and assigns 5; the read prints 5. B's static block does not run.",
+        "distractors": {
+          "A": "B need not be initialized.",
+          "B": "B is not the declaring class.",
+          "C": "x is not a constant variable.",
+          "D": "Correct: A5."
+        },
+        "example": "```java\nclass A{static int x=5;} class B extends A{static{System.out.print(\"B\");}}\nSystem.out.print(B.x); // 5\n```",
+        "transfer": {
+          "question": "Append new B() after the original print. What prints in total?",
+          "answer": "A5B: A is already initialized; creation of B triggers its static block."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      },
+      "ru": {
+        "theory": "Чтение неконстантного static field инициализирует тип, объявивший поле, а не подкласс, указанный квалификатором.",
+        "rule": "Активное использование унаследованного static field",
+        "reasoning": "B.x обозначает A.x. A печатает A и присваивает 5; чтение выводит 5. Static block B не выполняется.",
+        "distractors": {
+          "A": "B не требуется инициализировать.",
+          "B": "B не объявляет поле.",
+          "C": "x не constant variable.",
+          "D": "Верно: A5."
+        },
+        "example": "```java\nclass A{static int x=5;} class B extends A{static{System.out.print(\"B\");}}\nSystem.out.print(B.x); // 5\n```",
+        "transfer": {
+          "question": "Добавьте new B() после исходного print. Каков общий вывод?",
+          "answer": "A5B: A уже инициализирован; создание B запускает его static block."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      }
+    },
+    "OCP25-J03-021": {
+      "en": {
+        "theory": "A constant variable is final, of primitive or String type, and initialized by a constant expression. A reference to a constant variable does not trigger initialization of its declaring class.",
+        "rule": "Compile-time constants and active use",
+        "reasoning": "N satisfies all three constant-variable conditions. print outputs 4 without executing A's static block. Integer would not satisfy the type condition.",
+        "distractors": {
+          "A": "Correct: only 4 prints.",
+          "B": "The constant read does not initialize A.",
+          "C": "Correct: N is a constant variable.",
+          "D": "Correct: Integer N would be a nonconstant static field.",
+          "E": "Class literals and constant reads are counterexamples."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");} static final int N=2+2;}\nSystem.out.print(A.N); // 4\n```",
+        "transfer": {
+          "question": "Replace the initializer by Integer.parseInt(\"4\") while keeping final int. What prints?",
+          "answer": "A4: a method invocation is not a constant expression, so reading N triggers A initialization."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      },
+      "ru": {
+        "theory": "Constant variable — final переменная примитивного типа или String с константным инициализатором. Чтение такой переменной не запускает инициализацию объявившего класса.",
+        "rule": "Compile-time constants и active use",
+        "reasoning": "N удовлетворяет всем трём условиям constant variable. Print выводит 4 без static block A. Integer не удовлетворяет условию типа.",
+        "distractors": {
+          "A": "Верно: выводится только 4.",
+          "B": "Чтение константы не инициализирует A.",
+          "C": "Верно: N — constant variable.",
+          "D": "Верно: Integer N было бы неконстантным static field.",
+          "E": "Class literal и чтение константы — контрпримеры."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");} static final int N=2+2;}\nSystem.out.print(A.N); // 4\n```",
+        "transfer": {
+          "question": "Замените инициализатор на Integer.parseInt(\"4\"), сохранив final int. Что выводится?",
+          "answer": "A4: вызов метода не constant expression, поэтому чтение N запускает инициализацию A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      }
+    },
+    "OCP25-J03-022": {
+      "en": {
+        "theory": "Final reference fields of wrapper type are not constant variables, even if initialized from a primitive literal. Boxing is legal.",
+        "rule": "Boxed final is not a constant variable",
+        "reasoning": "Reading A.N triggers A initialization. The block prints A, N is assigned Integer.valueOf(4) semantics, then print produces 4.",
+        "distractors": {
+          "A": "Boxing assignment is legal.",
+          "B": "Correct: A4.",
+          "C": "Incorrectly treats wrapper as a compile-time constant variable.",
+          "D": "Reads an initialized field, not its preparation default null."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}static final Integer N=4;}\nSystem.out.print(A.N); // I4\n```",
+        "transfer": {
+          "question": "Change N to static final String N=\"4\". What prints?",
+          "answer": "4: String is an allowed constant-variable type and the initializer is constant."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4"
+      },
+      "ru": {
+        "theory": "Final reference fields типа wrapper не constant variables, даже при инициализации примитивным литералом. Boxing допустим.",
+        "rule": "Boxed final не является constant variable",
+        "reasoning": "Чтение A.N запускает инициализацию A. Блок печатает A, N получает упакованное 4, затем print выводит 4.",
+        "distractors": {
+          "A": "Boxing при присваивании допустим.",
+          "B": "Верно: A4.",
+          "C": "Ошибочно считает wrapper compile-time constant variable.",
+          "D": "Читается инициализированное поле, а не исходное null."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}static final Integer N=4;}\nSystem.out.print(A.N); // I4\n```",
+        "transfer": {
+          "question": "Замените N на static final String N=\"4\". Что выводится?",
+          "answer": "4: String допустим для constant variable, инициализатор константный."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4"
+      }
+    },
+    "OCP25-J03-023": {
+      "en": {
+        "theory": "Creating an array of references allocates array slots with null defaults. It does not create instances of the component class or trigger its initialization.",
+        "rule": "Array allocation does not initialize its component class",
+        "reasoning": "new A[2] prints nothing. length prints 2. First new A prints S,I,C. Second new A prints I,C only.",
+        "distractors": {
+          "A": "Incorrectly initializes A during array allocation.",
+          "B": "Correct: 2SICIC.",
+          "C": "Repeats static initialization.",
+          "D": "Omits static and instance blocks."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}}\nA[] a=new A[2]; System.out.print(a[0]); // null\n```",
+        "transfer": {
+          "question": "Remove both assignments a[0]=new A() and a[1]=new A(). What prints?",
+          "answer": "2 only: no active use of A is performed by the array allocation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      },
+      "ru": {
+        "theory": "Создание массива ссылок выделяет элементы с default null. Оно не создаёт экземпляры класса компонентов и не запускает его инициализацию.",
+        "rule": "Создание массива не инициализирует класс компонентов",
+        "reasoning": "new A[2] ничего не печатает. length выводит 2. Первый new A печатает S,I,C. Второй new A — только I,C.",
+        "distractors": {
+          "A": "Ошибочно инициализирует A при создании массива.",
+          "B": "Верно: 2SICIC.",
+          "C": "Повторяет static initialization.",
+          "D": "Пропускает static и instance blocks."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}}\nA[] a=new A[2]; System.out.print(a[0]); // null\n```",
+        "transfer": {
+          "question": "Удалите оба присваивания a[0]=new A() и a[1]=new A(). Что выводится?",
+          "answer": "Только 2: создание массива не выполняет active use класса A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      }
+    },
+    "OCP25-J03-024": {
+      "en": {
+        "theory": "A class literal obtains the Class object but is not by itself an active-use initialization trigger. Reading the class's simple name does not require initialization.",
+        "rule": "Class literal versus class initialization",
+        "reasoning": "A.class.getSimpleName() returns A. The print emits exactly one A; A's static block does not execute.",
+        "distractors": {
+          "A": "Class literal access is legal.",
+          "B": "No initializer is invoked here.",
+          "C": "Correct: A comes from getSimpleName.",
+          "D": "Assumes the static block also printed A."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}}\nSystem.out.print(A.class.getSimpleName()); // A\n```",
+        "transfer": {
+          "question": "Add new A() after the original print. What prints?",
+          "answer": "AA: the first A is the name, the second is from class initialization."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      },
+      "ru": {
+        "theory": "Class literal получает объект Class, но сам по себе не является active-use trigger. Чтение simple name класса не требует инициализации.",
+        "rule": "Class literal и инициализация класса",
+        "reasoning": "A.class.getSimpleName() возвращает A. Print выводит ровно одну A; static block A не выполняется.",
+        "distractors": {
+          "A": "Class literal допустим.",
+          "B": "Инициализатор здесь не вызывается.",
+          "C": "Верно: A получена из getSimpleName.",
+          "D": "Предполагает дополнительный вывод A из static block."
+        },
+        "example": "```java\nclass A{static{System.out.print(\"I\");}}\nSystem.out.print(A.class.getSimpleName()); // A\n```",
+        "transfer": {
+          "question": "Добавьте new A() после исходного print. Что выводится?",
+          "answer": "AA: первая A — имя класса, вторая — из class initialization."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      }
+    },
+    "OCP25-J03-025": {
+      "en": {
+        "theory": "An instance field initializer cannot read a later-declared instance field by simple name in the same class under the forward-reference restriction.",
+        "rule": "Illegal simple-name forward reference",
+        "reasoning": "int x=y reads y by simple name before its declaration. The source fails before any default value can be observed.",
+        "distractors": {
+          "A": "Would be possible with qualified this.y.",
+          "B": "Assumes y is initialized before x.",
+          "C": "int is primitive, and compilation fails first.",
+          "D": "Correct: illegal forward reference."
+        },
+        "example": "```java\nclass A{int y=5;int x=y;}\nSystem.out.print(new A().x); // 5\n```",
+        "transfer": {
+          "question": "Replace y in x's initializer by this.y, without moving fields. What prints?",
+          "answer": "0: the qualified read is legal and observes y before its explicit initialization."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3"
+      },
+      "ru": {
+        "theory": "Инициализатор поля экземпляра не может читать позже объявленное поле экземпляра по простому имени в том же классе согласно forward-reference restriction.",
+        "rule": "Недопустимая ссылка вперёд через простое имя",
+        "reasoning": "int x=y читает y по простому имени до объявления. Исходник отклоняется до возможности наблюдать default-значение.",
+        "distractors": {
+          "A": "Было бы возможно при this.y.",
+          "B": "Предполагает инициализацию y до x.",
+          "C": "int — примитив, сначала происходит ошибка компиляции.",
+          "D": "Верно: illegal forward reference."
+        },
+        "example": "```java\nclass A{int y=5;int x=y;}\nSystem.out.print(new A().x); // 5\n```",
+        "transfer": {
+          "question": "Замените y в инициализаторе x на this.y, не перемещая поля. Что выводится?",
+          "answer": "0: квалифицированное чтение допустимо и видит y до явной инициализации."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3"
+      }
+    },
+    "OCP25-J03-026": {
+      "en": {
+        "theory": "The simple-name forward-reference restriction does not prohibit this.y. Object fields first receive default values, then explicit initializers execute in order.",
+        "rule": "Qualified forward read observes default",
+        "reasoning": "At x=this.y, y is still 0. x stores 0; the following initializer sets y=5. Reading x later does not reevaluate its initializer.",
+        "distractors": {
+          "A": "Correct: 0:5.",
+          "B": "Assumes y's initializer executes first.",
+          "C": "Overgeneralizes the simple-name restriction.",
+          "D": "Ignores the later y assignment."
+        },
+        "example": "```java\nclass A{int x=this.y;int y=5;}\nA a=new A();a.y=9;System.out.print(a.x); // 0\n```",
+        "transfer": {
+          "question": "Move int y=5 before int x=this.y. What prints?",
+          "answer": "5:5: y is explicitly initialized before x reads it."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3"
+      },
+      "ru": {
+        "theory": "Запрет simple-name forward reference не распространяется на this.y. Поля сначала получают default, затем явные инициализаторы выполняются по порядку.",
+        "rule": "Квалифицированное чтение вперёд видит default",
+        "reasoning": "При x=this.y значение y ещё 0. x сохраняет 0; следующий инициализатор задаёт y=5. Последующее чтение x не перевычисляет инициализатор.",
+        "distractors": {
+          "A": "Верно: 0:5.",
+          "B": "Предполагает раннее выполнение инициализатора y.",
+          "C": "Обобщает запрет простого имени.",
+          "D": "Игнорирует последующее присваивание y."
+        },
+        "example": "```java\nclass A{int x=this.y;int y=5;}\nA a=new A();a.y=9;System.out.print(a.x); // 0\n```",
+        "transfer": {
+          "question": "Перенесите int y=5 перед int x=this.y. Что выводится?",
+          "answer": "5:5: y явно инициализирована до чтения в x."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3"
+      }
+    },
+    "OCP25-J03-027": {
+      "en": {
+        "theory": "Preparation sets static fields to defaults. A qualified read A.y within A's initializer is legal even before y's declaration, and may observe that default.",
+        "rule": "Qualified static forward reference",
+        "reasoning": "During initialization x=A.y reads 0; y=5 then executes. x remains 0.",
+        "distractors": {
+          "A": "Ignores y's initializer.",
+          "B": "Correct: x=0 and y=5.",
+          "C": "Assumes reverse initialization order.",
+          "D": "The access is qualified, not prohibited simple-name use."
+        },
+        "example": "```java\nclass A{static int x=A.y;static int y=8;}\nSystem.out.print(A.x+\":\"+A.y); // 0:8\n```",
+        "transfer": {
+          "question": "Change x=A.y to x=y without moving the declarations. Does it compile?",
+          "answer": "No: the simple-name read is an illegal forward reference."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3"
+      },
+      "ru": {
+        "theory": "Preparation устанавливает static fields в default. Квалифицированное чтение A.y внутри инициализатора A допустимо даже до объявления y и может увидеть default.",
+        "rule": "Квалифицированная static ссылка вперёд",
+        "reasoning": "При инициализации x=A.y читает 0; затем выполняется y=5. x остаётся 0.",
+        "distractors": {
+          "A": "Игнорирует инициализатор y.",
+          "B": "Верно: x=0 и y=5.",
+          "C": "Предполагает обратный порядок инициализации.",
+          "D": "Доступ квалифицированный, а не запрещённое простое имя."
+        },
+        "example": "```java\nclass A{static int x=A.y;static int y=8;}\nSystem.out.print(A.x+\":\"+A.y); // 0:8\n```",
+        "transfer": {
+          "question": "Замените x=A.y на x=y, не меняя порядок объявлений. Компилируется ли?",
+          "answer": "Нет: чтение по простому имени — illegal forward reference."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.3.3"
+      }
+    },
+    "OCP25-J03-028": {
+      "en": {
+        "theory": "Virtual invocation uses the actual object's runtime class even during superclass construction. In this ordinary constructor sequence, subclass initializers have not yet run when A's constructor invokes f.",
+        "rule": "Dynamic dispatch before subclass field initialization",
+        "reasoning": "The allocated B has y=0 initially. A initializes x=3 and calls f; dispatch selects B.f, reading y=0. Only afterward does B's y initializer assign 7.",
+        "distractors": {
+          "A": "The override is legal.",
+          "B": "Correct: B.f sees default y=0.",
+          "C": "Uses the superclass implementation instead of virtual dispatch.",
+          "D": "Assumes B's explicit initializer already ran."
+        },
+        "example": "```java\nclass A{A(){f();} void f(){}} class B extends A{String s=\"ok\";void f(){System.out.print(s);}}\nnew B(); // null\n```",
+        "transfer": {
+          "question": "Make A.f private and leave B.f unchanged, without @Override. What prints?",
+          "answer": "3: the private A.f is not overridden, and A.x has already been initialized."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Virtual invocation использует runtime-класс объекта даже во время конструктора суперкласса. В данной обычной цепочке инициализаторы подкласса ещё не выполнены, когда конструктор A вызывает f.",
+        "rule": "Dynamic dispatch до инициализации полей подкласса",
+        "reasoning": "Выделенный B имеет начальное y=0. A инициализирует x=3 и вызывает f; dispatch выбирает B.f, читающий y=0. Только затем initializer B присваивает y=7.",
+        "distractors": {
+          "A": "Override допустим.",
+          "B": "Верно: B.f видит default y=0.",
+          "C": "Использует реализацию суперкласса вместо virtual dispatch.",
+          "D": "Предполагает уже выполненный явный initializer B."
+        },
+        "example": "```java\nclass A{A(){f();} void f(){}} class B extends A{String s=\"ok\";void f(){System.out.print(s);}}\nnew B(); // null\n```",
+        "transfer": {
+          "question": "Сделайте A.f private, оставив B.f без изменений и без @Override. Что выводится?",
+          "answer": "3: private A.f не переопределяется, а A.x уже инициализировано."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    }
+  }
+}

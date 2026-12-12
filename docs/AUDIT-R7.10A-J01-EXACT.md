@@ -1,0 +1,3 @@
+# AUDIT-R7.10A — J01 exact exercises
+
+80 source-bound transfer fixtures, including complete classes, wrapped method bodies and explicitly authored standalone/teaching-example exercises. A canonical prompt and bilingual transfer binding is mandatory. For J01-014 both permitted observed identity outputs are accepted; the JLS guarantee itself is not proven by a finite run. J01-073/074 catch IndexOutOfBoundsException to demonstrate the superclass contract without claiming a particular implementation subtype. JDK25 CI required; these are not yet admitted into the interactive loader. Reserve corpus now screens the 80 new sources as well. No canonical answers edited. Status EXECUTION_PENDING.

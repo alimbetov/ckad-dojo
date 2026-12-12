@@ -1,0 +1,3 @@
+# J02 editorial review
+
+80/80 author-reviewed; baseline f3cceb43b4a508ab3f0be41fc1d997270a28c6c6. Stems, source code, correct keys and 91 executable scenarios preserved. Structural comparison PASS. 17 distractors changed; 8 multi-select items; bilingual explanations rewritten and calibrated difficulty {"L3":39,"L2":28,"L4":13}. Version-specific references use JLS 25, JEP 507 (preview) and JEP 456 (final since 22). Nested null-component patterns are distinguished from top-level null-selector matching. Single-answer key distribution {"D":36,"B":23,"C":9,"A":4} remains skewed; remedy in QR.13 via revision-safe permutation of options, answer keys and letter-based explanations together, not by changing semantic correctness. Independent review and successor CI pending.

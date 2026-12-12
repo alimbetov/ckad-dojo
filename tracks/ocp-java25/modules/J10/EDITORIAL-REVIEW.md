@@ -1,0 +1,3 @@
+# J10 editorial review
+
+70/70 author-reviewed; original baseline ae9377124987d805d49d5eac1bf3627688fb0603; reasoning rewrite at ef4b1642bf04ca790af9bbd90c513e3826149aae, then distractor remediation in this commit. Correct keys, source and 70 executable cases unchanged. Structural comparison PASS. 17 distractors replaced; all 70 have bilingual case-specific rationale for every alternative and Java SE 25 API references. 8 multi-select. Difficulty {"L3":25,"L2":42,"L1":3}. Independent review and successor CI pending. Some remaining distractors are elementary; improve further when replacing low-value items. Serialization, console I/O and real symlink/provider cases remain scope-recovery candidates. No claim of objective completeness.

@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J01-056": {
+      "en": {
+        "theory": "Numeric == with a primitive operand unboxes a numeric wrapper and promotes both operands. Long.equals(Object) requires a Long of equal value.",
+        "rule": "Primitive equality versus Long.equals",
+        "reasoning": "n==1 compares long 1 with promoted long 1. The equals argument 1 boxes to Integer, so the class check fails.",
+        "distractors": {
+          "A": "Correct: numeric comparison succeeds, wrapper equality fails.",
+          "B": "Misses unboxing in the first comparison.",
+          "C": "Incorrectly applies numeric promotion inside equals.",
+          "D": "Both expressions compile."
+        },
+        "example": "```java\nLong n=1L;\nSystem.out.println(n.equals(1L)); // true\n```",
+        "transfer": {
+          "question": "What if n is null in the original?",
+          "answer": "NullPointerException in n==1, before println."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1"
+      },
+      "ru": {
+        "theory": "Числовой == с примитивом распаковывает числовую обёртку и продвигает операнды. Long.equals(Object) требует Long равного значения.",
+        "rule": "Примитивное равенство и Long.equals",
+        "reasoning": "n==1 сравнивает long 1 с продвинутым long 1. Аргумент equals 1 упаковывается в Integer, поэтому проверка класса не проходит.",
+        "distractors": {
+          "A": "Верно: числовое сравнение успешно, равенство обёрток ложно.",
+          "B": "Пропускает распаковку первого сравнения.",
+          "C": "Ошибочно применяет numeric promotion внутри equals.",
+          "D": "Оба выражения компилируются."
+        },
+        "example": "```java\nLong n=1L;\nSystem.out.println(n.equals(1L)); // true\n```",
+        "transfer": {
+          "question": "Что если n равна null в исходнике?",
+          "answer": "NullPointerException в n==1, до println."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1"
+      }
+    },
+    "OCP25-J01-057": {
+      "en": {
+        "theory": "A numeric conditional between Integer and Double has primitive double type after numeric promotion. The result boxes only when assigned to Number.",
+        "rule": "Numeric conditional wrapper promotion",
+        "reasoning": "false selects Double.valueOf(2), which unboxes to double 2.0. Assignment boxes to Double and widens its reference to Number.",
+        "distractors": {
+          "A": "Boxing followed by reference widening is legal.",
+          "B": "Correct: runtime class Double and text 2.0.",
+          "C": "Ignores numeric promotion.",
+          "D": "Double.toString renders this value as 2.0."
+        },
+        "example": "```java\nNumber n=true?Integer.valueOf(1):Double.valueOf(2);\nSystem.out.println(n); // 1.0\n```",
+        "transfer": {
+          "question": "Cast both branches to Number and choose true. What class results?",
+          "answer": "Integer; the conditional now uses reference operands of type Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25.2"
+      },
+      "ru": {
+        "theory": "Числовой conditional между Integer и Double имеет примитивный тип double после продвижения. Результат упаковывается при присваивании Number.",
+        "rule": "Продвижение обёрток в numeric conditional",
+        "reasoning": "false выбирает Double.valueOf(2), распаковываемый в double 2.0. Присваивание упаковывает Double и расширяет ссылку до Number.",
+        "distractors": {
+          "A": "Boxing с расширением ссылки допустим.",
+          "B": "Верно: runtime-класс Double и текст 2.0.",
+          "C": "Игнорирует numeric promotion.",
+          "D": "Double.toString выводит это значение как 2.0."
+        },
+        "example": "```java\nNumber n=true?Integer.valueOf(1):Double.valueOf(2);\nSystem.out.println(n); // 1.0\n```",
+        "transfer": {
+          "question": "Приведите обе ветви к Number и выберите true. Каков класс результата?",
+          "answer": "Integer; conditional теперь использует ссылочные операнды типа Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25.2"
+      }
+    },
+    "OCP25-J01-058": {
+      "en": {
+        "theory": "Overload selection uses the static argument expression type and the earliest applicable invocation phase. Reference widening is strict; unboxing is loose.",
+        "rule": "Argument types and overload phases",
+        "reasoning": "The mixed numeric conditional has type double, so f(double) wins by identity. The separate Integer argument a widens to Object in phase one; f(double) would need phase two.",
+        "distractors": {
+          "A": "Ignores strict reference widening for the second call.",
+          "B": "Ignores the numeric conditional's double type.",
+          "C": "Correct: double then Object.",
+          "D": "Reverses both selections."
+        },
+        "example": "```java\nf(a.doubleValue()); // D\nf((Object)a); // O\n```",
+        "transfer": {
+          "question": "If f(Object) is removed, what prints?",
+          "answer": "DD; the second invocation may now use unboxing and widening."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Перегрузка выбирается по статическому типу выражения аргумента и первой применимой фазе. Расширение ссылки строгое; распаковка относится к loose.",
+        "rule": "Типы аргументов и фазы перегрузки",
+        "reasoning": "Смешанный числовой conditional имеет тип double, поэтому f(double) выигрывает по идентичности. Отдельный Integer a расширяется до Object на первой фазе; f(double) потребовал бы вторую.",
+        "distractors": {
+          "A": "Игнорирует строгое расширение ссылки второго вызова.",
+          "B": "Игнорирует double-тип числового conditional.",
+          "C": "Верно: double, затем Object.",
+          "D": "Меняет оба выбора местами."
+        },
+        "example": "```java\nf(a.doubleValue()); // D\nf((Object)a); // O\n```",
+        "transfer": {
+          "question": "Если удалить f(Object), что выведется?",
+          "answer": "DD; второй вызов теперь может использовать распаковку и расширение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J01-059": {
+      "en": {
+        "theory": "Local variable type inference uses an initializer expression's type. A bare array initializer is not allowed for var because it needs a declared array target type.",
+        "rule": "var requires a typed initializer expression",
+        "reasoning": "{1,2,3} is not an explicit array creation expression. The declaration is rejected before a.length can execute.",
+        "distractors": {
+          "A": "Would be true for new int[]{1,2,3}.",
+          "B": "No valid array is created.",
+          "C": "There is no runtime dereference.",
+          "D": "Correct: invalid var initializer."
+        },
+        "example": "```java\nvar a=new int[]{1,2,3};\nSystem.out.println(a.length); // 3\n```",
+        "transfer": {
+          "question": "Can int[] a={1,2,3}; compile?",
+          "answer": "Yes, the declaration supplies the target array type."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      },
+      "ru": {
+        "theory": "Вывод типа локальной переменной использует тип выражения-инициализатора. Голый array initializer недопустим для var, поскольку требует объявленного целевого типа массива.",
+        "rule": "var требует типизированного выражения",
+        "reasoning": "{1,2,3} не является явным выражением создания массива. Объявление отклоняется до выполнения a.length.",
+        "distractors": {
+          "A": "Было бы верно для new int[]{1,2,3}.",
+          "B": "Допустимый массив не создан.",
+          "C": "Runtime-разыменования нет.",
+          "D": "Верно: недопустимый инициализатор var."
+        },
+        "example": "```java\nvar a=new int[]{1,2,3};\nSystem.out.println(a.length); // 3\n```",
+        "transfer": {
+          "question": "Компилируется ли int[] a={1,2,3};?",
+          "answer": "Да, объявление предоставляет целевой тип массива."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      }
+    },
+    "OCP25-J01-060": {
+      "en": {
+        "theory": "var infers a static type from its initializer, not the runtime value. A cast of null to String has type String; a bare null initializer has the null type and is prohibited.",
+        "rule": "Typed null and local inference",
+        "reasoning": "The cast succeeds without creating an object. s has inferred type String and value null. Reference comparison with null yields true without dereferencing.",
+        "distractors": {
+          "A": "Correct: typed reference contains null.",
+          "B": "A cast does not allocate a String.",
+          "C": "The initializer has a valid static type.",
+          "D": "Reference equality does not dereference null."
+        },
+        "example": "```java\nvar s=(String)null;\ns=\"Java\";\nSystem.out.println(s.length()); // 4\n```",
+        "transfer": {
+          "question": "What happens if s=42 is used after the original declaration?",
+          "answer": "Compile failure: inferred String type does not change."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      },
+      "ru": {
+        "theory": "var выводит статический тип из инициализатора, не runtime-значение. Cast null к String имеет тип String; голый null имеет null type и запрещён.",
+        "rule": "Типизированный null и локальный вывод типа",
+        "reasoning": "Cast успешен без создания объекта. s имеет выведенный тип String и значение null. Ссылочное сравнение с null даёт true без разыменования.",
+        "distractors": {
+          "A": "Верно: типизированная ссылка содержит null.",
+          "B": "Cast не создаёт String.",
+          "C": "Инициализатор имеет допустимый статический тип.",
+          "D": "Ссылочное равенство не разыменовывает null."
+        },
+        "example": "```java\nvar s=(String)null;\ns=\"Java\";\nSystem.out.println(s.length()); // 4\n```",
+        "transfer": {
+          "question": "Что произойдёт при s=42 после исходного объявления?",
+          "answer": "Ошибка компиляции: выведенный тип String не меняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.4.1"
+      }
+    },
+    "OCP25-J01-061": {
+      "en": {
+        "theory": "Definite assignment is a compile-time flow analysis with special rules for boolean constants and &&. Locals must be assigned on all relevant paths before reading.",
+        "rule": "Definite assignment through constant true AND",
+        "reasoning": "The constant true left operand forces evaluation of (n=5)>0. Flow rules establish n assigned even after the if; the condition is true at runtime and both prints execute.",
+        "distractors": {
+          "A": "No reference or unboxing is involved.",
+          "B": "Correct: 5 inside and 5 after the if.",
+          "C": "Omits the second print.",
+          "D": "Ignores the special constant-true flow rule."
+        },
+        "example": "```java\nint n;\nboolean b=true && ((n=5)>0);\nSystem.out.println(n); // 5\n```",
+        "transfer": {
+          "question": "Replace true with a nonconstant boolean variable. Is the final read legal?",
+          "answer": "No: short circuit can bypass assignment."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.1.2"
+      },
+      "ru": {
+        "theory": "Definite assignment — анализ потока при компиляции со специальными правилами boolean-констант и &&. Локальные переменные должны быть присвоены на всех соответствующих путях до чтения.",
+        "rule": "Definite assignment через константный true AND",
+        "reasoning": "Константа true слева заставляет вычислить (n=5)>0. Правила потока устанавливают присвоенность n после if; при выполнении условие истинно и оба print выполняются.",
+        "distractors": {
+          "A": "Нет ссылок или распаковки.",
+          "B": "Верно: 5 внутри и 5 после if.",
+          "C": "Пропускает второй print.",
+          "D": "Игнорирует специальное правило потока для true."
+        },
+        "example": "```java\nint n;\nboolean b=true && ((n=5)>0);\nSystem.out.println(n); // 5\n```",
+        "transfer": {
+          "question": "Замените true неконстантной boolean-переменной. Допустимо ли итоговое чтение?",
+          "answer": "Нет: short circuit может обойти присваивание."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.1.2"
+      }
+    },
+    "OCP25-J01-062": {
+      "en": {
+        "theory": "For ||, reaching the true outcome may mean only the left operand ran. The compiler must establish assignment on every path to the read; local primitives have no automatic default.",
+        "rule": "Definite assignment through OR",
+        "reasoning": "b is a nonconstant boolean. When it is true, the RHS assignment is skipped but the if body is entered. Therefore n is not definitely assigned at println.",
+        "distractors": {
+          "A": "Assumes RHS runs for every true result.",
+          "B": "There is no null reference involved.",
+          "C": "Correct: unassigned local read.",
+          "D": "Zero is a field default, not a local default."
+        },
+        "example": "```java\nint n=0;\nboolean b=Boolean.parseBoolean(\"true\");\nif(b || ((n=5)>0)) System.out.println(n); // 0\n```",
+        "transfer": {
+          "question": "Replace || with && and keep n uninitialized. Is the body read legal?",
+          "answer": "Yes; a true result requires the RHS to run, so n is definitely assigned inside the body."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.1.3"
+      },
+      "ru": {
+        "theory": "Для || истинный исход может означать выполнение только левого операнда. Компилятор должен установить присваивание на каждом пути к чтению; локальные примитивы не имеют автоматического default.",
+        "rule": "Definite assignment через OR",
+        "reasoning": "b — неконстантный boolean. При true присваивание RHS пропускается, но тело if выполняется. Поэтому n не definitely assigned в println.",
+        "distractors": {
+          "A": "Предполагает выполнение RHS при каждом true.",
+          "B": "Null-ссылки здесь нет.",
+          "C": "Верно: чтение неприсвоенной локальной переменной.",
+          "D": "Ноль — default поля, а не локальной переменной."
+        },
+        "example": "```java\nint n=0;\nboolean b=Boolean.parseBoolean(\"true\");\nif(b || ((n=5)>0)) System.out.println(n); // 0\n```",
+        "transfer": {
+          "question": "Замените || на &&, оставив n без инициализации. Допустимо ли чтение в теле?",
+          "answer": "Да; true требует выполнения RHS, поэтому внутри тела n definitely assigned."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html#jls-16.1.3"
+      }
+    },
+    "OCP25-J01-063": {
+      "en": {
+        "theory": "Binary numeric promotion converts char to int for arithmetic. When one operand is String, + concatenates using string conversion; the operators group left to right.",
+        "rule": "char arithmetic and string conversion",
+        "reasoning": "'A' is code unit 65. c+1 yields int 66. Appending colon produces \"66:\"; appending c uses A, and appending 1 yields \"66:A1\".",
+        "distractors": {
+          "A": "Begins concatenation before a String operand exists.",
+          "B": "Incorrectly treats the final c and 1 as a single char successor B, instead of two string concatenations.",
+          "C": "Incorrectly treats both additions as yielding the char successor B; numeric addition produces int.",
+          "D": "Correct: arithmetic first, concatenation thereafter."
+        },
+        "example": "```java\nchar c='A';\nSystem.out.println((char)(c+1)); // B\n```",
+        "transfer": {
+          "question": "What does c+1+\":\"+(c+1) print?",
+          "answer": "66:66; parentheses force the second arithmetic addition before concatenation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1"
+      },
+      "ru": {
+        "theory": "Binary numeric promotion преобразует char в int для арифметики. Если операнд String, + конкатенирует со строковым преобразованием; группировка слева направо.",
+        "rule": "Арифметика char и строковое преобразование",
+        "reasoning": "'A' — кодовая единица 65. c+1 даёт int 66. Добавление двоеточия даёт \"66:\"; добавление c использует A, затем 1 даёт \"66:A1\".",
+        "distractors": {
+          "A": "Начинает конкатенацию до появления String.",
+          "B": "Ошибочно считает последние c и 1 одним следующим символом B вместо двух строковых конкатенаций.",
+          "C": "Ошибочно считает оба сложения возвращающими следующий char B; числовое сложение даёт int.",
+          "D": "Верно: сначала арифметика, затем конкатенация."
+        },
+        "example": "```java\nchar c='A';\nSystem.out.println((char)(c+1)); // B\n```",
+        "transfer": {
+          "question": "Что печатает c+1+\":\"+(c+1)?",
+          "answer": "66:66; скобки заставляют выполнить второе сложение до конкатенации."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1"
+      }
+    },
+    "OCP25-J01-064": {
+      "en": {
+        "theory": "String concatenation converts a null reference to the four-character text null. Instance method invocation on null throws NullPointerException.",
+        "rule": "Null string conversion versus dereference",
+        "reasoning": "s+1 becomes \"null1\" and the first println completes. The later s.length() fails before its println can execute.",
+        "distractors": {
+          "A": "Correct: first output then exception.",
+          "B": "A null reference has no String length.",
+          "C": "Concatenation handles null without instance method invocation on it.",
+          "D": "The concatenation and method call are syntactically valid."
+        },
+        "example": "```java\nString s=null;\nSystem.out.println(String.valueOf((Object)s).length()); // 4\n```",
+        "transfer": {
+          "question": "Replace s.length() with (s+\"\").length(). What is printed on line two?",
+          "answer": "4: concatenation creates the non-null text \"null\"."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1"
+      },
+      "ru": {
+        "theory": "Конкатенация преобразует null-ссылку в текст null из четырёх символов. Вызов instance-метода на null выбрасывает NullPointerException.",
+        "rule": "Строковое преобразование null и разыменование",
+        "reasoning": "s+1 становится \"null1\", первый println завершается. Последующий s.length() падает до выполнения своего println.",
+        "distractors": {
+          "A": "Верно: первый вывод, затем исключение.",
+          "B": "Null-ссылка не имеет длины String.",
+          "C": "Конкатенация обрабатывает null без вызова instance-метода на ней.",
+          "D": "Конкатенация и вызов метода допустимы синтаксически."
+        },
+        "example": "```java\nString s=null;\nSystem.out.println(String.valueOf((Object)s).length()); // 4\n```",
+        "transfer": {
+          "question": "Замените s.length() на (s+\"\").length(). Что печатается во второй строке?",
+          "answer": "4: конкатенация создаёт ненулевой текст \"null\"."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.18.1"
+      }
+    },
+    "OCP25-J01-065": {
+      "en": {
+        "theory": "A null literal can match reference parameters. Among applicable overloads, a subtype parameter is more specific than its supertype; String.valueOf(char[]) is more specific than valueOf(Object).",
+        "rule": "Most specific null overload",
+        "reasoning": "Overload resolution selects char[], not Object. The selected implementation requires a non-null character array; the call throws before println.",
+        "distractors": {
+          "A": "Null array is not an empty array.",
+          "B": "Correct: selected char[] overload rejects null.",
+          "C": "Would result from the Object overload instead.",
+          "D": "char[] is more specific than Object, so no ambiguity."
+        },
+        "example": "```java\nSystem.out.println(String.valueOf((Object)null)); // null\n```",
+        "transfer": {
+          "question": "What does String.valueOf(new char[0]).length() return?",
+          "answer": "0; an actual empty array is valid, unlike null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Литерал null подходит ссылочным параметрам. Среди применимых перегрузок параметр-подтип специфичнее супертипа; String.valueOf(char[]) специфичнее valueOf(Object).",
+        "rule": "Наиболее специфичная перегрузка для null",
+        "reasoning": "Разрешение перегрузки выбирает char[], не Object. Выбранная реализация требует ненулевой массив символов; вызов падает до println.",
+        "distractors": {
+          "A": "Null-массив не пустой массив.",
+          "B": "Верно: выбранная char[] перегрузка отклоняет null.",
+          "C": "Получилось бы при перегрузке Object.",
+          "D": "char[] специфичнее Object, неоднозначности нет."
+        },
+        "example": "```java\nSystem.out.println(String.valueOf((Object)null)); // null\n```",
+        "transfer": {
+          "question": "Что возвращает String.valueOf(new char[0]).length()?",
+          "answer": "0; реальный пустой массив допустим, в отличие от null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J01-066": {
+      "en": {
+        "theory": "The null literal is applicable to String, char[] and Object parameters. A unique most specific method is needed; String and char[] are unrelated types.",
+        "rule": "Ambiguous unrelated reference overloads",
+        "reasoning": "Both String and char[] are more specific than Object, but neither is more specific than the other. The compiler rejects print(null) as ambiguous.",
+        "distractors": {
+          "A": "Would occur for an explicitly cast null char array.",
+          "B": "No execution is possible.",
+          "C": "Correct: two incomparable maximally specific overloads.",
+          "D": "Would occur with an explicit String or Object cast."
+        },
+        "example": "```java\nSystem.out.print((String)null); // null\n```",
+        "transfer": {
+          "question": "Does System.out.print((Object)null) resolve the ambiguity?",
+          "answer": "Yes: only Object is applicable here; it prints null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Литерал null подходит String, char[] и Object. Нужен единственный наиболее специфичный метод; String и char[] — несвязанные типы.",
+        "rule": "Неоднозначные перегрузки несвязанных ссылок",
+        "reasoning": "String и char[] специфичнее Object, но ни один не специфичнее другого. Компилятор отклоняет print(null) как неоднозначный.",
+        "distractors": {
+          "A": "Возникло бы при явном приведении null к char[].",
+          "B": "Выполнение невозможно.",
+          "C": "Верно: две несопоставимые максимально специфичные перегрузки.",
+          "D": "Получилось бы при явном cast к String или Object."
+        },
+        "example": "```java\nSystem.out.print((String)null); // null\n```",
+        "transfer": {
+          "question": "Устраняет ли System.out.print((Object)null) неоднозначность?",
+          "answer": "Да: здесь применим Object; он печатает null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J01-067": {
+      "en": {
+        "theory": "indexOf(str,fromIndex) finds the first matching start at or after the bound; lastIndexOf finds the last matching start at or before it. Overlapping matches are allowed.",
+        "rule": "Substring search start-position bounds",
+        "reasoning": "In ababa, aba starts at 0 and 2. Forward search from 1 selects 2; backward search bounded by 1 selects 0.",
+        "distractors": {
+          "A": "Reverses the search directions.",
+          "B": "Ignores the backward start-position limit.",
+          "C": "Misses the forward match at 2.",
+          "D": "Correct: 2:0."
+        },
+        "example": "```java\nString s=\"ababa\";\nSystem.out.println(s.lastIndexOf(\"aba\",2)); // 2\n```",
+        "transfer": {
+          "question": "What is s.indexOf(\"aba\",3)?",
+          "answer": "-1: no matching start at or after 3."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "indexOf(str,fromIndex) ищет первое начало совпадения не раньше границы; lastIndexOf — последнее начало не позже неё. Перекрывающиеся совпадения допустимы.",
+        "rule": "Границы начальных позиций поиска подстроки",
+        "reasoning": "В ababa подстрока aba начинается в 0 и 2. Прямой поиск с 1 выбирает 2; обратный с границей 1 выбирает 0.",
+        "distractors": {
+          "A": "Меняет направления поиска местами.",
+          "B": "Игнорирует границу начала обратного поиска.",
+          "C": "Пропускает прямое совпадение в 2.",
+          "D": "Верно: 2:0."
+        },
+        "example": "```java\nString s=\"ababa\";\nSystem.out.println(s.lastIndexOf(\"aba\",2)); // 2\n```",
+        "transfer": {
+          "question": "Чему равно s.indexOf(\"aba\",3)?",
+          "answer": "-1: нет начала совпадения с позиции 3 или позже."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    },
+    "OCP25-J01-068": {
+      "en": {
+        "theory": "substring uses UTF-16 indices. A begin equal to length gives an empty suffix. Two bounds require 0 <= begin <= end <= length.",
+        "rule": "Empty suffix and invalid interval",
+        "reasoning": "Java has length 4. substring(4) is empty and prints length 0. substring(3,2) violates begin<=end and throws before the second print.",
+        "distractors": {
+          "A": "Correct: valid first call, invalid second.",
+          "B": "Reversed bounds do not select a character.",
+          "C": "The first call is within the legal boundary.",
+          "D": "Range checks occur during execution."
+        },
+        "example": "```java\nSystem.out.println(\"Java\".substring(4,4).length()); // 0\n```",
+        "transfer": {
+          "question": "Replace substring(3,2) with substring(2,3). What is the total output?",
+          "answer": "0v, since index 2 contains v and end 3 is excluded."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      },
+      "ru": {
+        "theory": "substring использует индексы UTF-16. begin, равный length, даёт пустой суффикс. Две границы требуют 0 <= begin <= end <= length.",
+        "rule": "Пустой суффикс и недопустимый интервал",
+        "reasoning": "Java имеет длину 4. substring(4) пуста и печатает длину 0. substring(3,2) нарушает begin<=end и падает до второго print.",
+        "distractors": {
+          "A": "Верно: первый вызов допустим, второй нет.",
+          "B": "Обратные границы не выбирают символ.",
+          "C": "Первый вызов находится в допустимой границе.",
+          "D": "Диапазон проверяется при выполнении."
+        },
+        "example": "```java\nSystem.out.println(\"Java\".substring(4,4).length()); // 0\n```",
+        "transfer": {
+          "question": "Замените substring(3,2) на substring(2,3). Каков общий вывод?",
+          "answer": "0v, поскольку индекс 2 содержит v, а конец 3 исключён."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html"
+      }
+    }
+  }
+}

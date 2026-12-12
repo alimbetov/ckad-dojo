@@ -1,0 +1,730 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J05-033": {
+      "en": {
+        "theory": "A type variable does not name an instantiable class. Even a class bound does not guarantee a constructor of the actual type.",
+        "rule": "Instantiation of type variables",
+        "reasoning": "new T() is rejected at compile time, before erasure can affect execution.",
+        "distractors": {
+          "A": "No dereference occurs.",
+          "B": "Correct: new T() is forbidden.",
+          "C": "Erasure does not select an actual constructor.",
+          "D": "No reflective instantiation is attempted."
+        },
+        "example": "```java\nstatic <T> T create(java.util.function.Supplier<T> factory){return factory.get();} // create(StringBuilder::new)\n```",
+        "transfer": {
+          "question": "Replace f() with <T> void f(java.util.function.Supplier<T> s){T x=s.get();} and call f(StringBuilder::new). Does it compile?",
+          "answer": "Yes; the supplier constructs the actual type. No output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9"
+      },
+      "ru": {
+        "theory": "Переменная типа не обозначает конкретный создаваемый класс. Даже class bound не гарантирует конструктор фактического типа.",
+        "rule": "Создание экземпляра переменной типа",
+        "reasoning": "new T() отклоняется при компиляции, до влияния erasure на выполнение.",
+        "distractors": {
+          "A": "Разыменования нет.",
+          "B": "Верно: new T() запрещён.",
+          "C": "Erasure не выбирает фактический конструктор.",
+          "D": "Reflection не используется."
+        },
+        "example": "```java\nstatic <T> T create(java.util.function.Supplier<T> factory){return factory.get();} // create(StringBuilder::new)\n```",
+        "transfer": {
+          "question": "Замените f() на <T> void f(java.util.function.Supplier<T> s){T x=s.get();} и вызовите f(StringBuilder::new). Компилируется ли?",
+          "answer": "Да; supplier создаёт фактический тип. Вывода нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.9"
+      }
+    },
+    "OCP25-J05-034": {
+      "en": {
+        "theory": "Array creation requires a reifiable component type; a type variable is not reifiable.",
+        "rule": "Generic array allocation",
+        "reasoning": "T[] is a legal reference type but new T[2] is forbidden.",
+        "distractors": {
+          "A": "No store takes place.",
+          "B": "No cast takes place.",
+          "C": "Correct: allocation is rejected.",
+          "D": "Object[] is not guaranteed to be T[]."
+        },
+        "example": "```java\nstatic <T> T[] make(java.util.function.IntFunction<T[]> factory){return factory.apply(2);} // make(String[]::new)\n```",
+        "transfer": {
+          "question": "Replace the body with T[] a=null;. Does the original call f() compile?",
+          "answer": "Yes: declaration and null assignment do not create an array."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1"
+      },
+      "ru": {
+        "theory": "Создание массива требует reifiable component type; переменная типа не reifiable.",
+        "rule": "Выделение generic array",
+        "reasoning": "T[] допустимый ссылочный тип, но new T[2] запрещено.",
+        "distractors": {
+          "A": "Записи нет.",
+          "B": "Cast отсутствует.",
+          "C": "Верно: allocation отклоняется.",
+          "D": "Object[] не гарантированно T[]."
+        },
+        "example": "```java\nstatic <T> T[] make(java.util.function.IntFunction<T[]> factory){return factory.apply(2);} // make(String[]::new)\n```",
+        "transfer": {
+          "question": "Замените тело на T[] a=null;. Компилируется ли исходный вызов f()?",
+          "answer": "Да: объявление и присваивание null не создают массив."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.10.1"
+      }
+    },
+    "OCP25-J05-035": {
+      "en": {
+        "theory": "Parameterizations of List erase to List. Methods in one class cannot have conflicting erased signatures.",
+        "rule": "Same-erasure overload clash",
+        "reasoning": "Both f declarations erase to f(List). The error is in the declarations, not in choosing the call.",
+        "distractors": {
+          "A": "Invalid declarations cannot run.",
+          "B": "No cast occurs.",
+          "C": "Type arguments do not distinguish erased signatures.",
+          "D": "Correct: compilation fails."
+        },
+        "example": "```java\nstatic void f(java.util.List<String> a){} static void f(java.util.Set<Integer> a){} // distinct erasures\n```",
+        "transfer": {
+          "question": "Rename f(List<String>) to g(List<String>), keeping the original call. What happens?",
+          "answer": "Compiles and completes without output; the name clash is removed."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2"
+      },
+      "ru": {
+        "theory": "Параметризации List стираются до List. Методы одного класса не могут иметь конфликтующие erased signatures.",
+        "rule": "Конфликт перегрузок с одинаковым erasure",
+        "reasoning": "Оба объявления f стираются до f(List). Ошибка в объявлениях, не в выборе вызова.",
+        "distractors": {
+          "A": "Недопустимые объявления не выполняются.",
+          "B": "Cast отсутствует.",
+          "C": "Аргументы типов не различают erased signatures.",
+          "D": "Верно: ошибка компиляции."
+        },
+        "example": "```java\nstatic void f(java.util.List<String> a){} static void f(java.util.Set<Integer> a){} // distinct erasures\n```",
+        "transfer": {
+          "question": "Переименуйте f(List<String>) в g(List<String>), сохранив исходный вызов. Что произойдёт?",
+          "answer": "Компилируется и завершается без вывода; конфликт имён устранён."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.2"
+      }
+    },
+    "OCP25-J05-036": {
+      "en": {
+        "theory": "Overriding is checked after substituting superclass type arguments. A bridge may preserve dispatch at the erased JVM signature.",
+        "rule": "Substituted override and bridge",
+        "reasoning": "A<String>.f has substituted signature String f(String). B overrides it and returns x+x, so a.f(\"a\") yields aa.",
+        "distractors": {
+          "A": "Ignores B's override.",
+          "B": "The override is legal despite erasure.",
+          "C": "The String argument satisfies the bridge cast.",
+          "D": "Correct: aa."
+        },
+        "example": "```java\nclass A<T>{T f(T x){return x;}}class B extends A<String>{@Override String f(String x){return x+x;}} // javap -c B shows the bridge after compilation\n```",
+        "transfer": {
+          "question": "Change A<String> a=new B() to raw A a=new B(), and call a.f(1). What happens?",
+          "answer": "Unchecked invocation can compile; the bridge's cast to String fails with ClassCastException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      },
+      "ru": {
+        "theory": "Overriding проверяется после подстановки аргументов типа суперкласса. Bridge может сохранять dispatch для erased JVM signature.",
+        "rule": "Override после подстановки и bridge",
+        "reasoning": "A<String>.f после подстановки имеет сигнатуру String f(String). B переопределяет её и возвращает x+x, поэтому a.f(\"a\") даёт aa.",
+        "distractors": {
+          "A": "Игнорирует override B.",
+          "B": "Override допустим несмотря на erasure.",
+          "C": "Аргумент String удовлетворяет bridge cast.",
+          "D": "Верно: aa."
+        },
+        "example": "```java\nclass A<T>{T f(T x){return x;}}class B extends A<String>{@Override String f(String x){return x+x;}} // javap -c B shows the bridge after compilation\n```",
+        "transfer": {
+          "question": "Замените A<String> a=new B() на raw A a=new B() и вызовите a.f(1). Что произойдёт?",
+          "answer": "Unchecked invocation может компилироваться; cast к String в bridge вызывает ClassCastException."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      }
+    },
+    "OCP25-J05-037": {
+      "en": {
+        "theory": "T extends Number & Comparable<T> requires a Number subtype comparable to its own T. The method can use members of both bounds.",
+        "rule": "Recursive intersection bound",
+        "reasoning": "Both int arguments box to Integer. Integer satisfies both bounds; compareTo returns a negative value and signum returns -1.",
+        "distractors": {
+          "A": "Correct: first argument is smaller.",
+          "B": "Reverses comparison.",
+          "C": "The arguments differ.",
+          "D": "The class-first bound is legal."
+        },
+        "example": "```java\nstatic <T extends Comparable<T>> boolean less(T a,T b){return a.compareTo(b)<0;} // less(\"a\",\"b\") is true\n```",
+        "transfer": {
+          "question": "Change f(1,2) to f(1,2.0). Does it compile?",
+          "answer": "No: Integer and Double cannot satisfy one common T with Comparable<T> in this invocation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4"
+      },
+      "ru": {
+        "theory": "T extends Number & Comparable<T> требует подтип Number, сравнимый со своим T. Метод может использовать члены обеих границ.",
+        "rule": "Рекурсивная intersection bound",
+        "reasoning": "Оба int упаковываются в Integer. Integer удовлетворяет обеим границам; compareTo отрицателен, signum возвращает -1.",
+        "distractors": {
+          "A": "Верно: первый аргумент меньше.",
+          "B": "Обращает сравнение.",
+          "C": "Аргументы различаются.",
+          "D": "Class-first bound допустима."
+        },
+        "example": "```java\nstatic <T extends Comparable<T>> boolean less(T a,T b){return a.compareTo(b)<0;} // less(\"a\",\"b\") is true\n```",
+        "transfer": {
+          "question": "Замените f(1,2) на f(1,2.0). Компилируется ли?",
+          "answer": "Нет: Integer и Double не удовлетворяют одному общему T с Comparable<T> в этом вызове."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4"
+      }
+    },
+    "OCP25-J05-038": {
+      "en": {
+        "theory": "An intersection type-parameter bound may start with a class, followed only by interfaces.",
+        "rule": "Class bound must be first",
+        "reasoning": "Comparable<T> & Number puts a class in a subsequent bound, which is illegal.",
+        "distractors": {
+          "A": "No runtime invocation occurs.",
+          "B": "Correct: invalid bound order.",
+          "C": "Interfaces cannot precede a class bound.",
+          "D": "No cast is reached."
+        },
+        "example": "```java\nstatic <T extends Number & Comparable<T>> int compare(T a,T b){return a.compareTo(b);}\n```",
+        "transfer": {
+          "question": "Reverse the bounds to Number & Comparable<T>. What happens?",
+          "answer": "Compilation succeeds; f(1) completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4"
+      },
+      "ru": {
+        "theory": "Intersection bound параметра типа может начинаться классом, после которого допустимы только интерфейсы.",
+        "rule": "Граница-класс должна быть первой",
+        "reasoning": "Comparable<T> & Number помещает класс в последующую границу, что запрещено.",
+        "distractors": {
+          "A": "Runtime-вызова нет.",
+          "B": "Верно: недопустимый порядок границ.",
+          "C": "Интерфейсы не могут предшествовать границе-классу.",
+          "D": "Cast не достигается."
+        },
+        "example": "```java\nstatic <T extends Number & Comparable<T>> int compare(T a,T b){return a.compareTo(b);}\n```",
+        "transfer": {
+          "question": "Поменяйте границы на Number & Comparable<T>. Что произойдёт?",
+          "answer": "Компиляция успешна; f(1) завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.4"
+      }
+    },
+    "OCP25-J05-039": {
+      "en": {
+        "theory": "An explicit method type argument fixes T before argument conversion. Different runtime classes can widen to one reference parameter type.",
+        "rule": "Explicit type witness",
+        "reasoning": "T is Number. Integer 1 and Double 2.5 both widen to Number. String concatenation renders 1:2.5.",
+        "distractors": {
+          "A": "Both arguments are applicable.",
+          "B": "No narrowing cast is required.",
+          "C": "Correct: 1:2.5.",
+          "D": "No truncation occurs."
+        },
+        "example": "```java\nstatic <T> T id(T x){return x;} // Test.<Number>id(1) has static type Number\n```",
+        "transfer": {
+          "question": "Change the explicit witness to <Integer>. Does it compile?",
+          "answer": "No: 2.5 cannot be converted to Integer by invocation conversion."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12"
+      },
+      "ru": {
+        "theory": "Явный аргумент типа метода фиксирует T до преобразования аргументов. Разные runtime-классы могут расширяться до одного ссылочного типа.",
+        "rule": "Явный type witness",
+        "reasoning": "T — Number. Integer 1 и Double 2.5 расширяются до Number. Конкатенация выводит 1:2.5.",
+        "distractors": {
+          "A": "Оба аргумента применимы.",
+          "B": "Narrowing cast не требуется.",
+          "C": "Верно: 1:2.5.",
+          "D": "Усечения нет."
+        },
+        "example": "```java\nstatic <T> T id(T x){return x;} // Test.<Number>id(1) has static type Number\n```",
+        "transfer": {
+          "question": "Замените явный type witness на <Integer>. Компилируется ли?",
+          "answer": "Нет: 2.5 нельзя преобразовать в Integer через invocation conversion."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12"
+      }
+    },
+    "OCP25-J05-040": {
+      "en": {
+        "theory": "A generic invocation in assignment context must satisfy both argument and result constraints.",
+        "rule": "Conflicting inference constraints",
+        "reasoning": "Double must be a subtype of inferred T, and T must be compatible with Integer. No T satisfies both constraints.",
+        "distractors": {
+          "A": "Double cannot be assigned to Integer.",
+          "B": "No unchecked cast is inserted to repair inference.",
+          "C": "Correct: incompatible bounds.",
+          "D": "No implicit wrapper-to-wrapper numeric narrowing."
+        },
+        "example": "```java\nstatic <T extends Number> T id(T n){return n;} // Number n=id(2.5);\n```",
+        "transfer": {
+          "question": "Change Integer x to Number x. What prints?",
+          "answer": "2.5: the result can be Double and still fit Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5"
+      },
+      "ru": {
+        "theory": "Generic invocation в контексте присваивания должен удовлетворять ограничениям аргумента и результата.",
+        "rule": "Конфликт ограничений inference",
+        "reasoning": "Double должен быть подтипом выведенного T, а T совместим с Integer. Нет T, удовлетворяющего обоим ограничениям.",
+        "distractors": {
+          "A": "Double нельзя присвоить Integer.",
+          "B": "Unchecked cast не вставляется для исправления inference.",
+          "C": "Верно: несовместимые границы.",
+          "D": "Неявного numeric narrowing между wrappers нет."
+        },
+        "example": "```java\nstatic <T extends Number> T id(T n){return n;} // Number n=id(2.5);\n```",
+        "transfer": {
+          "question": "Замените Integer x на Number x. Что выводится?",
+          "answer": "2.5: результат может быть Double и подходить Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18.5"
+      }
+    },
+    "OCP25-J05-041": {
+      "en": {
+        "theory": "A producer List<? extends T> supplies values assignable to T; a consumer List<? super T> accepts T. These are static type guarantees, not mutability guarantees.",
+        "rule": "PECS transfer constraints",
+        "reasoning": "The source supplies Integer 3, the mutable destination accepts Number. T=Integer is a valid solution; the add succeeds.",
+        "distractors": {
+          "A": "Correct: 3.",
+          "B": "The wildcard constraints are compatible.",
+          "C": "The source value is non-null.",
+          "D": "Only the destination is mutated, and it is mutable."
+        },
+        "example": "```java\nstatic <T> void copy(java.util.List<? extends T> s,java.util.List<? super T> d){d.add(s.get(0));}\n```",
+        "transfer": {
+          "question": "Replace the destination initializer with List.<Number>of(). What happens?",
+          "answer": "Compilation succeeds, but add throws UnsupportedOperationException because List.of is unmodifiable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18"
+      },
+      "ru": {
+        "theory": "Producer List<? extends T> отдаёт значения, присваиваемые T; consumer List<? super T> принимает T. Это гарантии типов, не изменяемости.",
+        "rule": "Ограничения переноса PECS",
+        "reasoning": "Источник отдаёт Integer 3, изменяемая цель принимает Number. T=Integer — допустимое решение; add успешен.",
+        "distractors": {
+          "A": "Верно: 3.",
+          "B": "Wildcard constraints совместимы.",
+          "C": "Значение источника не null.",
+          "D": "Меняется только изменяемая цель."
+        },
+        "example": "```java\nstatic <T> void copy(java.util.List<? extends T> s,java.util.List<? super T> d){d.add(s.get(0));}\n```",
+        "transfer": {
+          "question": "Замените initializer назначения на List.<Number>of(). Что произойдёт?",
+          "answer": "Компиляция успешна, но add вызывает UnsupportedOperationException: List.of неизменяем по структуре."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18"
+      }
+    },
+    "OCP25-J05-042": {
+      "en": {
+        "theory": "An extends wildcard captures an unknown subtype. Non-null insertion requires proof of that exact captured type; reading as the upper bound is safe.",
+        "rule": "Upper bound restricts writes",
+        "reasoning": "The declared List<? extends Number> could reference List<Double>. An Integer insertion is rejected even though this allocation uses Integer.",
+        "distractors": {
+          "A": "Correct: add(1) fails.",
+          "B": "Initializer does not determine member access type.",
+          "C": "Correct: get can widen to Number.",
+          "D": "Correct: null fits every captured reference type.",
+          "E": "clear/remove can still mutate a supported list."
+        },
+        "example": "```java\njava.util.List<? extends Number> p=java.util.List.of(1);Number n=p.get(0); // legal\n```",
+        "transfer": {
+          "question": "Replace add(1) with add(null); System.out.print(a.size());. What prints?",
+          "answer": "1: the captured type permits null and this ArrayList accepts it."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Extends wildcard захватывает неизвестный подтип. Ненулевая вставка требует доказательства точного captured type; чтение как upper bound безопасно.",
+        "rule": "Upper bound ограничивает запись",
+        "reasoning": "Объявленный List<? extends Number> мог бы ссылаться на List<Double>. Вставка Integer отклоняется, хотя здесь выделен Integer.",
+        "distractors": {
+          "A": "Верно: add(1) не компилируется.",
+          "B": "Initializer не определяет тип доступа к членам.",
+          "C": "Верно: get совместим с Number.",
+          "D": "Верно: null подходит любому captured reference type.",
+          "E": "clear/remove могут менять поддерживающий их список."
+        },
+        "example": "```java\njava.util.List<? extends Number> p=java.util.List.of(1);Number n=p.get(0); // legal\n```",
+        "transfer": {
+          "question": "Замените add(1) на add(null); System.out.print(a.size());. Что выводится?",
+          "answer": "1: captured type допускает null, данный ArrayList его принимает."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-043": {
+      "en": {
+        "theory": "Null is assignable to every reference type, including a captured wildcard. Runtime collection contracts may still reject null.",
+        "rule": "Null insertion under extends",
+        "reasoning": "ArrayList accepts null, so the single insertion increases size to 1.",
+        "distractors": {
+          "A": "The implementation accepts null.",
+          "B": "Correct: size 1.",
+          "C": "Null occupies a list slot.",
+          "D": "The insertion is statically valid."
+        },
+        "example": "```java\njava.util.List<? extends Number> a=new java.util.ArrayList<Integer>();a.add(null);System.out.print(a.get(0)==null); // true\n```",
+        "transfer": {
+          "question": "Change the print to a.get(0).intValue(). What happens?",
+          "answer": "NullPointerException: the read succeeds but the retrieved null cannot receive intValue()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Null присваиваем любому ссылочному типу, включая captured wildcard. Runtime-контракт коллекции всё же может запрещать null.",
+        "rule": "Вставка null при extends",
+        "reasoning": "ArrayList принимает null, поэтому единственная вставка увеличивает size до 1.",
+        "distractors": {
+          "A": "Реализация принимает null.",
+          "B": "Верно: size 1.",
+          "C": "Null занимает слот списка.",
+          "D": "Вставка статически допустима."
+        },
+        "example": "```java\njava.util.List<? extends Number> a=new java.util.ArrayList<Integer>();a.add(null);System.out.print(a.get(0)==null); // true\n```",
+        "transfer": {
+          "question": "Замените print на a.get(0).intValue(). Что произойдёт?",
+          "answer": "NullPointerException: чтение успешно, но полученный null не может быть receiver intValue()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-044": {
+      "en": {
+        "theory": "A List<? super Integer> may have element type Integer or one of its supertypes. Integer insertion is safe; general reads are guaranteed only as Object.",
+        "rule": "Lower bound permits Integer writes",
+        "reasoning": "1 boxes to Integer and fits the lower bound. The stored Integer is printed as 1.",
+        "distractors": {
+          "A": "No narrowing cast is needed.",
+          "B": "Correct: 1.",
+          "C": "Ignores the successful insertion.",
+          "D": "Lower-bound insertion is legal."
+        },
+        "example": "```java\njava.util.List<? super Integer> a=new java.util.ArrayList<Object>();a.add(7);Object x=a.get(0);\n```",
+        "transfer": {
+          "question": "Replace a.add(1) with a.add(1L). Does it compile?",
+          "answer": "No: Long is not guaranteed compatible with the captured type."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "List<? super Integer> может иметь элемент Integer или его супертип. Вставка Integer безопасна; общее чтение гарантировано лишь как Object.",
+        "rule": "Lower bound допускает запись Integer",
+        "reasoning": "1 упаковывается в Integer и подходит lower bound. Сохранённый Integer выводится как 1.",
+        "distractors": {
+          "A": "Narrowing cast не нужен.",
+          "B": "Верно: 1.",
+          "C": "Игнорирует успешную вставку.",
+          "D": "Lower-bound insertion допустима."
+        },
+        "example": "```java\njava.util.List<? super Integer> a=new java.util.ArrayList<Object>();a.add(7);Object x=a.get(0);\n```",
+        "transfer": {
+          "question": "Замените a.add(1) на a.add(1L). Компилируется ли?",
+          "answer": "Нет: Long не гарантированно совместим с captured type."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-045": {
+      "en": {
+        "theory": "The lower bound promises acceptance of Integer, not all Number subtypes. The declared wildcard is the contract for checking writes.",
+        "rule": "Lower bound is not Number",
+        "reasoning": "Double 2.5 cannot be added safely: the same declared reference could point to List<Integer>.",
+        "distractors": {
+          "A": "No runtime cast occurs.",
+          "B": "Mutability is not the problem.",
+          "C": "Correct: compilation fails.",
+          "D": "The initializer does not widen the declared write contract."
+        },
+        "example": "```java\njava.util.List<? super Integer> a=new java.util.ArrayList<Number>();a.add(2); // legal\n```",
+        "transfer": {
+          "question": "Replace a.add(2.5) with a.add(2);System.out.print(a.size());. What prints?",
+          "answer": "1: 2 boxes to Integer and fits every allowed element type."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Lower bound обещает приём Integer, не всех подтипов Number. Объявленный wildcard — контракт проверки записи.",
+        "rule": "Lower bound не является Number",
+        "reasoning": "Double 2.5 нельзя безопасно добавить: та же объявленная ссылка могла бы обозначать List<Integer>.",
+        "distractors": {
+          "A": "Runtime cast отсутствует.",
+          "B": "Изменяемость не является причиной.",
+          "C": "Верно: ошибка компиляции.",
+          "D": "Initializer не расширяет объявленный контракт записи."
+        },
+        "example": "```java\njava.util.List<? super Integer> a=new java.util.ArrayList<Number>();a.add(2); // legal\n```",
+        "transfer": {
+          "question": "Замените a.add(2.5) на a.add(2);System.out.print(a.size());. Что выводится?",
+          "answer": "1: 2 упаковывается в Integer и подходит каждому разрешённому типу элемента."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-046": {
+      "en": {
+        "theory": "A lower-bounded wildcard provides a write guarantee but its upper bound remains Object. Earlier writes do not refine the static return type of get.",
+        "rule": "Consumer read type",
+        "reasoning": "The get result cannot be assigned directly to Integer. The compiler does not infer this slot's type from the preceding add.",
+        "distractors": {
+          "A": "Data-flow knowledge of one insertion does not change List.get's type.",
+          "B": "No runtime cast occurs.",
+          "C": "No dereference occurs.",
+          "D": "Correct: incompatible assignment."
+        },
+        "example": "```java\njava.util.List<? super Integer> a=new java.util.ArrayList<Number>();a.add(3);Object n=a.get(0);\n```",
+        "transfer": {
+          "question": "Replace Integer n=a.get(0) with Object n=a.get(0);System.out.print(n);. What prints?",
+          "answer": "1: the static type is Object, but the actual object is the inserted Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Lower-bounded wildcard гарантирует запись, но upper bound остаётся Object. Предыдущие записи не уточняют статический return type get.",
+        "rule": "Тип чтения consumer",
+        "reasoning": "Результат get нельзя напрямую присвоить Integer. Компилятор не выводит тип слота из предыдущего add.",
+        "distractors": {
+          "A": "Знание одной вставки не меняет тип List.get.",
+          "B": "Runtime cast отсутствует.",
+          "C": "Разыменования нет.",
+          "D": "Верно: несовместимое присваивание."
+        },
+        "example": "```java\njava.util.List<? super Integer> a=new java.util.ArrayList<Number>();a.add(3);Object n=a.get(0);\n```",
+        "transfer": {
+          "question": "Замените Integer n=a.get(0) на Object n=a.get(0);System.out.print(n);. Что выводится?",
+          "answer": "1: статический тип Object, фактический объект — вставленный Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-047": {
+      "en": {
+        "theory": "For copy(List<? extends T>,List<? super T>), the source element type must be a subtype of T and T a subtype of the destination element type.",
+        "rule": "Incompatible PECS constraints",
+        "reasoning": "Number <: T <: Integer cannot hold because Number is not a subtype of Integer. Inference fails before a Double could be inserted.",
+        "distractors": {
+          "A": "The constraints have no solution.",
+          "B": "Correct: compilation fails.",
+          "C": "No runtime cast occurs.",
+          "D": "This is not array storage."
+        },
+        "example": "```java\nstatic <T> void copy(java.util.List<? extends T> s,java.util.List<? super T> d){d.add(s.get(0));} // Number source, Object destination is valid\n```",
+        "transfer": {
+          "question": "Change List<Integer> b to List<Object> b and print b.get(0) after copy. What prints?",
+          "answer": "2.5: Object accepts all Number values."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18"
+      },
+      "ru": {
+        "theory": "Для copy(List<? extends T>,List<? super T>) тип элемента источника должен быть подтипом T, а T — подтипом типа назначения.",
+        "rule": "Несовместимые ограничения PECS",
+        "reasoning": "Number <: T <: Integer невозможно: Number не подтип Integer. Inference отклоняется до вставки Double.",
+        "distractors": {
+          "A": "Ограничения не имеют решения.",
+          "B": "Верно: ошибка компиляции.",
+          "C": "Runtime cast отсутствует.",
+          "D": "Это не запись в массив."
+        },
+        "example": "```java\nstatic <T> void copy(java.util.List<? extends T> s,java.util.List<? super T> d){d.add(s.get(0));} // Number source, Object destination is valid\n```",
+        "transfer": {
+          "question": "Замените List<Integer> b на List<Object> b и выведите b.get(0) после copy. Что выводится?",
+          "answer": "2.5: Object принимает все значения Number."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-18.html#jls-18"
+      }
+    },
+    "OCP25-J05-048": {
+      "en": {
+        "theory": "List<?> represents an unknown captured type, not disabled generic checks. Raw List allows unchecked operations that List<?> rejects.",
+        "rule": "Wildcard versus raw type",
+        "reasoning": "The captured element might be any reference type; String cannot be inserted based only on this declaration.",
+        "distractors": {
+          "A": "Correct: compilation fails.",
+          "B": "Raw and wildcard types differ in write safety.",
+          "C": "No runtime cast occurs.",
+          "D": "The ArrayList is mutable; the error is static."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<String>();a.add(null); // legal\n```",
+        "transfer": {
+          "question": "Change List<?> a to raw List a. Does add(\"x\") compile?",
+          "answer": "Yes, with an unchecked warning for raw add; generic write safety is lost."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "List<?> обозначает неизвестный captured type, не отключённую проверку generics. Raw List допускает unchecked operations, которые List<?> отклоняет.",
+        "rule": "Wildcard и raw type",
+        "reasoning": "Captured element может быть любым ссылочным типом; String нельзя вставить на основании этого объявления.",
+        "distractors": {
+          "A": "Верно: ошибка компиляции.",
+          "B": "Raw и wildcard различаются безопасностью записи.",
+          "C": "Runtime cast отсутствует.",
+          "D": "ArrayList изменяем; ошибка статическая."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<String>();a.add(null); // legal\n```",
+        "transfer": {
+          "question": "Замените List<?> a на raw List a. Компилируется ли add(\"x\")?",
+          "answer": "Да, с unchecked warning для raw add; безопасность generic-записи теряется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-049": {
+      "en": {
+        "theory": "The null literal is compatible with captured reference types. ArrayList accepts null as an ordinary element.",
+        "rule": "Unknown reference type accepts null",
+        "reasoning": "The first element is null and comparison with null is true; comparison does not dereference it.",
+        "distractors": {
+          "A": "No dereference occurs.",
+          "B": "Correct: true.",
+          "C": "The insertion is not ignored.",
+          "D": "Null insertion is statically legal."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<String>();a.add(null);System.out.print(a.size()); // 1\n```",
+        "transfer": {
+          "question": "Replace a.get(0)==null with a.get(0).toString(). What happens?",
+          "answer": "NullPointerException because toString is an instance call on null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Литерал null совместим с captured reference types. ArrayList принимает null как обычный элемент.",
+        "rule": "Неизвестный ссылочный тип принимает null",
+        "reasoning": "Первый элемент null, сравнение с null истинно; сравнение его не разыменовывает.",
+        "distractors": {
+          "A": "Разыменования нет.",
+          "B": "Верно: true.",
+          "C": "Вставка не игнорируется.",
+          "D": "Вставка null статически допустима."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<String>();a.add(null);System.out.print(a.size()); // 1\n```",
+        "transfer": {
+          "question": "Замените a.get(0)==null на a.get(0).toString(). Что произойдёт?",
+          "answer": "NullPointerException: toString — instance call на null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    },
+    "OCP25-J05-050": {
+      "en": {
+        "theory": "A wildcard restricts element-typed arguments, not every mutating operation. clear() accepts no element argument.",
+        "rule": "Wildcard does not imply immutability",
+        "reasoning": "The mutable ArrayList contains two elements and clear removes both. size returns zero.",
+        "distractors": {
+          "A": "clear is available on List<?>.",
+          "B": "The copy is mutable unlike List.of.",
+          "C": "Correct: 0.",
+          "D": "Ignores clear."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<>(java.util.List.of(1));a.clear();System.out.print(a.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Replace new ArrayList<>(List.of(1,2)) with List.of(1,2). What happens?",
+          "answer": "UnsupportedOperationException at clear: the source type is legal, but the implementation is unmodifiable."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "Wildcard ограничивает аргументы типа элемента, не все изменяющие операции. clear() не принимает аргумент-элемент.",
+        "rule": "Wildcard не означает неизменяемость",
+        "reasoning": "Изменяемый ArrayList содержит два элемента, clear удаляет оба. size возвращает ноль.",
+        "distractors": {
+          "A": "clear доступен на List<?>.",
+          "B": "Копия изменяема в отличие от List.of.",
+          "C": "Верно: 0.",
+          "D": "Игнорирует clear."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<>(java.util.List.of(1));a.clear();System.out.print(a.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Замените new ArrayList<>(List.of(1,2)) на List.of(1,2). Что произойдёт?",
+          "answer": "UnsupportedOperationException при clear: тип допустим, но реализация неизменяема по структуре."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-051": {
+      "en": {
+        "theory": "remove(int) accepts an index and returns the removed element; remove(Object) returns a boolean. The primitive int overload wins before boxing.",
+        "rule": "remove overload selection",
+        "reasoning": "The int 0 selects remove(int), removes the first Integer 1, and print renders it.",
+        "distractors": {
+          "A": "Describes remove(Object), not the selected overload.",
+          "B": "Wildcard permits an index argument.",
+          "C": "The ArrayList copy supports removal.",
+          "D": "Correct: 1."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<>(java.util.List.of(1,2));System.out.print(a.remove(Integer.valueOf(1))); // true\n```",
+        "transfer": {
+          "question": "Replace a.remove(0) with a.remove(Integer.valueOf(0)). What prints?",
+          "answer": "false: strict reference widening selects remove(Object), and value 0 is absent."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "remove(int) принимает индекс и возвращает удалённый элемент; remove(Object) возвращает boolean. Primitive int overload побеждает до boxing.",
+        "rule": "Выбор перегрузки remove",
+        "reasoning": "int 0 выбирает remove(int), удаляет первый Integer 1, print выводит его.",
+        "distractors": {
+          "A": "Описывает remove(Object), не выбранную перегрузку.",
+          "B": "Wildcard допускает аргумент-индекс.",
+          "C": "Копия ArrayList поддерживает удаление.",
+          "D": "Верно: 1."
+        },
+        "example": "```java\njava.util.List<?> a=new java.util.ArrayList<>(java.util.List.of(1,2));System.out.print(a.remove(Integer.valueOf(1))); // true\n```",
+        "transfer": {
+          "question": "Замените a.remove(0) на a.remove(Integer.valueOf(0)). Что выводится?",
+          "answer": "false: strict reference widening выбирает remove(Object), значения 0 нет."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-052": {
+      "en": {
+        "theory": "Separate wildcard expressions cannot establish a common captured element type. A generic helper can capture that type once and preserve it inside its body.",
+        "rule": "Capture helper and mutation",
+        "reasoning": "a.set(0,a.get(0)) fails the static compatibility check. This is independent of whether the underlying list is mutable.",
+        "distractors": {
+          "A": "Same object identity does not establish capture identity.",
+          "B": "Correct: compilation fails.",
+          "C": "Correct: helper can bind one T.",
+          "D": "The failure is not runtime.",
+          "E": "Correct: ArrayList remains mutable."
+        },
+        "example": "```java\nstatic <T> void fix(java.util.List<T> x){x.set(0,x.get(0));} // invoke with List<?>\n```",
+        "transfer": {
+          "question": "Replace a.set(0,a.get(0)) with a.set(0,null);System.out.print(a.get(0));. What prints?",
+          "answer": "null: the captured type accepts null and this list supports set."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      },
+      "ru": {
+        "theory": "Отдельные wildcard expressions не устанавливают общий captured element type. Generic helper может захватить его один раз и сохранить внутри тела.",
+        "rule": "Capture helper и мутация",
+        "reasoning": "a.set(0,a.get(0)) не проходит статическую проверку совместимости. Это не зависит от изменяемости списка.",
+        "distractors": {
+          "A": "Идентичность объекта не устанавливает идентичность capture.",
+          "B": "Верно: ошибка компиляции.",
+          "C": "Верно: helper связывает один T.",
+          "D": "Ошибка не runtime.",
+          "E": "Верно: ArrayList остаётся изменяемым."
+        },
+        "example": "```java\nstatic <T> void fix(java.util.List<T> x){x.set(0,x.get(0));} // invoke with List<?>\n```",
+        "transfer": {
+          "question": "Замените a.set(0,a.get(0)) на a.set(0,null);System.out.print(a.get(0));. Что выводится?",
+          "answer": "null: captured type принимает null, данный список поддерживает set."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.10"
+      }
+    }
+  }
+}

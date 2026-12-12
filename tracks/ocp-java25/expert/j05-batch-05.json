@@ -1,0 +1,874 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J05-077": {
+      "en": {
+        "theory": "merge inserts the supplied non-null value for absent or null mappings; otherwise it combines the old and supplied values.",
+        "rule": "Map.merge",
+        "reasoning": "The first merge stores 2 without invoking sum. The second invokes sum(2,3) and stores 5.",
+        "distractors": {
+          "A": "Ignores second merge.",
+          "B": "No null arithmetic occurs.",
+          "C": "Correct: 5.",
+          "D": "Treats merge as put."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.merge(\"k\",1,Integer::sum);m.merge(\"k\",2,(a,b)->null);System.out.print(m.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Replace the second Integer::sum with (a,b)->null. What prints?",
+          "answer": "null; the null remapping result removes x."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "merge вставляет переданное ненулевое значение при отсутствии отображения или null; иначе объединяет прежнее и переданное значения.",
+        "rule": "Map.merge",
+        "reasoning": "Первый merge сохраняет 2 без вызова sum. Второй вызывает sum(2,3) и сохраняет 5.",
+        "distractors": {
+          "A": "Игнорирует второй merge.",
+          "B": "Арифметики с null нет.",
+          "C": "Верно: 5.",
+          "D": "Считает merge обычным put."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.merge(\"k\",1,Integer::sum);m.merge(\"k\",2,(a,b)->null);System.out.print(m.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Замените второй Integer::sum на (a,b)->null. Что выводится?",
+          "answer": "null; null-результат remapping удаляет x."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    "OCP25-J05-078": {
+      "en": {
+        "theory": "Map.of rejects duplicate keys even when their values are different.",
+        "rule": "Duplicate Map.of keys",
+        "reasoning": "The two key strings are equal. Factory validation throws IllegalArgumentException.",
+        "distractors": {
+          "A": "Does not silently replace the previous entry.",
+          "B": "Neither key nor value is null.",
+          "C": "The overload is valid.",
+          "D": "Correct: IllegalArgumentException."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"a\",1);m.put(\"a\",2);System.out.print(m.size()); // 1\n```",
+        "transfer": {
+          "question": "Change the second key to \"b\" and print m.size().",
+          "answer": "2; distinct keys are permitted."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "Map.of отклоняет повторяющиеся ключи даже при различных значениях.",
+        "rule": "Дубли ключей Map.of",
+        "reasoning": "Две строки-ключа равны. Проверка фабрики выбрасывает IllegalArgumentException.",
+        "distractors": {
+          "A": "Не заменяет предыдущую запись молча.",
+          "B": "Ключи и значения не null.",
+          "C": "Перегрузка допустима.",
+          "D": "Верно: IllegalArgumentException."
+        },
+        "example": "```java\nvar m=new HashMap<String,Integer>();m.put(\"a\",1);m.put(\"a\",2);System.out.print(m.size()); // 1\n```",
+        "transfer": {
+          "question": "Замените второй ключ на \"b\" и выведите m.size().",
+          "answer": "2; различные ключи допустимы."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    "OCP25-J05-079": {
+      "en": {
+        "theory": "A mutable map's keySet is a backed view; removing a key through it removes the mapping.",
+        "rule": "Backed key view",
+        "reasoning": "Removing a through keySet leaves only b. Size becomes 1.",
+        "distractors": {
+          "A": "Correct: 1.",
+          "B": "The view is not detached.",
+          "C": "Only a is removed.",
+          "D": "This view supports removal."
+        },
+        "example": "```java\nvar m=new HashMap<>(Map.of(\"x\",1));m.keySet().clear();System.out.print(m.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Replace remove(\"a\") with add(\"c\"). What happens?",
+          "answer": "UnsupportedOperationException; keySet does not support adding mappings without values."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      },
+      "ru": {
+        "theory": "keySet изменяемой map — backed view; удаление ключа через него удаляет отображение.",
+        "rule": "Связанный view ключей",
+        "reasoning": "Удаление a через keySet оставляет только b. Size становится 1.",
+        "distractors": {
+          "A": "Верно: 1.",
+          "B": "View не является отдельной копией.",
+          "C": "Удаляется только a.",
+          "D": "View поддерживает удаление."
+        },
+        "example": "```java\nvar m=new HashMap<>(Map.of(\"x\",1));m.keySet().clear();System.out.print(m.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Замените remove(\"a\") на add(\"c\"). Что произойдёт?",
+          "answer": "UnsupportedOperationException; keySet не поддерживает добавление отображений без значений."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html"
+      }
+    },
+    "OCP25-J05-080": {
+      "en": {
+        "theory": "poll returns null when a queue is empty, unlike remove().",
+        "rule": "Nonthrowing empty removal",
+        "reasoning": "The deque is empty. poll returns an Integer reference with value null; print(Object) renders null.",
+        "distractors": {
+          "A": "Correct: null.",
+          "B": "No primitive default.",
+          "C": "This describes remove().",
+          "D": "The method is available."
+        },
+        "example": "```java\nvar q=new ArrayDeque<Integer>();q.add(5);System.out.print(q.poll()); // 5\n```",
+        "transfer": {
+          "question": "Assign q.poll() to int n before printing. What happens?",
+          "answer": "NullPointerException from unboxing the null result."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html"
+      },
+      "ru": {
+        "theory": "poll возвращает null для пустой очереди, в отличие от remove().",
+        "rule": "Удаление из пустой очереди без исключения",
+        "reasoning": "Deque пуст. poll возвращает Integer-ссылку null; print(Object) выводит null.",
+        "distractors": {
+          "A": "Верно: null.",
+          "B": "Нет primitive default.",
+          "C": "Это описание remove().",
+          "D": "Метод доступен."
+        },
+        "example": "```java\nvar q=new ArrayDeque<Integer>();q.add(5);System.out.print(q.poll()); // 5\n```",
+        "transfer": {
+          "question": "Присвойте q.poll() переменной int n перед выводом. Что произойдёт?",
+          "answer": "NullPointerException при unboxing результата null."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html"
+      }
+    },
+    "OCP25-J05-081": {
+      "en": {
+        "theory": "Queue.remove() throws NoSuchElementException if the queue is empty.",
+        "rule": "Throwing empty removal",
+        "reasoning": "There is no head to remove, so execution fails at remove().",
+        "distractors": {
+          "A": "The call is legal.",
+          "B": "Correct: NoSuchElementException.",
+          "C": "Would fit poll() without print.",
+          "D": "The receiver is not null."
+        },
+        "example": "```java\nvar q=new ArrayDeque<Integer>();System.out.print(q.poll()==null); // true\n```",
+        "transfer": {
+          "question": "Replace remove() with poll(). Does execution complete?",
+          "answer": "Yes, without output; poll returns null and the result is ignored."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html"
+      },
+      "ru": {
+        "theory": "Queue.remove() выбрасывает NoSuchElementException при пустой очереди.",
+        "rule": "Удаление из пустой очереди с исключением",
+        "reasoning": "Голова для удаления отсутствует, выполнение прерывается в remove().",
+        "distractors": {
+          "A": "Вызов допустим.",
+          "B": "Верно: NoSuchElementException.",
+          "C": "Подходило бы для poll() без print.",
+          "D": "Receiver не null."
+        },
+        "example": "```java\nvar q=new ArrayDeque<Integer>();System.out.print(q.poll()==null); // true\n```",
+        "transfer": {
+          "question": "Замените remove() на poll(). Завершится ли выполнение?",
+          "answer": "Да, без вывода; poll возвращает null, результат игнорируется."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html"
+      }
+    },
+    "OCP25-J05-082": {
+      "en": {
+        "theory": "push and pop operate at the first end; addLast and removeLast operate at the opposite end.",
+        "rule": "Deque ends and stack aliases",
+        "reasoning": "After addLast and push, order is [B,A]. pop removes B and removeLast removes A.",
+        "distractors": {
+          "A": "A cannot be removed twice.",
+          "B": "Two elements exist before removal.",
+          "C": "Correct: BA.",
+          "D": "push is not append."
+        },
+        "example": "```java\nvar q=new ArrayDeque<String>();q.push(\"x\");q.push(\"y\");System.out.print(q.pop()); // y\n```",
+        "transfer": {
+          "question": "Replace q.push(\"B\") with q.addLast(\"B\"). What prints?",
+          "answer": "AB; order is now [A,B] before removal."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html"
+      },
+      "ru": {
+        "theory": "push и pop работают с началом; addLast и removeLast — с противоположным концом.",
+        "rule": "Концы Deque и stack aliases",
+        "reasoning": "После addLast и push порядок [B,A]. pop удаляет B, removeLast удаляет A.",
+        "distractors": {
+          "A": "A нельзя удалить дважды.",
+          "B": "Перед удалением существуют два элемента.",
+          "C": "Верно: BA.",
+          "D": "push не append."
+        },
+        "example": "```java\nvar q=new ArrayDeque<String>();q.push(\"x\");q.push(\"y\");System.out.print(q.pop()); // y\n```",
+        "transfer": {
+          "question": "Замените q.push(\"B\") на q.addLast(\"B\"). Что выводится?",
+          "answer": "AB; перед удалением порядок [A,B]."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Deque.html"
+      }
+    },
+    "OCP25-J05-083": {
+      "en": {
+        "theory": "ArrayDeque disallows null elements; a well-typed null argument still fails at runtime.",
+        "rule": "ArrayDeque null policy",
+        "reasoning": "offer(null) throws NullPointerException rather than returning a capacity-related false.",
+        "distractors": {
+          "A": "The call throws.",
+          "B": "Wrong exception type.",
+          "C": "Null is assignable to String.",
+          "D": "Correct: NullPointerException."
+        },
+        "example": "```java\nvar q=new ArrayDeque<String>();System.out.print(q.poll()); // null signals empty, not a stored element\n```",
+        "transfer": {
+          "question": "Replace offer(null) with offer(\"x\") and print q.peek().",
+          "answer": "x; the inserted string is the head."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html"
+      },
+      "ru": {
+        "theory": "ArrayDeque запрещает null-элементы; типобезопасный null всё равно отклоняется в runtime.",
+        "rule": "Политика null в ArrayDeque",
+        "reasoning": "offer(null) выбрасывает NullPointerException вместо false, связанного с capacity.",
+        "distractors": {
+          "A": "Вызов выбрасывает исключение.",
+          "B": "Неверный тип исключения.",
+          "C": "Null присваиваем String.",
+          "D": "Верно: NullPointerException."
+        },
+        "example": "```java\nvar q=new ArrayDeque<String>();System.out.print(q.poll()); // null signals empty, not a stored element\n```",
+        "transfer": {
+          "question": "Замените offer(null) на offer(\"x\") и выведите q.peek().",
+          "answer": "x; вставленная строка является головой."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/ArrayDeque.html"
+      }
+    },
+    "OCP25-J05-084": {
+      "en": {
+        "theory": "The default PriorityQueue head is the least element under natural ordering. Iteration is not guaranteed to be sorted.",
+        "rule": "PriorityQueue polling order",
+        "reasoning": "poll removes 1, then the next minimum 2.",
+        "distractors": {
+          "A": "Assumes FIFO.",
+          "B": "Skips the remaining minimum 2.",
+          "C": "Reverses the minima.",
+          "D": "Correct: 1:2."
+        },
+        "example": "```java\nvar q=new PriorityQueue<Integer>(Comparator.reverseOrder());q.addAll(List.of(1,2,3));System.out.print(q.poll()); // 3\n```",
+        "transfer": {
+          "question": "Use a PriorityQueue<Integer>(Comparator.reverseOrder()) and addAll the original values. What prints?",
+          "answer": "3:2; the comparator places larger values first."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/PriorityQueue.html"
+      },
+      "ru": {
+        "theory": "Голова PriorityQueue по умолчанию — минимальный элемент natural ordering. Итерация не гарантирует сортировку.",
+        "rule": "Порядок poll PriorityQueue",
+        "reasoning": "poll удаляет 1, затем следующий минимум 2.",
+        "distractors": {
+          "A": "Предполагает FIFO.",
+          "B": "Пропускает оставшийся минимум 2.",
+          "C": "Обращает минимумы.",
+          "D": "Верно: 1:2."
+        },
+        "example": "```java\nvar q=new PriorityQueue<Integer>(Comparator.reverseOrder());q.addAll(List.of(1,2,3));System.out.print(q.poll()); // 3\n```",
+        "transfer": {
+          "question": "Используйте PriorityQueue<Integer>(Comparator.reverseOrder()) и addAll исходные значения. Что выводится?",
+          "answer": "3:2; comparator ставит большие значения первыми."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/PriorityQueue.html"
+      }
+    },
+    "OCP25-J05-085": {
+      "en": {
+        "theory": "A supporting iterator permits one removal of the last element returned by next, until another next call.",
+        "rule": "Iterator remove state",
+        "reasoning": "next returns 1; remove deletes that element from the backing ArrayList, leaving [2].",
+        "distractors": {
+          "A": "Correct: [2].",
+          "B": "Removes the wrong element.",
+          "C": "Iterator removal affects the list.",
+          "D": "The preceding next permits remove."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1));var it=a.iterator();it.next();it.remove();System.out.print(a.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Delete it.next() but retain it.remove(). What happens?",
+          "answer": "IllegalStateException; no element has been returned by next."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html"
+      },
+      "ru": {
+        "theory": "Поддерживающий iterator допускает одно удаление последнего элемента, возвращённого next, до следующего next.",
+        "rule": "Состояние Iterator.remove",
+        "reasoning": "next возвращает 1; remove удаляет этот элемент из исходного ArrayList, остаётся [2].",
+        "distractors": {
+          "A": "Верно: [2].",
+          "B": "Удаляет неверный элемент.",
+          "C": "Iterator remove меняет список.",
+          "D": "Предыдущий next разрешает remove."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1));var it=a.iterator();it.next();it.remove();System.out.print(a.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Удалите it.next(), сохранив it.remove(). Что произойдёт?",
+          "answer": "IllegalStateException; next ещё не вернул элемент."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Iterator.html"
+      }
+    },
+    "OCP25-J05-086": {
+      "en": {
+        "theory": "thenComparing consults the second comparator only when the first returns zero.",
+        "rule": "Comparator primary and tie-break",
+        "reasoning": "Length 1 precedes length 2. Among b and c, natural order puts b first.",
+        "distractors": {
+          "A": "The method reference is valid.",
+          "B": "Correct: [b, c, aa].",
+          "C": "Uses lexical order as primary.",
+          "D": "Reverses tie-break."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(\"c\",\"b\",\"aa\"));a.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())); // [b,c,aa]\n```",
+        "transfer": {
+          "question": "Change thenComparing(Comparator.naturalOrder()) to thenComparing(Comparator.reverseOrder()). What prints?",
+          "answer": "[c, b, aa]; only equal-length elements use reversed lexical order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      },
+      "ru": {
+        "theory": "thenComparing использует второй comparator только при нулевом результате первого.",
+        "rule": "Основное сравнение и tie-break",
+        "reasoning": "Длина 1 предшествует длине 2. Среди b и c natural order ставит b первым.",
+        "distractors": {
+          "A": "Method reference допустим.",
+          "B": "Верно: [b, c, aa].",
+          "C": "Использует lexical order как первичный.",
+          "D": "Обращает tie-break."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(\"c\",\"b\",\"aa\"));a.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())); // [b,c,aa]\n```",
+        "transfer": {
+          "question": "Замените thenComparing(Comparator.naturalOrder()) на thenComparing(Comparator.reverseOrder()). Что выводится?",
+          "answer": "[c, b, aa]; обратный lexical order применяется лишь при равной длине."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      }
+    },
+    "OCP25-J05-087": {
+      "en": {
+        "theory": "reversed() reverses the comparator on which it is called, not subsequently added tie-breakers.",
+        "rule": "Reverse primary comparator only",
+        "reasoning": "Descending length puts aa first; ascending lexical tie-break keeps b before c.",
+        "distractors": {
+          "A": "Ignores the primary reversal.",
+          "B": "Chaining is valid.",
+          "C": "Correct: [aa, b, c].",
+          "D": "Reverses the later tie-break incorrectly."
+        },
+        "example": "```java\nComparator<String> c=Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder());\n```",
+        "transfer": {
+          "question": "Append reversed() to the entire original comparator. What prints?",
+          "answer": "[c, b, aa]; length becomes ascending and lexical tie-break descending."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      },
+      "ru": {
+        "theory": "reversed() обращает comparator, на котором вызван, но не последующие tie-breakers.",
+        "rule": "Обращение только primary comparator",
+        "reasoning": "Длина по убыванию ставит aa первым; возрастающий lexical tie-break оставляет b перед c.",
+        "distractors": {
+          "A": "Игнорирует primary reversal.",
+          "B": "Chaining допустим.",
+          "C": "Верно: [aa, b, c].",
+          "D": "Ошибочно обращает последующий tie-break."
+        },
+        "example": "```java\nComparator<String> c=Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder());\n```",
+        "transfer": {
+          "question": "Добавьте reversed() ко всему исходному comparator. Что выводится?",
+          "answer": "[c, b, aa]; длина по возрастанию, lexical tie-break по убыванию."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      }
+    },
+    "OCP25-J05-088": {
+      "en": {
+        "theory": "Reversing an already composed comparator reverses its complete ordering, including all tie-breaks.",
+        "rule": "Reverse composite comparator",
+        "reasoning": "The ascending composite order [b,c,aa] becomes [aa,c,b].",
+        "distractors": {
+          "A": "Ignores reversal.",
+          "B": "Chaining is valid.",
+          "C": "Correct: [aa, c, b].",
+          "D": "Reverses only primary key."
+        },
+        "example": "```java\nComparator<String> c=Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).reversed();\n```",
+        "transfer": {
+          "question": "Move reversed() immediately before thenComparing. What prints?",
+          "answer": "[aa, b, c]; the tie-break is now ascending."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      },
+      "ru": {
+        "theory": "Обращение уже составного comparator меняет весь порядок, включая tie-breaks.",
+        "rule": "Обращение composite comparator",
+        "reasoning": "Возрастающий составной порядок [b,c,aa] становится [aa,c,b].",
+        "distractors": {
+          "A": "Игнорирует reversal.",
+          "B": "Chaining допустим.",
+          "C": "Верно: [aa, c, b].",
+          "D": "Обращает только primary key."
+        },
+        "example": "```java\nComparator<String> c=Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()).reversed();\n```",
+        "transfer": {
+          "question": "Перенесите reversed() непосредственно перед thenComparing. Что выводится?",
+          "answer": "[aa, b, c]; tie-break теперь по возрастанию."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      }
+    },
+    "OCP25-J05-089": {
+      "en": {
+        "theory": "TreeSet determines element equivalence through compare returning zero. Ordering inconsistent with equals can violate the general Set contract.",
+        "rule": "Sorted set comparator equivalence",
+        "reasoning": "Both strings have length one. Comparator returns zero although String.equals is false, so only one element is retained.",
+        "distractors": {
+          "A": "Correct: size 1.",
+          "B": "TreeSet uses ordering equivalence here.",
+          "C": "Correct: comparison returns zero.",
+          "D": "Correct: inconsistent with equals.",
+          "E": "No automatic exception enforces consistency."
+        },
+        "example": "```java\nvar s=new TreeSet<String>(Comparator.comparingInt(String::length));s.add(\"a\");System.out.print(s.contains(\"b\")); // true\n```",
+        "transfer": {
+          "question": "Add thenComparing(Comparator.naturalOrder()) to the comparator. What prints?",
+          "answer": "2; different strings of equal length are now distinguished."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      },
+      "ru": {
+        "theory": "TreeSet определяет эквивалентность элементов через compare=0. Порядок, несогласованный с equals, может нарушать общий контракт Set.",
+        "rule": "Эквивалентность comparator в sorted set",
+        "reasoning": "Обе строки длины один. Comparator возвращает ноль при String.equals=false, поэтому сохраняется один элемент.",
+        "distractors": {
+          "A": "Верно: size 1.",
+          "B": "TreeSet здесь использует эквивалентность порядка.",
+          "C": "Верно: сравнение возвращает ноль.",
+          "D": "Верно: несогласованность с equals.",
+          "E": "Автоматического исключения для согласованности нет."
+        },
+        "example": "```java\nvar s=new TreeSet<String>(Comparator.comparingInt(String::length));s.add(\"a\");System.out.print(s.contains(\"b\")); // true\n```",
+        "transfer": {
+          "question": "Добавьте thenComparing(Comparator.naturalOrder()) к comparator. Что выводится?",
+          "answer": "2; разные строки равной длины теперь различаются."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      }
+    },
+    "OCP25-J05-090": {
+      "en": {
+        "theory": "TreeMap uses comparison zero to identify an existing key position. A second put at that position replaces the value.",
+        "rule": "Sorted map comparator equivalence",
+        "reasoning": "Case-insensitive comparison treats a and A as equivalent; the second put replaces 1 with 2, leaving one mapping.",
+        "distractors": {
+          "A": "Correct: 1:2.",
+          "B": "Counts two keys and misses replacement.",
+          "C": "Counts two keys despite comparison zero.",
+          "D": "Duplicate position is updated, not ignored."
+        },
+        "example": "```java\nvar m=new TreeMap<String,Integer>(String.CASE_INSENSITIVE_ORDER);m.put(\"x\",1);System.out.print(m.get(\"X\")); // 1\n```",
+        "transfer": {
+          "question": "Remove the comparator from the TreeMap constructor. What prints?",
+          "answer": "2:1; natural String ordering distinguishes a from A."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html"
+      },
+      "ru": {
+        "theory": "TreeMap использует compare=0 для определения существующей позиции ключа. Второй put заменяет значение в этой позиции.",
+        "rule": "Эквивалентность comparator в sorted map",
+        "reasoning": "Case-insensitive comparison считает a и A эквивалентными; второй put заменяет 1 на 2, остаётся одно отображение.",
+        "distractors": {
+          "A": "Верно: 1:2.",
+          "B": "Считает два ключа и игнорирует замену.",
+          "C": "Считает два ключа при compare=0.",
+          "D": "Повторная позиция обновляется, не игнорируется."
+        },
+        "example": "```java\nvar m=new TreeMap<String,Integer>(String.CASE_INSENSITIVE_ORDER);m.put(\"x\",1);System.out.print(m.get(\"X\")); // 1\n```",
+        "transfer": {
+          "question": "Удалите comparator из конструктора TreeMap. Что выводится?",
+          "answer": "2:1; natural String ordering различает a и A."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeMap.html"
+      }
+    },
+    "OCP25-J05-091": {
+      "en": {
+        "theory": "nullsFirst places null before non-null values and delegates their comparison to the supplied comparator.",
+        "rule": "Null-aware ordering",
+        "reasoning": "Null comes first; natural order places a before b.",
+        "distractors": {
+          "A": "The wrapper handles null.",
+          "B": "Correct: [null, a, b].",
+          "C": "Would use nullsLast.",
+          "D": "Non-null elements are also sorted."
+        },
+        "example": "```java\nvar a=new ArrayList<>(Arrays.asList(\"b\",null,\"a\"));a.sort(Comparator.nullsLast(Comparator.naturalOrder())); // [a,b,null]\n```",
+        "transfer": {
+          "question": "Replace nullsFirst with nullsLast. What prints?",
+          "answer": "[a, b, null]; only null placement changes."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      },
+      "ru": {
+        "theory": "nullsFirst ставит null перед ненулевыми значениями и делегирует их сравнение переданному comparator.",
+        "rule": "Сортировка с учётом null",
+        "reasoning": "Null первый; natural order ставит a перед b.",
+        "distractors": {
+          "A": "Wrapper обрабатывает null.",
+          "B": "Верно: [null, a, b].",
+          "C": "Соответствовало бы nullsLast.",
+          "D": "Ненулевые элементы также сортируются."
+        },
+        "example": "```java\nvar a=new ArrayList<>(Arrays.asList(\"b\",null,\"a\"));a.sort(Comparator.nullsLast(Comparator.naturalOrder())); // [a,b,null]\n```",
+        "transfer": {
+          "question": "Замените nullsFirst на nullsLast. Что выводится?",
+          "answer": "[a, b, null]; меняется только позиция null."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Comparator.html"
+      }
+    },
+    "OCP25-J05-092": {
+      "en": {
+        "theory": "List.reversed returns a reverse-order view. For ArrayList, supported mutations are reflected in the original list.",
+        "rule": "Reverse-order view write-through",
+        "reasoning": "Index 0 of [3,2,1] corresponds to index 2 of the original. set changes 3 to 9.",
+        "distractors": {
+          "A": "ArrayList supports replacement.",
+          "B": "Correct: [1, 2, 9].",
+          "C": "Uses original index zero.",
+          "D": "Treats the view as a snapshot."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2));a.reversed().set(1,7);System.out.print(a); // [7,2]\n```",
+        "transfer": {
+          "question": "Replace b.set(0,9) with b.set(2,9). What prints?",
+          "answer": "[9, 2, 3]; reversed index 2 maps to original index 0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "List.reversed возвращает reverse-order view. Для ArrayList поддерживаемые мутации отражаются в исходном списке.",
+        "rule": "Write-through reverse-order view",
+        "reasoning": "Индекс 0 в [3,2,1] соответствует индексу 2 исходного списка. set меняет 3 на 9.",
+        "distractors": {
+          "A": "ArrayList поддерживает замену.",
+          "B": "Верно: [1, 2, 9].",
+          "C": "Использует нулевой индекс оригинала.",
+          "D": "Считает view снимком."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2));a.reversed().set(1,7);System.out.print(a); // [7,2]\n```",
+        "transfer": {
+          "question": "Замените b.set(0,9) на b.set(2,9). Что выводится?",
+          "answer": "[9, 2, 3]; reversed index 2 соответствует исходному индексу 0."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-093": {
+      "en": {
+        "theory": "The first end of a reversed view corresponds to the last end of its backing collection.",
+        "rule": "Reverse-order endpoint mapping",
+        "reasoning": "addFirst(3) on the reversed ArrayList view appends 3 to the original.",
+        "distractors": {
+          "A": "Ignores write-through.",
+          "B": "ArrayList supports the operation.",
+          "C": "Correct: [1, 2, 3].",
+          "D": "Uses the wrong endpoint."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2));a.reversed().addLast(0);System.out.print(a); // [0,1,2]\n```",
+        "transfer": {
+          "question": "Replace addFirst(3) with addLast(3). What prints?",
+          "answer": "[3, 1, 2]; reversed last corresponds to original first."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "Первый конец reversed view соответствует последнему концу исходной коллекции.",
+        "rule": "Соответствие концов reverse-order view",
+        "reasoning": "addFirst(3) на reversed view ArrayList добавляет 3 в конец оригинала.",
+        "distractors": {
+          "A": "Игнорирует write-through.",
+          "B": "ArrayList поддерживает операцию.",
+          "C": "Верно: [1, 2, 3].",
+          "D": "Использует неверный конец."
+        },
+        "example": "```java\nvar a=new ArrayList<>(List.of(1,2));a.reversed().addLast(0);System.out.print(a); // [0,1,2]\n```",
+        "transfer": {
+          "question": "Замените addFirst(3) на addLast(3). Что выводится?",
+          "answer": "[3, 1, 2]; reversed last соответствует original first."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-094": {
+      "en": {
+        "theory": "Since Java 21, List provides getFirst and getLast for its encounter-order endpoints.",
+        "rule": "Sequenced endpoints return elements",
+        "reasoning": "The original list starts with 1 and ends with 3; concatenation yields 1:3.",
+        "distractors": {
+          "A": "Reverses endpoints.",
+          "B": "Returns indices instead of values.",
+          "C": "API is available in Java 25.",
+          "D": "Correct: 1:3."
+        },
+        "example": "```java\nList<Integer> a=List.of(4,5);System.out.print(a.getLast()); // 5\n```",
+        "transfer": {
+          "question": "Read both endpoints through a.reversed() instead. What prints?",
+          "answer": "3:1; the reversed view exchanges endpoints."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "Начиная с Java 21, List предоставляет getFirst и getLast для концов encounter order.",
+        "rule": "Sequenced endpoints возвращают элементы",
+        "reasoning": "Исходный список начинается с 1 и заканчивается 3; конкатенация даёт 1:3.",
+        "distractors": {
+          "A": "Обращает концы.",
+          "B": "Возвращает индексы вместо значений.",
+          "C": "API доступен в Java 25.",
+          "D": "Верно: 1:3."
+        },
+        "example": "```java\nList<Integer> a=List.of(4,5);System.out.print(a.getLast()); // 5\n```",
+        "transfer": {
+          "question": "Прочитайте оба конца через a.reversed(). Что выводится?",
+          "answer": "3:1; reversed view меняет концы местами."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-095": {
+      "en": {
+        "theory": "getFirst and getLast throw NoSuchElementException on an empty list, unlike get(index), which uses IndexOutOfBoundsException.",
+        "rule": "Empty sequenced endpoint",
+        "reasoning": "No first element exists; getFirst throws NoSuchElementException.",
+        "distractors": {
+          "A": "Correct: NoSuchElementException.",
+          "B": "The method does not return normally.",
+          "C": "This is get(0) semantics.",
+          "D": "The API is available."
+        },
+        "example": "```java\nvar a=new ArrayList<Integer>();System.out.print(a.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Replace a.getFirst() with a.get(0). What happens?",
+          "answer": "IndexOutOfBoundsException; indexed access has a different exception contract."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      },
+      "ru": {
+        "theory": "getFirst и getLast выбрасывают NoSuchElementException для пустого списка, в отличие от get(index), использующего IndexOutOfBoundsException.",
+        "rule": "Пустой sequenced endpoint",
+        "reasoning": "Первого элемента нет; getFirst выбрасывает NoSuchElementException.",
+        "distractors": {
+          "A": "Верно: NoSuchElementException.",
+          "B": "Метод не завершается нормально.",
+          "C": "Это семантика get(0).",
+          "D": "API доступен."
+        },
+        "example": "```java\nvar a=new ArrayList<Integer>();System.out.print(a.isEmpty()); // true\n```",
+        "transfer": {
+          "question": "Замените a.getFirst() на a.get(0). Что произойдёт?",
+          "answer": "IndexOutOfBoundsException; индексный доступ имеет другой контракт исключений."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html"
+      }
+    },
+    "OCP25-J05-096": {
+      "en": {
+        "theory": "LinkedHashSet.addFirst repositions an existing element to the first end without duplicating it.",
+        "rule": "Explicit repositioning in sequenced set",
+        "reasoning": "Existing 3 moves from last to first. Remaining order 1,2 is preserved.",
+        "distractors": {
+          "A": "Correct: [3, 1, 2].",
+          "B": "Ordinary add would leave the order unchanged.",
+          "C": "Set cannot contain duplicate 3.",
+          "D": "LinkedHashSet supports repositioning."
+        },
+        "example": "```java\nvar s=new LinkedHashSet<>(List.of(1,2,3));s.addLast(1);System.out.print(s); // [2,3,1]\n```",
+        "transfer": {
+          "question": "Replace addFirst(3) with add(3). What prints?",
+          "answer": "[1, 2, 3]; ordinary add does not reposition a present element."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html"
+      },
+      "ru": {
+        "theory": "LinkedHashSet.addFirst перемещает существующий элемент в начало без дублирования.",
+        "rule": "Явное перемещение в sequenced set",
+        "reasoning": "Существующий 3 перемещается с конца в начало. Порядок оставшихся 1,2 сохраняется.",
+        "distractors": {
+          "A": "Верно: [3, 1, 2].",
+          "B": "Обычный add не изменил бы порядок.",
+          "C": "Set не может содержать дубль 3.",
+          "D": "LinkedHashSet поддерживает перемещение."
+        },
+        "example": "```java\nvar s=new LinkedHashSet<>(List.of(1,2,3));s.addLast(1);System.out.print(s); // [2,3,1]\n```",
+        "transfer": {
+          "question": "Замените addFirst(3) на add(3). Что выводится?",
+          "answer": "[1, 2, 3]; обычный add не перемещает существующий элемент."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashSet.html"
+      }
+    },
+    "OCP25-J05-097": {
+      "en": {
+        "theory": "TreeSet determines encounter order by comparison; addFirst and addLast are unsupported.",
+        "rule": "Sorted order forbids explicit positioning",
+        "reasoning": "The method is present in Java 25 but its invocation throws UnsupportedOperationException.",
+        "distractors": {
+          "A": "Method exists.",
+          "B": "Correct: UnsupportedOperationException.",
+          "C": "The call throws.",
+          "D": "Wrong exception type."
+        },
+        "example": "```java\nvar s=new TreeSet<>(List.of(2,3));s.add(1);System.out.print(s); // [1,2,3]\n```",
+        "transfer": {
+          "question": "Replace addFirst(3) with add(3) and print s.",
+          "answer": "[1, 2, 3]; ordinary insertion respects sorted order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      },
+      "ru": {
+        "theory": "TreeSet определяет encounter order сравнением; addFirst и addLast не поддерживаются.",
+        "rule": "Sorted order запрещает явное позиционирование",
+        "reasoning": "Метод существует в Java 25, но вызов выбрасывает UnsupportedOperationException.",
+        "distractors": {
+          "A": "Метод существует.",
+          "B": "Верно: UnsupportedOperationException.",
+          "C": "Вызов выбрасывает исключение.",
+          "D": "Неверный тип исключения."
+        },
+        "example": "```java\nvar s=new TreeSet<>(List.of(2,3));s.add(1);System.out.print(s); // [1,2,3]\n```",
+        "transfer": {
+          "question": "Замените addFirst(3) на add(3) и выведите s.",
+          "answer": "[1, 2, 3]; обычная вставка соблюдает sorted order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/TreeSet.html"
+      }
+    },
+    "OCP25-J05-098": {
+      "en": {
+        "theory": "putFirst updates an existing mapping and moves it to the first encounter-order position.",
+        "rule": "LinkedHashMap explicit positioning",
+        "reasoning": "b becomes 3 and moves before a. firstEntry is b; lastEntry is a.",
+        "distractors": {
+          "A": "There are two distinct mappings.",
+          "B": "Explicit positioning is supported.",
+          "C": "Correct: b:a.",
+          "D": "Ordinary put would retain insertion order."
+        },
+        "example": "```java\nvar m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);m.putLast(\"a\",3);System.out.print(m.keySet()); // [b,a]\n```",
+        "transfer": {
+          "question": "Replace putFirst(\"b\",3) with put(\"b\",3). What prints?",
+          "answer": "a:b; the default insertion-order map does not move b on ordinary replacement."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashMap.html"
+      },
+      "ru": {
+        "theory": "putFirst обновляет существующее отображение и перемещает его в первую позицию encounter order.",
+        "rule": "Явное позиционирование LinkedHashMap",
+        "reasoning": "b становится 3 и перемещается перед a. firstEntry — b, lastEntry — a.",
+        "distractors": {
+          "A": "Есть два различных отображения.",
+          "B": "Явное позиционирование поддерживается.",
+          "C": "Верно: b:a.",
+          "D": "Обычный put сохранил бы insertion order."
+        },
+        "example": "```java\nvar m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);m.putLast(\"a\",3);System.out.print(m.keySet()); // [b,a]\n```",
+        "transfer": {
+          "question": "Замените putFirst(\"b\",3) на put(\"b\",3). Что выводится?",
+          "answer": "a:b; обычная замена в insertion-order map не перемещает b."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashMap.html"
+      }
+    },
+    "OCP25-J05-099": {
+      "en": {
+        "theory": "A reversed sequenced map exposes the original mappings in reverse encounter order.",
+        "rule": "Reversed sequenced map",
+        "reasoning": "Original order a,b becomes b,a in the view. The first entry has key b.",
+        "distractors": {
+          "A": "Reads original first entry.",
+          "B": "The map is nonempty.",
+          "C": "The view operation is supported.",
+          "D": "Correct: b."
+        },
+        "example": "```java\nvar m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);System.out.print(m.reversed().lastEntry().getKey()); // a\n```",
+        "transfer": {
+          "question": "Replace firstEntry() with lastEntry(). What prints?",
+          "answer": "a; reversed last is original first."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashMap.html"
+      },
+      "ru": {
+        "theory": "Reversed sequenced map представляет исходные отображения в обратном encounter order.",
+        "rule": "Reversed sequenced map",
+        "reasoning": "Исходный порядок a,b становится b,a во view. Первый entry имеет ключ b.",
+        "distractors": {
+          "A": "Читает первый entry оригинала.",
+          "B": "Map непуста.",
+          "C": "Операция view поддерживается.",
+          "D": "Верно: b."
+        },
+        "example": "```java\nvar m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);m.put(\"b\",2);System.out.print(m.reversed().lastEntry().getKey()); // a\n```",
+        "transfer": {
+          "question": "Замените firstEntry() на lastEntry(). Что выводится?",
+          "answer": "a; reversed last соответствует original first."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashMap.html"
+      }
+    },
+    "OCP25-J05-100": {
+      "en": {
+        "theory": "firstEntry returns an unmodifiable snapshot of a mapping, not a write-through entry. It returns null only for an empty map.",
+        "rule": "SequencedMap entry snapshot",
+        "reasoning": "setValue is declared by Map.Entry and compiles; the snapshot rejects modification at runtime.",
+        "distractors": {
+          "A": "Correct: the call type-checks.",
+          "B": "The returned entry is a snapshot.",
+          "C": "Correct: UnsupportedOperationException.",
+          "D": "The failed call does not change the mapping.",
+          "E": "The map contains a mapping."
+        },
+        "example": "```java\nvar m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);var e=m.firstEntry();m.put(\"a\",2);System.out.print(e.getValue()); // 1\n```",
+        "transfer": {
+          "question": "Replace m.firstEntry().setValue(2) with m.entrySet().iterator().next().setValue(2) and print m.get(\"a\").",
+          "answer": "2; the entry returned by this LinkedHashMap entrySet iterator supports write-through replacement."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/SequencedMap.html"
+      },
+      "ru": {
+        "theory": "firstEntry возвращает неизменяемый snapshot отображения, не write-through entry. Null возвращается лишь для пустой map.",
+        "rule": "Snapshot entry SequencedMap",
+        "reasoning": "setValue объявлен в Map.Entry и компилируется; snapshot отклоняет изменение в runtime.",
+        "distractors": {
+          "A": "Верно: вызов типизируется.",
+          "B": "Возвращённый entry — snapshot.",
+          "C": "Верно: UnsupportedOperationException.",
+          "D": "Неуспешный вызов не меняет отображение.",
+          "E": "Map содержит отображение."
+        },
+        "example": "```java\nvar m=new LinkedHashMap<String,Integer>();m.put(\"a\",1);var e=m.firstEntry();m.put(\"a\",2);System.out.print(e.getValue()); // 1\n```",
+        "transfer": {
+          "question": "Замените m.firstEntry().setValue(2) на m.entrySet().iterator().next().setValue(2) и выведите m.get(\"a\").",
+          "answer": "2; entry, возвращённый этим LinkedHashMap entrySet iterator, поддерживает write-through замену."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/SequencedMap.html"
+      }
+    }
+  }
+}

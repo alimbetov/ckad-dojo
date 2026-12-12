@@ -1,0 +1,1626 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J10-001–070",
+  "platform": "Linux default filesystem provider; isolated empty working directory per case",
+  "cases": [
+    {
+      "id": "OCP25-J10-001",
+      "edits": [
+        [
+          "{-1,0,127}",
+          "{-128,0,127}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "128:0:127:-1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the first byte -1 with -128.",
+          "answer": "128:0:127:-1; only the fourth read encounters EOF."
+        },
+        "ru": {
+          "question": "Замените первый byte -1 на -128.",
+          "answer": "128:0:127:-1: только четвёртое чтение достигает EOF."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-002",
+      "edits": [
+        [
+          "new byte[5]",
+          "new byte[1]"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1:2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change new byte[5] to new byte[1].",
+          "answer": "1:2; bulk read consumes one byte, then single read returns 2."
+        },
+        "ru": {
+          "question": "Замените new byte[5] на new byte[1].",
+          "answer": "1:2: bulk read потребляет байт, затем read возвращает 2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-003",
+      "edits": [
+        [
+          "transient int t",
+          "int t"
+        ]
+      ],
+      "compile": true,
+      "stdout": "8:4:9",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove transient from D.t, retaining all assignments.",
+          "answer": "8:4:9; t is now serialized, static s still belongs to the class."
+        },
+        "ru": {
+          "question": "Уберите transient у D.t, сохранив присваивания.",
+          "answer": "8:4:9: t теперь сериализуется, static s остаётся полем класса."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-004",
+      "edits": [
+        [
+          "s.mark(1);",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove s.mark(1).",
+          "answer": "1; without an explicit mark, reset returns to the initial position."
+        },
+        "ru": {
+          "question": "Удалите s.mark(1).",
+          "answer": "1: без явного mark reset возвращает начальную позицию."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-005",
+      "edits": [
+        [
+          "System.out.print(s.read());",
+          "System.out.print(s.read()+\":\"+s.read());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1:2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the print with System.out.print(s.read()+\":\"+s.read()).",
+          "answer": "1:2; closing does not change the cursor or data."
+        },
+        "ru": {
+          "question": "Замените вывод на System.out.print(s.read()+\":\"+s.read()).",
+          "answer": "1:2: close не меняет курсор или данные."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-006",
+      "edits": [
+        [
+          "static class P {",
+          "static class P implements Serializable {"
+        ]
+      ],
+      "compile": true,
+      "stdout": "10:11",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Make P implement Serializable, leaving p nontransient.",
+          "answer": "10:11; both instance fields are now in the serializable hierarchy."
+        },
+        "ru": {
+          "question": "Добавьте P implements Serializable, оставив p nontransient.",
+          "answer": "10:11: оба поля теперь в сериализуемой иерархии."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-007",
+      "edits": [
+        [
+          "P(int n){}",
+          "P(int n){}P(){this(0);}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add P(){this(0);} to P.",
+          "answer": "Normal completion; an accessible no-arg superclass constructor exists."
+        },
+        "ru": {
+          "question": "Добавьте P(){this(0);} в P.",
+          "answer": "Нормальное завершение: существует доступный конструктор superclass без аргументов."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-008",
+      "edits": [
+        [
+          "Object value=new Object()",
+          "transient Object value=new Object()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Mark Object value transient.",
+          "answer": "Normal completion; the nonserializable reference is excluded."
+        },
+        "ru": {
+          "question": "Добавьте transient к Object value.",
+          "answer": "Нормальное завершение: несериализуемая ссылка исключена."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-009",
+      "edits": [
+        [
+          "d.n=9;o.writeObject(d)",
+          "d.n=9;o.reset();o.writeObject(d)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "4:9:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Insert o.reset() between d.n=9 and the second writeObject.",
+          "answer": "4:9:false; reset clears handles, so the second write stores a fresh object."
+        },
+        "ru": {
+          "question": "Добавьте o.reset() между d.n=9 и вторым writeObject.",
+          "answer": "4:9:false: reset очищает handles, второй write сохраняет новый снимок."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-010",
+      "edits": [
+        [
+          "\"é😀\".getBytes(UTF_8)",
+          "\"😀\".getBytes(UTF_8)"
+        ],
+        [
+          "\"é😀\".codePointCount(0,\"é😀\".length())",
+          "\"😀\".codePointCount(0,\"😀\".length())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "4:2:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace every literal é😀 with 😀.",
+          "answer": "4:2:1; four UTF-8 bytes, two UTF-16 units, one code point."
+        },
+        "ru": {
+          "question": "Замените все литералы é😀 на 😀.",
+          "answer": "4:2:1: четыре UTF-8 байта, две UTF-16 единицы, одна кодовая точка."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-011",
+      "edits": [
+        [
+          "Character.isHighSurrogate((char)s.read())+\":\"+Character.isLowSurrogate((char)s.read())",
+          "Character.isLowSurrogate((char)s.read())+\":\"+Character.isHighSurrogate((char)s.read())"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Swap the high and low surrogate predicates while preserving the read order.",
+          "answer": "false:false; the first unit is high, the second low."
+        },
+        "ru": {
+          "question": "Поменяйте местами проверки high и low surrogate, сохранив порядок чтения.",
+          "answer": "false:false: первая единица high, вторая low."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-012",
+      "edits": [
+        [
+          "s.close();s.read();",
+          "System.out.print(s.read());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "65",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace s.close();s.read(); with System.out.print(s.read());.",
+          "answer": "65; the UTF-16 unit for A is still readable."
+        },
+        "ru": {
+          "question": "Замените s.close();s.read(); на System.out.print(s.read());.",
+          "answer": "65: UTF-16 единица A доступна."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-013",
+      "edits": [
+        [
+          "o.reset();",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "4:4:true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove o.reset().",
+          "answer": "4:4:true; second write becomes a back-reference."
+        },
+        "ru": {
+          "question": "Удалите o.reset().",
+          "answer": "4:4:true: вторая запись становится обратной ссылкой."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-014",
+      "edits": [
+        [
+          "71L",
+          "42L"
+        ]
+      ],
+      "compile": true,
+      "stdout": "42",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change 71L to 42L.",
+          "answer": "42; lookup returns the explicitly declared UID."
+        },
+        "ru": {
+          "question": "Замените 71L на 42L.",
+          "answer": "42: lookup возвращает явно объявленный UID."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-015",
+      "edits": [
+        [
+          "r.read()+\":\"+r.read()",
+          "(int)'é'+\":\"+\"é\".getBytes(UTF_8).length"
+        ]
+      ],
+      "compile": true,
+      "stdout": "233:2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace r.read()+\":\"+r.read() with (int)'é'+\":\"+\"é\".getBytes(UTF_8).length.",
+          "answer": "233:2; one UTF-16 unit occupies two UTF-8 bytes."
+        },
+        "ru": {
+          "question": "Замените r.read()+\":\"+r.read() на (int)'é'+\":\"+\"é\".getBytes(UTF_8).length.",
+          "answer": "233:2: одна UTF-16 единица занимает два UTF-8 байта."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-016",
+      "edits": [
+        [
+          "\"a\\r\\nb\\nc\\r\"",
+          "\"a\\r\\nb\\nc\""
+        ]
+      ],
+      "compile": true,
+      "stdout": "abc:null",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the input with \"a\\r\\nb\\nc\" (no final CR).",
+          "answer": "abc:null; an unterminated final line is still returned."
+        },
+        "ru": {
+          "question": "Замените вход на \"a\\r\\nb\\nc\" (без последнего CR).",
+          "answer": "abc:null: последняя строка без разделителя всё равно возвращается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-017",
+      "edits": [
+        [
+          "\"a\\r\\n\\nb\\r\"",
+          "\"a\\n\\nb\\r\""
+        ]
+      ],
+      "compile": true,
+      "stdout": "a:0:b:null",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the consecutive CRLF and LF with two LF characters, retaining the final CR.",
+          "answer": "a:0:b:null; the two delimiters still enclose one empty line."
+        },
+        "ru": {
+          "question": "Замените последовательность CRLF и LF двумя LF, сохранив последний CR.",
+          "answer": "a:0:b:null: два разделителя по-прежнему образуют одну пустую строку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-018",
+      "edits": [
+        [
+          "String first=r.readLine()",
+          "String first=\"X\""
+        ]
+      ],
+      "compile": true,
+      "stdout": "X:[a, b, c]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace String first=r.readLine() with String first=\"X\".",
+          "answer": "X:[a, b, c]; no earlier read consumes a."
+        },
+        "ru": {
+          "question": "Замените String first=r.readLine() на String first=\"X\".",
+          "answer": "X:[a, b, c]: предварительное чтение больше не потребляет a."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-019",
+      "edits": [
+        [
+          "r.reset();",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "bcde",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove r.reset().",
+          "answer": "bcde; the final reads continue from d instead of returning to the mark."
+        },
+        "ru": {
+          "question": "Удалите r.reset().",
+          "answer": "bcde: последние чтения продолжаются с d вместо возврата к mark."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-020",
+      "edits": [
+        [
+          "w.flush();",
+          "w.close();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace w.flush() with w.close().",
+          "answer": "0:1; close flushes the pending byte and the byte-array sink remains inspectable."
+        },
+        "ru": {
+          "question": "Замените w.flush() на w.close().",
+          "answer": "0:1: close сбрасывает байт, byte-array sink доступен для проверки."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-021",
+      "edits": [
+        [
+          "transient int t",
+          "int t"
+        ]
+      ],
+      "compile": true,
+      "stdout": "6:30:40",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove transient from D.t.",
+          "answer": "6:30:40; P constructor still runs; both D fields restore from the stream."
+        },
+        "ru": {
+          "question": "Уберите transient у D.t.",
+          "answer": "6:30:40: конструктор P выполняется; оба поля D восстанавливаются."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-022",
+      "edits": [
+        [
+          "w.write(\"é\")",
+          "w.write(\"😀\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "4",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace w.write(\"é\") with w.write(\"😀\").",
+          "answer": "4; supplementary code point occupies four UTF-8 bytes."
+        },
+        "ru": {
+          "question": "Замените w.write(\"é\") на w.write(\"😀\").",
+          "answer": "4: supplementary code point занимает четыре UTF-8 байта."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-023",
+      "edits": [
+        [
+          "Integer n=(Integer)i.readObject()",
+          "String n=(String)i.readObject()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Integer n=(Integer)i.readObject() with String n=(String)i.readObject().",
+          "answer": "A; the restored object is a String."
+        },
+        "ru": {
+          "question": "Замените Integer n=(Integer)i.readObject() на String n=(String)i.readObject().",
+          "answer": "A: восстановленный объект String."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-024",
+      "edits": [
+        [
+          "getReturnType().getSimpleName()+\":\"+Console.class.getMethod(\"readLine\").getReturnType().getSimpleName()",
+          "getReturnType().isArray()+\":\"+Console.class.getMethod(\"readLine\").getReturnType().isArray()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace both getSimpleName() calls with isArray().",
+          "answer": "true:false; password result is an array, line result is not."
+        },
+        "ru": {
+          "question": "Замените оба getSimpleName() на isArray().",
+          "answer": "true:false: пароль — массив, строка — нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-025",
+      "edits": [
+        [
+          "c==null",
+          "c!=null"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NullPointerException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace c==null with c!=null, preserving both branches.",
+          "answer": "NullPointerException; the null receiver's readLine is now evaluated."
+        },
+        "ru": {
+          "question": "Замените c==null на c!=null, сохранив обе ветви.",
+          "answer": "NullPointerException: теперь вычисляется readLine на null."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-026",
+      "edits": [
+        [
+          "Writer w=new Bad()",
+          "Writer w=new StringWriter()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Writer w=new Bad() with Writer w=new StringWriter().",
+          "answer": "false; direct write succeeds and PrintWriter records no error."
+        },
+        "ru": {
+          "question": "Замените Writer w=new Bad() на Writer w=new StringWriter().",
+          "answer": "false: прямой write успешен, PrintWriter не фиксирует ошибку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-027",
+      "edits": [
+        [
+          "new Bad()",
+          "new StringWriter()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace new Bad() with new StringWriter().",
+          "answer": "false; the write succeeds without an I/O failure."
+        },
+        "ru": {
+          "question": "Замените new Bad() на new StringWriter().",
+          "answer": "false: write успешен без ошибки I/O."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-028",
+      "edits": [
+        [
+          "d.writeInt(42)",
+          "d.writeLong(42)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "9",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace d.writeInt(42) with d.writeLong(42).",
+          "answer": "9; long uses eight bytes and boolean one."
+        },
+        "ru": {
+          "question": "Замените d.writeInt(42) на d.writeLong(42).",
+          "answer": "9: long занимает восемь байтов, boolean один."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-029",
+      "edits": [
+        [
+          "writeInt(258)",
+          "writeInt(65537)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "0:1:0:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change writeInt(258) to writeInt(65537).",
+          "answer": "0:1:0:1; 65537 is hexadecimal 00010001."
+        },
+        "ru": {
+          "question": "Замените writeInt(258) на writeInt(65537).",
+          "answer": "0:1:0:1: 65537 в hex равно 00010001."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-030",
+      "edits": [
+        [
+          "new byte[]{1,2}",
+          "new byte[]{1,2,3,4}"
+        ],
+        [
+          "d.readInt();",
+          "System.out.print(d.readInt());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "16909060",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace new byte[]{1,2} with new byte[]{1,2,3,4} and print d.readInt().",
+          "answer": "16909060; hexadecimal 01020304 decoded big-endian."
+        },
+        "ru": {
+          "question": "Замените new byte[]{1,2} на new byte[]{1,2,3,4} и выведите d.readInt().",
+          "answer": "16909060: hex 01020304 декодируется big-endian."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-031",
+      "edits": [
+        [
+          "p.getFileName()",
+          "p.getParent().getFileName()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3:b",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace p.getFileName() with p.getParent().getFileName().",
+          "answer": "3:b; the filename of the parent is b."
+        },
+        "ru": {
+          "question": "Замените p.getFileName() на p.getParent().getFileName().",
+          "answer": "3:b: имя родительского пути — b."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-032",
+      "edits": [
+        [
+          "getName(1)",
+          "getName(3)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "IllegalArgumentException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace getName(1) with getName(3).",
+          "answer": "IllegalArgumentException; valid indices are 0 through 2."
+        },
+        "ru": {
+          "question": "Замените getName(1) на getName(3).",
+          "answer": "IllegalArgumentException: допустимые индексы 0–2."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-033",
+      "edits": [
+        [
+          "var b=Path.of(\"root\",\"b\",\"c\")",
+          "var b=Path.of(\"root\",\"a\",\"c\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "c:true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change b to Path.of(\"root\",\"a\",\"c\").",
+          "answer": "c:true; b is now a direct lexical child of normalized a."
+        },
+        "ru": {
+          "question": "Замените b на Path.of(\"root\",\"a\",\"c\").",
+          "answer": "c:true: b теперь непосредственный лексический потомок нормализованного a."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-034",
+      "edits": [
+        [
+          ".normalize()",
+          ".normalize().isAbsolute()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Append .isAbsolute() to normalize().",
+          "answer": "false; lexical simplification preserves relativity."
+        },
+        "ru": {
+          "question": "Добавьте .isAbsolute() после normalize().",
+          "answer": "false: лексическое упрощение сохраняет относительность."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-035",
+      "edits": [
+        [
+          "a.resolve(\"/y/b\")",
+          "a.resolve(\"y/b\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "/x/a/y/b:/x/a/y/c:/x/a/b",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace a.resolve(\"/y/b\") with a.resolve(\"y/b\").",
+          "answer": "/x/a/y/b:/x/a/y/c:/x/a/b on Linux; the first operand is now relative."
+        },
+        "ru": {
+          "question": "Замените a.resolve(\"/y/b\") на a.resolve(\"y/b\").",
+          "answer": "/x/a/y/b:/x/a/y/c:/x/a/b в Linux: первый операнд теперь относительный."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-036",
+      "edits": [
+        [
+          "p.resolve(q).equals(q)",
+          "p.resolve(Path.of(\"b\")).equals(q)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace p.resolve(q).equals(q) with p.resolve(Path.of(\"b\")).equals(q).",
+          "answer": "false; relative b is appended to absolute a."
+        },
+        "ru": {
+          "question": "Замените p.resolve(q).equals(q) на p.resolve(Path.of(\"b\")).equals(q).",
+          "answer": "false: относительный b добавляется к абсолютному a."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-037",
+      "edits": [
+        [
+          "System.out.print(Files.exists(p)",
+          "Files.createDirectory(Path.of(\"missing\"));System.out.print(Files.exists(p)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Create directory missing before evaluating Files.exists(p).",
+          "answer": "true:true:false; traversal is now possible but path representations remain distinct."
+        },
+        "ru": {
+          "question": "Создайте каталог missing перед вычислением Files.exists(p).",
+          "answer": "true:true:false: обход теперь возможен, но представления путей различаются."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-038",
+      "edits": [
+        [
+          "equals(Path.of(\"..\",\"c\"))",
+          "equals(Path.of(\"c\"))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Path.of(\"..\",\"c\") with Path.of(\"c\").",
+          "answer": "false; the ascent from b is necessary."
+        },
+        "ru": {
+          "question": "Замените Path.of(\"..\",\"c\") на Path.of(\"c\").",
+          "answer": "false: подъём от b необходим."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-039",
+      "edits": [
+        [
+          "Path.of(\"a\").relativize(Path.of(\"b\").toAbsolutePath());",
+          "System.out.print(Path.of(\"a\").relativize(Path.of(\"b\")).equals(Path.of(\"..\",\"b\")));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the call with System.out.print(Path.of(\"a\").relativize(Path.of(\"b\")).equals(Path.of(\"..\",\"b\"))).",
+          "answer": "true; both paths are relative."
+        },
+        "ru": {
+          "question": "Замените вызов на System.out.print(Path.of(\"a\").relativize(Path.of(\"b\")).equals(Path.of(\"..\",\"b\"))).",
+          "answer": "true: оба пути относительные."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-040",
+      "edits": [
+        [
+          "p.startsWith(\"/a/a\")",
+          "p.startsWith(\"/a/abc\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true:true:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace p.startsWith(\"/a/a\") with p.startsWith(\"/a/abc\").",
+          "answer": "true:true:true:false; the first prefix now matches complete components."
+        },
+        "ru": {
+          "question": "Замените p.startsWith(\"/a/a\") на p.startsWith(\"/a/abc\").",
+          "answer": "true:true:true:false: первый префикс теперь совпадает по целым компонентам."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-041",
+      "edits": [
+        [
+          "o.reset();",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "1:1:1:true:true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove o.reset().",
+          "answer": "1:1:1:true:true; all three reads resolve to the first object snapshot."
+        },
+        "ru": {
+          "question": "Удалите o.reset().",
+          "answer": "1:1:1:true:true: три чтения возвращают первый снимок объекта."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-042",
+      "edits": [
+        [
+          "Path.of(\"a\",\".\",\"b\")",
+          "Path.of(\"a\",\"b\")"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Path.of(\"a\",\".\",\"b\") with Path.of(\"a\",\"b\").",
+          "answer": "true; the path is already normalized."
+        },
+        "ru": {
+          "question": "Замените Path.of(\"a\",\".\",\"b\") на Path.of(\"a\",\"b\").",
+          "answer": "true: путь уже нормализован."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-043",
+      "edits": [
+        [
+          "System.out.print(Files.exists(p));",
+          "p.toRealPath();"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NoSuchFileException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace the print with p.toRealPath().",
+          "answer": "NoSuchFileException on the stated fresh Linux filesystem."
+        },
+        "ru": {
+          "question": "Замените вывод на p.toRealPath().",
+          "answer": "NoSuchFileException в заданной чистой файловой системе Linux."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-044",
+      "edits": [
+        [
+          "Files.writeString(p,\"B\");",
+          "Files.writeString(p,\"B\",StandardOpenOption.CREATE_NEW);"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "FileAlreadyExistsException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change the second write to Files.writeString(p,\"B\",StandardOpenOption.CREATE_NEW).",
+          "answer": "FileAlreadyExistsException; CREATE_NEW rejects the existing file."
+        },
+        "ru": {
+          "question": "Замените вторую запись на Files.writeString(p,\"B\",StandardOpenOption.CREATE_NEW).",
+          "answer": "FileAlreadyExistsException: CREATE_NEW отклоняет существующий файл."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-045",
+      "edits": [
+        [
+          ",StandardOpenOption.APPEND",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "B",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove StandardOpenOption.APPEND from the second write.",
+          "answer": "B; default write truncates existing content."
+        },
+        "ru": {
+          "question": "Удалите StandardOpenOption.APPEND из второй записи.",
+          "answer": "B: запись по умолчанию усекает содержимое."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-046",
+      "edits": [
+        [
+          "Files.writeString(p,\"é\",UTF_8)",
+          "Files.writeString(p,\"😀\",UTF_8)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "4:2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace é with 😀 in the write.",
+          "answer": "4:2; supplementary code point uses four UTF-8 bytes and two UTF-16 units."
+        },
+        "ru": {
+          "question": "Замените é на 😀 в записи.",
+          "answer": "4:2: supplementary code point занимает четыре UTF-8 байта и две UTF-16 единицы."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-047",
+      "edits": [
+        [
+          "Files.copy(a,b,StandardCopyOption.REPLACE_EXISTING);",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "B:A:BC",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove the second Files.copy call (the replacement).",
+          "answer": "B:A:BC; failed first copy leaves B, then append adds C."
+        },
+        "ru": {
+          "question": "Удалите второй вызов Files.copy (с заменой).",
+          "answer": "B:A:BC: неудачный первый copy оставляет B, затем append добавляет C."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-048",
+      "edits": [
+        [
+          "Files.walk(Path.of(\"b\"))",
+          "Files.list(Path.of(\"b\"))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3:0:true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Files.walk(Path.of(\"b\")) with Files.list(Path.of(\"b\")).",
+          "answer": "3:0:true; list excludes the empty target root."
+        },
+        "ru": {
+          "question": "Замените Files.walk(Path.of(\"b\")) на Files.list(Path.of(\"b\")).",
+          "answer": "3:0:true: list исключает корень пустой цели."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-049",
+      "edits": [
+        [
+          "Files.find(Path.of(\"a\"),2,",
+          "Files.find(Path.of(\"a\"),1,"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3:1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change the find depth from 2 to 1.",
+          "answer": "3:1; only the direct regular file f is reachable by find."
+        },
+        "ru": {
+          "question": "Замените глубину find с 2 на 1.",
+          "answer": "3:1: find достигает только непосредственного обычного файла f."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-050",
+      "edits": [
+        [
+          "transient Object ignored",
+          "Object ignored"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NotSerializableException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove transient from ignored.",
+          "answer": "NotSerializableException; the ordinary Object becomes reachable by default serialization."
+        },
+        "ru": {
+          "question": "Уберите transient у ignored.",
+          "answer": "NotSerializableException: обычный Object становится достижимым для default serialization."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-051",
+      "edits": [
+        [
+          ",StandardCopyOption.REPLACE_EXISTING",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "FileAlreadyExistsException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove StandardCopyOption.REPLACE_EXISTING.",
+          "answer": "FileAlreadyExistsException on the stated Linux provider."
+        },
+        "ru": {
+          "question": "Удалите StandardCopyOption.REPLACE_EXISTING.",
+          "answer": "FileAlreadyExistsException в указанном Linux provider."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-052",
+      "edits": [
+        [
+          "Files.move(a,b)",
+          "Files.copy(a,b)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:A",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Files.move(a,b) with Files.copy(a,b).",
+          "answer": "true:A; source still exists after copy."
+        },
+        "ru": {
+          "question": "Замените Files.move(a,b) на Files.copy(a,b).",
+          "answer": "true:A: после copy источник существует."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-053",
+      "edits": [
+        [
+          "try{Files.deleteIfExists(a);}",
+          "Files.deleteIfExists(f);try{Files.deleteIfExists(a);}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false:false:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Move Files.deleteIfExists(f) before the first attempt to delete a, leaving all later print calls unchanged.",
+          "answer": "false:false:false; the child and then empty directory were already deleted; no N: prefix."
+        },
+        "ru": {
+          "question": "Перенесите Files.deleteIfExists(f) перед первой попыткой удалить a, оставив последующие вызовы вывода неизменными.",
+          "answer": "false:false:false: потомок и пустой каталог уже удалены; префикса N: нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-054",
+      "edits": [
+        [
+          "Files.delete(Path.of(\"missing\"));",
+          "System.out.print(Files.deleteIfExists(Path.of(\"missing\")));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace delete call with System.out.print(Files.deleteIfExists(Path.of(\"missing\"))).",
+          "answer": "false; absence is tolerated."
+        },
+        "ru": {
+          "question": "Замените delete на System.out.print(Files.deleteIfExists(Path.of(\"missing\"))).",
+          "answer": "false: отсутствие допустимо."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-055",
+      "edits": [
+        [
+          "Files.delete(Path.of(\"a\"));",
+          "Files.delete(Path.of(\"a\",\"f\"));Files.delete(Path.of(\"a\"));System.out.print(Files.exists(Path.of(\"a\")));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Delete a/f before a, then print Files.exists(Path.of(\"a\")).",
+          "answer": "false; empty directory is successfully removed."
+        },
+        "ru": {
+          "question": "Удалите a/f перед a, затем выведите Files.exists(Path.of(\"a\")).",
+          "answer": "false: пустой каталог успешно удалён."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-056",
+      "edits": [
+        [
+          "Files.list(",
+          "Files.walk("
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Files.list with Files.walk.",
+          "answer": "3; walk includes a and both children."
+        },
+        "ru": {
+          "question": "Замените Files.list на Files.walk.",
+          "answer": "3: walk включает a и обоих потомков."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-057",
+      "edits": [
+        [
+          "Files.walk(",
+          "Files.list("
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Files.walk with Files.list.",
+          "answer": "1; only direct child b is listed."
+        },
+        "ru": {
+          "question": "Замените Files.walk на Files.list.",
+          "answer": "1: перечисляется только непосредственный потомок b."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-058",
+      "edits": [
+        [
+          "Files.walk(Path.of(\"a\"),1)",
+          "Files.walk(Path.of(\"a\"),0)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Change maxDepth from 1 to 0.",
+          "answer": "1; only a is at depth zero."
+        },
+        "ru": {
+          "question": "Замените maxDepth с 1 на 0.",
+          "answer": "1: только a находится на глубине ноль."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-059",
+      "edits": [
+        [
+          "attr.isRegularFile()",
+          "attr.isDirectory()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace attr.isRegularFile() with attr.isDirectory().",
+          "answer": "2; a and b are directories."
+        },
+        "ru": {
+          "question": "Замените attr.isRegularFile() на attr.isDirectory().",
+          "answer": "2: a и b — каталоги."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-060",
+      "edits": [
+        [
+          "\"a\\n\\n\"",
+          "\"a\\n\""
+        ]
+      ],
+      "compile": true,
+      "stdout": "1:0:used",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace input a\\n\\n with a\\n.",
+          "answer": "1:0:used; no empty line remains, but reuse still fails."
+        },
+        "ru": {
+          "question": "Замените вход a\\n\\n на a\\n.",
+          "answer": "1:0:used: пустой строки нет, но повторное использование всё равно падает."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-061",
+      "edits": [
+        [
+          "map(String::toUpperCase)",
+          "map(x->x+x)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "[aa, bb]",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace map(String::toUpperCase) with map(x->x+x).",
+          "answer": "[aa, bb]; each line is duplicated independently."
+        },
+        "ru": {
+          "question": "Замените map(String::toUpperCase) на map(x->x+x).",
+          "answer": "[aa, bb]: каждая строка удваивается отдельно."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-062",
+      "edits": [
+        [
+          "Files.writeString(p,\"A\",UTF_8,StandardOpenOption.APPEND)",
+          "Files.writeString(p,\"😀\",UTF_8,StandardOpenOption.APPEND)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "2:6:3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace appended A with 😀.",
+          "answer": "2:6:3; old size stays two, new bytes six, UTF-16 length three."
+        },
+        "ru": {
+          "question": "Замените добавляемый A на 😀.",
+          "answer": "2:6:3: прежний размер два, новый шесть байтов, UTF-16 длина три."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-063",
+      "edits": [
+        [
+          "Files.createFile(p)",
+          "Files.createDirectory(p)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Files.createFile(p) with Files.createDirectory(p).",
+          "answer": "true:false; p is now a directory."
+        },
+        "ru": {
+          "question": "Замените Files.createFile(p) на Files.createDirectory(p).",
+          "answer": "true:false: p теперь каталог."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-064",
+      "edits": [
+        [
+          "Files.copy(Path.of(\"a\"),Path.of(\"c\"));",
+          "Files.copy(Path.of(\"a\"),Path.of(\"c\"));Files.createDirectory(Path.of(\"c\",\"b\"));"
+        ]
+      ],
+      "compile": true,
+      "stdout": "true:true",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add Files.createDirectory(Path.of(\"c\",\"b\")) immediately after copy.",
+          "answer": "true:true; child is explicitly created, not recursively copied."
+        },
+        "ru": {
+          "question": "Добавьте Files.createDirectory(Path.of(\"c\",\"b\")) сразу после copy.",
+          "answer": "true:true: потомок явно создан, а не рекурсивно скопирован."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-065",
+      "edits": [
+        [
+          "Files.isSameFile(p,Path.of(\".\",\"f\"))",
+          "p.equals(Path.of(\".\",\"f\"))"
+        ]
+      ],
+      "compile": true,
+      "stdout": "false",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace Files.isSameFile(p,Path.of(\".\",\"f\")) with p.equals(Path.of(\".\",\"f\")).",
+          "answer": "false; lexical path representations differ on Linux."
+        },
+        "ru": {
+          "question": "Замените Files.isSameFile(p,Path.of(\".\",\"f\")) на p.equals(Path.of(\".\",\"f\")).",
+          "answer": "false: лексические представления путей различаются на Linux."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-066",
+      "edits": [
+        [
+          "(char)s.read()",
+          "s.read()"
+        ]
+      ],
+      "compile": true,
+      "stdout": "120",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove (char) from the print expression.",
+          "answer": "120; print(int) prints the numeric byte value."
+        },
+        "ru": {
+          "question": "Уберите (char) из выражения вывода.",
+          "answer": "120: print(int) выводит числовое значение байта."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-067",
+      "edits": [
+        [
+          "Files.newBufferedWriter(p,UTF_8)",
+          "Files.newBufferedWriter(p,UTF_8,StandardOpenOption.WRITE)"
+        ]
+      ],
+      "compile": true,
+      "stdout": "",
+      "exception": "NoSuchFileException",
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add StandardOpenOption.WRITE as the only explicit option.",
+          "answer": "NoSuchFileException in the fresh directory; WRITE alone does not create."
+        },
+        "ru": {
+          "question": "Добавьте StandardOpenOption.WRITE как единственную явную опцию.",
+          "answer": "NoSuchFileException в чистом каталоге: один WRITE не создаёт файл."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-068",
+      "edits": [
+        [
+          ",StandardOpenOption.APPEND",
+          ""
+        ]
+      ],
+      "compile": true,
+      "stdout": "B",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Remove StandardOpenOption.APPEND.",
+          "answer": "B; default writer truncates the existing file."
+        },
+        "ru": {
+          "question": "Удалите StandardOpenOption.APPEND.",
+          "answer": "B: writer по умолчанию усекает существующий файл."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-069",
+      "edits": [
+        [
+          "s.count();s.count();",
+          "System.out.print(s.count());"
+        ]
+      ],
+      "compile": true,
+      "stdout": "1",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Replace both count calls with one System.out.print(s.count()).",
+          "answer": "1; single terminal operation counts the single line."
+        },
+        "ru": {
+          "question": "Замените оба count одним System.out.print(s.count()).",
+          "answer": "1: единственная терминальная операция считает одну строку."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J10-070",
+      "edits": [
+        [
+          "new SimpleFileVisitor<Path>(){",
+          "new SimpleFileVisitor<Path>(){public FileVisitResult preVisitDirectory(Path p,BasicFileAttributes a){n[0]++;return FileVisitResult.CONTINUE;}"
+        ]
+      ],
+      "compile": true,
+      "stdout": "3",
+      "exception": null,
+      "diagnostic": null,
+      "transfer": {
+        "en": {
+          "question": "Add override public FileVisitResult preVisitDirectory(Path p,BasicFileAttributes a){n[0]++;return FileVisitResult.CONTINUE;} alongside visitFile.",
+          "answer": "3; two directory entries and one file are counted by their respective callbacks."
+        },
+        "ru": {
+          "question": "Добавьте override public FileVisitResult preVisitDirectory(Path p,BasicFileAttributes a){n[0]++;return FileVisitResult.CONTINUE;} рядом с visitFile.",
+          "answer": "3: два каталога и один файл учитываются своими callbacks."
+        }
+      }
+    }
+  ]
+}

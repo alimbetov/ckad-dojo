@@ -1,0 +1,83 @@
+name: Spring laboratory runtime qualification
+on:
+  push:
+    branches: [feat/certification-dojo-r0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {lab: AOP-B01, mode: exec}
+          - {lab: CACHE-B01, mode: redis}
+          - {lab: Core-B02, mode: exec}
+          - {lab: Core-B03, mode: exec}
+          - {lab: Core-B04, mode: exec}
+          - {lab: Core-B05, mode: exec}
+          - {lab: Core-B06, mode: exec}
+          - {lab: DATA-B01, mode: exec}
+          - {lab: TX-B01, mode: exec}
+          - {lab: SPRING-BOOT-B01, mode: test}
+          - {lab: SPRING-BOOT-B02, mode: test}
+          - {lab: SPRING-MVC-B01, mode: test}
+          - {lab: SPRING-MVC-B02, mode: test}
+          - {lab: TEST-B01, mode: test}
+    defaults:
+      run:
+        working-directory: tracks/spring-professional/labs/${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: tracks/spring-professional/labs/${{ matrix.lab }}/pom.xml
+      - name: Assert exact source
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Prepare pinned runtime compatibility overlay
+        run: python3 ../prepare-runtime.py "${{ matrix.lab }}"
+      - name: Execute standalone experiments
+        if: matrix.mode == 'exec' || matrix.mode == 'redis'
+        run: mvn -B -ntp clean compile exec:java
+      - name: Redis experiment
+        if: matrix.mode == 'redis'
+        run: |
+          docker compose up -d --wait redis
+          RUN_REDIS=true mvn -B -ntp compile exec:java
+      - name: Execute JUnit suites
+        if: matrix.mode == 'test'
+        run: |
+          args=()
+          if [ "${{ matrix.lab }}" = "TEST-B01" ]; then
+            docker version
+            args+=("-Dapi.version=1.44")
+          fi
+          mvn -B -ntp "${args[@]}" clean test
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          roots=[ET.parse(p).getroot() for p in glob.glob("target/surefire-reports/TEST-*.xml")]
+          assert roots, "No test reports"
+          executed=sum(int(r.get("tests",0))-int(r.get("skipped",0)) for r in roots)
+          assert executed>0, "No executed tests"
+          assert all(int(r.get("failures",0))==0 and int(r.get("errors",0))==0 and int(r.get("skipped",0))==0 for r in roots), "Failure or skipped test"
+          print("Executed tests:", executed)
+          PY
+      - name: Archive JUnit evidence
+        if: always() && matrix.mode == 'test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: spring-lab-${{ matrix.lab }}-${{ github.sha }}
+          path: tracks/spring-professional/labs/${{ matrix.lab }}/target/surefire-reports/
+          if-no-files-found: warn
+      - name: Cleanup Redis
+        if: always() && matrix.mode == 'redis'
+        run: docker compose down -v

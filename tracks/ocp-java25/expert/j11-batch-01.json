@@ -1,0 +1,1276 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J11-001": {
+      "en": {
+        "theory": "Readability and exports are separate",
+        "rule": "Readability and exports are separate",
+        "reasoning": "app reads lib; p is exported and Api.f is public, so the launch prints 7.",
+        "distractors": {
+          "A": "Correct: f returns 7",
+          "B": "Both access checks pass",
+          "C": "lib is on the module path",
+          "D": "The return literal is 7"
+        },
+        "example": "```java\nmodule lib {exports p to app;}\n```",
+        "transfer": {
+          "question": "Qualify the export to app.",
+          "answer": "Still prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Читаемость и экспорт независимы",
+        "rule": "Читаемость и экспорт независимы",
+        "reasoning": "app читает lib; p экспортирован, Api.f публичен, вывод 7.",
+        "distractors": {
+          "A": "Верно: f возвращает 7",
+          "B": "Обе проверки доступа проходят",
+          "C": "lib находится на module path",
+          "D": "Литерал результата равен 7"
+        },
+        "example": "```java\nmodule lib {exports p to app;}\n```",
+        "transfer": {
+          "question": "Ограничьте экспорт модулем app.",
+          "answer": "Вывод остаётся 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-002": {
+      "en": {
+        "theory": "A public type still needs an export",
+        "rule": "A public type still needs an export",
+        "reasoning": "requires gives app readability, but p is not exported. A and D follow from the separate access checks.",
+        "distractors": {
+          "A": "Correct: distinct checks",
+          "B": "Public alone is insufficient",
+          "C": "javac uses the descriptor",
+          "D": "Correct: package is inaccessible",
+          "E": "requires does not export packages"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Add exports p to lib.",
+          "answer": "Compilation and launch succeed; output 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Для public-типа нужен экспорт",
+        "rule": "Для public-типа нужен экспорт",
+        "reasoning": "requires даёт читаемость lib, но p не экспортирован. Поэтому верны A и D.",
+        "distractors": {
+          "A": "Верно: проверки различны",
+          "B": "Одного public недостаточно",
+          "C": "javac учитывает дескриптор",
+          "D": "Верно: пакет недоступен",
+          "E": "requires не экспортирует пакеты"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Добавьте exports p в lib.",
+          "answer": "Компиляция и запуск успешны, вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-003": {
+      "en": {
+        "theory": "An export does not create readability",
+        "rule": "An export does not create readability",
+        "reasoning": "lib exports p, but app lacks requires lib. javac rejects the reference before launch.",
+        "distractors": {
+          "A": "No successful compile",
+          "B": "Descriptor is applied",
+          "C": "Correct: missing read edge",
+          "D": "Export alone cannot supply readability"
+        },
+        "example": "```java\nmodule app {requires lib;}\n```",
+        "transfer": {
+          "question": "Add requires lib to app.",
+          "answer": "Prints 7 after successful compilation."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Экспорт не создаёт читаемость",
+        "rule": "Экспорт не создаёт читаемость",
+        "reasoning": "lib экспортирует p, но app не содержит requires lib. javac отклоняет ссылку до запуска.",
+        "distractors": {
+          "A": "Успешной компиляции нет",
+          "B": "Дескриптор применяется",
+          "C": "Верно: нет read edge",
+          "D": "Экспорт не даёт читаемость"
+        },
+        "example": "```java\nmodule app {requires lib;}\n```",
+        "transfer": {
+          "question": "Добавьте requires lib в app.",
+          "answer": "После компиляции вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-004": {
+      "en": {
+        "theory": "Named modules implicitly depend on java.base",
+        "rule": "Named modules implicitly depend on java.base",
+        "reasoning": "String is in java.lang of java.base. The ordinary compilation unit implicitly imports java.lang; the named module implicitly reads java.base. B and E are correct.",
+        "distractors": {
+          "A": "java.lang is implicitly imported",
+          "B": "Correct: defining module is java.base",
+          "C": "Using String does not define it in app",
+          "D": "Explicit directive is optional",
+          "E": "Correct: implicit dependency"
+        },
+        "example": "```java\nmodule app {requires java.base;}\n```",
+        "transfer": {
+          "question": "Explicitly declare requires java.base in app.",
+          "answer": "Still prints java.base."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Именованные модули неявно зависят от java.base",
+        "rule": "Именованные модули неявно зависят от java.base",
+        "reasoning": "String находится в java.lang модуля java.base. Обычная единица компиляции неявно импортирует java.lang, именованный модуль читает java.base. Верны B и E.",
+        "distractors": {
+          "A": "java.lang импортируется неявно",
+          "B": "Верно: определяющий модуль java.base",
+          "C": "Использование String не определяет его в app",
+          "D": "Явная директива необязательна",
+          "E": "Верно: неявная зависимость"
+        },
+        "example": "```java\nmodule app {requires java.base;}\n```",
+        "transfer": {
+          "question": "Явно объявите requires java.base в app.",
+          "answer": "Вывод java.base не меняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-005": {
+      "en": {
+        "theory": "Transitive readability and qualified exports",
+        "rule": "Transitive readability and qualified exports",
+        "reasoning": "app reads mid and transitively lib. p is exported to app, q is exported by mid, so 7 + 2 is 9.",
+        "distractors": {
+          "A": "Correct: both calls succeed",
+          "B": "Both read and export conditions hold",
+          "C": "All mandatory modules are supplied",
+          "D": "Marker contributes 2"
+        },
+        "example": "```java\nmodule mid {requires lib; exports q;}\n```",
+        "transfer": {
+          "question": "Remove transitive from mid's requires lib.",
+          "answer": "Compilation fails: app no longer reads lib."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Транзитивное чтение и адресный экспорт",
+        "rule": "Транзитивное чтение и адресный экспорт",
+        "reasoning": "app читает mid и транзитивно lib. p экспортирован app, q экспортирован mid, сумма 7 + 2 равна 9.",
+        "distractors": {
+          "A": "Верно: оба вызова допустимы",
+          "B": "Чтение и экспорт разрешены",
+          "C": "Все обязательные модули доступны",
+          "D": "Marker добавляет 2"
+        },
+        "example": "```java\nmodule mid {requires lib; exports q;}\n```",
+        "transfer": {
+          "question": "Удалите transitive из requires lib модуля mid.",
+          "answer": "Ошибка компиляции: app больше не читает lib."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-006": {
+      "en": {
+        "theory": "Readability cannot widen a qualified export",
+        "rule": "Readability cannot widen a qualified export",
+        "reasoning": "app reads lib transitively, but p is exported only to mid. The direct p.Api reference is rejected.",
+        "distractors": {
+          "A": "The package is inaccessible",
+          "B": "Correct: javac fails",
+          "C": "The failure is before launch",
+          "D": "No executable result"
+        },
+        "example": "```java\nmodule lib {exports p to app;}\n```",
+        "transfer": {
+          "question": "Export p to app instead of mid.",
+          "answer": "The shown javac command succeeds; if launched with the full module path, prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Читаемость не расширяет адресный экспорт",
+        "rule": "Читаемость не расширяет адресный экспорт",
+        "reasoning": "app читает lib транзитивно, но p экспортирован только mid. Прямая ссылка p.Api недопустима.",
+        "distractors": {
+          "A": "Пакет недоступен",
+          "B": "Верно: javac завершится ошибкой",
+          "C": "Ошибка возникает до запуска",
+          "D": "Результата выполнения нет"
+        },
+        "example": "```java\nmodule lib {exports p to app;}\n```",
+        "transfer": {
+          "question": "Экспортируйте p модулю app вместо mid.",
+          "answer": "Показанный javac успешен, при запуске с полным module path вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-007": {
+      "en": {
+        "theory": "Explicit read edges at both phases",
+        "rule": "Explicit read edges at both phases",
+        "reasoning": "mid resolves lib but does not propagate readability. Both add-reads flags grant app the missing edge; lib exports p.",
+        "distractors": {
+          "A": "Compile flag grants the read edge",
+          "B": "Runtime flag grants the read edge",
+          "C": "Correct: f returns 7",
+          "D": "The literal is not zero"
+        },
+        "example": "```java\nmodule mid {requires lib; exports q;}\n```",
+        "transfer": {
+          "question": "Remove only javac's add-reads flag.",
+          "answer": "Compilation fails; the runtime flag cannot repair javac."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Явные read edges на обеих фазах",
+        "rule": "Явные read edges на обеих фазах",
+        "reasoning": "mid разрешает lib, но не передаёт читаемость. Оба add-reads добавляют нужное ребро app, p экспортирован.",
+        "distractors": {
+          "A": "Флаг javac добавляет чтение",
+          "B": "Флаг java добавляет чтение",
+          "C": "Верно: f возвращает 7",
+          "D": "Литерал не равен нулю"
+        },
+        "example": "```java\nmodule mid {requires lib; exports q;}\n```",
+        "transfer": {
+          "question": "Удалите add-reads только из команды javac.",
+          "answer": "Компиляция не проходит, флаг запуска не исправляет javac."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-008": {
+      "en": {
+        "theory": "Requires cycles are rejected",
+        "rule": "Requires cycles are rejected",
+        "reasoning": "lib requires app and app requires lib. javac rejects the cyclic module dependence even if main is empty.",
+        "distractors": {
+          "A": "Module declarations are checked",
+          "B": "Correct: requires cycle",
+          "C": "An empty main cannot remove the cycle",
+          "D": "Launch never follows failed compilation"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Remove requires app from lib.",
+          "answer": "Compilation and launch succeed; stdout is empty."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Циклы requires запрещены",
+        "rule": "Циклы requires запрещены",
+        "reasoning": "lib требует app, app требует lib. javac отклоняет цикл даже при пустом main.",
+        "distractors": {
+          "A": "Объявления модулей проверяются",
+          "B": "Верно: цикл requires",
+          "C": "Пустой main не устраняет цикл",
+          "D": "После ошибки компиляции запуска нет"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Удалите requires app из lib.",
+          "answer": "Компиляция и запуск успешны, stdout пуст."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-009": {
+      "en": {
+        "theory": "Opens authorizes deep reflection",
+        "rule": "Opens authorizes deep reflection",
+        "reasoning": "The reflective lookup does not name p.Api in source. lib opens p to app, allowing setAccessible on the private field and output 9.",
+        "distractors": {
+          "A": "No ordinary p.Api reference requires export",
+          "B": "The package is open to the caller",
+          "C": "The private secret is 9, not value()",
+          "D": "Correct: the field is read"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Replace opens p to app with exports p.",
+          "answer": "Compilation succeeds; setAccessible throws InaccessibleObjectException."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "Opens разрешает глубокую рефлексию",
+        "rule": "Opens разрешает глубокую рефлексию",
+        "reasoning": "Рефлексивный поиск не ссылается на p.Api как на тип в исходнике. lib открывает p для app, setAccessible разрешён, вывод 9.",
+        "distractors": {
+          "A": "Нет обычной ссылки на тип p.Api",
+          "B": "Пакет открыт вызывающему модулю",
+          "C": "private secret равен 9, а не value()",
+          "D": "Верно: поле прочитано"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Замените opens p to app на exports p.",
+          "answer": "Компиляция успешна, setAccessible выбрасывает InaccessibleObjectException."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-010": {
+      "en": {
+        "theory": "Export is not deep reflection",
+        "rule": "Export is not deep reflection",
+        "reasoning": "The public call prints 7:. Exports does not open the private field; the caught InaccessibleObjectException adds X.",
+        "distractors": {
+          "A": "Correct: 7:X",
+          "B": "The catch executes",
+          "C": "The ordinary public call is accessible",
+          "D": "Both required modules resolve"
+        },
+        "example": "```java\nmodule lib {exports p; opens p to app;}\n```",
+        "transfer": {
+          "question": "Add opens p to app alongside exports p.",
+          "answer": "Output 7:; setAccessible succeeds and no X is printed."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "Экспорт не равен глубокой рефлексии",
+        "rule": "Экспорт не равен глубокой рефлексии",
+        "reasoning": "Публичный вызов печатает 7:. Экспорт не открывает private-поле, перехваченное исключение добавляет X.",
+        "distractors": {
+          "A": "Верно: 7:X",
+          "B": "catch выполняется",
+          "C": "Публичный вызов доступен",
+          "D": "Оба модуля разрешаются"
+        },
+        "example": "```java\nmodule lib {exports p; opens p to app;}\n```",
+        "transfer": {
+          "question": "Добавьте opens p to app наряду с exports p.",
+          "answer": "Вывод 7:, setAccessible успешен и X не печатается."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-011": {
+      "en": {
+        "theory": "Static requires is runtime optional",
+        "rule": "Static requires is runtime optional",
+        "reasoning": "lib is needed during compilation but absent from the supplied runtime path. main never references its classes and findModule is empty.",
+        "distractors": {
+          "A": "lib is absent at runtime",
+          "B": "Correct: false",
+          "C": "Both modules are supplied to javac",
+          "D": "Static dependency may be absent at launch"
+        },
+        "example": "```java\nmodule app {requires lib;}\n```",
+        "transfer": {
+          "question": "Change requires static lib to requires lib.",
+          "answer": "Compilation succeeds; launch fails during module resolution."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Requires static необязателен при запуске",
+        "rule": "Requires static необязателен при запуске",
+        "reasoning": "lib нужен при компиляции, но отсутствует на runtime path. main не обращается к его классам, findModule пуст.",
+        "distractors": {
+          "A": "lib отсутствует при запуске",
+          "B": "Верно: false",
+          "C": "Оба модуля переданы javac",
+          "D": "Static-зависимость может отсутствовать"
+        },
+        "example": "```java\nmodule app {requires lib;}\n```",
+        "transfer": {
+          "question": "Замените requires static lib на requires lib.",
+          "answer": "Компиляция успешна, запуск падает на разрешении модулей."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-012": {
+      "en": {
+        "theory": "Optional modules can be explicitly resolved",
+        "rule": "Optional modules can be explicitly resolved",
+        "reasoning": "The compile-time dependency is satisfied. add-modules lib selects lib at runtime, so the boot-layer check is true and the public call returns 7.",
+        "distractors": {
+          "A": "lib is explicitly resolved",
+          "B": "Api is present and accessible",
+          "C": "Correct: true:7",
+          "D": "javac sees lib"
+        },
+        "example": "```java\nSystem.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent()+\":\"+8);\n```",
+        "transfer": {
+          "question": "Replace p.Api.value() with 8, keeping the command unchanged.",
+          "answer": "Output true:8; the explicit root still resolves lib."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Необязательный модуль можно разрешить явно",
+        "rule": "Необязательный модуль можно разрешить явно",
+        "reasoning": "Зависимость компиляции доступна. add-modules lib выбирает lib при запуске, проверка boot layer даёт true, публичный вызов возвращает 7.",
+        "distractors": {
+          "A": "lib явно разрешён",
+          "B": "Api присутствует и доступен",
+          "C": "Верно: true:7",
+          "D": "javac видит lib"
+        },
+        "example": "```java\nSystem.out.print(ModuleLayer.boot().findModule(\"lib\").isPresent()+\":\"+8);\n```",
+        "transfer": {
+          "question": "Замените p.Api.value() на 8, не меняя команду.",
+          "answer": "Вывод true:8, явный root по-прежнему разрешает lib."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-013": {
+      "en": {
+        "theory": "Mandatory dependencies fail before main",
+        "rule": "Mandatory dependencies fail before main",
+        "reasoning": "Compilation sees lib, but launch uses only out/app. Mandatory requires lib cannot be resolved, so main does not print start.",
+        "distractors": {
+          "A": "main never starts",
+          "B": "javac sees both modules",
+          "C": "Failure precedes class use in main",
+          "D": "Correct: boot-layer resolution fails"
+        },
+        "example": "```java\nmodule app {requires static lib;}\n```",
+        "transfer": {
+          "question": "Change requires lib to requires static lib.",
+          "answer": "Prints start; no runtime reference to lib is used."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Обязательные зависимости проверяются до main",
+        "rule": "Обязательные зависимости проверяются до main",
+        "reasoning": "При компиляции lib доступен, но запуск использует только out/app. Обязательный lib не разрешается, main не печатает start.",
+        "distractors": {
+          "A": "main не запускается",
+          "B": "javac видит оба модуля",
+          "C": "Ошибка до обращения к классу из main",
+          "D": "Верно: ошибка разрешения boot layer"
+        },
+        "example": "```java\nmodule app {requires static lib;}\n```",
+        "transfer": {
+          "question": "Замените requires lib на requires static lib.",
+          "answer": "Вывод start, runtime-ссылки на lib нет."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-014": {
+      "en": {
+        "theory": "Add-exports is phase specific",
+        "rule": "Add-exports is phase specific",
+        "reasoning": "lib does not export p in its descriptor. The compile and launch flags grant ordinary access to app; requires already grants readability.",
+        "distractors": {
+          "A": "Correct: output 7",
+          "B": "Compile flag authorizes access",
+          "C": "Runtime flag authorizes access",
+          "D": "value returns 7"
+        },
+        "example": "```java\nmodule lib {}\n```",
+        "transfer": {
+          "question": "Remove only the runtime add-exports flag.",
+          "answer": "Compilation succeeds; launch reaches main but the direct access fails with IllegalAccessError."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Add-exports действует на конкретной фазе",
+        "rule": "Add-exports действует на конкретной фазе",
+        "reasoning": "lib не экспортирует p в дескрипторе. Флаги компиляции и запуска дают app обычный доступ, requires уже даёт читаемость.",
+        "distractors": {
+          "A": "Верно: вывод 7",
+          "B": "Флаг компиляции разрешает доступ",
+          "C": "Флаг запуска разрешает доступ",
+          "D": "value возвращает 7"
+        },
+        "example": "```java\nmodule lib {}\n```",
+        "transfer": {
+          "question": "Удалите add-exports только из команды java.",
+          "answer": "Компиляция успешна, main запускается, прямой доступ вызывает IllegalAccessError."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-015": {
+      "en": {
+        "theory": "Read edges are directional",
+        "rule": "Read edges are directional",
+        "reasoning": "app reads lib, but the tested direction is lib to app. Neither an export nor a reverse requires exists, so false.",
+        "distractors": {
+          "A": "Graph is valid",
+          "B": "Readability is not symmetric",
+          "C": "Correct: lib cannot read app",
+          "D": "Public class access is valid"
+        },
+        "example": "```java\nSystem.out.print(Main.class.getModule().canRead(p.Api.class.getModule()));\n```",
+        "transfer": {
+          "question": "Reverse receiver and argument in canRead: Main.class.getModule().canRead(p.Api.class.getModule()).",
+          "answer": "Output true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html"
+      },
+      "ru": {
+        "theory": "Читаемость направлена",
+        "rule": "Читаемость направлена",
+        "reasoning": "app читает lib, но проверяется направление lib к app. Ни экспорт, ни имеющаяся зависимость не дают обратного чтения, вывод false.",
+        "distractors": {
+          "A": "Граф корректен",
+          "B": "Читаемость не симметрична",
+          "C": "Верно: lib не читает app",
+          "D": "Доступ к public-классу разрешён"
+        },
+        "example": "```java\nSystem.out.print(Main.class.getModule().canRead(p.Api.class.getModule()));\n```",
+        "transfer": {
+          "question": "Поменяйте местами модули: Main.class.getModule().canRead(p.Api.class.getModule()).",
+          "answer": "Вывод true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html"
+      }
+    },
+    "OCP25-J11-016": {
+      "en": {
+        "theory": "Exports do not change class modifiers",
+        "rule": "Exports do not change class modifiers",
+        "reasoning": "p is exported and lib readable, but Api is package-private. Code in a cannot refer to it.",
+        "distractors": {
+          "A": "The descriptor is active",
+          "B": "Correct: Api is inaccessible",
+          "C": "The class modifier still applies",
+          "D": "No launch after compile error"
+        },
+        "example": "```java\npublic class Api {public static int f(){return 7;}}\n```",
+        "transfer": {
+          "question": "Make Api public.",
+          "answer": "Prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Экспорт не меняет модификаторы класса",
+        "rule": "Экспорт не меняет модификаторы класса",
+        "reasoning": "p экспортирован и lib читаем, но Api package-private. Код в a не может ссылаться на него.",
+        "distractors": {
+          "A": "Дескриптор действует",
+          "B": "Верно: Api недоступен",
+          "C": "Модификатор класса сохраняется",
+          "D": "После ошибки компиляции запуска нет"
+        },
+        "example": "```java\npublic class Api {public static int f(){return 7;}}\n```",
+        "transfer": {
+          "question": "Сделайте Api public.",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-017": {
+      "en": {
+        "theory": "Member access is checked separately",
+        "rule": "Member access is checked separately",
+        "reasoning": "The public class Api is accessible, but its static method f has package access. a is outside p, so compilation fails.",
+        "distractors": {
+          "A": "Correct: f is inaccessible",
+          "B": "Public class does not make f public",
+          "C": "The error is compile-time",
+          "D": "Module descriptors are not ignored"
+        },
+        "example": "```java\npublic static int f(){return 7;}\n```",
+        "transfer": {
+          "question": "Make f public static.",
+          "answer": "Prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Доступность члена проверяется отдельно",
+        "rule": "Доступность члена проверяется отдельно",
+        "reasoning": "Публичный класс Api доступен, но static-метод f имеет package access. a вне p, компиляция не проходит.",
+        "distractors": {
+          "A": "Верно: f недоступен",
+          "B": "public-класс не делает f публичным",
+          "C": "Ошибка на этапе компиляции",
+          "D": "Дескрипторы учитываются"
+        },
+        "example": "```java\npublic static int f(){return 7;}\n```",
+        "transfer": {
+          "question": "Сделайте f public static.",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-018": {
+      "en": {
+        "theory": "Exports apply to individual packages",
+        "rule": "Exports apply to individual packages",
+        "reasoning": "lib exports p, but the reference is to q.Hidden. Public visibility of Hidden cannot replace an export of q.",
+        "distractors": {
+          "A": "q is not exported",
+          "B": "No successful compile",
+          "C": "The descriptor is active",
+          "D": "Correct: q is inaccessible"
+        },
+        "example": "```java\nmodule lib {exports p; exports q;}\n```",
+        "transfer": {
+          "question": "Add exports q to lib.",
+          "answer": "Prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Экспорт действует на отдельные пакеты",
+        "rule": "Экспорт действует на отдельные пакеты",
+        "reasoning": "lib экспортирует p, но ссылка ведёт на q.Hidden. public у Hidden не заменяет экспорт q.",
+        "distractors": {
+          "A": "q не экспортирован",
+          "B": "Успешной компиляции нет",
+          "C": "Дескриптор действует",
+          "D": "Верно: q недоступен"
+        },
+        "example": "```java\nmodule lib {exports p; exports q;}\n```",
+        "transfer": {
+          "question": "Добавьте exports q в lib.",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-019": {
+      "en": {
+        "theory": "Protected receiver type matters",
+        "rule": "Protected receiver type matters",
+        "reasoning": "Main is a subclass of Base in another package. Access through a Main-typed receiver within Main is legal, and n was initialized to 7.",
+        "distractors": {
+          "A": "Receiver satisfies protected restriction",
+          "B": "Correct: field is 7",
+          "C": "No runtime access violation",
+          "D": "The field has explicit initialization"
+        },
+        "example": "```java\nint f(p.Base x){return x.n;}\n```",
+        "transfer": {
+          "question": "Change parameter Main x to p.Base x.",
+          "answer": "Compilation fails at x.n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.2"
+      },
+      "ru": {
+        "theory": "Для protected важен тип получателя",
+        "rule": "Для protected важен тип получателя",
+        "reasoning": "Main наследует Base в другом пакете. Внутри Main доступ через получателя типа Main разрешён, n инициализировано значением 7.",
+        "distractors": {
+          "A": "Получатель удовлетворяет protected",
+          "B": "Верно: поле равно 7",
+          "C": "Нет runtime-нарушения доступа",
+          "D": "Поле явно инициализировано"
+        },
+        "example": "```java\nint f(p.Base x){return x.n;}\n```",
+        "transfer": {
+          "question": "Замените параметр Main x на p.Base x.",
+          "answer": "Ошибка компиляции на x.n."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.2"
+      }
+    },
+    "OCP25-J11-020": {
+      "en": {
+        "theory": "Runtime subtype cannot fix protected access",
+        "rule": "Runtime subtype cannot fix protected access",
+        "reasoning": "The qualifier has static type Base, not Main or a subclass of Main. Outside p, protected instance access from Main fails even if the actual argument is Main.",
+        "distractors": {
+          "A": "Actual object does not fix static access",
+          "B": "The error occurs at javac",
+          "C": "Correct: receiver restriction",
+          "D": "No output is produced"
+        },
+        "example": "```java\nint f(Main x){return x.n;}\n```",
+        "transfer": {
+          "question": "Change the parameter type to Main.",
+          "answer": "The shown javac succeeds; subsequent launch prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.2"
+      },
+      "ru": {
+        "theory": "Runtime-подтип не исправляет protected-доступ",
+        "rule": "Runtime-подтип не исправляет protected-доступ",
+        "reasoning": "Получатель имеет статический тип Base, а не Main или его подтип. Вне p protected-доступ из Main запрещён, даже если аргумент фактически Main.",
+        "distractors": {
+          "A": "Фактический объект не исправляет статический доступ",
+          "B": "Ошибка в javac",
+          "C": "Верно: ограничение получателя",
+          "D": "Вывода нет"
+        },
+        "example": "```java\nint f(Main x){return x.n;}\n```",
+        "transfer": {
+          "question": "Замените тип параметра на Main.",
+          "answer": "Показанный javac успешен, последующий запуск печатает 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-6.html#jls-6.6.2"
+      }
+    },
+    "OCP25-J11-021": {
+      "en": {
+        "theory": "Qualified exports name permitted consumers",
+        "rule": "Qualified exports name permitted consumers",
+        "reasoning": "app reads lib and is the named export target. The public call is accessible, so B and E are true.",
+        "distractors": {
+          "A": "Only named targets receive the export",
+          "B": "Correct: app is named",
+          "C": "Readability remains necessary",
+          "D": "Api must be accessible, not package-private",
+          "E": "Correct: f returns 7"
+        },
+        "example": "```java\nmodule lib {exports p to other;}\n```",
+        "transfer": {
+          "question": "Change the target from app to other.",
+          "answer": "Compilation fails; a warning about other does not grant app access."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Адресный экспорт перечисляет потребителей",
+        "rule": "Адресный экспорт перечисляет потребителей",
+        "reasoning": "app читает lib и указан как адресат экспорта. Публичный вызов доступен, верны B и E.",
+        "distractors": {
+          "A": "Экспорт только указанным адресатам",
+          "B": "Верно: app указан",
+          "C": "Читаемость необходима",
+          "D": "Api должен быть доступным, не package-private",
+          "E": "Верно: f возвращает 7"
+        },
+        "example": "```java\nmodule lib {exports p to other;}\n```",
+        "transfer": {
+          "question": "Замените адресата app на other.",
+          "answer": "Ошибка компиляции, предупреждение об other не даёт app доступа."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-022": {
+      "en": {
+        "theory": "A different export target grants no access",
+        "rule": "A different export target grants no access",
+        "reasoning": "lib exports p to other, not app. The missing target can cause a warning but cannot make p accessible to app.",
+        "distractors": {
+          "A": "app is not an export target",
+          "B": "Error precedes launch",
+          "C": "Modular compilation uses the descriptor",
+          "D": "Correct: p is inaccessible"
+        },
+        "example": "```java\nmodule lib {exports p to app;}\n```",
+        "transfer": {
+          "question": "Replace other with app.",
+          "answer": "Prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Чужой адресат экспорта не даёт доступ",
+        "rule": "Чужой адресат экспорта не даёт доступ",
+        "reasoning": "lib экспортирует p модулю other, не app. Отсутствующий адресат может вызвать предупреждение, но не открывает p для app.",
+        "distractors": {
+          "A": "app не адресат экспорта",
+          "B": "Ошибка до запуска",
+          "C": "Модульная компиляция учитывает дескриптор",
+          "D": "Верно: p недоступен"
+        },
+        "example": "```java\nmodule lib {exports p to app;}\n```",
+        "transfer": {
+          "question": "Замените other на app.",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-023": {
+      "en": {
+        "theory": "Opens does not grant ordinary compile access",
+        "rule": "Opens does not grant ordinary compile access",
+        "reasoning": "app reads lib, but opens p is for runtime reflection rather than ordinary access in source. The direct p.Api reference fails compilation.",
+        "distractors": {
+          "A": "Compilation already fails",
+          "B": "Descriptor is used",
+          "C": "Correct: p is not exported for javac",
+          "D": "Opens is insufficient"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Replace opens p with exports p.",
+          "answer": "Prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Opens не разрешает обычный доступ при компиляции",
+        "rule": "Opens не разрешает обычный доступ при компиляции",
+        "reasoning": "app читает lib, но opens p предназначен для runtime-рефлексии, не обычного доступа в исходнике. Ссылка p.Api не компилируется.",
+        "distractors": {
+          "A": "Компиляция уже не проходит",
+          "B": "Дескриптор применяется",
+          "C": "Верно: p не экспортирован для javac",
+          "D": "Opens недостаточно"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Замените opens p на exports p.",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-024": {
+      "en": {
+        "theory": "Open modules are not automatically exported",
+        "rule": "Open modules are not automatically exported",
+        "reasoning": "open module opens every package for reflection, but p has no ordinary export. javac rejects the direct call.",
+        "distractors": {
+          "A": "Descriptor is active",
+          "B": "Correct: missing export",
+          "C": "Open is not exported",
+          "D": "No launch follows the failure"
+        },
+        "example": "```java\nopen module lib {exports p;}\n```",
+        "transfer": {
+          "question": "Add exports p inside the open module.",
+          "answer": "Prints 7; reflection remains open."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Open module не экспортирует пакеты автоматически",
+        "rule": "Open module не экспортирует пакеты автоматически",
+        "reasoning": "open module открывает все пакеты для рефлексии, но p не экспортирован обычным образом. javac отклоняет прямой вызов.",
+        "distractors": {
+          "A": "Дескриптор действует",
+          "B": "Верно: нет экспорта",
+          "C": "Open не означает exported",
+          "D": "После ошибки запуска нет"
+        },
+        "example": "```java\nopen module lib {exports p;}\n```",
+        "transfer": {
+          "question": "Добавьте exports p внутри open module.",
+          "answer": "Вывод 7, рефлексия остаётся открытой."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-025": {
+      "en": {
+        "theory": "An open module permits private reflective access",
+        "rule": "An open module permits private reflective access",
+        "reasoning": "Reflective lookup finds secret. The open module permits trySetAccessible, so true and 9 are printed.",
+        "distractors": {
+          "A": "Accessibility is true",
+          "B": "No source reference requires export",
+          "C": "getInt is authorized",
+          "D": "Correct: true:9"
+        },
+        "example": "```java\nmodule lib {}\n```",
+        "transfer": {
+          "question": "Change open module lib to module lib, leaving it empty.",
+          "answer": "trySetAccessible returns false; getInt throws IllegalAccessException before print executes."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "Open module разрешает private-рефлексию",
+        "rule": "Open module разрешает private-рефлексию",
+        "reasoning": "Рефлексивный поиск находит secret. Open module разрешает trySetAccessible, печатаются true и 9.",
+        "distractors": {
+          "A": "Доступность true",
+          "B": "Ссылка в исходнике не требует exports",
+          "C": "getInt разрешён",
+          "D": "Верно: true:9"
+        },
+        "example": "```java\nmodule lib {}\n```",
+        "transfer": {
+          "question": "Замените open module lib на module lib, оставив его пустым.",
+          "answer": "trySetAccessible возвращает false, getInt выбрасывает IllegalAccessException до выполнения print."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-026": {
+      "en": {
+        "theory": "TrySetAccessible reports denied access",
+        "rule": "TrySetAccessible reports denied access",
+        "reasoning": "The private field is discoverable but p is only exported, not opened. trySetAccessible returns false here; B, C and E are true.",
+        "distractors": {
+          "A": "Export does not authorize private reflection",
+          "B": "Correct: returns false for this restriction",
+          "C": "Correct: appropriate opens can allow access",
+          "D": "Public class does not expose private fields",
+          "E": "Correct: stdout false"
+        },
+        "example": "```java\nmodule lib {exports p; opens p to app;}\n```",
+        "transfer": {
+          "question": "Add opens p to app.",
+          "answer": "Output true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "TrySetAccessible сообщает об отказе",
+        "rule": "TrySetAccessible сообщает об отказе",
+        "reasoning": "Private-поле можно найти, но p только экспортирован, не открыт. trySetAccessible возвращает false, верны B, C и E.",
+        "distractors": {
+          "A": "Экспорт не разрешает private-рефлексию",
+          "B": "Верно: false при этом ограничении",
+          "C": "Верно: подходящий opens даёт доступ",
+          "D": "public-класс не открывает private-поля",
+          "E": "Верно: stdout false"
+        },
+        "example": "```java\nmodule lib {exports p; opens p to app;}\n```",
+        "transfer": {
+          "question": "Добавьте opens p to app.",
+          "answer": "Вывод true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-027": {
+      "en": {
+        "theory": "Unqualified opens permits deep reflection",
+        "rule": "Unqualified opens permits deep reflection",
+        "reasoning": "The module graph is valid and the field is located by reflection. opens p permits suppressing the access check, so true.",
+        "distractors": {
+          "A": "Both modules resolve",
+          "B": "The package is open",
+          "C": "Correct: trySetAccessible succeeds",
+          "D": "No ordinary Api source reference"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Replace opens p with exports p.",
+          "answer": "Output false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "Безусловный opens разрешает глубокую рефлексию",
+        "rule": "Безусловный opens разрешает глубокую рефлексию",
+        "reasoning": "Граф модулей корректен, поле найдено рефлексивно. opens p позволяет подавить проверку доступа, вывод true.",
+        "distractors": {
+          "A": "Оба модуля разрешаются",
+          "B": "Пакет открыт",
+          "C": "Верно: trySetAccessible успешен",
+          "D": "Нет обычной ссылки на тип Api"
+        },
+        "example": "```java\nmodule lib {exports p;}\n```",
+        "transfer": {
+          "question": "Замените opens p на exports p.",
+          "answer": "Вывод false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-028": {
+      "en": {
+        "theory": "Qualified opens grants deep reflection to its target",
+        "rule": "Qualified opens grants deep reflection to its target",
+        "reasoning": "app is the reflective caller and is named by opens p to app. The private field becomes accessible.",
+        "distractors": {
+          "A": "The caller is authorized",
+          "B": "Correct: true",
+          "C": "Reflection code compiles",
+          "D": "Graph resolves"
+        },
+        "example": "```java\nmodule lib {opens p to other;}\n```",
+        "transfer": {
+          "question": "Change the opens target to other.",
+          "answer": "Output false; app is not an authorized target."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "Адресный opens разрешает рефлексию адресату",
+        "rule": "Адресный opens разрешает рефлексию адресату",
+        "reasoning": "app — рефлексивный вызывающий модуль, указан в opens p to app. Private-поле становится доступным.",
+        "distractors": {
+          "A": "Вызывающий модуль авторизован",
+          "B": "Верно: true",
+          "C": "Код рефлексии компилируется",
+          "D": "Граф разрешается"
+        },
+        "example": "```java\nmodule lib {opens p to other;}\n```",
+        "transfer": {
+          "question": "Замените адресат opens на other.",
+          "answer": "Вывод false, app не разрешённый адресат."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-029": {
+      "en": {
+        "theory": "Qualified opens does not include unrelated modules",
+        "rule": "Qualified opens does not include unrelated modules",
+        "reasoning": "The reflective caller is app, whereas lib opens p only to other. Discovery succeeds but suppression of access checks fails.",
+        "distractors": {
+          "A": "Correct: false",
+          "B": "Reflection code compiles",
+          "C": "Missing qualified target does not make the required graph fail",
+          "D": "app is not the target"
+        },
+        "example": "```java\nmodule lib {opens p to app;}\n```",
+        "transfer": {
+          "question": "Change other to app.",
+          "answer": "Output true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "Адресный opens не включает другие модули",
+        "rule": "Адресный opens не включает другие модули",
+        "reasoning": "Рефлексивный вызов идёт из app, но lib открывает p только other. Поиск успешен, подавление проверки доступа запрещено.",
+        "distractors": {
+          "A": "Верно: false",
+          "B": "Рефлексивный код компилируется",
+          "C": "Отсутствие адресата opens не ломает обязательный граф",
+          "D": "app не является адресатом"
+        },
+        "example": "```java\nmodule lib {opens p to app;}\n```",
+        "transfer": {
+          "question": "Замените other на app.",
+          "answer": "Вывод true."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-030": {
+      "en": {
+        "theory": "Open module opens all of its packages",
+        "rule": "Open module opens all of its packages",
+        "reasoning": "The entire lib module is open. The private n field is found by name and trySetAccessible succeeds.",
+        "distractors": {
+          "A": "No direct source access to Api",
+          "B": "Both modules resolve",
+          "C": "The module is open",
+          "D": "Correct: true"
+        },
+        "example": "```java\nmodule lib {}\n```",
+        "transfer": {
+          "question": "Remove open from the module declaration.",
+          "answer": "Output false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      },
+      "ru": {
+        "theory": "Open module открывает все свои пакеты",
+        "rule": "Open module открывает все свои пакеты",
+        "reasoning": "Весь модуль lib открыт. Private-поле n найдено по имени, trySetAccessible успешен.",
+        "distractors": {
+          "A": "Нет прямого доступа к типу Api в исходнике",
+          "B": "Оба модуля разрешаются",
+          "C": "Модуль открыт",
+          "D": "Верно: true"
+        },
+        "example": "```java\nmodule lib {}\n```",
+        "transfer": {
+          "question": "Удалите open из объявления модуля.",
+          "answer": "Вывод false."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+      }
+    },
+    "OCP25-J11-031": {
+      "en": {
+        "theory": "Ordinary requires does not propagate readability",
+        "rule": "Ordinary requires does not propagate readability",
+        "reasoning": "app reads mid, mid reads lib, but ordinary requires does not make lib readable to app. The direct p.Api reference fails.",
+        "distractors": {
+          "A": "No successful compilation",
+          "B": "Runtime access cannot fix javac",
+          "C": "Correct: missing read edge",
+          "D": "Export alone is insufficient"
+        },
+        "example": "```java\nmodule mid {requires transitive lib; exports q;}\n```",
+        "transfer": {
+          "question": "Change mid's requires lib to requires transitive lib.",
+          "answer": "Prints 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Обычный requires не передаёт читаемость",
+        "rule": "Обычный requires не передаёт читаемость",
+        "reasoning": "app читает mid, mid читает lib, но обычный requires не даёт app читаемость lib. Прямая ссылка p.Api недопустима.",
+        "distractors": {
+          "A": "Компиляция не проходит",
+          "B": "Runtime-доступ не исправляет javac",
+          "C": "Верно: нет read edge",
+          "D": "Одного экспорта недостаточно"
+        },
+        "example": "```java\nmodule mid {requires transitive lib; exports q;}\n```",
+        "transfer": {
+          "question": "Замените requires lib модуля mid на requires transitive lib.",
+          "answer": "Вывод 7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-032": {
+      "en": {
+        "theory": "Requires transitive propagates readability",
+        "rule": "Requires transitive propagates readability",
+        "reasoning": "app requires mid, mid requires transitive lib, lib exports p. A and D are true and the direct public call prints 7.",
+        "distractors": {
+          "A": "Correct: read edge propagates",
+          "B": "Exporting q does not expose lib",
+          "C": "Named-module compilation succeeds",
+          "D": "Correct: output 7",
+          "E": "No extra direct requires is needed"
+        },
+        "example": "```java\nmodule mid {requires lib; exports q;}\n```",
+        "transfer": {
+          "question": "Remove transitive from mid's requires.",
+          "answer": "Compilation fails because app cannot read lib."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Requires transitive передаёт читаемость",
+        "rule": "Requires transitive передаёт читаемость",
+        "reasoning": "app требует mid, mid транзитивно требует lib, lib экспортирует p. Верны A и D, публичный вызов печатает 7.",
+        "distractors": {
+          "A": "Верно: чтение передаётся",
+          "B": "Экспорт q не открывает lib",
+          "C": "Модульная компиляция успешна",
+          "D": "Верно: вывод 7",
+          "E": "Дополнительный прямой requires не нужен"
+        },
+        "example": "```java\nmodule mid {requires lib; exports q;}\n```",
+        "transfer": {
+          "question": "Удалите transitive из requires модуля mid.",
+          "answer": "Ошибка компиляции: app не читает lib."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-033": {
+      "en": {
+        "theory": "A direct requires is sufficient for readability",
+        "rule": "A direct requires is sufficient for readability",
+        "reasoning": "Although mid's requires is ordinary, app directly requires lib. lib exports p, making the public call accessible.",
+        "distractors": {
+          "A": "Correct: output 7",
+          "B": "Direct edge satisfies readability",
+          "C": "f returns 7",
+          "D": "Mandatory dependencies are supplied"
+        },
+        "example": "```java\nmodule app {requires mid;}\n```",
+        "transfer": {
+          "question": "Remove requires lib from app only.",
+          "answer": "Compilation fails; mid's ordinary requires does not propagate."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Прямой requires даёт читаемость",
+        "rule": "Прямой requires даёт читаемость",
+        "reasoning": "Хотя requires модуля mid обычный, app прямо требует lib. lib экспортирует p, публичный вызов доступен.",
+        "distractors": {
+          "A": "Верно: вывод 7",
+          "B": "Прямое ребро даёт читаемость",
+          "C": "f возвращает 7",
+          "D": "Обязательные зависимости доступны"
+        },
+        "example": "```java\nmodule app {requires mid;}\n```",
+        "transfer": {
+          "question": "Удалите requires lib только из app.",
+          "answer": "Компиляция не проходит, обычный requires mid не передаёт чтение."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-034": {
+      "en": {
+        "theory": "Add-modules resolves a static dependency",
+        "rule": "Add-modules resolves a static dependency",
+        "reasoning": "requires static makes lib mandatory for compilation; the launch explicitly resolves lib as a root. The exported API is accessible.",
+        "distractors": {
+          "A": "lib is supplied to javac",
+          "B": "The runtime root resolves lib",
+          "C": "f returns 7",
+          "D": "Correct: output 7"
+        },
+        "example": "```java\nmodule app {requires lib;}\n```",
+        "transfer": {
+          "question": "Change requires static lib to requires lib, keeping the launch flags.",
+          "answer": "Output still 7; lib is now also a mandatory runtime dependency."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      },
+      "ru": {
+        "theory": "Add-modules разрешает static-зависимость",
+        "rule": "Add-modules разрешает static-зависимость",
+        "reasoning": "requires static делает lib обязательным при компиляции, запуск явно разрешает lib как root. Экспортированный API доступен.",
+        "distractors": {
+          "A": "lib передан javac",
+          "B": "Runtime root разрешает lib",
+          "C": "f возвращает 7",
+          "D": "Верно: вывод 7"
+        },
+        "example": "```java\nmodule app {requires lib;}\n```",
+        "transfer": {
+          "question": "Замените requires static lib на requires lib, сохранив флаги запуска.",
+          "answer": "Вывод по-прежнему 7, lib теперь также обязательная runtime-зависимость."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-7.html#jls-7.7"
+      }
+    },
+    "OCP25-J11-035": {
+      "en": {
+        "theory": "Availability on module path does not imply resolution",
+        "rule": "Availability on module path does not imply resolution",
+        "reasoning": "lib is observable on the module path but no root or mandatory edge selects it in this fixture. requires static alone leaves it unresolved at runtime.",
+        "distractors": {
+          "A": "The optional dependency need not resolve",
+          "B": "Observable does not imply resolved",
+          "C": "Correct: findModule is empty",
+          "D": "Both modules are available for compilation"
+        },
+        "example": "```java\nmodule app {requires static lib;}\n```",
+        "transfer": {
+          "question": "Add --add-modules lib to the java command.",
+          "answer": "Output true: lib is now selected as a root."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html"
+      },
+      "ru": {
+        "theory": "Наличие на module path не означает разрешение",
+        "rule": "Наличие на module path не означает разрешение",
+        "reasoning": "lib наблюдаем на module path, но в этом примере ни root, ни обязательное ребро его не выбирает. requires static сам по себе не разрешает lib при запуске.",
+        "distractors": {
+          "A": "Необязательная зависимость не обязана разрешаться",
+          "B": "Наблюдаемость не равна разрешению",
+          "C": "Верно: findModule пуст",
+          "D": "Оба модуля доступны при компиляции"
+        },
+        "example": "```java\nmodule app {requires static lib;}\n```",
+        "transfer": {
+          "question": "Добавьте --add-modules lib в команду java.",
+          "answer": "Вывод true: lib выбран как root."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Module.html"
+      }
+    }
+  }
+}

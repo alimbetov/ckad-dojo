@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J04-001": {
+      "en": {
+        "theory": "Field access uses the compile-time type of the qualifying expression; a subclass can declare a separate field with the same name.",
+        "rule": "Field hiding",
+        "reasoning": "The B object contains A.x=1 and B.x=2. The first expression has type A, the cast expression has type B. Neither changes the allocated object.",
+        "distractors": {
+          "A": "Correct: 1:2.",
+          "B": "Correct: a has type A.",
+          "C": "Fields do not use virtual dispatch.",
+          "D": "A cast does not change runtime class.",
+          "E": "Correct: hiding differs from overriding."
+        },
+        "example": "```java\nclass A{int x=1;} class B extends A{int x=2;}\nB b=new B(); System.out.print(((A)b).x+\":\"+b.x); // 1:2\n```",
+        "transfer": {
+          "question": "Change A a=new B() to B a=new B(). What prints?",
+          "answer": "2:2; both qualifiers have type B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      },
+      "ru": {
+        "theory": "Поле выбирается по статическому типу квалифицирующего выражения; подкласс может объявить отдельное одноимённое поле.",
+        "rule": "Сокрытие полей",
+        "reasoning": "Объект B содержит A.x=1 и B.x=2. Первое выражение имеет тип A, выражение после cast — B. Объект не меняется.",
+        "distractors": {
+          "A": "Верно: 1:2.",
+          "B": "Верно: a имеет тип A.",
+          "C": "Поля не используют virtual dispatch.",
+          "D": "Cast не меняет runtime-класс.",
+          "E": "Верно: hiding отличается от overriding."
+        },
+        "example": "```java\nclass A{int x=1;} class B extends A{int x=2;}\nB b=new B(); System.out.print(((A)b).x+\":\"+b.x); // 1:2\n```",
+        "transfer": {
+          "question": "Замените A a=new B() на B a=new B(). Что выводится?",
+          "answer": "2:2; оба квалификатора имеют тип B."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.11.1"
+      }
+    },
+    "OCP25-J04-002": {
+      "en": {
+        "theory": "The compiler resolves an applicable instance method from static types; runtime dispatch selects the overriding implementation for the actual receiver.",
+        "rule": "Virtual method dispatch",
+        "reasoning": "A declares f(), so the call is valid. The receiver is B, whose override returns 2.",
+        "distractors": {
+          "A": "The override and invocation are legal.",
+          "B": "Correct: B.f executes.",
+          "C": "Uses static binding incorrectly.",
+          "D": "No implementation returns 0."
+        },
+        "example": "```java\nclass A{int f(){return 1;}} class B extends A{int f(){return 2;}}\nA a=new B();System.out.print(((A)a).f()); // 2\n```",
+        "transfer": {
+          "question": "Replace new B() with new A(). What prints?",
+          "answer": "1: the runtime receiver is now A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      },
+      "ru": {
+        "theory": "Компилятор разрешает применимый instance method по статическим типам; runtime dispatch выбирает переопределение фактического receiver.",
+        "rule": "Динамическая диспетчеризация методов",
+        "reasoning": "A объявляет f(), поэтому вызов допустим. Receiver — B, его override возвращает 2.",
+        "distractors": {
+          "A": "Override и вызов допустимы.",
+          "B": "Верно: выполняется B.f.",
+          "C": "Ошибочно использует static binding.",
+          "D": "Ни одна реализация не возвращает 0."
+        },
+        "example": "```java\nclass A{int f(){return 1;}} class B extends A{int f(){return 2;}}\nA a=new B();System.out.print(((A)a).f()); // 2\n```",
+        "transfer": {
+          "question": "Замените new B() на new A(). Что выводится?",
+          "answer": "1: runtime receiver теперь A."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.4.4"
+      }
+    },
+    "OCP25-J04-003": {
+      "en": {
+        "theory": "A static method is selected using compile-time information, not the runtime receiver class. A compatible static declaration in a subclass hides the inherited method.",
+        "rule": "Static method hiding",
+        "reasoning": "a.f selects A.f; ((B)a).f selects B.f. The resulting values are 1 and 2.",
+        "distractors": {
+          "A": "Ignores the cast's static type.",
+          "B": "Static hiding is legal.",
+          "C": "Correct: 1:2.",
+          "D": "Incorrectly applies dynamic dispatch."
+        },
+        "example": "```java\nclass A{static int f(){return 1;}} class B extends A{static int f(){return 2;}}\nSystem.out.print(A.f()+\":\"+B.f()); // 1:2\n```",
+        "transfer": {
+          "question": "Change both declarations to instance methods. What prints?",
+          "answer": "2:2: both calls dispatch to B.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2"
+      },
+      "ru": {
+        "theory": "Static method выбирается по информации компиляции, не runtime-классу receiver. Совместимое static-объявление подкласса скрывает унаследованный метод.",
+        "rule": "Сокрытие static methods",
+        "reasoning": "a.f выбирает A.f; ((B)a).f выбирает B.f. Результаты 1 и 2.",
+        "distractors": {
+          "A": "Игнорирует статический тип cast.",
+          "B": "Static hiding допустим.",
+          "C": "Верно: 1:2.",
+          "D": "Ошибочно применяет dynamic dispatch."
+        },
+        "example": "```java\nclass A{static int f(){return 1;}} class B extends A{static int f(){return 2;}}\nSystem.out.print(A.f()+\":\"+B.f()); // 1:2\n```",
+        "transfer": {
+          "question": "Сделайте оба объявления instance methods. Что выводится?",
+          "answer": "2:2: оба вызова диспетчеризуются в B.f."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.2"
+      }
+    },
+    "OCP25-J04-004": {
+      "en": {
+        "theory": "A private superclass method is not inherited by the subclass and cannot be overridden by its same-signature declaration.",
+        "rule": "Private method is not overridden",
+        "reasoning": "A.g calls A's private f, returning 1. B.f is a distinct declaration.",
+        "distractors": {
+          "A": "No default return is used.",
+          "B": "Both declarations are legal.",
+          "C": "Correct: A.f returns 1.",
+          "D": "Private f is not virtually overridden."
+        },
+        "example": "```java\nclass A{private int f(){return 1;}int g(){return f();}} class B extends A{int f(){return 2;}}\nB b=new B();System.out.print(b.g()+\":\"+b.f()); // 1:2\n```",
+        "transfer": {
+          "question": "Remove private from A.f. What prints in the original?",
+          "answer": "2: B.f now overrides the accessible package-private method in the same package."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      },
+      "ru": {
+        "theory": "Private method суперкласса не наследуется подклассом и не переопределяется одноимённым объявлением с той же сигнатурой.",
+        "rule": "Private method не переопределяется",
+        "reasoning": "A.g вызывает private f класса A, возвращающий 1. B.f — отдельное объявление.",
+        "distractors": {
+          "A": "Default-результат не используется.",
+          "B": "Оба объявления допустимы.",
+          "C": "Верно: A.f возвращает 1.",
+          "D": "Private f не переопределяется виртуально."
+        },
+        "example": "```java\nclass A{private int f(){return 1;}int g(){return f();}} class B extends A{int f(){return 2;}}\nB b=new B();System.out.print(b.g()+\":\"+b.f()); // 1:2\n```",
+        "transfer": {
+          "question": "Удалите private у A.f. Что выводится в исходнике?",
+          "answer": "2: B.f теперь переопределяет доступный package-private метод того же пакета."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.8.1"
+      }
+    },
+    "OCP25-J04-005": {
+      "en": {
+        "theory": "Overload selection is based on static receiver and argument types and invocation conversions. Virtual dispatch occurs only after a signature is chosen.",
+        "rule": "Overload selection then overriding",
+        "reasoning": "a.f(x) selects f(Object), dispatches to B -> BO. a.f(\"x\") selects f(String) -> BS. Casting a to B exposes f(Integer); boxing 1 makes it applicable and more specific than Object -> BI.",
+        "distractors": {
+          "A": "Ignores overriding on the first two calls.",
+          "B": "Runtime argument type does not choose overload.",
+          "C": "Correct: BO:BS:BI.",
+          "D": "Ignores Integer overload exposed by the cast."
+        },
+        "example": "```java\nclass A{String f(Object x){return \"AO\";}String f(String x){return \"AS\";}} class B extends A{String f(Object x){return \"BO\";}}\nA a=new B();Object o=\"x\";System.out.print(a.f(o)+\":\"+a.f(\"x\")); // BO:AS\n```",
+        "transfer": {
+          "question": "Remove ((B)a) from the last call, using a.f(1). What is the full output?",
+          "answer": "BO:BS:BO; A has no Integer overload; boxing followed by widening reference conversion makes Object applicable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Overload выбирается по статическим типам receiver и аргументов и преобразованиям вызова. Virtual dispatch происходит после выбора сигнатуры.",
+        "rule": "Сначала overload, затем overriding",
+        "reasoning": "a.f(x) выбирает f(Object), dispatch в B -> BO. a.f(\"x\") выбирает f(String) -> BS. Cast к B открывает f(Integer); boxing 1 делает её применимой и более специфичной, чем Object -> BI.",
+        "distractors": {
+          "A": "Игнорирует overriding первых двух вызовов.",
+          "B": "Runtime-тип аргумента не выбирает перегрузку.",
+          "C": "Верно: BO:BS:BI.",
+          "D": "Игнорирует перегрузку Integer, доступную после cast."
+        },
+        "example": "```java\nclass A{String f(Object x){return \"AO\";}String f(String x){return \"AS\";}} class B extends A{String f(Object x){return \"BO\";}}\nA a=new B();Object o=\"x\";System.out.print(a.f(o)+\":\"+a.f(\"x\")); // BO:AS\n```",
+        "transfer": {
+          "question": "Уберите ((B)a) из последнего вызова, используя a.f(1). Каков полный вывод?",
+          "answer": "BO:BS:BO; в A нет Integer overload; boxing с widening reference делает Object применимым."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-006": {
+      "en": {
+        "theory": "Overload resolution first tries strict fixed arity, then loose fixed arity, then variable arity. An array argument can match a varargs declaration in fixed-arity mode.",
+        "rule": "Invocation phases",
+        "reasoning": "f(1) widens int to long before boxing. f(Integer.valueOf(1)) matches Integer exactly. f(new int[]{1}) matches int[] directly, so outputs L:I:V.",
+        "distractors": {
+          "A": "Boxing loses to strict widening.",
+          "B": "Variable arity is considered later.",
+          "C": "Exact Integer match wins before unboxing.",
+          "D": "Correct: L:I:V."
+        },
+        "example": "```java\nclass F{static String f(long n){return \"L\";}static String f(Integer n){return \"I\";}static String f(int... n){return \"V\";}}\nSystem.out.print(F.f()); // V\n```",
+        "transfer": {
+          "question": "Remove f(long n) from the original. What prints?",
+          "answer": "I:I:V: boxing is now the earliest applicable phase for f(1)."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Overload сначала проверяет strict fixed arity, затем loose fixed arity, затем variable arity. Массив может подходить varargs-объявлению в fixed-arity mode.",
+        "rule": "Фазы разрешения вызова",
+        "reasoning": "f(1) расширяет int до long до boxing. f(Integer.valueOf(1)) точно совпадает с Integer. f(new int[]{1}) напрямую подходит int[], итог L:I:V.",
+        "distractors": {
+          "A": "Boxing проигрывает strict widening.",
+          "B": "Variable arity рассматривается позже.",
+          "C": "Точное совпадение Integer побеждает до unboxing.",
+          "D": "Верно: L:I:V."
+        },
+        "example": "```java\nclass F{static String f(long n){return \"L\";}static String f(Integer n){return \"I\";}static String f(int... n){return \"V\";}}\nSystem.out.print(F.f()); // V\n```",
+        "transfer": {
+          "question": "Удалите f(long n) из исходника. Что выводится?",
+          "answer": "I:I:V: boxing теперь наиболее ранняя применимая фаза для f(1)."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J04-007": {
+      "en": {
+        "theory": "An override may return a subtype of the superclass return type. The compile-time return type comes from the selected declaration, even when another body executes.",
+        "rule": "Covariant return and field selection",
+        "reasoning": "Both calls execute B.f and return this. Through A, the expression a.f() has type A, selecting A.n=1; through B the result has type B, selecting B.n=2. Identity comparison is true.",
+        "distractors": {
+          "A": "Correct: 1:2:true.",
+          "B": "Incorrectly dispatches fields virtually.",
+          "C": "Ignores the covariant result of B.f.",
+          "D": "Returning this preserves identity."
+        },
+        "example": "```java\nclass A{A f(){return this;}} class B extends A{B f(){return this;}int n=7;}\nA a=new B();System.out.print(((B)a).f().n); // 7\n```",
+        "transfer": {
+          "question": "Replace a.f().n with ((B)a.f()).n. What prints?",
+          "answer": "2:2:true; the explicit result cast selects B.n on the first read too."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.5"
+      },
+      "ru": {
+        "theory": "Override может возвращать подтип результата суперкласса. Статический тип результата берётся из выбранного объявления, даже если выполняется другое тело.",
+        "rule": "Covariant return и выбор поля",
+        "reasoning": "Оба вызова выполняют B.f и возвращают this. Через A выражение a.f() имеет тип A, выбирает A.n=1; через B результат типа B выбирает B.n=2. Сравнение ссылок true.",
+        "distractors": {
+          "A": "Верно: 1:2:true.",
+          "B": "Ошибочно диспетчеризует поля виртуально.",
+          "C": "Игнорирует covariant result B.f.",
+          "D": "Возврат this сохраняет идентичность."
+        },
+        "example": "```java\nclass A{A f(){return this;}} class B extends A{B f(){return this;}int n=7;}\nA a=new B();System.out.print(((B)a).f().n); // 7\n```",
+        "transfer": {
+          "question": "Замените a.f().n на ((B)a.f()).n. Что выводится?",
+          "answer": "2:2:true; явный cast результата выбирает B.n и при первом чтении."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.5"
+      }
+    },
+    "OCP25-J04-008": {
+      "en": {
+        "theory": "A cast from superclass to subclass may compile without being guaranteed to succeed. Non-null objects must be compatible with the target type at runtime.",
+        "rule": "Narrowing cast has runtime check",
+        "reasoning": "A a=new A() creates a plain A, not B. The narrowing cast fails before the print.",
+        "distractors": {
+          "A": "The conversion is statically permitted.",
+          "B": "Correct: ClassCastException.",
+          "C": "Print is never reached.",
+          "D": "The reference is non-null."
+        },
+        "example": "```java\nclass A{} class B extends A{}\nA a=new B();B b=(B)a;System.out.print(b==a); // true\n```",
+        "transfer": {
+          "question": "Replace new A() with null. What prints?",
+          "answer": "B; casting null to a reference type succeeds and the following print runs."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6"
+      },
+      "ru": {
+        "theory": "Cast суперкласса к подклассу может компилироваться без гарантии успеха. Ненулевой объект должен быть совместим с целевым типом во время выполнения.",
+        "rule": "Narrowing cast проверяется при выполнении",
+        "reasoning": "A a=new A() создаёт обычный A, не B. Narrowing cast завершается ошибкой до print.",
+        "distractors": {
+          "A": "Преобразование статически допустимо.",
+          "B": "Верно: ClassCastException.",
+          "C": "Print не достигается.",
+          "D": "Ссылка не null."
+        },
+        "example": "```java\nclass A{} class B extends A{}\nA a=new B();B b=(B)a;System.out.print(b==a); // true\n```",
+        "transfer": {
+          "question": "Замените new A() на null. Что выводится?",
+          "answer": "B; cast null к ссылочному типу успешен, следующий print выполняется."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6"
+      }
+    },
+    "OCP25-J04-009": {
+      "en": {
+        "theory": "A null-valued variable retains its declared static type. The null literal is compatible with reference parameters; among Object, CharSequence and String, String is most specific.",
+        "rule": "Typed null and overload specificity",
+        "reasoning": "f(o) uses Object, f(null) selects String, f((CharSequence)null) selects CharSequence. No method dereferences the argument.",
+        "distractors": {
+          "A": "Treats typed null as the null literal.",
+          "B": "Correct: O:S:C.",
+          "C": "CharSequence is less specific than String for bare null.",
+          "D": "Ignores the cast to CharSequence."
+        },
+        "example": "```java\nclass F{static String f(Object o){return \"O\";}static String f(String s){return \"S\";}}\nSystem.out.print(F.f((Object)null)+F.f(null)); // OS\n```",
+        "transfer": {
+          "question": "Add f(Integer n) without changing the original calls. Does it compile?",
+          "answer": "No: bare f(null) is ambiguous between incomparable String and Integer overloads."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      },
+      "ru": {
+        "theory": "Переменная со значением null сохраняет объявленный статический тип. Литерал null совместим со ссылочными параметрами; среди Object, CharSequence и String наиболее специфичен String.",
+        "rule": "Типизированный null и специфичность overload",
+        "reasoning": "f(o) использует Object, f(null) выбирает String, f((CharSequence)null) выбирает CharSequence. Ни один метод не разыменовывает аргумент.",
+        "distractors": {
+          "A": "Считает типизированный null литералом null.",
+          "B": "Верно: O:S:C.",
+          "C": "CharSequence менее специфичен, чем String для литерала null.",
+          "D": "Игнорирует cast к CharSequence."
+        },
+        "example": "```java\nclass F{static String f(Object o){return \"O\";}static String f(String s){return \"S\";}}\nSystem.out.print(F.f((Object)null)+F.f(null)); // OS\n```",
+        "transfer": {
+          "question": "Добавьте f(Integer n), не меняя исходные вызовы. Компилируется ли?",
+          "answer": "Нет: f(null) неоднозначен между несравнимыми перегрузками String и Integer."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2.5"
+      }
+    },
+    "OCP25-J04-010": {
+      "en": {
+        "theory": "Reference arrays are covariant but retain their actual component type at runtime. An incompatible store throws ArrayStoreException before changing the element.",
+        "rule": "Array covariance and runtime store check",
+        "reasoning": "a points to B[2]. B is accepted at index 0. C is rejected at index 1 and the catch prints X:. The second slot stays null.",
+        "distractors": {
+          "A": "Misses the store exception.",
+          "B": "Failed store does not modify index 1.",
+          "C": "Correct: X:true:true.",
+          "D": "The failing operation is a store, not a cast."
+        },
+        "example": "```java\nObject[] a=new String[1];try{a[0]=1;}catch(ArrayStoreException e){System.out.print(a[0]==null);} // true\n```",
+        "transfer": {
+          "question": "Change new B[2] to new A[2]. What prints?",
+          "answer": "true:false; both B and C fit the actual A[] component type."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5"
+      },
+      "ru": {
+        "theory": "Ссылочные массивы ковариантны, но сохраняют фактический тип компонента в runtime. Несовместимая запись вызывает ArrayStoreException до изменения элемента.",
+        "rule": "Ковариантность массива и runtime store check",
+        "reasoning": "a указывает на B[2]. B принимается в позиции 0. C отклоняется в позиции 1, catch печатает X:. Второй элемент остаётся null.",
+        "distractors": {
+          "A": "Пропускает store exception.",
+          "B": "Неуспешная запись не меняет позицию 1.",
+          "C": "Верно: X:true:true.",
+          "D": "Неуспешная операция — store, не cast."
+        },
+        "example": "```java\nObject[] a=new String[1];try{a[0]=1;}catch(ArrayStoreException e){System.out.print(a[0]==null);} // true\n```",
+        "transfer": {
+          "question": "Замените new B[2] на new A[2]. Что выводится?",
+          "answer": "true:false; B и C подходят фактическому типу компонента A[]."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.5"
+      }
+    },
+    "OCP25-J04-011": {
+      "en": {
+        "theory": "Two unrelated classes in a single-inheritance hierarchy cannot share an instance. A direct cast between disjoint class types is rejected.",
+        "rule": "Sibling class cast is statically impossible",
+        "reasoning": "B and C extend A independently. Neither is a subclass of the other; (C)b is not a permitted casting conversion.",
+        "distractors": {
+          "A": "Correct: compilation fails.",
+          "B": "A common superclass is insufficient.",
+          "C": "Runtime cast checking is not reached.",
+          "D": "Runtime null handling is not reached."
+        },
+        "example": "```java\nclass A{} class B extends A{} class C extends A{}\nA a=new C();C c=(C)a;System.out.print(c==a); // true\n```",
+        "transfer": {
+          "question": "Change C c=(C)b to A c=b. Does it compile?",
+          "answer": "Yes: widening reference conversion from B to A is permitted."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5"
+      },
+      "ru": {
+        "theory": "Два несвязанных класса в иерархии одиночного наследования не могут иметь общий экземпляр. Прямой cast между несовместимыми классами отклоняется.",
+        "rule": "Cast соседних классов статически невозможен",
+        "reasoning": "B и C независимо наследуют A. Ни один не является подклассом другого; (C)b не является допустимым casting conversion.",
+        "distractors": {
+          "A": "Верно: ошибка компиляции.",
+          "B": "Общего суперкласса недостаточно.",
+          "C": "Runtime-проверка cast не достигается.",
+          "D": "Runtime null handling не достигается."
+        },
+        "example": "```java\nclass A{} class B extends A{} class C extends A{}\nA a=new C();C c=(C)a;System.out.print(c==a); // true\n```",
+        "transfer": {
+          "question": "Замените C c=(C)b на A c=b. Компилируется ли?",
+          "answer": "Да: widening reference conversion из B в A допустим."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5"
+      }
+    },
+    "OCP25-J04-012": {
+      "en": {
+        "theory": "A widening cast can change the static type of an expression, allowing a later narrowing cast. The actual object's class does not change.",
+        "rule": "Intermediate cast changes static legality",
+        "reasoning": "(A)b widens to A; (C) then narrows from A. Both conversions compile, but the actual B fails the C runtime check.",
+        "distractors": {
+          "A": "Correct: the outer cast throws.",
+          "B": "The actual B cannot be a C.",
+          "C": "Both individual conversions are statically allowed.",
+          "D": "The reference is not null."
+        },
+        "example": "```java\nclass A{} class B extends A{} class C extends A{}\nB b=null; C c=(C)(A)b;System.out.print(c==null); // true\n```",
+        "transfer": {
+          "question": "Change B b=new B() to B b=null. What happens?",
+          "answer": "Both casts succeed; c is null and main completes without output."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5"
+      },
+      "ru": {
+        "theory": "Widening cast может изменить статический тип выражения, разрешая последующий narrowing cast. Фактический класс объекта не меняется.",
+        "rule": "Промежуточный cast меняет статическую допустимость",
+        "reasoning": "(A)b расширяет до A; (C) затем сужает из A. Оба преобразования компилируются, но фактический B не проходит runtime-проверку C.",
+        "distractors": {
+          "A": "Верно: внешний cast выбрасывает исключение.",
+          "B": "Фактический B не может быть C.",
+          "C": "Оба отдельных преобразования статически допустимы.",
+          "D": "Ссылка не null."
+        },
+        "example": "```java\nclass A{} class B extends A{} class C extends A{}\nB b=null; C c=(C)(A)b;System.out.print(c==null); // true\n```",
+        "transfer": {
+          "question": "Замените B b=new B() на B b=null. Что происходит?",
+          "answer": "Оба cast успешны; c равна null, main завершается без вывода."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.5"
+      }
+    }
+  }
+}

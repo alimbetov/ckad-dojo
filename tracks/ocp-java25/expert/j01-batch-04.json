@@ -1,0 +1,464 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J01-031": {
+      "en": {
+        "theory": "The conditional operator first classifies its operands. An Integer and an int form a numeric conditional of type int; target reference conversion occurs only after the conditional is evaluated.",
+        "rule": "Numeric conditional before target conversion",
+        "reasoning": "true selects n. Numeric conversion unboxes n before assignment. Since n is null, evaluation throws NPE; no Number is assigned and println does not run.",
+        "distractors": {
+          "A": "Would require a reference result without unboxing.",
+          "B": "The false branch is not selected.",
+          "C": "Numeric conditional and subsequent boxing/widening are legal.",
+          "D": "Correct: unboxing null fails at runtime.",
+          "E": "No incompatible reference cast is performed."
+        },
+        "example": "```java\nInteger n=null;\nNumber result=true?n:Integer.valueOf(0);\nSystem.out.println(result); // null\n```",
+        "transfer": {
+          "question": "Does changing Number to Object prevent the exception in the original?",
+          "answer": "No. The conditional still has numeric type int; unboxing precedes target conversion."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25.2"
+      },
+      "ru": {
+        "theory": "Условный оператор сначала классифицирует операнды. Integer и int образуют числовой conditional типа int; преобразование к ссылочному целевому типу происходит только после вычисления conditional.",
+        "rule": "Числовой conditional до преобразования к target",
+        "reasoning": "true выбирает n. Числовое преобразование распаковывает n до присваивания. Поскольку n равна null, возникает NPE; Number не присваивается и println не выполняется.",
+        "distractors": {
+          "A": "Требует ссылочного результата без распаковки.",
+          "B": "Ветка false не выбирается.",
+          "C": "Числовой conditional и последующие boxing/widening допустимы.",
+          "D": "Верно: распаковка null падает во время выполнения.",
+          "E": "Несовместимое приведение ссылок не выполняется."
+        },
+        "example": "```java\nInteger n=null;\nNumber result=true?n:Integer.valueOf(0);\nSystem.out.println(result); // null\n```",
+        "transfer": {
+          "question": "Предотвратит ли замена Number на Object исключение в исходном коде?",
+          "answer": "Нет. Conditional по-прежнему имеет числовой тип int; распаковка предшествует преобразованию к target."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25.2"
+      }
+    },
+    "OCP25-J01-032": {
+      "en": {
+        "theory": "A compound array assignment evaluates the array reference and index once, saves the selected component value, evaluates the RHS, and stores the converted result in that same component.",
+        "rule": "Array compound assignment evaluation",
+        "reasoning": "Left i++ yields index 0 and changes i to 1. Save a[0]=10. Right i++ yields 1 then changes i to 2. Store 10+1=11 at index 0; a[1] remains 20.",
+        "distractors": {
+          "A": "Incorrectly uses the updated index.",
+          "B": "Correct: saved index 0 and old value 10.",
+          "C": "Uses RHS after increment instead of before.",
+          "D": "Ignores addition to the saved component.",
+          "E": "The saved index is valid; it is not recomputed."
+        },
+        "example": "```java\nint[] a={10,20}; int i=0;\nint j=i++; int old=a[j];\nint rhs=i++; a[j]=old+rhs;\n```",
+        "transfer": {
+          "question": "What if the RHS becomes ++i?",
+          "answer": "12:20:2. After the left index i=1; prefix increment yields 2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      },
+      "ru": {
+        "theory": "Составное присваивание массиву вычисляет ссылку и индекс один раз, сохраняет значение выбранного элемента, вычисляет RHS и записывает преобразованный результат в тот же элемент.",
+        "rule": "Вычисление составного присваивания массиву",
+        "reasoning": "Левый i++ выдаёт индекс 0 и меняет i на 1. Сохраняем a[0]=10. Правый i++ выдаёт 1 и меняет i на 2. Записываем 10+1=11 в индекс 0; a[1] остаётся 20.",
+        "distractors": {
+          "A": "Ошибочно использует обновлённый индекс.",
+          "B": "Верно: сохранены индекс 0 и значение 10.",
+          "C": "Использует RHS после инкремента вместо прежнего значения.",
+          "D": "Игнорирует сложение с сохранённым элементом.",
+          "E": "Сохранённый индекс допустим и не вычисляется повторно."
+        },
+        "example": "```java\nint[] a={10,20}; int i=0;\nint j=i++; int old=a[j];\nint rhs=i++; a[j]=old+rhs;\n```",
+        "transfer": {
+          "question": "Что если RHS заменить на ++i?",
+          "answer": "12:20:2. После левого индекса i=1; префикс выдаёт 2."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      }
+    },
+    "OCP25-J01-033": {
+      "en": {
+        "theory": "Evaluate the RHS left to right, track expression values separately from variable state, and apply the final assignment only after RHS evaluation.",
+        "rule": "Assignment overwrites intermediate side effects",
+        "reasoning": "i++ yields 3, i=4. ++i yields 5, i=5. Assignment writes 3+5=8. In println, i++ yields 8 and changes i to 9; later i yields 9.",
+        "distractors": {
+          "A": "Miscomputes the prefix operand.",
+          "B": "Correct: assignment 8, final increment 9.",
+          "C": "Uses incorrect increment values.",
+          "D": "Ignores the postfix side effect before the second read.",
+          "E": "Java defines left-to-right operand evaluation."
+        },
+        "example": "```java\nint i=3;\nint left=i++; int right=++i;\ni=left+right;\n```",
+        "transfer": {
+          "question": "Replace the assignment RHS with ++i + ++i. What prints?",
+          "answer": "9:10: operands 4 and 5 yield 9, then the print increments i to 10."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7"
+      },
+      "ru": {
+        "theory": "Вычисляйте RHS слева направо, разделяйте значения выражений и состояние переменной, выполняйте итоговое присваивание после вычисления RHS.",
+        "rule": "Присваивание перезаписывает промежуточные эффекты",
+        "reasoning": "i++ выдаёт 3, i=4. ++i выдаёт 5, i=5. Присваивание записывает 3+5=8. В println i++ выдаёт 8 и меняет i на 9; затем i выдаёт 9.",
+        "distractors": {
+          "A": "Неверно вычисляет префиксный операнд.",
+          "B": "Верно: присваивание 8, последний инкремент 9.",
+          "C": "Использует неверные значения инкрементов.",
+          "D": "Игнорирует эффект postfix перед вторым чтением.",
+          "E": "Java определяет порядок вычисления слева направо."
+        },
+        "example": "```java\nint i=3;\nint left=i++; int right=++i;\ni=left+right;\n```",
+        "transfer": {
+          "question": "Замените RHS присваивания на ++i + ++i. Что выведется?",
+          "answer": "9:10: операнды 4 и 5 дают 9, затем вывод увеличивает i до 10."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.7"
+      }
+    },
+    "OCP25-J01-034": {
+      "en": {
+        "theory": "Primitive == equates signed zeros and is false for NaN, even against itself. Double.equals uses value semantics that distinguish signed zero and equate NaN values.",
+        "rule": "IEEE floating point versus wrapper equality",
+        "reasoning": "x and y are signed zeros, so primitive equality is true. 0.0/0.0 yields NaN, not ArithmeticException. isNaN returns true; primitive == comparisons with NaN return false, while != comparisons with NaN return true.",
+        "distractors": {
+          "A": "Correct: signed zeros compare equal as primitives.",
+          "B": "Double.equals distinguishes +0.0 and -0.0.",
+          "C": "NaN is not equal to itself under primitive ==.",
+          "D": "Correct: zero divided by floating zero is NaN.",
+          "E": "NaN must be detected with isNaN, not ==."
+        },
+        "example": "```java\nSystem.out.println(Double.valueOf(Double.NaN).equals(Double.NaN)); // true\n```",
+        "transfer": {
+          "question": "What are 1.0/x and 1.0/y?",
+          "answer": "Positive infinity and negative infinity: the sign of zero affects division."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1"
+      },
+      "ru": {
+        "theory": "Примитивный == считает знаковые нули равными и возвращает false для NaN даже с самим собой. Double.equals различает знаковые нули и считает NaN равными.",
+        "rule": "IEEE floating point и равенство обёрток",
+        "reasoning": "x и y — знаковые нули, примитивное равенство true. 0.0/0.0 даёт NaN, не ArithmeticException. isNaN возвращает true; примитивное сравнение == с NaN всегда false, а != с NaN — true.",
+        "distractors": {
+          "A": "Верно: знаковые нули равны как примитивы.",
+          "B": "Double.equals различает +0.0 и -0.0.",
+          "C": "NaN не равен себе по примитивному ==.",
+          "D": "Верно: деление вещественного нуля на ноль даёт NaN.",
+          "E": "NaN обнаруживают через isNaN, не ==."
+        },
+        "example": "```java\nSystem.out.println(Double.valueOf(Double.NaN).equals(Double.NaN)); // true\n```",
+        "transfer": {
+          "question": "Чему равны 1.0/x и 1.0/y?",
+          "answer": "Положительная и отрицательная бесконечности: знак нуля влияет на деление."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1"
+      }
+    },
+    "OCP25-J01-035": {
+      "en": {
+        "theory": "A constant variable is final, has primitive or String type, and is initialized with a constant expression. Effectively final alone does not make runtime concatenation constant.",
+        "rule": "Constant variable versus effectively final",
+        "reasoning": "a qualifies, so d is the interned ab. b is not final; e is a newly created runtime concatenation result. intern returns the canonical ab without modifying e.",
+        "distractors": {
+          "A": "Correct: c and d denote the interned constant.",
+          "B": "e is newly created by runtime concatenation.",
+          "C": "d is canonical while e is a different object.",
+          "D": "Correct: intern returns the canonical reference.",
+          "E": "Another runtime concatenation is not the literal object."
+        },
+        "example": "```java\nfinal String a=\"a\";\nString s=a+\"b\";\nSystem.out.println(s==\"ab\"); // true\n```",
+        "transfer": {
+          "question": "If a is initialized with new String(\"a\") instead, is c==d true?",
+          "answer": "No. The initializer is not a constant expression, despite final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+      },
+      "ru": {
+        "theory": "Константная переменная объявлена final, имеет примитивный тип или String и инициализирована константным выражением. Одного effectively final недостаточно для константной конкатенации.",
+        "rule": "Константная переменная и effectively final",
+        "reasoning": "a подходит, поэтому d — интернированная ab. b не final; e — новая строка runtime-конкатенации. intern возвращает каноническую ab, не меняя e.",
+        "distractors": {
+          "A": "Верно: c и d обозначают интернированную константу.",
+          "B": "e создаётся при runtime-конкатенации.",
+          "C": "d каноническая, e отдельный объект.",
+          "D": "Верно: intern возвращает каноническую ссылку.",
+          "E": "Ещё одна runtime-конкатенация не является объектом литерала."
+        },
+        "example": "```java\nfinal String a=\"a\";\nString s=a+\"b\";\nSystem.out.println(s==\"ab\"); // true\n```",
+        "transfer": {
+          "question": "Если a инициализировать new String(\"a\"), будет ли c==d true?",
+          "answer": "Нет. Инициализатор не константное выражение, несмотря на final."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.29"
+      }
+    },
+    "OCP25-J01-036": {
+      "en": {
+        "theory": "Java first searches applicable fixed-arity methods by strict invocation, then loose invocation allowing boxing/unboxing, then variable arity. It does not compare all conversion paths at once.",
+        "rule": "Phased overload resolution",
+        "reasoning": "f(1) finds long in phase 1. f(Integer.valueOf(1)) finds Integer by identity in phase 1. f() needs varargs in phase 3. Output LIV.",
+        "distractors": {
+          "A": "Correct: widening, identity, variable arity.",
+          "B": "Boxing is not considered before strict widening succeeds.",
+          "C": "Varargs is later than strict widening.",
+          "D": "Unboxing is later than Integer identity.",
+          "E": "Each invocation has a unique applicable winner in its earliest phase."
+        },
+        "example": "```java\nf(new int[]{1,2}); // V: int[] fixed-arity invocation\n```",
+        "transfer": {
+          "question": "If the long overload is removed, which overload handles f(1)?",
+          "answer": "Integer, via boxing in phase 2 before the variable-arity phase."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      },
+      "ru": {
+        "theory": "Java сначала ищет применимые методы фиксированной арности со строгим вызовом, затем с loose invocation (boxing/unboxing), затем variable arity. Все пути преобразований не сравниваются одновременно.",
+        "rule": "Фазовое разрешение перегрузок",
+        "reasoning": "f(1) находит long на фазе 1. f(Integer.valueOf(1)) находит Integer по идентичности типа на фазе 1. f() требует varargs на фазе 3. Вывод LIV.",
+        "distractors": {
+          "A": "Верно: widening, identity, variable arity.",
+          "B": "Boxing не рассматривается раньше успешного строгого widening.",
+          "C": "Varargs позже строгого widening.",
+          "D": "Unboxing позже точного Integer.",
+          "E": "Каждый вызов имеет единственного победителя на первой подходящей фазе."
+        },
+        "example": "```java\nf(new int[]{1,2}); // V: int[] fixed-arity invocation\n```",
+        "transfer": {
+          "question": "Если удалить перегрузку long, какая перегрузка обслужит f(1)?",
+          "answer": "Integer через boxing на фазе 2 до variable arity."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.12.2"
+      }
+    },
+    "OCP25-J01-037": {
+      "en": {
+        "theory": "Assignment contexts allow representable int constant expressions to narrow to byte, short or char. Method invocation contexts do not provide this implicit constant narrowing.",
+        "rule": "Assignment narrowing differs from invocation",
+        "reasoning": "A and C first narrow in assignment; the resulting byte matches f. B and E cast explicitly; (byte)128 is -128. D passes int directly and cannot narrow implicitly.",
+        "distractors": {
+          "A": "Legal byte assignment then identity invocation.",
+          "B": "Explicit cast is legal.",
+          "C": "The final constant n fits in byte.",
+          "D": "Correct EXCEPT: direct int invocation cannot narrow.",
+          "E": "Explicit cast wraps to -128 and compiles."
+        },
+        "example": "```java\nbyte b=127;\nf(b); // legal\nf((byte)128); // legal, argument -128\n```",
+        "transfer": {
+          "question": "Would f(1) compile if f(short) replaced f(byte)?",
+          "answer": "No. Implicit constant narrowing to short is also excluded from invocation conversion."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.3"
+      },
+      "ru": {
+        "theory": "Контекст присваивания допускает сужение представимых int-констант до byte, short или char. Контекст вызова метода не предоставляет такого неявного сужения.",
+        "rule": "Сужение при присваивании отличается от вызова",
+        "reasoning": "A и C сначала сужают при присваивании; полученный byte подходит f. B и E явно приводят тип; (byte)128 равно -128. D передаёт int напрямую и не может сузиться неявно.",
+        "distractors": {
+          "A": "Допустимое присваивание byte, затем точный вызов.",
+          "B": "Явное приведение допустимо.",
+          "C": "Константа final n помещается в byte.",
+          "D": "Верный EXCEPT: прямой вызов с int не сужается.",
+          "E": "Явный cast даёт -128 и компилируется."
+        },
+        "example": "```java\nbyte b=127;\nf(b); // legal\nf((byte)128); // legal, argument -128\n```",
+        "transfer": {
+          "question": "Скомпилируется ли f(1), если заменить f(byte) на f(short)?",
+          "answer": "Нет. Неявное сужение константы до short также исключено из invocation conversion."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.3"
+      }
+    },
+    "OCP25-J01-038": {
+      "en": {
+        "theory": "Simple array assignment evaluates RHS before null and bounds checks of the selected array component. Compound assignment must read the old component before RHS, so those checks occur earlier.",
+        "rule": "Array assignment exception ordering",
+        "reasoning": "First assignment: array and index evaluated, side prints S, null check throws, catch prints N. Second assignment: reading old element throws before side, catch prints N. SNN.",
+        "distractors": {
+          "A": "Incorrectly skips RHS in simple assignment.",
+          "B": "Incorrectly evaluates RHS in compound assignment.",
+          "C": "Correct: first S then N, second N.",
+          "D": "First N cannot precede S in simple assignment.",
+          "E": "Both statements are legal; the difference is runtime evaluation."
+        },
+        "example": "```java\nint[] a=new int[0];\ntry { a[0]=side(); } catch(ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }\n```",
+        "transfer": {
+          "question": "What if a is new int[0] and both catches handle ArrayIndexOutOfBoundsException?",
+          "answer": "SNN again: simple assignment evaluates RHS before bounds failure; compound checks before RHS."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.1"
+      },
+      "ru": {
+        "theory": "Простое присваивание элементу массива вычисляет RHS до проверок null и границ выбранного элемента. Составное присваивание должно прочитать старый элемент до RHS, поэтому проверки происходят раньше.",
+        "rule": "Порядок исключений при присваивании массиву",
+        "reasoning": "Первое присваивание: вычисляются массив и индекс, side печатает S, null check выбрасывает исключение, catch печатает N. Второе: чтение старого элемента падает до side, catch печатает N. SNN.",
+        "distractors": {
+          "A": "Ошибочно пропускает RHS простого присваивания.",
+          "B": "Ошибочно вычисляет RHS составного присваивания.",
+          "C": "Верно: сначала S и N, затем N.",
+          "D": "Первый N не может предшествовать S при простом присваивании.",
+          "E": "Оба оператора допустимы; различие во времени выполнения."
+        },
+        "example": "```java\nint[] a=new int[0];\ntry { a[0]=side(); } catch(ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }\n```",
+        "transfer": {
+          "question": "Что если a=new int[0], а оба catch обрабатывают ArrayIndexOutOfBoundsException?",
+          "answer": "Снова SNN: simple вычисляет RHS до ошибки границ, compound проверяет границы до RHS."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.1"
+      }
+    },
+    "OCP25-J01-039": {
+      "en": {
+        "theory": "A fluent StringBuilder operation returns the same mutable receiver. toString returns a String representing contents at conversion time, independent of later mutations.",
+        "rule": "Mutable aliases and immutable snapshots",
+        "reasoning": "append changes ab to abc and returns a, so b aliases a. snapshot contains abc. setCharAt produces Xbc, deleteCharAt(2) produces Xb on the shared object. Both references print Xb; snapshot stays abc.",
+        "distractors": {
+          "A": "Correct: shared builder and independent String.",
+          "B": "Treats b as a separate builder.",
+          "C": "Assumes String snapshot is mutable.",
+          "D": "Ignores alias and the append mutation.",
+          "E": "All operations and concatenation are legal."
+        },
+        "example": "```java\nStringBuilder a=new StringBuilder(\"abc\");\nStringBuilder b=new StringBuilder(a);\na.reverse();\nSystem.out.println(b); // abc\n```",
+        "transfer": {
+          "question": "If b is new StringBuilder(a.append(\"c\")), with the rest unchanged, what prints?",
+          "answer": "Xbc:ab:abc. The builders are independent, and snapshot precedes both later mutations."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      "ru": {
+        "theory": "Fluent-операция StringBuilder возвращает тот же изменяемый получатель. toString возвращает String с содержимым на момент преобразования, независимо от последующих изменений.",
+        "rule": "Изменяемые alias и неизменяемые снимки",
+        "reasoning": "append меняет ab на abc и возвращает a, поэтому b — alias a. snapshot содержит abc. setCharAt даёт Xbc, deleteCharAt(2) даёт Xb на общем объекте. Обе ссылки печатают Xb; snapshot остаётся abc.",
+        "distractors": {
+          "A": "Верно: общий builder и независимая String.",
+          "B": "Считает b отдельным builder.",
+          "C": "Предполагает изменяемость снимка String.",
+          "D": "Игнорирует alias и изменение append.",
+          "E": "Все операции и конкатенация допустимы."
+        },
+        "example": "```java\nStringBuilder a=new StringBuilder(\"abc\");\nStringBuilder b=new StringBuilder(a);\na.reverse();\nSystem.out.println(b); // abc\n```",
+        "transfer": {
+          "question": "Если b=new StringBuilder(a.append(\"c\")), остальное без изменений, что выведется?",
+          "answer": "Xbc:ab:abc. Builder независимы, снимок сделан до обоих последующих изменений."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html"
+      }
+    },
+    "OCP25-J01-040": {
+      "en": {
+        "theory": "A numeric conditional with byte and representable int constant expression has type byte. With a nonconstant int expression, binary numeric promotion yields int. var infers the expression type, not the selected branch's runtime value.",
+        "rule": "Numeric conditional and static overload type",
+        "reasoning": "x uses constant 2 within byte range, so x is byte and f(x) prints B. y uses n, not a constant variable, so y is int and f(y) prints I. Both values are 1.",
+        "distractors": {
+          "A": "Treats non-final n as a constant expression.",
+          "B": "Correct: byte then int.",
+          "C": "Reverses inferred types.",
+          "D": "Ignores the representable constant exception.",
+          "E": "Both variable declarations and overload calls are legal."
+        },
+        "example": "```java\nbyte b=1;\nvar x=true?b:128; // int: 128 cannot fit byte\n```",
+        "transfer": {
+          "question": "What changes if n is final int n=2?",
+          "answer": "BB. n becomes a constant variable and both conditionals have type byte."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25.2"
+      },
+      "ru": {
+        "theory": "Числовой conditional с byte и представимой int-константой имеет тип byte. С неконстантным int применяется binary numeric promotion до int. var выводит тип выражения, а не фактическое значение выбранной ветви.",
+        "rule": "Числовой conditional и статический тип перегрузки",
+        "reasoning": "x использует константу 2 в диапазоне byte, поэтому x — byte и f(x) печатает B. y использует n, не константную переменную, поэтому y — int и f(y) печатает I. Оба значения равны 1.",
+        "distractors": {
+          "A": "Считает non-final n константным выражением.",
+          "B": "Верно: byte, затем int.",
+          "C": "Меняет выведенные типы местами.",
+          "D": "Игнорирует исключение для представимой константы.",
+          "E": "Оба объявления и вызова перегрузок допустимы."
+        },
+        "example": "```java\nbyte b=1;\nvar x=true?b:128; // int: 128 cannot fit byte\n```",
+        "transfer": {
+          "question": "Что изменится при final int n=2?",
+          "answer": "BB. n становится константной переменной, оба conditional имеют тип byte."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.25.2"
+      }
+    },
+    "OCP25-J01-041": {
+      "en": {
+        "theory": "Equality between two Integer references compares identity. Equality between Integer and int uses numeric comparison with unboxing. && evaluates its right operand only when the left is true.",
+        "rule": "Reference equality, unboxing and short circuit",
+        "reasoning": "First x==y is reference comparison: false. x!=null is false, so && skips x==0 and prints :false. Last x==0 unboxes null before concatenation and print; NPE follows the existing output false:false.",
+        "distractors": {
+          "A": "Assumes null can be numerically compared without unboxing.",
+          "B": "Primitive comparison cannot return null.",
+          "C": "Correct: two outputs then NPE before third print.",
+          "D": "First comparison is between references and does not unbox.",
+          "E": "The comparisons are all legal at compile time."
+        },
+        "example": "```java\nInteger x=null;\nSystem.out.println(java.util.Objects.equals(x,0)); // false\n```",
+        "transfer": {
+          "question": "Replace the final x==0 with x==Integer.valueOf(0). What prints?",
+          "answer": "false:false:false; the final comparison now uses references."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1"
+      },
+      "ru": {
+        "theory": "Равенство двух ссылок Integer сравнивает идентичность. Равенство Integer и int использует числовое сравнение с распаковкой. && вычисляет правый операнд только при true слева.",
+        "rule": "Равенство ссылок, распаковка и short circuit",
+        "reasoning": "Первое x==y сравнивает ссылки: false. x!=null ложно, поэтому && пропускает x==0 и печатает :false. Последнее x==0 распаковывает null до конкатенации и print; NPE следует за уже выведенным false:false.",
+        "distractors": {
+          "A": "Предполагает числовое сравнение null без распаковки.",
+          "B": "Примитивное сравнение не возвращает null.",
+          "C": "Верно: два вывода, затем NPE до третьего print.",
+          "D": "Первое сравнение ссылочное, без распаковки.",
+          "E": "Все сравнения допустимы при компиляции."
+        },
+        "example": "```java\nInteger x=null;\nSystem.out.println(java.util.Objects.equals(x,0)); // false\n```",
+        "transfer": {
+          "question": "Замените последнее x==0 на x==Integer.valueOf(0). Что выведется?",
+          "answer": "false:false:false; последнее сравнение теперь ссылочное."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.1"
+      }
+    },
+    "OCP25-J01-042": {
+      "en": {
+        "theory": "Floating-to-int narrowing maps NaN to zero and values beyond int range to the nearest bound. Integer division MIN_VALUE/-1 overflows to MIN_VALUE; Math.abs(MIN_VALUE) cannot represent its positive magnitude.",
+        "rule": "Numeric extremes and special floating values",
+        "reasoning": "NaN cast gives 0. MIN_VALUE/-1 yields MIN_VALUE, not MAX_VALUE. Positive infinity casts to MAX_VALUE. NaN equality is false. abs(MIN_VALUE) remains negative. A,C,D are true.",
+        "distractors": {
+          "A": "Correct: NaN narrowing yields zero.",
+          "B": "Integer division overflow does not saturate.",
+          "C": "Correct: special integer division overflow result.",
+          "D": "Correct: floating narrowing saturates at MAX_VALUE.",
+          "E": "Primitive equality with NaN is false.",
+          "F": "abs(MIN_VALUE) returns MIN_VALUE because the magnitude does not fit int."
+        },
+        "example": "```java\nint m=Integer.MIN_VALUE;\nSystem.out.println(Math.abs((long)m)); // 2147483648\n```",
+        "transfer": {
+          "question": "What does Math.absExact(Integer.MIN_VALUE) do?",
+          "answer": "Throws ArithmeticException; this checked API rejects the unrepresentable absolute value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3"
+      },
+      "ru": {
+        "theory": "Сужение floating-to-int переводит NaN в ноль, значения за диапазоном int — в ближайшую границу. Деление MIN_VALUE/-1 переполняется до MIN_VALUE; Math.abs(MIN_VALUE) не может представить положительный модуль.",
+        "rule": "Граничные числа и специальные вещественные значения",
+        "reasoning": "Cast NaN даёт 0. MIN_VALUE/-1 даёт MIN_VALUE, не MAX_VALUE. Положительная бесконечность приводится к MAX_VALUE. Равенство NaN ложно. abs(MIN_VALUE) остаётся отрицательным. Верны A,C,D.",
+        "distractors": {
+          "A": "Верно: сужение NaN даёт ноль.",
+          "B": "Целочисленное деление при переполнении не насыщается.",
+          "C": "Верно: особый результат переполнения деления.",
+          "D": "Верно: вещественное сужение насыщается до MAX_VALUE.",
+          "E": "Примитивное равенство с NaN ложно.",
+          "F": "abs(MIN_VALUE) возвращает MIN_VALUE, поскольку модуль не помещается в int."
+        },
+        "example": "```java\nint m=Integer.MIN_VALUE;\nSystem.out.println(Math.abs((long)m)); // 2147483648\n```",
+        "transfer": {
+          "question": "Что делает Math.absExact(Integer.MIN_VALUE)?",
+          "answer": "Выбрасывает ArithmeticException: проверяемый API отклоняет непредставимый модуль."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3"
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+# R7.17 targeted transfer author review
+Baseline bb2667c57577eb4f584d972f9cd9af31cd4936ea. Compared original English questions J02-021–030 and corresponding EN/RU transfer questions and answers. No new discrepancy identified in the reviewed pairs. Cumulative targeted author review: 60/80 (001–030, 051–080). Remaining 031–050. This review does not establish independent full-field semantic acceptance or runtime acceptance.

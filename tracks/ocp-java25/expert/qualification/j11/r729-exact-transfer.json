@@ -1,0 +1,1772 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J11 exact published transfer questions, not blind or independent mastery evidence",
+  "platform": "Linux JDK 25",
+  "source_blob_sha": "588f6690ded161ab10048cec39dbb18ca1e7d8b7",
+  "cases": [
+    {
+      "id": "OCP25-J11-001",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "exports p;",
+          "replacement": "exports p to app;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Qualify the export to app.",
+          "answer": "Still prints 7."
+        },
+        "ru": {
+          "question": "Ограничьте экспорт модулем app.",
+          "answer": "Вывод остаётся 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-002",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "module lib {}",
+          "replacement": "module lib {exports p;}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add exports p to lib.",
+          "answer": "Compilation and launch succeed; output 7."
+        },
+        "ru": {
+          "question": "Добавьте exports p в lib.",
+          "answer": "Компиляция и запуск успешны, вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-003",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": "module app {}",
+          "replacement": "module app {requires lib;}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add requires lib to app.",
+          "answer": "Prints 7 after successful compilation."
+        },
+        "ru": {
+          "question": "Добавьте requires lib в app.",
+          "answer": "После компиляции вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-004",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": "module app {}",
+          "replacement": "module app {requires java.base;}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "java.base"
+      },
+      "transfer": {
+        "en": {
+          "question": "Explicitly declare requires java.base in app.",
+          "answer": "Still prints java.base."
+        },
+        "ru": {
+          "question": "Явно объявите requires java.base в app.",
+          "answer": "Вывод java.base не меняется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-005",
+      "edits": [
+        {
+          "file": "src/mid/module-info.java",
+          "old": "requires transitive lib;",
+          "replacement": "requires lib;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "compile_error",
+        "pattern": "compiler.err.package.not.visible"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove transitive from mid's requires lib.",
+          "answer": "Compilation fails: app no longer reads lib."
+        },
+        "ru": {
+          "question": "Удалите transitive из requires lib модуля mid.",
+          "answer": "Ошибка компиляции: app больше не читает lib."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-006",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "exports p to mid;",
+          "replacement": "exports p to app;"
+        }
+      ],
+      "command_edits": [],
+      "append_command": "java --module-path out -m app/a.Main",
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Export p to app instead of mid.",
+          "answer": "The shown javac command succeeds; if launched with the full module path, prints 7."
+        },
+        "ru": {
+          "question": "Экспортируйте p модулю app вместо mid.",
+          "answer": "Показанный javac успешен, при запуске с полным module path вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-007",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 0,
+          "old": " --add-reads app=lib",
+          "replacement": ""
+        }
+      ],
+      "expected": {
+        "kind": "compile_error",
+        "pattern": "compiler.err.package.not.visible"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove only javac's add-reads flag.",
+          "answer": "Compilation fails; the runtime flag cannot repair javac."
+        },
+        "ru": {
+          "question": "Удалите add-reads только из команды javac.",
+          "answer": "Компиляция не проходит, флаг запуска не исправляет javac."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-008",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "requires app; ",
+          "replacement": ""
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": ""
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove requires app from lib.",
+          "answer": "Compilation and launch succeed; stdout is empty."
+        },
+        "ru": {
+          "question": "Удалите requires app из lib.",
+          "answer": "Компиляция и запуск успешны, stdout пуст."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-009",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "opens p to app;",
+          "replacement": "exports p;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "runtime_error",
+        "pattern": "Exception in thread \"main\" java\\.lang\\.reflect\\.InaccessibleObjectException",
+        "stdout": ""
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace opens p to app with exports p.",
+          "answer": "Compilation succeeds; setAccessible throws InaccessibleObjectException."
+        },
+        "ru": {
+          "question": "Замените opens p to app на exports p.",
+          "answer": "Компиляция успешна, setAccessible выбрасывает InaccessibleObjectException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-010",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "exports p;",
+          "replacement": "exports p; opens p to app;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7:"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add opens p to app alongside exports p.",
+          "answer": "Output 7:; setAccessible succeeds and no X is printed."
+        },
+        "ru": {
+          "question": "Добавьте opens p to app наряду с exports p.",
+          "answer": "Вывод 7:, setAccessible успешен и X не печатается."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-011",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": "requires static lib;",
+          "replacement": "requires lib;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "launch_error",
+        "pattern": "java\\.lang\\.module\\.FindException: Module lib not found, required by app"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change requires static lib to requires lib.",
+          "answer": "Compilation succeeds; launch fails during module resolution."
+        },
+        "ru": {
+          "question": "Замените requires static lib на requires lib.",
+          "answer": "Компиляция успешна, запуск падает на разрешении модулей."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-012",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "p.Api.value()",
+          "replacement": "8"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true:8"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace p.Api.value() with 8, keeping the command unchanged.",
+          "answer": "Output true:8; the explicit root still resolves lib."
+        },
+        "ru": {
+          "question": "Замените p.Api.value() на 8, не меняя команду.",
+          "answer": "Вывод true:8, явный root по-прежнему разрешает lib."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-013",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": "requires lib;",
+          "replacement": "requires static lib;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "start"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change requires lib to requires static lib.",
+          "answer": "Prints start; no runtime reference to lib is used."
+        },
+        "ru": {
+          "question": "Замените requires lib на requires static lib.",
+          "answer": "Вывод start, runtime-ссылки на lib нет."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-014",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 1,
+          "old": " --add-exports lib/p=app",
+          "replacement": ""
+        }
+      ],
+      "expected": {
+        "kind": "runtime_error",
+        "pattern": "Exception in thread \"main\" java\\.lang\\.IllegalAccessError",
+        "stdout": ""
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove only the runtime add-exports flag.",
+          "answer": "Compilation succeeds; launch reaches main but the direct access fails with IllegalAccessError."
+        },
+        "ru": {
+          "question": "Удалите add-exports только из команды java.",
+          "answer": "Компиляция успешна, main запускается, прямой доступ вызывает IllegalAccessError."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-015",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "p.Api.class.getModule().canRead(Main.class.getModule())",
+          "replacement": "Main.class.getModule().canRead(p.Api.class.getModule())"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Reverse receiver and argument in canRead: Main.class.getModule().canRead(p.Api.class.getModule()).",
+          "answer": "Output true."
+        },
+        "ru": {
+          "question": "Поменяйте местами модули: Main.class.getModule().canRead(p.Api.class.getModule()).",
+          "answer": "Вывод true."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-016",
+      "edits": [
+        {
+          "file": "src/lib/p/Api.java",
+          "old": "package p; class Api",
+          "replacement": "package p; public class Api"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Make Api public.",
+          "answer": "Prints 7."
+        },
+        "ru": {
+          "question": "Сделайте Api public.",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-017",
+      "edits": [
+        {
+          "file": "src/lib/p/Api.java",
+          "old": "static int f()",
+          "replacement": "public static int f()"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Make f public static.",
+          "answer": "Prints 7."
+        },
+        "ru": {
+          "question": "Сделайте f public static.",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-018",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "exports p;",
+          "replacement": "exports p; exports q;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add exports q to lib.",
+          "answer": "Prints 7."
+        },
+        "ru": {
+          "question": "Добавьте exports q в lib.",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-019",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "f(Main x)",
+          "replacement": "f(p.Base x)"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "compile_error",
+        "pattern": "compiler.err.report.access|compiler.err.protected.access"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change parameter Main x to p.Base x.",
+          "answer": "Compilation fails at x.n."
+        },
+        "ru": {
+          "question": "Замените параметр Main x на p.Base x.",
+          "answer": "Ошибка компиляции на x.n."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-020",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "f(p.Base x)",
+          "replacement": "f(Main x)"
+        }
+      ],
+      "command_edits": [],
+      "append_command": "java --module-path out -m app/a.Main",
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the parameter type to Main.",
+          "answer": "The shown javac succeeds; subsequent launch prints 7."
+        },
+        "ru": {
+          "question": "Замените тип параметра на Main.",
+          "answer": "Показанный javac успешен, последующий запуск печатает 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-021",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "exports p to app;",
+          "replacement": "exports p to other;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "compile_error",
+        "pattern": "compiler.err.package.not.visible"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the target from app to other.",
+          "answer": "Compilation fails; a warning about other does not grant app access."
+        },
+        "ru": {
+          "question": "Замените адресата app на other.",
+          "answer": "Ошибка компиляции, предупреждение об other не даёт app доступа."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-022",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "exports p to other;",
+          "replacement": "exports p to app;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace other with app.",
+          "answer": "Prints 7."
+        },
+        "ru": {
+          "question": "Замените other на app.",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-023",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "opens p;",
+          "replacement": "exports p;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace opens p with exports p.",
+          "answer": "Prints 7."
+        },
+        "ru": {
+          "question": "Замените opens p на exports p.",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-024",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "open module lib {}",
+          "replacement": "open module lib {exports p;}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add exports p inside the open module.",
+          "answer": "Prints 7; reflection remains open."
+        },
+        "ru": {
+          "question": "Добавьте exports p внутри open module.",
+          "answer": "Вывод 7, рефлексия остаётся открытой."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-025",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "open module lib {}",
+          "replacement": "module lib {}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "runtime_error",
+        "pattern": "Exception in thread \"main\" java\\.lang\\.IllegalAccessException",
+        "stdout": ""
+      },
+      "transfer": {
+        "en": {
+          "question": "Change open module lib to module lib, leaving it empty.",
+          "answer": "trySetAccessible returns false; getInt throws IllegalAccessException before print executes."
+        },
+        "ru": {
+          "question": "Замените open module lib на module lib, оставив его пустым.",
+          "answer": "trySetAccessible возвращает false, getInt выбрасывает IllegalAccessException до выполнения print."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-026",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "exports p;",
+          "replacement": "exports p; opens p to app;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add opens p to app.",
+          "answer": "Output true."
+        },
+        "ru": {
+          "question": "Добавьте opens p to app.",
+          "answer": "Вывод true."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-027",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "opens p;",
+          "replacement": "exports p;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "false"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace opens p with exports p.",
+          "answer": "Output false."
+        },
+        "ru": {
+          "question": "Замените opens p на exports p.",
+          "answer": "Вывод false."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-028",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "opens p to app;",
+          "replacement": "opens p to other;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "false"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the opens target to other.",
+          "answer": "Output false; app is not an authorized target."
+        },
+        "ru": {
+          "question": "Замените адресат opens на other.",
+          "answer": "Вывод false, app не разрешённый адресат."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-029",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "opens p to other;",
+          "replacement": "opens p to app;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change other to app.",
+          "answer": "Output true."
+        },
+        "ru": {
+          "question": "Замените other на app.",
+          "answer": "Вывод true."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-030",
+      "edits": [
+        {
+          "file": "src/lib/module-info.java",
+          "old": "open module lib {}",
+          "replacement": "module lib {}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "false"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove open from the module declaration.",
+          "answer": "Output false."
+        },
+        "ru": {
+          "question": "Удалите open из объявления модуля.",
+          "answer": "Вывод false."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-031",
+      "edits": [
+        {
+          "file": "src/mid/module-info.java",
+          "old": "requires lib;",
+          "replacement": "requires transitive lib;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change mid's requires lib to requires transitive lib.",
+          "answer": "Prints 7."
+        },
+        "ru": {
+          "question": "Замените requires lib модуля mid на requires transitive lib.",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-032",
+      "edits": [
+        {
+          "file": "src/mid/module-info.java",
+          "old": "requires transitive lib;",
+          "replacement": "requires lib;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "compile_error",
+        "pattern": "compiler.err.package.not.visible"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove transitive from mid's requires.",
+          "answer": "Compilation fails because app cannot read lib."
+        },
+        "ru": {
+          "question": "Удалите transitive из requires модуля mid.",
+          "answer": "Ошибка компиляции: app не читает lib."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-033",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": " requires lib;",
+          "replacement": ""
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "compile_error",
+        "pattern": "compiler.err.package.not.visible"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove requires lib from app only.",
+          "answer": "Compilation fails; mid's ordinary requires does not propagate."
+        },
+        "ru": {
+          "question": "Удалите requires lib только из app.",
+          "answer": "Компиляция не проходит, обычный requires mid не передаёт чтение."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-034",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": "requires static lib;",
+          "replacement": "requires lib;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change requires static lib to requires lib, keeping the launch flags.",
+          "answer": "Output still 7; lib is now also a mandatory runtime dependency."
+        },
+        "ru": {
+          "question": "Замените requires static lib на requires lib, сохранив флаги запуска.",
+          "answer": "Вывод по-прежнему 7, lib теперь также обязательная runtime-зависимость."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-035",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 1,
+          "old": "--module-path out",
+          "replacement": "--module-path out --add-modules lib"
+        }
+      ],
+      "expected": {
+        "kind": "stdout",
+        "value": "true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add --add-modules lib to the java command.",
+          "answer": "Output true: lib is now selected as a root."
+        },
+        "ru": {
+          "question": "Добавьте --add-modules lib в команду java.",
+          "answer": "Вывод true: lib выбран как root."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-036",
+      "edits": [
+        {
+          "file": "src/provider/impl/Provider.java",
+          "old": "return 7;",
+          "replacement": "return 11;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "11"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change Provider.n to return 11.",
+          "answer": "Output 11."
+        },
+        "ru": {
+          "question": "Измените Provider.n: return 11.",
+          "answer": "Вывод 11."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-037",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": "requires api;",
+          "replacement": "requires api; uses api.S;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": ""
+      },
+      "transfer": {
+        "en": {
+          "question": "Add uses api.S to app, keeping the main body unchanged.",
+          "answer": "No output: load succeeds and catch is skipped."
+        },
+        "ru": {
+          "question": "Добавьте uses api.S в app, не меняя main.",
+          "answer": "Вывода нет: load успешен, catch пропущен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-038",
+      "edits": [
+        {
+          "file": "src/provider/module-info.java",
+          "old": "requires api;",
+          "replacement": "requires api; provides api.S with impl.Provider;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "false"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add provides api.S with impl.Provider to provider.",
+          "answer": "Output false: a provider is discovered."
+        },
+        "ru": {
+          "question": "Добавьте provides api.S with impl.Provider в provider.",
+          "answer": "Вывод false: провайдер найден."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-039",
+      "edits": [
+        {
+          "file": "src/provider/impl/Provider.java",
+          "old": "private Provider()",
+          "replacement": "public Provider()"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Make Provider() public.",
+          "answer": "Compilation and launch succeed; output 7."
+        },
+        "ru": {
+          "question": "Сделайте Provider() публичным.",
+          "answer": "Компиляция и запуск успешны, вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-040",
+      "edits": [
+        {
+          "file": "src/provider/impl/Provider.java",
+          "old": "class Provider {",
+          "replacement": "class Provider implements api.S {"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "7"
+      },
+      "transfer": {
+        "en": {
+          "question": "Add implements api.S to Provider.",
+          "answer": "Output 7."
+        },
+        "ru": {
+          "question": "Добавьте implements api.S к Provider.",
+          "answer": "Вывод 7."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-041",
+      "edits": [
+        {
+          "file": "src/provider/impl/Provider.java",
+          "old": "()->8",
+          "replacement": "()->13"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "13"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the lambda body from 8 to 13.",
+          "answer": "Output 13."
+        },
+        "ru": {
+          "question": "Замените тело лямбды 8 на 13.",
+          "answer": "Вывод 13."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-042",
+      "edits": [
+        {
+          "file": "src/provider/impl/Provider.java",
+          "old": "public static String provider(){return \"x\";}",
+          "replacement": "public static api.S provider(){return ()->9;}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "9"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace the method with public static api.S provider(){return ()->9;}",
+          "answer": "Output 9."
+        },
+        "ru": {
+          "question": "Замените метод на public static api.S provider(){return ()->9;}",
+          "answer": "Вывод 9."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-043",
+      "edits": [
+        {
+          "file": "src/provider/module-info.java",
+          "old": ", impl.Other",
+          "replacement": ""
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "1"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove impl.Other from the provides list.",
+          "answer": "Output 1."
+        },
+        "ru": {
+          "question": "Удалите impl.Other из списка provides.",
+          "answer": "Вывод 1."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-044",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "type().getSimpleName()",
+          "replacement": "type().getName()"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "impl.Provider"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace type().getSimpleName() with type().getName().",
+          "answer": "Output impl.Provider."
+        },
+        "ru": {
+          "question": "Замените type().getSimpleName() на type().getName().",
+          "answer": "Вывод impl.Provider."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-045",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "l.findFirst().orElseThrow()==l.findFirst().orElseThrow()",
+          "replacement": "ServiceLoader.load(S.class).findFirst().orElseThrow()==ServiceLoader.load(S.class).findFirst().orElseThrow()"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "false"
+      },
+      "transfer": {
+        "en": {
+          "question": "Compare results from two independently created ServiceLoader.load(S.class) instances instead.",
+          "answer": "False for this constructor-based provider: each loader constructs its own instance."
+        },
+        "ru": {
+          "question": "Сравните результаты двух независимо созданных ServiceLoader.load(S.class).",
+          "answer": "False для данного провайдера: каждый loader создаёт свой объект."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-046",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "l.reload();",
+          "replacement": ""
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove l.reload().",
+          "answer": "Output true: the cached provider is reused."
+        },
+        "ru": {
+          "question": "Удалите l.reload().",
+          "answer": "Вывод true: кэшированный провайдер переиспользуется."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-047",
+      "edits": [
+        {
+          "file": "src/provider/impl/P.java",
+          "old": "return \"P\";",
+          "replacement": "return \"Q\";"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "Q"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change P.name() to return Q.",
+          "answer": "Output Q."
+        },
+        "ru": {
+          "question": "Измените P.name(): return \"Q\".",
+          "answer": "Вывод Q."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-048",
+      "edits": [
+        {
+          "file": "src/app/module-info.java",
+          "old": "requires spi;",
+          "replacement": "requires spi; uses s.S;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": ""
+      },
+      "transfer": {
+        "en": {
+          "question": "Add uses s.S to app.",
+          "answer": "No output: load succeeds and catch is skipped."
+        },
+        "ru": {
+          "question": "Добавьте uses s.S в app.",
+          "answer": "Вывода нет: load успешен, catch пропущен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-049",
+      "edits": [
+        {
+          "file": "src/provider/impl/P.java",
+          "old": "()->\"F\"",
+          "replacement": "()->\"G\""
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "G"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change the returned lambda to ()->\"G\".",
+          "answer": "Output G."
+        },
+        "ru": {
+          "question": "Замените возвращаемую лямбду на ()->\"G\".",
+          "answer": "Вывод G."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-050",
+      "edits": [
+        {
+          "file": "src/app/a/Main.java",
+          "old": "ServiceLoader.load(S.class).findFirst().orElseThrow().getClass().getModule().getName()",
+          "replacement": "S.class.getModule().getName()"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "api"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace the print expression with S.class.getModule().getName().",
+          "answer": "Output api."
+        },
+        "ru": {
+          "question": "Замените выражение печати на S.class.getModule().getName().",
+          "answer": "Вывод api."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-051",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 1,
+          "old": " --main-class Test",
+          "replacement": ""
+        }
+      ],
+      "expected": {
+        "kind": "runtime_error",
+        "pattern": "no main manifest attribute",
+        "stdout": ""
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove --main-class Test from the jar command.",
+          "answer": "Archive creation succeeds, but java -jar fails for a missing main manifest attribute."
+        },
+        "ru": {
+          "question": "Удалите --main-class Test из команды jar.",
+          "answer": "Архив создаётся, но java -jar завершается ошибкой из-за отсутствия Main-Class."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-052",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 2,
+          "old": "java -jar app.jar",
+          "replacement": "java -cp app.jar Test"
+        }
+      ],
+      "expected": {
+        "kind": "stdout",
+        "value": "OK"
+      },
+      "transfer": {
+        "en": {
+          "question": "Launch with java -cp app.jar Test instead.",
+          "answer": "Output OK; explicit class selection bypasses Main-Class."
+        },
+        "ru": {
+          "question": "Запустите java -cp app.jar Test вместо java -jar.",
+          "answer": "Вывод OK: класс указан явно, Main-Class не нужен."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-053",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 1,
+          "old": " --main-class Test",
+          "replacement": ""
+        }
+      ],
+      "expected": {
+        "kind": "stdout",
+        "value": "OK"
+      },
+      "transfer": {
+        "en": {
+          "question": "Remove --main-class Test from the archive creation command, keeping java -cp app.jar Test.",
+          "answer": "Still prints OK."
+        },
+        "ru": {
+          "question": "Удалите --main-class Test из создания архива, сохранив java -cp app.jar Test.",
+          "answer": "Вывод остаётся OK."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-054",
+      "edits": [
+        {
+          "file": "Helper.java",
+          "old": "return 8;",
+          "replacement": "return 12;"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "12"
+      },
+      "transfer": {
+        "en": {
+          "question": "Change Helper.value() to return 12.",
+          "answer": "Output 12."
+        },
+        "ru": {
+          "question": "Измените Helper.value(): return 12.",
+          "answer": "Вывод 12."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-055",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 1,
+          "old": "--file lib.jar -C out/lib",
+          "replacement": "--file app.jar -C out/app"
+        },
+        {
+          "index": 2,
+          "old": "--file lib.jar",
+          "replacement": "--file app.jar"
+        }
+      ],
+      "expected": {
+        "kind": "tool_output",
+        "pattern": "(?m)^requires lib(?:\\s|$)",
+        "forbidden": "(?m)^exports p(?:\\s|$)"
+      },
+      "transfer": {
+        "en": {
+          "question": "Create app.jar from out/app instead and describe it.",
+          "answer": "The explicit app descriptor reports requires lib rather than lib's exports p."
+        },
+        "ru": {
+          "question": "Создайте app.jar из out/app и опишите его.",
+          "answer": "Явный дескриптор app сообщает requires lib вместо exports p модуля lib."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-056",
+      "edits": [],
+      "command_edits": [],
+      "expected": {
+        "kind": "tool_output",
+        "pattern": "(?m)^sample\\.lib@1\\.0(?:\\s|$)"
+      },
+      "transfer": {
+        "en": {
+          "question": "What automatic module name is derived from sample-lib-1.0.jar without Automatic-Module-Name?",
+          "answer": "sample.lib; the version suffix is separated and hyphens become dots."
+        },
+        "ru": {
+          "question": "Какое имя automatic module выводится из sample-lib-1.0.jar без Automatic-Module-Name?",
+          "answer": "sample.lib: суффикс версии отделяется, дефисы заменяются точками."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-057",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 1,
+          "old": "--module-path out --module app",
+          "replacement": "--module-path out --print-module-deps --module app"
+        }
+      ],
+      "expected": {
+        "kind": "module_list",
+        "modules": [
+          "java.base",
+          "lib"
+        ]
+      },
+      "transfer": {
+        "en": {
+          "question": "Use jdeps --module-path out --print-module-deps --module app instead.",
+          "answer": "Reports a comma-separated dependency list suitable for --add-modules, rather than launching Main."
+        },
+        "ru": {
+          "question": "Используйте jdeps --module-path out --print-module-deps --module app.",
+          "answer": "Показывает разделённый запятыми список зависимостей для --add-modules, не запускает Main."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-058",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 0,
+          "old": "app/Main.java X",
+          "replacement": "app/Main.java Y"
+        }
+      ],
+      "expected": {
+        "kind": "stdout",
+        "value": "9:Y"
+      },
+      "transfer": {
+        "en": {
+          "question": "Run java app/Main.java Y.",
+          "answer": "Output 9:Y."
+        },
+        "ru": {
+          "question": "Выполните java app/Main.java Y.",
+          "answer": "Вывод 9:Y."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-059",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 2,
+          "old": "image/bin/java -m app/a.Main",
+          "replacement": "image/bin/java --list-modules"
+        }
+      ],
+      "expected": {
+        "kind": "linked_modules",
+        "modules": [
+          "app",
+          "lib",
+          "java.base"
+        ]
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace the final command with image/bin/java --list-modules.",
+          "answer": "Lists the linked modules including app, lib and java.base; does not execute Main."
+        },
+        "ru": {
+          "question": "Замените последнюю команду на image/bin/java --list-modules.",
+          "answer": "Перечисляет связанные модули, включая app, lib и java.base, не запускает Main."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-060",
+      "edits": [],
+      "command_edits": [
+        {
+          "index": 0,
+          "old": "--source 21",
+          "replacement": "--source 25"
+        }
+      ],
+      "expected": {
+        "kind": "stdout",
+        "value": "8"
+      },
+      "transfer": {
+        "en": {
+          "question": "Use java --source 25 Main.java instead.",
+          "answer": "Output 8: unnamed local variables are standard by Java25."
+        },
+        "ru": {
+          "question": "Используйте java --source 25 Main.java.",
+          "answer": "Вывод 8: unnamed local variables стандартны в Java25."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-061",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "new SQLException(\"bad\",\"23000\",42)",
+          "replacement": "new SQLException(\"bad\")"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "null:0"
+      },
+      "transfer": {
+        "en": {
+          "question": "Use new SQLException(\"bad\") instead.",
+          "answer": "Output null:0."
+        },
+        "ru": {
+          "question": "Используйте new SQLException(\"bad\") вместо исходного конструктора.",
+          "answer": "Вывод null:0."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-062",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "getNextException().getMessage()",
+          "replacement": "getMessage()"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "A"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace getNextException().getMessage() with getMessage().",
+          "answer": "Output A."
+        },
+        "ru": {
+          "question": "Замените getNextException().getMessage() на getMessage().",
+          "answer": "Вывод A."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-063",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "instanceof SQLTransientException",
+          "replacement": "instanceof SQLException"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Test new SQLTimeoutException() instanceof SQLException instead.",
+          "answer": "True: the superclass chain includes SQLException."
+        },
+        "ru": {
+          "question": "Проверьте new SQLTimeoutException() instanceof SQLException.",
+          "answer": "True: цепочка наследования включает SQLException."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-064",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "instanceof SQLNonTransientException",
+          "replacement": "instanceof SQLException"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Replace SQLNonTransientException with SQLException in the instanceof expression.",
+          "answer": "True: SQLException is an ancestor."
+        },
+        "ru": {
+          "question": "Замените SQLNonTransientException на SQLException в instanceof.",
+          "answer": "True: SQLException — предок."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-065",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "AutoCloseable.class.isAssignableFrom(Connection.class)",
+          "replacement": "Connection.class.isAssignableFrom(AutoCloseable.class)"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "false:true"
+      },
+      "transfer": {
+        "en": {
+          "question": "Reverse the first check to Connection.class.isAssignableFrom(AutoCloseable.class).",
+          "answer": "Output false:true."
+        },
+        "ru": {
+          "question": "Разверните первую проверку: Connection.class.isAssignableFrom(AutoCloseable.class).",
+          "answer": "Вывод false:true."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-066",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "PreparedStatement.class.isAssignableFrom(CallableStatement.class)",
+          "replacement": "CallableStatement.class.isAssignableFrom(PreparedStatement.class)"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "true:false"
+      },
+      "transfer": {
+        "en": {
+          "question": "Reverse the second check to CallableStatement.class.isAssignableFrom(PreparedStatement.class).",
+          "answer": "Output true:false."
+        },
+        "ru": {
+          "question": "Разверните вторую проверку: CallableStatement.class.isAssignableFrom(PreparedStatement.class).",
+          "answer": "Вывод true:false."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-067",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "getMethod(\"setAutoCommit\",boolean.class)",
+          "replacement": "getMethod(\"getAutoCommit\")"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "boolean"
+      },
+      "transfer": {
+        "en": {
+          "question": "Inspect Connection.class.getMethod(\"getAutoCommit\").getReturnType().getName().",
+          "answer": "Output boolean."
+        },
+        "ru": {
+          "question": "Проверьте Connection.class.getMethod(\"getAutoCommit\").getReturnType().getName().",
+          "answer": "Вывод boolean."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-068",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "getMethod(\"executeQuery\",String.class)",
+          "replacement": "getMethod(\"execute\",String.class)"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "boolean"
+      },
+      "transfer": {
+        "en": {
+          "question": "Inspect execute(String) instead of executeQuery(String).",
+          "answer": "Output boolean."
+        },
+        "ru": {
+          "question": "Проверьте execute(String) вместо executeQuery(String).",
+          "answer": "Вывод boolean."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-069",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "getMethod(\"executeUpdate\",String.class)",
+          "replacement": "getMethod(\"executeLargeUpdate\",String.class)"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "long"
+      },
+      "transfer": {
+        "en": {
+          "question": "Inspect executeLargeUpdate(String) instead.",
+          "answer": "Output long."
+        },
+        "ru": {
+          "question": "Проверьте executeLargeUpdate(String) вместо executeUpdate(String).",
+          "answer": "Вывод long."
+        }
+      }
+    },
+    {
+      "id": "OCP25-J11-070",
+      "edits": [
+        {
+          "file": "Test.java",
+          "old": "DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");",
+          "replacement": "try {DriverManager.getConnection(\"jdbc:dojo-no-provider:test\");} catch(SQLException e){System.out.print(\"NO\");}"
+        }
+      ],
+      "command_edits": [],
+      "expected": {
+        "kind": "stdout",
+        "value": "NO"
+      },
+      "transfer": {
+        "en": {
+          "question": "Wrap the call in try/catch(SQLException e) and print \"NO\" in the catch.",
+          "answer": "Output NO in the same clean environment."
+        },
+        "ru": {
+          "question": "Поместите вызов в try/catch(SQLException e) с печатью \"NO\" в catch.",
+          "answer": "Вывод NO в том же чистом окружении."
+        }
+      }
+    }
+  ]
+}

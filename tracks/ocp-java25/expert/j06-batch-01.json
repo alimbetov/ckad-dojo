@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J06-036": {
+      "en": {
+        "theory": "An intermediate operation describes work; traversal begins only when a terminal operation demands a result. Creating a pipeline is not traversing it.",
+        "rule": "Lazy evaluation",
+        "reasoning": "The map lambda is never invoked; the explicit print outside the pipeline emits D.",
+        "distractors": {
+          "A": "Doubled values are not printed by the mapper, even if traversed.",
+          "B": "The lambda returns an Integer-compatible value.",
+          "C": "Correct: only the external print runs.",
+          "D": "Requires traversal that has not been requested."
+        },
+        "example": "```java\nvar s=Stream.of(1,2).map(x->x*10); System.out.print(s.toList()); // [10, 20]\n```",
+        "transfer": {
+          "question": "Remove the mapper's print, and replace the final print with System.out.print(s.toList()). What prints?",
+          "answer": "[2, 4, 6]; the terminal operation requests the mapped values. The variant avoids depending on intermediate side effects."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Промежуточная операция описывает вычисление; обход начинается при запросе результата терминальной операцией. Создание pipeline не равно обходу.",
+        "rule": "Ленивое вычисление",
+        "reasoning": "Лямбда map не вызывается; внешний print выводит D.",
+        "distractors": {
+          "A": "Даже при обходе mapper печатал бы исходные, а не удвоенные числа.",
+          "B": "Лямбда возвращает совместимое с Integer значение.",
+          "C": "Верно: выполняется только внешний print.",
+          "D": "Предполагает обход, которого не запросили."
+        },
+        "example": "```java\nvar s=Stream.of(1,2).map(x->x*10); System.out.print(s.toList()); // [10, 20]\n```",
+        "transfer": {
+          "question": "Уберите print из mapper, а последний print замените на System.out.print(s.toList()). Что выведется?",
+          "answer": "[2, 4, 6]; терминальная операция запрашивает преобразованные значения. Вариант не зависит от промежуточных побочных эффектов."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-060": {
+      "en": {
+        "theory": "Side effects of intermediate behavioral parameters are not guaranteed when an optimizer can compute the terminal result without them.",
+        "rule": "count and optimization",
+        "reasoning": "peek preserves cardinality; the known source size is three, so count can omit the traversal. The final boolean remains true.",
+        "distractors": {
+          "A": "Correct: cardinality is three.",
+          "B": "The peek trace is not a contractual requirement.",
+          "C": "Correct: the size can suffice.",
+          "D": "Correct: the preceding side effects are not specified exactly.",
+          "E": "count need not traverse a known-size pipeline."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).filter(x->x>1).count()); // 2\n```",
+        "transfer": {
+          "question": "Replace peek with filter(x->x>1); keep count()==3. What boolean prints?",
+          "answer": "false; only two elements survive."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Побочные эффекты промежуточных функций не гарантированы, если результат терминальной операции можно вычислить без их вызова.",
+        "rule": "count и оптимизация",
+        "reasoning": "peek сохраняет количество элементов; известный размер источника равен трём, поэтому count может обойтись без обхода. Итоговое boolean — true.",
+        "distractors": {
+          "A": "Верно: элементов три.",
+          "B": "Трасса peek не является обязательной.",
+          "C": "Верно: достаточно известного размера.",
+          "D": "Верно: предшествующие побочные эффекты точно не определены.",
+          "E": "count не обязан обходить pipeline известного размера."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).filter(x->x>1).count()); // 2\n```",
+        "transfer": {
+          "question": "Замените peek на filter(x->x>1), сохранив count()==3. Какое boolean выведется?",
+          "answer": "false; проходят только два элемента."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-061": {
+      "en": {
+        "theory": "Collector<T,A,R> separates mutable accumulation A from final result R. IDENTITY_FINISH permits treating the accumulation as the result; an extra finishing transformation cannot be skipped on that basis.",
+        "rule": "IDENTITY_FINISH and finisher",
+        "reasoning": "collectingAndThen applies List.copyOf after collection and does not retain IDENTITY_FINISH. The resulting list rejects add.",
+        "distractors": {
+          "A": "The extra finisher removes the identity characteristic.",
+          "B": "The immutable copy cannot be extended.",
+          "C": "Correct: false: precedes UnsupportedOperationException.",
+          "D": "The collector and add call type-check."
+        },
+        "example": "```java\nvar c=Collectors.collectingAndThen(Collectors.<Integer>toList(),ArrayList::new); var r=Stream.of(1,2).collect(c); r.add(3); System.out.print(r.size()); // 3\n```",
+        "transfer": {
+          "question": "Replace List::copyOf with ArrayList::new. What happens?",
+          "answer": "Prints false: and completes normally; the new ArrayList accepts 3."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collector.html"
+      },
+      "ru": {
+        "theory": "Collector<T,A,R> разделяет накопитель A и результат R. IDENTITY_FINISH позволяет использовать накопитель как результат; дополнительное преобразование нельзя пропустить на этом основании.",
+        "rule": "IDENTITY_FINISH и finisher",
+        "reasoning": "collectingAndThen применяет List.copyOf после накопления и не сохраняет IDENTITY_FINISH. Полученный список не допускает add.",
+        "distractors": {
+          "A": "Дополнительный finisher снимает характеристику identity.",
+          "B": "Неизменяемую копию нельзя расширить.",
+          "C": "Верно: false:, затем UnsupportedOperationException.",
+          "D": "Коллектор и вызов add проходят проверку типов."
+        },
+        "example": "```java\nvar c=Collectors.collectingAndThen(Collectors.<Integer>toList(),ArrayList::new); var r=Stream.of(1,2).collect(c); r.add(3); System.out.print(r.size()); // 3\n```",
+        "transfer": {
+          "question": "Замените List::copyOf на ArrayList::new. Что произойдёт?",
+          "answer": "Выводит false: и завершается нормально; новый ArrayList принимает 3."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collector.html"
+      }
+    },
+    "OCP25-J06-063": {
+      "en": {
+        "theory": "An identity e for a reduction must satisfy op(e,t)=t for every t. An associative operator permits different grouping of partial results.",
+        "rule": "Reduction identity",
+        "reasoning": "10+3=13 rather than 3, disproving the identity law. A sequential observation cannot establish the contract for parallel execution.",
+        "distractors": {
+          "A": "10 is not neutral.",
+          "B": "The code type-checks; the problem is semantic.",
+          "C": "Correct: the identity requirement is violated.",
+          "D": "Parallel decomposition may introduce the supplied identity more than once."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).parallel().reduce(0,Integer::sum)); // 6\n```",
+        "transfer": {
+          "question": "Replace 10 with 0 and add parallel(). What result is guaranteed?",
+          "answer": "6; zero is neutral and integer addition is associative."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Нейтральный элемент e удовлетворяет op(e,t)=t для каждого t. Ассоциативность позволяет по-разному группировать частичные результаты.",
+        "rule": "Нейтральный элемент",
+        "reasoning": "10+3=13 вместо 3, что опровергает условие нейтральности. Наблюдение последовательного запуска не доказывает контракт параллельного исполнения.",
+        "distractors": {
+          "A": "10 не нейтрален.",
+          "B": "Код компилируется; проблема семантическая.",
+          "C": "Верно: нарушено требование нейтральности.",
+          "D": "Параллельное разбиение может использовать identity неоднократно."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3).parallel().reduce(0,Integer::sum)); // 6\n```",
+        "transfer": {
+          "question": "Замените 10 на 0 и добавьте parallel(). Какой результат гарантирован?",
+          "answer": "6; ноль нейтрален, сложение int ассоциативно."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-064": {
+      "en": {
+        "theory": "CONCURRENT allows concurrent accumulation into the same container; UNORDERED indicates no encounter-order commitment. Parallel execution alone does not imply either characteristic.",
+        "rule": "Concurrent and unordered collectors",
+        "reasoning": "groupingByConcurrent is concurrent and unordered; groupingBy is not concurrent. These are collector properties, not properties of whether the stream is parallel.",
+        "distractors": {
+          "A": "Misstates the ordering and the ordinary collector.",
+          "B": "Misses CONCURRENT on groupingByConcurrent.",
+          "C": "Incorrectly marks groupingBy concurrent.",
+          "D": "Correct: true:true:false."
+        },
+        "example": "```java\nvar c=Collectors.toConcurrentMap((String s)->s,String::length); System.out.print(c.characteristics().contains(Collector.Characteristics.CONCURRENT)); // true\n```",
+        "transfer": {
+          "question": "Replace a with Collectors.groupingBy(String::length). What are the first and last booleans?",
+          "answer": "Both false; neither collector is concurrent."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "CONCURRENT допускает конкурентное накопление в одном контейнере; UNORDERED означает отсутствие обязательства соблюдать encounter order. parallel сам по себе не даёт ни одной характеристики.",
+        "rule": "CONCURRENT и UNORDERED",
+        "reasoning": "groupingByConcurrent конкурентный и неупорядоченный; groupingBy не конкурентный. Это свойства коллекторов, а не режима stream.",
+        "distractors": {
+          "A": "Ошибается в порядке и обычном коллекторе.",
+          "B": "Пропускает CONCURRENT у groupingByConcurrent.",
+          "C": "Ошибочно считает groupingBy конкурентным.",
+          "D": "Верно: true:true:false."
+        },
+        "example": "```java\nvar c=Collectors.toConcurrentMap((String s)->s,String::length); System.out.print(c.characteristics().contains(Collector.Characteristics.CONCURRENT)); // true\n```",
+        "transfer": {
+          "question": "Замените a на Collectors.groupingBy(String::length). Каковы первое и последнее boolean?",
+          "answer": "Оба false; ни один коллектор не конкурентный."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-065": {
+      "en": {
+        "theory": "Associativity means op(op(a,b),c)=op(a,op(b,c)). It does not require commutativity; ordered concatenation is associative but not commutative.",
+        "rule": "Associativity counterexample",
+        "reasoning": "Left nesting gives (8-3)-2=3; right nesting gives 8-(3-2)=7; 0-3=-3. Both associativity and left identity fail.",
+        "distractors": {
+          "A": "Correct: 3:7:-3.",
+          "B": "Wrong right nesting and sign.",
+          "C": "Wrong left nesting.",
+          "D": "The primitive functional interface is compatible."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\",\"c\").parallel().reduce(\"\",String::concat)); // abc\n```",
+        "transfer": {
+          "question": "Replace subtraction with addition in op. What prints?",
+          "answer": "13:13:3; both tested groupings agree and zero is neutral."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Ассоциативность означает op(op(a,b),c)=op(a,op(b,c)). Она не требует коммутативности: конкатенация ассоциативна, но не коммутативна.",
+        "rule": "Контрпример ассоциативности",
+        "reasoning": "Левая группировка даёт (8-3)-2=3; правая 8-(3-2)=7; 0-3=-3. Нарушены ассоциативность и левый нейтральный элемент.",
+        "distractors": {
+          "A": "Верно: 3:7:-3.",
+          "B": "Ошибочны правая группировка и знак.",
+          "C": "Ошибочна левая группировка.",
+          "D": "Примитивный функциональный интерфейс совместим."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"b\",\"c\").parallel().reduce(\"\",String::concat)); // abc\n```",
+        "transfer": {
+          "question": "Замените вычитание на сложение в op. Что выведется?",
+          "answer": "13:13:3; обе группировки совпадают, ноль нейтрален."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-068": {
+      "en": {
+        "theory": "With identity e, accumulator acc and combiner comb, the required compatibility law is comb(u,acc(e,t))=acc(u,t); e must also be neutral for comb.",
+        "rule": "Three-argument reduce compatibility",
+        "reasoning": "acc(0,\"ab\")=2; multiplying by 4 gives 8, but acc(4,\"ab\")=6. Zero is not neutral for multiplication either.",
+        "distractors": {
+          "A": "Assumes the law holds.",
+          "B": "Correct: 8:6.",
+          "C": "Ignores the partial result 2.",
+          "D": "The functional interface types are valid."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\").parallel().reduce(0,(n,s)->n+s.length(),Integer::sum)); // 3\n```",
+        "transfer": {
+          "question": "Replace multiplication in comb with addition. What prints?",
+          "answer": "6:6; the witness now agrees and zero is neutral for addition."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Для identity e, accumulator acc и combiner comb требуется comb(u,acc(e,t))=acc(u,t); e также должен быть нейтральным для comb.",
+        "rule": "Совместимость reduce",
+        "reasoning": "acc(0,\"ab\")=2; умножение на 4 даёт 8, но acc(4,\"ab\")=6. Ноль также не нейтрален для умножения.",
+        "distractors": {
+          "A": "Предполагает соблюдение закона.",
+          "B": "Верно: 8:6.",
+          "C": "Игнорирует частичный результат 2.",
+          "D": "Типы функциональных интерфейсов корректны."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(\"a\",\"bb\").parallel().reduce(0,(n,s)->n+s.length(),Integer::sum)); // 3\n```",
+        "transfer": {
+          "question": "Замените умножение в comb на сложение. Что выведется?",
+          "answer": "6:6; проверяемое равенство выполняется, ноль нейтрален для сложения."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-069": {
+      "en": {
+        "theory": "Parallel mutable reduction can isolate independent containers and merge them. A non-thread-safe container is valid when it is not concurrently shared by accumulation tasks.",
+        "rule": "Parallel mutable reduction",
+        "reasoning": "The range is ordered and the collector accumulates into fresh ArrayLists and merges them with addAll. The result has 100 elements in encounter order.",
+        "distractors": {
+          "A": "The method references adapt to the required signatures.",
+          "B": "Parallel does not discard encounter order.",
+          "C": "Correct: 100:1:100.",
+          "D": "Container isolation avoids the assumed shared-list race."
+        },
+        "example": "```java\nvar x=IntStream.rangeClosed(1,3).parallel().boxed().collect(ArrayList<Integer>::new,ArrayList::add,ArrayList::addAll); System.out.print(x); // [1, 2, 3]\n```",
+        "transfer": {
+          "question": "Replace rangeClosed(1,100) with range(1,100). What prints?",
+          "answer": "99:1:99; range excludes its upper bound."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      },
+      "ru": {
+        "theory": "Параллельное изменяемое накопление может изолировать независимые контейнеры и объединять их. Непотокобезопасный контейнер допустим, если задачи накопления не разделяют его конкурентно.",
+        "rule": "Параллельное изменяемое накопление",
+        "reasoning": "Диапазон упорядочен, collect накапливает в новых ArrayList и объединяет их через addAll. Результат содержит 100 элементов в исходном порядке.",
+        "distractors": {
+          "A": "Ссылки на методы адаптируются к сигнатурам.",
+          "B": "parallel не отменяет encounter order.",
+          "C": "Верно: 100:1:100.",
+          "D": "Изоляция контейнеров устраняет предполагаемую гонку общего списка."
+        },
+        "example": "```java\nvar x=IntStream.rangeClosed(1,3).parallel().boxed().collect(ArrayList<Integer>::new,ArrayList::add,ArrayList::addAll); System.out.print(x); // [1, 2, 3]\n```",
+        "transfer": {
+          "question": "Замените rangeClosed(1,100) на range(1,100). Что выведется?",
+          "answer": "99:1:99; range исключает верхнюю границу."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Stream.html"
+      }
+    },
+    "OCP25-J06-071": {
+      "en": {
+        "theory": "Upstream filter controls which elements reach classification. Downstream filtering controls which already-classified elements contribute to a group.",
+        "rule": "Downstream filtering",
+        "reasoning": "The key 1 is created for a, but its downstream predicate rejects a, leaving count 0. The key 2 receives bb and count 1.",
+        "distractors": {
+          "A": "Confuses downstream filtering with upstream filter.",
+          "B": "Counts the rejected a.",
+          "C": "The nested collector type-checks.",
+          "D": "Correct: 0:1."
+        },
+        "example": "```java\nvar m=Stream.of(\"a\",\"bb\").filter(s->s.length()>1).collect(Collectors.groupingBy(String::length,Collectors.counting())); System.out.print(m.containsKey(1)); // false\n```",
+        "transfer": {
+          "question": "Move the predicate to Stream.filter and replace the downstream filtering collector with counting(). What prints?",
+          "answer": "null:1; key 1 is absent."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      },
+      "ru": {
+        "theory": "Upstream filter определяет, какие элементы дойдут до классификации. Downstream filtering определяет вклад уже классифицированных элементов в группу.",
+        "rule": "Фильтрация downstream",
+        "reasoning": "Ключ 1 создаётся для a, но downstream-предикат отклоняет a, оставляя count 0. Ключ 2 получает bb и count 1.",
+        "distractors": {
+          "A": "Путает downstream filtering с upstream filter.",
+          "B": "Считает отклонённый a.",
+          "C": "Вложенный коллектор компилируется.",
+          "D": "Верно: 0:1."
+        },
+        "example": "```java\nvar m=Stream.of(\"a\",\"bb\").filter(s->s.length()>1).collect(Collectors.groupingBy(String::length,Collectors.counting())); System.out.print(m.containsKey(1)); // false\n```",
+        "transfer": {
+          "question": "Перенесите предикат в Stream.filter, а downstream filtering замените на counting(). Что выведется?",
+          "answer": "null:1; ключ 1 отсутствует."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Collectors.html"
+      }
+    },
+    "OCP25-J06-102": {
+      "en": {
+        "theory": "scan emits the updated accumulator per input; its seed is not an output. limit bounds the downstream result, not a portable count of mapper invocations.",
+        "rule": "Prefix scan and limit",
+        "reasoning": "The seed is 1. Inputs 2,3,4 would generate 2,6,24; limit(2) retains the first two outputs.",
+        "distractors": {
+          "A": "Correct: [2, 6].",
+          "B": "Includes the seed incorrectly.",
+          "C": "Skips the first updated value.",
+          "D": "Confuses scan with fold."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(2,3,4).gather(Gatherers.fold(()->1,(a,b)->a*b)).toList()); // [24]\n```",
+        "transfer": {
+          "question": "Replace scan with fold, keeping limit(2). What is the result?",
+          "answer": "[24]; fold produces one final value."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "scan выдаёт обновлённый накопитель на каждый вход; начальное состояние не является выходом. limit ограничивает результат downstream, но не задаёт переносимое число вызовов функций.",
+        "rule": "Префиксное накопление и limit",
+        "reasoning": "Начальное состояние 1. Входы 2,3,4 дали бы 2,6,24; limit(2) оставляет первые два результата.",
+        "distractors": {
+          "A": "Верно: [2, 6].",
+          "B": "Ошибочно включает начальное состояние.",
+          "C": "Пропускает первое обновлённое значение.",
+          "D": "Путает scan с fold."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(2,3,4).gather(Gatherers.fold(()->1,(a,b)->a*b)).toList()); // [24]\n```",
+        "transfer": {
+          "question": "Замените scan на fold, сохранив limit(2). Каков результат?",
+          "answer": "[24]; fold выдаёт одно итоговое значение."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    },
+    "OCP25-J06-104": {
+      "en": {
+        "theory": "windowFixed forms disjoint windows, retaining a final partial window. scan consumes the output of the previous stages, not the original stream.",
+        "rule": "Composed stateful stages",
+        "reasoning": "Windows [1,2], [3,4], [5] become sizes 2,2,1. Their prefix sums are 2,4,5.",
+        "distractors": {
+          "A": "Drops the last partial window.",
+          "B": "Correct: [2, 4, 5].",
+          "C": "Incorrectly emits the initial zero.",
+          "D": "Returns only the final accumulation."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4,5).gather(Gatherers.windowSliding(2)).map(List::size).toList()); // [2, 2, 2, 2]\n```",
+        "transfer": {
+          "question": "Replace windowFixed(2) with windowSliding(2). What does the original pipeline now print?",
+          "answer": "[2, 4, 6, 8]; four overlapping windows of size two."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "windowFixed формирует непересекающиеся окна, сохраняя последнее неполное окно. scan получает выход предыдущих стадий, а не исходный поток.",
+        "rule": "Композиция stateful-операций",
+        "reasoning": "Окна [1,2], [3,4], [5] превращаются в размеры 2,2,1. Префиксные суммы равны 2,4,5.",
+        "distractors": {
+          "A": "Отбрасывает последнее неполное окно.",
+          "B": "Верно: [2, 4, 5].",
+          "C": "Ошибочно выводит начальный ноль.",
+          "D": "Возвращает лишь итоговое накопление."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(1,2,3,4,5).gather(Gatherers.windowSliding(2)).map(List::size).toList()); // [2, 2, 2, 2]\n```",
+        "transfer": {
+          "question": "Замените windowFixed(2) на windowSliding(2). Что теперь выведет исходный pipeline?",
+          "answer": "[2, 4, 6, 8]; четыре перекрывающихся окна размера два."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    },
+    "OCP25-J06-109": {
+      "en": {
+        "theory": "mapConcurrent uses virtual threads and a bounded concurrency setting while preserving encounter order in its emitted results. Completion order is not encounter order.",
+        "rule": "Concurrent mapping with encounter order",
+        "reasoning": "Mapping doubles each input: 3 becomes 6, 1 becomes 2, 2 becomes 4. The result is emitted in input order, independent of scheduling.",
+        "distractors": {
+          "A": "Gatherers is a standard Java 25 API.",
+          "B": "Correct: [6, 2, 4].",
+          "C": "Incorrectly sorts the mapped values.",
+          "D": "Invents a completion-based ordering."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).gather(Gatherers.mapConcurrent(1,x->x*2)).toList()); // [6, 2, 4]\n```",
+        "transfer": {
+          "question": "Change maxConcurrency from 2 to 1. What is the result?",
+          "answer": "[6, 2, 4]; the concurrency bound changes, not the encounter order."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      },
+      "ru": {
+        "theory": "mapConcurrent использует виртуальные потоки и ограничение конкурентности, сохраняя encounter order выходных элементов. Порядок завершения не равен порядку встречи.",
+        "rule": "Конкурентное отображение и порядок",
+        "reasoning": "Отображение удваивает входы: 3 становится 6, 1 — 2, 2 — 4. Выход сохраняет входной порядок независимо от планирования.",
+        "distractors": {
+          "A": "Gatherers входит в стандартный API Java 25.",
+          "B": "Верно: [6, 2, 4].",
+          "C": "Ошибочно сортирует результаты.",
+          "D": "Приписывает порядок завершения задач."
+        },
+        "example": "```java\nSystem.out.print(Stream.of(3,1,2).gather(Gatherers.mapConcurrent(1,x->x*2)).toList()); // [6, 2, 4]\n```",
+        "transfer": {
+          "question": "Измените maxConcurrency с 2 на 1. Каков результат?",
+          "answer": "[6, 2, 4]; меняется предел конкурентности, а не порядок элементов."
+        },
+        "reference": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/stream/Gatherers.html"
+      }
+    }
+  }
+}

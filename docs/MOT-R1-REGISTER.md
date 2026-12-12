@@ -1,0 +1,16 @@
+# MOT-R1 candidate implementation register
+
+Base: 1a27579bb0ded5c757d1a14db310cedb77b5cead. User selected R0-RQ/R1A-D; implementation proceeds on existing branch. R0 author contract reviewed against engine.py, learning.py, mastery.py, knowledge.py, bank.py and app.py. This is not independent sign-off.
+
+- R1A: canonical answers stored in immutable attempt snapshots; revision ignores display permutation; reuse mastery transition observer (no scoring change). Published transfer only, no independent/Spring reward. Error recovery conservatively requires two due advances after a prior answered wrong/uncertain event.
+- R1B: opt-in additive tables, activation watermark, zero-point baseline/exclusion/cap entries, stable milestone dedupe, append-only triggers and operator correction, reconciliation after finalized source commit. One trusted personal SQLite store. No profile/Academy support. Existing scores remain unchanged.
+- R1C: /motivation and dashboard link, disabled by default. Launch with CERT_DOJO_MOTIVATION=1 (PowerShell: $env:CERT_DOJO_MOTIVATION='1'). CERT_DOJO_MOTIVATION_TZ defaults Asia/Almaty; recognized rows retain original date/zone. Requires system IANA timezone data; if absent install OS tzdata or Python tzdata separately. This candidate only enables personal Java; Spring explicitly unavailable. Disabled feature does not write; reactivation reconciles post-watermark outcomes when viewed. Reconciliation is lazy on dashboard, not a background job. No retroactive rewards for attempts started before activation. Date uses event completion in recognition-time configured zone. Existing ledger dates never change.
+- R1D: unit tests for actual Store, first confidence, replay, cap, append-only, baseline, recovery and revision. Additional tests cover injected transactional rollback and replay, multi-select timeout, and first-started published-pair fencing including active attempts. Further qualification needed for HTTP, timezone changes, concurrent writers, process-level crash injection, Docker and full regression. No claim of complete R1D or independent RQ.
+- Limitations: replay scans finalized history; benchmark long histories before default enablement. Daily cap order is stable within a reconciliation; later-arriving finalized events are not used to rewrite prior awards. Full exact-SHA CI pending. Daily missions R2 intentionally not started.
+
+Run python -m unittest discover -s simulator -p 'test_motivation.py' -v; then full simulator CI. Existing practice-only classification unchanged. Do not treat XP as readiness.
+
+## R1D successor / R2 candidate
+Added timezone preservation and independent concurrent connection reconciliation tests. R1 exact-SHA acceptance remains open; no workflow result assumed. Daily missions are implemented separately in motivation_missions.py and consume existing study_plan. See MOT-R2-REGISTER.md.\n
+## Historical exact-SHA simulator evidence
+SHA a2d130f696288da13cd6a532c6fb1ecd7ebda561, push run [48779741457](https://github.com/alimbetov/ckad-dojo/actions/runs/48779741457): simulator and browser jobs GREEN, exact candidate checkout and full unittest discovery successful. Browser covers existing simulator, not complete motivation UX. Global CI and independent acceptance remain open; successor requires fresh evidence.\n

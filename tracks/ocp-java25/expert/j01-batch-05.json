@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J01-043": {
+      "en": {
+        "theory": "An unsuffixed hexadecimal literal can encode a 32-bit signed int bit pattern. >>> shifts in zeros, regardless of the sign.",
+        "rule": "Signed bits and zero-fill shift",
+        "reasoning": "All 32 bits are 1, so x=-1. Moving them right by 30 leaves binary 11, or 3.",
+        "distractors": {
+          "A": "Uses unsigned decimal interpretation for x.",
+          "B": "Uses arithmetic >> instead of >>>.",
+          "C": "The hexadecimal int literal is valid.",
+          "D": "Correct: signed x, zero-fill shift."
+        },
+        "example": "```java\nSystem.out.println(-1 >>> 31); // 1\n```",
+        "transfer": {
+          "question": "Replace >>> with >>. What prints?",
+          "answer": "-1:-1; sign extension fills with ones."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      },
+      "ru": {
+        "theory": "Hex-литерал без суффикса может кодировать 32-битный знаковый int. >>> заполняет освобождённые биты нулями независимо от знака.",
+        "rule": "Знаковые биты и логический сдвиг",
+        "reasoning": "Все 32 бита равны 1, поэтому x=-1. Сдвиг на 30 оставляет двоичное 11, то есть 3.",
+        "distractors": {
+          "A": "Использует беззнаковое представление x.",
+          "B": "Использует арифметический >> вместо >>>.",
+          "C": "Hex-литерал int допустим.",
+          "D": "Верно: знаковый x, сдвиг с нулями."
+        },
+        "example": "```java\nSystem.out.println(-1 >>> 31); // 1\n```",
+        "transfer": {
+          "question": "Замените >>> на >>. Что выведется?",
+          "answer": "-1:-1; знаковое расширение заполняет единицами."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      }
+    },
+    "OCP25-J01-044": {
+      "en": {
+        "theory": "An unsuffixed decimal integer literal has int type. The special magnitude 2147483648 is permitted only as the operand of unary minus.",
+        "rule": "Decimal literal boundary",
+        "reasoning": "The positive literal is illegal in this assignment before any runtime conversion can occur.",
+        "distractors": {
+          "A": "Correct: literal violates the compile-time rule.",
+          "B": "Would be obtained with unary minus or explicit long-to-int narrowing.",
+          "C": "Outside the signed int range.",
+          "D": "No execution takes place."
+        },
+        "example": "```java\nint x=-2147483648;\nlong y=2147483648L;\n```",
+        "transfer": {
+          "question": "Does int n=(int)2147483648L compile, and what is n?",
+          "answer": "Yes, -2147483648: explicit narrowing retains the low 32 bits."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.1"
+      },
+      "ru": {
+        "theory": "Десятичный целочисленный литерал без суффикса имеет тип int. Особая величина 2147483648 допустима только как операнд унарного минуса.",
+        "rule": "Граница десятичного литерала",
+        "reasoning": "Положительный литерал в этом присваивании недопустим ещё до возможного runtime-преобразования.",
+        "distractors": {
+          "A": "Верно: литерал нарушает правило компиляции.",
+          "B": "Получилось бы с унарным минусом или явным long-to-int cast.",
+          "C": "Вне диапазона signed int.",
+          "D": "Выполнение не начинается."
+        },
+        "example": "```java\nint x=-2147483648;\nlong y=2147483648L;\n```",
+        "transfer": {
+          "question": "Компилируется ли int n=(int)2147483648L и чему равно n?",
+          "answer": "Да, -2147483648: явное сужение сохраняет младшие 32 бита."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html#jls-3.10.1"
+      }
+    },
+    "OCP25-J01-045": {
+      "en": {
+        "theory": "Narrowing int to char retains low 16 bits. char represents 0..65535; short interprets 16 bits as a signed two's-complement integer.",
+        "rule": "Unsigned char versus signed short",
+        "reasoning": "-1 has all bits set. c holds 0xffff, or 65535. Widening to int preserves that value; narrowing to short yields -1.",
+        "distractors": {
+          "A": "Both explicit casts are permitted.",
+          "B": "Correct: unsigned and signed readings of the same bits.",
+          "C": "Treats char as signed.",
+          "D": "Treats short as unsigned."
+        },
+        "example": "```java\nchar c=(char)0x8000;\nSystem.out.println((int)c+\":\"+(short)c); // 32768:-32768\n```",
+        "transfer": {
+          "question": "What is (int)(char)-2?",
+          "answer": "65534, the low 16 bits interpreted unsigned."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3"
+      },
+      "ru": {
+        "theory": "Сужение int до char сохраняет младшие 16 бит. char представляет 0..65535; short интерпретирует 16 бит как знаковое число в дополнительном коде.",
+        "rule": "Беззнаковый char и знаковый short",
+        "reasoning": "У -1 все биты единичные. c содержит 0xffff, то есть 65535. Расширение до int сохраняет величину; сужение до short даёт -1.",
+        "distractors": {
+          "A": "Оба явных cast допустимы.",
+          "B": "Верно: беззнаковая и знаковая интерпретации битов.",
+          "C": "Считает char знаковым.",
+          "D": "Считает short беззнаковым."
+        },
+        "example": "```java\nchar c=(char)0x8000;\nSystem.out.println((int)c+\":\"+(short)c); // 32768:-32768\n```",
+        "transfer": {
+          "question": "Чему равно (int)(char)-2?",
+          "answer": "65534, младшие 16 бит без знака."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.3"
+      }
+    },
+    "OCP25-J01-046": {
+      "en": {
+        "theory": "float has 24 significant binary bits including the implicit leading bit. Widening int to float can round; numeric equality promotes operands to a common numeric type.",
+        "rule": "Lossy widening and numeric equality",
+        "reasoning": "16777217 rounds to 16777216 as float. n==f converts n to that same rounded float, so true. (int)f is 16777216, unequal to original n.",
+        "distractors": {
+          "A": "Assumes the round trip preserves the integer.",
+          "B": "Reverses the conversion outcomes.",
+          "C": "Correct: promotion hides loss, narrowing reveals it.",
+          "D": "Ignores numeric promotion in the first comparison."
+        },
+        "example": "```java\nint n=16_777_217;\ndouble d=n;\nSystem.out.println((int)d==n); // true\n```",
+        "transfer": {
+          "question": "Replace float with double. What prints?",
+          "answer": "true:true; double can exactly represent every int."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.2"
+      },
+      "ru": {
+        "theory": "float имеет 24 значащих двоичных бита с неявным ведущим битом. Расширение int до float может округлять; числовое равенство продвигает операнды к общему типу.",
+        "rule": "Расширение с потерей точности и равенство",
+        "reasoning": "16777217 округляется до 16777216 в float. n==f преобразует n в тот же округлённый float, поэтому true. (int)f равно 16777216, не исходному n.",
+        "distractors": {
+          "A": "Предполагает сохранение int при обратном преобразовании.",
+          "B": "Меняет результаты преобразований местами.",
+          "C": "Верно: promotion скрывает потерю, narrowing выявляет её.",
+          "D": "Игнорирует numeric promotion первого сравнения."
+        },
+        "example": "```java\nint n=16_777_217;\ndouble d=n;\nSystem.out.println((int)d==n); // true\n```",
+        "transfer": {
+          "question": "Замените float на double. Что выведется?",
+          "answer": "true:true; double точно представляет любой int."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.2"
+      }
+    },
+    "OCP25-J01-047": {
+      "en": {
+        "theory": "An int shift uses only the low five bits of the distance; a long shift uses six. The left operand's promoted type determines the mask.",
+        "rule": "Shift distance masks",
+        "reasoning": "64 & 63 is 0, so 1L stays 1. -1 & 31 is 31; 1 shifted into the int sign bit is MIN_VALUE.",
+        "distractors": {
+          "A": "Assumes out-of-range distances discard all bits.",
+          "B": "Incorrectly masks -1 to zero.",
+          "C": "Negative shift distances are legal.",
+          "D": "Correct: effective distances 0 and 31."
+        },
+        "example": "```java\nSystem.out.println(1 << 32); // 1\nSystem.out.println(1L << 32); // 4294967296\n```",
+        "transfer": {
+          "question": "What is 1L << -1?",
+          "answer": "Long.MIN_VALUE: effective distance is 63."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      },
+      "ru": {
+        "theory": "Сдвиг int использует младшие пять бит расстояния; long — шесть. Маску определяет продвинутый тип левого операнда.",
+        "rule": "Маски расстояния сдвига",
+        "reasoning": "64 & 63 равно 0, поэтому 1L остаётся 1. -1 & 31 равно 31; 1 в знаковом бите int даёт MIN_VALUE.",
+        "distractors": {
+          "A": "Предполагает потерю всех бит при большом расстоянии.",
+          "B": "Ошибочно маскирует -1 в ноль.",
+          "C": "Отрицательные расстояния допустимы.",
+          "D": "Верно: эффективные расстояния 0 и 31."
+        },
+        "example": "```java\nSystem.out.println(1 << 32); // 1\nSystem.out.println(1L << 32); // 4294967296\n```",
+        "transfer": {
+          "question": "Чему равно 1L << -1?",
+          "answer": "Long.MIN_VALUE: эффективное расстояние равно 63."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.19"
+      }
+    },
+    "OCP25-J01-048": {
+      "en": {
+        "theory": "Integral & evaluates both operands left to right and combines matching one bits. Postfix yields the old value; prefix yields the new value.",
+        "rule": "Integral bitwise AND with side effects",
+        "reasoning": "n++ yields 1, n becomes 2. ++n yields 3, n becomes 3. Binary 01 & 11 is 01. Print 1:3.",
+        "distractors": {
+          "A": "Correct: bitwise result 1, state 3.",
+          "B": "The low bit is set in both operands.",
+          "C": "Confuses AND with OR or final state.",
+          "D": "Omits the prefix increment."
+        },
+        "example": "```java\nint n=1;\nint a=n++; int b=++n;\nSystem.out.println(a&b); // 1\n```",
+        "transfer": {
+          "question": "Replace & with ^. What prints?",
+          "answer": "2:3; binary 01 XOR 11 equals 10."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.1"
+      },
+      "ru": {
+        "theory": "Целочисленный & вычисляет оба операнда слева направо и сохраняет совпадающие единичные биты. Postfix выдаёт прежнее значение; prefix — новое.",
+        "rule": "Целочисленный AND с побочными эффектами",
+        "reasoning": "n++ выдаёт 1, n становится 2. ++n выдаёт 3, n становится 3. Двоичное 01 & 11 равно 01. Вывод 1:3.",
+        "distractors": {
+          "A": "Верно: побитовый результат 1, состояние 3.",
+          "B": "Младший бит установлен у обоих операндов.",
+          "C": "Путает AND с OR или итоговым состоянием.",
+          "D": "Пропускает prefix increment."
+        },
+        "example": "```java\nint n=1;\nint a=n++; int b=++n;\nSystem.out.println(a&b); // 1\n```",
+        "transfer": {
+          "question": "Замените & на ^. Что выведется?",
+          "answer": "2:3; двоичное 01 XOR 11 равно 10."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.22.1"
+      }
+    },
+    "OCP25-J01-049": {
+      "en": {
+        "theory": "Boolean & is eager when evaluated, but it binds more tightly than ||. A short-circuit outer operator can skip an entire eager inner expression.",
+        "rule": "Nested short circuit and precedence",
+        "reasoning": "Parse true || (false & (++n>0)). The left true resolves || immediately; the whole right subtree is skipped, leaving n=0.",
+        "distractors": {
+          "A": "All operands have valid boolean types.",
+          "B": "Correct: outer || skips the subtree.",
+          "C": "Evaluates a subtree that is never entered.",
+          "D": "true || anything cannot produce false when it completes normally."
+        },
+        "example": "```java\nint n=0;\nboolean b=false & (++n>0);\nSystem.out.println(b+\":\"+n); // false:1\n```",
+        "transfer": {
+          "question": "Replace the initial true with false. What prints?",
+          "answer": "false:1; the right subtree now runs and & evaluates both operands."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24"
+      },
+      "ru": {
+        "theory": "Boolean & вычисляет оба операнда, если сам вычисляется, но имеет более высокий приоритет, чем ||. Внешний short-circuit может пропустить всё внутреннее выражение.",
+        "rule": "Вложенный short circuit и приоритет",
+        "reasoning": "Разбор: true || (false & (++n>0)). Левый true сразу определяет ||; всё правое поддерево пропускается, n=0.",
+        "distractors": {
+          "A": "Все операнды имеют допустимые boolean-типы.",
+          "B": "Верно: внешний || пропускает поддерево.",
+          "C": "Вычисляет поддерево, в которое выполнение не вошло.",
+          "D": "true || что-либо не может дать false при нормальном завершении."
+        },
+        "example": "```java\nint n=0;\nboolean b=false & (++n>0);\nSystem.out.println(b+\":\"+n); // false:1\n```",
+        "transfer": {
+          "question": "Замените начальное true на false. Что выведется?",
+          "answer": "false:1; правое поддерево теперь выполняется, & вычисляет оба операнда."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.24"
+      }
+    },
+    "OCP25-J01-050": {
+      "en": {
+        "theory": "E1 op= E2 behaves like E1=(T)(E1 op E2), except E1 is evaluated only once, where T is the type of E1.",
+        "rule": "Compound assignment implicit narrowing",
+        "reasoning": "7 is promoted to double and multiplied by 0.5 to get 3.5. Implicit cast to int truncates toward zero, storing 3.",
+        "distractors": {
+          "A": "Assumes rounding to nearest integer.",
+          "B": "Confuses simple assignment with compound assignment.",
+          "C": "Correct: implicit narrowing truncates.",
+          "D": "Ignores the declared int storage type."
+        },
+        "example": "```java\nint n=-7;\nn*=0.5;\nSystem.out.println(n); // -3\n```",
+        "transfer": {
+          "question": "Would n=n*0.5 compile instead?",
+          "answer": "No; simple assignment does not implicitly narrow double to int."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      },
+      "ru": {
+        "theory": "E1 op= E2 ведёт себя как E1=(T)(E1 op E2), кроме однократного вычисления E1, где T — тип E1.",
+        "rule": "Неявное сужение compound assignment",
+        "reasoning": "7 продвигается до double и умножается на 0.5: 3.5. Неявный cast до int отбрасывает дробь к нулю, сохраняет 3.",
+        "distractors": {
+          "A": "Предполагает округление до ближайшего целого.",
+          "B": "Путает simple и compound assignment.",
+          "C": "Верно: неявное сужение отбрасывает дробь.",
+          "D": "Игнорирует тип хранения int."
+        },
+        "example": "```java\nint n=-7;\nn*=0.5;\nSystem.out.println(n); // -3\n```",
+        "transfer": {
+          "question": "Скомпилируется ли вместо этого n=n*0.5?",
+          "answer": "Нет; simple assignment не сужает double до int неявно."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.26.2"
+      }
+    },
+    "OCP25-J01-051": {
+      "en": {
+        "theory": "Assignment permits representable integral constant expressions of type byte, short, char or int to narrow and box to Byte, Short or Character as applicable.",
+        "rule": "Constant narrowing followed by boxing",
+        "reasoning": "127 is an int constant within byte range. The assignment narrows to byte then boxes to Byte. Printing the object produces 127.",
+        "distractors": {
+          "A": "Ignores the special assignment conversion.",
+          "B": "127 is representable without wraparound.",
+          "C": "No failing reference cast occurs.",
+          "D": "Correct: narrowing then boxing is allowed here."
+        },
+        "example": "```java\nfinal int k=127;\nByte b=k;\nSystem.out.println(b); // 127\n```",
+        "transfer": {
+          "question": "In the teaching example final int k=127; Byte b=k;, remove final from k. Does it compile?",
+          "answer": "No; k is no longer a constant variable."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      },
+      "ru": {
+        "theory": "Присваивание допускает сужение представимых целочисленных констант типа byte, short, char или int с упаковкой в Byte, Short или Character соответственно.",
+        "rule": "Сужение константы с последующим boxing",
+        "reasoning": "127 — int-константа в диапазоне byte. Присваивание сужает до byte, затем упаковывает в Byte. Вывод объекта даёт 127.",
+        "distractors": {
+          "A": "Игнорирует специальное преобразование присваивания.",
+          "B": "127 представимо без переполнения.",
+          "C": "Ошибочного reference cast нет.",
+          "D": "Верно: здесь допустимы сужение и упаковка."
+        },
+        "example": "```java\nfinal int k=127;\nByte b=k;\nSystem.out.println(b); // 127\n```",
+        "transfer": {
+          "question": "В учебном примере final int k=127; Byte b=k; удалите final у k. Компилируется ли код?",
+          "answer": "Нет; k перестаёт быть константной переменной."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      }
+    },
+    "OCP25-J01-052": {
+      "en": {
+        "theory": "Assignment conversion allows boxing followed by widening reference, but not arbitrary primitive widening followed by boxing.",
+        "rule": "Forbidden widening then boxing",
+        "reasoning": "1 has type int. Boxing produces Integer, not Long. int-to-long then Long boxing is not an allowed implicit assignment chain.",
+        "distractors": {
+          "A": "Correct: no legal assignment conversion.",
+          "B": "Would be printed with Long n=1L.",
+          "C": "L is source syntax, not part of printed numeric text.",
+          "D": "The error occurs at compilation, not casting at runtime."
+        },
+        "example": "```java\nLong n=(long)1;\nSystem.out.println(n); // 1\n```",
+        "transfer": {
+          "question": "Is Number n=1 legal? What class is the object?",
+          "answer": "Yes; Integer, through boxing followed by reference widening."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      },
+      "ru": {
+        "theory": "Assignment conversion допускает boxing с последующим расширением ссылки, но не произвольное расширение примитива перед boxing.",
+        "rule": "Недопустимое расширение перед boxing",
+        "reasoning": "1 имеет тип int. Boxing создаёт Integer, не Long. int-to-long с последующим boxing Long не является допустимой неявной цепочкой.",
+        "distractors": {
+          "A": "Верно: допустимого assignment conversion нет.",
+          "B": "Такой вывод был бы с Long n=1L.",
+          "C": "L — синтаксис исходника, не часть вывода числа.",
+          "D": "Ошибка на компиляции, не runtime cast."
+        },
+        "example": "```java\nLong n=(long)1;\nSystem.out.println(n); // 1\n```",
+        "transfer": {
+          "question": "Допустимо ли Number n=1? Каков класс объекта?",
+          "answer": "Да; Integer, через boxing и расширение ссылки."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      }
+    },
+    "OCP25-J01-053": {
+      "en": {
+        "theory": "An int boxes to Integer; Integer can widen to Number. Reference widening does not change the object's runtime class.",
+        "rule": "Boxing then reference widening",
+        "reasoning": "The literal 1 boxes to Integer, which is assigned through the Number reference. getClass reports Integer and getSimpleName returns its name.",
+        "distractors": {
+          "A": "Boxing plus reference widening is legal.",
+          "B": "Correct: actual object is Integer.",
+          "C": "Confuses declared reference type and runtime class.",
+          "D": "No primitive widening to long is requested."
+        },
+        "example": "```java\nNumber n=1L;\nSystem.out.println(n.getClass().getSimpleName()); // Long\n```",
+        "transfer": {
+          "question": "What if Object n=1.0 is used?",
+          "answer": "Double; the double literal boxes before reference widening."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      },
+      "ru": {
+        "theory": "int упаковывается в Integer; ссылка Integer расширяется до Number. Расширение ссылки не меняет runtime-класс объекта.",
+        "rule": "Boxing с последующим расширением ссылки",
+        "reasoning": "Литерал 1 упаковывается в Integer, присваиваемый ссылке Number. getClass сообщает Integer, getSimpleName возвращает его имя.",
+        "distractors": {
+          "A": "Boxing с расширением ссылки допустим.",
+          "B": "Верно: фактический объект Integer.",
+          "C": "Путает объявленный тип ссылки и runtime-класс.",
+          "D": "Расширение примитива до long не запрошено."
+        },
+        "example": "```java\nNumber n=1L;\nSystem.out.println(n.getClass().getSimpleName()); // Long\n```",
+        "transfer": {
+          "question": "Что если использовать Object n=1.0?",
+          "answer": "Double; литерал double упаковывается до расширения ссылки."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.2"
+      }
+    },
+    "OCP25-J01-054": {
+      "en": {
+        "theory": "A narrowing reference cast may be legal at compile time but checks the actual object at runtime. It does not create a different numeric wrapper.",
+        "rule": "Reference cast is not numeric conversion",
+        "reasoning": "Number can refer to Long, so the cast compiles. This Number actually refers to Integer(5), not Long, so ClassCastException occurs before println.",
+        "distractors": {
+          "A": "The static types permit narrowing.",
+          "B": "n is not null.",
+          "C": "Correct: actual object fails the type check.",
+          "D": "Numeric magnitude 5 does not determine wrapper class."
+        },
+        "example": "```java\nNumber n=Integer.valueOf(5);\nLong x=n.longValue();\nSystem.out.println(x); // 5\n```",
+        "transfer": {
+          "question": "What if n is null and the original cast (Long)n is retained?",
+          "answer": "The reference cast succeeds with null; println prints null in this snippet."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6.3"
+      },
+      "ru": {
+        "theory": "Сужающее приведение ссылки может быть допустимым на компиляции, но проверяет фактический объект во время выполнения. Оно не создаёт другую числовую обёртку.",
+        "rule": "Reference cast не является числовым преобразованием",
+        "reasoning": "Number может ссылаться на Long, поэтому cast компилируется. Здесь Number указывает на Integer(5), не Long, поэтому ClassCastException возникает до println.",
+        "distractors": {
+          "A": "Статические типы допускают сужение.",
+          "B": "n не null.",
+          "C": "Верно: фактический объект не проходит проверку типа.",
+          "D": "Числовое значение 5 не определяет класс обёртки."
+        },
+        "example": "```java\nNumber n=Integer.valueOf(5);\nLong x=n.longValue();\nSystem.out.println(x); // 5\n```",
+        "transfer": {
+          "question": "Что если n равна null, а исходный cast (Long)n сохранён?",
+          "answer": "Приведение ссылки успешно даёт null; println в данном фрагменте печатает null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-5.html#jls-5.1.6.3"
+      }
+    },
+    "OCP25-J01-055": {
+      "en": {
+        "theory": "Reference == requires reference types that are cast-convertible to one another. Integer and Long are unrelated final types; two wrapper references do not by themselves trigger numeric promotion.",
+        "rule": "Incomparable wrapper references",
+        "reasoning": "Both operands are references. Neither class can denote an instance of the other, so the equality expression is rejected at compile time.",
+        "distractors": {
+          "A": "Numeric equality is not selected here.",
+          "B": "Even a false result would require a legal comparison.",
+          "C": "No runtime cast is executed.",
+          "D": "Correct: incomparable reference types."
+        },
+        "example": "```java\nInteger a=1; Long b=1L;\nSystem.out.println(a.longValue()==b.longValue()); // true\n```",
+        "transfer": {
+          "question": "What does a.equals(b) return?",
+          "answer": "false: Integer.equals requires another Integer with equal value."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3"
+      },
+      "ru": {
+        "theory": "Ссылочный == требует типов, допускающих приведение одного к другому. Integer и Long — несвязанные final-типы; две ссылки обёрток сами по себе не запускают numeric promotion.",
+        "rule": "Несопоставимые ссылки обёрток",
+        "reasoning": "Оба операнда — ссылки. Ни один класс не может обозначать экземпляр другого, поэтому выражение равенства отклоняется при компиляции.",
+        "distractors": {
+          "A": "Числовое равенство здесь не выбирается.",
+          "B": "Даже false потребовало бы допустимого сравнения.",
+          "C": "Runtime cast не выполняется.",
+          "D": "Верно: несопоставимые ссылочные типы."
+        },
+        "example": "```java\nInteger a=1; Long b=1L;\nSystem.out.println(a.longValue()==b.longValue()); // true\n```",
+        "transfer": {
+          "question": "Что возвращает a.equals(b)?",
+          "answer": "false: Integer.equals требует другой Integer с равным значением."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21.3"
+      }
+    }
+  }
+}

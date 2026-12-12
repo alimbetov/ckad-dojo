@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "status": "EDITORIAL_DRAFT",
+  "entries": {
+    "OCP25-J03-001": {
+      "en": {
+        "theory": "Instance fields are initialized to default values before explicit initialization. Numeric int defaults to 0, boolean to false and reference types to null. Locals instead require definite assignment.",
+        "rule": "Default values of instance fields",
+        "reasoning": "new A() creates an instance. No field initializers change the defaults. Concatenation converts null to the text null, so the output is 0:false:null.",
+        "distractors": {
+          "A": "Confuses fields with unassigned local variables.",
+          "B": "Correct: int, boolean and reference defaults.",
+          "C": "boolean defaults to false, not true.",
+          "D": "A null reference is converted to the text null."
+        },
+        "example": "```java\nclass A { int count; String name; }\nA a=new A();\nSystem.out.println(a.count+\":\"+a.name); // 0:null\n```",
+        "transfer": {
+          "question": "Replace a.s with a.s.length() in the original print. What happens?",
+          "answer": "NullPointerException before print executes: method invocation dereferences the default null field."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5"
+      },
+      "ru": {
+        "theory": "Поля экземпляра получают значения по умолчанию до явной инициализации. Для int это 0, boolean — false, ссылочных типов — null. Локальные переменные требуют definite assignment.",
+        "rule": "Значения полей по умолчанию",
+        "reasoning": "new A() создаёт экземпляр. Инициализаторов полей нет, поэтому сохраняются значения по умолчанию. Конкатенация превращает null в текст null: вывод 0:false:null.",
+        "distractors": {
+          "A": "Путает поля с неприсвоенными локальными переменными.",
+          "B": "Верно: значения по умолчанию int, boolean и ссылки.",
+          "C": "boolean по умолчанию false, не true.",
+          "D": "Null-ссылка преобразуется в текст null."
+        },
+        "example": "```java\nclass A { int count; String name; }\nA a=new A();\nSystem.out.println(a.count+\":\"+a.name); // 0:null\n```",
+        "transfer": {
+          "question": "Замените a.s на a.s.length() в исходном print. Что произойдёт?",
+          "answer": "NullPointerException до выполнения print: вызов метода разыменовывает поле со значением null."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.5"
+      }
+    },
+    "OCP25-J03-002": {
+      "en": {
+        "theory": "Reading a nonconstant static field initializes the class that actually declares it, not necessarily the class named in the access expression. Initialization of a subclass requires its superclass to be initialized first.",
+        "rule": "Initialization belongs to the declaring class",
+        "reasoning": "B.n resolves to A.n. Initializing A calls mark(\"A\"), prints A, assigns 7; the outer print prints 7. B.x is declared by B, so B initializes next, prints B and returns 7. A is already initialized. Result A7B7.",
+        "distractors": {
+          "A": "Initializes B before the first value is printed.",
+          "B": "Correct: initialization occurs at each declaring-class active use.",
+          "C": "Misses B initialization when its own field is read.",
+          "D": "Reverses the required superclass-first order."
+        },
+        "example": "```java\nclass A { static int n=1; }\nclass B extends A { static { System.out.print(\"B\"); } }\nSystem.out.print(B.n); // 1, no B initialization\n```",
+        "transfer": {
+          "question": "Swap the two print calls in the original. What prints?",
+          "answer": "AB77: B.x triggers A and then B initialization before its value is printed; B.n then reads the initialized field."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      },
+      "ru": {
+        "theory": "Чтение неконстантного static-поля инициализирует класс, который его объявил, а не обязательно класс, указанный при обращении. Инициализация подкласса требует предварительной инициализации суперкласса.",
+        "rule": "Инициализация относится к объявившему поле классу",
+        "reasoning": "B.n разрешается в A.n. Инициализация A вызывает mark(\"A\"), печатает A, присваивает 7; внешний print печатает 7. B.x объявлено в B, поэтому затем инициализируется B, печатает B и возвращает 7. A уже инициализирован. Итог A7B7.",
+        "distractors": {
+          "A": "Инициализирует B до печати первого значения.",
+          "B": "Верно: инициализация происходит при активном использовании объявившего класса.",
+          "C": "Пропускает инициализацию B при чтении его поля.",
+          "D": "Меняет обязательный порядок суперкласс-подкласс."
+        },
+        "example": "```java\nclass A { static int n=1; }\nclass B extends A { static { System.out.print(\"B\"); } }\nSystem.out.print(B.n); // 1, no B initialization\n```",
+        "transfer": {
+          "question": "Поменяйте два вызова print в исходнике местами. Что выведется?",
+          "answer": "AB77: B.x запускает инициализацию A и затем B до вывода значения; B.n затем читает уже инициализированное поле."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4.1"
+      }
+    },
+    "OCP25-J03-003": {
+      "en": {
+        "theory": "Allocation establishes default field values. In this ordinary constructor sequence, superclass construction precedes subclass instance field initializers and instance initializer blocks. An overridable method invoked during construction still uses dynamic dispatch.",
+        "rule": "Virtual dispatch during construction",
+        "reasoning": "new B initially has n=0. A() invokes B.show via dynamic dispatch, printing 0:. After super returns, B's field initializer writes 8 and its block increments to 9. B() invokes show again, printing 9:.",
+        "distractors": {
+          "A": "Assumes B's field initializer ran before A().",
+          "B": "Assumes both B initializers ran before A().",
+          "C": "Correct: override observes default state first, initialized state later.",
+          "D": "Ignores the instance initializer block."
+        },
+        "example": "```java\nclass Parent { Parent(){ show(); } void show(){} }\nclass Child extends Parent { int n=5; @Override void show(){System.out.print(n);} }\nnew Child(); // 0\n```",
+        "transfer": {
+          "question": "Remove show() from A's constructor. What prints?",
+          "answer": "`9:` — only B's constructor invokes show(), after the instance initializers."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "При выделении объекта устанавливаются значения полей по умолчанию. В данной обычной последовательности конструкторов создание суперкласса предшествует инициализаторам полей и блокам экземпляра подкласса. Вызванный при конструировании переопределяемый метод по-прежнему использует динамическую диспетчеризацию.",
+        "rule": "Виртуальная диспетчеризация при конструировании",
+        "reasoning": "После new B начальное n=0. A() вызывает B.show через динамическую диспетчеризацию, печатая 0:. После возврата super инициализатор B записывает 8, блок увеличивает до 9. B() снова вызывает show, печатая 9:.",
+        "distractors": {
+          "A": "Предполагает выполнение инициализатора поля B до A().",
+          "B": "Предполагает выполнение обоих инициализаторов B до A().",
+          "C": "Верно: override сначала видит default-состояние, затем инициализированное.",
+          "D": "Игнорирует блок инициализации экземпляра."
+        },
+        "example": "```java\nclass Parent { Parent(){ show(); } void show(){} }\nclass Child extends Parent { int n=5; @Override void show(){System.out.print(n);} }\nnew Child(); // 0\n```",
+        "transfer": {
+          "question": "Удалите show() из конструктора A. Что выведется?",
+          "answer": "`9:` — show() вызывает только конструктор B после инициализаторов экземпляра."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J03-004": {
+      "en": {
+        "theory": "A this(...) invocation delegates within the same instance, not a new object. In this constructor chain, instance initializers execute once before the nondelegating constructor body, and the delegating constructor continues after this returns.",
+        "rule": "Constructor delegation initializes an instance once",
+        "reasoning": "For new A(), field n=2 then instance block n*=3 gives 6. A(5) adds parameter 5 to this.n, yielding 11. A() increments to 12. The separate new A(1) starts independently from 6 and reaches 7.",
+        "distractors": {
+          "A": "Omits n++ after constructor delegation.",
+          "B": "Incorrectly repeats initialization for the same instance.",
+          "C": "Ignores the initialized field of the second object.",
+          "D": "Correct: first instance 12, second 7."
+        },
+        "example": "```java\nclass A { int n=2; A(){this(3); n++;} A(int n){this.n+=n;} }\nSystem.out.print(new A().n); // 6\n```",
+        "transfer": {
+          "question": "Change this.n+=n to n+=n in A(int n). What prints in the original?",
+          "answer": "7:6. Only the parameter changes in A(int n); the field remains 6, with one extra increment only for A()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      },
+      "ru": {
+        "theory": "Вызов this(...) делегирует на том же экземпляре, не создавая новый объект. В данной цепочке инициализаторы экземпляра выполняются один раз до тела неделегирующего конструктора; делегирующий конструктор продолжает работу после возврата this.",
+        "rule": "Делегирование конструктора инициализирует экземпляр один раз",
+        "reasoning": "Для new A() поле n=2, затем блок n*=3 даёт 6. A(5) прибавляет параметр 5 к this.n: 11. A() увеличивает до 12. Отдельный new A(1) независимо начинает с 6 и достигает 7.",
+        "distractors": {
+          "A": "Пропускает n++ после делегирования.",
+          "B": "Ошибочно повторяет инициализацию того же экземпляра.",
+          "C": "Игнорирует инициализированное поле второго объекта.",
+          "D": "Верно: первый экземпляр 12, второй 7."
+        },
+        "example": "```java\nclass A { int n=2; A(){this(3); n++;} A(int n){this.n+=n;} }\nSystem.out.print(new A().n); // 6\n```",
+        "transfer": {
+          "question": "Замените this.n+=n на n+=n в A(int n). Что выведет исходник?",
+          "answer": "7:6. В A(int n) меняется только параметр; поле остаётся 6, дополнительный инкремент выполняется только для A()."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5"
+      }
+    },
+    "OCP25-J03-005": {
+      "en": {
+        "theory": "A nonstatic inner class instance has an enclosing instance. An unqualified field name resolves to the inner field when it shadows an outer one; QualifiedThis selects the enclosing object.",
+        "rule": "Enclosing instance and field shadowing",
+        "reasoning": "i is tied to a, j to b. Each inner n is 2. Updating a.n to 5 changes the enclosing object seen by i, not j. i.get() returns 2+5=7 and j.get() returns 2+7=9.",
+        "distractors": {
+          "A": "Correct: each inner object reads its own live enclosing instance.",
+          "B": "Treats a.n as frozen at creation (2+3).",
+          "C": "Uses b as the enclosing object for both.",
+          "D": "Uses a as the enclosing object for both."
+        },
+        "example": "```java\nclass Outer { int n=1; class Inner { int n=2; int get(){return Outer.this.n+n;} } }\nOuter o=new Outer(); Outer.Inner i=o.new Inner();\no.n=4; System.out.print(i.get()); // 6\n```",
+        "transfer": {
+          "question": "After a.n=5, add i.n=10 before the original print. What prints?",
+          "answer": "15:9. Only the inner field of i changes, so i reads 10+5 while j still reads 2+7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+      },
+      "ru": {
+        "theory": "Экземпляр нестатического inner class связан с внешним экземпляром. Неквалифицированное имя поля разрешается во внутреннее поле при shadowing внешнего; QualifiedThis выбирает внешний объект.",
+        "rule": "Внешний экземпляр и shadowing полей",
+        "reasoning": "i связан с a, j с b. Внутренние n равны 2. Изменение a.n до 5 меняет внешний объект, видимый i, но не j. i.get() возвращает 2+5=7, j.get() — 2+7=9.",
+        "distractors": {
+          "A": "Верно: каждый inner читает собственный актуальный внешний экземпляр.",
+          "B": "Считает a.n зафиксированным при создании (2+3).",
+          "C": "Использует b как внешний объект для обоих.",
+          "D": "Использует a как внешний объект для обоих."
+        },
+        "example": "```java\nclass Outer { int n=1; class Inner { int n=2; int get(){return Outer.this.n+n;} } }\nOuter o=new Outer(); Outer.Inner i=o.new Inner();\no.n=4; System.out.print(i.get()); // 6\n```",
+        "transfer": {
+          "question": "После a.n=5 добавьте i.n=10 до исходного print. Что выведется?",
+          "answer": "15:9. Меняется только внутреннее поле i, поэтому i читает 10+5, j по-прежнему 2+7."
+        },
+        "reference": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.3"
+      }
+    }
+  }
+}

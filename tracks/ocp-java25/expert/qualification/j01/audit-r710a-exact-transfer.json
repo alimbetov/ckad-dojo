@@ -1,0 +1,2134 @@
+{
+  "schema": 1,
+  "status": "EXECUTION_PENDING",
+  "scope": "J01-001–080",
+  "cases": [
+    {
+      "id": "OCP25-J01-001",
+      "source_prompt": "**Topic:** Numeric types · **Difficulty:** Foundation · **Select one**\n\nWhat is the output?\n\n```java\nSystem.out.println(7 / 2);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is -7 / 2?",
+          "answer": "-3, not -4: truncation is toward zero."
+        },
+        "ru": {
+          "question": "Чему равно -7 / 2?",
+          "answer": "-3, а не -4: усечение происходит к нулю."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "7 / 2",
+          "-7 / 2"
+        ]
+      ],
+      "fragment": "System.out.println(-7 / 2);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(-7 / 2);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-3\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-002",
+      "source_prompt": "**Topic:** Numeric types · **Difficulty:** Foundation · **Select one**\n\nWhat is printed?\n\n```java\nSystem.out.println(-7 % 3);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is -7 % -3?",
+          "answer": "-1; the sign follows the dividend, not the divisor."
+        },
+        "ru": {
+          "question": "Чему равно -7 % -3?",
+          "answer": "-1; знак определяется делимым, а не делителем."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "-7 % 3",
+          "-7 % -3"
+        ]
+      ],
+      "fragment": "System.out.println(-7 % -3);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(-7 % -3);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-003",
+      "source_prompt": "**Topic:** Conversions · **Difficulty:** Intermediate · **Select one**\n\nWhat happens?\n\n```java\nbyte b = 100;\nbyte c = b + 1;\nSystem.out.println(c);\n```",
+      "transfer": {
+        "en": {
+          "question": "Does final byte b=127; byte c=b+1; compile?",
+          "answer": "No. It is constant, but 128 is outside the byte range."
+        },
+        "ru": {
+          "question": "Компилируется ли final byte b=127; byte c=b+1;?",
+          "answer": "Нет. Выражение константное, но 128 вне диапазона byte."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "byte b = 100;",
+          "final byte b = 127;"
+        ]
+      ],
+      "fragment": "final byte b = 127;\nbyte c = b + 1;\nSystem.out.println(c);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal byte b = 127;\nbyte c = b + 1;\nSystem.out.println(c);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.prob.found.req"
+      }
+    },
+    {
+      "id": "OCP25-J01-004",
+      "source_prompt": "**Topic:** Conversions · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nbyte b = 127;\nb += 1;\nSystem.out.println(b);\n```",
+      "transfer": {
+        "en": {
+          "question": "What happens with byte b=127; b=b+1;?",
+          "answer": "Compilation fails: plain assignment does not include that implicit narrowing."
+        },
+        "ru": {
+          "question": "Что произойдёт при byte b=127; b=b+1;?",
+          "answer": "Ошибка компиляции: простое присваивание не содержит такого неявного сужения."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b += 1;",
+          "b = b + 1;"
+        ]
+      ],
+      "fragment": "byte b = 127;\nb = b + 1;\nSystem.out.println(b);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nbyte b = 127;\nb = b + 1;\nSystem.out.println(b);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.prob.found.req"
+      }
+    },
+    {
+      "id": "OCP25-J01-005",
+      "source_prompt": "**Topic:** Conversions · **Difficulty:** Intermediate · **Select two**\n\nWhich two declarations compile? Select two.",
+      "transfer": {
+        "en": {
+          "question": "Does final int n=Integer.parseInt(\"12\"); byte z=n; compile?",
+          "answer": "No. A method call is not a constant expression."
+        },
+        "ru": {
+          "question": "Компилируется ли final int n=Integer.parseInt(\"12\"); byte z=n;?",
+          "answer": "Нет. Вызов метода не является константным выражением."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "final int n=Integer.parseInt(\"12\"); byte z=n;\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal int n=Integer.parseInt(\"12\"); byte z=n;\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.prob.found.req"
+      }
+    },
+    {
+      "id": "OCP25-J01-006",
+      "source_prompt": "**Topic:** Conversions · **Difficulty:** Advanced · **Select one**\n\nWhat is printed?\n\n```java\nlong n = 2_000_000_000 * 2;\nSystem.out.println(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "What does Math.multiplyExact(2_000_000_000, 2) do?",
+          "answer": "Throws ArithmeticException: unlike *, this API explicitly checks overflow."
+        },
+        "ru": {
+          "question": "Что делает Math.multiplyExact(2_000_000_000, 2)?",
+          "answer": "Выбрасывает ArithmeticException: в отличие от *, API явно проверяет переполнение."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "System.out.println(Math.multiplyExact(2_000_000_000, 2));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(Math.multiplyExact(2_000_000_000, 2));\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "ArithmeticException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J01-007",
+      "source_prompt": "**Topic:** Conversions · **Difficulty:** Foundation · **Select one**\n\nWhat is printed?\n\n```java\nSystem.out.println((int) -3.9);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is (int)-0.9?",
+          "answer": "0. Integer zero has no negative sign."
+        },
+        "ru": {
+          "question": "Чему равно (int)-0.9?",
+          "answer": "0. У целочисленного нуля нет отрицательного знака."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "-3.9",
+          "-0.9"
+        ]
+      ],
+      "fragment": "System.out.println((int) -0.9);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println((int) -0.9);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-008",
+      "source_prompt": "**Topic:** Operators · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nint i = 2;\nint x = i++ + ++i;\nSystem.out.println(x + \":\" + i);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the expression with ++i + i++. What are x and i?",
+          "answer": "x=6, i=4: first yields 3, second yields 3 then increments to 4."
+        },
+        "ru": {
+          "question": "Замените выражение на ++i + i++. Чему равны x и i?",
+          "answer": "x=6, i=4: первый операнд выдаёт 3, второй выдаёт 3 и затем увеличивает i до 4."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "i++ + ++i",
+          "++i + i++"
+        ]
+      ],
+      "fragment": "int i = 2;\nint x = ++i + i++;\nSystem.out.println(x + \":\" + i);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint i = 2;\nint x = ++i + i++;\nSystem.out.println(x + \":\" + i);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "6:4\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-009",
+      "source_prompt": "**Topic:** Operators · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nint n = 0;\nboolean b = false && (++n > 0);\nSystem.out.println(b + \":\" + n);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if false is replaced with true?",
+          "answer": "true:1. Right operand must run and ++n > 0 is true."
+        },
+        "ru": {
+          "question": "Что будет, если заменить false на true?",
+          "answer": "true:1. Правая часть вычисляется, ++n > 0 истинно."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "false &&",
+          "true &&"
+        ]
+      ],
+      "fragment": "int n = 0;\nboolean b = true && (++n > 0);\nSystem.out.println(b + \":\" + n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n = 0;\nboolean b = true && (++n > 0);\nSystem.out.println(b + \":\" + n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "true:1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-010",
+      "source_prompt": "**Topic:** Operators · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nint n = 0;\nboolean b = true | (++n > 0);\nSystem.out.println(b + \":\" + n);\n```",
+      "transfer": {
+        "en": {
+          "question": "What happens with false | (++n > 0), initially n=0?",
+          "answer": "true:1, because the right operand is still evaluated."
+        },
+        "ru": {
+          "question": "Что будет при false | (++n > 0), если n=0?",
+          "answer": "true:1, правая часть по-прежнему вычисляется."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "true |",
+          "false |"
+        ]
+      ],
+      "fragment": "int n = 0;\nboolean b = false | (++n > 0);\nSystem.out.println(b + \":\" + n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n = 0;\nboolean b = false | (++n > 0);\nSystem.out.println(b + \":\" + n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "true:1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-011",
+      "source_prompt": "**Topic:** Operators · **Difficulty:** Advanced · **Select one**\n\nWhat is printed?\n\n```java\nSystem.out.println(1 << 32);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is 1 << -1?",
+          "answer": "-2147483648, since -1 & 31 = 31 and the sign bit becomes 1."
+        },
+        "ru": {
+          "question": "Чему равно 1 << -1?",
+          "answer": "-2147483648, поскольку -1 & 31 = 31 и знаковый бит становится 1."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "1 << 32",
+          "1 << -1"
+        ]
+      ],
+      "fragment": "System.out.println(1 << -1);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(1 << -1);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-2147483648\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-012",
+      "source_prompt": "**Topic:** Operators · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nSystem.out.println(-1 >>> 1);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is -1 >>> 2?",
+          "answer": "1073741823 = 2^30−1."
+        },
+        "ru": {
+          "question": "Чему равно -1 >>> 2?",
+          "answer": "1073741823 = 2^30−1."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          ">>> 1",
+          ">>> 2"
+        ]
+      ],
+      "fragment": "System.out.println(-1 >>> 2);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(-1 >>> 2);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1073741823\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-013",
+      "source_prompt": "**Topic:** Wrappers · **Difficulty:** Foundation · **Select one**\n\nWhat happens?\n\n```java\nInteger n = null;\nint x = n;\nSystem.out.println(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if the target is Integer x=n instead?",
+          "answer": "No unboxing occurs; x is null."
+        },
+        "ru": {
+          "question": "Что если заменить целевой тип на Integer x=n?",
+          "answer": "Распаковки нет; x равна null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x = n;",
+          "Integer x = n;"
+        ]
+      ],
+      "fragment": "Integer n = null;\nInteger x = n;\nSystem.out.println(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nInteger n = null;\nInteger x = n;\nSystem.out.println(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "null\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-014",
+      "source_prompt": "**Topic:** Wrappers · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nInteger a = 42;\nInteger b = 42;\nSystem.out.println(a == b);\n```",
+      "transfer": {
+        "en": {
+          "question": "Is identity guaranteed for boxing constant 128 twice?",
+          "answer": "No. An implementation may reuse objects outside the mandatory range."
+        },
+        "ru": {
+          "question": "Гарантирована ли идентичность при двойном boxing константы 128?",
+          "answer": "Нет. Реализация может переиспользовать объекты за обязательным диапазоном."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Integer a = 42;",
+          "Integer a = 128;"
+        ],
+        [
+          "Integer b = 42;",
+          "Integer b = 128;"
+        ]
+      ],
+      "fragment": "Integer a = 128;\nInteger b = 128;\nSystem.out.println(a == b);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nInteger a = 128;\nInteger b = 128;\nSystem.out.println(a == b);\n}\n}\n",
+      "expected": {
+        "kind": "allowed_stdout",
+        "values": [
+          "true\n",
+          "false\n"
+        ],
+        "contract": "Box identity outside the mandatory cache range is not guaranteed; a finite run cannot establish the guarantee."
+      }
+    },
+    {
+      "id": "OCP25-J01-015",
+      "source_prompt": "**Topic:** Wrappers · **Difficulty:** Advanced · **Select one**\n\nWhich statement is guaranteed?\n\n```java\nInteger a = 1000;\nInteger b = 1000;\n```",
+      "transfer": {
+        "en": {
+          "question": "Is a.intValue()==b.intValue() guaranteed?",
+          "answer": "Yes: both primitives are 1000."
+        },
+        "ru": {
+          "question": "Гарантировано ли a.intValue()==b.intValue()?",
+          "answer": "Да: оба примитива равны 1000."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Integer b = 1000;",
+          "Integer b = 1000;\nSystem.out.println(a.intValue()==b.intValue());"
+        ]
+      ],
+      "fragment": "Integer a = 1000;\nInteger b = 1000;\nSystem.out.println(a.intValue()==b.intValue());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nInteger a = 1000;\nInteger b = 1000;\nSystem.out.println(a.intValue()==b.intValue());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "true\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-016",
+      "source_prompt": "**Topic:** Wrappers · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nSystem.out.println(Integer.valueOf(5).equals(Long.valueOf(5)));\n```",
+      "transfer": {
+        "en": {
+          "question": "What is Long.valueOf(5).equals(Long.valueOf(5))?",
+          "answer": "true: same wrapper class and same value."
+        },
+        "ru": {
+          "question": "Чему равно Long.valueOf(5).equals(Long.valueOf(5))?",
+          "answer": "true: одинаковый класс обёртки и значение."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Integer.valueOf(5)",
+          "Long.valueOf(5)"
+        ]
+      ],
+      "fragment": "System.out.println(Long.valueOf(5).equals(Long.valueOf(5)));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(Long.valueOf(5).equals(Long.valueOf(5)));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "true\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-017",
+      "source_prompt": "**Topic:** Variables · **Difficulty:** Foundation · **Select two**\n\nWhich two declarations compile inside a method? Select two.",
+      "transfer": {
+        "en": {
+          "question": "Does var f = () -> 42; compile?",
+          "answer": "No. A lambda needs a target functional interface type; var does not provide one."
+        },
+        "ru": {
+          "question": "Компилируется ли var f = () -> 42;?",
+          "answer": "Нет. Lambda нужен целевой функциональный интерфейс; var его не предоставляет."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "var f = () -> 42;\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nvar f = () -> 42;\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.cant.infer.local.var.type"
+      }
+    },
+    {
+      "id": "OCP25-J01-018",
+      "source_prompt": "**Topic:** Variables · **Difficulty:** Intermediate · **Select one**\n\nWhat happens?\n\n```java\nvar x = 1;\nx = 1.5;\nSystem.out.println(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What happens with var x=1; x=(int)1.5;?",
+          "answer": "Compiles; x becomes 1 after explicit truncation."
+        },
+        "ru": {
+          "question": "Что будет при var x=1; x=(int)1.5;?",
+          "answer": "Компилируется; x становится 1 после явного усечения."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "x = 1.5;",
+          "x = (int)1.5;"
+        ]
+      ],
+      "fragment": "var x = 1;\nx = (int)1.5;\nSystem.out.println(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nvar x = 1;\nx = (int)1.5;\nSystem.out.println(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-019",
+      "source_prompt": "**Topic:** Variables · **Difficulty:** Intermediate · **Select one**\n\nWhat happens?\n\n```java\nint x;\nSystem.out.println(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "In the teaching example, remove the else branch. Does the read of x compile?",
+          "answer": "No: the condition may be false, leaving x unassigned."
+        },
+        "ru": {
+          "question": "В учебном примере удалите ветку else. Компилируется ли чтение x?",
+          "answer": "Нет: условие может быть ложным, x останется неприсвоенной."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "int x;\nif (args.length>0) x=1;\nSystem.out.println(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x;\nif (args.length>0) x=1;\nSystem.out.println(x);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.var.might.not.have.been.initialized"
+      }
+    },
+    {
+      "id": "OCP25-J01-020",
+      "source_prompt": "**Topic:** Strings · **Difficulty:** Foundation · **Select one**\n\nWhat is printed?\n\n```java\nString s = \"Java\";\ns.concat(\"25\");\nSystem.out.println(s);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if s=s.concat(\"25\")?",
+          "answer": "s now refers to Java25; the original Java object was not modified."
+        },
+        "ru": {
+          "question": "Что если написать s=s.concat(\"25\")?",
+          "answer": "s теперь ссылается на Java25; исходный объект Java не изменялся."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s.concat(\"25\");",
+          "s=s.concat(\"25\");"
+        ]
+      ],
+      "fragment": "String s = \"Java\";\ns=s.concat(\"25\");\nSystem.out.println(s);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"Java\";\ns=s.concat(\"25\");\nSystem.out.println(s);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Java25\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-021",
+      "source_prompt": "**Topic:** Strings · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nSystem.out.println(1 + 2 + \"3\" + 4 + 5);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is 1+2+\"3\"+(4+5)?",
+          "answer": "339: parentheses force numeric addition of 4 and 5."
+        },
+        "ru": {
+          "question": "Чему равно 1+2+\"3\"+(4+5)?",
+          "answer": "339: скобки заставляют выполнить числовое сложение 4 и 5."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "+ 4 + 5",
+          "+ (4 + 5)"
+        ]
+      ],
+      "fragment": "System.out.println(1 + 2 + \"3\" + (4 + 5));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(1 + 2 + \"3\" + (4 + 5));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "339\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-022",
+      "source_prompt": "**Topic:** Strings · **Difficulty:** Advanced · **Select two**\n\nWhich two expressions evaluate to true? Select two.\n\n```java\nString a = \"ab\";\nString b = \"a\" + \"b\";\nString c = new String(\"ab\");\n```",
+      "transfer": {
+        "en": {
+          "question": "If String p=\"a\"; String q=p+\"b\"; is q==a guaranteed true?",
+          "answer": "No: p is not a constant variable; concatenation is not a constant expression and creates a new String here."
+        },
+        "ru": {
+          "question": "Если String p=\"a\"; String q=p+\"b\"; гарантировано ли q==a?",
+          "answer": "Нет: p не константная переменная; конкатенация не константное выражение и здесь создаёт новую String."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "String c = new String(\"ab\");",
+          "String c = new String(\"ab\");\nString p=\"a\"; String q=p+\"b\"; System.out.println(q==a);"
+        ]
+      ],
+      "fragment": "String a = \"ab\";\nString b = \"a\" + \"b\";\nString c = new String(\"ab\");\nString p=\"a\"; String q=p+\"b\"; System.out.println(q==a);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString a = \"ab\";\nString b = \"a\" + \"b\";\nString c = new String(\"ab\");\nString p=\"a\"; String q=p+\"b\"; System.out.println(q==a);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-023",
+      "source_prompt": "**Topic:** Strings · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nString a = \"Java\";\nSystem.out.println(a.substring(1, 3));\n```",
+      "transfer": {
+        "en": {
+          "question": "What is \"Java\".substring(2,4)?",
+          "answer": "va; end equal to length is permitted."
+        },
+        "ru": {
+          "question": "Чему равно \"Java\".substring(2,4)?",
+          "answer": "va; конец, равный длине строки, допустим."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "substring(1, 3)",
+          "substring(2,4)"
+        ]
+      ],
+      "fragment": "String a = \"Java\";\nSystem.out.println(a.substring(2,4));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString a = \"Java\";\nSystem.out.println(a.substring(2,4));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "va\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-024",
+      "source_prompt": "**Topic:** Strings · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nString s = \" Java \";\nSystem.out.println(s.strip().length() + \":\" + s.length());\n```",
+      "transfer": {
+        "en": {
+          "question": "If s=s.strip() executes first, what does the original print produce?",
+          "answer": "4:4; both expressions now use the stripped string."
+        },
+        "ru": {
+          "question": "Если сначала выполнить s=s.strip(), что выведет исходный println?",
+          "answer": "4:4; оба выражения используют очищенную строку."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.println",
+          "s=s.strip();\nSystem.out.println"
+        ]
+      ],
+      "fragment": "String s = \" Java \";\ns=s.strip();\nSystem.out.println(s.strip().length() + \":\" + s.length());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \" Java \";\ns=s.strip();\nSystem.out.println(s.strip().length() + \":\" + s.length());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "4:4\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-025",
+      "source_prompt": "**Topic:** Strings · **Difficulty:** Advanced · **Select one**\n\nWhat is printed?\n\n```java\nString s = \"\\uD83D\\uDE00\";\nSystem.out.println(s.length() + \":\" + s.codePointCount(0, s.length()));\n```",
+      "transfer": {
+        "en": {
+          "question": "What are length and codePointCount for \"A\" followed by U+1F600?",
+          "answer": "3 and 2: one BMP unit plus a two-unit supplementary point."
+        },
+        "ru": {
+          "question": "Каковы length и codePointCount для \"A\" с последующей U+1F600?",
+          "answer": "3 и 2: одна BMP-единица и дополнительная точка из двух единиц."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "\"\\uD83D\\uDE00\"",
+          "\"A\\uD83D\\uDE00\""
+        ]
+      ],
+      "fragment": "String s = \"A\\uD83D\\uDE00\";\nSystem.out.println(s.length() + \":\" + s.codePointCount(0, s.length()));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"A\\uD83D\\uDE00\";\nSystem.out.println(s.length() + \":\" + s.codePointCount(0, s.length()));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3:2\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-026",
+      "source_prompt": "**Topic:** StringBuilder · **Difficulty:** Foundation · **Select one**\n\nWhat is printed?\n\n```java\nStringBuilder s = new StringBuilder(\"ab\");\ns.append(\"c\").reverse();\nSystem.out.println(s);\n```",
+      "transfer": {
+        "en": {
+          "question": "If alias.reverse() executes, what does b contain?",
+          "answer": "ba: both references denote the same mutable object."
+        },
+        "ru": {
+          "question": "Если выполнить alias.reverse(), что содержит b?",
+          "answer": "ba: обе ссылки обозначают один изменяемый объект."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "StringBuilder b=new StringBuilder(\"ab\"); StringBuilder alias=b; alias.reverse(); System.out.println(b);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder b=new StringBuilder(\"ab\"); StringBuilder alias=b; alias.reverse(); System.out.println(b);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "ba\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-027",
+      "source_prompt": "**Topic:** StringBuilder · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nStringBuilder s = new StringBuilder(\"abcd\");\ns.delete(1, 3).insert(1, \"X\");\nSystem.out.println(s);\n```",
+      "transfer": {
+        "en": {
+          "question": "If insert(2,\"X\") follows the same delete, what is the result?",
+          "answer": "adX: index equal to current length appends at the end."
+        },
+        "ru": {
+          "question": "Если после того же delete вызвать insert(2,\"X\"), что получится?",
+          "answer": "adX: индекс, равный текущей длине, вставляет в конец."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "insert(1, \"X\")",
+          "insert(2, \"X\")"
+        ]
+      ],
+      "fragment": "StringBuilder s = new StringBuilder(\"abcd\");\ns.delete(1, 3).insert(2, \"X\");\nSystem.out.println(s);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder s = new StringBuilder(\"abcd\");\ns.delete(1, 3).insert(2, \"X\");\nSystem.out.println(s);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "adX\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-028",
+      "source_prompt": "**Topic:** StringBuilder · **Difficulty:** Advanced · **Select one**\n\nWhat is printed?\n\n```java\nStringBuilder a = new StringBuilder(\"x\");\nStringBuilder b = new StringBuilder(\"x\");\nSystem.out.println(a.equals(b) + \":\" + a.toString().equals(b.toString()));\n```",
+      "transfer": {
+        "en": {
+          "question": "Does compareTo returning zero imply a.equals(b)?",
+          "answer": "No: StringBuilder's natural ordering is inconsistent with equals."
+        },
+        "ru": {
+          "question": "Следует ли a.equals(b) из compareTo, равного нулю?",
+          "answer": "Нет: естественный порядок StringBuilder не согласован с equals."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.println(a.equals(b) + \":\" + a.toString().equals(b.toString()));",
+          "System.out.println(a.compareTo(b)+\":\"+a.equals(b));"
+        ]
+      ],
+      "fragment": "StringBuilder a = new StringBuilder(\"x\");\nStringBuilder b = new StringBuilder(\"x\");\nSystem.out.println(a.compareTo(b)+\":\"+a.equals(b));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder a = new StringBuilder(\"x\");\nStringBuilder b = new StringBuilder(\"x\");\nSystem.out.println(a.compareTo(b)+\":\"+a.equals(b));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0:false\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-029",
+      "source_prompt": "**Topic:** Text blocks · **Difficulty:** Intermediate · **Select one**\n\nWhat is printed?\n\n```java\nString s = \"\"\"\n    A\n    B\n    \"\"\";\nSystem.out.println(s.length());\n```",
+      "transfer": {
+        "en": {
+          "question": "Move the closing triple quotes immediately after B. What is length?",
+          "answer": "3: the resulting value is A, LF, B with no final LF."
+        },
+        "ru": {
+          "question": "Перенесите закрывающие тройные кавычки сразу после B. Какова длина?",
+          "answer": "3: значение A, LF, B без конечного LF."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "    B\n    \"\"\"",
+          "    B\"\"\""
+        ]
+      ],
+      "fragment": "String s = \"\"\"\n    A\n    B\"\"\";\nSystem.out.println(s.length());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"\"\"\n    A\n    B\"\"\";\nSystem.out.println(s.length());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-030",
+      "source_prompt": "**Topic:** Math · **Difficulty:** Advanced · **Select one**\n\nWhat happens?\n\n```java\nint x = Math.addExact(Integer.MAX_VALUE, 1);\nSystem.out.println(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if only the assignment target becomes long?",
+          "answer": "Still throws: the int overload is selected by arguments, before widening the result."
+        },
+        "ru": {
+          "question": "Что если только целевой тип присваивания заменить на long?",
+          "answer": "Всё равно исключение: int-перегрузка выбирается по аргументам до расширения результата."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int x =",
+          "long x ="
+        ]
+      ],
+      "fragment": "long x = Math.addExact(Integer.MAX_VALUE, 1);\nSystem.out.println(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nlong x = Math.addExact(Integer.MAX_VALUE, 1);\nSystem.out.println(x);\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "ArithmeticException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J01-031",
+      "source_prompt": "What is the result of executing the following code?\n\n```java\nInteger n = null;\nNumber result = true ? n : 0;\nSystem.out.println(result);\n```",
+      "transfer": {
+        "en": {
+          "question": "Does changing Number to Object prevent the exception in the original?",
+          "answer": "No. The conditional still has numeric type int; unboxing precedes target conversion."
+        },
+        "ru": {
+          "question": "Предотвратит ли замена Number на Object исключение в исходном коде?",
+          "answer": "Нет. Conditional по-прежнему имеет числовой тип int; распаковка предшествует преобразованию к target."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Number result",
+          "Object result"
+        ]
+      ],
+      "fragment": "Integer n = null;\nObject result = true ? n : 0;\nSystem.out.println(result);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nInteger n = null;\nObject result = true ? n : 0;\nSystem.out.println(result);\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J01-032",
+      "source_prompt": "Which of the following describes the output?\n\n```java\nint[] a = {10, 20};\nint i = 0;\na[i++] += i++;\nSystem.out.println(a[0] + \":\" + a[1] + \":\" + i);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if the RHS becomes ++i?",
+          "answer": "12:20:2. After the left index i=1; prefix increment yields 2."
+        },
+        "ru": {
+          "question": "Что если RHS заменить на ++i?",
+          "answer": "12:20:2. После левого индекса i=1; префикс выдаёт 2."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "+= i++",
+          "+= ++i"
+        ]
+      ],
+      "fragment": "int[] a = {10, 20};\nint i = 0;\na[i++] += ++i;\nSystem.out.println(a[0] + \":\" + a[1] + \":\" + i);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint[] a = {10, 20};\nint i = 0;\na[i++] += ++i;\nSystem.out.println(a[0] + \":\" + a[1] + \":\" + i);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "12:20:2\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-033",
+      "source_prompt": "What is printed?\n\n```java\nint i = 3;\ni = i++ + ++i;\nSystem.out.println(i++ + \":\" + i);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the assignment RHS with ++i + ++i. What prints?",
+          "answer": "9:10: operands 4 and 5 yield 9, then the print increments i to 10."
+        },
+        "ru": {
+          "question": "Замените RHS присваивания на ++i + ++i. Что выведется?",
+          "answer": "9:10: операнды 4 и 5 дают 9, затем вывод увеличивает i до 10."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "i = i++ + ++i",
+          "i = ++i + ++i"
+        ]
+      ],
+      "fragment": "int i = 3;\ni = ++i + ++i;\nSystem.out.println(i++ + \":\" + i);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint i = 3;\ni = ++i + ++i;\nSystem.out.println(i++ + \":\" + i);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "9:10\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-034",
+      "source_prompt": "Which two statements are guaranteed to be true? Choose two.\n\n```java\ndouble x = 0.0;\ndouble y = -0.0;\ndouble z = x / x;\n```",
+      "transfer": {
+        "en": {
+          "question": "What are 1.0/x and 1.0/y?",
+          "answer": "Positive infinity and negative infinity: the sign of zero affects division."
+        },
+        "ru": {
+          "question": "Чему равны 1.0/x и 1.0/y?",
+          "answer": "Положительная и отрицательная бесконечности: знак нуля влияет на деление."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "double z = x / x;",
+          "double z = x / x;\nSystem.out.println((1.0/x)+\":\"+(1.0/y));"
+        ]
+      ],
+      "fragment": "double x = 0.0;\ndouble y = -0.0;\ndouble z = x / x;\nSystem.out.println((1.0/x)+\":\"+(1.0/y));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\ndouble x = 0.0;\ndouble y = -0.0;\ndouble z = x / x;\nSystem.out.println((1.0/x)+\":\"+(1.0/y));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Infinity:-Infinity\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-035",
+      "source_prompt": "Which two expressions evaluate to true? Choose two.\n\n```java\nfinal String a = \"a\";\nString b = \"a\";\nString c = \"ab\";\nString d = a + \"b\";\nString e = b + \"b\";\n```",
+      "transfer": {
+        "en": {
+          "question": "If a is initialized with new String(\"a\") instead, is c==d true?",
+          "answer": "No. The initializer is not a constant expression, despite final."
+        },
+        "ru": {
+          "question": "Если a инициализировать new String(\"a\"), будет ли c==d true?",
+          "answer": "Нет. Инициализатор не константное выражение, несмотря на final."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "final String a = \"a\";",
+          "final String a = new String(\"a\");"
+        ],
+        [
+          "String e = b + \"b\";",
+          "String e = b + \"b\";\nSystem.out.println(c==d);"
+        ]
+      ],
+      "fragment": "final String a = new String(\"a\");\nString b = \"a\";\nString c = \"ab\";\nString d = a + \"b\";\nString e = b + \"b\";\nSystem.out.println(c==d);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nfinal String a = new String(\"a\");\nString b = \"a\";\nString c = \"ab\";\nString d = a + \"b\";\nString e = b + \"b\";\nSystem.out.println(c==d);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-036",
+      "source_prompt": "Given the following complete class, what is printed?\n\n```java\nclass Test {\n    static void f(long n) { System.out.print(\"L\"); }\n    static void f(Integer n) { System.out.print(\"I\"); }\n    static void f(int... n) { System.out.print(\"V\"); }\n    public static void main(String[] args) {\n        f(1);\n        f(Integer.valueOf(1));\n        f();\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "If the long overload is removed, which overload handles f(1)?",
+          "answer": "Integer, via boxing in phase 2 before the variable-arity phase."
+        },
+        "ru": {
+          "question": "Если удалить перегрузку long, какая перегрузка обслужит f(1)?",
+          "answer": "Integer через boxing на фазе 2 до variable arity."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "    static void f(long n) { System.out.print(\"L\"); }\n",
+          ""
+        ]
+      ],
+      "fragment": "class Test {\n    static void f(Integer n) { System.out.print(\"I\"); }\n    static void f(int... n) { System.out.print(\"V\"); }\n    public static void main(String[] args) {\n        f(1);\n        f(Integer.valueOf(1));\n        f();\n    }\n}\n",
+      "source": "class Test {\n    static void f(Integer n) { System.out.print(\"I\"); }\n    static void f(int... n) { System.out.print(\"V\"); }\n    public static void main(String[] args) {\n        f(1);\n        f(Integer.valueOf(1));\n        f();\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "IIV"
+      }
+    },
+    {
+      "id": "OCP25-J01-037",
+      "source_prompt": "All of the following replacements for the comment compile EXCEPT which one? Assume each replacement is independent.\n\n```java\nclass Test {\n    static void f(byte b) {}\n    public static void main(String[] args) {\n        // replacement\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Would f(1) compile if f(short) replaced f(byte)?",
+          "answer": "No. Implicit constant narrowing to short is also excluded from invocation conversion."
+        },
+        "ru": {
+          "question": "Скомпилируется ли f(1), если заменить f(byte) на f(short)?",
+          "answer": "Нет. Неявное сужение константы до short также исключено из invocation conversion."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "f(byte b)",
+          "f(short b)"
+        ],
+        [
+          "// replacement",
+          "f(1);"
+        ]
+      ],
+      "fragment": "class Test {\n    static void f(short b) {}\n    public static void main(String[] args) {\n        f(1);\n    }\n}\n",
+      "source": "class Test {\n    static void f(short b) {}\n    public static void main(String[] args) {\n        f(1);\n    }\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.(cant.apply.symbol|prob.found.req)"
+      }
+    },
+    {
+      "id": "OCP25-J01-038",
+      "source_prompt": "Given the complete class, what is printed before the program terminates normally?\n\n```java\nclass Test {\n    static int side() { System.out.print(\"S\"); return 1; }\n    public static void main(String[] args) {\n        int[] a = null;\n        try { a[0] = side(); }\n        catch (NullPointerException e) { System.out.print(\"N\"); }\n        try { a[0] += side(); }\n        catch (NullPointerException e) { System.out.print(\"N\"); }\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "What if a is new int[0] and both catches handle ArrayIndexOutOfBoundsException?",
+          "answer": "SNN again: simple assignment evaluates RHS before bounds failure; compound checks before RHS."
+        },
+        "ru": {
+          "question": "Что если a=new int[0], а оба catch обрабатывают ArrayIndexOutOfBoundsException?",
+          "answer": "Снова SNN: simple вычисляет RHS до ошибки границ, compound проверяет границы до RHS."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int[] a = null;",
+          "int[] a = new int[0];"
+        ],
+        [
+          "catch (NullPointerException e) { System.out.print(\"N\"); }\n        try",
+          "catch (ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }\n        try"
+        ],
+        [
+          "catch (NullPointerException e) { System.out.print(\"N\"); }",
+          "catch (ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }"
+        ]
+      ],
+      "fragment": "class Test {\n    static int side() { System.out.print(\"S\"); return 1; }\n    public static void main(String[] args) {\n        int[] a = new int[0];\n        try { a[0] = side(); }\n        catch (ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }\n        try { a[0] += side(); }\n        catch (ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }\n    }\n}\n",
+      "source": "class Test {\n    static int side() { System.out.print(\"S\"); return 1; }\n    public static void main(String[] args) {\n        int[] a = new int[0];\n        try { a[0] = side(); }\n        catch (ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }\n        try { a[0] += side(); }\n        catch (ArrayIndexOutOfBoundsException e) { System.out.print(\"N\"); }\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "SNN"
+      }
+    },
+    {
+      "id": "OCP25-J01-039",
+      "source_prompt": "What is printed?\n\n```java\nStringBuilder a = new StringBuilder(\"ab\");\nStringBuilder b = a.append(\"c\");\nString snapshot = b.toString();\na.setCharAt(0, 'X');\nb.deleteCharAt(2);\nSystem.out.println(a + \":\" + b + \":\" + snapshot);\n```",
+      "transfer": {
+        "en": {
+          "question": "If b is new StringBuilder(a.append(\"c\")), with the rest unchanged, what prints?",
+          "answer": "Xbc:ab:abc. The builders are independent, and snapshot precedes both later mutations."
+        },
+        "ru": {
+          "question": "Если b=new StringBuilder(a.append(\"c\")), остальное без изменений, что выведется?",
+          "answer": "Xbc:ab:abc. Builder независимы, снимок сделан до обоих последующих изменений."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "StringBuilder b = a.append(\"c\");",
+          "StringBuilder b = new StringBuilder(a.append(\"c\"));"
+        ]
+      ],
+      "fragment": "StringBuilder a = new StringBuilder(\"ab\");\nStringBuilder b = new StringBuilder(a.append(\"c\"));\nString snapshot = b.toString();\na.setCharAt(0, 'X');\nb.deleteCharAt(2);\nSystem.out.println(a + \":\" + b + \":\" + snapshot);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder a = new StringBuilder(\"ab\");\nStringBuilder b = new StringBuilder(a.append(\"c\"));\nString snapshot = b.toString();\na.setCharAt(0, 'X');\nb.deleteCharAt(2);\nSystem.out.println(a + \":\" + b + \":\" + snapshot);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Xbc:ab:abc\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-040",
+      "source_prompt": "Given the complete class, what is printed?\n\n```java\nclass Test {\n    static void f(byte n) { System.out.print(\"B\"); }\n    static void f(int n) { System.out.print(\"I\"); }\n    public static void main(String[] args) {\n        byte b = 1;\n        int n = 2;\n        var x = true ? b : 2;\n        var y = true ? b : n;\n        f(x); f(y);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "What changes if n is final int n=2?",
+          "answer": "BB. n becomes a constant variable and both conditionals have type byte."
+        },
+        "ru": {
+          "question": "Что изменится при final int n=2?",
+          "answer": "BB. n становится константной переменной, оба conditional имеют тип byte."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int n = 2;",
+          "final int n = 2;"
+        ]
+      ],
+      "fragment": "class Test {\n    static void f(byte n) { System.out.print(\"B\"); }\n    static void f(int n) { System.out.print(\"I\"); }\n    public static void main(String[] args) {\n        byte b = 1;\n        final int n = 2;\n        var x = true ? b : 2;\n        var y = true ? b : n;\n        f(x); f(y);\n    }\n}\n",
+      "source": "class Test {\n    static void f(byte n) { System.out.print(\"B\"); }\n    static void f(int n) { System.out.print(\"I\"); }\n    public static void main(String[] args) {\n        byte b = 1;\n        final int n = 2;\n        var x = true ? b : 2;\n        var y = true ? b : n;\n        f(x); f(y);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "BB"
+      }
+    },
+    {
+      "id": "OCP25-J01-041",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nInteger x = null;\nInteger y = 0;\nSystem.out.print(x == y);\nSystem.out.print(\":\" + (x != null && x == 0));\nSystem.out.print(\":\" + (x == 0));\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the final x==0 with x==Integer.valueOf(0). What prints?",
+          "answer": "false:false:false; the final comparison now uses references."
+        },
+        "ru": {
+          "question": "Замените последнее x==0 на x==Integer.valueOf(0). Что выведется?",
+          "answer": "false:false:false; последнее сравнение теперь ссылочное."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "(x == 0));",
+          "(x == Integer.valueOf(0)));"
+        ]
+      ],
+      "fragment": "Integer x = null;\nInteger y = 0;\nSystem.out.print(x == y);\nSystem.out.print(\":\" + (x != null && x == 0));\nSystem.out.print(\":\" + (x == Integer.valueOf(0)));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nInteger x = null;\nInteger y = 0;\nSystem.out.print(x == y);\nSystem.out.print(\":\" + (x != null && x == 0));\nSystem.out.print(\":\" + (x == Integer.valueOf(0)));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false:false:false"
+      }
+    },
+    {
+      "id": "OCP25-J01-042",
+      "source_prompt": "Which three expressions evaluate to true? Choose three.\n\n```java\ndouble d = Double.NaN;\nint m = Integer.MIN_VALUE;\n```",
+      "transfer": {
+        "en": {
+          "question": "What does Math.absExact(Integer.MIN_VALUE) do?",
+          "answer": "Throws ArithmeticException; this checked API rejects the unrepresentable absolute value."
+        },
+        "ru": {
+          "question": "Что делает Math.absExact(Integer.MIN_VALUE)?",
+          "answer": "Выбрасывает ArithmeticException: проверяемый API отклоняет непредставимый модуль."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "System.out.println(Math.absExact(Integer.MIN_VALUE));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(Math.absExact(Integer.MIN_VALUE));\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "ArithmeticException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J01-043",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nint x = 0xffff_ffff;\nSystem.out.println(x + \":\" + (x >>> 30));\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace >>> with >>. What prints?",
+          "answer": "-1:-1; sign extension fills with ones."
+        },
+        "ru": {
+          "question": "Замените >>> на >>. Что выведется?",
+          "answer": "-1:-1; знаковое расширение заполняет единицами."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          ">>> 30",
+          ">> 30"
+        ]
+      ],
+      "fragment": "int x = 0xffff_ffff;\nSystem.out.println(x + \":\" + (x >> 30));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint x = 0xffff_ffff;\nSystem.out.println(x + \":\" + (x >> 30));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-1:-1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-044",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nint n = 2147483648;\nSystem.out.println(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Does int n=(int)2147483648L compile, and what is n?",
+          "answer": "Yes, -2147483648: explicit narrowing retains the low 32 bits."
+        },
+        "ru": {
+          "question": "Компилируется ли int n=(int)2147483648L и чему равно n?",
+          "answer": "Да, -2147483648: явное сужение сохраняет младшие 32 бита."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "2147483648;",
+          "(int)2147483648L;"
+        ]
+      ],
+      "fragment": "int n = (int)2147483648L;\nSystem.out.println(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n = (int)2147483648L;\nSystem.out.println(n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-2147483648\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-045",
+      "source_prompt": "What is the result?\n\n```java\nchar c = (char) -1;\nSystem.out.println((int)c + \":\" + (short)c);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is (int)(char)-2?",
+          "answer": "65534, the low 16 bits interpreted unsigned."
+        },
+        "ru": {
+          "question": "Чему равно (int)(char)-2?",
+          "answer": "65534, младшие 16 бит без знака."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "System.out.println((int)(char)-2);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println((int)(char)-2);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "65534\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-046",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nint n = 16_777_217;\nfloat f = n;\nSystem.out.println((n == f) + \":\" + ((int)f == n));\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace float with double. What prints?",
+          "answer": "true:true; double can exactly represent every int."
+        },
+        "ru": {
+          "question": "Замените float на double. Что выведется?",
+          "answer": "true:true; double точно представляет любой int."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "float f =",
+          "double f ="
+        ]
+      ],
+      "fragment": "int n = 16_777_217;\ndouble f = n;\nSystem.out.println((n == f) + \":\" + ((int)f == n));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n = 16_777_217;\ndouble f = n;\nSystem.out.println((n == f) + \":\" + ((int)f == n));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "true:true\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-047",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nlong n = 1L << 64;\nint m = 1 << -1;\nSystem.out.println(n + \":\" + m);\n```",
+      "transfer": {
+        "en": {
+          "question": "What is 1L << -1?",
+          "answer": "Long.MIN_VALUE: effective distance is 63."
+        },
+        "ru": {
+          "question": "Чему равно 1L << -1?",
+          "answer": "Long.MIN_VALUE: эффективное расстояние равно 63."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "System.out.println(1L << -1);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(1L << -1);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-9223372036854775808\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-048",
+      "source_prompt": "What is the result?\n\n```java\nint n = 1;\nSystem.out.println((n++ & ++n) + \":\" + n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace & with ^. What prints?",
+          "answer": "2:3; binary 01 XOR 11 equals 10."
+        },
+        "ru": {
+          "question": "Замените & на ^. Что выведется?",
+          "answer": "2:3; двоичное 01 XOR 11 равно 10."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "n++ & ++n",
+          "n++ ^ ++n"
+        ]
+      ],
+      "fragment": "int n = 1;\nSystem.out.println((n++ ^ ++n) + \":\" + n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n = 1;\nSystem.out.println((n++ ^ ++n) + \":\" + n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2:3\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-049",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nint n = 0;\nboolean b = true || false & (++n > 0);\nSystem.out.println(b + \":\" + n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace the initial true with false. What prints?",
+          "answer": "false:1; the right subtree now runs and & evaluates both operands."
+        },
+        "ru": {
+          "question": "Замените начальное true на false. Что выведется?",
+          "answer": "false:1; правое поддерево теперь выполняется, & вычисляет оба операнда."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "true ||",
+          "false ||"
+        ]
+      ],
+      "fragment": "int n = 0;\nboolean b = false || false & (++n > 0);\nSystem.out.println(b + \":\" + n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n = 0;\nboolean b = false || false & (++n > 0);\nSystem.out.println(b + \":\" + n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false:1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-050",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nint n = 7;\nn *= 0.5;\nSystem.out.println(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Would n=n*0.5 compile instead?",
+          "answer": "No; simple assignment does not implicitly narrow double to int."
+        },
+        "ru": {
+          "question": "Скомпилируется ли вместо этого n=n*0.5?",
+          "answer": "Нет; simple assignment не сужает double до int неявно."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "n *= 0.5;",
+          "n = n * 0.5;"
+        ]
+      ],
+      "fragment": "int n = 7;\nn = n * 0.5;\nSystem.out.println(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n = 7;\nn = n * 0.5;\nSystem.out.println(n);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.prob.found.req"
+      }
+    },
+    {
+      "id": "OCP25-J01-051",
+      "source_prompt": "What is the result?\n\n```java\nByte b = 127;\nSystem.out.println(b);\n```",
+      "transfer": {
+        "en": {
+          "question": "In the teaching example final int k=127; Byte b=k;, remove final from k. Does it compile?",
+          "answer": "No; k is no longer a constant variable."
+        },
+        "ru": {
+          "question": "В учебном примере final int k=127; Byte b=k; удалите final у k. Компилируется ли код?",
+          "answer": "Нет; k перестаёт быть константной переменной."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "int k=127; Byte b=k;\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint k=127; Byte b=k;\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.prob.found.req"
+      }
+    },
+    {
+      "id": "OCP25-J01-052",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nLong n = 1;\nSystem.out.println(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Is Number n=1 legal? What class is the object?",
+          "answer": "Yes; Integer, through boxing followed by reference widening."
+        },
+        "ru": {
+          "question": "Допустимо ли Number n=1? Каков класс объекта?",
+          "answer": "Да; Integer, через boxing и расширение ссылки."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "Number n=1; System.out.println(n.getClass().getSimpleName());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nNumber n=1; System.out.println(n.getClass().getSimpleName());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Integer\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-053",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nNumber n = 1;\nSystem.out.println(n.getClass().getSimpleName());\n```",
+      "transfer": {
+        "en": {
+          "question": "What if Object n=1.0 is used?",
+          "answer": "Double; the double literal boxes before reference widening."
+        },
+        "ru": {
+          "question": "Что если использовать Object n=1.0?",
+          "answer": "Double; литерал double упаковывается до расширения ссылки."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Number n = 1;",
+          "Object n = 1.0;"
+        ]
+      ],
+      "fragment": "Object n = 1.0;\nSystem.out.println(n.getClass().getSimpleName());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nObject n = 1.0;\nSystem.out.println(n.getClass().getSimpleName());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Double\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-054",
+      "source_prompt": "What is the result?\n\n```java\nNumber n = Integer.valueOf(5);\nLong x = (Long)n;\nSystem.out.println(x);\n```",
+      "transfer": {
+        "en": {
+          "question": "What if n is null and the original cast (Long)n is retained?",
+          "answer": "The reference cast succeeds with null; println prints null in this snippet."
+        },
+        "ru": {
+          "question": "Что если n равна null, а исходный cast (Long)n сохранён?",
+          "answer": "Приведение ссылки успешно даёт null; println в данном фрагменте печатает null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Integer.valueOf(5)",
+          "null"
+        ]
+      ],
+      "fragment": "Number n = null;\nLong x = (Long)n;\nSystem.out.println(x);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nNumber n = null;\nLong x = (Long)n;\nSystem.out.println(x);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "null\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-055",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nInteger a = 1;\nLong b = 1L;\nSystem.out.println(a == b);\n```",
+      "transfer": {
+        "en": {
+          "question": "What does a.equals(b) return?",
+          "answer": "false: Integer.equals requires another Integer with equal value."
+        },
+        "ru": {
+          "question": "Что возвращает a.equals(b)?",
+          "answer": "false: Integer.equals требует другой Integer с равным значением."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "a == b",
+          "a.equals(b)"
+        ]
+      ],
+      "fragment": "Integer a = 1;\nLong b = 1L;\nSystem.out.println(a.equals(b));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nInteger a = 1;\nLong b = 1L;\nSystem.out.println(a.equals(b));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-056",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nLong n = 1L;\nSystem.out.println((n == 1) + \":\" + n.equals(1));\n```",
+      "transfer": {
+        "en": {
+          "question": "What if n is null in the original?",
+          "answer": "NullPointerException in n==1, before println."
+        },
+        "ru": {
+          "question": "Что если n равна null в исходнике?",
+          "answer": "NullPointerException в n==1, до println."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Long n = 1L;",
+          "Long n = null;"
+        ]
+      ],
+      "fragment": "Long n = null;\nSystem.out.println((n == 1) + \":\" + n.equals(1));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nLong n = null;\nSystem.out.println((n == 1) + \":\" + n.equals(1));\n}\n}\n",
+      "expected": {
+        "kind": "exception",
+        "exception": "NullPointerException",
+        "stdout": ""
+      }
+    },
+    {
+      "id": "OCP25-J01-057",
+      "source_prompt": "What is the result?\n\n```java\nNumber n = false ? Integer.valueOf(1) : Double.valueOf(2);\nSystem.out.println(n.getClass().getSimpleName() + \":\" + n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Cast both branches to Number and choose true. What class results?",
+          "answer": "Integer; the conditional now uses reference operands of type Number."
+        },
+        "ru": {
+          "question": "Приведите обе ветви к Number и выберите true. Каков класс результата?",
+          "answer": "Integer; conditional теперь использует ссылочные операнды типа Number."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "false ? Integer.valueOf(1) : Double.valueOf(2)",
+          "true ? (Number)Integer.valueOf(1) : (Number)Double.valueOf(2)"
+        ]
+      ],
+      "fragment": "Number n = true ? (Number)Integer.valueOf(1) : (Number)Double.valueOf(2);\nSystem.out.println(n.getClass().getSimpleName() + \":\" + n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nNumber n = true ? (Number)Integer.valueOf(1) : (Number)Double.valueOf(2);\nSystem.out.println(n.getClass().getSimpleName() + \":\" + n);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "Integer:1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-058",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nclass Test {\n    static void f(Object x) { System.out.print(\"O\"); }\n    static void f(double x) { System.out.print(\"D\"); }\n    public static void main(String[] args) {\n        Integer a = 1;\n        Double b = 2.0;\n        f(true ? a : b);\n        f(a);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "If f(Object) is removed, what prints?",
+          "answer": "DD; the second invocation may now use unboxing and widening."
+        },
+        "ru": {
+          "question": "Если удалить f(Object), что выведется?",
+          "answer": "DD; второй вызов теперь может использовать распаковку и расширение."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "    static void f(Object x) { System.out.print(\"O\"); }\n",
+          ""
+        ]
+      ],
+      "fragment": "class Test {\n    static void f(double x) { System.out.print(\"D\"); }\n    public static void main(String[] args) {\n        Integer a = 1;\n        Double b = 2.0;\n        f(true ? a : b);\n        f(a);\n    }\n}\n",
+      "source": "class Test {\n    static void f(double x) { System.out.print(\"D\"); }\n    public static void main(String[] args) {\n        Integer a = 1;\n        Double b = 2.0;\n        f(true ? a : b);\n        f(a);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "DD"
+      }
+    },
+    {
+      "id": "OCP25-J01-059",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nvar a = {1, 2, 3};\nSystem.out.println(a.length);\n```",
+      "transfer": {
+        "en": {
+          "question": "Can int[] a={1,2,3}; compile?",
+          "answer": "Yes, the declaration supplies the target array type."
+        },
+        "ru": {
+          "question": "Компилируется ли int[] a={1,2,3};?",
+          "answer": "Да, объявление предоставляет целевой тип массива."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "var a =",
+          "int[] a ="
+        ]
+      ],
+      "fragment": "int[] a = {1, 2, 3};\nSystem.out.println(a.length);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint[] a = {1, 2, 3};\nSystem.out.println(a.length);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-060",
+      "source_prompt": "What is the result?\n\n```java\nvar s = (String)null;\nSystem.out.println(s == null);\n```",
+      "transfer": {
+        "en": {
+          "question": "What happens if s=42 is used after the original declaration?",
+          "answer": "Compile failure: inferred String type does not change."
+        },
+        "ru": {
+          "question": "Что произойдёт при s=42 после исходного объявления?",
+          "answer": "Ошибка компиляции: выведенный тип String не меняется."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "System.out.println(s == null);",
+          "s=42; System.out.println(s == null);"
+        ]
+      ],
+      "fragment": "var s = (String)null;\ns=42; System.out.println(s == null);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nvar s = (String)null;\ns=42; System.out.println(s == null);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.prob.found.req"
+      }
+    },
+    {
+      "id": "OCP25-J01-061",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nint n;\nif (true && ((n = 5) > 0)) {\n    System.out.print(n);\n}\nSystem.out.print(n);\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace true with a nonconstant boolean variable. Is the final read legal?",
+          "answer": "No: short circuit can bypass assignment."
+        },
+        "ru": {
+          "question": "Замените true неконстантной boolean-переменной. Допустимо ли итоговое чтение?",
+          "answer": "Нет: short circuit может обойти присваивание."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "int n;",
+          "int n;\nboolean b=Boolean.parseBoolean(\"true\");"
+        ],
+        [
+          "if (true &&",
+          "if (b &&"
+        ]
+      ],
+      "fragment": "int n;\nboolean b=Boolean.parseBoolean(\"true\");\nif (b && ((n = 5) > 0)) {\n    System.out.print(n);\n}\nSystem.out.print(n);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n;\nboolean b=Boolean.parseBoolean(\"true\");\nif (b && ((n = 5) > 0)) {\n    System.out.print(n);\n}\nSystem.out.print(n);\n}\n}\n",
+      "expected": {
+        "kind": "compile_error",
+        "diagnostic": "compiler.err.var.might.not.have.been.initialized"
+      }
+    },
+    {
+      "id": "OCP25-J01-062",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nint n;\nboolean b = Boolean.parseBoolean(\"true\");\nif (b || ((n = 5) > 0)) {\n    System.out.println(n);\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace || with && and keep n uninitialized. Is the body read legal?",
+          "answer": "Yes; a true result requires the RHS to run, so n is definitely assigned inside the body."
+        },
+        "ru": {
+          "question": "Замените || на &&, оставив n без инициализации. Допустимо ли чтение в теле?",
+          "answer": "Да; true требует выполнения RHS, поэтому внутри тела n definitely assigned."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b ||",
+          "b &&"
+        ]
+      ],
+      "fragment": "int n;\nboolean b = Boolean.parseBoolean(\"true\");\nif (b && ((n = 5) > 0)) {\n    System.out.println(n);\n}\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nint n;\nboolean b = Boolean.parseBoolean(\"true\");\nif (b && ((n = 5) > 0)) {\n    System.out.println(n);\n}\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "5\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-063",
+      "source_prompt": "What is the result?\n\n```java\nchar c = 'A';\nSystem.out.println(c + 1 + \":\" + c + 1);\n```",
+      "transfer": {
+        "en": {
+          "question": "What does c+1+\":\"+(c+1) print?",
+          "answer": "66:66; parentheses force the second arithmetic addition before concatenation."
+        },
+        "ru": {
+          "question": "Что печатает c+1+\":\"+(c+1)?",
+          "answer": "66:66; скобки заставляют выполнить второе сложение до конкатенации."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "+ \":\" + c + 1",
+          "+ \":\" + (c + 1)"
+        ]
+      ],
+      "fragment": "char c = 'A';\nSystem.out.println(c + 1 + \":\" + (c + 1));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nchar c = 'A';\nSystem.out.println(c + 1 + \":\" + (c + 1));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "66:66\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-064",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nString s = null;\nSystem.out.println(s + 1);\nSystem.out.println(s.length());\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace s.length() with (s+\"\").length(). What is printed on line two?",
+          "answer": "4: concatenation creates the non-null text \"null\"."
+        },
+        "ru": {
+          "question": "Замените s.length() на (s+\"\").length(). Что печатается во второй строке?",
+          "answer": "4: конкатенация создаёт ненулевой текст \"null\"."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s.length()",
+          "(s+\"\").length()"
+        ]
+      ],
+      "fragment": "String s = null;\nSystem.out.println(s + 1);\nSystem.out.println((s+\"\").length());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = null;\nSystem.out.println(s + 1);\nSystem.out.println((s+\"\").length());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "null1\n4\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-065",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nSystem.out.println(String.valueOf(null));\n```",
+      "transfer": {
+        "en": {
+          "question": "What does String.valueOf(new char[0]).length() return?",
+          "answer": "0; an actual empty array is valid, unlike null."
+        },
+        "ru": {
+          "question": "Что возвращает String.valueOf(new char[0]).length()?",
+          "answer": "0; реальный пустой массив допустим, в отличие от null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "String.valueOf(null)",
+          "String.valueOf(new char[0]).length()"
+        ]
+      ],
+      "fragment": "System.out.println(String.valueOf(new char[0]).length());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(String.valueOf(new char[0]).length());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-066",
+      "source_prompt": "What is the result?\n\n```java\nSystem.out.print(null);\n```",
+      "transfer": {
+        "en": {
+          "question": "Does System.out.print((Object)null) resolve the ambiguity?",
+          "answer": "Yes: only Object is applicable here; it prints null."
+        },
+        "ru": {
+          "question": "Устраняет ли System.out.print((Object)null) неоднозначность?",
+          "answer": "Да: здесь применим Object; он печатает null."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "print(null)",
+          "print((Object)null)"
+        ]
+      ],
+      "fragment": "System.out.print((Object)null);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.print((Object)null);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "null"
+      }
+    },
+    {
+      "id": "OCP25-J01-067",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nString s = \"ababa\";\nSystem.out.println(s.indexOf(\"aba\", 1) + \":\" + s.lastIndexOf(\"aba\", 1));\n```",
+      "transfer": {
+        "en": {
+          "question": "What is s.indexOf(\"aba\",3)?",
+          "answer": "-1: no matching start at or after 3."
+        },
+        "ru": {
+          "question": "Чему равно s.indexOf(\"aba\",3)?",
+          "answer": "-1: нет начала совпадения с позиции 3 или позже."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s.indexOf(\"aba\", 1) + \":\" + s.lastIndexOf(\"aba\", 1)",
+          "s.indexOf(\"aba\",3)"
+        ]
+      ],
+      "fragment": "String s = \"ababa\";\nSystem.out.println(s.indexOf(\"aba\",3));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"ababa\";\nSystem.out.println(s.indexOf(\"aba\",3));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-1\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-068",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nString s = \"Java\";\nSystem.out.print(s.substring(4).length());\nSystem.out.print(s.substring(3, 2));\n```",
+      "transfer": {
+        "en": {
+          "question": "Replace substring(3,2) with substring(2,3). What is the total output?",
+          "answer": "0v, since index 2 contains v and end 3 is excluded."
+        },
+        "ru": {
+          "question": "Замените substring(3,2) на substring(2,3). Каков общий вывод?",
+          "answer": "0v, поскольку индекс 2 содержит v, а конец 3 исключён."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "substring(3, 2)",
+          "substring(2,3)"
+        ]
+      ],
+      "fragment": "String s = \"Java\";\nSystem.out.print(s.substring(4).length());\nSystem.out.print(s.substring(2,3));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"Java\";\nSystem.out.print(s.substring(4).length());\nSystem.out.print(s.substring(2,3));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "0v"
+      }
+    },
+    {
+      "id": "OCP25-J01-069",
+      "source_prompt": "What is the result?\n\n```java\nString s = \"a.b.\";\nSystem.out.println(s.replace(\".\", \"X\") + \":\" + s.replaceAll(\".\", \"X\"));\n```",
+      "transfer": {
+        "en": {
+          "question": "How can replaceAll match an arbitrary literal search string safely?",
+          "answer": "Use Pattern.quote(search); for an arbitrary literal replacement also use Matcher.quoteReplacement(replacement)."
+        },
+        "ru": {
+          "question": "Как безопасно передать произвольную литеральную строку поиска в replaceAll?",
+          "answer": "Используйте Pattern.quote(search); для произвольной буквальной замены также Matcher.quoteReplacement(replacement)."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "String s=\"a.b.\"; String search=\".\"; String replacement=\"$\"; System.out.println(s.replaceAll(java.util.regex.Pattern.quote(search),java.util.regex.Matcher.quoteReplacement(replacement)));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s=\"a.b.\"; String search=\".\"; String replacement=\"$\"; System.out.println(s.replaceAll(java.util.regex.Pattern.quote(search),java.util.regex.Matcher.quoteReplacement(replacement)));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "a$b$\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-070",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nString s = \"\\u2003x\\u2003\";\nSystem.out.println(s.trim().length() + \":\" + s.strip().length());\n```",
+      "transfer": {
+        "en": {
+          "question": "Does strip remove every Unicode space character, including U+00A0 NBSP?",
+          "answer": "No: Character.isWhitespace excludes non-breaking spaces such as U+00A0."
+        },
+        "ru": {
+          "question": "Удаляет ли strip все Unicode-пробелы, включая U+00A0 NBSP?",
+          "answer": "Нет: Character.isWhitespace исключает неразрывные пробелы, например U+00A0."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "\\u2003x\\u2003",
+          "\\u00A0x\\u00A0"
+        ]
+      ],
+      "fragment": "String s = \"\\u00A0x\\u00A0\";\nSystem.out.println(s.trim().length() + \":\" + s.strip().length());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"\\u00A0x\\u00A0\";\nSystem.out.println(s.trim().length() + \":\" + s.strip().length());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "3:3\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-071",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nString s = \" \\t\\n\";\nSystem.out.println(s.isEmpty() + \":\" + s.isBlank());\n```",
+      "transfer": {
+        "en": {
+          "question": "What are the results for \" x \"?",
+          "answer": "false:false; length is positive and x is not whitespace."
+        },
+        "ru": {
+          "question": "Каковы результаты для \" x \"?",
+          "answer": "false:false; длина положительна, x не является пробельным."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "\" \\t\\n\"",
+          "\" x \""
+        ]
+      ],
+      "fragment": "String s = \" x \";\nSystem.out.println(s.isEmpty() + \":\" + s.isBlank());\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \" x \";\nSystem.out.println(s.isEmpty() + \":\" + s.isBlank());\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "false:false\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-072",
+      "source_prompt": "What is the result?\n\n```java\nString s = \"a,,b,\";\nSystem.out.println(s.split(\",\").length + \":\" + s.split(\",\", -1).length);\n```",
+      "transfer": {
+        "en": {
+          "question": "What does \"a,,b,\".split(\",\",2) contain?",
+          "answer": "Two elements: \"a\" and \",b,\"; the second contains the unsplit remainder."
+        },
+        "ru": {
+          "question": "Что содержит \"a,,b,\".split(\",\",2)?",
+          "answer": "Два элемента: \"a\" и \",b,\"; второй содержит неразделённый остаток."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "s.split(\",\").length + \":\" + s.split(\",\", -1).length",
+          "java.util.Arrays.toString(s.split(\",\",2))"
+        ]
+      ],
+      "fragment": "String s = \"a,,b,\";\nSystem.out.println(java.util.Arrays.toString(s.split(\",\",2)));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"a,,b,\";\nSystem.out.println(java.util.Arrays.toString(s.split(\",\",2)));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "[a, ,b,]\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-073",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nStringBuilder b = new StringBuilder(\"abc\");\nb.delete(1, 99).insert(1, \"Z\");\nSystem.out.println(b);\n```",
+      "transfer": {
+        "en": {
+          "question": "What happens for delete(4,99) on the original abc?",
+          "answer": "IndexOutOfBoundsException (possibly a subclass): start exceeds current length."
+        },
+        "ru": {
+          "question": "Что происходит при delete(4,99) на исходном abc?",
+          "answer": "IndexOutOfBoundsException (возможен подкласс): start превышает текущую длину."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "b.delete(1, 99).insert(1, \"Z\");",
+          "try { b.delete(4,99); } catch (IndexOutOfBoundsException e) { System.out.println(\"IndexOutOfBoundsException\"); }"
+        ],
+        [
+          "System.out.println(b);",
+          ""
+        ]
+      ],
+      "fragment": "StringBuilder b = new StringBuilder(\"abc\");\ntry { b.delete(4,99); } catch (IndexOutOfBoundsException e) { System.out.println(\"IndexOutOfBoundsException\"); }\n\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder b = new StringBuilder(\"abc\");\ntry { b.delete(4,99); } catch (IndexOutOfBoundsException e) { System.out.println(\"IndexOutOfBoundsException\"); }\n\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "IndexOutOfBoundsException\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-074",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nStringBuilder b = new StringBuilder(\"ab\");\nb.setLength(4);\nSystem.out.println(b.length() + \":\" + (int)b.charAt(3));\n```",
+      "transfer": {
+        "en": {
+          "question": "Does ensureCapacity(100) itself make charAt(99) valid?",
+          "answer": "No; capacity can increase without any change to logical length."
+        },
+        "ru": {
+          "question": "Делает ли ensureCapacity(100) сам по себе charAt(99) допустимым?",
+          "answer": "Нет; capacity может увеличиться без изменения логической длины."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "StringBuilder b=new StringBuilder(\"ab\"); b.ensureCapacity(100); try { b.charAt(99); } catch(IndexOutOfBoundsException e) { System.out.println(\"IndexOutOfBoundsException\"); }\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder b=new StringBuilder(\"ab\"); b.ensureCapacity(100); try { b.charAt(99); } catch(IndexOutOfBoundsException e) { System.out.println(\"IndexOutOfBoundsException\"); }\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "IndexOutOfBoundsException\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-075",
+      "source_prompt": "What is the result?\n\n```java\nStringBuilder b = new StringBuilder(\"abcd\");\nString s = b.substring(1, 3);\nb.reverse();\nSystem.out.println(s + \":\" + b);\n```",
+      "transfer": {
+        "en": {
+          "question": "Move reverse before substring. What prints in the original println?",
+          "answer": "cb:dcba; the snapshot captures indices 1 and 2 after mutation."
+        },
+        "ru": {
+          "question": "Перенесите reverse до substring. Что выведет исходный println?",
+          "answer": "cb:dcba; снимок фиксирует индексы 1 и 2 после изменения."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "String s = b.substring(1, 3);\nb.reverse();",
+          "b.reverse();\nString s = b.substring(1, 3);"
+        ]
+      ],
+      "fragment": "StringBuilder b = new StringBuilder(\"abcd\");\nb.reverse();\nString s = b.substring(1, 3);\nSystem.out.println(s + \":\" + b);\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nStringBuilder b = new StringBuilder(\"abcd\");\nb.reverse();\nString s = b.substring(1, 3);\nSystem.out.println(s + \":\" + b);\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "cb:dcba\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-076",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nString s = \"\"\"\n    A\\\n    B\n    \"\"\";\nSystem.out.println(s.replace(\"\\n\", \"#\"));\n```",
+      "transfer": {
+        "en": {
+          "question": "Remove the line continuation backslash from the original. What prints?",
+          "answer": "A#B#; both line terminators remain in the value."
+        },
+        "ru": {
+          "question": "Удалите backslash продолжения строки из исходника. Что выведется?",
+          "answer": "A#B#; оба перевода строки остаются в значении."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "A\\\n",
+          "A\n"
+        ]
+      ],
+      "fragment": "String s = \"\"\"\n    A\n    B\n    \"\"\";\nSystem.out.println(s.replace(\"\\n\", \"#\"));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"\"\"\n    A\n    B\n    \"\"\";\nSystem.out.println(s.replace(\"\\n\", \"#\"));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "A#B#\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-077",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nString s = \"\"\"\n    X\\s\n    \"\"\";\nSystem.out.println(s.length() + \":\" + (int)s.charAt(1));\n```",
+      "transfer": {
+        "en": {
+          "question": "If \\s is removed entirely, what does the original print produce?",
+          "answer": "2:10, because the remaining content is X and LF."
+        },
+        "ru": {
+          "question": "Если полностью удалить \\s, что выведет исходный println?",
+          "answer": "2:10, поскольку остаются X и LF."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "X\\s",
+          "X"
+        ]
+      ],
+      "fragment": "String s = \"\"\"\n    X\n    \"\"\";\nSystem.out.println(s.length() + \":\" + (int)s.charAt(1));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nString s = \"\"\"\n    X\n    \"\"\";\nSystem.out.println(s.length() + \":\" + (int)s.charAt(1));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "2:10\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-078",
+      "source_prompt": "What is the result?\n\n```java\nSystem.out.println((-7 / 3) + \":\" + Math.floorDiv(-7, 3) + \":\" + Math.floorMod(-7, 3));\n```",
+      "transfer": {
+        "en": {
+          "question": "What are floorDiv(7,-3) and floorMod(7,-3)?",
+          "answer": "-3 and -2; 7=(-3)*(-3)+(-2)."
+        },
+        "ru": {
+          "question": "Чему равны floorDiv(7,-3) и floorMod(7,-3)?",
+          "answer": "-3 и -2; 7=(-3)*(-3)+(-2)."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "System.out.println(Math.floorDiv(7,-3)+\":\"+Math.floorMod(7,-3));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(Math.floorDiv(7,-3)+\":\"+Math.floorMod(7,-3));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-3:-2\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-079",
+      "source_prompt": "Which statement accurately describes the result?\n\n```java\nSystem.out.println(Math.round(-2.5) + \":\" + Math.round(2.5) + \":\" + (int)(0.0 / 0.0));\n```",
+      "transfer": {
+        "en": {
+          "question": "What is Math.round(-2.6)?",
+          "answer": "-3; it is closer to -3 than -2, so the tie rule is irrelevant."
+        },
+        "ru": {
+          "question": "Чему равно Math.round(-2.6)?",
+          "answer": "-3; число ближе к -3, чем к -2, правило половины не требуется."
+        }
+      },
+      "origin": "TRANSFER_EXERCISE",
+      "edits": [],
+      "fragment": "System.out.println(Math.round(-2.6));\n",
+      "source": "class Test {\npublic static void main(String[] args) throws Exception {\nSystem.out.println(Math.round(-2.6));\n}\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "-3\n"
+      }
+    },
+    {
+      "id": "OCP25-J01-080",
+      "source_prompt": "What is the result of compiling and running the following code?\n\n```java\nclass Test {\n    static void f(int a, int b) { System.out.print(\"F\"); }\n    static int g() { System.out.print(\"G\"); return 1; }\n    public static void main(String[] args) {\n        Integer x = null;\n        try { f(x, g()); }\n        catch (NullPointerException e) { System.out.print(\"N\"); }\n        int i = 2;\n        i += (i = 5);\n        System.out.print(\":\" + i);\n    }\n}\n```",
+      "transfer": {
+        "en": {
+          "question": "Change x to Integer.valueOf(1), leaving everything else. What prints?",
+          "answer": "GF:7. Both arguments succeed, g prints G before f prints F; compound assignment is unchanged."
+        },
+        "ru": {
+          "question": "Замените x на Integer.valueOf(1), остальное оставьте. Что выведется?",
+          "answer": "GF:7. Оба аргумента успешны, g печатает G до F в f; compound assignment не меняется."
+        }
+      },
+      "origin": "CANONICAL_EDIT",
+      "edits": [
+        [
+          "Integer x = null;",
+          "Integer x = Integer.valueOf(1);"
+        ]
+      ],
+      "fragment": "class Test {\n    static void f(int a, int b) { System.out.print(\"F\"); }\n    static int g() { System.out.print(\"G\"); return 1; }\n    public static void main(String[] args) {\n        Integer x = Integer.valueOf(1);\n        try { f(x, g()); }\n        catch (NullPointerException e) { System.out.print(\"N\"); }\n        int i = 2;\n        i += (i = 5);\n        System.out.print(\":\" + i);\n    }\n}\n",
+      "source": "class Test {\n    static void f(int a, int b) { System.out.print(\"F\"); }\n    static int g() { System.out.print(\"G\"); return 1; }\n    public static void main(String[] args) {\n        Integer x = Integer.valueOf(1);\n        try { f(x, g()); }\n        catch (NullPointerException e) { System.out.print(\"N\"); }\n        int i = 2;\n        i += (i = 5);\n        System.out.print(\":\" + i);\n    }\n}\n",
+      "expected": {
+        "kind": "stdout",
+        "stdout": "GF:7"
+      }
+    }
+  ]
+}
