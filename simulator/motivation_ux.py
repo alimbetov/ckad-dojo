@@ -3,6 +3,7 @@
 No new XP or mastery policy; no feedback on an unfinished attempt.
 """
 from html import escape
+from motivation_labels import status
 from datetime import date
 def h(v):return escape(str(v),quote=True)
 
@@ -50,7 +51,7 @@ def launch(enabled):
 
 def overview(xp,daily,activity,awards,campaign,*,active=None,compact=False):
     rank=awards["rank"];day=daily["day"]
-    out='<section class="mot-ux" id="motivation-command-center"><p class="mot-sub">OCP Java SE 25 · Personal practice / Персональная практика</p><h2>Мой учебный прогресс / Personal Learning Center</h2><div class="mot-metrics">'
+    out='<section class="mot-ux" id="motivation-command-center"><p class="mot-sub">OCP Java SE 25 · Персональная практика</p><h2>Мой учебный прогресс / Personal Learning Center</h2><div class="mot-metrics">'
     values = [
         ("Knowledge XP", xp["balance"]),
         ("Учебный ранг", rank["title"]),
@@ -62,14 +63,14 @@ def overview(xp,daily,activity,awards,campaign,*,active=None,compact=False):
     out+='</div>'
     if rank["next"]:
         nxt=rank["next"];passed=sum(g["met"] for g in nxt["requirements"])
-        out+='<p><strong>Следующий ранг: '+h(nxt["title"])+'</strong> · '+h(passed)+'/'+h(len(nxt["requirements"]))+' условий</p>'+meter(passed,len(nxt["requirements"]),"Rank requirements")+'<p class="mot-sub">Все условия обязательны; XP сам по себе не определяет ранг.</p>'
+        out+='<p><strong>Следующий ранг: '+h(nxt["title"])+'</strong> · '+h(passed)+'/'+h(len(nxt["requirements"]))+' условий</p>'+meter(passed,len(nxt["requirements"]),"Условия следующего ранга")+'<p class="mot-sub">Все условия обязательны; XP сам по себе не определяет ранг.</p>'
     if campaign and campaign.get("campaign") and campaign["campaign"]["status"] in ("ACTIVE","PAUSED"):
         c=campaign["campaign"];total=max(1,(date.fromisoformat(c["target_day"])-date.fromisoformat(c["start_day"])).days+1)
         elapsed=max(0,min(total,total-campaign["remaining_days"]))
-        out+='<div class="mot-goal"><strong>Кампания / Campaign · '+h(c["status"])+'</strong><p>Цель '+h(c["target_day"])+' · '+h(campaign["remaining_days"])+' дней осталось · '+h(c["daily_minutes"])+' мин/день</p>'+meter(elapsed,total,"Calendar progress")+'<small>Календарный прогресс, не готовность к экзамену.</small></div>'
-    else:out+='<p><a href="/motivation#certification-campaign">Настроить кампанию подготовки / Set campaign</a></p>'
-    out+='<h3>Миссии сегодня / Today</h3>'
-    if day.get("preview"):out+='<p class="mot-sub">Предварительный план: цели будут зафиксированы при открытии Study, Motivation или запуске адаптивной тренировки.</p>'
+        out+='<div class="mot-goal"><strong>Кампания · '+h(status(c["status"]))+'</strong><p>Цель '+h(c["target_day"])+' · '+h(campaign["remaining_days"])+' дней осталось · '+h(c["daily_minutes"])+' мин/день</p>'+meter(elapsed,total,"Календарный прогресс")+'<small>Календарный прогресс, не готовность к экзамену.</small></div>'
+    else:out+='<p><a href="/motivation#certification-campaign">Настроить кампанию подготовки</a></p>'
+    out+='<h3>Миссии сегодня</h3>'
+    if day.get("preview"):out+='<p class="mot-sub">Предварительный план: цели будут зафиксированы при открытии раздела «Тренировка», «Мотивация» или запуске адаптивной тренировки.</p>'
     names={"NEW":"Новые вопросы","REVIEW":"Повторение","TRANSFER":"Перенос знаний"}
     if day.get("rest"):out+='<p>Запланированный отдых · тренировка необязательна.</p>'
     for g in day["goals"]:
@@ -86,7 +87,7 @@ def reward(attempt,xp,activity,daily,awards,entries):
     # Ledger contribution, not difference of global balances; corrections remain visible.
     positive=sum(e["points"] for e in entries if e["points"]>0)
     net=sum(e["points"] for e in entries)
-    out='<section class="mot-ux" id="motivation-result"><h2>Тренировка завершена / Training feedback</h2><div class="mot-metrics">'
+    out='<section class="mot-ux" id="motivation-result"><h2>Тренировка завершена</h2><div class="mot-metrics">'
     values = [
         ("XP за эту попытку", "+"+str(positive)),
         ("Баланс XP сейчас", xp["balance"]),

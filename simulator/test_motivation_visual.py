@@ -1,6 +1,7 @@
 """Presentation regression vectors; no production DB or bank mutation."""
 import unittest
 from motivation_visual import BADGES,BOSSES,emblem,header
+from motivation_labels import status,reason
 from motivation_ux import reward
 from motivation_achievements import ACHIEVEMENTS
 from motivation_boss import DEFINITIONS
@@ -29,3 +30,11 @@ class MotivationVisualTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reward(dict(a,finished=None),xp,activity,daily,awards,[])
         self.assertIn('<strong data-header-xp>34</strong>',header(xp,activity,awards))
+
+    def test_russian_evidence_labels(self):
+        self.assertEqual(status('ACTIVE'),'Активна (ACTIVE)')
+        self.assertEqual(status('RECOVERED'),'Устранено (RECOVERED)')
+        self.assertEqual(status('SPACED_2'),'Интервальное подтверждение 2 (SPACED_2)')
+        self.assertEqual(status('FUTURE_CODE'),'FUTURE_CODE')
+        self.assertIn('Дневной лимит',reason('Daily cap; First retained milestone'))
+        self.assertEqual(reason('<operator note>'),'<operator note>')

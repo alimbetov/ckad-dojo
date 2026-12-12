@@ -242,6 +242,7 @@ class HttpTests(unittest.TestCase):
                 "SELECT COALESCE(SUM(CASE WHEN points>0 THEN points ELSE 0 END),0), COALESCE(SUM(points),0) FROM motivation_xp WHERE attempt=?",
                 (path.rsplit("/",1)[-1],)).fetchone()
         self.assertIn(f'data-reward-positive="{positive}" data-reward-net="{net}"',result)
+        self.assertIn(f'<small>XP за эту попытку</small><strong>+{positive}</strong>',result)
         self.assertIn(f'<strong data-header-xp>{balance}</strong>',result)
         self.assertIn('id="motivation-result"',self.request("GET",path)[2])
         with StoreReader(Path(self.tmp.name)/"db.sqlite") as read:

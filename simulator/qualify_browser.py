@@ -416,6 +416,25 @@ def main():
                 check_width(mp)
                 mp.screenshot(path=str(ARTIFACT/"mobile-error-revenge.png"),full_page=True)
                 mp.close()
+                # Computed WCAG contrast on representative real rendered text.
+                def contrast_check(p):
+                    samples=p.locator("#motivation-global-header strong, #motivation-global-header small, .mot-metric strong, .mot-metric small, .mot-tile strong, .mot-tile small")
+                    values=samples.evaluate_all("""els=>els.map(el=>{
+                      const rgb=s=>s.match(/[0-9.]+/g)?.map(Number)||[];
+                      let node=el,bg;
+                      while(node){
+                        bg=rgb(getComputedStyle(node).backgroundColor);
+                        if(bg.length===3 || (bg.length===4 && bg[3]===1))break;
+                        node=node.parentElement;
+                      }
+                      const fg=rgb(getComputedStyle(el).color);
+                      const luminance=c=>c.slice(0,3).map(x=>x/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+                      if(!node||fg.length<3)return [el.textContent,0];
+                      const a=luminance(fg),b=luminance(bg);
+                      return [el.textContent,(Math.max(a,b)+.05)/(Math.min(a,b)+.05)];
+                    })""")
+                    assert len(values)>=8, values
+                    assert all(v[1]>=4.5 for v in values),values
                 themed=browser.new_page(viewport={"width":1440,"height":900},color_scheme="light")
                 themed.on("pageerror",lambda exc:errors.append(str(exc)))
                 themed.goto(base+"/motivation")
@@ -424,6 +443,7 @@ def main():
                 themed.locator("#dojo-theme").select_option("dark")
                 expect(themed.locator("html")).to_have_attribute("data-dojo-theme","dark")
                 check_width(themed)
+                contrast_check(themed)
                 themed.screenshot(path=str(ARTIFACT/"desktop-motivation-r113-dark.png"),full_page=True)
                 themed.set_viewport_size({"width":390,"height":844})
                 themed.goto(base+"/motivation/boss")
@@ -435,12 +455,15 @@ def main():
                 expect(themed.locator("html")).to_have_attribute("data-dojo-theme","light")
                 themed.goto(base+"/")
                 expect(themed.locator("html")).to_have_attribute("data-dojo-theme","light")
+                contrast_check(themed)
+                themed.screenshot(path=str(ARTIFACT/"mobile-motivation-r113-light.png"),full_page=False)
                 themed.locator("#dojo-theme").select_option("system")
                 themed.emulate_media(color_scheme="dark")
                 assert themed.locator("html").get_attribute("data-dojo-theme") is None
                 assert themed.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor")=="rgb(16, 24, 39)"
                 themed.emulate_media(color_scheme="light")
                 assert themed.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor")=="rgb(244, 246, 250)"
+                contrast_check(themed)
                 themed.close()
                 assert not errors,errors
                 browser.close()
