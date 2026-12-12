@@ -8,3 +8,6 @@ Base 54507721a1e2cb4f1cac5605c3c4861babcab8e1. Previous exact-SHA evidence: 236 
 
 ## R11 successor: live progress on entry screens
 Home and dashboard render actual XP/rank/streak/campaign and a mission preview; this does not freeze the day/week. Study, motivation and adaptive start freeze existing canonical missions. Finalized result uses existing mission evidence or a non-persisted preview. XP reconciliation and award observation on entry screens reuse existing engines. Docker healthcheck uses lightweight /health instead of repeatedly rendering the expanded dashboard; existing smoke remains responsible for UI checks. Added HTTP checks for preview/no frozen day, study freeze, and browser screenshots of the first viewport at desktop/mobile. Full all-page metrics header, global theme and complete localization still open. Additional exact-SHA execution required.
+
+## R11.2 P0 recovery
+R11 SHA bb7a3c34684699bc605fd6a68a666bfdac4233e1: 30 successful / 8 failed Push+PR workflows. Simulator/browser and Compose/architecture logs identify SyntaxError in motivation_ux.py:55 (missing outer tuple closing parenthesis). Rewrite both metric loops as explicit lists. Add dedicated dependency-free Python compileall workflow. This is a recovery candidate, not GREEN CI. No bank/score changes. Further visual expansion deferred until this defect is repaired.

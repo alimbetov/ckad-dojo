@@ -1,0 +1,24 @@
+name: Motivation Python syntax preflight
+on:
+  push:
+    branches: [feat/certification-dojo-r0]
+    paths:
+      - 'simulator/**'
+      - '.github/workflows/motivation-syntax.yml'
+  pull_request:
+    paths:
+      - 'simulator/**'
+      - '.github/workflows/motivation-syntax.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m compileall -q simulator deploy/cert-dojo

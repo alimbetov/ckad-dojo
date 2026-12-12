@@ -52,7 +52,14 @@ def launch(enabled):
 def overview(xp,daily,activity,awards,campaign,*,active=None,compact=False):
     rank=awards["rank"];day=daily["day"]
     out='<section class="mot-ux" id="motivation-command-center"><p class="mot-sub">OCP Java SE 25 · Personal practice / Персональная практика</p><h2>Мой учебный прогресс / Personal Learning Center</h2><div class="mot-metrics">'
-    for label,value in (("Knowledge XP",xp["balance"]),("Учебный ранг",rank["title"]),("Серия тренировок",str(activity["current_streak"])+" дн."),("Достижения",str(awards["earned"])+"/"+str(awards["total"])):out+=metric(label,value)
+    values = [
+        ("Knowledge XP", xp["balance"]),
+        ("Учебный ранг", rank["title"]),
+        ("Серия тренировок", str(activity["current_streak"])+" дн."),
+        ("Достижения", str(awards["earned"])+"/"+str(awards["total"])),
+    ]
+    for label,value in values:
+        out+=metric(label,value)
     out+='</div>'
     if rank["next"]:
         nxt=rank["next"];passed=sum(g["met"] for g in nxt["requirements"])
@@ -81,7 +88,14 @@ def reward(attempt,xp,activity,daily,awards,entries):
     positive=sum(e["points"] for e in entries if e["points"]>0)
     net=sum(e["points"] for e in entries)
     out='<section class="mot-ux" id="motivation-result"><h2>Тренировка завершена / Training feedback</h2><div class="mot-metrics">'
-    for label,value in (("XP за эту попытку","+"+str(positive)),("Баланс XP сейчас",xp["balance"]),("Текущая серия",str(activity["current_streak"])+" дн."),("Текущий ранг",awards["rank"]["title"])):out+=metric(label,value)
+    values = [
+        ("XP за эту попытку", "+"+str(positive)),
+        ("Баланс XP сейчас", xp["balance"]),
+        ("Текущая серия", str(activity["current_streak"])+" дн."),
+        ("Текущий ранг", awards["rank"]["title"]),
+    ]
+    for label,value in values:
+        out+=metric(label,value)
     out+='</div>'
     if net!=positive:out+='<p>С учётом корректировок вклад попытки: '+h(net)+' XP.</p>'
     if not positive:out+='<p class="mot-sub">Нет нового начисления XP за эту попытку. Повторные, преждевременные, неуверенные и исторические ответы могут не давать XP.</p>'
