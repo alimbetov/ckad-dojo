@@ -14,11 +14,11 @@ Single trusted learner, shared history across their devices. Not a public multi-
 ### 2. Получение проекта
 
 ```bash
-git clone --branch feat/certification-dojo-r0 https://github.com/alimbetov/ckad-dojo.git
+git clone --branch main https://github.com/alimbetov/ckad-dojo.git
 cd ckad-dojo/deploy/cert-dojo
 ```
 
-Для существующего checkout проверить `git status`, перейти на нужную ветку и обновить через `git pull --ff-only origin feat/certification-dojo-r0`.
+Для существующего checkout проверить `git status`, перейти на нужную ветку и обновить через `git pull --ff-only origin main`.
 
 ### 3. Создание пользователя (один раз)
 

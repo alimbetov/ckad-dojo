@@ -8,12 +8,17 @@
 
 ### Получить проект
 
+- [Скачать актуальный исходный код main (ZIP)](https://github.com/alimbetov/ckad-dojo/archive/refs/heads/main.zip) — текущая версия, CI необходимо проверять.
+- [Скачать квалифицированный R12 (ZIP)](https://github.com/alimbetov/ckad-dojo/archive/6aceaf41dc573401ae2b6fbf01919dac25bf386d.zip) — фиксированный SHA с 40/40 успешных workflow до миграции.
+
+Основная постоянная ветка — `main`. Не использовать `git reset --hard` для обновления существующего checkout; историю обучения и SQLite-базы сохранить отдельно.
+
 ```bash
-git clone --branch feat/certification-dojo-r0 https://github.com/alimbetov/ckad-dojo.git
+git clone --branch main https://github.com/alimbetov/ckad-dojo.git
 cd ckad-dojo
 ```
 
-Для существующей копии: проверить отсутствие незакоммиченных изменений, выполнить `git switch feat/certification-dojo-r0` и `git pull --ff-only origin feat/certification-dojo-r0`. Для рабочего VPS выбирать SHA с пройденным CI, а не автоматически развёртывать HEAD.
+Для существующей копии: проверить отсутствие незакоммиченных изменений, выполнить `git switch main` и `git pull --ff-only origin main`. Для рабочего VPS выбирать SHA с пройденным CI, а не автоматически развёртывать HEAD.
 
 ### Вариант A — Python 3.12+
 
