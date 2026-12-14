@@ -38,8 +38,43 @@ TILES=(
  ("AWD","Достижения","17 учебных наград","/motivation#achievement-gallery"),
  ("CAL","Календарь активности","Серия и недельная дисциплина","/motivation#training-activity"),
 )
+ICONS = {
+  "XP": "M13 2 4 14h7l-1 8 10-12h-7z",
+  "MAP": "M12 2v20M2 12h20M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z",
+  "BOSS": "M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6",
+  "FIX": "M20 11a8 8 0 1 1-3-6M20 3v6h-6M12 8v4l3 2",
+  "AWD": "M8 3h8v7a4 4 0 0 1-8 0z M8 5H4v3a4 4 0 0 0 4 4 M16 5h4v3a4 4 0 0 1-4 4 M12 14v5M7 21h10",
+  "CAL": "M4 5h16v16H4z M4 10h16M8 2v6M16 2v6M8 15l3 3 5-5",
+  "RANK": "M12 2 21 7v10l-9 5-9-5V7z M7 12l3 3 7-7",
+  "STREAK": "M12 2c0 7 7 8 7 13a7 7 0 0 1-14 0c0-4 3-6 7-13z M12 12l-3 5 3 3 3-3z"
+}
+def glyph(code):
+    return '<svg class="mot-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+ICONS[code]+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+def hero(rank,awards,active,rest,size):
+    metrics=awards["metrics"]
+    answered=metrics["answered"];total=metrics["inventory"]
+    pct=min(100,max(0,round(100*answered/max(1,total))))
+    action=('<a class="btn mot-primary" href="/attempt/'+h(active)+'">Продолжить тренировку</a>' if active else
+            '<a class="btn mot-primary" href="/study?size='+h(size)+'">Начать тренировку</a>' if not rest else
+            '<p class="mot-hero-note">Сегодня запланирован отдых</p>')
+    return (
+        '<div class="mot-hero" data-visual-version="r12">'
+        '<div class="mot-hero-copy"><p class="mot-eyebrow">CERT-DOJO · ROAD TO OCP JAVA 25</p>'
+        '<h2>Мой учебный прогресс / Personal Learning Center</h2>'
+        '<p class="mot-hero-note">Твой ранг: <strong>'+h(rank["title"])+'</strong></p>'
+        '<div class="mot-hero-actions">'+action+'<a class="mot-hero-secondary" href="/galaxy">Карта знаний</a></div>'
+        '</div><div class="mot-hero-coverage">'
+        '<svg viewBox="0 0 120 120" class="mot-orbit" aria-hidden="true"><circle cx="60" cy="60" r="53" fill="none" stroke="#ffffff26" stroke-width="1"/>'
+        '<circle cx="60" cy="60" r="45" fill="none" stroke="#ffffff26" stroke-width="8"/>'
+        '<circle cx="60" cy="60" r="45" fill="none" stroke="#67e8f9" stroke-width="8" pathLength="100" stroke-linecap="round" stroke-dasharray="'+h(pct)+' 100" transform="rotate(-90 60 60)"/>'
+        '<text x="60" y="58" fill="white" font-size="27" text-anchor="middle" font-weight="750">'+h(pct)+'%</text>'
+        '<text x="60" y="75" fill="#dbeafe" font-size="10" text-anchor="middle">ОХВАТ</text></svg>'
+        '<strong>'+h(answered)+' / '+h(total)+'</strong><span>Вопросов отвечено</span><small>Не оценка готовности к экзамену</small></div></div>'
+    )
+
 def links():
-    return '<div class="mot-tiles">'+''.join('<a class="mot-tile" href="'+h(url)+'"><span class="mot-mark" aria-hidden="true">'+h(mark)+'</span><strong>'+h(title)+'</strong><small>'+h(desc)+'</small></a>' for mark,title,desc,url in TILES)+'</div>'
+    return '<div class="mot-tiles">'+''.join('<a class="mot-tile" data-tile="'+h(mark)+'" href="'+h(url)+'"><span class="mot-mark" aria-hidden="true">'+glyph(mark)+'</span><strong>'+h(title)+'</strong><small>'+h(desc)+'</small></a>' for mark,title,desc,url in TILES)+'</div>'
 def metric(label,value):
     return '<div class="mot-metric"><small>'+h(label)+'</small><strong>'+h(value)+'</strong></div>'
 def meter(value,total,label):
@@ -51,15 +86,15 @@ def launch(enabled):
 
 def overview(xp,daily,activity,awards,campaign,*,active=None,compact=False):
     rank=awards["rank"];day=daily["day"]
-    out='<section class="mot-ux" id="motivation-command-center"><p class="mot-sub">OCP Java SE 25 · Персональная практика</p><h2>Мой учебный прогресс / Personal Learning Center</h2><div class="mot-metrics">'
+    out='<section class="mot-ux" id="motivation-command-center">'+hero(rank,awards,active,day.get("rest"),daily["size"])+'<div class="mot-metrics mot-kpis">'
     values = [
         ("Knowledge XP", xp["balance"]),
         ("Учебный ранг", rank["title"]),
         ("Серия тренировок", str(activity["current_streak"])+" дн."),
         ("Достижения", str(awards["earned"])+"/"+str(awards["total"])),
     ]
-    for label,value in values:
-        out+=metric(label,value)
+    for (label,value),code in zip(values,("XP","RANK","STREAK","AWD")):
+        out+='<div class="mot-metric" data-kpi="'+code+'"><span class="mot-kpi-icon">'+glyph(code)+'</span><small>'+h(label)+'</small><strong>'+h(value)+'</strong></div>'
     out+='</div>'
     if rank["next"]:
         nxt=rank["next"];passed=sum(g["met"] for g in nxt["requirements"])
@@ -69,17 +104,15 @@ def overview(xp,daily,activity,awards,campaign,*,active=None,compact=False):
         elapsed=max(0,min(total,total-campaign["remaining_days"]))
         out+='<div class="mot-goal"><strong>Кампания · '+h(status(c["status"]))+'</strong><p>Цель '+h(c["target_day"])+' · '+h(campaign["remaining_days"])+' дней осталось · '+h(c["daily_minutes"])+' мин/день</p>'+meter(elapsed,total,"Календарный прогресс")+'<small>Календарный прогресс, не готовность к экзамену.</small></div>'
     else:out+='<p><a href="/motivation#certification-campaign">Настроить кампанию подготовки</a></p>'
-    out+='<h3>Миссии сегодня</h3>'
+    if not compact:out+='<h3 class="mot-section-title">Твой учебный маршрут</h3>'+links()
+    out+='<h3 class="mot-section-title">Миссии сегодня</h3>'
     if day.get("preview"):out+='<p class="mot-sub">Предварительный план: цели будут зафиксированы при открытии раздела «Тренировка», «Мотивация» или запуске адаптивной тренировки.</p>'
     names={"NEW":"Новые вопросы","REVIEW":"Повторение","TRANSFER":"Перенос знаний"}
     if day.get("rest"):out+='<p>Запланированный отдых · тренировка необязательна.</p>'
+    out+='<div class="mot-mission-grid">'
     for g in day["goals"]:
-        out+='<div class="mot-goal"><strong>'+h(names[g["kind"]])+'</strong> · '+h(g["achieved"])+'/'+h(g["target"])+(' · необязательно' if g["optional"] else '')+meter(g["achieved"],g["target"],names[g["kind"]])+'<small>'+("Нет заданий" if not g["target"] else "Выполнено" if g["status"]=="COMPLETED" else "В работе")+'</small></div>'
-    out+='<div class="mot-links">'
-    if active:out+='<a class="btn" href="/attempt/'+h(active)+'">Продолжить тренировку</a>'
-    elif not day.get("rest"):out+='<a class="btn" href="/study?size='+h(daily["size"])+'">Начать учебный план</a>'
-    out+='<a href="/motivation#daily-missions">Все миссии и недельные цели</a></div>'
-    if not compact:out+=links()
+        out+='<div class="mot-goal" data-mission="'+h(g["kind"])+'"><strong>'+h(names[g["kind"]])+'</strong> · '+h(g["achieved"])+'/'+h(g["target"])+(' · необязательно' if g["optional"] else '')+meter(g["achieved"],g["target"],names[g["kind"]])+'<small>'+("Нет заданий" if not g["target"] else "Выполнено" if g["status"]=="COMPLETED" else "В работе")+'</small></div>'
+    out+='</div><div class="mot-links"><a href="/motivation#daily-missions">Все миссии и недельные цели</a></div>'
     return out+'<p class="mot-sub">Реальные учебные данные. Не официальный ранг и не допуск к экзамену.</p></section>'
 
 def reward(attempt,xp,activity,daily,awards,entries):

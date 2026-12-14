@@ -142,7 +142,7 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("POST",path,data)[0],303)
         self.assertEqual(self.request("POST",path,data)[0],400)
         body=self.request("GET","/motivation")[2]
-        self.assertIn("Certification Campaign",body);self.assertIn("42 calendar days",body)
+        self.assertIn("Certification Campaign",body);self.assertIn("42 календарных дней",body)
         pause={"csrf":token,"action":"PAUSE","cid":1,"version":1}
         self.assertEqual(self.request("POST",path,pause)[0],303)
         self.assertEqual(self.request("POST",path,pause)[0],400)
@@ -170,7 +170,7 @@ class HttpTests(unittest.TestCase):
         self.stop_server();self.start_server();token=self.token()
         self.assertIn(future+" · Cancel",self.request("GET","/motivation")[2])
         self.now=midnight(day+timedelta(days=1),zone)+60
-        self.assertIn("Planned rest / Запланированный отдых",self.request("GET","/motivation")[2])
+        self.assertIn("Запланированный отдых",self.request("GET","/motivation")[2])
         self.assertEqual(self.request("POST","/motivation/rest",{"csrf":token,"day":future,"action":"cancel"})[0],400)
     def test_motivation_navigation_discoverability(self):
         body=self.request("GET","/")[2]
@@ -182,6 +182,10 @@ class HttpTests(unittest.TestCase):
             self.assertIn('id="motivation-command-center"',body)
             self.assertIn('id="motivation-global-header"',body)
             self.assertIn("Knowledge XP",body)
+            self.assertIn('data-visual-version="r12"',body)
+            self.assertIn('data-tile="BOSS"',body)
+            self.assertIn('data-kpi="XP"',body)
+            self.assertIn("Вопросов отвечено",body)
             self.assertIn("Предварительный план",body)
             self.assertIn('href="/motivation/boss"',body)
             self.assertIn('href="/motivation/errors"',body)

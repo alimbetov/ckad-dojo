@@ -194,3 +194,50 @@ THEME_SCRIPT = """<script>
  apply();
 })();
 </script>"""
+
+THEME_CSS += """
+/* R12 visual polish: real server-rendered dashboard, no external fonts/assets. */
+#motivation-command-center{padding:clamp(12px,2vw,20px);border-radius:24px}
+.mot-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px);align-items:center;gap:18px;border-radius:20px;padding:clamp(18px,3vw,32px);background:#172554;background-image:radial-gradient(ellipse at 95% 10%,#5330a8 0%,transparent 55%),linear-gradient(120deg,#14295e,#24357f 60%,#35226b);color:#fff;position:relative;overflow:hidden}
+.mot-hero-copy{min-width:0}
+#motivation-command-center .mot-hero h2{font-size:clamp(24px,3vw,38px);line-height:1.15;color:white;max-width:680px;margin:10px 0}
+.mot-hero .mot-eyebrow{font-size:11px;font-weight:750;letter-spacing:.12em;color:#c7d2fe}
+.mot-hero .mot-hero-note{color:#e0e7ff;font-size:15px}
+.mot-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+#motivation-command-center .mot-hero .mot-primary{background:#67e8f9;color:#083344;font-weight:800;padding:12px 18px;border-radius:12px}
+#motivation-command-center .mot-hero .mot-hero-secondary{color:#fff;border:1px solid #a5b4fc;padding:10px 14px;border-radius:12px;text-decoration:none}
+.mot-hero-coverage{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0;color:#fff}
+.mot-orbit{width:min(100%,130px);height:auto;display:block}
+.mot-hero-coverage span,.mot-hero-coverage small{color:#dbeafe;font-size:12px}
+.mot-hero-coverage small{font-size:10px}
+.mot-glyph{width:25px;height:25px;display:block}
+.mot-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.mot-kpis .mot-metric{border-radius:16px;border-top:4px solid var(--kpi,#6366f1);padding:14px}
+.mot-kpi-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:var(--icon-ink,#4338ca);background:var(--icon-bg,#e0e7ff);margin-bottom:8px}
+[data-kpi=XP],[data-tile=XP]{--kpi:#f59e0b;--icon-ink:#92400e;--icon-bg:#fef3c7}
+[data-kpi=RANK],[data-tile=MAP]{--kpi:#6366f1;--icon-ink:#4338ca;--icon-bg:#e0e7ff}
+[data-kpi=STREAK],[data-tile=FIX]{--kpi:#f97316;--icon-ink:#9a3412;--icon-bg:#ffedd5}
+[data-kpi=AWD],[data-tile=AWD]{--kpi:#10b981;--icon-ink:#166534;--icon-bg:#dcfce7}
+[data-tile=BOSS]{--kpi:#a855f7;--icon-ink:#7e22ce;--icon-bg:#f3e8ff}
+[data-tile=CAL]{--kpi:#06b6d4;--icon-ink:#155e75;--icon-bg:#cffafe}
+.mot-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mot-tiles .mot-tile{border-radius:16px;padding:14px;border-left:4px solid var(--kpi,#6366f1)}
+.mot-tile .mot-mark{width:44px;height:44px;background:var(--icon-bg,#e0e7ff);color:var(--icon-ink,#4338ca);border-radius:13px}
+.mot-tile:hover{box-shadow:0 4px 18px #4338ca26}
+#motivation-command-center .mot-section-title{margin:18px 0 8px;font-size:19px}
+.mot-mission-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mot-mission-grid .mot-goal{margin:0;border-radius:14px;min-width:0;border-top:3px solid #6366f1}
+.mot-mission-grid [data-mission=REVIEW]{border-top-color:#06b6d4}
+.mot-mission-grid [data-mission=TRANSFER]{border-top-color:#10b981}
+#achievement-gallery article{border:1px solid var(--edge)!important;border-radius:16px!important;padding:16px!important}
+#achievement-gallery article[data-state=CURRENT]{border-top:4px solid #16a34a!important}
+#achievement-gallery article[data-state=HISTORICAL]{border-top:4px solid #d97706!important}
+#achievement-gallery article[data-state=LOCKED]{border-top:4px solid #94a3b8!important}
+#boss-arena [data-boss]{border-top:5px solid #6366f1;border-radius:20px}
+#boss-arena [data-boss=STREAMS]{border-top-color:#0891b2}
+#boss-arena [data-boss=CONCURRENCY]{border-top-color:#a855f7}
+#boss-arena [data-boss=JAVA_FINAL]{border-top-color:#d97706}
+#motivation-result{border-top:6px solid #16a34a;border-radius:20px}
+@media(max-width:760px){.mot-kpis,.mot-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.mot-mission-grid{grid-template-columns:1fr}.mot-hero{grid-template-columns:minmax(0,1fr) minmax(100px,140px);gap:10px}}
+@media(max-width:460px){.mot-hero{grid-template-columns:1fr;padding:18px}.mot-hero-coverage{display:grid;grid-template-columns:80px 1fr;text-align:left;column-gap:12px}.mot-orbit{width:80px;grid-row:span 3}.mot-hero-actions{margin-top:12px}.mot-kpis .mot-metric,.mot-tiles .mot-tile{padding:10px}.mot-kpis .mot-metric strong{font-size:19px}}
+"""
